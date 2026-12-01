@@ -209,6 +209,7 @@ impl Editor {
         self.history.update(|h| h.push(label, image));
         self.status.set(format!("{label} · step added"));
         if resized {
+            self.crop.set(None);
             self.fit();
         }
     }
@@ -367,7 +368,11 @@ impl Editor {
     }
 
     pub fn apply_crop(&self) {
-        if let Some(r) = self.crop.get_untracked() {
+        let Some(r) = self.crop.get_untracked() else {
+            return;
+        };
+        let doc = self.current();
+        if r.x + r.w <= doc.w && r.y + r.h <= doc.h {
             self.transform("Crop", |img| img.crop(r));
         }
     }
