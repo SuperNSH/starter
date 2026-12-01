@@ -84,8 +84,26 @@ fn the_signed_package_verifies_runs_and_then_refuses_after_revocation() {
     let modules = package_dir.join("node_modules");
     std::fs::create_dir_all(&modules).unwrap();
     for name in ["nsh-query", "nsh-form"] {
-        let target = format!("../../../../{name}/packages/{name}");
+        // The sibling checkout is `../nsh-query` in CI and `../query` in an
+        // org checkout that drops the prefix; a dead link from the other is replaced.
+        let siblings = [
+            name.to_string(),
+            name.trim_start_matches("nsh-").to_string(),
+        ];
+        let Some(target) = siblings
+            .iter()
+            .map(|dir| format!("../../../../{dir}/packages/{name}"))
+            .find(|target| modules.join(target).is_dir())
+        else {
+            panic!(
+                "no sibling checkout of {name} next to the repo (../{name} or ../{})",
+                siblings[1]
+            );
+        };
         let link = modules.join(name);
+        if link.symlink_metadata().is_ok() && !link.is_dir() {
+            std::fs::remove_file(&link).unwrap();
+        }
         if link.symlink_metadata().is_err() {
             make_node_modules_link(&target, &link);
         }
