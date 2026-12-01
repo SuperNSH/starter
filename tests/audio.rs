@@ -251,6 +251,12 @@ fn the_live_meter_moves_on_the_clock_and_holds_when_stopped() -> Result<(), Stri
     app.wait_for(&format!("text:{frozen}"))?;
     app.press("role:button[Start input]")?;
     app.wait_for("role:button[Stop input]")?;
+    // Started again, the levels move on.
+    app.run_for(Duration::from_secs(1))?;
+    assert!(
+        !app.screen().shows(&frozen),
+        "the levels stayed at {frozen}"
+    );
     Ok(())
 }
 
