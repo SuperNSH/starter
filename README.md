@@ -60,7 +60,7 @@ just check         # rustfmt + clippy -D warnings
 just test          # cargo test
 nsh check          # TSX type check (runs cargo check first)
 nsh test           # cargo test, then the headless TSX tests
-just run-macos     # AppKit dev host, hot reload
+just run-macos     # AppKit dev host, rebuilds and restarts on change
 just run-ios       # iOS simulator
 just run-android   # first device adb lists
 just run-web       # the browser

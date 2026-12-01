@@ -40,7 +40,7 @@ smoke:
     nsh test tests/smoke/pages.test.tsx
     just test-tsx
 
-# Desktop run in the AppKit development host, with hot reload.
+# Desktop run in the AppKit development host; a Rust edit rebuilds and restarts it.
 run-macos:
     nsh run --target macos
 
