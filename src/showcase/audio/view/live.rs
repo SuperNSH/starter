@@ -69,23 +69,40 @@ fn start_mic(s: State, status: Signal<String>, owner: Owner, mine: Mine) {
     let buffer = mic::Buffer::default();
     s.change(|l| l.set_input(Box::new(mic::MicSource::new(buffer.clone()))));
     status.set("Asking for the microphone…".into());
-    spawn(async move {
-        let recorder = microphone::recorder();
-        let config = mic::config();
-        let started = recorder.start(&config, mic::sink(buffer)).await;
-        mine.set(started.is_ok());
-        if owner.is_live() {
-            status.set(match started {
-                Ok(()) => "Recording from the microphone".into(),
-                Err(error) => format!("Microphone unavailable: {}", error.kind().message()),
-            });
-        }
+    let ticket = mine.ticket.get() + 1;
+    mine.ticket.set(ticket);
+    // Detached so it outlives an unmount mid-start and can end what it began.
+    Owner::detached().run(|| {
+        spawn(async move {
+            let recorder = microphone::recorder();
+            let config = mic::config();
+            let started = recorder.start(&config, mic::sink(buffer)).await;
+            if mine.ticket.get() != ticket {
+                if started.is_ok() {
+                    let _ = recorder.cancel().await;
+                }
+                return;
+            }
+            mine.recording.set(started.is_ok());
+            if owner.is_live() {
+                status.set(match started {
+                    Ok(()) => "Recording from the microphone".into(),
+                    Err(error) => format!("Microphone unavailable: {}", error.kind().message()),
+                });
+            }
+        })
     });
 }
 
-/// Whether this section started the recording now running: the recorder
-/// is the process's one, and another section's recording is not its own.
-type Mine = std::rc::Rc<std::cell::Cell<bool>>;
+/// This section's claim on the process's one recorder: `ticket` names the
+/// start it still wants, `recording` says that start succeeded.
+#[derive(Default)]
+struct Claim {
+    ticket: std::cell::Cell<u64>,
+    recording: std::cell::Cell<bool>,
+}
+
+type Mine = std::rc::Rc<Claim>;
 
 /// Ends a recording this section started and clears its status.
 fn stop_mic(status: Signal<String>, mine: &Mine) {
@@ -93,14 +110,22 @@ fn stop_mic(status: Signal<String>, mine: &Mine) {
     status.set(String::new());
 }
 
-/// Ends the section's recording, touching no signal: the unmount runs it.
+/// Ends the section's recording, or the start in flight, touching no
+/// signal: the unmount runs it.
 fn cancel_recording(mine: &Mine) {
-    if mine.replace(false) {
+    mine.ticket.set(mine.ticket.get() + 1);
+    if mine.recording.replace(false) {
         let recorder = microphone::recorder();
-        spawn(async move {
-            let _ = recorder.cancel().await;
+        Owner::detached().run(|| {
+            spawn(async move {
+                let _ = recorder.cancel().await;
+            })
         });
     }
+}
+
+fn running_now(s: State) -> bool {
+    s.live.with(|l| l.running)
 }
 
 #[component]
@@ -174,7 +199,17 @@ pub fn LiveInput() -> impl IntoElement {
                         ui::button::ButtonSize::Small,
                         false,
                         None,
-                        move || s.change(|l| l.running = !l.running),
+                        move || {
+                            let on = !running_now(s);
+                            s.change(|l| l.running = on);
+                            if source.get_untracked() == 2 {
+                                let mine = mine.with(|m| m.clone());
+                                stop_mic(mic_status, &mine);
+                                if on {
+                                    start_mic(s, mic_status, owner, mine);
+                                }
+                            }
+                        },
                     )),
             )
             .child(when(
