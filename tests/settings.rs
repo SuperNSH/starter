@@ -4,12 +4,17 @@
 //! stored name; `locale::text` not reading the locale signal failed at
 //! the language switch.
 
-use std::sync::Arc;
-use std::time::SystemTime;
+use std::sync::{Arc, LazyLock, Mutex};
+use std::time::{Duration, SystemTime};
 
 use nsh_core::time::Clock;
 use nsh_engine::{EngineConfig, Root};
+use nsh_starter::services::updater::{self, FakeUpdater, Release, Support};
 use nsh_testing::{Headless, MemoryStorage};
+
+/// Held by every test that reads translated text or switches the language:
+/// `rust-i18n`'s locale is one value for the whole process.
+static LANGUAGE: Mutex<()> = Mutex::new(());
 
 fn open_settings(storage: Arc<MemoryStorage>) -> Headless {
     let config = EngineConfig {
@@ -28,6 +33,7 @@ fn open_settings(storage: Arc<MemoryStorage>) -> Headless {
 /// two tests switching it in parallel would read each other's language.
 #[test]
 fn the_name_saves_and_the_language_switches() {
+    let _language = LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
     let storage = MemoryStorage::new([]);
     let mut app = open_settings(storage.clone());
     app.type_text("id:settings-name", "Ada").unwrap();
@@ -72,4 +78,79 @@ fn a_palette_is_picked_saved_and_restored() {
 
     let mut again = open_settings(storage.clone());
     again.wait_for("text:Gruvbox").unwrap();
+}
+
+/// The fake every update of this process goes to: no test reaches a feed.
+fn fake_updater() -> Arc<FakeUpdater> {
+    static FAKE: LazyLock<Arc<FakeUpdater>> = LazyLock::new(|| {
+        let fake = Arc::new(FakeUpdater::default());
+        updater::use_for_process(fake.clone());
+        fake
+    });
+    FAKE.clone()
+}
+
+/// Waits until the Updates card's status line reads `status`.
+fn status(app: &mut Headless, status: &str) -> Result<(), String> {
+    app.wait_for(&format!("id:settings-updates-status >> text:{status}"))
+}
+
+/// One test, in order: the fake is the process's, so each phase's script
+/// follows the last.
+///
+/// Seen to fail: `store::update::retry` not checking again failed at the
+/// available release; the download's progress not reaching the phase
+/// failed at "0.4 MB / 1.0 MB"; `install` refusing the Ready phase failed at
+/// "Installing…".
+#[test]
+fn the_updates_card_walks_every_phase() -> Result<(), String> {
+    let _language = LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
+    let fake = fake_updater();
+    fake.script(|s| s.support = Support::NotConfigured);
+    let mut app = open_settings(MemoryStorage::new([]));
+    status(&mut app, "Updates not configured")?;
+    assert_eq!(app.screen().count("role:button[Check for updates]")?, 0);
+    drop(app);
+
+    fake.script(|s| {
+        s.support = Support::Configured;
+        s.current = "1.0.0".into();
+        s.check = Err("offline".into());
+    });
+    let mut app = open_settings(MemoryStorage::new([]));
+    app.wait_for("id:settings-updates >> text:Version 1.0.0")?;
+    status(&mut app, "Not checked yet")?;
+    app.press("role:button[Check for updates]")?;
+    status(&mut app, "The update failed: The check failed: offline")?;
+
+    fake.script(|s| {
+        s.check = Ok(Some(Release {
+            version: "1.1.0".into(),
+            notes: Some("Faster sync".into()),
+            size: Some(1_000_000),
+        }));
+        s.chunks = vec![400_000, 600_000];
+        s.step = Duration::from_millis(100);
+    });
+    app.press("role:button[Retry]")?;
+    status(&mut app, "Version 1.1.0 is available")?;
+    app.wait_for("id:settings-updates-notes >> text:Faster sync")?;
+    app.press("role:button[Download and install]")?;
+    status(&mut app, "Downloading 1.1.0: 0.0 MB / 1.0 MB")?;
+    app.run_for(Duration::from_millis(100))?;
+    status(&mut app, "Downloading 1.1.0: 0.4 MB / 1.0 MB")?;
+    app.wait_for("id:settings-updates-progress")?;
+    app.run_for(Duration::from_millis(100))?;
+    status(&mut app, "Version 1.1.0 is ready to install")?;
+    app.press("role:button[Restart to install]")?;
+    status(&mut app, "Installing…")?;
+    assert_eq!(fake.now().installs, 1);
+    assert_eq!(fake.now().checks, 2);
+    drop(app);
+
+    fake.script(|s| s.check = Ok(None));
+    let mut app = open_settings(MemoryStorage::new([]));
+    app.press("role:button[Check for updates]")?;
+    status(&mut app, "You're up to date")?;
+    Ok(())
 }
