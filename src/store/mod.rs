@@ -1,6 +1,6 @@
 //! What the app remembers: app-wide state behind functions (navigation,
 //! config, locale, appearance, the session, tasks, events, errors, the
-//! notification inbox). Pages read
+//! notification inbox, the app's own update). Pages read
 //! these signals and call these functions; they never hold another page's
 //! state.
 //!
@@ -18,3 +18,4 @@ pub mod nav;
 pub mod session;
 pub mod tasks;
 pub mod undo;
+pub mod update;

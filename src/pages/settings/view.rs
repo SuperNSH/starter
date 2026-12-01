@@ -21,7 +21,8 @@ pub fn settings_page() -> impl IntoElement {
             .child(name_card())
             .child(language_card())
             .child(appearance_card())
-            .child(telemetry_card()),
+            .child(telemetry_card())
+            .child(super::updates::updates_card()),
     )
 }
 

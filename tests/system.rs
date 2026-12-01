@@ -249,3 +249,36 @@ fn the_desktop_clock_opens_and_closes_its_own_window() -> Result<(), String> {
     assert!(!app.window_ids()?.contains(&"system-clock".to_owned()));
     Ok(())
 }
+
+/// The menu bar item's reading: "CPU 32%".
+fn menubar_cpu(app: &Headless) -> Option<String> {
+    app.screen()
+        .texts()
+        .into_iter()
+        .find(|t| t.starts_with("CPU ") && t.ends_with('%'))
+        .map(str::to_owned)
+}
+
+/// Seen to fail: `Metrics::capability` answering Supported for simulated
+/// samples failed at the CPU badge; `Metrics::tick` adding nothing without
+/// a sampler failed at the moving reading.
+#[test]
+fn the_simulated_metrics_say_so_and_move_on_the_clock() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("id:system-widget-cpu-source >> text:Simulated")?;
+    app.wait_for("id:system-widget-memory-source >> text:Simulated")?;
+    let before = menubar_cpu(&app).ok_or("no CPU reading in the menu bar")?;
+    let mut seen = vec![before.clone()];
+    for _ in 0..5 {
+        app.run_for(Duration::from_secs(1))?;
+        seen.push(menubar_cpu(&app).ok_or("the CPU reading went")?);
+    }
+    assert!(
+        seen.iter().any(|now| *now != before),
+        "the CPU stayed: {seen:?}"
+    );
+    app.press("label:Menu bar CPU")?;
+    app.wait_for("id:system-menubar-source >> text:Simulated")?;
+    app.wait_for("text:Simulated metrics, one sample a second")?;
+    Ok(())
+}

@@ -1,6 +1,10 @@
-//! Simulated machine metrics with a rolling history: CPU and memory as
-//! percentages, the network as KB/s down and up. A seeded generator keeps
-//! a run reproducible; a step adds one sample per series.
+//! Machine metrics with a rolling history: CPU and memory as percentages,
+//! the network as KB/s down and up. On the desktops the samples are the
+//! machine's (`native::system::metrics`); elsewhere, and in tests, a seeded
+//! generator keeps a run reproducible, and the badge says Simulated.
+
+use super::source::Capability;
+use crate::native::system::metrics::{self as native, Sample, Sampler};
 
 /// The samples each series keeps.
 pub(crate) const HISTORY: usize = 40;
@@ -9,6 +13,8 @@ pub(crate) const HISTORY: usize = 40;
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Metrics {
     step: u32,
+    /// Whether the samples are the machine's.
+    live: bool,
     pub cpu: Vec<f64>,
     pub memory: Vec<f64>,
     pub down: Vec<f64>,
@@ -31,6 +37,7 @@ impl Metrics {
     pub(crate) fn new() -> Self {
         let mut m = Metrics {
             step: 0,
+            live: false,
             cpu: vec![32.0],
             memory: vec![58.0],
             down: vec![240.0],
@@ -42,7 +49,67 @@ impl Metrics {
         m
     }
 
-    /// One more sample per series; the oldest leaves past [`HISTORY`].
+    /// No history yet, filled by the machine's samples ([`Metrics::record`]).
+    pub(crate) fn live() -> Self {
+        Metrics {
+            step: 0,
+            live: true,
+            cpu: Vec::new(),
+            memory: Vec::new(),
+            down: Vec::new(),
+            up: Vec::new(),
+        }
+    }
+
+    /// What the badge of every metric says.
+    pub(crate) fn capability(&self) -> Capability {
+        if self.live {
+            Capability::Supported
+        } else {
+            Capability::Simulated
+        }
+    }
+
+    /// Where the samples come from, or why they are simulated.
+    pub(crate) fn note(&self) -> &'static str {
+        if self.live {
+            "This machine's load, sampled twice a second"
+        } else if native::SUPPORTED {
+            "Simulated metrics, one sample a second"
+        } else {
+            native::why_not()
+        }
+    }
+
+    /// One sample per series; the oldest leaves past [`HISTORY`].
+    pub(crate) fn record(&mut self, sample: Sample) {
+        for (series, value) in [
+            (&mut self.cpu, sample.cpu),
+            (&mut self.memory, sample.memory),
+            (&mut self.down, sample.down),
+            (&mut self.up, sample.up),
+        ] {
+            series.push((value * 10.0).round() / 10.0);
+            if series.len() > HISTORY {
+                series.remove(0);
+            }
+        }
+    }
+
+    /// One more second: the mean of the machine's samples since the last
+    /// tick, or a simulated one; a live source with nothing new adds none.
+    pub(crate) fn tick(&mut self, sampler: Option<&Sampler>) {
+        match sampler {
+            Some(sampler) => {
+                if let Some(sample) = sampler.take() {
+                    self.record(sample);
+                }
+            }
+            None => self.step(),
+        }
+    }
+
+    /// One more simulated sample per series.
     pub(crate) fn step(&mut self) {
         self.step = self.step.wrapping_add(1);
         let n = self.step;
@@ -55,17 +122,12 @@ impl Metrics {
         let burst = if noise(3, n) > 0.8 { 1800.0 } else { 0.0 };
         let down = (60.0 + 500.0 * noise(4, n) + burst).round();
         let up = (10.0 + 120.0 * noise(5, n)).round();
-        for (series, value) in [
-            (&mut self.cpu, cpu),
-            (&mut self.memory, memory),
-            (&mut self.down, down),
-            (&mut self.up, up),
-        ] {
-            series.push((value * 10.0).round() / 10.0);
-            if series.len() > HISTORY {
-                series.remove(0);
-            }
-        }
+        self.record(Sample {
+            cpu,
+            memory,
+            down,
+            up,
+        });
     }
 
     pub(crate) fn cpu_now(&self) -> f64 {
@@ -125,6 +187,34 @@ mod tests {
         a.step();
         b.step();
         assert_eq!(a, b);
+    }
+
+    #[test]
+    fn a_live_history_fills_from_the_machines_samples() {
+        let mut m = Metrics::live();
+        assert_eq!(m.capability(), Capability::Supported);
+        assert!(m.cpu.is_empty());
+        for i in 0..(HISTORY + 5) {
+            m.record(Sample {
+                cpu: i as f64,
+                memory: 50.04,
+                down: 1.0,
+                up: 2.0,
+            });
+        }
+        assert_eq!(m.cpu.len(), HISTORY);
+        assert_eq!(m.cpu_now(), (HISTORY + 4) as f64);
+        // Rounded to a tenth, as the simulated samples are.
+        assert_eq!(m.memory_now(), 50.0);
+        assert_eq!(Metrics::new().capability(), Capability::Simulated);
+    }
+
+    #[test]
+    fn a_tick_without_a_sampler_simulates_one_sample() {
+        let (mut ticked, mut stepped) = (Metrics::new(), Metrics::new());
+        ticked.tick(None);
+        stepped.step();
+        assert_eq!(ticked, stepped);
     }
 
     #[test]

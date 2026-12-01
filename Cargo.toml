@@ -14,6 +14,7 @@ nsh-query = { path = "vendor/nsh-query" }
 nsh-form = { path = "vendor/nsh-form" }
 nsh-secure-storage = { path = "vendor/nsh-secure-storage" }
 nsh-microphone = { path = "vendor/nsh-microphone" }
+nsh-updater = "0.7.1"
 chrono = { version = "0.4.45", default-features = false, features = ["std"] }
 log = "0.4"
 env_logger = "0.11"
@@ -29,6 +30,9 @@ tungstenite = { version = "0.28", default-features = false, features = ["handsha
 js-sys = "0.3.106"
 wasm-bindgen = "=0.2.129"
 web-sys = { version = "0.3.106", features = ["BinaryType", "CloseEvent", "Event", "MessageEvent", "WebSocket"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
+sysinfo = { version = "0.36", default-features = false, features = ["system", "network"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2-intents = { version = "0.3.2", default-features = false, features = ["std", "block2", "INFocusStatus", "INFocusStatusCenter"] }

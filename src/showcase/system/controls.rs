@@ -12,7 +12,7 @@ use crate::ui::controls::{progress, switch_row_with};
 use crate::ui::layout::{BadgeTone, badge, card, divider};
 
 /// A capability as a badge: simulated values are flagged, not hidden.
-fn capability_badge(capability: Capability) -> impl IntoElement {
+pub(super) fn capability_badge(capability: Capability) -> impl IntoElement {
     let tone = match capability {
         Capability::Supported => BadgeTone::Success,
         Capability::Simulated => BadgeTone::Warning,

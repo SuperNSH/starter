@@ -5,6 +5,7 @@
 //!
 //! Test: `tests/settings.rs`.
 
+mod updates;
 mod view;
 
 pub use view::settings_page;
