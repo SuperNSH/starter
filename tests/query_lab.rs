@@ -1,0 +1,257 @@
+//! The query lab's tests, on a manual clock against the lab's fake server:
+//! each card's feature driven through the UI.
+
+use std::time::Duration;
+
+use nsh_core::{
+    Size,
+    platform::{Idiom, Os},
+    prelude::*,
+};
+use nsh_engine::{Clock, EngineConfig};
+use nsh_starter::showcase::query_lab::query_lab_page;
+use nsh_testing::{Headless, windowed_root};
+
+#[component]
+fn PageRoot() -> impl IntoElement {
+    query_lab_page()
+}
+
+/// A desktop window: the prefetch card's hover needs a mouse.
+fn app() -> Headless {
+    let mut config = EngineConfig {
+        viewport: Size::new(px(1280.0), px(4000.0)),
+        clock: Clock::manual(
+            std::time::SystemTime::UNIX_EPOCH + Duration::from_secs(1_767_258_000),
+        ),
+        ..EngineConfig::new(windowed_root::<PageRoot>())
+    };
+    config.environment.os = Os::MacOs;
+    config.environment.idiom = Idiom::Desktop;
+    let mut app = Headless::start(config).expect("the engine starts");
+    app.wait_for("text:Stale time and refetch").unwrap();
+    app
+}
+
+fn settle(app: &mut Headless, ms: u64) {
+    app.run_for(Duration::from_millis(ms)).unwrap();
+}
+
+#[test]
+fn a_fresh_cache_serves_a_remount_and_a_stale_one_loads_again() -> Result<(), String> {
+    let mut app = app();
+    settle(&mut app, 1000);
+    app.wait_for("text:Server read #1")?;
+    app.press("label:Observer mounted")?;
+    app.wait_for_gone("text:Server read #1", Duration::from_secs(1))?;
+    app.press("label:Observer mounted")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:Server read #1")?;
+    app.wait_for("text:The server served 1 clock reads")?;
+    // With no stale time every mount loads again.
+    app.press("label:0 s")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:Server read #2")?;
+    app.press("label:Observer mounted")?;
+    app.press("label:Observer mounted")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:Server read #3")?;
+    Ok(())
+}
+
+#[test]
+fn data_turns_stale_after_its_stale_time() -> Result<(), String> {
+    let mut app = app();
+    app.press("label:5 s")?;
+    settle(&mut app, 1000);
+    app.wait_for("id:query_lab-stale >> text:fresh")?;
+    settle(&mut app, 6000);
+    app.wait_for("id:query_lab-stale >> text:stale")?;
+    Ok(())
+}
+
+#[test]
+fn a_retry_recovers_after_n_failures() -> Result<(), String> {
+    let mut app = app();
+    app.press("label:More failures")?;
+    app.press("label:More failures")?;
+    app.wait_for("text:Failures before success: 2")?;
+    app.press("label:Run flaky query")?;
+    settle(&mut app, 5000);
+    app.wait_for("text:Succeeded on attempt 3")?;
+    app.wait_for("text:/^Attempt 1 failed/")?;
+    app.wait_for("text:/^Attempt 2 failed/")?;
+    app.wait_for("text:/^Attempt 3 succeeded/")?;
+    Ok(())
+}
+
+#[test]
+fn a_retry_gives_up_after_its_last_attempt() -> Result<(), String> {
+    let mut app = app();
+    for _ in 0..4 {
+        app.press("label:More failures")?;
+    }
+    app.press("label:Run flaky query")?;
+    settle(&mut app, 8000);
+    app.wait_for("text:Gave up: attempt 4 refused")?;
+    assert!(!app.screen().shows("Attempt 5 succeeded"));
+    Ok(())
+}
+
+#[test]
+fn polling_refetches_on_its_interval_until_turned_off() -> Result<(), String> {
+    let mut app = app();
+    settle(&mut app, 500);
+    app.wait_for("text:The server answered 1 polls")?;
+    app.press("label:Polling")?;
+    settle(&mut app, 3500);
+    let polled = |app: &Headless| {
+        app.screen()
+            .texts()
+            .iter()
+            .find_map(|t| {
+                t.strip_prefix("The server answered ")?
+                    .strip_suffix(" polls")?
+                    .parse::<u32>()
+                    .ok()
+            })
+            .unwrap_or(0)
+    };
+    let on = polled(&app);
+    assert!(on >= 4, "polled {on} times");
+    app.press("label:Polling")?;
+    settle(&mut app, 500);
+    let off = polled(&app);
+    settle(&mut app, 4000);
+    assert_eq!(polled(&app), off);
+    Ok(())
+}
+
+#[test]
+fn the_dependent_query_waits_for_its_user() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:Waiting for the user")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:Ada's Atlas, Ada's Beacon, Ada's Compass")?;
+    app.press("label:Linus")?;
+    app.wait_for("text:Waiting for the user")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:Linus's Atlas, Linus's Beacon, Linus's Compass")?;
+    Ok(())
+}
+
+#[test]
+fn pagination_keeps_the_previous_page_while_the_next_loads() -> Result<(), String> {
+    let mut app = app();
+    settle(&mut app, 1000);
+    app.wait_for("text:Row 1, Row 2, Row 3, Row 4, Row 5")?;
+    app.press("label:Next lab page")?;
+    app.wait_for("text:Showing page 1 while page 2 loads")?;
+    assert!(app.screen().shows("Row 1, Row 2, Row 3, Row 4, Row 5"));
+    settle(&mut app, 1000);
+    app.wait_for("text:Row 6, Row 7, Row 8, Row 9, Row 10")?;
+    app.wait_for("text:Page 2 of 5")?;
+    Ok(())
+}
+
+#[test]
+fn the_infinite_query_loads_more_until_the_end() -> Result<(), String> {
+    let mut app = app();
+    settle(&mut app, 1000);
+    app.wait_for("text:1 pages, 5 entries")?;
+    for _ in 0..3 {
+        app.press("label:Load more entries")?;
+        settle(&mut app, 1000);
+    }
+    app.wait_for("text:4 pages, 20 entries · the end")?;
+    app.wait_for("text:Entry 20")?;
+    assert!(!app.screen().enabled("label:Load more entries")?);
+    Ok(())
+}
+
+#[test]
+fn an_optimistic_add_rolls_back_when_the_server_refuses() -> Result<(), String> {
+    let mut app = app();
+    settle(&mut app, 1000);
+    app.wait_for("text:Write the brief")?;
+    app.press("label:Force failure")?;
+    app.type_text("label:New todo", "Ship it")?;
+    app.press("label:Add todo")?;
+    app.wait_for("text:Ship it")?;
+    app.wait_for("id:query_lab-mutation >> text:Saving")?;
+    settle(&mut app, 2000);
+    app.wait_for("text:Rolled back: the server refused “Ship it”")?;
+    assert!(!app.screen().shows("Ship it"));
+    assert!(app.screen().shows("Write the brief"));
+    Ok(())
+}
+
+#[test]
+fn an_optimistic_add_is_kept_when_the_server_accepts() -> Result<(), String> {
+    let mut app = app();
+    settle(&mut app, 1000);
+    app.type_text("label:New todo", "Ship it")?;
+    app.press("label:Add todo")?;
+    app.wait_for("text:Saving")?;
+    settle(&mut app, 2000);
+    app.wait_for("text:Mutation saved")?;
+    app.wait_for("text:Ship it")?;
+    assert!(!app.screen().shows("Saving"));
+    Ok(())
+}
+
+#[test]
+fn invalidation_refetches_the_shown_details() -> Result<(), String> {
+    let mut app = app();
+    app.press("label:Item 2")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:Item 2, read #1")?;
+    app.press("label:Invalidate details")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:Item 2, read #2")?;
+    Ok(())
+}
+
+#[test]
+fn a_hover_prefetches_so_the_press_shows_at_once() -> Result<(), String> {
+    let mut app = app();
+    app.hover("label:Item 3")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:Item 3 · cached")?;
+    app.wait_for("text:The server read 1 details")?;
+    app.press("label:Item 3")?;
+    app.wait_for("text:Item 3, read #1")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:The server read 1 details")?;
+    Ok(())
+}
+
+#[test]
+fn cancel_drops_a_running_load() -> Result<(), String> {
+    let mut app = app();
+    app.press("label:Start slow load")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:Loading for 1 s")?;
+    app.press("label:Cancel slow load")?;
+    app.wait_for("id:query_lab-cancel >> text:Cancelled")?;
+    settle(&mut app, 4000);
+    app.wait_for("text:Loads the server finished: 0")?;
+    app.wait_for("text:No report yet")?;
+    Ok(())
+}
+
+#[test]
+fn the_inspector_lists_keys_and_removes_one() -> Result<(), String> {
+    let mut app = app();
+    settle(&mut app, 1000);
+    app.wait_for("text:lab::todos")?;
+    app.wait_for("text:lab::feed")?;
+    app.wait_for("text:lab::clock::30s")?;
+    app.hover("label:Item 1")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:lab::detail::1")?;
+    app.press("label:Remove lab::detail::1")?;
+    app.wait_for_gone("text:lab::detail::1", Duration::from_secs(1))?;
+    app.wait_for("text:Item 1")?;
+    Ok(())
+}

@@ -1,0 +1,374 @@
+//! The editor's state: the history (which holds the document), the stroke
+//! being drawn, the tool and its settings, the adjustments, and the view
+//! (zoom, pan). One `Editor` of signals is made per page and copied into
+//! every closure that needs it.
+
+use std::sync::Arc;
+
+use nsh_base::theme;
+use nsh_core::prelude::*;
+
+use super::{
+    doc::{Image, Rect},
+    filters::{self, Adjust},
+    history::{History, LIMIT},
+    paint::{self, Pt},
+};
+
+/// The generated picture's size: small enough that every filter runs on
+/// each slider move.
+pub(crate) const SAMPLE: (u32, u32) = (240, 160);
+
+/// The longest side an opened image keeps.
+pub(crate) const OPEN_MAX: u32 = 800;
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) enum Tool {
+    Brush,
+    Eraser,
+    Line,
+    Rect,
+    Ellipse,
+    Fill,
+    Crop,
+    Pan,
+}
+
+impl Tool {
+    pub const ALL: [Tool; 8] = [
+        Tool::Brush,
+        Tool::Eraser,
+        Tool::Line,
+        Tool::Rect,
+        Tool::Ellipse,
+        Tool::Fill,
+        Tool::Crop,
+        Tool::Pan,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Tool::Brush => "Brush",
+            Tool::Eraser => "Eraser",
+            Tool::Line => "Line",
+            Tool::Rect => "Rectangle",
+            Tool::Ellipse => "Ellipse",
+            Tool::Fill => "Fill",
+            Tool::Crop => "Crop",
+            Tool::Pan => "Pan",
+        }
+    }
+
+    /// Whether a drag spans two corners (previewed, then drawn on release).
+    pub fn spans(self) -> bool {
+        matches!(self, Tool::Line | Tool::Rect | Tool::Ellipse | Tool::Crop)
+    }
+}
+
+/// The swatches' colors, from the theme: the palette follows the app's.
+pub(crate) const SWATCHES: usize = 8;
+
+pub(crate) fn swatch_color(i: usize) -> Hsla {
+    let t = theme();
+    let token = [
+        t.foreground,
+        t.background,
+        t.chart_1,
+        t.chart_2,
+        t.chart_3,
+        t.chart_4,
+        t.chart_5,
+        t.destructive,
+    ][i % SWATCHES];
+    color(token)
+}
+
+fn rgba8(c: Hsla) -> [u8; 4] {
+    let c = Rgba::from(c);
+    [c.r, c.g, c.b, c.a].map(|v| (v * 255.0).round().clamp(0.0, 255.0) as u8)
+}
+
+/// A drag in progress: where it began and where it is, in document pixels,
+/// and its last spot on screen (for panning).
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) struct Drag {
+    pub start: Pt,
+    pub now: Pt,
+    pub screen: Pt,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct Editor {
+    pub history: Signal<History>,
+    /// The document with the stroke being drawn, until it is committed.
+    pub working: Signal<Option<Arc<Image>>>,
+    pub tool: Signal<Tool>,
+    pub swatch: Signal<usize>,
+    pub size: Signal<f64>,
+    pub brightness: Signal<f64>,
+    pub contrast: Signal<f64>,
+    pub saturation: Signal<f64>,
+    pub blur: Signal<f64>,
+    pub grayscale: Signal<bool>,
+    pub sepia: Signal<bool>,
+    pub invert: Signal<bool>,
+    /// Shows the document without the adjustments.
+    pub before: Signal<bool>,
+    pub zoom: Signal<f32>,
+    /// Where the document's top left corner sits in the stage, in points.
+    pub pan: Signal<Pt>,
+    pub stage: Signal<Pt>,
+    pub drag: Signal<Option<Drag>>,
+    /// The crop rectangle waiting for Apply.
+    pub crop: Signal<Option<Rect>>,
+    pub status: Signal<String>,
+}
+
+impl Editor {
+    pub fn new() -> Editor {
+        let image = Image::sample(SAMPLE.0, SAMPLE.1);
+        Editor {
+            history: signal(History::new("Generated image", image, LIMIT)),
+            working: signal(None),
+            tool: signal(Tool::Brush),
+            swatch: signal(2),
+            size: signal(6.0),
+            brightness: signal(0.0),
+            contrast: signal(0.0),
+            saturation: signal(0.0),
+            blur: signal(0.0),
+            grayscale: signal(false),
+            sepia: signal(false),
+            invert: signal(false),
+            before: signal(false),
+            zoom: signal(1.0),
+            pan: signal((0.0, 0.0)),
+            stage: signal((0.0, 0.0)),
+            drag: signal(None),
+            crop: signal(None),
+            status: signal("Generated a 240 × 160 image".to_owned()),
+        }
+    }
+
+    pub fn adjust(&self) -> Adjust {
+        Adjust {
+            brightness: self.brightness.get() as i32,
+            contrast: self.contrast.get() as i32,
+            saturation: self.saturation.get() as i32,
+            blur: self.blur.get() as u32,
+            grayscale: self.grayscale.get(),
+            sepia: self.sepia.get(),
+            invert: self.invert.get(),
+        }
+    }
+
+    pub fn reset_adjust(&self) {
+        for s in [self.brightness, self.contrast, self.saturation, self.blur] {
+            s.set(0.0);
+        }
+        for s in [self.grayscale, self.sepia, self.invert] {
+            s.set(false);
+        }
+    }
+
+    /// The committed document.
+    pub fn current(&self) -> Arc<Image> {
+        self.history.with(|h| h.current())
+    }
+
+    /// The document as drawn: with the stroke in progress.
+    pub fn document(&self) -> Arc<Image> {
+        self.working.get().unwrap_or_else(|| self.current())
+    }
+
+    /// The document with the adjustments baked in: what export writes.
+    pub fn baked(&self) -> Image {
+        filters::apply(&self.current(), &self.adjust())
+    }
+
+    /// The color the tool paints with; the eraser clears to transparent.
+    pub fn ink(&self) -> [u8; 4] {
+        match self.tool.get_untracked() {
+            Tool::Eraser => [0; 4],
+            _ => rgba8(swatch_color(self.swatch.get_untracked())),
+        }
+    }
+
+    pub fn width(&self) -> f32 {
+        self.size.get_untracked() as f32
+    }
+
+    /// Records `image` as an edit called `label`, refitting the view when
+    /// the document's size changed.
+    pub fn commit(&self, label: &str, image: Image) {
+        let resized = self.history.with_untracked(|h| {
+            let c = h.current();
+            (c.w, c.h) != (image.w, image.h)
+        });
+        self.working.set(None);
+        self.history.update(|h| h.push(label, image));
+        self.status.set(format!("{label} · step added"));
+        if resized {
+            self.fit();
+        }
+    }
+
+    /// Applies a transform of the whole document as one edit.
+    pub fn transform(&self, label: &str, f: impl Fn(&Image) -> Image) {
+        let next = f(&self.current());
+        self.crop.set(None);
+        self.commit(label, next);
+    }
+
+    /// Moves through the history; the view refits when the size differs.
+    pub fn travel(&self, step: impl FnOnce(&mut History)) {
+        let before = self.current();
+        self.history.update(step);
+        self.working.set(None);
+        self.crop.set(None);
+        let after = self.current();
+        if (before.w, before.h) != (after.w, after.h) {
+            self.fit();
+        }
+    }
+
+    /// Bakes the adjustments into the document and resets the sliders.
+    pub fn apply_adjust(&self) {
+        let a = self.adjust();
+        if a.is_identity() {
+            return;
+        }
+        self.commit(&format!("Adjust: {}", a.summary()), self.baked());
+        self.reset_adjust();
+        self.before.set(false);
+    }
+
+    /// Zooms so the document fits the stage, centered.
+    pub fn fit(&self) {
+        let (sw, sh) = self.stage.get_untracked();
+        if sw <= 0.0 || sh <= 0.0 {
+            return;
+        }
+        let doc = self.current();
+        let (w, h) = (doc.w as f32, doc.h as f32);
+        let z = ((sw - 24.0) / w).min((sh - 24.0) / h).clamp(0.05, 16.0);
+        self.zoom.set(z);
+        self.pan.set(((sw - w * z) / 2.0, (sh - h * z) / 2.0));
+    }
+
+    /// Zooms by `factor` about the stage's center.
+    pub fn zoom_by(&self, factor: f32) {
+        let z = self.zoom.get_untracked();
+        let next = (z * factor).clamp(0.05, 16.0);
+        let (sw, sh) = self.stage.get_untracked();
+        let (cx, cy) = (sw / 2.0, sh / 2.0);
+        let k = next / z;
+        self.pan
+            .update(|p| *p = (cx - (cx - p.0) * k, cy - (cy - p.1) * k));
+        self.zoom.set(next);
+    }
+
+    /// A stage point in document pixels.
+    pub fn doc_point(&self, at: Pt) -> Pt {
+        let (p, z) = (self.pan.get_untracked(), self.zoom.get_untracked());
+        ((at.0 - p.0) / z, (at.1 - p.1) / z)
+    }
+
+    /// A finger or button went down on the stage at `at`.
+    pub fn press(&self, at: Pt) {
+        let d = self.doc_point(at);
+        self.drag.set(Some(Drag {
+            start: d,
+            now: d,
+            screen: at,
+        }));
+        match self.tool.get_untracked() {
+            Tool::Brush | Tool::Eraser => {
+                let mut img = (*self.current()).clone();
+                paint::stamp(&mut img, d, self.width() / 2.0, self.ink());
+                self.working.set(Some(Arc::new(img)));
+            }
+            Tool::Fill => {
+                let mut img = (*self.current()).clone();
+                if paint::flood_fill(&mut img, d, self.ink(), 48) > 0 {
+                    self.commit("Fill", img);
+                }
+            }
+            Tool::Crop => self.crop.set(None),
+            _ => {}
+        }
+    }
+
+    /// The pointer moved to `at` while down.
+    pub fn moved(&self, at: Pt) {
+        let Some(drag) = self.drag.get_untracked() else {
+            return;
+        };
+        let d = self.doc_point(at);
+        match self.tool.get_untracked() {
+            Tool::Brush | Tool::Eraser => {
+                let (width, ink) = (self.width(), self.ink());
+                self.working.update(|w| {
+                    if let Some(img) = w {
+                        paint::segment(Arc::make_mut(img), drag.now, d, width, ink);
+                    }
+                });
+            }
+            Tool::Pan => self
+                .pan
+                .update(|p| *p = (p.0 + at.0 - drag.screen.0, p.1 + at.1 - drag.screen.1)),
+            _ => {}
+        }
+        self.drag.set(Some(Drag {
+            now: d,
+            screen: at,
+            ..drag
+        }));
+    }
+
+    /// The pointer lifted: strokes and shapes become history steps, a crop
+    /// waits for Apply.
+    pub fn release(&self) {
+        let Some(drag) = self.drag.get_untracked() else {
+            return;
+        };
+        self.drag.set(None);
+        let tool = self.tool.get_untracked();
+        let (a, b, width, ink) = (drag.start, drag.now, self.width(), self.ink());
+        let mut img = (*self.current()).clone();
+        match tool {
+            Tool::Brush | Tool::Eraser => {
+                if let Some(done) = self.working.get_untracked() {
+                    self.commit(tool.name(), (*done).clone());
+                }
+            }
+            Tool::Line => {
+                paint::segment(&mut img, a, b, width, ink);
+                self.commit("Line", img);
+            }
+            Tool::Rect => {
+                paint::rect_outline(&mut img, a, b, width, ink);
+                self.commit("Rectangle", img);
+            }
+            Tool::Ellipse => {
+                paint::ellipse_outline(&mut img, a, b, width, ink);
+                self.commit("Ellipse", img);
+            }
+            Tool::Crop => {
+                let r = Rect::spanning(a, b, img.w, img.h);
+                self.crop.set(r);
+                if let Some(r) = r {
+                    self.status
+                        .set(format!("Crop {} × {} at {}, {}", r.w, r.h, r.x, r.y));
+                }
+            }
+            Tool::Fill | Tool::Pan => {}
+        }
+    }
+
+    pub fn apply_crop(&self) {
+        if let Some(r) = self.crop.get_untracked() {
+            self.transform("Crop", |img| img.crop(r));
+        }
+    }
+}

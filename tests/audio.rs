@@ -1,0 +1,329 @@
+//! The audio page's tests, on a manual clock: the clip's playhead and the
+//! live input move only when a test runs the clock; drags select, scrub
+//! and set the gain as a pointer would. The fake speaker records what the
+//! clip player asks of the real one; a silent backend leaves the clock.
+
+use std::{sync::Arc, time::Duration};
+
+use nsh_core::{
+    Size,
+    audio::{AudioBackend, AudioCommand, AudioError, AudioEvent, AudioSink},
+    prelude::*,
+};
+use nsh_engine::{Clock, EngineConfig, Root};
+use nsh_starter::showcase::audio::audio_page;
+use nsh_testing::{DragOptions, Headless};
+
+#[component]
+fn PageRoot() -> impl IntoElement {
+    audio_page()
+}
+
+fn app() -> Headless {
+    start(None)
+}
+
+/// A machine with no sound: every player fails as it opens.
+struct NoSpeaker;
+
+impl AudioBackend for NoSpeaker {
+    fn available(&self) -> bool {
+        false
+    }
+
+    fn command(&self, command: AudioCommand, events: &AudioSink) {
+        if matches!(command, AudioCommand::Open { .. }) {
+            events.send(AudioEvent::Failed {
+                error: AudioError::Unavailable,
+                message: "no speaker".into(),
+            });
+        }
+    }
+}
+
+fn start(audio: Option<Arc<dyn AudioBackend>>) -> Headless {
+    let mut app = Headless::start(EngineConfig {
+        viewport: Size::new(px(1024.0), px(2000.0)),
+        clock: Clock::manual(std::time::SystemTime::UNIX_EPOCH),
+        audio,
+        ..EngineConfig::new(Root::of::<PageRoot>())
+    })
+    .expect("the engine starts");
+    app.wait_for("text:0.00 s of 6.00 s")
+        .expect("the page opens");
+    app
+}
+
+fn drag(app: &mut Headless, selector: &str, dx: f32) -> Result<(), String> {
+    app.drag(selector, point(px(dx), px(0.0)), DragOptions::default())
+}
+
+/// The seconds a readout starts with, as "1.25 s of 6.00 s" does.
+fn seconds_in(app: &mut Headless, id: &str) -> f64 {
+    let shown = app
+        .screen()
+        .texts()
+        .into_iter()
+        .find(|t| t.contains(" of 6.00 s"))
+        .map(str::to_owned)
+        .unwrap_or_else(|| panic!("{id} on screen"));
+    shown
+        .split(' ')
+        .next()
+        .and_then(|s| s.parse().ok())
+        .expect("a number of seconds")
+}
+
+#[test]
+fn play_moves_the_playhead_on_the_clock_and_stops_at_the_end() -> Result<(), String> {
+    let mut app = app();
+    app.press("role:button[Play]")?;
+    app.run_for(Duration::from_secs(1))?;
+    app.wait_for("text:1.00 s of 6.00 s")?;
+    app.press("role:button[Pause]")?;
+    app.run_for(Duration::from_secs(2))?;
+    app.wait_for("text:1.00 s of 6.00 s")?;
+    app.press("role:button[Play]")?;
+    app.run_for(Duration::from_secs(6))?;
+    app.wait_for("text:6.00 s of 6.00 s")?;
+    app.wait_for("role:button[Play]")?;
+    app.press("role:button[Stop]")?;
+    app.wait_for("text:0.00 s of 6.00 s")?;
+    Ok(())
+}
+
+#[test]
+fn the_clip_plays_through_the_speaker_and_the_playhead_follows_it() -> Result<(), String> {
+    let mut app = app();
+    app.press("role:button[Play]")?;
+    app.run_for(Duration::from_secs(1))?;
+    app.press("role:button[Pause]")?;
+    drag(&mut app, "id:audio-waveform", 2.0)?;
+    let calls: Vec<(&str, String, Option<u128>)> = app
+        .audio_calls()
+        .iter()
+        .map(|c| (c.command, c.src.clone(), c.position.map(|p| p.as_millis())))
+        .collect();
+    let src = "asset:/music/voice-clip.wav".to_owned();
+    assert_eq!(calls[0], ("open", src.clone(), None));
+    assert_eq!(calls[1], ("resume", src.clone(), None));
+    assert_eq!(calls[2], ("pause", src.clone(), None));
+    assert_eq!(calls[3].0, "seek");
+    assert!(
+        calls[3].2.is_some_and(|ms| (3_000..3_100).contains(&ms)),
+        "{calls:?}"
+    );
+    // The speaker reaching the end stops the playhead there.
+    app.press("role:button[Play]")?;
+    app.end_audio()?;
+    app.run_for(Duration::from_millis(10))?;
+    app.wait_for("text:6.00 s of 6.00 s")?;
+    app.wait_for("role:button[Play]")?;
+    Ok(())
+}
+
+/// A speaker that says it is 2.5 s in as soon as it plays.
+struct AheadSpeaker;
+
+impl AudioBackend for AheadSpeaker {
+    fn available(&self) -> bool {
+        true
+    }
+
+    fn command(&self, command: AudioCommand, events: &AudioSink) {
+        if matches!(command, AudioCommand::Resume { .. }) {
+            events.send(AudioEvent::Playing);
+            events.send(AudioEvent::Progress {
+                position: Duration::from_millis(2_500),
+                duration: Some(Duration::from_secs(6)),
+            });
+        }
+    }
+}
+
+#[test]
+fn the_playhead_goes_where_the_speaker_says_it_is() -> Result<(), String> {
+    let mut app = start(Some(Arc::new(AheadSpeaker)));
+    app.press("role:button[Play]")?;
+    app.run_for(Duration::from_millis(10))?;
+    let at = seconds_in(&mut app, "the readout");
+    assert!((2.5..2.6).contains(&at), "the playhead is at {at} s");
+    Ok(())
+}
+
+#[test]
+fn without_sound_the_clock_moves_the_playhead() -> Result<(), String> {
+    let mut app = start(Some(Arc::new(NoSpeaker)));
+    app.press("role:button[Play]")?;
+    app.run_for(Duration::from_secs(2))?;
+    app.wait_for("text:2.00 s of 6.00 s")?;
+    app.run_for(Duration::from_secs(5))?;
+    app.wait_for("text:6.00 s of 6.00 s")?;
+    app.wait_for("role:button[Play]")?;
+    Ok(())
+}
+
+#[test]
+fn a_drag_across_the_waveform_selects_a_region() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:No selection")?;
+    drag(&mut app, "id:audio-waveform", 200.0)?;
+    app.wait_for(r"text:/^Selected 3\.\d\d s – 4\.\d\d s · 1\.\d\d s$/")?;
+    app.press("label:Clear selection")?;
+    app.wait_for("text:No selection")?;
+    Ok(())
+}
+
+#[test]
+fn a_tap_on_the_waveform_moves_the_playhead() -> Result<(), String> {
+    let mut app = app();
+    drag(&mut app, "id:audio-waveform", 2.0)?;
+    app.wait_for(r"text:/^3\.\d\d s of 6\.00 s$/")?;
+    app.wait_for("text:No selection")?;
+    Ok(())
+}
+
+#[test]
+fn a_loop_keeps_the_playhead_inside_the_selection() -> Result<(), String> {
+    let mut app = app();
+    drag(&mut app, "id:audio-waveform", -200.0)?;
+    app.wait_for(r"text:/^Selected 1\.\d\d s – 3\.\d\d s/")?;
+    app.press("label:Loop selection")?;
+    app.wait_for("text:/^Looping/")?;
+    app.press("role:button[Play]")?;
+    for _ in 0..6 {
+        app.run_for(Duration::from_millis(700))?;
+        let at = seconds_in(&mut app, "audio-position");
+        assert!(
+            (1.7..=3.01).contains(&at),
+            "the playhead left the loop: {at}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn the_overview_scrubs_the_playhead_while_held() -> Result<(), String> {
+    let mut app = app();
+    app.drag_and_hold(
+        "id:audio-overview",
+        point(px(-300.0), px(0.0)),
+        DragOptions::default(),
+    )?;
+    app.wait_for(r"text:/^1\.\d\d s of 6\.00 s$/")?;
+    app.drop_held()?;
+    drag(&mut app, "id:audio-overview", 300.0)?;
+    app.wait_for(r"text:/^4\.\d\d s of 6\.00 s$/")?;
+    Ok(())
+}
+
+#[test]
+fn zoom_scroll_and_fit_change_the_window() -> Result<(), String> {
+    let mut app = app();
+    app.press("label:Zoom in")?;
+    app.wait_for("text:Zoom 2× · 3.00 s shown from 0.00 s")?;
+    app.press("label:Zoom in")?;
+    app.wait_for("text:Zoom 4× · 1.50 s shown from 0.00 s")?;
+    drag(&mut app, "label:Scroll", 2000.0)?;
+    app.wait_for("text:Zoom 4× · 1.50 s shown from 4.50 s")?;
+    app.press("label:Zoom to fit")?;
+    app.wait_for("text:Zoom 1× · 6.00 s shown from 0.00 s")?;
+    drag(&mut app, "id:audio-waveform", 160.0)?;
+    app.press("label:Zoom to selection")?;
+    app.wait_for(r"text:/^Zoom 5\.\d+× · 1\.\d\d s shown from 2\.9\d s$/")?;
+    Ok(())
+}
+
+#[test]
+fn the_live_meter_moves_on_the_clock_and_holds_when_stopped() -> Result<(), String> {
+    let mut app = app();
+    app.run_for(Duration::from_secs(1))?;
+    app.wait_for(r"text:/^RMS -\d+\.\d · Peak -\d+\.\d · Hold -\d+\.\d dBFS$/")?;
+    app.press("role:button[Stop input]")?;
+    let frozen = app
+        .screen()
+        .texts()
+        .into_iter()
+        .find(|t| t.starts_with("RMS"))
+        .map(str::to_owned)
+        .ok_or("the levels show")?;
+    app.run_for(Duration::from_secs(2))?;
+    app.wait_for(&format!("text:{frozen}"))?;
+    app.press("role:button[Start input]")?;
+    app.wait_for("role:button[Stop input]")?;
+    Ok(())
+}
+
+#[test]
+fn too_much_gain_clips_and_the_latch_resets() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:+0 dB")?;
+    app.wait_for("text:No clipping")?;
+    drag(&mut app, "label:Input gain", 2000.0)?;
+    app.wait_for("text:+24 dB")?;
+    app.run_for(Duration::from_secs(1))?;
+    app.wait_for("text:Clipped")?;
+    // The latch stays lit after the gain comes down, until reset.
+    drag(&mut app, "label:Input gain", -4000.0)?;
+    app.wait_for("text:-24 dB")?;
+    app.run_for(Duration::from_secs(1))?;
+    app.wait_for("text:Clipped")?;
+    app.press("label:Reset clip")?;
+    app.wait_for("text:No clipping")?;
+    Ok(())
+}
+
+#[test]
+fn the_spectrum_finds_the_tone_in_bars_and_line() -> Result<(), String> {
+    let mut app = app();
+    app.press("text:Tone")?;
+    app.run_for(Duration::from_secs(1))?;
+    app.wait_for(r"text:/^Loudest band near (4\d\d|5\d\d) Hz$/")?;
+    app.press("text:Line")?;
+    app.run_for(Duration::from_millis(200))?;
+    app.wait_for(r"text:/^Loudest band near (4\d\d|5\d\d) Hz$/")?;
+    app.press("text:Voice")?;
+    app.run_for(Duration::from_secs(1))?;
+    app.wait_for("text:/^Loudest band near|^Spectrum quiet/")?;
+    Ok(())
+}
+
+/// The microphone source on a fake recorder: chunks it delivers reach the
+/// meter (a full-scale chunk lights the clip latch), and a refused
+/// permission says so. One test, as the fake is the process's one recorder.
+///
+/// Seen to fail: `mic::sink` dropping every chunk failed at the clip latch;
+/// `start_mic` ignoring the start's error failed at the refusal.
+#[test]
+fn the_microphone_feeds_the_meter_and_reports_a_refusal() -> Result<(), String> {
+    use nsh_microphone::{AudioChunk, ErrorKind, FakeBackend, PermissionState, Recorder};
+
+    let fake = FakeBackend::new();
+    nsh_starter::services::microphone::use_recorder_for_process(Recorder::with_backend(
+        fake.clone(),
+    ));
+    let mut app = app();
+    app.press("text:Microphone")?;
+    app.wait_for("text:Recording from the microphone")?;
+    app.wait_for("text:No clipping")?;
+    assert!(fake.push_chunk(AudioChunk {
+        data: vec![i16::MAX; 1_600],
+        sample_rate: 16_000,
+        channels: 1,
+    }));
+    app.run_for(Duration::from_millis(200))?;
+    app.wait_for("text:Clipped")?;
+
+    // Back to the voice: the recording ends.
+    app.press("text:Voice")?;
+    app.run_for(Duration::from_millis(100))?;
+    assert!(!fake.recording());
+
+    fake.set_check_permissions(Ok(PermissionState::Denied));
+    app.press("text:Microphone")?;
+    app.wait_for(&format!(
+        "text:Microphone unavailable: {}",
+        ErrorKind::PermissionDenied.message()
+    ))?;
+    Ok(())
+}
