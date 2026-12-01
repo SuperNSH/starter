@@ -5,8 +5,8 @@ use nsh_core::prelude::*;
 
 use crate::{
     services::logging,
-    shell::{back, chrome, deep_link, palette},
-    store::{config, event_bus, lifecycle, undo},
+    shell::{back, chrome, deep_link, palette, tray},
+    store::{appearance, config, event_bus, lifecycle, session, undo},
 };
 
 /// Wires the app. To add something that must run at launch, add it here.
@@ -30,6 +30,7 @@ pub fn install() {
     // 5. Deep links: the one the app was launched with, then every later one.
     deep_link::open_pending();
     deep_link::listen();
+    deep_link::listen_second_instances();
 
     // 6. Config saves leave a line in the log.
     event_bus::subscribe(event_bus::TOPIC_CONFIG_SAVED, |event| {
@@ -41,4 +42,13 @@ pub fn install() {
         };
         logging::log_info(&format!("config saved ({}) for {who}", event.payload));
     });
+
+    // 7. The palette the user picked last time.
+    appearance::restore();
+
+    // 8. The session kept in the secret store.
+    session::restore();
+
+    // 9. The tray icon and Alt+Space on Windows and Linux (macOS: `native::command_bar`).
+    tray::install();
 }

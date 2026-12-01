@@ -59,6 +59,7 @@ fn macos_components(components: &nsh_platform_macos::Components) {
     native::controls::register_macos(components);
     native::kit::register_macos(components);
     native::command_bar::register_macos(components);
+    native::notch::register_macos(components);
 }
 
 /// The application's root: the launch wiring, then the shell on the
@@ -70,6 +71,8 @@ fn macos_components(components: &nsh_platform_macos::Components) {
 pub fn App() -> impl IntoElement {
     app_window()
         .id("main")
+        // Reopens where the user left it, fitted to the displays there are.
+        .restore_bounds(true)
         .title(services::manifest::info().0.to_string())
         .content(|| {
             // Inside the window: keystrokes and the title bar are its own.

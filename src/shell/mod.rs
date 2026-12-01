@@ -18,6 +18,7 @@ pub mod first_run;
 pub mod page;
 pub mod palette;
 pub mod status;
+pub mod tray;
 
 use nsh_base::{nav_stack, theme};
 use nsh_core::{element::ImageSrc, prelude::*};

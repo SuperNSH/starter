@@ -43,9 +43,48 @@ pub fn listen() {
     });
 }
 
+/// The link among a later launch's arguments, if it carries one.
+pub fn link_in(args: &[String]) -> Option<&str> {
+    args.iter()
+        .map(String::as_str)
+        .find(|arg| arg.starts_with(SCHEME))
+}
+
+/// With `"singleInstance"` on (Windows, Linux), a second launch hands its
+/// arguments here and exits: its window comes forward and its link opens.
+pub fn listen_second_instances() {
+    let owner = Owner::current();
+    let window = nsh_core::element::desktop::current_window();
+    spawn(async move {
+        loop {
+            let launch = next_second_instance().await;
+            if !owner.is_live() {
+                break;
+            }
+            window.show();
+            window.focus();
+            if let Some(url) = link_in(&launch.args) {
+                open(url);
+            }
+        }
+    });
+}
+
 /// Opens the launch argument, once, from the shell's install.
 pub fn open_pending() {
     if let Some(url) = PENDING.get() {
         open(url);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_later_launch_carries_its_link_among_other_arguments() {
+        let args = ["--flag".to_owned(), "nsh-starter://items/4".to_owned()];
+        assert_eq!(link_in(&args), Some("nsh-starter://items/4"));
+        assert_eq!(link_in(&["other://x".to_owned()]), None);
     }
 }
