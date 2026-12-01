@@ -95,10 +95,14 @@ pub fn palette_dialog() -> AnyElement {
                 .flex_1()
                 .flex_col()
                 .items_center()
+                .px_4()
                 .bg(move || theme().foreground.opacity(0.25))
                 .child(
                     view()
-                        .w(px(560.0))
+                        .w_full()
+                        .test_id("palette-card")
+                        // Fits a phone: the dialog keeps a gutter either side.
+                        .max_w(px(560.0))
                         .max_h(px(420.0))
                         .flex_col()
                         .overflow_hidden()
