@@ -75,6 +75,25 @@ package:
     nsh package --target android
     nsh package --target web
 
+# The update feed of this version (docs/releasing.md): latest.json, signed
+# with `key`, beside the archives `nsh package` left in .nsh/out, all in
+# .nsh/release to upload together. Needs "updater" in nsh.json.
+#   just update-manifest keys/updates.secret notes.md
+update-manifest key notes='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shopt -s nullglob
+    version=$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' nsh.json)
+    archives=(.nsh/out/*-"$version"-*.tar.gz .nsh/out/*-"$version"-*.zip)
+    if [ ${#archives[@]} -eq 0 ]; then
+        echo "no update archives of $version in .nsh/out: nsh package makes them once nsh.json has \"updater\"" >&2
+        exit 1
+    fi
+    args=(--key "{{key}}" --out .nsh/release)
+    if [ -n "{{notes}}" ]; then args+=(--notes "{{notes}}"); fi
+    nsh update-manifest "${args[@]}" "${archives[@]}"
+    cp "${archives[@]}" .nsh/release/
+
 # Make a new app from this starter: a copy without the demo screens, renamed.
 #   just new-app ../acme acme com.acme.app
 new-app dir name id:
