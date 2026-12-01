@@ -19,6 +19,8 @@ pub struct AppError {
     pub at_ms: f64,
     /// Ids it within the queue (`store::errors::dismiss_error`).
     pub id: u64,
+    /// What caused it, when that is an error of its own.
+    pub cause: Option<Box<AppError>>,
 }
 
 impl AppError {
@@ -30,7 +32,19 @@ impl AppError {
             detail: None,
             at_ms: crate::services::time::now_ms(),
             id: crate::services::id::next_id(),
+            cause: None,
         }
+    }
+
+    /// Records `cause` as what led to this error.
+    pub fn caused_by(mut self, cause: AppError) -> Self {
+        self.cause = Some(Box::new(cause));
+        self
+    }
+
+    /// This error, then each cause under it, outermost first.
+    pub fn chain(&self) -> impl Iterator<Item = &AppError> {
+        std::iter::successors(Some(self), |e| e.cause.as_deref())
     }
 
     /// Attaches the technical `detail`.
@@ -46,7 +60,11 @@ impl std::fmt::Display for AppError {
     }
 }
 
-impl std::error::Error for AppError {}
+impl std::error::Error for AppError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.cause.as_deref().map(|c| c as _)
+    }
+}
 
 impl From<String> for AppError {
     fn from(message: String) -> Self {
@@ -57,5 +75,19 @@ impl From<String> for AppError {
 impl From<nsh_core::storage::StorageFull> for AppError {
     fn from(full: nsh_core::storage::StorageFull) -> Self {
         Self::new("storage", "The app's storage is full").detail(full.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_chain_walks_every_cause_outermost_first() {
+        let error = AppError::new("a", "outer")
+            .caused_by(AppError::new("b", "middle").caused_by(AppError::new("c", "root")));
+        let codes: Vec<_> = error.chain().map(|e| e.code.to_string()).collect();
+        assert_eq!(codes, ["a", "b", "c"]);
+        assert!(std::error::Error::source(&error).is_some());
     }
 }
