@@ -1,0 +1,19 @@
+[package]
+name = "collab-server"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "The WebSocket relay behind the multiuser canvas's Live mode."
+
+# A workspace of its own: the app's build never compiles the server.
+[workspace]
+
+[dependencies]
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync"] }
+tokio-tungstenite = "0.28"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["time"] }

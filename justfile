@@ -40,6 +40,11 @@ smoke:
     nsh test tests/smoke/pages.test.tsx
     just test-tsx
 
+# The multiuser canvas's Live-mode relay on ws://127.0.0.1:<port>/room/<name>.
+# Its own crate and workspace (tools/collab-server); `cargo test` there tests it.
+collab-server port='8787':
+    cargo run --manifest-path tools/collab-server/Cargo.toml --release -- {{port}}
+
 # Desktop run in the AppKit development host; a Rust edit rebuilds and restarts it.
 run-macos:
     nsh run --target macos
