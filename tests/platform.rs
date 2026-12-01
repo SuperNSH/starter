@@ -153,6 +153,15 @@ fn notifications_report_a_platform_that_shows_none() -> Result<(), String> {
     app.wait_for("text:Notifications unavailable here")?;
     app.press("id:platform-notifications-send")?;
     app.wait_for("text:The system took none")?;
+    // The inbox keeps it anyway, unread, marked as the toast's.
+    app.wait_for("text:1 unread")?;
+    app.wait_for("text:/shown as a toast/")?;
+    app.press("id:platform-notifications-send")?;
+    app.wait_for("text:2 unread")?;
+    app.press("id:platform-inbox-read")?;
+    app.wait_for("text:0 unread")?;
+    app.press("id:platform-inbox-clear")?;
+    app.wait_for("text:Nothing in the inbox yet.")?;
     Ok(())
 }
 
