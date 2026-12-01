@@ -75,6 +75,8 @@ pub fn App() -> impl IntoElement {
         .restore_bounds(true)
         .title(services::manifest::info().0.to_string())
         .content(|| {
+            // First, so a panic anywhere after it leaves a report.
+            services::crash_report::install(data_dir());
             // Inside the window: keystrokes and the title bar are its own.
             startup::install();
             view()

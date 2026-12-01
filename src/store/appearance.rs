@@ -7,14 +7,27 @@ use nsh_core::prelude::*;
 use serde_json::Value;
 
 use super::config;
+use super::undo::{self, Change};
+use crate::services::analytics;
 
-/// Flips the appearance between light and dark.
+/// Flips the appearance between light and dark, as an undoable step.
 pub fn toggle() {
-    if dark() {
-        set_color_scheme(Appearance::Light);
+    let was_dark = untracked(dark);
+    undo::record("Theme change", Change::Dark(was_dark));
+    set_dark(!was_dark);
+    analytics::track(
+        "theme_change",
+        serde_json::json!({ "theme": if was_dark { "light" } else { "dark" } }),
+    );
+}
+
+/// Draws the app dark or light (undo's way back; records nothing).
+pub fn set_dark(on: bool) {
+    set_color_scheme(if on {
+        Appearance::Dark
     } else {
-        set_color_scheme(Appearance::Dark);
-    }
+        Appearance::Light
+    });
 }
 
 /// One palette the app offers: its stored key, its name, and its theme file
@@ -123,9 +136,27 @@ fn merge(into: &mut Value, over: &Value) {
     }
 }
 
-/// Draws the app with the palette under `key` and saves the choice. A
-/// palette with one side only switches the appearance to that side.
+/// Draws the app with the palette under `key` and saves the choice, as an
+/// undoable step. A palette with one side only switches the appearance to
+/// that side.
 pub fn set_palette(key: &str) {
+    let Some(palette) = palette_of(key) else {
+        return;
+    };
+    let before = untracked(self::palette);
+    if before != palette.key {
+        undo::record("Palette change", Change::Palette(before));
+        analytics::track(
+            "palette_change",
+            serde_json::json!({ "palette": palette.key }),
+        );
+    }
+    apply_key(palette.key);
+}
+
+/// Draws and saves the palette under `key` (undo's way back; records
+/// nothing).
+pub fn apply_key(key: &str) {
     let Some(palette) = palette_of(key) else {
         return;
     };

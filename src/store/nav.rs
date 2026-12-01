@@ -4,7 +4,11 @@
 
 use nsh_core::prelude::*;
 
-use crate::{routes::Route, store::undo::UndoHistory};
+use crate::{
+    routes::Route,
+    services::analytics,
+    store::undo::{self, Change},
+};
 
 /// The pages pushed over Home, bottom to top.
 #[derive(Default, Clone, PartialEq)]
@@ -27,16 +31,36 @@ pub fn current() -> Route {
         .unwrap_or(Route::Home)
 }
 
-/// Snapshots the stack for undo before a change.
-fn record() {
-    let current = stack().get_untracked().0;
-    global::<UndoHistory>().update(|history| history.record(current));
+/// Snapshots the stack for undo before a change, labelled `label`.
+fn record(label: String) {
+    undo::record(label, Change::Nav(stack().get_untracked().0));
+}
+
+/// "Go to Settings": the label of a step to `route`.
+fn go_to(route: Route) -> String {
+    let path = if route == Route::Home {
+        "home".to_owned()
+    } else {
+        route.path()
+    };
+    let mut chars = path.chars();
+    let title: String = chars
+        .next()
+        .map(|first| first.to_uppercase().chain(chars).collect())
+        .unwrap_or_default();
+    format!("Go to {title}")
+}
+
+/// Tells telemetry a page opened (the gate decides whether it is kept).
+fn track_open(route: Route) {
+    analytics::track("page_open", serde_json::json!({ "page": route.path() }));
 }
 
 /// Opens `route` in the place of whatever was pushed (a tab, a sidebar
 /// row, a palette destination, a deep link). A detail brings its parent.
 pub fn open(route: Route) {
-    record();
+    record(go_to(route));
+    track_open(route);
     let pages = match (route.parent(), route) {
         (Some(parent), _) => vec![parent, route],
         (_, Route::Home) => Vec::new(),
@@ -70,7 +94,8 @@ pub fn push_child(route: impl Into<Route>) -> bool {
 /// Pushes `route` over what is open; one already in the stack (a double
 /// tap) is not pushed twice.
 pub fn push(route: Route) {
-    record();
+    record(go_to(route));
+    track_open(route);
     stack().update(|routes| {
         if !routes.0.contains(&route) {
             routes.0.push(route);
@@ -80,7 +105,7 @@ pub fn push(route: Route) {
 
 /// Pops the top page (the shell's back handler), recorded for undo.
 pub fn pop() {
-    record();
+    record("Go back".to_owned());
     stack().update(|routes| {
         routes.0.pop();
     });
@@ -91,7 +116,7 @@ pub fn pop() {
 pub fn truncate(depth: usize) {
     let gone = stack().with_untracked(|routes| routes.0.len() > depth);
     if gone {
-        record();
+        record("Go back".to_owned());
     }
     stack().update(|routes| routes.0.truncate(depth));
 }
