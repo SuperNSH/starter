@@ -222,14 +222,35 @@ pub fn themes() -> Vec<Command> {
         .collect()
 }
 
+/// The owner the commands run under: the app's, not the palette's or the
+/// menu's, which go as the command runs and would end its tasks.
+#[derive(Clone, Copy, PartialEq)]
+struct AppOwner(Owner);
+
+impl Default for AppOwner {
+    fn default() -> Self {
+        Self(Owner::detached())
+    }
+}
+
+/// Takes the current owner (the window's, from `startup`) for [`run`].
+pub fn install() {
+    global::<AppOwner>().set(AppOwner(Owner::current()));
+}
+
 /// Carries out the action `id` names; an unknown id, or one that cannot
 /// run now, does nothing.
 pub fn run(id: &str) {
+    let owner = global::<AppOwner>().get_untracked().0;
+    owner.run(|| run_here(id));
+}
+
+fn run_here(id: &str) {
     if let Some(key) = id.strip_prefix("theme:") {
         appearance::set_palette(key);
         return;
     }
-    let runnable = untracked(|| actions().into_iter().any(|c| c.id == id && c.enabled()));
+    let runnable = actions().into_iter().any(|c| c.id == id && c.enabled());
     if !runnable {
         return;
     }

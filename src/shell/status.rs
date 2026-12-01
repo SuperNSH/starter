@@ -60,11 +60,12 @@ fn error_line() -> String {
 
 /// One small muted segment of the bar.
 fn segment(id: &str, value: impl Fn() -> String + 'static) -> impl IntoElement {
-    text(value)
-        .test_id(id)
-        .text_xs()
-        .number_of_lines(1)
-        .text_color(move || theme().muted_foreground)
+    view().test_id(id).child(
+        text(value)
+            .text_xs()
+            .number_of_lines(1)
+            .text_color(move || theme().muted_foreground),
+    )
 }
 
 pub fn status_bar() -> impl IntoElement {
@@ -116,9 +117,8 @@ pub fn status_bar() -> impl IntoElement {
         // The error takes the free room; it is the one part read out as it
         // changes.
         .child(
-            view().flex_1().child(
+            view().flex_1().test_id("status-error").child(
                 text(error_line)
-                    .test_id("status-error")
                     .text_xs()
                     .number_of_lines(1)
                     .text_color(move || theme().destructive)

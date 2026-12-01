@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 
 use crate::{
     services::logging,
-    shell::{back, chrome, deep_link, menus, palette, tray},
+    shell::{back, chrome, commands, deep_link, menus, palette, tray},
     store::{appearance, config, event_bus, lifecycle, nav, session, undo},
 };
 
@@ -20,6 +20,9 @@ pub fn install() {
     for (n, route) in menus::numbered_pages() {
         on_key(&menus::page_key(n), move |_| nav::open(route));
     }
+
+    // The palette's and the menus' commands run under the window's owner.
+    commands::install();
 
     // 2. The back order: modals first, then pushed pages, then the exit ask.
     back::install();

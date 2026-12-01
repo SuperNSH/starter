@@ -12,6 +12,7 @@ use rust_i18n::t;
 use crate::{
     routes::Route,
     services::auth::AuthUser,
+    shell::commands,
     store::{locale, nav, session},
     ui::popups::{menu_divider, menu_entry, popup_backdrop, popup_surface},
 };
@@ -63,7 +64,11 @@ fn signed_in(user: AuthUser) -> AnyElement {
                 nav::open(Route::Settings)
             })
             .into_element(),
-            menu_entry(locale::text("shell.command.sign_out"), session::sign_out).into_element(),
+            // Through `commands`: the token's removal must outlive the menu.
+            menu_entry(locale::text("shell.command.sign_out"), || {
+                commands::run("action:sign_out")
+            })
+            .into_element(),
         ],
     )
 }
