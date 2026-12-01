@@ -5,8 +5,8 @@ use nsh_core::prelude::*;
 
 use crate::{
     services::logging,
-    shell::{back, chrome, deep_link, palette, tray},
-    store::{appearance, config, event_bus, lifecycle, session, undo},
+    shell::{back, chrome, deep_link, menus, palette, tray},
+    store::{appearance, config, event_bus, lifecycle, nav, session, undo},
 };
 
 /// Wires the app. To add something that must run at launch, add it here.
@@ -17,6 +17,9 @@ pub fn install() {
     on_key("mod+z", move |_| undo::undo());
     on_key("mod+shift+z", move |_| undo::redo());
     on_key(chrome::sidebar_key(), move |_| chrome::toggle_sidebar());
+    for (n, route) in menus::numbered_pages() {
+        on_key(&menus::page_key(n), move |_| nav::open(route));
+    }
 
     // 2. The back order: modals first, then pushed pages, then the exit ask.
     back::install();
