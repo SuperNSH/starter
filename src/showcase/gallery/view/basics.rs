@@ -132,7 +132,9 @@ pub(super) fn buttons_section() -> impl IntoElement {
                     .flex_row()
                     .flex_wrap()
                     .gap_2()
-                    .child(button::button("Primary", || ()))
+                    .child(button::button("Primary", move || {
+                        pressed.update(|n| *n += 1)
+                    }))
                     .child(button::button_with(
                         "Secondary",
                         button::ButtonVariant::Secondary,
