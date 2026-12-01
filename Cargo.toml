@@ -12,14 +12,26 @@ nsh-core = "0.7.1"
 nsh-base = "0.7.1"
 nsh-query = { path = "vendor/nsh-query" }
 nsh-form = { path = "vendor/nsh-form" }
+nsh-secure-storage = { path = "vendor/nsh-secure-storage" }
+nsh-microphone = { path = "vendor/nsh-microphone" }
 chrono = { version = "0.4.45", default-features = false, features = ["std"] }
 log = "0.4"
 env_logger = "0.11"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+zune-jpeg = "0.5.15"
 rust-i18n = "4"
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3.106"
+wasm-bindgen = "=0.2.129"
+web-sys = { version = "0.3.106", features = ["BinaryType", "CloseEvent", "Event", "MessageEvent", "WebSocket"] }
+
 [target.'cfg(target_os = "ios")'.dependencies]
+objc2-intents = { version = "0.3.2", default-features = false, features = ["std", "block2", "INFocusStatus", "INFocusStatusCenter"] }
 nsh-platform-ios = { version = "0.7.1", default-features = false }
 objc2 = "0.6.5"
 objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["std", "UIResponder", "UIView", "UIWindow", "UIScrollView", "UIGeometry"] }
@@ -30,9 +42,14 @@ block2 = "0.6"
 nsh-platform-linux = { version = "0.7.1", default-features = false }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+objc2-io-bluetooth = { version = "0.3.2", default-features = false, features = ["std", "objc2", "objc2-foundation", "Bluetooth", "IOBluetoothDevice", "IOBluetoothHostController", "IOBluetoothObject"] }
+objc2-intents = { version = "0.3.2", default-features = false, features = ["std", "block2", "INFocusStatus", "INFocusStatusCenter"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFArray", "CFDictionary", "CFNumber", "CFString"] }
+objc2-io-kit = { version = "0.3.2", default-features = false, features = ["std", "ps"] }
 nsh-platform-macos = { version = "0.7.1", default-features = false }
 
 [target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Power"] }
 nsh-platform-windows = { version = "0.7.1", default-features = false }
 
 [dev-dependencies]
