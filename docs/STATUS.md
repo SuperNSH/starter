@@ -4,6 +4,28 @@ What is done, what was verified how (command + evidence path under
 `docs/evidence/<area>/`), and what is NOT verified. A claim with no evidence
 is unverified. Every area updates its own section as it lands work.
 
+## gpui-starter parity, final pass (2026-12-02)
+
+Closed the gaps the first pass left: live multiuser (`tools/collab-server`, native and browser WebSocket), real audio in Music and the Audio clip player, JPEG and the phone layout in the image editor, real system values (`src/native/system/`, including Bluetooth, Focus and brightness on macOS), the notch floater, click-through and always-on-top windows, a click-through desktop clock.
+
+- Gates on the merged tree: fmt 0; clippy 0 (`--all-targets`; `--lib` for wasm32, aarch64-apple-ios-sim and x86_64-pc-windows-gnu); `cargo test` 552 passed; collab-server 5 passed; `nsh check`, `nsh build` with no warning; smoke `app` 2, `pages` 1 (30 pages), `vision/showcase_light` 1; remote-screen 9/9.
+- End to end: the native engines and headless Chrome (`tests/vision/multiuser_live.test.tsx`) synced through the real collab server.
+- Real on this Mac (read only): battery, volume, Wi-Fi, low power mode, brightness 25 % (DisplayServices). Bluetooth and Focus read only after the user's press; not pressed in any test, so their prompts and values are unverified.
+- Platform runs: macOS (dark and light), iOS simulator and web passed before this pass's last merges; Android: see below.
+- Not verified: hearing the audio (tests use a fake speaker), a real brightness write, Bluetooth and Focus after the prompts, the notch floater's look (only open and close were tested), iOS with the Communication Notifications entitlement on a device, Windows and Linux at run time.
+- Out: Wayland layer-shell widgets (NSH's Linux backend has no layer-shell and keeps its GTK windows private).
+
+## gpui-starter parity pass (2026-11-26)
+
+13 new showcase screens (infinite_canvas, multiuser, shaders, image_editor, analytics, music, audio, ai_chat, tutorial, errors, query_lab, system, floating), the gallery's six new sections, palettes, secure session storage, microphone input, the Windows/Linux tray and Alt+Space, single instance, window bounds, the notification inbox. Map: `docs/gpui-starter-parity.md`.
+
+- Gates: fmt 0; clippy 0 (`--all-targets`; `--lib` for wasm32 and aarch64-apple-ios-sim); `cargo test` 504 passed; `nsh check`, `nsh build` with no warning; smoke `app` 2 and `pages` 1 passed (30 pages, headless and `--target macos`); remote-screen 9/9; a generated app (`scripts/new-app.sh`): fmt, clippy, 68 tests.
+- Each new screen test was seen to fail once against a deliberate break (the agents' reports; mine: palette save and restore, session resume and sign-out, inbox, tutorial persistence, microphone sink and refusal).
+- Looked at on macOS (dark, 1280): all 13 new screens from `nsh test --target macos tests/smoke/pages.test.tsx` (`docs/evidence/shell/smoke/`). Fixed from them: the System battery bar and the gallery's upload bar (a fraction given to a percentage control), the Analytics legend running past its card, the infinite canvas opening on empty space (home zoom 64 %, closer clusters).
+- Found by the smoke run and fixed: the Audio page wrote a signal after unmount, and cancelled another page's recording through the shared recorder.
+- Not verified: light mode and phone widths of the new screens; iOS, Android, Windows, Linux and web on screen; a real microphone, Keychain write, tray, global shortcut, second-instance launch and window-bounds restore on a device (each is covered headless only, or by unit tests); 20k-note frame times.
+- `nsh-secure-storage` and `nsh-microphone` 0.1.0 on crates.io require NSH 0.6, so their 0.7.1 sources are vendored, as nsh-query and nsh-form are.
+
 ## NSH 0.7.1 (2026-11-25)
 
 - Crates from crates.io; the CLI built with `cargo install nsh-cli --version 0.7.1` (f78eace, the tag's commit). Logs: `docs/evidence/project/nsh-0.7.1/`.

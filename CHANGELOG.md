@@ -7,6 +7,25 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Live multiuser**: `tools/collab-server`, a WebSocket relay (`just collab-server`); the Multiuser page's Live mode syncs through it on native (`tungstenite`) and the web (the browser's WebSocket), with reconnect, backoff and offline replay.
+- **Real audio** in Music and the Audio clip player (`audio_player`, synthesized loops in `assets/music/`); **JPEG** in the image editor (`zune-jpeg`, EXIF orientation); the image editor fits a phone's width.
+- **Real system values** (`src/native/system/`): macOS battery, volume, Wi-Fi, low power mode, brightness (private DisplayServices, badged), Bluetooth (IOBluetooth, after the user asks) and Focus (`INFocusStatusCenter`); iOS, Linux and Windows sources. The **notch floater** (`src/native/notch/`), click-through and always-on-top popped-out windows, and a click-through desktop clock.
+- **gpui-starter parity: 13 new demo screens** under `src/showcase/`, each with its own `tests/<screen>.rs`. Infinite canvas: 1k/5k/20k procedural notes, a grid spatial index for culling, three levels of detail, a minimap, selection and editing, fly-to, a perf HUD. Multiuser canvas: last-writer-wins registers with Lamport stamps and tombstones, three demo peers, presence and follow, a network simulator with offline replay, a conflict demo, the op log. Shaders: four WGSL programs and a CPU 3D model viewer with an OBJ parser. Image editor: brush, shapes, fill, crop, rotate, flip, adjustments, history, PNG open and export. Analytics, Music, Audio, AI chat, Tutorial, Error playground, Query lab, System widgets and Floating UI.
+- The gallery's Layout, Loading, Messaging, Media, Markdown and Theme sections.
+- **Palettes**: 23 theme families converted from gpui-starter (`tools/themes/convert.py` → `themes/presets/`), picked in Settings or the tray, set while the app runs, saved and restored (`store::appearance`).
+- **Secure storage**: the session token in the platform's secret store through `nsh-secure-storage` (`services::secrets`); a relaunch resumes the session (`store::session::restore`, `tests/session.rs`).
+- **Microphone**: the Audio page's live input records through `nsh-microphone` (`services::microphone`), with the usage descriptions, the macOS entitlement and Android's `RECORD_AUDIO` in `nsh.json`.
+- On Windows and Linux, a tray icon (`shell::tray`) and Alt+Space; `"singleInstance"` with the second launch's link forwarded (`deep_link::listen_second_instances`); the main window reopens where it was left (`restore_bounds`).
+- A notification inbox with a toast fallback (`store::inbox`, the Platform page's notifications card).
+- `ui::controls::slider_named`, `AppError::caused_by` and `AppError::chain`, `config::peek` (a read that saves no migration), and the config's `palette`, `remember_session` and `tutorial_dismissed`.
+
+### Fixed
+
+- `tests/remote_screen.rs` finds the sibling `nsh-query`/`nsh-form` checkouts under either name (`../nsh-query` or `../query`) and replaces a dead link.
+- `scripts/new-app.sh` drops every demo screen's test file, read from `src/showcase`, rather than a fixed list.
+
+### Added (template screens)
+
 - Two template screens a new app keeps. **Items** (`src/pages/items/`): a list on `nsh-query` over the fake API, with skeletons, an error with Retry, an empty state, and a row that opens the item (pushed on phones, presented by the list on desktop widths); links `items` and `items/<id>`. **Sign in** (`src/pages/sign_in/`): an email and password form on `nsh-form` over the new `store::session`, which calls the mock auth seam; field errors, a refusal on the form, the signed-in name and Sign out; link `sign_in`. Settings gains an Account card. Nothing is gated on signing in. Both are translated (`items.*`, `sign_in.*`, `settings.account.*`).
 - `ui::form` (the form glue the demo forms used, moved out of the showcase so pages can use it) and `ui::nav::list_row`.
 - The fake API's empty switch (`set_empty`), `posts()`, and `ApiError::NotFound` for an id that does not exist (it panicked before).
