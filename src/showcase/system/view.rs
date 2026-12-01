@@ -15,6 +15,7 @@ use super::menubar::menubar_preview;
 use super::metrics::Metrics;
 use super::platform::Platform;
 use super::source::{Capability, Control, Simulated, SystemOp, SystemSource, SystemState};
+use crate::native::system::metrics::Sampler;
 use crate::ui;
 
 /// The page's shared state: every part takes this handle.
@@ -24,6 +25,8 @@ pub(crate) struct System {
     pub state: Signal<SystemState>,
     source: Stored<Box<dyn SystemSource>>,
     pub metrics: Signal<Metrics>,
+    /// The machine's metrics thread; `None` keeps them simulated.
+    sampler: Stored<Option<Sampler>>,
     /// The app clock's wall time, in Unix milliseconds.
     pub now_ms: Signal<f64>,
     pub board: Signal<Board>,
@@ -87,7 +90,8 @@ impl System {
         self.now_ms.set(nsh_core::time::unix_ms());
         self.source.with(|s| s.tick(1.0));
         self.sync();
-        self.metrics.update(Metrics::step);
+        self.sampler
+            .with(|sampler| self.metrics.update(|m| m.tick(sampler.as_ref())));
     }
 }
 
@@ -100,12 +104,23 @@ pub fn system_page() -> impl IntoElement {
     if bluetooth_remembered() {
         source.allow(Control::Bluetooth);
     }
+    // The machine's metrics only where its controls are read too: tests
+    // stay simulated.
+    let sampler = (!crate::services::system::simulated_for_process())
+        .then(Sampler::start)
+        .flatten();
+    let metrics = if sampler.is_some() {
+        Metrics::live()
+    } else {
+        Metrics::new()
+    };
     let initial = source.read();
     let gated = Gated::of(&*source);
     let sys = System {
         state: signal(initial),
         source: stored(source),
-        metrics: signal(Metrics::new()),
+        metrics: signal(metrics),
+        sampler: stored(sampler),
         now_ms: signal(nsh_core::time::unix_ms()),
         board: signal(load_board()),
         gated: signal(gated),

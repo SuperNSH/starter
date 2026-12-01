@@ -15,6 +15,7 @@ use nsh_core::{
 };
 
 use super::catalog::WidgetSize;
+use super::controls::capability_badge;
 use super::metrics::{Metrics, rate};
 use super::source::battery_line;
 use super::view::System;
@@ -161,20 +162,23 @@ pub(crate) fn metric_widget(
             .with(|m| m.down.iter().copied().fold(500.0, f64::max)),
         _ => 100.0,
     };
-    let (tint, id, label): (fn() -> AdaptiveColor, _, _) = match meter {
+    let (tint, id, source_id, label): (fn() -> AdaptiveColor, _, _, _) = match meter {
         Meter::Cpu => (
             || theme().chart_1,
             "system-widget-cpu",
+            "system-widget-cpu-source",
             "CPU load, last 40 seconds",
         ),
         Meter::Memory => (
             || theme().chart_2,
             "system-widget-memory",
+            "system-widget-memory-source",
             "Memory in use, last 40 seconds",
         ),
         Meter::Network => (
             || theme().chart_3,
             "system-widget-network",
+            "system-widget-network-source",
             "Network traffic, last 40 seconds",
         ),
     };
@@ -228,17 +232,27 @@ pub(crate) fn metric_widget(
         .flex_col()
         .justify_between()
         .gap_2()
-        .child(if meter == Meter::Network {
-            text(value)
-                .text_sm()
-                .font_weight(FontWeight::MEDIUM)
-                .tabular_nums()
-                .test_id(id)
-                .text_color(move || theme().foreground)
-                .into_element()
-        } else {
-            figure(value, id).into_element()
-        })
+        .child(
+            view()
+                .flex_row()
+                .items_start()
+                .justify_between()
+                .gap_2()
+                .child(if meter == Meter::Network {
+                    text(value)
+                        .text_sm()
+                        .font_weight(FontWeight::MEDIUM)
+                        .tabular_nums()
+                        .test_id(id)
+                        .text_color(move || theme().foreground)
+                        .into_element()
+                } else {
+                    figure(value, id).into_element()
+                })
+                .child(view().test_id(source_id).child(capability_badge(
+                    sys.metrics.with_untracked(|m| m.capability()),
+                ))),
+        )
         .child(chart)
 }
 

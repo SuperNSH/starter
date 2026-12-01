@@ -30,6 +30,9 @@ js-sys = "0.3.106"
 wasm-bindgen = "=0.2.129"
 web-sys = { version = "0.3.106", features = ["BinaryType", "CloseEvent", "Event", "MessageEvent", "WebSocket"] }
 
+[target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
+sysinfo = { version = "0.36", default-features = false, features = ["system", "network"] }
+
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2-intents = { version = "0.3.2", default-features = false, features = ["std", "block2", "INFocusStatus", "INFocusStatusCenter"] }
 nsh-platform-ios = { version = "0.7.1", default-features = false }

@@ -10,6 +10,7 @@ use nsh_core::{
     prelude::*,
 };
 
+use super::controls::capability_badge;
 use super::metrics::Metrics;
 use super::view::System;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
@@ -88,10 +89,23 @@ fn panel(sys: System) -> impl IntoElement {
         .flex_col()
         .gap_3()
         .child(
-            text("System load")
-                .text_sm()
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(move || theme().foreground),
+            view()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .child(
+                    text("System load")
+                        .text_sm()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(move || theme().foreground),
+                )
+                .child(
+                    view()
+                        .test_id("system-menubar-source")
+                        .child(capability_badge(
+                            sys.metrics.with_untracked(|m| m.capability()),
+                        )),
+                ),
         )
         .child(chart_row(
             "CPU",
@@ -111,7 +125,7 @@ fn panel(sys: System) -> impl IntoElement {
             ),
         ))
         .child(
-            text("Simulated metrics, one sample a second")
+            text(sys.metrics.with_untracked(|m| m.note()))
                 .text_xs()
                 .text_color(move || theme().muted_foreground),
         )

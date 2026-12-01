@@ -5,7 +5,8 @@
 //! Windows. A `None` in a [`Reading`] is a value this machine does not
 //! report; [`why_not`] says why. Bluetooth (IOBluetooth) and the Focus
 //! status (Intents) raise privacy prompts, so they are read apart, on the
-//! user's go-ahead.
+//! user's go-ahead. CPU, memory and network load come through `sysinfo`
+//! ([`metrics`]).
 
 #[cfg(target_os = "macos")]
 mod bluetooth;
@@ -19,6 +20,7 @@ mod ios;
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
+pub mod metrics;
 #[cfg(target_os = "windows")]
 mod windows;
 
