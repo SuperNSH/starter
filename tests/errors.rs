@@ -192,3 +192,41 @@ fn the_log_lists_newest_first_and_clears() -> Result<(), String> {
     app.wait_for("text:Nothing raised yet.")?;
     Ok(())
 }
+
+/// A test panic on a background thread: the app's panic hook writes a
+/// crash report into the data folder, the page counts it, the log keeps
+/// the trigger, and the app runs on.
+///
+/// Seen to fail: `crash_report::trigger_test_panic` spawned the thread
+/// without joining it — the count was read before the report existed and
+/// the test failed at the count line.
+#[test]
+fn a_test_panic_writes_a_crash_report_and_the_app_runs_on() -> Result<(), String> {
+    use nsh_starter::services::crash_report;
+    let dir = std::env::temp_dir().join(format!("nsh-starter-errors-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    crash_report::install(Some(dir.clone()));
+    let mut app = Headless::start(EngineConfig {
+        viewport: Size::new(px(1024.0), px(1600.0)),
+        clock: Clock::manual(std::time::SystemTime::UNIX_EPOCH),
+        data_dir: Some(dir.clone()),
+        ..EngineConfig::new(Root::of::<PageRoot>())
+    })
+    .expect("the engine starts");
+    // The boundary test of this binary panics too, in parallel, and the
+    // process's one hook may file that report here as well.
+    app.wait_for("text:/^(No crash reports|[0-9]+ crash reports) on this device/")?;
+    app.press("Trigger test panic")?;
+    app.wait_for("text:/^[1-9][0-9]* crash reports on this device \\(see Diagnostics\\)\\.$/")?;
+    app.wait_for("text:Test panic on a background thread")?;
+    let reports = crash_report::pending(&dir);
+    assert!(
+        reports.iter().any(|r| r.thread == "crash-test"),
+        "{reports:?}"
+    );
+    // The engine survived the panic: another trigger still answers.
+    app.press("Network error")?;
+    app.wait_for("role:alert >> text:Could not reach the server")?;
+    std::fs::remove_dir_all(&dir).unwrap();
+    Ok(())
+}
