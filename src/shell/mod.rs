@@ -9,12 +9,15 @@
 //!
 //! May import: `pages` (the table only), `store`, `ui`, `native`, `routes`.
 
+pub mod account;
 pub mod back;
 pub mod chrome;
 pub mod command_bar;
+pub mod commands;
 pub mod deep_link;
 pub mod error_surface;
 pub mod first_run;
+pub mod menus;
 pub mod page;
 pub mod palette;
 pub mod status;

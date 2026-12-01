@@ -11,7 +11,7 @@ use crate::{
     native::{kit::native_icon_button, soft_edges},
     pages,
     routes::{Content, Frame, Route},
-    shell::{chrome, desktop, palette},
+    shell::{account, chrome, desktop, palette},
     store::nav,
     ui::{icons, layout, nav::themed_header},
 };
@@ -167,4 +167,7 @@ fn page_header(route: Route) -> impl IntoElement {
                 palette::toggle,
             ))
         })
+        // The desktop shell's toolbar only: phones reach the account
+        // through Settings.
+        .child(when(desktop, account::account_menu))
 }
