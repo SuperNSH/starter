@@ -284,3 +284,151 @@ fn the_gallery_renders_at_desktop_width() -> Result<(), String> {
     app.wait_for("text:/^Every control of the app's own library/")?;
     Ok(())
 }
+
+/// The gallery on a window tall enough that the later sections are in
+/// view without scrolling, on a manual clock.
+fn start_tall() -> Headless {
+    Headless::start(EngineConfig {
+        viewport: Size::new(Points(1200.0), Points(16000.0)),
+        clock: Clock::manual(SystemTime::UNIX_EPOCH),
+        ..EngineConfig::new(nsh_testing::windowed_root::<GalleryRoot>())
+    })
+    .unwrap()
+}
+
+#[test]
+fn the_added_sections_render() -> Result<(), String> {
+    let mut app = start_tall();
+    for section in [
+        "Layout",
+        "Loading",
+        "Messaging",
+        "Media",
+        "Markdown",
+        "Theme",
+    ] {
+        app.wait_for(&format!("text:{section}"))?;
+    }
+    Ok(())
+}
+
+#[test]
+fn loading_states_resolve_on_the_clock() -> Result<(), String> {
+    let mut app = start_tall();
+    app.wait_for("text:Loading profile…")?;
+    app.wait_for("id:loading-skeleton")?;
+    app.press("label:Save changes")?;
+    app.wait_for("text:Saving…")?;
+    app.press("text:Start upload")?;
+    app.run_for(Duration::from_millis(2500))?;
+    app.wait_for("text:Saved 1×")?;
+    app.wait_for("text:Upload complete")?;
+    app.wait_for("text:Profile loaded")?;
+    app.wait_for("text:Rear admiral · compilers")?;
+    app.press("text:Reload profile")?;
+    app.wait_for("text:Loading profile…")?;
+    app.press("text:Run a report")?;
+    app.wait_for("text:1 report ready")?;
+    Ok(())
+}
+
+#[test]
+fn the_markdown_sample_renders_every_block_and_follows_edits() -> Result<(), String> {
+    let mut app = start_tall();
+    for shown in [
+        "Release notes",
+        "Highlights",
+        "Recycled rows keep their state by id",
+        "Run the tests",
+        "Measure before you cache.",
+        "let rows = virtual_list(count, row);",
+        "Platform",
+        "Shipped",
+        "Thanks to everyone who filed issues.",
+    ] {
+        app.wait_for(&format!("id:markdown-preview >> text:{shown}"))?;
+    }
+    app.press("id:markdown-preview >> text:NSH docs")?;
+    assert!(
+        app.screen()
+            .opened_urls()
+            .iter()
+            .any(|u| u == "https://nsh.dev"),
+        "the link opens: {:?}",
+        app.screen().opened_urls()
+    );
+    app.clear("id:markdown-source")?;
+    app.type_text("id:markdown-source", "## Fresh title\n\n- one item")?;
+    app.wait_for("id:markdown-preview >> text:Fresh title")?;
+    app.wait_for("id:markdown-preview >> text:one item")?;
+    app.wait_for_gone(
+        "id:markdown-preview >> text:Highlights",
+        Duration::from_secs(1),
+    )?;
+    Ok(())
+}
+
+#[test]
+fn the_theme_section_names_every_token_and_follows_the_appearance() -> Result<(), String> {
+    let mut app = start_tall();
+    for token in [
+        "background",
+        "primary-foreground",
+        "destructive-foreground",
+        "success",
+        "chart-5",
+        "sidebar-ring",
+    ] {
+        app.wait_for(&format!("text:{token}"))?;
+    }
+    app.wait_for("text:Showing the light values")?;
+    app.press("text:Toggle appearance")?;
+    app.wait_for("text:Showing the dark values")?;
+    app.wait_for("text:/^2xl · 24 pt/")?;
+    Ok(())
+}
+
+#[test]
+fn messaging_marks_read_reacts_and_gets_a_reply() -> Result<(), String> {
+    let mut app = start_tall();
+    app.wait_for("text:9+")?;
+    app.wait_for("text:Ada Lovelace · 15 unread in all")?;
+    app.press("label:Design")?;
+    app.wait_for("text:Design · 3 unread in all")?;
+    app.wait_for_gone("text:9+", Duration::from_secs(1))?;
+    app.press("label:Like message 1")?;
+    app.wait_for("text:👍 2")?;
+    app.type_text("text:Write a message", "Hello team")?;
+    app.press("id:messaging-thread >> text:Send")?;
+    app.wait_for("id:messaging-thread >> text:Hello team")?;
+    app.wait_for("text:Ada is typing…")?;
+    app.run_for(Duration::from_millis(2000))?;
+    app.wait_for("text:Got it, thanks!")?;
+    app.wait_for_gone("text:Ada is typing…", Duration::from_secs(1))?;
+    Ok(())
+}
+
+#[test]
+fn media_selects_a_tile_and_removes_an_attachment() -> Result<(), String> {
+    let mut app = start_tall();
+    app.wait_for("text:Showing Square · 1 of 6 · ratio 1.00")?;
+    app.press("label:Wide 16:9")?;
+    app.wait_for("text:Showing Wide 16:9 · 3 of 6 · ratio 1.78")?;
+    app.wait_for("text:3 attachments")?;
+    app.press("label:Remove hero.png")?;
+    app.wait_for("text:2 attachments")?;
+    app.wait_for_gone("text:hero.png", Duration::from_secs(1))?;
+    Ok(())
+}
+
+#[test]
+fn the_breadcrumb_walks_back_up_the_path() -> Result<(), String> {
+    let mut app = start_tall();
+    app.wait_for("text:At Settings")?;
+    app.press("id:layout-breadcrumb >> label:Projects")?;
+    app.wait_for("text:At Projects")?;
+    app.press("id:layout-breadcrumb >> label:Home")?;
+    app.wait_for("text:At Home")?;
+    app.wait_for("id:layout-grid >> text:$48.2k")?;
+    Ok(())
+}

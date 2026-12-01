@@ -4,6 +4,7 @@
 
 use nsh_base::dock::{DockAreaLayout, DockLayout};
 use nsh_base::theme;
+use nsh_core::element::Text;
 use nsh_core::prelude::*;
 
 use crate::ui::{
@@ -52,7 +53,13 @@ pub fn gallery_page() -> impl IntoElement {
                         ))
                         .child(data_section())
                         .child(surfaces_section())
-                        .child(link_section()),
+                        .child(link_section())
+                        .child(layout_section())
+                        .child(loading_section())
+                        .child(messaging_section())
+                        .child(media_section())
+                        .child(markdown_section())
+                        .child(theme_section()),
                 ),
         )
         .child(toast::toast_host())
@@ -141,8 +148,20 @@ pub fn gallery_page() -> impl IntoElement {
 
 mod basics;
 mod inputs;
+mod layout_parts;
+mod loading;
+mod markdown_view;
+mod media;
+mod messaging;
 mod surfaces;
+mod theme_tokens;
 
 use basics::*;
 use inputs::*;
+use layout_parts::*;
+use loading::*;
+use markdown_view::*;
+use media::*;
+use messaging::*;
 use surfaces::*;
+use theme_tokens::*;

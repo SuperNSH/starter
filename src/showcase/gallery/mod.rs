@@ -2,6 +2,7 @@
 //!
 //! Test: `tests/gallery.rs`.
 
+mod markdown;
 mod view;
 
 pub use view::gallery_page;
