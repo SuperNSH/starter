@@ -11,7 +11,7 @@ use crate::{
     native::{kit::native_icon_button, soft_edges},
     pages,
     routes::{Content, Frame, Route},
-    shell::{account, chrome, desktop, palette},
+    shell::{account, boundary, chrome, desktop, palette},
     store::nav,
     ui::{icons, layout, nav::themed_header},
 };
@@ -84,7 +84,7 @@ pub fn page_screen(route: Route) -> Screen {
                     .flex_1()
                     .w_full()
                     .max_w(px(CONTENT_MAX))
-                    .child(content(route)),
+                    .child(boundary::page_boundary(move || content(route))),
             )
             .child(when(move || top_fade, soft_edges::soft_edges))
             // ...and behind the floating tab bar, the bottom one.

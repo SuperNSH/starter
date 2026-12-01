@@ -11,6 +11,7 @@
 
 pub mod account;
 pub mod back;
+pub mod boundary;
 pub mod chrome;
 pub mod command_bar;
 pub mod commands;
