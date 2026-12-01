@@ -15,6 +15,7 @@ use rust_i18n::t;
 use crate::pages;
 use crate::routes::Route;
 use crate::shell::palette;
+use crate::store::hotkey::{self, HotkeyStatus};
 use crate::store::{appearance, nav};
 
 /// The keystroke that brings the app and its palette up from any app.
@@ -50,11 +51,19 @@ pub fn install() {
                 }),
         );
     });
-    // Whether the system took it needs no wait: a held keystroke leaves the tray.
-    drop(register_global_shortcut(HOTKEY, move || {
+    // A held keystroke leaves the tray; the answer only feeds diagnostics.
+    let answer = register_global_shortcut(HOTKEY, move || {
         show();
         palette::toggle();
-    }));
+    });
+    spawn(async move {
+        let status = if answer.await {
+            HotkeyStatus::Registered
+        } else {
+            HotkeyStatus::Refused
+        };
+        hotkey::set_status(HOTKEY, status);
+    });
 }
 
 /// The tray's menu: the window, the palette, every page, the look, quit.
