@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::{
     services::logging,
     shell::{back, chrome, deep_link, palette, tray},
-    store::{appearance, config, event_bus, lifecycle, session, undo},
+    store::{appearance, config, event_bus, lifecycle, session, undo, update},
 };
 
 /// Wires the app. To add something that must run at launch, add it here.
@@ -51,4 +51,7 @@ pub fn install() {
 
     // 9. The tray icon and Alt+Space on Windows and Linux (macOS: `native::command_bar`).
     tray::install();
+
+    // 10. At most one update check a day, when nsh.json names a feed.
+    update::check_at_launch();
 }

@@ -12,8 +12,8 @@ use nsh_engine::{EngineConfig, Root};
 use nsh_starter::services::updater::{self, FakeUpdater, Release, Support};
 use nsh_testing::{Headless, MemoryStorage};
 
-/// Held by every test that reads translated text or switches the language:
-/// `rust-i18n`'s locale is one value for the whole process.
+/// Held by every test in this file: `rust-i18n`'s locale and the fake
+/// updater (which each launch's update check reaches) are per process.
 static LANGUAGE: Mutex<()> = Mutex::new(());
 
 fn open_settings(storage: Arc<MemoryStorage>) -> Headless {
@@ -59,6 +59,7 @@ fn the_name_saves_and_the_language_switches() {
 /// palette; `restore` left out of `startup::install` failed at the relaunch.
 #[test]
 fn a_palette_is_picked_saved_and_restored() {
+    let _serial = LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
     let storage = MemoryStorage::new([]);
     let mut app = open_settings(storage.clone());
     app.press("role:combobox[Palette]").unwrap();
@@ -106,6 +107,8 @@ fn status(app: &mut Headless, status: &str) -> Result<(), String> {
 fn the_updates_card_walks_every_phase() -> Result<(), String> {
     let _language = LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
     let fake = fake_updater();
+    // The fake lives for the process: count from where this test starts.
+    let base = fake.now().checks;
     fake.script(|s| s.support = Support::NotConfigured);
     let mut app = open_settings(MemoryStorage::new([]));
     status(&mut app, "Updates not configured")?;
@@ -117,7 +120,14 @@ fn the_updates_card_walks_every_phase() -> Result<(), String> {
         s.current = "1.0.0".into();
         s.check = Err("offline".into());
     });
-    let mut app = open_settings(MemoryStorage::new([]));
+    // A check "just now" keeps the launch check (startup) from running first.
+    let checked = || {
+        MemoryStorage::new([(
+            nsh_starter::store::update::CHECKED_KEY.to_owned(),
+            "0".to_owned(),
+        )])
+    };
+    let mut app = open_settings(checked());
     app.wait_for("id:settings-updates >> text:Version 1.0.0")?;
     status(&mut app, "Not checked yet")?;
     app.press("role:button[Check for updates]")?;
@@ -145,12 +155,42 @@ fn the_updates_card_walks_every_phase() -> Result<(), String> {
     app.press("role:button[Restart to install]")?;
     status(&mut app, "Installing…")?;
     assert_eq!(fake.now().installs, 1);
-    assert_eq!(fake.now().checks, 2);
+    assert_eq!(fake.now().checks, base + 2);
     drop(app);
 
     fake.script(|s| s.check = Ok(None));
-    let mut app = open_settings(MemoryStorage::new([]));
+    let mut app = open_settings(checked());
     app.press("role:button[Check for updates]")?;
     status(&mut app, "You're up to date")?;
+    Ok(())
+}
+
+/// Seen to fail: `update::check_at_launch` left out of `startup::install`
+/// failed at the available version.
+#[test]
+fn a_configured_feed_is_checked_at_launch_once_a_day() -> Result<(), String> {
+    let _language = LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
+    let fake = fake_updater();
+    fake.script(|s| {
+        s.support = Support::Configured;
+        s.current = "1.0.0".into();
+        s.check = Ok(Some(Release {
+            version: "1.1.0".into(),
+            notes: None,
+            size: None,
+        }));
+    });
+    let checks = fake.now().checks;
+    let storage = MemoryStorage::new([]);
+    let mut app = open_settings(storage.clone());
+    status(&mut app, "Version 1.1.0 is available")?;
+    assert_eq!(fake.now().checks, checks + 1);
+    drop(app);
+
+    // The same day: the stored check time holds the next launch's check off.
+    let mut again = open_settings(storage);
+    again.wait_for("id:settings-updates >> text:Version 1.0.0")?;
+    again.run_for(Duration::from_millis(200))?;
+    assert_eq!(fake.now().checks, checks + 1);
     Ok(())
 }
