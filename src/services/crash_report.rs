@@ -1,7 +1,8 @@
 //! Crash reports: a panic hook that writes one JSON file per panic under
 //! `<data dir>/crash_reports`, before chaining to the hook it replaced, and
 //! the reads, deletes and uploads the app does with those files later.
-//! The home directory is scrubbed to `~` in everything a report keeps.
+//! The home directory is scrubbed to `~` in everything a report keeps, and
+//! each panic also leaves a line in the log.
 //! Not on the web: there is no data directory there, and the hook stays off.
 
 use std::path::{Path, PathBuf};
@@ -108,6 +109,15 @@ fn write_from_hook(info: &std::panic::PanicHookInfo<'_>) {
         let report = new_report(&message, &location, &backtrace, &thread);
         let _ = write(&report, &dir);
     }
+    let wall_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |d| d.as_secs_f64() * 1000.0);
+    let line = format!(
+        "panic on {}: {}",
+        std::thread::current().name().unwrap_or("unnamed"),
+        scrub(&info.to_string(), MESSAGE_MAX)
+    );
+    crate::services::logging::write_from_panic(&line, wall_ms);
     IN_HOOK.with(|flag| flag.set(false));
 }
 

@@ -75,8 +75,13 @@ pub fn App() -> impl IntoElement {
         .restore_bounds(true)
         .title(services::manifest::info().0.to_string())
         .content(|| {
-            // First, so a panic anywhere after it leaves a report.
+            // First, so a panic anywhere after it leaves a report and a log line.
+            if let Some(dir) = services::logging::default_dir() {
+                services::logging::init_file(dir);
+            }
             services::crash_report::install(data_dir());
+            // The saved language, before the first string is drawn.
+            store::locale::restore();
             // Inside the window: keystrokes and the title bar are its own.
             startup::install();
             view()
