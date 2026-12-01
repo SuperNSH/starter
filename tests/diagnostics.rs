@@ -335,6 +335,16 @@ fn crash_reports_across_launches() {
     assert!(report.location.contains("crash_report.rs"));
     let home = std::env::var("HOME").unwrap_or_default();
     assert!(home.is_empty() || !report.location.contains(&home));
+    // The hook also left a line in the log, and the log file is under the
+    // data folder.
+    let logged = nsh_starter::services::logging::log_tail(500);
+    assert!(
+        logged
+            .iter()
+            .any(|l| l.message.starts_with("panic on crash-test:")),
+        "{logged:?}"
+    );
+    assert!(dir.join("logs").join("app.log").is_file());
     app.press("role:button[Upload reports]").unwrap();
     app.wait_for("text:/No endpoint set: reports stay on this device/")
         .unwrap();
@@ -554,4 +564,23 @@ fn diagnostics_actions_and_undo_labels() {
         Duration::from_secs(2),
     )
     .unwrap();
+}
+
+/// A task outlives the screen that started it: leave Diagnostics while the
+/// sample runs, and it still finishes.
+///
+/// Break seen: `spawn_task` spawned under the pressing owner — leaving the
+/// page dropped the future and the test failed at `wait_for` of the done row.
+#[test]
+fn a_task_outlives_the_screen_that_started_it() {
+    let mut app = app();
+    open_diagnostics(&mut app);
+    app.press("role:button[Start sample task]").unwrap();
+    app.wait_for("text:/#[0-9]+ running/").unwrap();
+    app.press_key("mod+z").unwrap();
+    app.wait_for_gone("text:/Capabilities/", Duration::from_secs(1))
+        .unwrap();
+    app.run_for(Duration::from_secs(6)).unwrap();
+    open_diagnostics(&mut app);
+    app.wait_for("text:/#[0-9]+ done/").unwrap();
 }
