@@ -65,33 +65,28 @@ async function openShell(): Promise<{ app: App; phone: boolean }> {
   }
 }
 
-// Home's rows under its cards, in their order (`pages::home_rows`); the
-// other entries are cards.
-const HOME_ROWS = ["page-items_detail", "page-sign_in", "page-data_item"];
-
-/** Where the phone's Home scroll stands. */
-let homeOffset = 0;
-
 // iOS and Android pop with back; the desktop sidebar has no back (the
 // macOS host ignores it), so Home is its first row.
-// Home keeps its scroll offset, and a row under the title bar or the tab
-// bar takes the press for that bar. Where the content fits (desktop) there
-// is nothing to scroll, and trying costs a 25 s timeout a page on the web.
-async function homeRowInView(app: App, phone: boolean, index: number): Promise<void> {
+// A row under the title bar or the tab bar takes the press for that bar,
+// so on a phone Home scrolls until the row's middle sits clear of both,
+// by its measured position. Where the content fits (desktop) there is
+// nothing to scroll, and trying costs a 25 s timeout a page on the web.
+async function homeRowInView(app: App, phone: boolean, id: string): Promise<void> {
   if (!phone) return;
-  // Cards first, then the rows; PAGES skips the "Native vs app" card.
-  const cards = PAGES.filter((page) => !HOME_ROWS.includes(page.id));
-  const id = PAGES[index].id;
-  index = HOME_ROWS.includes(id)
-    ? cards.length + 1 + HOME_ROWS.indexOf(id)
-    : cards.findIndex((page) => page.id === id) + 1;
-  const to = Math.max(0, index * 90 - 250);
-  try {
-    // By the difference: a scroll past the top drags the page off screen.
-    if (to !== homeOffset) await app.scroll("id:home-scroll", to - homeOffset);
-    homeOffset = to;
-  } catch {
-    // Nothing to scroll.
+  for (let step = 0; step < 6; step++) {
+    const row = app.layout(`id:${id}`);
+    const home = app.layout("id:home-scroll");
+    if (!home) return;
+    const top = home.y + 140;
+    const bottom = home.y + home.height - 200;
+    // Not laid out yet: it is further down.
+    const middle = row ? row.y + row.height / 2 : bottom + 1200;
+    if (middle >= top && middle <= bottom) return;
+    try {
+      await app.scroll("id:home-scroll", middle - (top + bottom) / 2);
+    } catch {
+      return;
+    }
   }
 }
 
@@ -114,7 +109,7 @@ test("every page opens from the shell", async () => {
   await app.waitFor("text:Home");
 
   for (const page of PAGES) {
-    await homeRowInView(app, phone, PAGES.indexOf(page));
+    await homeRowInView(app, phone, page.id);
     await app.press(`id:${page.id}`);
     await app.waitFor(page.marker);
     // A push animates for a moment on the devices; settle before the capture.
@@ -133,5 +128,5 @@ test("every page opens from the shell", async () => {
 
   // Back at Home: every page reachable again.
   await app.waitFor("text:Home");
-  // 30 s is too short for 17 captures on a simulator or an emulator.
-}, 300_000);
+  // 30 captures on a simulator or an emulator take minutes.
+}, 900_000);
