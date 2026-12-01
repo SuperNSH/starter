@@ -88,3 +88,30 @@ fn first_run_once_only() {
         "first-run came back"
     );
 }
+
+/// The flow writes the name into the stored config, not over it: what
+/// was set before (a palette here) stays.
+///
+/// Break seen: the flow saved `AppConfig::new()` with the name; the
+/// palette went back to "default" and the test failed at its assertion.
+#[test]
+fn first_run_keeps_the_rest_of_the_config() {
+    let storage = MemoryStorage::new([(
+        "app.config".to_owned(),
+        r#"{"schema_version":1,"palette":"gruvbox","theme":"system"}"#.to_owned(),
+    )]);
+    let mut app = app_with(storage.clone());
+    app.wait_for("text:Welcome to nsh-starter").unwrap();
+    app.type_text("id:first-run-name", "Cy").unwrap();
+    app.press("role:button[Get started]").unwrap();
+    app.wait_for("text:Past the welcome").unwrap();
+    let config = storage.entries().get("app.config").cloned().unwrap();
+    assert!(
+        config.contains(r#""display_name":"Cy""#),
+        "stored: {config}"
+    );
+    assert!(
+        config.contains(r#""palette":"gruvbox""#),
+        "stored: {config}"
+    );
+}
