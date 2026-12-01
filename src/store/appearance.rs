@@ -21,13 +21,22 @@ pub fn toggle() {
     );
 }
 
-/// Draws the app dark or light (undo's way back; records nothing).
+/// Draws the app dark or light and saves the choice (undo's way back;
+/// records nothing).
 pub fn set_dark(on: bool) {
     set_color_scheme(if on {
         Appearance::Dark
     } else {
         Appearance::Light
     });
+    let mut app_config = config::load();
+    let theme = if on { "dark" } else { "light" };
+    if app_config.theme != theme {
+        app_config.theme = theme.to_owned();
+        if let Err(error) = config::save(&app_config) {
+            super::errors::report_error(error);
+        }
+    }
 }
 
 /// One palette the app offers: its stored key, its name, and its theme file
@@ -170,9 +179,15 @@ pub fn apply_key(key: &str) {
     }
 }
 
-/// Applies the saved palette, once at launch.
+/// Applies the saved light or dark choice and palette, once at launch.
 pub fn restore() {
-    let saved = config::peek().palette;
+    let stored = config::peek();
+    match stored.theme.as_str() {
+        "dark" => set_color_scheme(Appearance::Dark),
+        "light" => set_color_scheme(Appearance::Light),
+        _ => {}
+    }
+    let saved = stored.palette;
     if let Some(palette) = palette_of(&saved).filter(|p| p.key != "default") {
         apply(palette);
     }

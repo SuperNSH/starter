@@ -36,10 +36,10 @@ pub const FIRST_RUN_KEY: &str = "app.first_run_done";
 pub const SCHEMA_VERSION: u32 = 2;
 
 /// The app's user-set config. `#[non_exhaustive]`: build with
-/// [`AppConfig::new`] (the app's real defaults; the derived
-/// [`AppConfig::default`] is the blank record) and assign, so a field can
-/// join without breaking callers.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+/// [`AppConfig::new`] (also its `Default`, so a stored document missing a
+/// field reads that field's real default) and assign, so a field can join
+/// without breaking callers.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 #[non_exhaustive]
 pub struct AppConfig {
@@ -65,6 +65,15 @@ pub struct AppConfig {
     pub crash_report_endpoint: String,
     /// The URL the connectivity check asks; empty turns the probe off.
     pub connectivity_probe_url: String,
+    /// The UI language the user picked (`store::locale::CHOICES` codes);
+    /// empty follows the app's default.
+    pub locale: String,
+}
+
+impl Default for AppConfig {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl AppConfig {
@@ -72,9 +81,16 @@ impl AppConfig {
     pub fn new() -> Self {
         Self {
             schema_version: SCHEMA_VERSION,
+            display_name: String::new(),
             theme: "system".to_owned(),
             palette: "default".to_owned(),
-            ..Self::default()
+            remember_session: false,
+            tutorial_dismissed: false,
+            telemetry_mode: TelemetryMode::Off,
+            telemetry_endpoint: String::new(),
+            crash_report_endpoint: String::new(),
+            connectivity_probe_url: String::new(),
+            locale: String::new(),
         }
     }
 }
@@ -233,6 +249,15 @@ mod tests {
         assert_eq!(off.telemetry_mode, TelemetryMode::Off);
         assert_eq!(off.schema_version, SCHEMA_VERSION);
         assert_eq!(AppConfig::new().telemetry_mode, TelemetryMode::Off);
+    }
+
+    // Break seen: `Default` derived (blank theme) — failed on `"system"`.
+    #[test]
+    fn a_partial_document_reads_real_defaults() {
+        let partial = migrate(r#"{"schema_version":2,"display_name":"P"}"#).unwrap();
+        assert_eq!(partial.theme, "system");
+        assert_eq!(partial.palette, "default");
+        assert_eq!(partial.telemetry_mode, TelemetryMode::Off);
     }
 
     // Break seen: the newer-schema arm removed (parsed as current) — failed on `is_err`.
