@@ -1,84 +1,26 @@
-//! The diagnostics page: the app's config, its capability registry, the
-//! background task list, the event bus's recent traffic and the log tail,
-//! with the actions that prove each wiring works.
+//! The first cards: the app, its config and what looks wrong in it, the
+//! capability registry, the background task list, the event bus's recent
+//! traffic and the log tail, with the actions that prove each wiring works.
 
 use std::time::Duration;
 
 use nsh_base::theme;
-use nsh_core::element::{AccessibilityRole, SharedString};
+use nsh_core::element::SharedString;
 use nsh_core::prelude::*;
 
+use super::{action, card, row, section};
 use crate::error::AppError;
 use crate::services::{capabilities, logging, manifest, time};
+use crate::store::config::{self, validation};
+use crate::store::errors;
 use crate::store::event_bus::{self, BusEvent};
 use crate::store::tasks::{self, TaskInfo};
-use crate::store::{config, errors};
-use crate::ui::button::{ButtonElement, ButtonSize, ButtonVariant, button_with};
 
 /// How many log lines the page shows.
 const TAIL_LINES: usize = 6;
 
-/// The page's body without its `nav_page`, for a stack that frames its
-/// pages itself (the shell): a page nested in a page draws nothing.
-pub fn diagnostics_page() -> impl IntoElement {
-    crate::ui::layout::page_scroll(0.0).child(
-        crate::ui::layout::page_body()
-            .child(crate::ui::text::page_intro(
-                "Diagnostics",
-                "Config, capabilities, tasks, events and the log.",
-            ))
-            .child(app_card())
-            .child(config_card())
-            .child(capabilities_card())
-            .child(tasks_card())
-            .child(events_card())
-            .child(log_card()),
-    )
-}
-
-/// One titled section of the page.
-fn section(title: &'static str) -> impl IntoElement {
-    text(title)
-        .role(AccessibilityRole::Header)
-        .text_xs()
-        .font_weight(FontWeight::SEMIBOLD)
-        .letter_spacing(px(0.6))
-        .text_color(move || theme().muted_foreground)
-}
-
-/// The card a section's rows sit in (`ui`'s surface).
-fn card(children: impl IntoIterator<Item = impl IntoElement>) -> impl IntoElement {
-    crate::ui::layout::card().children(children)
-}
-
-/// A label-on-the-left, value-on-the-right row.
-fn row(
-    label: impl Into<SharedString>,
-    value: impl Fn() -> SharedString + 'static,
-) -> impl IntoElement {
-    view()
-        .w_full()
-        .flex_row()
-        .items_start()
-        .gap_3()
-        .child(
-            text(label.into())
-                .w(px(120.0))
-                .flex_shrink_0()
-                .text_sm()
-                .text_color(move || theme().muted_foreground),
-        )
-        .child(
-            text(value)
-                .flex_1()
-                .text_sm()
-                .number_of_lines(3)
-                .text_color(move || theme().foreground),
-        )
-}
-
 /// The app card: identity a person can quote in a bug report.
-fn app_card() -> impl IntoElement {
+pub(super) fn app_card() -> impl IntoElement {
     let (name, id, version) = manifest::info();
     card([
         section("App").into_element(),
@@ -88,14 +30,16 @@ fn app_card() -> impl IntoElement {
     ])
 }
 
-/// The config card: what the typed config holds as the page opened.
-fn config_card() -> impl IntoElement {
+/// The config card: what the typed config holds as the page opened, what
+/// looks wrong in it, and whether an unreadable document was set aside.
+pub(super) fn config_card() -> impl IntoElement {
     let app_config = config::load();
+    let lints = validation::validate(&app_config);
     let schema = app_config.schema_version;
     let display_name = SharedString::from(app_config.display_name);
     let theme_setting = SharedString::from(app_config.theme);
-    let telemetry = app_config.telemetry_enabled;
-    card([
+    let palette = SharedString::from(app_config.palette);
+    let mut rows = vec![
         section("Config").into_element(),
         row("Schema", move || format!("v{schema}").into()).into_element(),
         row("Display name", move || {
@@ -107,19 +51,29 @@ fn config_card() -> impl IntoElement {
         })
         .into_element(),
         row("Theme", move || theme_setting.clone()).into_element(),
-        row("Telemetry", move || {
-            if telemetry {
-                SharedString::from("Enabled")
-            } else {
-                SharedString::from("Disabled")
-            }
-        })
-        .into_element(),
-    ])
+        row("Palette", move || palette.clone()).into_element(),
+    ];
+    if let Some(reason) = config::quarantined() {
+        let line = format!("A stored config was set aside; defaults in use: {reason}");
+        rows.push(row("Quarantined", move || line.clone().into()).into_element());
+    }
+    if lints.is_empty() {
+        rows.push(row("Lints", || "None".into()).into_element());
+    }
+    rows.extend(lints.into_iter().map(|lint| {
+        let line = format!(
+            "{}: {} ({})",
+            lint.severity.as_str(),
+            lint.message,
+            lint.field
+        );
+        row("Lint", move || line.clone().into()).into_element()
+    }));
+    card(rows)
 }
 
 /// The capabilities card: what `nsh.json` declares.
-fn capabilities_card() -> impl IntoElement {
+pub(super) fn capabilities_card() -> impl IntoElement {
     let caps = capabilities::registry();
     card(
         std::iter::once(section("Capabilities").into_element()).chain(caps.into_iter().map(
@@ -157,7 +111,7 @@ fn capabilities_card() -> impl IntoElement {
 }
 
 /// The tasks card: the live list and the actions that exercise it.
-fn tasks_card() -> impl IntoElement {
+pub(super) fn tasks_card() -> impl IntoElement {
     let tasks = tasks::tasks();
     card([
         section("Tasks").into_element(),
@@ -236,7 +190,7 @@ fn start_sample_task() {
 }
 
 /// The events card: the bus's recent traffic, oldest first.
-fn events_card() -> impl IntoElement {
+pub(super) fn events_card() -> impl IntoElement {
     let events = event_bus::events();
     card([
         section("Events").into_element(),
@@ -313,7 +267,7 @@ fn empty_events_note() -> impl IntoElement {
 }
 
 /// The log card: the tail, and clearing it.
-fn log_card() -> impl IntoElement {
+pub(super) fn log_card() -> impl IntoElement {
     // The tail is a snapshot the card refreshes when it builds and when
     // its own action runs; live-tailing the file is the log's own job.
     let tail = signal(Vec::<SharedString>::new());
@@ -364,17 +318,4 @@ fn log_card() -> impl IntoElement {
         })
         .into_element(),
     ])
-}
-
-/// The page's quiet action button (`ui`'s outline, small): `name` pins the
-/// accessible name so tests can tell "Cancel" from "Cancel all".
-fn action(label: &'static str, on_press: impl Fn() + 'static) -> ButtonElement {
-    button_with(
-        label,
-        ButtonVariant::Outline,
-        ButtonSize::Small,
-        false,
-        Some(label),
-        on_press,
-    )
 }

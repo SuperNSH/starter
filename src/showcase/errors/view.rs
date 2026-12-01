@@ -6,6 +6,7 @@ use nsh_core::prelude::*;
 
 use super::async_ops::{retry, timeout};
 use super::boundary::boundary;
+use super::crash::crash;
 use super::log::{Log, log_view};
 use super::structured::{offline, offline_banner, structured};
 use super::surfaces::{banner, inline, toasts};
@@ -57,6 +58,11 @@ pub fn errors_page() -> impl IntoElement {
                     "Offline",
                     "A banner at the page's top while offline; actions say why they wait.",
                     offline(is_offline, log),
+                ))
+                .child(section(
+                    "Crash report",
+                    "A panic on a background thread: the panic hook writes a report.",
+                    crash(log),
                 ))
                 .child(section(
                     "Structured error",
