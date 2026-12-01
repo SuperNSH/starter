@@ -27,6 +27,14 @@ pub struct AppConfig {
     pub display_name: String,
     /// Which appearance to follow: `"system"`, `"light"` or `"dark"`.
     pub theme: String,
+    /// Which palette draws the app (`store::appearance::PALETTES` keys);
+    /// empty in a document saved before palettes, read as the default.
+    pub palette: String,
+    /// Whether a session token waits in the secret store, so launch only
+    /// asks the store when one does.
+    pub remember_session: bool,
+    /// Whether the tutorial page's tour was dismissed for good.
+    pub tutorial_dismissed: bool,
     /// Whether analytics and monitoring sinks may send (their local sinks
     /// always keep; this gates anything real later).
     pub telemetry_enabled: bool,
@@ -39,6 +47,9 @@ impl AppConfig {
             schema_version: SCHEMA_VERSION,
             display_name: String::new(),
             theme: "system".to_owned(),
+            palette: "default".to_owned(),
+            remember_session: false,
+            tutorial_dismissed: false,
             telemetry_enabled: true,
         }
     }
@@ -72,6 +83,14 @@ pub fn load() -> AppConfig {
             AppConfig::new()
         }
     }
+}
+
+/// The stored config read without saving a migration back: for a read at
+/// launch, which must leave the converging save to the first real load.
+pub fn peek() -> AppConfig {
+    nsh_core::storage::Storage::get_item(CONFIG_KEY)
+        .and_then(|raw| migrate(&raw).ok())
+        .unwrap_or_default()
 }
 
 /// Saves `config` whole. Announces `app.config` on the bus when it lands.

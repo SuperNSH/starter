@@ -48,3 +48,28 @@ fn the_name_saves_and_the_language_switches() {
     app.press("role:button[English]").unwrap();
     app.wait_for("text:Language").unwrap();
 }
+
+/// Seen to fail: `set_palette` skipping `config::save` failed at the stored
+/// palette; `restore` left out of `startup::install` failed at the relaunch.
+#[test]
+fn a_palette_is_picked_saved_and_restored() {
+    let storage = MemoryStorage::new([]);
+    let mut app = open_settings(storage.clone());
+    app.press("role:combobox[Palette]").unwrap();
+    app.press("role:option[Gruvbox]").unwrap();
+    app.wait_until(
+        "the choice is saved",
+        std::time::Duration::from_secs(5),
+        |_| {
+            storage
+                .entries()
+                .get("app.config")
+                .is_some_and(|stored| stored.contains(r#""palette":"gruvbox""#))
+        },
+    )
+    .unwrap();
+    drop(app);
+
+    let mut again = open_settings(storage.clone());
+    again.wait_for("text:Gruvbox").unwrap();
+}

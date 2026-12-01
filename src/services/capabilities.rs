@@ -102,7 +102,7 @@ mod tests {
         // declared, and what it has not is not.
         assert!(declared("clipboard"));
         assert!(declared("webview"));
-        assert!(!declared("network"));
+        assert!(!declared("fs"));
     }
     // Break seen: `windows` left out of nsh.json — the desktop app ran with
     // no window, and only this test said so (headless grants everything).

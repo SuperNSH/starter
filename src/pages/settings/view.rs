@@ -6,7 +6,7 @@ use crate::routes::Route;
 use crate::store::{appearance, config, errors, locale, nav, session};
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with, choice_button},
-    controls, field, layout, text,
+    controls, field, layout, select, text,
 };
 
 /// The settings page.
@@ -151,6 +151,30 @@ fn appearance_card() -> impl IntoElement {
                     appearance::toggle,
                 ))),
         )
+        .child(palette_picker())
+}
+
+/// The palette the app draws with, saved as it changes.
+fn palette_picker() -> impl IntoElement {
+    let picked = signal(Some(SharedString::from(appearance::palette())));
+    effect(move || {
+        if let Some(key) = picked.get() {
+            untracked(|| {
+                if appearance::palette() != key.as_ref() {
+                    appearance::set_palette(&key);
+                }
+            });
+        }
+    });
+    let items = appearance::PALETTES
+        .iter()
+        .map(|p| select::choice(p.key, p.name))
+        .collect();
+    view()
+        .gap_1()
+        .test_id("settings-palette")
+        .child(text::muted(locale::text("settings.appearance.palette")))
+        .child(select::select_field("Palette", items, picked, "Default"))
 }
 
 /// Whether analytics and monitoring may send, saved as it flips.

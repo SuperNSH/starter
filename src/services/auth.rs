@@ -36,6 +36,14 @@ pub trait AuthProvider: Send + Sync {
 
     /// Signs out. After it, [`AuthProvider::current_user`] is `None`.
     fn sign_out(&self);
+
+    /// The signed-in session's token, for the secret store
+    /// (`services::secrets`); `None` while signed out.
+    fn session_token(&self) -> Option<String>;
+
+    /// Signs the user of a stored `token` back in, `None` when the token
+    /// is no longer good.
+    fn resume(&self, token: &str) -> Option<AuthUser>;
 }
 
 /// The local mock: any well-formed email and a non-empty password signs in
@@ -56,6 +64,17 @@ impl MockAuthProvider {
     /// The one password the mock refuses, with code `"denied"`, so the
     /// server-error path can be seen without a server.
     pub const REJECTED_PASSWORD: &'static str = "wrong-password";
+
+    /// What a mock token starts with; the email follows.
+    const TOKEN_PREFIX: &'static str = "mock-session:";
+
+    fn user_for(email: &str) -> AuthUser {
+        AuthUser {
+            id: Self::MOCK_ID.into(),
+            email: email.to_owned().into(),
+            display_name: Self::MOCK_NAME.into(),
+        }
+    }
 }
 
 impl AuthProvider for MockAuthProvider {
@@ -76,11 +95,7 @@ impl AuthProvider for MockAuthProvider {
             if password == Self::REJECTED_PASSWORD {
                 return Err(AppError::new("denied", "Wrong email or password"));
             }
-            let user = AuthUser {
-                id: Self::MOCK_ID.into(),
-                email: email.into(),
-                display_name: Self::MOCK_NAME.into(),
-            };
+            let user = Self::user_for(&email);
             *self.user.lock().expect("mock user") = Some(user.clone());
             Ok(user)
         })
@@ -88,6 +103,22 @@ impl AuthProvider for MockAuthProvider {
 
     fn sign_out(&self) {
         *self.user.lock().expect("mock user") = None;
+    }
+
+    fn session_token(&self) -> Option<String> {
+        self.current_user()
+            .map(|user| format!("{}{}", Self::TOKEN_PREFIX, user.email))
+    }
+
+    fn resume(&self, token: &str) -> Option<AuthUser> {
+        let email = token.strip_prefix(Self::TOKEN_PREFIX)?;
+        crate::services::validation::email_error(email)
+            .is_none()
+            .then(|| {
+                let user = Self::user_for(email);
+                *self.user.lock().expect("mock user") = Some(user.clone());
+                user
+            })
     }
 }
 

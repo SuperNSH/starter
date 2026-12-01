@@ -8,6 +8,11 @@
 //!   makes.
 //! - `fake_api`: the local backend the Items page (and the demo feed)
 //!   reads, with latency, failure, offline and empty switches.
+//! - `microphone`: the platform's recorder (`nsh-microphone`).
+//! - `secrets`: the platform's secret store (`nsh-secure-storage`), where
+//!   the session token lives.
+//! - `system`: keeps the System page off the machine's real controls in
+//!   tests.
 //! - `logging`, `manifest`, `capabilities`, `time`, `id` and `validation`:
 //!   the log, what `nsh.json` declares, the engine's clock, ids and input
 //!   checks.
@@ -22,6 +27,9 @@ pub mod http;
 pub mod id;
 pub mod logging;
 pub mod manifest;
+pub mod microphone;
 pub mod monitoring;
+pub mod secrets;
+pub mod system;
 pub mod time;
 pub mod validation;

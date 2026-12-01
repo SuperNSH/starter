@@ -15,6 +15,10 @@ use nsh_engine::{EngineConfig, Root};
 use nsh_testing::Headless;
 
 fn app() -> Headless {
+    // Sign-ins keep a token: in memory here, never the machine's Keychain.
+    nsh_starter::services::secrets::use_backend_for_process(std::sync::Arc::new(
+        nsh_secure_storage::MemoryBackend::new(),
+    ));
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
     let mut app = Headless::start(config).unwrap();
