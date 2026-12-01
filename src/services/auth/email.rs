@@ -42,6 +42,10 @@ struct Accounts {
     users: BTreeMap<String, Account>,
     /// The macs of revoked tokens.
     revoked: Vec<String>,
+    /// Sessions started: a token's subject is `<user>~<session>`, so a
+    /// sign-in in the second a revoked one began gets other tokens.
+    #[serde(default)]
+    sessions: u64,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -121,7 +125,7 @@ fn sign(key: &str, kind: &str, user: &str, expires: i64) -> String {
     format!("{payload}.{}", mac(key, &payload))
 }
 
-/// The user id of a good token of `kind` at `now`.
+/// The subject (`<user>~<session>`) of a good token of `kind` at `now`.
 fn check(accounts: &Accounts, token: &str, kind: &str, now: i64) -> Option<String> {
     let (payload, signature) = token.rsplit_once('.')?;
     let rest = payload.strip_prefix(&format!("demo-{kind}."))?;
@@ -144,6 +148,27 @@ fn issue(accounts: &Accounts, user: &str, now: i64, refresh: Option<SecretString
         id_token: None,
         expires_at: Some(expires),
     }
+}
+
+/// The user id of a token's subject.
+fn user_of(subject: &str) -> &str {
+    subject.split('~').next().unwrap_or(subject)
+}
+
+/// Starts a session of `user`: tokens under a fresh subject.
+async fn begin(user: &str, now: i64) -> Result<TokenSet, AppError> {
+    let mut session = 0;
+    update(|accounts| {
+        accounts.sessions += 1;
+        session = accounts.sessions;
+    })
+    .await?;
+    Ok(issue(
+        &accounts().await?,
+        &format!("{user}~{session}"),
+        now,
+        None,
+    ))
 }
 
 fn expired() -> AppError {
@@ -233,7 +258,7 @@ impl EmailProvider {
         if taken {
             return Err(AppError::new("taken", "An account with this email exists"));
         }
-        Ok(issue(&accounts().await?, &id, now, None))
+        begin(&id, now).await
     }
 
     async fn sign_in(&self, email: &str, password: &str, now: i64) -> Result<TokenSet, AppError> {
@@ -245,7 +270,7 @@ impl EmailProvider {
         // An unknown email is refused in the same words as a wrong password.
         match accounts.users.get(&email) {
             Some(account) if verify_password(password, &account.hash) => {
-                Ok(issue(&accounts, &account.id, now, None))
+                begin(&account.id, now).await
             }
             _ => Err(AppError::new("denied", "Wrong email or password")),
         }
@@ -279,7 +304,7 @@ impl AuthProvider for EmailProvider {
             let accounts = accounts().await?;
             let refresh = tokens.refresh.clone().ok_or_else(expired)?;
             let user = check(&accounts, refresh.expose(), "refresh", now).ok_or_else(expired)?;
-            if !accounts.users.values().any(|a| a.id == user) {
+            if !accounts.users.values().any(|a| a.id == user_of(&user)) {
                 return Err(expired());
             }
             Ok(issue(&accounts, &user, now, Some(refresh)))
@@ -305,8 +330,9 @@ impl AuthProvider for EmailProvider {
     fn current_user<'a>(&'a self, tokens: &'a TokenSet, now: i64) -> AuthFut<'a, AuthUser> {
         Box::pin(async move {
             let accounts = accounts().await?;
-            let user =
+            let subject =
                 check(&accounts, tokens.access.expose(), "access", now).ok_or_else(expired)?;
+            let user = user_of(&subject);
             let (email, _) = accounts
                 .users
                 .iter()
@@ -314,7 +340,7 @@ impl AuthProvider for EmailProvider {
                 .ok_or_else(expired)?;
             let name = email.split('@').next().unwrap_or(email);
             Ok(AuthUser {
-                id: user.into(),
+                id: user.to_owned().into(),
                 email: email.clone().into(),
                 display_name: name.to_owned().into(),
             })
