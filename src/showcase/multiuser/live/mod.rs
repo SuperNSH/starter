@@ -127,7 +127,9 @@ impl Live {
     /// `pointer` is the local cursor on the board, in world points.
     pub fn pump(&mut self, s: &mut Session, pointer: Option<(f32, f32)>) {
         if !s.link.wanted {
-            if self.link.take().is_some() || s.link.status != Status::Off {
+            // A refusal keeps its reason until the person asks again.
+            let refused = matches!(s.link.status, Status::Refused(_));
+            if self.link.take().is_some() || (s.link.status != Status::Off && !refused) {
                 s.link.status = Status::Off;
                 s.link.remotes.clear();
             }
