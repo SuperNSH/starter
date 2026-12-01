@@ -80,7 +80,7 @@ pub(crate) fn collapsing_header() -> impl IntoElement {
                             .px(px(14.0))
                             .bg(move || theme().secondary)
                             .bind_translate_y(&shown.mul(-1.0))
-                            .bind_opacity(&shown.interpolate(&[0.0, HEADER], &[0.0, 1.0]))
+                            .bind_opacity(&shown.interpolate(&[0.0, HEADER], &[1.0, 0.0]))
                             .child(
                                 text("Now playing")
                                     .text_size(px(15.0))
