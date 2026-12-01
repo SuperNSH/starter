@@ -12,6 +12,7 @@ use nsh_core::{
 };
 
 use crate::shell::menus;
+use crate::store::nav;
 use crate::ui::desktop::set_title_bar;
 
 /// The unified toolbar's height, as macOS draws one: the window controls
@@ -69,8 +70,12 @@ pub fn install() {
         let window = window.clone();
         cleanup(move || set_title_bar(&window, TitleBarStyle::Default, None));
     });
-    // Tracked: the check marks and the dimmed tools follow what they read.
-    effect(move || set_application_menu(Some(menus::menus())));
+    // Tracked: the check marks and the dimmed tools follow what they read,
+    // and a route change takes the menu back from a page that replaced it.
+    effect(move || {
+        nav::current();
+        set_application_menu(Some(menus::menus()));
+    });
 }
 
 /// Ends the app (the exit ask's command). Desktops only.
