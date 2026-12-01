@@ -1,6 +1,6 @@
 //! What the app remembers: app-wide state behind functions (navigation,
 //! config, locale, appearance, the session, tasks, events, errors, the
-//! notification inbox). Pages read
+//! notification inbox, the global shortcut's registration). Pages read
 //! these signals and call these functions; they never hold another page's
 //! state.
 //!
@@ -11,6 +11,7 @@ pub mod appearance;
 pub mod config;
 pub mod errors;
 pub mod event_bus;
+pub mod hotkey;
 pub mod inbox;
 pub mod lifecycle;
 pub mod locale;
