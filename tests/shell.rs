@@ -34,6 +34,9 @@
 //! | `mod_and_a_digit_open_the_first_sidebar_pages` | `menus.rs`: `numbered_pages` skipped the first page |
 //! | `the_application_menu_has_edit_language_theme_tools_and_diagnostics` | `menus.rs`: the Edit menu lost Cut |
 //! | `the_account_menu_signs_in_and_out` | `account.rs`: a signed-in session drew the signed-out menu |
+//! | `the_palette_lists_and_runs_the_shell_commands` (phone width) | `palette.rs`: the card took `min_w(560)` again |
+//! | `leaving_a_page_that_replaced_the_menu_brings_the_shell_menu_back` | `chrome.rs`: the menu effect read no route |
+//! | `a_panicking_page_shows_the_boundary_and_tries_again` | `boundary.rs`: Try again never called `reset` |
 
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
@@ -390,6 +393,10 @@ fn the_palette_lists_and_runs_the_shell_commands() {
         Ok(false)
     );
     assert!(app.shows("Five one-second ticks in the background"));
+    // The card fits the phone with a gutter, not the desktop's 560 pt.
+    let card = app.screen().layout("id:palette-card").unwrap().unwrap();
+    assert!(card.bounds.size.width.0 < 560.0, "{:?}", card.bounds);
+    assert!(card.bounds.origin.x.0 >= 16.0, "{:?}", card.bounds);
     app.back().unwrap();
     app.wait_for_gone("text:Go to", Duration::from_secs(5))
         .unwrap();
@@ -547,4 +554,54 @@ fn the_account_menu_signs_in_and_out() {
     app.wait_for("label:Account").unwrap();
     app.wait_for("id:status-session >> text:Signed out")
         .unwrap();
+}
+
+#[test]
+fn leaving_a_page_that_replaced_the_menu_brings_the_shell_menu_back() {
+    let mut app = linux();
+    app.wait_for("text:Home").unwrap();
+    // The platform page's window card sets a File and Help menu of its own.
+    app.press("id:nav-platform").unwrap();
+    app.wait_for("id:status-route >> text:Platform").unwrap();
+    let has = |menu: &[MenuItem], label: &str| {
+        menu.iter()
+            .any(|item| matches!(item, MenuItem::Submenu { label: l, .. } if l == label))
+    };
+    assert!(has(&app_menu(&app), "File"), "the page's menu is up");
+    app.press("id:nav-settings").unwrap();
+    app.wait_for("id:status-route >> text:Settings").unwrap();
+    let menu = app_menu(&app);
+    assert!(has(&menu, "Tools") && !has(&menu, "File"));
+}
+
+/// Whether the guarded content of [`Guarded`] panics.
+static BROKEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// A page body that panics while [`BROKEN`] holds, in the shell's boundary.
+#[nsh_core::prelude::component]
+fn Guarded() -> impl nsh_core::prelude::IntoElement {
+    use nsh_core::prelude::*;
+    view()
+        .flex_1()
+        .child(nsh_starter::shell::boundary::page_boundary(|| {
+            assert!(
+                !BROKEN.load(std::sync::atomic::Ordering::SeqCst),
+                "the page read a missing field"
+            );
+            text("The page drew").into_element()
+        }))
+}
+
+#[test]
+fn a_panicking_page_shows_the_boundary_and_tries_again() {
+    let mut config = EngineConfig::new(Root::of::<Guarded>());
+    config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    let mut app = Headless::start(config).unwrap();
+    app.wait_for("id:page-failed >> text:This page failed")
+        .unwrap();
+    app.wait_for("text:/the page read a missing field/")
+        .unwrap();
+    BROKEN.store(false, std::sync::atomic::Ordering::SeqCst);
+    app.press("role:button[Try again]").unwrap();
+    app.wait_for("text:The page drew").unwrap();
 }
