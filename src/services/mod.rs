@@ -11,6 +11,8 @@
 //! - `microphone`: the platform's recorder (`nsh-microphone`).
 //! - `secrets`: the platform's secret store (`nsh-secure-storage`), where
 //!   the session token lives.
+//! - `updater`: the app updating itself (`nsh-updater`), with a fake for
+//!   tests.
 //! - `system`: keeps the System page off the machine's real controls in
 //!   tests.
 //! - `logging`, `manifest`, `capabilities`, `time`, `id` and `validation`:
@@ -32,4 +34,5 @@ pub mod monitoring;
 pub mod secrets;
 pub mod system;
 pub mod time;
+pub mod updater;
 pub mod validation;

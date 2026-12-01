@@ -3482,6 +3482,7 @@ dependencies = [
  "nsh-query",
  "nsh-secure-storage",
  "nsh-testing",
+ "nsh-updater",
  "objc2",
  "objc2-core-foundation",
  "objc2-intents",
