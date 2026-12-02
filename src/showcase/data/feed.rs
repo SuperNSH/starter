@@ -13,7 +13,8 @@ use super::{
     FeedEdits, LikeInput, apply_like, feed_edits, feed_key, open_post, record_query, revert_like,
 };
 use crate::services::fake_api::{self, ApiError, Post, PostPage};
-use crate::store::connectivity;
+use crate::store::{connectivity, locale};
+use rust_i18n::t;
 
 /// The like write of the feed: optimistic through the feed edits, rolled
 /// back if the fake API rejects it.
@@ -91,10 +92,11 @@ fn post_row(post: Memo<Post>, like: Mutation<LikeInput, Post, ApiError>) -> impl
                 .child(
                     text(move || {
                         let comments = post.with(|post| post.comments);
+                        locale::app_locale();
                         match comments {
-                            0 => "No comments yet".to_owned(),
-                            1 => "1 comment".to_owned(),
-                            n => format!("{n} comments"),
+                            0 => locale::text("data.no_comments")(),
+                            1 => locale::text("data.one_comment")(),
+                            n => t!("data.comments", n = n).to_string(),
                         }
                     })
                     .text_xs()
@@ -154,7 +156,7 @@ fn error_state(error: String, on_retry: impl Fn() + 'static) -> impl IntoElement
         .gap_3()
         .p_4()
         .child(
-            text("Couldn't load the feed")
+            text(locale::text("data.feed.failed"))
                 .text_sm()
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(move || theme().foreground),
@@ -165,7 +167,7 @@ fn error_state(error: String, on_retry: impl Fn() + 'static) -> impl IntoElement
                 .text_color(move || theme().muted_foreground),
         )
         .child(crate::ui::button::button_with(
-            "Retry",
+            locale::text("data.retry"),
             crate::ui::button::ButtonVariant::Primary,
             crate::ui::button::ButtonSize::Small,
             false,
@@ -187,9 +189,9 @@ fn offline_banner() -> impl IntoElement {
         .child(
             text(|| {
                 if connectivity::online() {
-                    "Offline — requests fail until you turn the switch back"
+                    locale::text("data.feed.offline_switch")()
                 } else {
-                    "Offline — the device has no network connection"
+                    locale::text("data.feed.offline_device")()
                 }
             })
             .text_xs()
@@ -263,7 +265,7 @@ pub fn feed_page() -> impl IntoElement {
         posts
             .error()
             .map(|error| error.to_string())
-            .unwrap_or_else(|| "The request failed".to_owned())
+            .unwrap_or_else(|| locale::text("data.request_failed")())
     };
     // The banner, the skeletons and the error ride in the list's header, so
     // the list is mounted from the first frame: the iOS header only slides
@@ -316,7 +318,7 @@ pub fn feed_page() -> impl IntoElement {
             .child(when(
                 move || posts.is_fetching_next_page(),
                 || {
-                    text("Loading more…")
+                    text(locale::text("data.feed.loading_more"))
                         .text_xs()
                         .text_color(move || theme().muted_foreground)
                 },
@@ -324,7 +326,7 @@ pub fn feed_page() -> impl IntoElement {
             .child(when(
                 move || !posts.has_next_page() && posts.page_count() > 0,
                 || {
-                    text("You're all caught up")
+                    text(locale::text("data.feed.caught_up"))
                         .text_xs()
                         .text_color(move || theme().muted_foreground)
                 },

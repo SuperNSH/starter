@@ -15,6 +15,8 @@ use super::{
     LikeInput, apply_comment_count, apply_like, comments_key, post_key, record_query, revert_like,
 };
 use crate::services::fake_api::{self, ApiError, Comment, Post};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// One comment draft: what the form holds.
 #[derive(Clone, Default, PartialEq)]
@@ -134,7 +136,10 @@ pub fn post_detail(id: u64, with_back: bool) -> impl IntoElement {
         }
     });
     let form = use_form(CommentDraft::default());
-    let body = field!(form, body).rule(rules::required("Write a comment first"));
+    let required = rules::required("");
+    let body = field!(form, body).rule(move |value: &String, values: &CommentDraft| {
+        required(value, values).map(|_| locale::text("data.comment_required")())
+    });
     let comments = computed(move || comments_query.data().unwrap_or_default());
     // Empty only once an answer says so, not while loading or after an error.
     let none = computed(move || comments_query.data().is_some_and(|c| c.is_empty()));
@@ -217,7 +222,7 @@ fn post_card(
                 post_query
                     .data()
                     .map(|post| post.title.clone())
-                    .unwrap_or_else(|| "Loading…".to_owned())
+                    .unwrap_or_else(|| locale::text("data.item.loading")())
             })
             .text_lg()
             .font_weight(FontWeight::SEMIBOLD)
@@ -225,9 +230,10 @@ fn post_card(
         )
         .child(
             text(move || {
+                locale::app_locale();
                 post_query
                     .data()
-                    .map(|post| format!("By {}", post.author))
+                    .map(|post| t!("data.item.by", author = post.author).to_string())
                     .unwrap_or_default()
             })
             .text_xs()
@@ -278,9 +284,12 @@ fn post_card(
                         ),
                 )
                 .child(
-                    text(move || match post_query.data() {
-                        Some(post) => format!("revision {}", post.revision),
-                        None => String::new(),
+                    text(move || {
+                        locale::app_locale();
+                        match post_query.data() {
+                            Some(post) => t!("data.item.revision", n = post.revision).to_string(),
+                            None => String::new(),
+                        }
                     })
                     .text_xs()
                     .text_color(move || theme().muted_foreground),
@@ -288,7 +297,7 @@ fn post_card(
                 .child(when(
                     move || post_query.is_fetching() && post_query.data().is_some(),
                     || {
-                        text("Refreshing…")
+                        text(locale::text("data.item.refreshing"))
                             .text_xs()
                             .text_color(move || theme().muted_foreground)
                     },
@@ -301,7 +310,7 @@ fn post_card(
                     post_query
                         .error()
                         .map(|error| error.to_string())
-                        .unwrap_or_else(|| "The request failed".to_owned())
+                        .unwrap_or_else(|| locale::text("data.request_failed")())
                 })
                 .text_xs()
                 .text_color(move || theme().destructive)
@@ -311,7 +320,7 @@ fn post_card(
             move || post_query.is_failure(),
             move || {
                 crate::ui::button::button_with(
-                    "Retry",
+                    locale::text("data.retry"),
                     crate::ui::button::ButtonVariant::Secondary,
                     crate::ui::button::ButtonSize::Small,
                     false,
@@ -327,10 +336,13 @@ fn comments_section(comments: Memo<Vec<Comment>>, none: Memo<bool>) -> impl Into
     view()
         .gap_2()
         .child(
-            text(move || format!("{} comments", comments.with(Vec::len)))
-                .text_sm()
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(move || theme().foreground),
+            text(move || {
+                locale::app_locale();
+                t!("data.comments", n = comments.with(Vec::len)).to_string()
+            })
+            .text_sm()
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_color(move || theme().foreground),
         )
         .child(each(
             comments,
@@ -359,7 +371,7 @@ fn comments_section(comments: Memo<Vec<Comment>>, none: Memo<bool>) -> impl Into
         .child(when(
             move || none.get(),
             || {
-                text("No comments yet")
+                text(locale::text("data.no_comments"))
                     .text_xs()
                     .text_color(move || theme().muted_foreground)
             },
@@ -376,14 +388,17 @@ fn comment_form(
     view()
         .gap_2()
         .child(
-            text("Add a comment")
+            text(locale::text("data.item.add_comment"))
                 .text_sm()
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(move || theme().foreground),
         )
-        .child(body.bind(crate::ui::field::text_field_frame(
-            "Say something about this post",
-        )))
+        .child(
+            body.bind(
+                crate::ui::field::text_field_frame("Say something about this post")
+                    .placeholder(locale::text("data.item.comment_placeholder")),
+            ),
+        )
         .child(when(
             move || body.error().is_some(),
             move || {
@@ -403,9 +418,9 @@ fn comment_form(
         .child(crate::ui::button::button_with(
             move || {
                 if form.is_submitting() {
-                    "Posting…"
+                    locale::text("data.item.posting")()
                 } else {
-                    "Post"
+                    locale::text("data.item.post")()
                 }
             },
             crate::ui::button::ButtonVariant::Primary,
@@ -421,7 +436,7 @@ fn comment_form(
                             Ok(())
                         }
                         Some(Err(error)) => Err(SubmitError::form(error.to_string())),
-                        None => Err(SubmitError::form("That comment was superseded")),
+                        None => Err(SubmitError::form(locale::text("data.item.superseded")())),
                     }
                 });
             },

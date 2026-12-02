@@ -8,8 +8,19 @@ use nsh_core::prelude::*;
 use super::gated::{bluetooth_row, focus_row};
 use super::source::{Capability, Control, SystemOp, battery_line, volume_line};
 use super::view::System;
+use crate::store::locale;
 use crate::ui::controls::{progress, switch_row_with};
 use crate::ui::layout::{BadgeTone, badge, card, divider};
+
+/// Words the page shows: the string under a `system.` key, in the language
+/// now; anything else (a reason the machine gave) as it came.
+pub(super) fn words(text: &'static str) -> String {
+    if text.starts_with("system.") {
+        locale::text(text)()
+    } else {
+        text.to_owned()
+    }
+}
 
 /// A capability as a badge: simulated values are flagged, not hidden.
 pub(super) fn capability_badge(capability: Capability) -> impl IntoElement {
@@ -19,11 +30,11 @@ pub(super) fn capability_badge(capability: Capability) -> impl IntoElement {
         Capability::Unavailable(_) => BadgeTone::Neutral,
         Capability::Ask => BadgeTone::Info,
     };
-    badge(capability.label(), tone)
+    badge(move || words(capability.label()), tone)
 }
 
-pub(super) fn note(words: &'static str) -> impl IntoElement {
-    text(words)
+pub(super) fn note(line: &'static str) -> impl IntoElement {
+    text(move || words(line))
         .text_xs()
         .text_color(move || theme().muted_foreground)
 }
@@ -52,6 +63,8 @@ fn row_flagged(
 ) -> impl IntoElement {
     let unavailable = matches!(capability, Capability::Unavailable(_));
     let readout = move || {
+        // Tracked: the source's words (Muted, Charging) follow the language.
+        locale::app_locale();
         if unavailable {
             "–".to_owned()
         } else {
@@ -71,13 +84,13 @@ fn row_flagged(
                 .items_center()
                 .gap_2()
                 .child(
-                    text(title)
+                    text(move || words(title))
                         .text_sm()
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(move || theme().foreground),
                 )
                 .child(capability_badge(capability))
-                .children(flag.map(|flag| badge(flag, BadgeTone::Warning)))
+                .children(flag.map(|flag| badge(move || words(flag), BadgeTone::Warning)))
                 .child(view().flex_1())
                 // The id rides a view around the readout, so a test reads
                 // it by scope (`id:system-volume >> text:60%`).
@@ -126,8 +139,18 @@ fn level_slider(
         })
 }
 
+/// A source's name as shown: the stand-in's translated, a platform's (a
+/// product name) as it is.
+pub(super) fn source_words(name: &'static str) -> String {
+    if name == "Simulated" {
+        locale::text("system.capability.simulated")()
+    } else {
+        name.to_owned()
+    }
+}
+
 pub(super) fn on_off(on: bool) -> String {
-    if on { "On" } else { "Off" }.to_owned()
+    locale::text(if on { "system.on" } else { "system.off" })()
 }
 
 /// A switch row for an on/off control.
@@ -159,17 +182,17 @@ pub(crate) fn controls_panel(sys: System) -> impl IntoElement {
     // Only the stand-in has a charger the app can plug in.
     let charger = if battery_capability == Capability::Simulated {
         switch_row_with(
-            "Plugged in",
+            locale::text("system.controls.plugged_in"),
             move || sys.state.with(|s| s.charging),
             move |on| sys.apply(SystemOp::Charging(on)),
             "Plugged in",
         )
         .into_element()
     } else {
-        note("Read from the power adapter; plug it in or out to see it change.").into_element()
+        note("system.controls.adapter_note").into_element()
     };
     let battery = row(
-        "Battery",
+        "system.controls.battery",
         battery_capability,
         "system-battery",
         move || sys.state.with(battery_line),
@@ -180,7 +203,7 @@ pub(crate) fn controls_panel(sys: System) -> impl IntoElement {
             .child(charger),
     );
     let volume = row(
-        "Volume",
+        "system.controls.volume",
         sys.capability(Control::Volume),
         "system-volume",
         move || sys.state.with(volume_line),
@@ -193,7 +216,7 @@ pub(crate) fn controls_panel(sys: System) -> impl IntoElement {
                 move |v| sys.apply(SystemOp::Volume(v)),
             ))
             .child(switch_row_with(
-                "Mute",
+                locale::text("system.controls.mute"),
                 move || sys.state.with(|s| s.muted),
                 move |on| sys.apply(SystemOp::Muted(on)),
                 "Mute",
@@ -202,9 +225,9 @@ pub(crate) fn controls_panel(sys: System) -> impl IntoElement {
     // A private API is flagged on the row, with what it means.
     let hint = sys.hint(Control::Brightness);
     let brightness = row_flagged(
-        "Brightness",
+        "system.controls.brightness",
         sys.capability(Control::Brightness),
-        hint.map(|_| "Private API"),
+        hint.map(|_| "system.controls.private_api"),
         "system-brightness",
         move || format!("{}%", sys.state.with(|s| s.brightness.round())),
         view()
@@ -230,11 +253,11 @@ pub(crate) fn controls_panel(sys: System) -> impl IntoElement {
                 .items_center()
                 .gap_2()
                 .child(
-                    text("Source")
+                    text(locale::text("system.controls.source"))
                         .text_sm()
                         .text_color(move || theme().muted_foreground),
                 )
-                .child(badge(sys.source_name(), source_tone)),
+                .child(badge(move || source_words(sys.source_name()), source_tone)),
         )
         .child(battery)
         .child(divider())
@@ -253,24 +276,30 @@ pub(crate) fn controls_panel(sys: System) -> impl IntoElement {
         .child(focus_row(sys))
         .child(divider())
         .child(row(
-            "Low power mode",
+            "system.controls.low_power",
             sys.capability(Control::LowPower),
             "system-low-power",
             move || on_off(sys.state.with(|s| s.low_power)),
-            note("Switched in the system's battery settings; apps can only read it."),
+            note("system.controls.low_power_note"),
         ))
         .child(row(
-            "Appearance",
+            "system.controls.appearance",
             Capability::Supported,
             "system-appearance",
-            || if dark() { "Dark" } else { "Light" }.to_owned(),
-            note("Read from the environment; follows the system live."),
+            || {
+                locale::text(if dark() {
+                    "system.controls.dark"
+                } else {
+                    "system.controls.light"
+                })()
+            },
+            note("system.controls.appearance_note"),
         ))
         .child(row(
-            "Reduce motion",
+            "system.controls.reduce_motion",
             Capability::Supported,
             "system-reduce-motion",
             || on_off(reduce_motion()),
-            note("Read from the environment's accessibility settings."),
+            note("system.controls.reduce_motion_note"),
         ))
 }

@@ -11,6 +11,7 @@ use nsh_base::{
 use nsh_core::prelude::*;
 
 use super::{heading, note};
+use crate::store::locale;
 
 /// A line of the order book.
 #[derive(Clone, PartialEq)]
@@ -30,11 +31,11 @@ enum Status {
 }
 
 impl Status {
-    fn label(self) -> &'static str {
+    fn key(self) -> &'static str {
         match self {
-            Status::Pending => "Pending",
-            Status::Shipped => "Shipped",
-            Status::Cancelled => "Cancelled",
+            Status::Pending => "lists.orders.pending",
+            Status::Shipped => "lists.orders.shipped",
+            Status::Cancelled => "lists.orders.cancelled",
         }
     }
 }
@@ -113,7 +114,7 @@ fn status_pill(status: Status) -> impl IntoElement {
             _ => theme().muted,
         })
         .child(
-            text(status.label())
+            text(locale::text(status.key()))
                 .text_xs()
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(move || match status {
@@ -132,7 +133,7 @@ fn head_row(label: &'static str, amounts: &'static str) -> TableHeaderElement {
             .border_color(move || theme().border)
             .child(
                 table_head().flex_1().px_3().py_2().child(
-                    text(label)
+                    text(locale::text(label))
                         .text_xs()
                         .uppercase()
                         .font_weight(FontWeight::MEDIUM)
@@ -141,7 +142,7 @@ fn head_row(label: &'static str, amounts: &'static str) -> TableHeaderElement {
             )
             .child(
                 table_head().w(px(110.0)).px_3().py_2().child(
-                    text("Status")
+                    text(locale::text("lists.orders.status"))
                         .text_xs()
                         .uppercase()
                         .font_weight(FontWeight::MEDIUM)
@@ -150,7 +151,7 @@ fn head_row(label: &'static str, amounts: &'static str) -> TableHeaderElement {
             )
             .child(
                 table_head().w(AMOUNT_WIDTH).px_3().py_2().child(
-                    text(amounts)
+                    text(locale::text(amounts))
                         .text_xs()
                         .text_right()
                         .uppercase()
@@ -179,7 +180,7 @@ fn order_row(order: &Order) -> TableRowElement {
                             .text_color(move || theme().foreground),
                     )
                     .child(
-                        text(format!("Order {id}"))
+                        text(move || format!("{} {id}", locale::text("lists.orders.order")()))
                             .text_xs()
                             .tabular_nums()
                             .text_color(move || theme().muted_foreground),
@@ -222,20 +223,20 @@ fn orders_table() -> impl IntoElement {
                 .border_b_1()
                 .border_color(move || theme().border)
                 .child(
-                    text("Recent orders")
+                    text(locale::text("lists.orders.caption"))
                         .text_sm()
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(move || theme().card_foreground),
                 ),
         )
-        .child(head_row("Item", "Total"))
+        .child(head_row("lists.orders.item", "lists.orders.total"))
         .child(table_body().children(rows))
         .child(
             table_footer().bg(move || theme().muted.opacity(0.5)).child(
                 table_row()
                     .child(
                         table_cell().flex_1().px_3().py_2().child(
-                            text("8 orders")
+                            text(locale::text("lists.orders.count"))
                                 .text_xs()
                                 .text_color(move || theme().muted_foreground),
                         ),
@@ -420,11 +421,9 @@ pub fn OrdersDemo() -> impl IntoElement {
             view()
                 .gap_6()
                 .pb_4()
-                .child(heading("Orders").child(note("Table parts with a table's semantics")))
+                .child(heading("lists.orders.title").child(note("lists.orders.note")))
                 .child(orders_table())
-                .child(
-                    heading("Directory").child(note("Sticky section headers over a recycled list")),
-                )
+                .child(heading("lists.directory.title").child(note("lists.directory.note")))
                 .child(directory()),
         ),
     )

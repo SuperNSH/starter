@@ -19,6 +19,8 @@ use super::controls::capability_badge;
 use super::metrics::{Metrics, rate};
 use super::source::battery_line;
 use super::view::System;
+use crate::store::locale;
+use rust_i18n::t;
 
 /// A chart's height at each size: a sparkline small, an area chart above.
 fn chart_height(size: WidgetSize) -> f32 {
@@ -104,23 +106,28 @@ pub(crate) fn battery_widget(
                 .flex_col()
                 .gap_1()
                 .child(
-                    text(move || sys.state.with(battery_line))
-                        .text_sm()
-                        .font_weight(FontWeight::MEDIUM)
-                        .tabular_nums()
-                        .test_id("system-widget-battery")
-                        .text_color(move || theme().foreground),
+                    text(move || {
+                        locale::app_locale();
+                        sys.state.with(battery_line)
+                    })
+                    .text_sm()
+                    .font_weight(FontWeight::MEDIUM)
+                    .tabular_nums()
+                    .test_id("system-widget-battery")
+                    .text_color(move || theme().foreground),
                 )
                 .child(when(
                     move || size() != WidgetSize::S,
                     move || {
                         caption(move || {
+                            locale::app_locale();
                             if sys.state.with(|s| s.charging) {
-                                "On power".to_owned()
+                                locale::text("system.battery.on_power")()
                             } else {
                                 // Minutes left at the simulated drain.
                                 let minutes = sys.state.with(|s| s.battery / 0.2 / 60.0);
-                                format!("About {minutes:.0} min left")
+                                let minutes = format!("{minutes:.0}");
+                                t!("system.battery.left", minutes = minutes).to_string()
                             }
                         })
                     },
@@ -262,10 +269,10 @@ fn weather_at(unix_ms: f64) -> (f32, &'static str) {
     let hour = (unix_ms / 3_600_000.0).rem_euclid(24.0) as f32;
     let temp = 15.0 + 6.0 * ((hour - 9.0) / 24.0 * TAU).sin();
     let sky = match hour as u32 {
-        6..=10 => "Clear",
-        11..=16 => "Partly cloudy",
-        17..=20 => "Light rain",
-        _ => "Clear night",
+        6..=10 => "system.weather.clear",
+        11..=16 => "system.weather.partly_cloudy",
+        17..=20 => "system.weather.light_rain",
+        _ => "system.weather.clear_night",
     };
     (temp.round(), sky)
 }
@@ -289,7 +296,8 @@ pub(crate) fn weather_widget(
         ))
         .child(caption(move || {
             let (_, sky) = weather_at(sys.now_ms.get());
-            format!("{sky} · simulated forecast")
+            locale::app_locale();
+            t!("system.weather.forecast", sky = t!(sky)).to_string()
         }))
         .child(when(
             move || size() != WidgetSize::S,
@@ -307,7 +315,9 @@ pub(crate) fn weather_widget(
                                     .items_center()
                                     .child(caption(move || {
                                         let h = (at() / 3_600_000.0).rem_euclid(24.0) as u32;
-                                        format!("{h:02}h")
+                                        let h = format!("{h:02}");
+                                        locale::app_locale();
+                                        t!("system.weather.hour", h = h).to_string()
                                     }))
                                     .child(
                                         text(move || format!("{:.0}°", weather_at(at()).0))
@@ -322,20 +332,12 @@ pub(crate) fn weather_widget(
         ))
 }
 
-const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-];
+/// The `n`th (from 0) of the comma-separated names under `key`, in the
+/// language now.
+fn nth_of(key: &'static str, n: usize) -> String {
+    let names = locale::text(key)();
+    names.split(',').nth(n).unwrap_or("?").trim().to_owned()
+}
 
 /// The date at `unix_ms` (UTC).
 fn date_at(unix_ms: f64) -> NaiveDate {
@@ -405,7 +407,14 @@ pub(crate) fn calendar_widget(
         .child(
             text(move || {
                 let d = date();
-                format!("{} {}, {}", MONTHS[d.month0() as usize], d.day(), d.year())
+                let month = nth_of("system.calendar.months", d.month0() as usize);
+                t!(
+                    "system.calendar.date",
+                    month = month,
+                    day = d.day(),
+                    year = d.year()
+                )
+                .to_string()
             })
             .text_sm()
             .font_weight(FontWeight::MEDIUM)
@@ -421,12 +430,10 @@ pub(crate) fn calendar_widget(
                 view()
                     .flex_col()
                     .gap_0p5()
-                    .child(
-                        view().flex_row().children(
-                            ["M", "T", "W", "T", "F", "S", "S"]
-                                .map(|d| view().w(px(28.0)).items_center().child(caption(d))),
-                        ),
-                    )
+                    .child(view().flex_row().children((0..7_usize).map(|d| {
+                        let day = move || nth_of("system.calendar.weekdays", d);
+                        view().w(px(28.0)).items_center().child(caption(day))
+                    })))
                     // Six rows cover any month; a month of five leaves the
                     // last one empty.
                     .children((0..6).map(move |week| {
@@ -464,6 +471,6 @@ mod tests {
         let (night, _) = weather_at(3.0 * 3_600_000.0);
         let (afternoon, sky) = weather_at(15.0 * 3_600_000.0);
         assert!(afternoon > night);
-        assert_eq!(sky, "Partly cloudy");
+        assert_eq!(sky, "system.weather.partly_cloudy");
     }
 }

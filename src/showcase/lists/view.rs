@@ -1,6 +1,7 @@
 //! The lists page's layout.
 
 use super::{calendar_view, carousel_view, chat, grid, orders, pager, quotes, tree};
+use crate::store::locale;
 use crate::ui::text::{muted, section_title};
 use nsh_base::{button, theme};
 use nsh_core::prelude::*;
@@ -18,15 +19,16 @@ enum DemoView {
     Pager,
 }
 
-const VIEWS: [(DemoView, &str); 8] = [
-    (DemoView::Orders, "Orders"),
-    (DemoView::Quotes, "Quotes"),
-    (DemoView::Tree, "Tree"),
-    (DemoView::Calendar, "Calendar"),
-    (DemoView::Grid, "Grid"),
-    (DemoView::Chat, "Chat"),
-    (DemoView::Carousel, "Carousel"),
-    (DemoView::Pager, "Pages"),
+/// Each view, the name screen readers hear, and the key of its shown label.
+const VIEWS: [(DemoView, &str, &str); 8] = [
+    (DemoView::Orders, "Orders", "lists.tab.orders"),
+    (DemoView::Quotes, "Quotes", "lists.tab.quotes"),
+    (DemoView::Tree, "Tree", "lists.tab.tree"),
+    (DemoView::Calendar, "Calendar", "lists.tab.calendar"),
+    (DemoView::Grid, "Grid", "lists.tab.grid"),
+    (DemoView::Chat, "Chat", "lists.tab.chat"),
+    (DemoView::Carousel, "Carousel", "lists.tab.carousel"),
+    (DemoView::Pager, "Pages", "lists.tab.pager"),
 ];
 
 /// The lists page: the demo switcher over the selected view. The shell
@@ -44,7 +46,7 @@ pub fn lists_page() -> impl IntoElement {
                 .flex_row()
                 .flex_wrap()
                 .gap_2()
-                .children(VIEWS.map(|(view, label)| chip(active, view, label))),
+                .children(VIEWS.map(|(view, label, key)| chip(active, view, label, key))),
         )
         // A view's state is its own; switching remakes it, as the tabs of
         // the gallery's lists demo do.
@@ -65,7 +67,12 @@ pub fn lists_page() -> impl IntoElement {
 
 /// One switcher chip: the base button with the app's pill look, named
 /// for tests so a label collision with the shell's nav cannot miss.
-fn chip(active: Signal<DemoView>, me: DemoView, label: &'static str) -> impl IntoElement {
+fn chip(
+    active: Signal<DemoView>,
+    me: DemoView,
+    label: &'static str,
+    key: &'static str,
+) -> impl IntoElement {
     let mine = move || active.get() == me;
     // The id sits on the button itself: a press resolves to the selected
     // view or one around it, never to a view inside.
@@ -93,7 +100,7 @@ fn chip(active: Signal<DemoView>, me: DemoView, label: &'static str) -> impl Int
         .active(|s| s.opacity(0.7))
         .on_press(move || active.set(me))
         .child(
-            text(label)
+            text(locale::text(key))
                 .text_xs()
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(move || {
@@ -120,13 +127,14 @@ fn key_of(view: DemoView) -> &'static str {
     }
 }
 
-/// A view's title line in the app's section style; the caller adds its
-/// own muted note under it.
+/// A view's title line (the string under `title`) in the app's section
+/// style; the caller adds its own muted note under it.
 pub(crate) fn heading(title: &'static str) -> View {
-    view().child(section_title(title))
+    view().child(section_title(locale::text(title)))
 }
 
-/// A muted line of supporting text under a heading.
+/// A muted line of supporting text (the string under `line`) under a
+/// heading.
 pub(crate) fn note(line: &'static str) -> impl IntoElement {
-    muted(line)
+    muted(locale::text(line))
 }

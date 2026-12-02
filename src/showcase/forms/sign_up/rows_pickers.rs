@@ -5,7 +5,7 @@ use super::*;
 
 pub(super) fn phone_row(phone: Field<SignUp, String>) -> View {
     text_field_row(
-        "Phone",
+        "forms.sign_up.phone",
         phone,
         input_shell(move || phone.error().is_some())
             .placeholder("+1 555 0100")
@@ -19,7 +19,7 @@ pub(super) fn phone_row(phone: Field<SignUp, String>) -> View {
 
 pub(super) fn date_row(birth_date: Field<SignUp, DateTime>) -> View {
     field_row(
-        "Birth date",
+        "forms.sign_up.birth_date",
         view()
             .test_id("signup-birth-date")
             .child(styled_date_picker(
@@ -37,7 +37,7 @@ pub(super) fn date_row(birth_date: Field<SignUp, DateTime>) -> View {
 pub(super) fn birth_text(date: DateTime) -> SharedString {
     date.start()
         .map(|day| day.format("%Y/%m/%d").to_string())
-        .unwrap_or_else(|| "Pick a date".to_owned())
+        .unwrap_or_else(|| locale::text("forms.sign_up.pick_date")())
         .into()
 }
 
@@ -45,7 +45,7 @@ pub(super) fn birth_text(date: DateTime) -> SharedString {
 /// segment states), as the ui pickers' own wrapper does.
 pub(super) fn time_row(meeting_time: Field<SignUp, Option<TimeOfDay>>) -> View {
     field_row(
-        "Meeting time",
+        "forms.sign_up.meeting_time",
         view().test_id("signup-time").child(
             time_field()
                 .value(move || meeting_time.value())
@@ -75,32 +75,33 @@ pub(super) fn time_row(meeting_time: Field<SignUp, Option<TimeOfDay>>) -> View {
 
 pub(super) fn region_row(region: Field<SignUp, Option<String>>) -> View {
     const REGIONS: [(&str, &str); 5] = [
-        ("eu", "Europe"),
-        ("na", "North America"),
-        ("apac", "Asia-Pacific"),
-        ("sa", "South America"),
-        ("amea", "Africa & Middle East"),
+        ("eu", "forms.sign_up.region.eu"),
+        ("na", "forms.sign_up.region.na"),
+        ("apac", "forms.sign_up.region.apac"),
+        ("sa", "forms.sign_up.region.sa"),
+        ("amea", "forms.sign_up.region.amea"),
     ];
     let title = |value: Option<String>| {
-        value
+        let key = value
             .and_then(|value| {
                 REGIONS
                     .iter()
                     .find(|(key, _)| *key == value)
                     .map(|(_, title)| *title)
             })
-            .unwrap_or("Pick a region")
+            .unwrap_or("forms.sign_up.pick_region");
+        locale::text(key)()
     };
     field_row(
-        "Region",
+        "forms.sign_up.region",
         view().test_id("signup-region").child(
             select()
-                .items(
+                .items(move || {
                     REGIONS
                         .iter()
-                        .map(|(value, title)| SelectItem::new(*value, *title))
-                        .collect::<Vec<SelectItem>>(),
-                )
+                        .map(|(value, title)| SelectItem::new(*value, locale::text(title)()))
+                        .collect::<Vec<SelectItem>>()
+                })
                 .value(move || region.value().map(SharedString::from))
                 .on_change(move |value: &Option<SharedString>| {
                     region.set(value.as_deref().map(str::to_owned));
@@ -118,10 +119,7 @@ pub(super) fn region_row(region: Field<SignUp, Option<String>>) -> View {
                             .text_color(move || theme().popover_foreground),
                     )
                 })
-                .trigger(popup_trigger_frame(
-                    move || title(region.value()).to_string(),
-                    true,
-                )),
+                .trigger(popup_trigger_frame(move || title(region.value()), true)),
         ),
         move || region.error(),
     )
@@ -129,17 +127,22 @@ pub(super) fn region_row(region: Field<SignUp, Option<String>>) -> View {
 
 pub(super) fn interests_row(interests: Field<SignUp, Vec<String>>) -> View {
     field_row(
-        "Interests",
+        "forms.sign_up.interests",
         view().test_id("signup-interests").child(
             combobox()
-                .items(vec![
-                    SelectItem::new("cycling", "Cycling"),
-                    SelectItem::new("photography", "Photography"),
-                    SelectItem::new("cooking", "Cooking"),
-                    SelectItem::new("climbing", "Climbing"),
-                    SelectItem::new("board-games", "Board games"),
-                    SelectItem::new("astronomy", "Astronomy"),
-                ])
+                .items(move || {
+                    [
+                        ("cycling", "forms.sign_up.interest.cycling"),
+                        ("photography", "forms.sign_up.interest.photography"),
+                        ("cooking", "forms.sign_up.interest.cooking"),
+                        ("climbing", "forms.sign_up.interest.climbing"),
+                        ("board-games", "forms.sign_up.interest.board_games"),
+                        ("astronomy", "forms.sign_up.interest.astronomy"),
+                    ]
+                    .into_iter()
+                    .map(|(value, key)| SelectItem::new(value, locale::text(key)()))
+                    .collect::<Vec<SelectItem>>()
+                })
                 .multiple(true)
                 .value(move || {
                     Some(
@@ -154,7 +157,11 @@ pub(super) fn interests_row(interests: Field<SignUp, Vec<String>>) -> View {
                     interests.set(values.iter().map(|value| value.to_string()).collect());
                     interests.blur();
                 })
-                .placeholder("Type to filter")
+                .placeholder(move || {
+                    Some(SharedString::from(locale::text(
+                        "forms.sign_up.interests_placeholder",
+                    )()))
+                })
                 .accessibility_label("Interests")
                 .popup_style(|s| {
                     s.p_1()
@@ -180,7 +187,7 @@ pub(super) fn interests_row(interests: Field<SignUp, Vec<String>>) -> View {
 }
 
 pub(super) fn plan_row(plan: Field<SignUp, Option<String>>) -> View {
-    let option = |value: &'static str, label: &'static str| {
+    let option = |value: &'static str, label: &'static str, key: &'static str| {
         let selected = move || plan.value().as_deref() == Some(value);
         radio()
             .checked(selected)
@@ -214,16 +221,16 @@ pub(super) fn plan_row(plan: Field<SignUp, Option<String>>) -> View {
                             .style_when(selected, |s| s.bg(move || theme().primary)),
                     ),
             )
-            .child(text(label).text_size(px(15.0)))
+            .child(text(locale::text(key)).text_size(px(15.0)))
     };
     field_row(
-        "Plan",
+        "forms.sign_up.plan",
         radio_group()
             .flex_row()
             .gap_1()
-            .child(option("free", "Free"))
-            .child(option("pro", "Pro"))
-            .child(option("team", "Team")),
+            .child(option("free", "Free", "forms.sign_up.plan.free"))
+            .child(option("pro", "Pro", "forms.sign_up.plan.pro"))
+            .child(option("team", "Team", "forms.sign_up.plan.team")),
         move || plan.error(),
     )
 }

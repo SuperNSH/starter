@@ -5,27 +5,17 @@
 use chrono::NaiveDate;
 use nsh_base::{CalendarEntry, CalendarItemKind, CalendarValue, Date, Matcher, calendar, theme};
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::{heading, note};
+use crate::store::locale;
 
-/// The month names, by number from 1.
-const MONTHS: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-];
-
-/// The weekday names, `0` Sunday.
-const WEEKDAYS: [&str; 7] = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+/// The `n`th (from 0) of a comma-separated list under `key`, in the
+/// language now.
+fn nth_of(key: &'static str, n: usize) -> String {
+    let names = locale::text(key)();
+    names.split(',').nth(n).unwrap_or("?").trim().to_owned()
+}
 
 /// The day the schedule opens on: a Thursday, so the weekend matcher does
 /// not disable it.
@@ -33,28 +23,33 @@ fn opening_day() -> NaiveDate {
     NaiveDate::from_ymd_opt(2026, 11, 12).unwrap()
 }
 
-/// One item's content: what it is, from `entry`, never its state.
+/// One item's content: what it is, from `entry`, never its state. Month and
+/// weekday names follow the language.
 fn calendar_item(entry: CalendarEntry) -> impl IntoElement {
-    let label = match entry.kind {
-        CalendarItemKind::Previous => "‹".to_owned(),
-        CalendarItemKind::Next => "›".to_owned(),
-        CalendarItemKind::MonthToggle | CalendarItemKind::Month => {
-            let name = MONTHS
-                .get(entry.month.max(1) as usize - 1)
-                .copied()
-                .unwrap_or("?");
-            if entry.kind == CalendarItemKind::MonthToggle {
-                format!("{name} {}", entry.year)
-            } else {
-                name[..3].to_owned()
-            }
-        }
-        CalendarItemKind::YearToggle | CalendarItemKind::Year => entry.year.to_string(),
-        CalendarItemKind::Weekday => WEEKDAYS[entry.value.clamp(0, 6) as usize].to_owned(),
-        CalendarItemKind::Day => entry.value.to_string(),
-    };
     let today = entry.today;
     let outside = entry.outside;
+    let label = move || match entry.kind {
+        CalendarItemKind::Previous => "‹".to_owned(),
+        CalendarItemKind::Next => "›".to_owned(),
+        CalendarItemKind::MonthToggle => {
+            let month = nth_of("lists.calendar.months", entry.month.max(1) as usize - 1);
+            t!(
+                "lists.calendar.month_year",
+                month = month,
+                year = entry.year
+            )
+            .to_string()
+        }
+        CalendarItemKind::Month => nth_of(
+            "lists.calendar.months_short",
+            entry.month.max(1) as usize - 1,
+        ),
+        CalendarItemKind::YearToggle | CalendarItemKind::Year => entry.year.to_string(),
+        CalendarItemKind::Weekday => {
+            nth_of("lists.calendar.weekdays", entry.value.clamp(0, 6) as usize)
+        }
+        CalendarItemKind::Day => entry.value.to_string(),
+    };
     text(label)
         .text_sm()
         .style_when(move || today, |s| s.font_weight(FontWeight::SEMIBOLD))
@@ -63,14 +58,19 @@ fn calendar_item(entry: CalendarEntry) -> impl IntoElement {
 
 /// The line under the calendar, of the value the app holds.
 fn schedule_note(value: Signal<Date>) -> impl IntoElement {
-    let line = move || match value.get() {
-        Date::Single(Some(day)) => format!("Selected {day}. Weekends are off."),
-        Date::Single(None) => "Pick a day. Weekends are off.".to_owned(),
-        Date::Range(start, end) => match (start, end) {
-            (Some(start), Some(end)) => format!("Selected {start} to {end}."),
-            (Some(start), None) => format!("From {start}: pick the last day."),
-            _ => "Pick a range.".to_owned(),
-        },
+    let line = move || {
+        locale::app_locale();
+        match value.get() {
+            Date::Single(Some(day)) => t!("lists.calendar.selected_day", day = day).to_string(),
+            Date::Single(None) => t!("lists.calendar.pick_day").to_string(),
+            Date::Range(start, end) => match (start, end) {
+                (Some(start), Some(end)) => {
+                    t!("lists.calendar.selected_range", start = start, end = end).to_string()
+                }
+                (Some(start), None) => t!("lists.calendar.range_from", start = start).to_string(),
+                _ => t!("lists.calendar.pick_range").to_string(),
+            },
+        }
     };
     text(line)
         .test_id("calendar-status")
@@ -86,7 +86,7 @@ pub fn CalendarDemo() -> impl IntoElement {
         .flex_1()
         .gap_2()
         .pb_4()
-        .child(heading("Calendar").child(note("A date the app owns; press a weekday")))
+        .child(heading("lists.calendar.title").child(note("lists.calendar.note")))
         .child(
             calendar()
                 .value(move || CalendarValue::Controlled(value.get()))

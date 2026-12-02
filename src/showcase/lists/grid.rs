@@ -8,7 +8,10 @@ use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use nsh_base::{button, theme};
 use nsh_core::prelude::*;
 
+use rust_i18n::t;
+
 use super::{heading, note};
+use crate::store::locale;
 
 /// How many cards the grid holds.
 const CARDS: usize = 2000;
@@ -104,12 +107,18 @@ fn grid_header(
                 .flex_row()
                 .items_end()
                 .justify_between()
-                .child(heading("Grid").child(note("Recycled cells; stars live in the data")))
+                .child(heading("lists.grid.title").child(note("lists.grid.note")))
                 .child(
-                    text(move || match visible.get() {
-                        // The report counts items from 0; cards count from 1.
-                        Some((first, last)) => format!("Cards {}–{}", first + 1, last + 1),
-                        None => "Cards —".to_owned(),
+                    text(move || {
+                        locale::app_locale();
+                        match visible.get() {
+                            // The report counts items from 0; cards count from 1.
+                            Some((first, last)) => {
+                                t!("lists.grid.cards", first = first + 1, last = last + 1)
+                                    .to_string()
+                            }
+                            None => t!("lists.grid.no_cards").to_string(),
+                        }
                     })
                     .test_id("grid-visible")
                     .text_sm()
@@ -123,14 +132,20 @@ fn grid_header(
                 .items_center()
                 .gap_2()
                 .child(
-                    text(move || format!("{} starred", starred.get().len()))
-                        .test_id("grid-starred")
-                        .text_sm()
-                        .tabular_nums()
-                        .text_color(move || theme().muted_foreground),
+                    text(move || {
+                        format!(
+                            "{} {}",
+                            starred.get().len(),
+                            locale::text("lists.grid.starred")()
+                        )
+                    })
+                    .test_id("grid-starred")
+                    .text_sm()
+                    .tabular_nums()
+                    .text_color(move || theme().muted_foreground),
                 )
                 .child(button_with(
-                    "Jump to card 1500",
+                    locale::text("lists.grid.jump"),
                     ButtonVariant::Secondary,
                     ButtonSize::Small,
                     false,
@@ -138,7 +153,7 @@ fn grid_header(
                     move || list.scroll_to_index(FAR, percentage(0.5), px(0.0), true),
                 ))
                 .child(button_with(
-                    "Back to the top",
+                    locale::text("lists.grid.top"),
                     ButtonVariant::Outline,
                     ButtonSize::Small,
                     false,

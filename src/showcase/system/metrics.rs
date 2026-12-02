@@ -70,12 +70,13 @@ impl Metrics {
         }
     }
 
-    /// Where the samples come from, or why they are simulated.
+    /// Where the samples come from (a key), or why they are simulated (the
+    /// machine's words): show it through `controls::words`.
     pub(crate) fn note(&self) -> &'static str {
         if self.live {
-            "This machine's load, sampled twice a second"
+            "system.metrics.live"
         } else if native::SUPPORTED {
-            "Simulated metrics, one sample a second"
+            "system.metrics.simulated"
         } else {
             native::why_not()
         }

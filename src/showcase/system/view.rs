@@ -8,7 +8,7 @@ use nsh_core::prelude::*;
 
 use super::board::widget_board;
 use super::catalog::{Board, load_board, save_board};
-use super::controls::controls_panel;
+use super::controls::{controls_panel, words};
 use super::floaters::floaters_section;
 use super::gated::{Gated, bluetooth_remembered, remember_bluetooth};
 use super::menubar::menubar_preview;
@@ -16,6 +16,7 @@ use super::metrics::Metrics;
 use super::platform::Platform;
 use super::source::{Capability, Control, Simulated, SystemOp, SystemSource, SystemState};
 use crate::native::system::metrics::Sampler;
+use crate::store::locale;
 use crate::ui;
 
 /// The page's shared state: every part takes this handle.
@@ -128,45 +129,41 @@ pub fn system_page() -> impl IntoElement {
     // One tick a second, on the engine's clock: a manual clock in tests
     // moves it; leaving the page stops it.
     set_interval(Duration::from_secs(1), move || sys.tick());
-    view()
-        .flex_1()
-        .bg(move || theme().background)
-        .child(
-            ui::layout::page_scroll(0.0).test_id("system-scroll").child(
-                ui::layout::page_body()
-                    .child(ui::text::page_intro(
-                        "System widgets",
-                        "Battery, volume and brightness controls and desktop-style widgets.",
-                    ))
-                    .child(ui::layout::section(
-                        "Controls",
-                        view()
-                            .flex_col()
-                            .gap_2()
-                            .child(ui::text::muted(sys.source_note()))
-                            .child(view().max_w(px(560.0)).child(controls_panel(sys))),
-                    ))
-                    .child(ui::layout::section(
-                        "Widgets",
-                        view()
-                            .flex_col()
-                            .gap_2()
-                            .child(ui::text::muted(
-                                "Add, remove, reorder and resize widgets; the board is saved for your next visit.",
-                            ))
-                            .child(widget_board(sys)),
-                    ))
-                    .child(ui::layout::section("Floaters", floaters_section(sys)))
-                    .child(ui::layout::section(
-                        "Menu bar",
-                        view()
-                            .flex_col()
-                            .gap_2()
-                            .child(ui::text::muted(
-                                "A preview of a menu bar status item: press it for the CPU and memory charts.",
-                            ))
-                            .child(menubar_preview(sys)),
-                    )),
-            ),
-        )
+    view().flex_1().bg(move || theme().background).child(
+        ui::layout::page_scroll(0.0).test_id("system-scroll").child(
+            ui::layout::page_body()
+                .child(ui::text::page_intro(
+                    locale::text("system.title"),
+                    locale::text("system.summary"),
+                ))
+                .child(ui::layout::section(
+                    locale::text("system.section.controls"),
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(ui::text::muted(move || words(sys.source_note())))
+                        .child(view().max_w(px(560.0)).child(controls_panel(sys))),
+                ))
+                .child(ui::layout::section(
+                    locale::text("system.section.widgets"),
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(ui::text::muted(locale::text("system.widgets_note")))
+                        .child(widget_board(sys)),
+                ))
+                .child(ui::layout::section(
+                    locale::text("system.section.floaters"),
+                    floaters_section(sys),
+                ))
+                .child(ui::layout::section(
+                    locale::text("system.section.menu_bar"),
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(ui::text::muted(locale::text("system.menu_bar_note")))
+                        .child(menubar_preview(sys)),
+                )),
+        ),
+    )
 }

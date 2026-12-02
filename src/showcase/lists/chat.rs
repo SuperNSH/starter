@@ -16,6 +16,7 @@ use nsh_base::theme;
 use nsh_core::{element::SubmitBehavior, prelude::*};
 
 use super::{heading, note};
+use crate::store::locale;
 
 /// What the messages say, in turn.
 const LINES: [&str; 6] = [
@@ -222,9 +223,7 @@ pub fn ChatDemo() -> impl IntoElement {
     view()
         .flex_1()
         .gap_2()
-        .child(heading("Chat").child(note(
-            "Inverted, opened mid-history; the ends load and stay put",
-        )))
+        .child(heading("lists.chat.title").child(note("lists.chat.note")))
         .child(room)
         .child(
             view()
@@ -233,7 +232,7 @@ pub fn ChatDemo() -> impl IntoElement {
                 .gap_2()
                 .pb_2()
                 .child(button_with(
-                    "Receive",
+                    locale::text("lists.chat.receive"),
                     ButtonVariant::Secondary,
                     ButtonSize::Small,
                     false,
@@ -241,7 +240,7 @@ pub fn ChatDemo() -> impl IntoElement {
                     move || receive(&()),
                 ))
                 .child(button_with(
-                    "Latest",
+                    locale::text("lists.chat.latest"),
                     ButtonVariant::Outline,
                     ButtonSize::Small,
                     false,
@@ -250,6 +249,7 @@ pub fn ChatDemo() -> impl IntoElement {
                 ))
                 .child(
                     text_field(draft, "Message")
+                        .placeholder(locale::text("lists.chat.message"))
                         .test_id("chat-draft")
                         .on_submit(move |_: &str| send())
                         .submit_behavior(SubmitBehavior::Submit)
