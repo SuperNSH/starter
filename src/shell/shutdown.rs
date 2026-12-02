@@ -30,11 +30,8 @@ pub fn install() {
         effect({
             let (waker, done) = (waker.clone(), done.clone());
             move || {
-                let idle = tasks::tasks().with(|log| {
-                    log.0
-                        .iter()
-                        .all(|task| task.state != TaskState::Running)
-                });
+                let idle = tasks::tasks()
+                    .with(|log| log.0.iter().all(|task| task.state != TaskState::Running));
                 if idle {
                     *done.borrow_mut() = true;
                     if let Some(waker) = waker.borrow_mut().take() {
