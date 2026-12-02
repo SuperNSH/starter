@@ -177,6 +177,19 @@ fn channel_scale() -> Scale {
     Scale::Band(band)
 }
 
+/// The caption naming the channel with the most paid revenue, if any.
+fn top_channel(split: &[f64]) -> String {
+    let best = split
+        .iter()
+        .enumerate()
+        .filter(|(_, v)| **v > 0.0)
+        .max_by(|a, b| a.1.total_cmp(b.1));
+    match best {
+        Some((at, _)) => format!("Top: {}", CHANNELS[at]),
+        None => "No paid revenue".to_owned(),
+    }
+}
+
 /// Revenue per channel.
 fn channel_chart(ws: Workspace) -> impl IntoElement {
     let split = computed(move || {
@@ -185,16 +198,7 @@ fn channel_chart(ws: Workspace) -> impl IntoElement {
     });
     let rows =
         computed(move || Rows::from_columns(CHANNELS.len(), [("revenue".into(), split.get())]));
-    let top = move || {
-        split.with(|s| {
-            let (at, _) =
-                s.iter().enumerate().fold(
-                    (0, 0.0),
-                    |best, (i, v)| if *v > best.1 { (i, *v) } else { best },
-                );
-            format!("Top: {}", CHANNELS[at])
-        })
-    };
+    let top = move || split.with(|s| top_channel(s));
     chart_card(
         "By channel",
         top,
@@ -308,4 +312,16 @@ pub fn chart_skeletons() -> impl IntoElement {
                         .child(ui::layout::skeleton_of(160.0)),
                 )
         }))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn no_revenue_names_no_top_channel() {
+        assert_eq!(super::top_channel(&[0.0, 0.0, 0.0]), "No paid revenue");
+        assert_eq!(
+            super::top_channel(&[1.0, 3.0, 2.0]),
+            format!("Top: {}", super::CHANNELS[1])
+        );
+    }
 }
