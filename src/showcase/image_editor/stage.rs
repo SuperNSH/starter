@@ -2,7 +2,7 @@
 //! panned, with a canvas over it that takes the pointer and previews what
 //! a drag will draw (a shape, the crop rectangle).
 
-use std::sync::Arc;
+use std::{cell::Cell, rc::Rc, time::Duration};
 
 use nsh_base::theme;
 use nsh_core::{
@@ -14,9 +14,11 @@ use nsh_core::{
 
 use super::{
     doc::Pixels,
-    filters,
     state::{Editor, Tool, swatch_color},
 };
+
+/// How long the controls rest before the stage adjusts every pixel.
+const SETTLE: Duration = Duration::from_millis(120);
 
 /// The stage's height: a phone keeps room for the controls below it.
 fn stage_height() -> f32 {
@@ -103,18 +105,32 @@ fn overlay(ed: Editor) -> Painter {
 
 /// The stage: a fixed-height box clipping the zoomed document.
 pub(crate) fn stage(ed: Editor) -> impl IntoElement {
-    // The pixels shown: the document (with any stroke in progress), and
-    // the adjustments unless Before is on. Adjusting reads every pixel, so
-    // it runs once per change, not per binding.
-    let shown = computed(move || {
-        let base = ed.document();
+    // A slider drag moves the controls many times a second; the stage
+    // adjusts every pixel only once they rest for SETTLE.
+    let pending = Rc::new(Cell::new(0u64));
+    effect(move || {
         let a = ed.adjust();
-        if ed.before.get() || a.is_identity() {
-            base
-        } else {
-            Arc::new(filters::apply(&base, &a))
+        let n = pending.get() + 1;
+        pending.set(n);
+        if a.is_identity() {
+            ed.settled.set(a);
+            return;
         }
+        let pending = pending.clone();
+        set_timeout(SETTLE, move || {
+            if pending.get() == n {
+                ed.settled.set(a);
+            }
+        });
     });
+    // A whole redraw per step, settled change or Before; strokes patch
+    // their own box (`Editor::moved`).
+    effect(move || {
+        ed.history.with(|_| ());
+        (ed.settled.get(), ed.before.get());
+        untracked(|| ed.redraw());
+    });
+    let shown = ed.shown;
     let picture = image(move || {
         let img = shown.get();
         ImageSrc::rgba(img.w, img.h, Pixels(img))

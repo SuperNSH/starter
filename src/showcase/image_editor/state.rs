@@ -15,8 +15,7 @@ use super::{
     paint::{self, Pt},
 };
 
-/// The generated picture's size: small enough that every filter runs on
-/// each slider move.
+/// The generated picture's size.
 pub(crate) const SAMPLE: (u32, u32) = (240, 160);
 
 /// The longest side an opened image keeps.
@@ -122,13 +121,20 @@ pub(crate) struct Editor {
     /// The crop rectangle waiting for Apply.
     pub crop: Signal<Option<Rect>>,
     pub status: Signal<String>,
+    /// The adjustments the stage shows: the controls once they rest.
+    pub settled: Signal<Adjust>,
+    /// The pixels the stage shows, patched box by box while a stroke runs.
+    pub shown: Signal<Arc<Image>>,
 }
 
 impl Editor {
     pub fn new() -> Editor {
         let image = Image::sample(SAMPLE.0, SAMPLE.1);
+        let history = History::new("Generated image", image, LIMIT);
         Editor {
-            history: signal(History::new("Generated image", image, LIMIT)),
+            shown: signal(history.current()),
+            settled: signal(Adjust::default()),
+            history: signal(history),
             working: signal(None),
             tool: signal(Tool::Brush),
             swatch: signal(2),
@@ -187,6 +193,52 @@ impl Editor {
         self.working.get().unwrap_or_else(|| self.current())
     }
 
+    /// The adjustments to draw with, `None` when the stage shows the
+    /// document as it is.
+    fn showing(&self) -> Option<Adjust> {
+        let a = self.settled.get_untracked();
+        (!self.before.get_untracked() && !a.is_identity()).then_some(a)
+    }
+
+    /// Recomputes every shown pixel: once per step or settled change.
+    pub fn redraw(&self) {
+        let doc = untracked(|| self.document());
+        self.shown.set(match self.showing() {
+            Some(a) => Arc::new(filters::apply(&doc, &a)),
+            None => doc,
+        });
+    }
+
+    /// Recomputes the shown pixels inside the box a stroke just touched.
+    fn redraw_box(&self, from: Pt, to: Pt) {
+        let (Some(a), Some(work)) = (self.showing(), self.working.get_untracked()) else {
+            return self.redraw();
+        };
+        let r = self.width() / 2.0 + 1.0;
+        let span = |lo: f32, hi: f32, max: u32| {
+            let clamp = |v: f32| v.clamp(0.0, max as f32) as u32;
+            (clamp((lo - r).floor()), clamp((hi + r).ceil() + 1.0))
+        };
+        let (x0, x1) = span(from.0.min(to.0), from.0.max(to.0), work.w);
+        let (y0, y1) = span(from.1.min(to.1), from.1.max(to.1), work.h);
+        let fits = self
+            .shown
+            .with_untracked(|s| (s.w, s.h) == (work.w, work.h));
+        if !fits {
+            return self.redraw();
+        }
+        if x1 > x0 && y1 > y0 {
+            let r = Rect {
+                x: x0,
+                y: y0,
+                w: x1 - x0,
+                h: y1 - y0,
+            };
+            self.shown
+                .update(|s| filters::apply_region(&work, &a, Arc::make_mut(s), r));
+        }
+    }
+
     /// The document with the adjustments baked in: what export writes.
     pub fn baked(&self) -> Image {
         filters::apply(&self.current(), &self.adjust())
@@ -240,6 +292,10 @@ impl Editor {
     /// Moves through the history, called `verb` in the status line; the
     /// controls follow the step shown and the view refits on a new size.
     pub fn travel(&self, verb: &str, step: impl FnOnce(&mut History)) {
+        batch(|| self.travel_now(verb, step));
+    }
+
+    fn travel_now(&self, verb: &str, step: impl FnOnce(&mut History)) {
         let before = self.current();
         let live = self.adjust();
         self.history.update(|h| {
@@ -252,6 +308,7 @@ impl Editor {
             .history
             .with_untracked(|h| (h.entry().label.clone(), h.entry().adjust));
         self.set_controls(adjust);
+        self.settled.set(adjust);
         self.status.set(format!("{verb} · {label}"));
         let after = self.current();
         if (before.w, before.h) != (after.w, after.h) {
@@ -266,9 +323,12 @@ impl Editor {
             return;
         }
         let label = format!("Adjust: {}", a.summary());
-        self.commit_with(&label, self.baked(), Adjust::default());
-        self.reset_adjust();
-        self.before.set(false);
+        batch(|| {
+            self.commit_with(&label, self.baked(), Adjust::default());
+            self.reset_adjust();
+            self.settled.set(Adjust::default());
+            self.before.set(false);
+        });
     }
 
     /// Zooms so the document fits the stage, centered.
@@ -315,6 +375,7 @@ impl Editor {
                 let mut img = (*self.current()).clone();
                 paint::stamp(&mut img, d, self.width() / 2.0, self.ink());
                 self.working.set(Some(Arc::new(img)));
+                self.redraw_box(d, d);
             }
             Tool::Fill => {
                 let mut img = (*self.current()).clone();
@@ -341,6 +402,7 @@ impl Editor {
                         paint::segment(Arc::make_mut(img), drag.now, d, width, ink);
                     }
                 });
+                self.redraw_box(drag.now, d);
             }
             Tool::Pan => self
                 .pan
