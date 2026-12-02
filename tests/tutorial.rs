@@ -174,3 +174,20 @@ fn dont_show_again_survives_a_relaunch() -> Result<(), String> {
     assert_eq!(again.screen().count("id:tutorial-callout")?, 0);
     Ok(())
 }
+
+#[test]
+fn the_search_and_the_switch_narrow_the_orders() -> Result<(), String> {
+    let mut app = app();
+    app.press("label:Skip the tour")?;
+    app.wait_for("text:Ada Lovelace")?;
+    assert!(
+        !app.screen().shows("Alan Turing"),
+        "an inactive customer shows"
+    );
+    app.press("role:switch[Only active customers]")?;
+    app.wait_for("text:Alan Turing")?;
+    app.type_text("text:Search customers, orders, metrics", "grace")?;
+    app.wait_for_gone("text:Ada Lovelace", std::time::Duration::from_secs(1))?;
+    assert!(app.screen().shows("Grace Hopper"));
+    Ok(())
+}

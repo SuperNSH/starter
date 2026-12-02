@@ -81,7 +81,11 @@ pub fn dashboard(tour: Tour) -> impl IntoElement {
         ))
         .child(section(
             "Recent orders",
-            table_of(&["Order", "Customer", "Total"], &orders()),
+            // The search and the switch the tour points at narrow these rows.
+            dynamic(move || {
+                let rows = matching(&query.get(), active.get());
+                table_of(&["Order", "Customer", "Total"], &rows).into_element()
+            }),
         ))
         .child(target(
             tour,
@@ -163,16 +167,26 @@ fn chart(range: impl Fn() -> usize + Copy + 'static) -> impl IntoElement {
         )
 }
 
-fn orders() -> Vec<Vec<SharedString>> {
-    [
-        ("#1042", "Ada Lovelace", "$420.00"),
-        ("#1041", "Grace Hopper", "$88.50"),
-        ("#1040", "Alan Turing", "$1,204.10"),
-        ("#1039", "Edsger Dijkstra", "$64.00"),
-        ("#1038", "Barbara Liskov", "$310.75"),
-        ("#1037", "Donald Knuth", "$999.99"),
-    ]
-    .iter()
-    .map(|(id, who, total)| vec![(*id).into(), (*who).into(), (*total).into()])
-    .collect()
+/// The recent orders: id, customer, total, and whether the customer is active.
+const ORDERS: [(&str, &str, &str, bool); 6] = [
+    ("#1042", "Ada Lovelace", "$420.00", true),
+    ("#1041", "Grace Hopper", "$88.50", true),
+    ("#1040", "Alan Turing", "$1,204.10", false),
+    ("#1039", "Edsger Dijkstra", "$64.00", true),
+    ("#1038", "Barbara Liskov", "$310.75", true),
+    ("#1037", "Donald Knuth", "$999.99", false),
+];
+
+/// The orders whose id or customer holds `query` (any case), active
+/// customers' only when `only_active`.
+fn matching(query: &str, only_active: bool) -> Vec<Vec<SharedString>> {
+    let query = query.trim().to_lowercase();
+    ORDERS
+        .iter()
+        .filter(|(id, who, _, active)| {
+            (*active || !only_active)
+                && (id.contains(&query) || who.to_lowercase().contains(&query))
+        })
+        .map(|(id, who, total, _)| vec![(*id).into(), (*who).into(), (*total).into()])
+        .collect()
 }
