@@ -475,3 +475,5 @@ mod navigator;
 mod reading;
 #[path = "gallery/tables.rs"]
 mod tables;
+#[path = "gallery/views.rs"]
+mod views;

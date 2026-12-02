@@ -149,6 +149,16 @@ fn sections(
             tables_more_section,
         ),
         entry(
+            "Tab styles and carousels",
+            "tabs underline pill outline segmented carousel vertical looping",
+            tab_styles_section,
+        ),
+        entry(
+            "Charts",
+            "chart candlestick radar stacked bar plot",
+            charts_section,
+        ),
+        entry(
             "Progress and spinners",
             "circular ring spinner loading button progress",
             rings_section,
@@ -273,6 +283,7 @@ pub fn gallery_page() -> impl IntoElement {
 
 mod basics;
 mod button_groups;
+mod charts;
 mod code_editor;
 mod company_list;
 mod focus_trap;
@@ -292,6 +303,7 @@ mod rings;
 mod stepper;
 mod stream;
 mod surfaces;
+mod tab_styles;
 mod tables_more;
 mod text_more;
 mod theme_tokens;
@@ -300,6 +312,7 @@ mod toolbar;
 
 use basics::*;
 use button_groups::*;
+use charts::*;
 use code_editor::*;
 use company_list::*;
 use focus_trap::*;
@@ -317,6 +330,7 @@ use ratings::*;
 use rings::*;
 use stream::*;
 use surfaces::*;
+use tab_styles::*;
 use tables_more::*;
 use text_more::*;
 use theme_tokens::*;
