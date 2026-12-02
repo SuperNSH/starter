@@ -1,5 +1,7 @@
 # Build nsh-starter
 
+> Historical: the original brief, kept for history. Written for NSH 0.4; its environment section was measured on NSH 0.6.0. For the current state read README.md, AGENTS.md and docs/STATUS.md.
+
 ## Goal
 
 Turn this empty repository into `nsh-starter`, the Native Shell counterpart of `gpui-starter`: a production-grade application boilerplate someone can clone, rename and ship on macOS, iOS, Android and the web, that also works as the living reference for everything NSH can do. It uses `nsh-query` and `nsh-form` for all async state and all forms, and it runs for real on each target.
