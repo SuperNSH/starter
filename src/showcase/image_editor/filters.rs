@@ -63,9 +63,9 @@ fn clamp(v: f32) -> u8 {
     v.round().clamp(0.0, 255.0) as u8
 }
 
-/// The image with `a` applied: the blur first, then the color steps in a
-/// fixed order (brightness, contrast, saturation, grayscale, sepia,
-/// invert). Alpha is kept.
+/// The image with `a` applied: the blur first (it softens alpha too), then
+/// the color steps in a fixed order (brightness, contrast, saturation,
+/// grayscale, sepia, invert), which keep alpha.
 pub(crate) fn apply(img: &Image, a: &Adjust) -> Image {
     let mut out = if a.blur > 0 {
         box_blur(img, a.blur)
@@ -108,7 +108,8 @@ pub(crate) fn apply(img: &Image, a: &Adjust) -> Image {
     out
 }
 
-/// A separable box blur of `radius`, every channel, edges clamped.
+/// A separable box blur of `radius`, edges clamped. Colors are weighted by
+/// alpha, so a transparent pixel's color does not bleed into its neighbors.
 fn box_blur(img: &Image, radius: u32) -> Image {
     let pass = |src: &Image, horizontal: bool| {
         let mut out = src.clone();
@@ -123,11 +124,15 @@ fn box_blur(img: &Image, radius: u32) -> Image {
                     } else {
                         (x, (y as i32 + d).clamp(0, src.h as i32 - 1) as u32)
                     };
-                    for (s, v) in sum.iter_mut().zip(src.get(sx, sy)) {
-                        *s += v as u32;
-                    }
+                    let [cr, cg, cb, ca] = src.get(sx, sy).map(u32::from);
+                    sum[0] += cr * ca;
+                    sum[1] += cg * ca;
+                    sum[2] += cb * ca;
+                    sum[3] += ca;
                 }
-                out.set(x as i32, y as i32, sum.map(|s| (s / n) as u8));
+                let a = sum[3].max(1);
+                let px = [sum[0] / a, sum[1] / a, sum[2] / a, sum[3] / n];
+                out.set(x as i32, y as i32, px.map(|v| v as u8));
             }
         }
         out
@@ -228,6 +233,22 @@ mod tests {
         assert!(b.get(4, 4)[0] < 255);
         assert!(b.get(3, 3)[0] > 0);
         assert_eq!(b.get(0, 0)[0], 0);
+    }
+
+    #[test]
+    fn blur_does_not_darken_next_to_transparent_pixels() {
+        let mut img = Image::filled(5, 1, [0, 0, 0, 0]);
+        img.set(2, 0, [255, 255, 255, 255]);
+        let b = apply(
+            &img,
+            &Adjust {
+                blur: 1,
+                ..Adjust::default()
+            },
+        );
+        assert_eq!(b.get(2, 0)[..3], [255, 255, 255]);
+        assert_eq!(b.get(1, 0)[..3], [255, 255, 255]);
+        assert!(b.get(1, 0)[3] > 0 && b.get(1, 0)[3] < 255);
     }
 
     #[test]
