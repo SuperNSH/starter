@@ -239,8 +239,9 @@ impl SystemSource for Platform {
         }
     }
 
-    fn tick(&mut self, seconds: f32) {
-        self.simulated.tick(seconds);
+    // The stand-ins for unreported values hold still: a real machine with
+    // no battery must not show one draining.
+    fn tick(&mut self, _seconds: f32) {
         self.refresh();
     }
 }
@@ -330,6 +331,27 @@ mod tests {
         ask_focus,
         focused,
     };
+
+    #[test]
+    fn a_value_the_machine_does_not_report_does_not_move() {
+        fn desktop() -> Reading {
+            Reading::default()
+        }
+        let mut p = Platform::with(
+            "Fake",
+            Calls {
+                read: desktop,
+                ..FAKE
+            },
+        );
+        let before = p.read().battery;
+        p.tick(600.0);
+        assert_eq!(
+            p.read().battery,
+            before,
+            "a machine with no battery drained"
+        );
+    }
 
     #[test]
     fn reported_values_are_supported_and_the_rest_say_why_not() {
