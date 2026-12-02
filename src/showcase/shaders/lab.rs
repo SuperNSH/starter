@@ -9,9 +9,11 @@ use nsh_core::{Bounds, Points, prelude::*};
 
 use super::{
     demos::{DEMOS, program},
-    widgets::{action, readout, section, slider_row},
+    widgets::{action, readout, section, slider_row, switch},
 };
+use crate::store::locale;
 use crate::ui;
+use rust_i18n::t;
 
 /// The clock's tick: about 60 a second, on the engine's clock.
 const TICK: Duration = Duration::from_millis(16);
@@ -114,10 +116,13 @@ fn stage(lab: Lab, i: usize) -> AnyElement {
                 .justify_center()
                 .rounded(move || theme().radius)
                 .bg(move || theme().muted)
-                .child(ui::text::muted(format!(
-                    "{} did not compile: {e}",
-                    DEMOS[i].name
-                )))
+                .child(ui::text::muted({
+                    let error = e.to_string();
+                    move || {
+                        locale::app_locale();
+                        t!("shaders.not_compiled", name = DEMOS[i].name, error = &error).to_string()
+                    }
+                }))
                 .into_element();
         }
     };
@@ -164,26 +169,36 @@ fn params(lab: Lab, i: usize) -> AnyElement {
     let body = view().gap_3();
     match i {
         0 => body
-            .child(slider_row("Scale", lab.scale, 1.0, 20.0))
-            .child(slider_row("Swirl", lab.swirl, 0.0, 100.0)),
+            .child(slider_row("Scale", "shaders.scale", lab.scale, 1.0, 20.0))
+            .child(slider_row("Swirl", "shaders.swirl", lab.swirl, 0.0, 100.0)),
         1 => body
-            .child(slider_row("Iterations", lab.iterations, 16.0, 256.0))
-            .child(ui::controls::switch_row("Julia set", lab.julia))
+            .child(slider_row(
+                "Iterations",
+                "shaders.iterations",
+                lab.iterations,
+                16.0,
+                256.0,
+            ))
+            .child(switch("Julia set", "shaders.julia_set", lab.julia))
             .child(
                 view()
                     .flex_row()
                     .flex_wrap()
                     .gap_2()
-                    .child(action("Zoom out", false, move || {
+                    .child(action(locale::text("shaders.zoom_out"), false, move || {
                         lab.zoom.update(|z| *z = (*z / 1.5).max(0.2))
                     }))
-                    .child(action("Zoom in", false, move || {
+                    .child(action(locale::text("shaders.zoom_in"), false, move || {
                         lab.zoom.update(|z| *z = (*z * 1.5).min(5000.0))
                     }))
-                    .child(action("Reset view", false, move || {
-                        lab.center.set((-0.5, 0.0));
-                        lab.zoom.set(1.0);
-                    })),
+                    .child(action(
+                        locale::text("shaders.reset_view"),
+                        false,
+                        move || {
+                            lab.center.set((-0.5, 0.0));
+                            lab.zoom.set(1.0);
+                        },
+                    )),
             )
             .child(readout("shaders-view", move || {
                 let c = lab.center.get();
@@ -192,23 +207,32 @@ fn params(lab: Lab, i: usize) -> AnyElement {
                 } else {
                     "Mandelbrot"
                 };
-                format!(
-                    "{set} · center {:.3}, {:.3} · zoom {:.1}×",
-                    c.0,
-                    c.1,
-                    lab.zoom.get()
-                )
+                let (x, y, zoom) = (
+                    format!("{:.3}", c.0),
+                    format!("{:.3}", c.1),
+                    format!("{:.1}", lab.zoom.get()),
+                );
+                locale::app_locale();
+                t!("shaders.view", set = set, x = x, y = y, zoom = zoom).to_string()
             })),
         2 => body
-            .child(slider_row("Amplitude", lab.amplitude, 0.0, 100.0))
-            .child(slider_row("Rings", lab.rings, 5.0, 60.0))
+            .child(slider_row(
+                "Amplitude",
+                "shaders.amplitude",
+                lab.amplitude,
+                0.0,
+                100.0,
+            ))
+            .child(slider_row("Rings", "shaders.rings", lab.rings, 5.0, 60.0))
             .child(readout("shaders-pointer", move || {
                 let p = lab.pointer.get();
-                format!("Touch at {:.2}, {:.2}", p.0, p.1)
+                let (x, y) = (format!("{:.2}", p.0), format!("{:.2}", p.1));
+                locale::app_locale();
+                t!("shaders.touch_at", x = x, y = y).to_string()
             })),
         _ => body
-            .child(slider_row("Blend", lab.blend, 0.0, 100.0))
-            .child(slider_row("Light", lab.light, 0.0, 360.0)),
+            .child(slider_row("Blend", "shaders.blend", lab.blend, 0.0, 100.0))
+            .child(slider_row("Light", "shaders.light", lab.light, 0.0, 360.0)),
     }
     .into_element()
 }
@@ -221,11 +245,19 @@ fn transport(lab: Lab) -> impl IntoElement {
         .items_center()
         .gap_2()
         .child(view().test_id("shaders-play").child(action(
-            move || if lab.playing.get() { "Pause" } else { "Play" },
+            move || {
+                locale::text(if lab.playing.get() {
+                    "shaders.pause"
+                } else {
+                    "shaders.play"
+                })()
+            },
             false,
             move || lab.playing.update(|p| *p = !*p),
         )))
-        .child(action("Restart", false, move || lab.time.set(0.0)))
+        .child(action(locale::text("shaders.restart"), false, move || {
+            lab.time.set(0.0)
+        }))
         .child(ui::tabs::toolbar_divider())
         .children(SPEEDS.map(|(v, name)| {
             ui::button::choice_button(
@@ -271,11 +303,11 @@ pub(crate) fn ShaderLab() -> impl IntoElement {
         }
     });
     let clock = computed(move || {
-        let state = if lab.playing.get() {
-            "playing"
+        let state = locale::text(if lab.playing.get() {
+            "shaders.playing"
         } else {
-            "paused"
-        };
+            "shaders.paused"
+        })();
         let speed = SPEEDS
             .iter()
             .find(|s| s.0 == lab.speed.get())
@@ -283,8 +315,8 @@ pub(crate) fn ShaderLab() -> impl IntoElement {
         format!("t {:.1} s · {speed} · {state}", lab.time.get())
     });
     section(
-        "Shader lab",
-        "Four WGSL programs on the `shader` element, their clock and parameters set from Rust",
+        locale::text("shaders.lab.title"),
+        locale::text("shaders.lab.about"),
         view()
             .gap_3()
             .child(ui::tabs::tab_bar(
@@ -292,7 +324,9 @@ pub(crate) fn ShaderLab() -> impl IntoElement {
                 &NAMES,
                 move |i| lab.demo.set(i),
             ))
-            .child(ui::text::muted(move || DEMOS[lab.demo.get()].about))
+            .child(ui::text::muted(move || {
+                locale::text(DEMOS[lab.demo.get()].about)()
+            }))
             .children(
                 (0..DEMOS.len()).map(|i| when(move || lab.demo.get() == i, move || stage(lab, i))),
             )
