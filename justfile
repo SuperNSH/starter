@@ -26,9 +26,10 @@ rules:
     cargo test --test architecture
 
 # TSX package gate in packages/remote-screen: type check, a build with no
-# warnings, headless tests. Needs the node_modules/{nsh-query,nsh-form}
-# symlinks that point at the sibling library checkouts.
+# warnings, headless tests. scripts/link-siblings.sh makes the
+# node_modules/{nsh-query,nsh-form} symlinks to the sibling library checkouts.
 test-tsx:
+    scripts/link-siblings.sh
     cd packages/remote-screen && nsh check && nsh build && nsh test
 
 # Headless smoke gate: the root's app test plus the per-page smoke suite,
