@@ -29,7 +29,7 @@ pub fn motion_page() -> impl IntoElement {
                 ))
                 .child(calm_motion(calm))
                 .child(spring_tween(calm))
-                .child(composites())
+                .child(composites(calm))
                 .child(transitions::route_flip())
                 .child(reorder::layout_reorder())
                 .child(swipe::swipe_rows())

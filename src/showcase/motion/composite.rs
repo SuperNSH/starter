@@ -21,14 +21,23 @@ fn dot(y: &AnimatedValue, color: AdaptiveColor) -> impl IntoElement {
         .bind_translate_y(y)
 }
 
-pub(crate) fn composites() -> impl IntoElement {
+/// Calm motion (the page's switch, or the system's reduced motion) puts
+/// every value at its end at once.
+pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
+    let status = signal(String::from("Idle"));
+    let instant = move |name: &str| {
+        let on = calm.get_untracked() || reduce_motion();
+        if on {
+            status.set(format!("{name} instant"));
+        }
+        on
+    };
     // The stagger: four dots rise one after another (90 ms apart).
     let ys = [0.0; 4].map(animated_value);
     // The sequence: a knob jumps, then springs home as the second step.
     let knob = animated_value(0.0);
     // The keyframes: a badge's opacity pulses down and back, twice.
     let pulse = animated_value(1.0);
-    let status = signal(String::from("Idle"));
     let stagger = Animation::stagger(
         90.0,
         ys.iter().map(|y| {
@@ -49,6 +58,9 @@ pub(crate) fn composites() -> impl IntoElement {
         KeyframeTiming::new(700.0).iterations(Some(2)),
     );
     let run_stagger = move || {
+        if instant("Stagger") {
+            return ys.iter().for_each(|y| y.set(0.0));
+        }
         // Each dot starts away from rest, so the stagger is visible.
         for y in &ys {
             y.set(TRAVEL);
@@ -63,6 +75,9 @@ pub(crate) fn composites() -> impl IntoElement {
         });
     };
     let run_jump = move || {
+        if instant("Sequence") {
+            return knob.set(0.0);
+        }
         let end = jump.start();
         spawn(async move {
             let finished = end.await;
@@ -73,6 +88,9 @@ pub(crate) fn composites() -> impl IntoElement {
         });
     };
     let run_blink = move || {
+        if instant("Keyframes") {
+            return pulse.set(1.0);
+        }
         let end = blink.start();
         spawn(async move {
             let finished = end.await;

@@ -242,6 +242,24 @@ fn a_composite_stagger_runs_to_its_end() -> Result<(), String> {
 }
 
 #[test]
+fn calm_motion_makes_the_composites_instant() -> Result<(), String> {
+    let mut app = start();
+    app.press("text:Calm motion on this page")?;
+    for (button, name) in [
+        ("Stagger", "Stagger"),
+        ("Sequence", "Sequence"),
+        ("Pulse twice", "Keyframes"),
+    ] {
+        app.press(&format!("role:button[{button}]"))?;
+        assert!(
+            app.screen().shows(&format!("{name} instant")),
+            "{name} jumps to its end at once"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn reduced_motion_swaps_the_springs_for_instant_states() -> Result<(), String> {
     let mut app = start_with(Environment {
         reduce_motion: true,
