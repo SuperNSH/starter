@@ -255,3 +255,66 @@ fn the_inspector_lists_keys_and_removes_one() -> Result<(), String> {
     app.wait_for("text:Item 1")?;
     Ok(())
 }
+
+/// The top edge of the first view `selector` matches.
+fn top(app: &Headless, selector: &str) -> f32 {
+    app.screen()
+        .layout(selector)
+        .ok()
+        .flatten()
+        .map(|l| l.bounds.origin.y.0)
+        .unwrap_or_else(|| panic!("{selector} is laid out"))
+}
+
+#[test]
+fn the_devtools_count_filter_and_sort_the_registry() -> Result<(), String> {
+    let mut app = app();
+    for _ in 0..4 {
+        app.press("label:More failures")?;
+    }
+    app.press("label:Run flaky query")?;
+    settle(&mut app, 8000);
+    app.wait_for("text:Gave up: attempt 4 refused")?;
+    app.wait_for("id:query_lab-failed >> text:1")?;
+    app.wait_for("id:query_lab-fetching >> text:0")?;
+    let flaky = "id:query_lab-registry >> text:lab::flaky";
+    let todos = "id:query_lab-registry >> text:lab::todos";
+    // By key, flaky comes first; by status, the failure goes after success.
+    assert!(top(&app, flaky) < top(&app, todos));
+    app.press("label:Sort by status")?;
+    assert!(top(&app, flaky) > top(&app, todos));
+    app.press("label:Show failed")?;
+    app.wait_for_gone(todos, Duration::from_secs(1))?;
+    app.wait_for(flaky)?;
+    app.press("label:Show success")?;
+    app.wait_for_gone(flaky, Duration::from_secs(1))?;
+    app.wait_for(todos)?;
+    app.press("label:Show all statuses")?;
+    app.wait_for(flaky)?;
+    Ok(())
+}
+
+#[test]
+fn the_devtools_list_mutations_and_the_bulk_actions_clear_them() -> Result<(), String> {
+    let mut app = app();
+    settle(&mut app, 1000);
+    // The card's mutation is cached from its mount, idle until it runs.
+    app.wait_for("id:query_lab-mutation-log >> text:anonymous: idle, 0 retries")?;
+    app.type_text("label:New todo", "Ship it")?;
+    app.press("label:Add todo")?;
+    settle(&mut app, 2000);
+    app.wait_for("text:Mutation saved")?;
+    app.wait_for("id:query_lab-mutations >> text:1")?;
+    app.wait_for("id:query_lab-mutation-log >> text:/succeeded, 0 retries$/")?;
+    app.press("label:Reset all lab keys")?;
+    app.wait_for("id:query_lab-mutation-log >> text:No mutation cached")?;
+    app.wait_for("id:query_lab-mutations >> text:0")?;
+    app.press("label:Cancel all lab loads")?;
+    app.press("label:Invalidate all lab keys")?;
+    settle(&mut app, 1000);
+    app.wait_for("text:lab::todos")?;
+    app.press("label:Remove all lab keys")?;
+    app.wait_for_gone("text:lab::todos", Duration::from_secs(1))?;
+    app.wait_for("id:query_lab-total >> text:0")?;
+    Ok(())
+}

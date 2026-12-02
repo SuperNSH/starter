@@ -10,6 +10,7 @@ mod inspector;
 mod mutation;
 mod paging;
 mod parts;
+mod registry;
 mod retries;
 mod view;
 
