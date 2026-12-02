@@ -334,9 +334,8 @@ fn run_command(app: &mut Headless, name: &str) {
 }
 
 /// A sign-in keeps its token in memory, never in the machine's keychain.
-/// Every app these tests start takes it first: a session restore read the
-/// real Credential Manager from parallel test threads, and the Windows run
-/// crashed (access violation) while each test alone passed.
+/// Every app these tests start takes it first, so no test reads or writes
+/// the real secret store.
 fn memory_secrets() {
     nsh_starter::services::secrets::use_backend_for_process(Arc::new(MemoryBackend::new()));
 }

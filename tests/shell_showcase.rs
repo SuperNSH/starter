@@ -27,6 +27,10 @@ fn memory_secrets() {
 fn phone() -> Headless {
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    // The modules the app installs (nsh.json), whose fakes answer: without
+    // them the Platform page's speech card asked the real WinRT recognizer
+    // from test threads, and the Windows run crashed (access violation).
+    config.ui_sets = vec![nsh_extra::registry()];
     memory_secrets();
     Headless::start(config).unwrap()
 }
@@ -36,6 +40,10 @@ fn desktop() -> Headless {
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.viewport = Size::new(Points(1280.0), Points(800.0));
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    // The modules the app installs (nsh.json), whose fakes answer: without
+    // them the Platform page's speech card asked the real WinRT recognizer
+    // from test threads, and the Windows run crashed (access violation).
+    config.ui_sets = vec![nsh_extra::registry()];
     memory_secrets();
     Headless::start(config).unwrap()
 }
@@ -46,6 +54,10 @@ fn linux() -> Headless {
     config.viewport = Size::new(Points(1280.0), Points(800.0));
     config.environment.os = Os::Linux;
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    // The modules the app installs (nsh.json), whose fakes answer: without
+    // them the Platform page's speech card asked the real WinRT recognizer
+    // from test threads, and the Windows run crashed (access violation).
+    config.ui_sets = vec![nsh_extra::registry()];
     memory_secrets();
     Headless::start(config).unwrap()
 }
