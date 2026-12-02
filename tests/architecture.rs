@@ -403,9 +403,20 @@ fn every_language_has_every_string() {
         .filter(|path| path.extension().is_some_and(|ext| ext == "yml"))
         .collect();
     files.sort();
-    let all: BTreeSet<String> = files.iter().flat_map(|file| locale_keys(file)).collect();
+    // A screen may keep its strings in its own pair (`gallery.en.yml`,
+    // `gallery.zh-CN.yml`): files compare within their group, the name
+    // before the language (empty for `en.yml` and `zh-CN.yml`).
+    let group = |file: &PathBuf| {
+        let stem = file.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+        stem.rsplit_once('.').map_or("", |(name, _)| name).to_owned()
+    };
     let mut problems = Vec::new();
     for file in &files {
+        let all: BTreeSet<String> = files
+            .iter()
+            .filter(|other| group(other) == group(file))
+            .flat_map(|other| locale_keys(other))
+            .collect();
         let have = locale_keys(file);
         for key in all.difference(&have) {
             problems.push(format!("{}: missing `{key}`", rel(file)));
