@@ -49,14 +49,18 @@ fn stored_tokens() -> Option<TokenSet> {
         .and_then(|(_, raw)| TokenSet::from_json(raw))
 }
 
-fn launch(storage: Arc<MemoryStorage>) -> Headless {
+fn start(storage: Arc<MemoryStorage>) -> Headless {
     secrets();
     let config = EngineConfig {
         clock: Clock::manual(SystemTime::UNIX_EPOCH),
         storage: Some(storage),
         ..EngineConfig::new(Root::of::<nsh_starter::App>())
     };
-    let mut app = Headless::start(config).unwrap();
+    Headless::start(config).unwrap()
+}
+
+fn launch(storage: Arc<MemoryStorage>) -> Headless {
+    let mut app = start(storage);
     app.wait_for("text:Home").unwrap();
     app.press("id:page-settings").unwrap();
     app.wait_for("text:Account").unwrap();
@@ -104,7 +108,11 @@ fn a_session_survives_a_relaunch_until_sign_out() {
     assert!(secret_entries().values().all(|v| !v.contains("hunter22")));
     drop(app);
 
-    let mut again = launch(storage.clone());
+    let mut again = start(storage.clone());
+    again.wait_for("id:sign_in-account").unwrap();
+    again.back().unwrap();
+    again.wait_for("text:Home").unwrap();
+    again.press("id:page-settings").unwrap();
     again.wait_for("text:ada").unwrap();
     again.wait_for("text:Provider: Email and password").unwrap();
     again.press("role:button[Sign out]").unwrap();
@@ -116,7 +124,7 @@ fn a_session_survives_a_relaunch_until_sign_out() {
         .unwrap();
     drop(again);
 
-    let mut third = launch(storage.clone());
+    let mut third = start(storage.clone());
     third.wait_for("text:You are not signed in.").unwrap();
     assert!(!third.shows("Provider: Email and password"));
 }
