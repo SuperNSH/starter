@@ -27,13 +27,22 @@ const GLYPHS: [(&str, &str, bool); 3] = [
     ("Check", "M20 6L9 17l-5-5", true),
 ];
 
-/// An inline SVG badge. Its colors are the document's raster content,
-/// not interface colors. `r##` : the markup holds `"#` sequences.
-const BADGE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
-  <rect x="2" y="2" width="44" height="44" rx="12" fill="#2e1040"/>
-  <path d="M10 30 L20 18 L28 26 L38 12" fill="none" stroke="#ff9e5e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="38" cy="12" r="4" fill="#5ed0b2"/>
-</svg>"##;
+/// An inline SVG badge, its colors written from the theme for the
+/// appearance now, so the markup holds no colors of its own.
+fn badge() -> String {
+    let t = theme();
+    let hex = |c| color(c).to_hex();
+    format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="{}"/>
+  <path d="M10 30 L20 18 L28 26 L38 12" fill="none" stroke="{}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="38" cy="12" r="4" fill="{}"/>
+</svg>"#,
+        hex(t.primary),
+        hex(t.chart_1),
+        hex(t.chart_2)
+    )
+}
 
 /// A glyph tile: the path parsed once, drawn again per appearance.
 fn glyph(name: &str, d: &str, stroked: bool) -> impl IntoElement {
@@ -98,7 +107,9 @@ pub(crate) fn SvgDemo() -> impl IntoElement {
                             .bg(move || theme().muted)
                             .items_center()
                             .justify_center()
-                            .child(svg(ImageSrc::svg_markup(BADGE)).size(px(40.0))),
+                            .child(dynamic(|| {
+                                svg(ImageSrc::svg_markup(&badge())).size(px(40.0))
+                            })),
                     )
                     .children(tiles),
             )
