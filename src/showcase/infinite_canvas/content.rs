@@ -268,8 +268,9 @@ impl Board {
                 self.live -= 1;
             }
         }
+        let gone: std::collections::HashSet<u32> = ids.iter().copied().collect();
         self.edges
-            .retain(|(a, b)| !ids.contains(a) && !ids.contains(b));
+            .retain(|(a, b)| !gone.contains(a) && !gone.contains(b));
     }
 }
 

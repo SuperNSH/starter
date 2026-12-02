@@ -183,11 +183,9 @@ impl Stage {
             if !add {
                 sel.clear();
             }
-            for id in found {
-                if !sel.contains(&id) {
-                    sel.push(id);
-                }
-            }
+            // A set, so a band over the whole field stays linear.
+            let mut had: std::collections::HashSet<u32> = sel.iter().copied().collect();
+            sel.extend(found.into_iter().filter(|id| had.insert(*id)));
         });
     }
 
