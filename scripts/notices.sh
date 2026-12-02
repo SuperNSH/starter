@@ -27,6 +27,8 @@ json="$(mktemp)"
 trap 'rm -f "$json"' EXIT
 "$about" generate --locked --fail --format json > "$json"
 
+# The backticks are Markdown, not command substitution.
+# shellcheck disable=SC2016
 {
   printf '# Third-party notices for %s\n\n' "$app"
   printf 'The app itself is under LICENSE. It includes the software and fonts below, under their own licenses.\n'
