@@ -100,7 +100,7 @@ fn Player() -> impl IntoElement {
     let time = signal(0.0_f32);
     let duration = signal(0.0_f32);
     let error = signal(None::<String>);
-    let loaded = computed(move || duration.get() > 0.0 || error.get().is_some());
+    let loaded = computed(move || duration.get() > 0.0 && error.get().is_none());
     let readout = move || match error.get() {
         Some(message) => message,
         None => format!("{} / {}", clock(time.get()), clock(duration.get())),
