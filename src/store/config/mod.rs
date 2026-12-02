@@ -68,6 +68,7 @@ pub struct AppConfig {
     /// The UI language the user picked (`store::locale::CHOICES` codes);
     /// empty follows the app's default.
     pub locale: String,
+    pub last_route: String,
 }
 
 impl Default for AppConfig {
@@ -91,6 +92,7 @@ impl AppConfig {
             crash_report_endpoint: String::new(),
             connectivity_probe_url: String::new(),
             locale: String::new(),
+            last_route: String::new(),
         }
     }
 }

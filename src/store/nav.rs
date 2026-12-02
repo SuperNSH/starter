@@ -7,7 +7,10 @@ use nsh_core::prelude::*;
 use crate::{
     routes::Route,
     services::analytics,
-    store::undo::{self, Change},
+    store::{
+        config,
+        undo::{self, Change},
+    },
 };
 
 /// The pages pushed over Home, bottom to top.
@@ -69,6 +72,15 @@ pub fn open(route: Route) {
     stack().set(Routes(pages));
 }
 
+pub fn restore(route: Route) {
+    let pages = match (route.parent(), route) {
+        (Some(parent), _) => vec![parent, route],
+        (_, Route::Home) => Vec::new(),
+        (_, _) => vec![route],
+    };
+    stack().set(Routes(pages));
+}
+
 /// Whether the frame shows a pushed screen itself (the phone shell's
 /// stack does; the desktop shell's pages present their own).
 #[derive(Default, Clone, PartialEq)]
@@ -119,4 +131,32 @@ pub fn truncate(depth: usize) {
         record("Go back".to_owned());
     }
     stack().update(|routes| routes.0.truncate(depth));
+}
+
+pub fn restore_last_route(linked: bool) {
+    if !linked {
+        let saved = config::peek().last_route;
+        let segments: Vec<&str> = saved.split('/').filter(|part| !part.is_empty()).collect();
+        if let Some(route) = Route::parse(&segments).filter(|route| *route != Route::Home) {
+            restore(route);
+        }
+    }
+    effect(move || {
+        let path = current().path();
+        untracked(|| save_route(path));
+    });
+}
+
+pub fn flush_last_route() {
+    save_route(
+        stack().with_untracked(|routes| routes.0.last().copied().unwrap_or(Route::Home).path()),
+    );
+}
+
+fn save_route(path: String) {
+    let mut stored = config::load();
+    if stored.last_route != path {
+        stored.last_route = path;
+        let _ = config::save(&stored);
+    }
 }

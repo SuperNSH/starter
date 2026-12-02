@@ -36,6 +36,7 @@ pub fn install() {
 
     // 5. Deep links: the one the app was launched with, then every later one.
     deep_link::open_pending();
+    nav::restore_last_route(deep_link::has_pending());
     deep_link::listen();
     deep_link::listen_second_instances();
 

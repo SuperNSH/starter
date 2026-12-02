@@ -70,6 +70,10 @@ pub fn listen_second_instances() {
     });
 }
 
+pub fn has_pending() -> bool {
+    PENDING.get().is_some()
+}
+
 /// Opens the launch argument, once, from the shell's install.
 pub fn open_pending() {
     if let Some(url) = PENDING.get() {
