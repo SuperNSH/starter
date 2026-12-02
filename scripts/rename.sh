@@ -52,9 +52,10 @@ check_name() {
         die "new name '$1' must be kebab-case: lowercase letters, digits, single hyphens (got: $1)"
 }
 
+# No hyphens: Android rejects them in a package id, and CI checks for them.
 check_id() {
-    [[ "$1" =~ ^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$ ]] ||
-        die "new id '$1' must be a reverse-DNS bundle id like com.example.app (got: $1)"
+    [[ "$1" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]] ||
+        die "new id '$1' must be a reverse-DNS id like com.example.app, letters, digits and underscores, no hyphens (got: $1)"
 }
 
 # Escape a string for a BRE replacement pattern (the sed delimiter is /, and
