@@ -6,6 +6,7 @@
 
 mod api;
 mod caching;
+mod http;
 mod inspector;
 mod mutation;
 mod paging;

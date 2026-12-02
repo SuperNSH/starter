@@ -3,12 +3,15 @@
 
 use std::time::Duration;
 
+use nsh_core::element::{HttpRequest, HttpResponse};
 use nsh_core::{
     Size,
     platform::{Idiom, Os},
     prelude::*,
 };
 use nsh_engine::{Clock, EngineConfig};
+use nsh_starter::error::AppError;
+use nsh_starter::services::http::{HttpFut, HttpService, use_client_for_process};
 use nsh_starter::showcase::query_lab::query_lab_page;
 use nsh_testing::{Headless, windowed_root};
 
@@ -316,5 +319,47 @@ fn the_devtools_list_mutations_and_the_bulk_actions_clear_them() -> Result<(), S
     app.press("label:Remove all lab keys")?;
     app.wait_for_gone("text:lab::todos", Duration::from_secs(1))?;
     app.wait_for("id:query_lab-total >> text:0")?;
+    Ok(())
+}
+
+/// The process's HTTP: httpbin's answers, scripted; nothing leaves the machine.
+struct FakeHttp;
+
+impl HttpService for FakeHttp {
+    fn send(&self, request: HttpRequest) -> HttpFut<'_> {
+        Box::pin(async move {
+            let mut response = HttpResponse::default();
+            match request.url.as_str() {
+                "https://httpbin.org/json" => {
+                    response.head.status = 200;
+                    response.body =
+                        br#"{"slideshow":{"author":"Yours Truly","title":"Sample"}}"#.to_vec();
+                }
+                "https://httpbin.org/uuid" => {
+                    return Err(AppError::new("network", "The request could not be made"));
+                }
+                _ => response.head.status = 500,
+            }
+            Ok(response)
+        })
+    }
+}
+
+#[test]
+fn the_http_card_fetches_through_the_seam_and_shows_failures() -> Result<(), String> {
+    static INSTALLED: std::sync::Once = std::sync::Once::new();
+    INSTALLED.call_once(|| use_client_for_process(std::sync::Arc::new(FakeHttp)));
+    let mut app = app();
+    app.wait_for("id:query_lab-http >> text:Not fetched yet")?;
+    app.press("label:Fetch JSON")?;
+    settle(&mut app, 100);
+    app.wait_for("id:query_lab-http >> text:HTTP 200 · 55 bytes")?;
+    app.wait_for("id:query_lab-http >> text:/\"author\": \"Yours Truly\"/")?;
+    app.press("label:Fetch a failing status")?;
+    settle(&mut app, 100);
+    app.wait_for("id:query_lab-http >> text:Failed: HTTP 500 from https://httpbin.org/status/500")?;
+    app.press("label:Fetch a UUID")?;
+    settle(&mut app, 100);
+    app.wait_for("id:query_lab-http >> text:Failed: network: The request could not be made")?;
     Ok(())
 }
