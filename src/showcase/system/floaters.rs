@@ -15,7 +15,7 @@ use nsh_core::{
 
 use super::clock::digital;
 use super::view::System;
-use crate::native::notch;
+use crate::native::{menubar_chart, notch};
 use crate::store::locale;
 use crate::ui::controls::switch_row_with;
 use crate::ui::text::muted;
@@ -39,6 +39,32 @@ fn notch_row() -> AnyElement {
         .child(muted(locale::text("system.floaters.notch_note")))
         .child(
             nsh_core::element::native(notch::BRIDGE)
+                .prop("shown", move || JsonValue::from(shown.get()))
+                .absolute()
+                .w(px(0.0))
+                .h(px(0.0)),
+        )
+        .into_element()
+}
+
+/// The menu bar chart's switch, and the bridge that carries it to AppKit.
+fn menubar_row() -> AnyElement {
+    if !menubar_chart::available() {
+        return muted(locale::text("system.floaters.menubar_unavailable")).into_element();
+    }
+    let shown = signal(menubar_chart::shown());
+    view()
+        .flex_col()
+        .gap_1()
+        .child(switch_row_with(
+            locale::text("system.floaters.menubar"),
+            move || shown.get(),
+            move |on| shown.set(on),
+            "Menu bar chart",
+        ))
+        .child(muted(locale::text("system.floaters.menubar_note")))
+        .child(
+            nsh_core::element::native(menubar_chart::BRIDGE)
                 .prop("shown", move || JsonValue::from(shown.get()))
                 .absolute()
                 .w(px(0.0))
@@ -130,5 +156,6 @@ pub(crate) fn floaters_section(sys: System) -> impl IntoElement {
         .gap_4()
         .max_w(px(560.0))
         .child(notch_row())
+        .child(menubar_row())
         .child(clock_row(sys))
 }

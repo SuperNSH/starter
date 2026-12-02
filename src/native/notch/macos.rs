@@ -205,7 +205,7 @@ unsafe extern "C" {
 }
 
 /// `(busy, total)` ticks since boot over every core.
-fn cpu_ticks() -> Option<(u64, u64)> {
+pub(crate) fn cpu_ticks() -> Option<(u64, u64)> {
     thread_local! {
         static HOST: u32 = unsafe { mach_host_self() };
     }

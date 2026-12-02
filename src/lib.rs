@@ -60,6 +60,7 @@ fn macos_components(components: &nsh_platform_macos::Components) {
     native::kit::register_macos(components);
     native::command_bar::register_macos(components);
     native::notch::register_macos(components);
+    native::menubar_chart::register_macos(components);
 }
 
 /// The application's root: the launch wiring, then the shell on the
