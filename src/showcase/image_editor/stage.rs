@@ -127,7 +127,7 @@ pub(crate) fn stage(ed: Editor) -> impl IntoElement {
     // their own box (`Editor::moved`).
     effect(move || {
         ed.history.with(|_| ());
-        (ed.settled.get(), ed.before.get());
+        let _ = (ed.settled.get(), ed.before.get());
         untracked(|| ed.redraw());
     });
     let shown = ed.shown;
