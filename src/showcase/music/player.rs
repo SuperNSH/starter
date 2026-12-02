@@ -139,9 +139,19 @@ impl Player {
     }
 
     /// Play and pause; with nothing current, starts the queue's first.
+    /// After the context ended, the queue plays first, then it starts over.
     pub fn toggle(&mut self) {
         match self.status {
             Status::Playing => self.status = Status::Paused,
+            Status::Stopped if self.current().is_some() => {
+                self.jump_to(0);
+                if self.queue.is_empty() {
+                    self.at = 0;
+                } else {
+                    self.from_queue = Some(self.queue.remove(0).track);
+                }
+                self.status = Status::Playing;
+            }
             _ if self.current().is_some() => self.status = Status::Playing,
             _ => {
                 if !self.queue.is_empty() {
@@ -337,6 +347,19 @@ mod tests {
         assert_eq!(p.status, Status::Stopped);
         assert_eq!(p.current(), Some(103));
         assert_eq!(p.position_ms, 0);
+    }
+
+    #[test]
+    fn play_after_the_end_takes_the_queue_then_starts_over() {
+        let mut p = album_player(2);
+        p.tick(library().duration(103));
+        p.add_to_queue(305);
+        p.toggle();
+        assert_eq!((p.current(), p.playing()), (Some(305), true));
+        p.tick(library().duration(305));
+        assert_eq!(p.status, Status::Stopped);
+        p.toggle();
+        assert_eq!((p.current(), p.playing()), (Some(101), true));
     }
 
     #[test]
