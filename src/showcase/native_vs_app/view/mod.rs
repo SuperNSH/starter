@@ -14,6 +14,7 @@ use crate::native::kit::{
     native_glass_button, native_popup, native_progress, native_radio_group, native_slider,
     native_spinner, native_stepper, native_tabs, native_text_field, on_ios, on_macos,
 };
+use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::layout::{BadgeTone, badge};
 use crate::ui::{
@@ -48,11 +49,10 @@ pub fn native_vs_app_page() -> impl IntoElement {
                 layout::page_body()
                     .max_w(px(860.0))
                     .child(text::page_intro(
-                        "Native vs app",
-                        "The app's control on the left, the system's on the right, \
-                             sharing one value. Change either and both follow.",
+                        locale::text("native_vs_app.title"),
+                        locale::text("native_vs_app.summary"),
                     ))
-                    .child(text::muted(platform_note()))
+                    .child(text::muted(locale::text(platform_note())))
                     .child(glass_row())
                     .child(buttons_row())
                     .child(switch_row())
@@ -111,20 +111,19 @@ pub fn native_vs_app_page() -> impl IntoElement {
         .child(toast::toast_host())
 }
 
+/// The string key of the line on who draws the right column here.
 fn platform_note() -> &'static str {
     if on_macos() {
-        "On macOS AppKit draws the right column."
+        "native_vs_app.platform.macos"
     } else if on_ios() {
-        "On iOS UIKit draws the right column. iOS has no checkbox, radio group or \
-         in-page tabs, so those show the app's control there."
+        "native_vs_app.platform.ios"
     } else {
-        "This platform has no system controls wired here: the right column falls \
-         back to the app's own. Run on macOS or iOS to compare."
+        "native_vs_app.platform.other"
     }
 }
 
-/// One control, compared: a title, a line on when to use which, the two
-/// columns, and the shared value.
+/// One control, compared: a title, a line on when to use which (both
+/// string keys), the two columns, and the shared value.
 fn compare(
     title: &'static str,
     advice: &'static str,
@@ -133,6 +132,7 @@ fn compare(
     readout: impl Fn() -> String + 'static,
 ) -> impl IntoElement {
     let column = |tag: &'static str, tone: BadgeTone, body: AnyElement| {
+        let tag = locale::text(tag);
         view()
             .flex_1()
             .min_w(px(260.0))
@@ -149,15 +149,23 @@ fn compare(
     view()
         .flex_col()
         .gap_2()
-        .child(text::section_title(title))
-        .child(text::muted(advice))
+        .child(text::section_title(locale::text(title)))
+        .child(text::muted(locale::text(advice)))
         .child(
             view()
                 .flex_row()
                 .flex_wrap()
                 .gap_3()
-                .child(column("App", BadgeTone::Neutral, app.into_element()))
-                .child(column("System", BadgeTone::Primary, native.into_element())),
+                .child(column(
+                    "native_vs_app.app",
+                    BadgeTone::Neutral,
+                    app.into_element(),
+                ))
+                .child(column(
+                    "native_vs_app.system",
+                    BadgeTone::Primary,
+                    native.into_element(),
+                )),
         )
         .child(text::code(move || SharedString::from(readout())))
 }

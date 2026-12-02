@@ -46,6 +46,22 @@ fn MultiuserRoot() -> impl IntoElement {
         .child(nsh_starter::showcase::multiuser::multiuser_page())
 }
 
+#[component]
+fn TutorialRoot() -> impl IntoElement {
+    view()
+        .flex_1()
+        .child(switches())
+        .child(nsh_starter::showcase::tutorial::tutorial_page())
+}
+
+#[component]
+fn NativeVsAppRoot() -> impl IntoElement {
+    view()
+        .flex_1()
+        .child(switches())
+        .child(nsh_starter::showcase::native_vs_app::native_vs_app_page())
+}
+
 fn start(root: Root, height: f32) -> Headless {
     Headless::start(EngineConfig {
         viewport: Size::new(px(1024.0), px(height)),
@@ -114,5 +130,39 @@ fn the_screens_switch_to_chinese_and_back() -> Result<(), String> {
         ],
     )?;
     drop(multiuser);
+
+    // The tour starts on the page's first layout: its callout is up.
+    let mut tutorial = start(Root::of::<TutorialRoot>(), 800.0);
+    round_trip(
+        &mut tutorial,
+        &["第 1 步，共 6 步", "搜索一切", "下一步", "跳过", "收入"],
+        &[
+            "Step 1 of 6",
+            "Search everything",
+            "Next",
+            "Skip",
+            "Revenue",
+        ],
+    )?;
+    drop(tutorial);
+
+    let mut native = start(Root::of::<NativeVsAppRoot>(), 1600.0);
+    round_trip(
+        &mut native,
+        &[
+            "左边是应用自己的控件，右边是系统控件，二者共享同一个值。改动任意一边，两边都会跟着变。",
+            "开关",
+            "复选框",
+            "应用",
+            "系统",
+        ],
+        &[
+            "The app's control on the left, the system's on the right, sharing one value. Change either and both follow.",
+            "Switch",
+            "Checkbox",
+            "App",
+            "System",
+        ],
+    )?;
     Ok(())
 }
