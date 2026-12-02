@@ -1,0 +1,474 @@
+name: Release
+
+# A version tag (v1.2.0, equal to nsh.json's "version") builds every package with `nsh package`,
+# writes THIRD_PARTY_NOTICES.md, SHA256SUMS and, when the signing key is set, the signed update
+# manifest, and publishes them as the tag's GitHub Release. docs/releasing.md lists the secrets;
+# every one is optional, and a step whose secret is missing says so in the run's summary.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, equal to nsh.json's (1.2.0); the tag v1.2.0 is made at this commit
+        required: true
+        type: string
+      draft:
+        description: Leave the release a draft
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  NSH_VERSION: v0.7.1
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: version
+        env:
+          RAW: ${{ inputs.version || github.ref_name }}
+        run: |
+          version="$(scripts/release-version.sh "$RAW")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in *-*) echo "prerelease=true" ;; *) echo "prerelease=false" ;; esac >> "$GITHUB_OUTPUT"
+          echo "### Releasing $version" >> "$GITHUB_STEP_SUMMARY"
+
+  # A tag on a commit whose CI failed must not publish; CI runs on master's pushes.
+  ci-passed:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for ci.yml on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 240); do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&per_page=1" \
+              --jq '.workflow_runs[0] // empty | "\(.status) \(.conclusion)"' || echo "api error")
+            echo "ci for $GITHUB_SHA: ${run:-no run}"
+            case "$run" in
+              "completed success") exit 0 ;;
+              completed*) echo "::error::ci.yml did not pass on $GITHUB_SHA: fix it, then tag a commit whose CI passed"; exit 1 ;;
+              "") [ "$attempt" -gt 20 ] && { echo "::error::no ci.yml run on $GITHUB_SHA: tag a commit on master"; exit 1; } ;;
+            esac
+            sleep 30
+          done
+          exit 1
+
+  notices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+      - uses: taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2 # v2.90.2
+        with:
+          tool: cargo-about@0.9.3
+      - run: |
+          mkdir -p dist
+          scripts/notices.sh dist/THIRD_PARTY_NOTICES.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notices
+          path: dist/THIRD_PARTY_NOTICES.md
+          if-no-files-found: error
+
+  desktop:
+    name: desktop (${{ matrix.name }})
+    needs: version
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Each desktop packages only on itself, for the runner's processor.
+          - { os: macos-latest, target: macos, name: macos-aarch64 }
+          - { os: macos-15-intel, target: macos, name: macos-x86_64 }
+          - { os: ubuntu-latest, target: linux, name: linux-x86_64, flags: --format appimage }
+          - { os: ubuntu-24.04-arm, target: linux, name: linux-aarch64, flags: --format appimage }
+          - { os: windows-latest, target: windows, name: windows-x86_64 }
+          - { os: windows-11-arm, target: windows, name: windows-aarch64 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch the sibling libraries
+        shell: bash
+        run: tools/ci/fetch-siblings.sh
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+      # Reads the compiler outputs ci.yml's demo job saved on master; a release saves none.
+      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed # v1
+        with:
+          version: v2.0.0
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: demo-${{ matrix.name == 'macos-aarch64' && 'macos-arm64' || matrix.name == 'linux-aarch64' && 'linux-arm64' || matrix.name == 'windows-aarch64' && 'windows-arm64' || matrix.name }}
+          cache-key-prefix: kache-demo-${{ matrix.name == 'macos-aarch64' && 'macos-arm64' || matrix.name == 'linux-aarch64' && 'linux-arm64' || matrix.name == 'windows-aarch64' && 'windows-arm64' || matrix.name }}
+          save-cache: false
+          pr-comment: false
+      - name: Install Linux packages and appimagetool
+        if: runner.os == 'Linux'
+        run: |
+          scripts/install-linux-deps.sh --package
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/appimagetool" \
+            "https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-$(uname -m).AppImage"
+          chmod +x "$RUNNER_TEMP/bin/appimagetool"
+          echo "NSH_APPIMAGETOOL=$RUNNER_TEMP/bin/appimagetool" >> "$GITHUB_ENV"
+      # nsh package compiles <name>-setup.exe with ISCC when Inno Setup 6 is installed.
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { Write-Output "::warning::Inno Setup did not install: this build has the .zip but no -setup.exe" }
+          }
+          exit 0
+      - name: Install NSH
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install NSH
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          irm https://nsh.dev/install.ps1 | iex
+          "$env:LOCALAPPDATA\nsh\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - name: Import the Developer ID certificate
+        if: runner.os == 'macOS'
+        env:
+          CERT: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          if [ -z "$CERT" ] || [ -z "$IDENTITY" ]; then
+            echo "::notice::MACOS_CERTIFICATE_P12 or MACOS_SIGN_IDENTITY is not set: the macOS app is ad hoc signed and not notarized"
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password="$(openssl rand -hex 16)"
+          echo "$CERT" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$RUNNER_TEMP/cert.p12"
+          echo "MACOS_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+      - name: Package
+        shell: bash
+        run: |
+          flags=(${{ matrix.flags }})
+          [ -n "${MACOS_SIGN_IDENTITY:-}" ] && flags+=(--sign "$MACOS_SIGN_IDENTITY")
+          scripts/release-package.sh ${{ matrix.target }} dist -- "${flags[@]}"
+      - name: Disk image
+        if: runner.os == 'macOS'
+        run: |
+          apps=(.nsh/package/macos/*.app)
+          zips=(dist/*-macos-*.zip)
+          scripts/macos-dmg.sh "${apps[0]}" "dist/$(basename "${zips[0]}" .zip).dmg"
+      - name: Notarize
+        if: runner.os == 'macOS'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "${MACOS_SIGN_IDENTITY:-}" ] || [ -z "$APPLE_ID" ] || [ -z "$APPLE_APP_PASSWORD" ] || [ -z "$APPLE_TEAM_ID" ]; then
+            echo "::notice::Notarization skipped: it needs the Developer ID certificate and APPLE_ID, APPLE_APP_PASSWORD, APPLE_TEAM_ID"
+            exit 0
+          fi
+          dmgs=(dist/*-macos-*.dmg)
+          dmg="${dmgs[0]}"
+          xcrun notarytool submit "$dmg" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+          xcrun stapler staple "$dmg"
+          # The ticket covers the app inside too: staple it and zip it again, so the zip opens offline.
+          apps=(.nsh/package/macos/*.app)
+          app="${apps[0]}"
+          xcrun stapler staple "$app"
+          zips=(dist/*-macos-*.zip)
+          zip="${zips[0]}"
+          rm "$zip"
+          ditto -c -k --keepParent "$app" "$zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-desktop-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch the sibling libraries
+        run: tools/ci/fetch-siblings.sh
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed # v1
+        with:
+          version: v2.0.0
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: demo-android
+          cache-key-prefix: kache-demo-android
+          save-cache: false
+          pr-comment: false
+      - name: Install Linux packages
+        run: scripts/install-linux-deps.sh
+      - name: Install NSH
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Release keystore
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$ALIAS" ]; then
+            echo "::notice::ANDROID_KEYSTORE_BASE64 or ANDROID_KEY_ALIAS is not set: the APK and AAB are signed with the debug key, which Google Play refuses"
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+      - name: Package the APK and the App Bundle
+        env:
+          NSH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          sign=()
+          [ -n "${ANDROID_KEYSTORE:-}" ] && sign=(--keystore "$ANDROID_KEYSTORE" --key-alias "$ANDROID_KEY_ALIAS")
+          scripts/release-package.sh android dist -- --abi arm64-v8a,armeabi-v7a "${sign[@]}"
+          scripts/release-package.sh android dist -- --format aab "${sign[@]}"
+          rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-android
+          path: dist/*
+          if-no-files-found: error
+
+  ios:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch the sibling libraries
+        run: tools/ci/fetch-siblings.sh
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed # v1
+        with:
+          version: v2.0.0
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: demo-ios-simulator
+          cache-key-prefix: kache-demo-ios-simulator
+          save-cache: false
+          pr-comment: false
+      - name: Install NSH
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Package for the simulator
+        run: scripts/release-package.sh ios-simulator dist
+      - name: Package for devices (.ipa)
+        env:
+          CERT: ${{ secrets.IOS_CERTIFICATE_P12 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.IOS_SIGN_IDENTITY }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          if [ -z "$CERT" ] || [ -z "$IDENTITY" ] || [ -z "$PROFILE" ]; then
+            echo "::notice::IOS_CERTIFICATE_P12, IOS_SIGN_IDENTITY or IOS_PROVISIONING_PROFILE_BASE64 is not set: no .ipa for devices"
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/ios.keychain-db"
+          password="$(openssl rand -hex 16)"
+          echo "$CERT" | base64 --decode > "$RUNNER_TEMP/ios.p12"
+          echo "$PROFILE" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/ios.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$RUNNER_TEMP/ios.p12"
+          scripts/release-package.sh ios dist -- --sign "$IDENTITY" --profile "$RUNNER_TEMP/app.mobileprovision"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-ios
+          path: dist/*
+          if-no-files-found: error
+
+  web:
+    needs: [version, notices]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch the sibling libraries
+        run: tools/ci/fetch-siblings.sh
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed # v1
+        with:
+          version: v2.0.0
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: demo-web
+          cache-key-prefix: kache-demo-web
+          save-cache: false
+          pr-comment: false
+      - name: Install the wasm-bindgen CLI that NSH's web runtime needs
+        uses: taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2 # v2.90.2
+        with:
+          tool: wasm-bindgen@0.2.129
+      - name: Install Linux packages
+        run: scripts/install-linux-deps.sh
+      - name: Install NSH
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notices
+          path: ${{ runner.temp }}/notices
+      - name: Package the site as a PWA
+        env:
+          NOTICES: ${{ runner.temp }}/notices/THIRD_PARTY_NOTICES.md
+        run: scripts/release-package.sh web dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-web
+          path: dist/*
+          if-no-files-found: error
+
+  manifest:
+    name: update manifest
+    needs: [version, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-desktop-*
+          path: dist
+          merge-multiple: true
+      - name: Check the key and the feed
+        id: check
+        env:
+          KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::notice::UPDATE_SIGNING_KEY is not set: no latest.json, so installed apps are not offered this version"
+          elif ! jq -e '.updater' nsh.json >/dev/null; then
+            echo "::notice::nsh.json has no \"updater\" block (docs/releasing.md): no update manifest"
+          else
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install NSH
+        if: steps.check.outputs.sign == 'true'
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Write and sign latest.json
+        if: steps.check.outputs.sign == 'true'
+        env:
+          KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/updates.secret"
+          scripts/release-notes.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
+          shopt -s nullglob
+          archives=(dist/*-"$VERSION"-macos-*.tar.gz dist/*-"$VERSION"-linux-*.tar.gz dist/*-"$VERSION"-windows-*.zip)
+          [ ${#archives[@]} -gt 0 ] || { echo "::error::no update archives in dist"; ls -la dist; exit 1; }
+          nsh update-manifest --key "$RUNNER_TEMP/updates.secret" --notes "$RUNNER_TEMP/notes.md" --out manifest "${archives[@]}"
+          rm "$RUNNER_TEMP/updates.secret"
+          ls -la manifest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.check.outputs.sign == 'true'
+        with:
+          name: release-manifest
+          path: manifest/*
+          if-no-files-found: error
+
+  publish:
+    needs: [version, ci-passed, notices, desktop, android, ios, web, manifest]
+    # ci-passed is skipped on a manual run; any failure still stops the release.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS
+        run: scripts/sha256sums.sh dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          DRAFT: ${{ github.event_name == 'workflow_dispatch' && inputs.draft }}
+        run: |
+          tag="v$VERSION"
+          scripts/release-notes.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
+          flags=(--title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --target "$GITHUB_SHA" --draft)
+          [ "$PRERELEASE" = true ] && flags+=(--prerelease)
+          # Every file uploads while the release is a draft, which apps never read; it is published last.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber
+          else
+            gh release create "$tag" "${flags[@]}" dist/*
+          fi
+          if [ "$DRAFT" != true ]; then
+            gh release edit "$tag" --draft=false
+          fi
+          {
+            echo "### $tag"
+            echo
+            echo '```'
+            cat dist/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
