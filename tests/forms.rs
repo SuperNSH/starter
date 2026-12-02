@@ -404,6 +404,18 @@ fn the_dirty_guard_blocks_back_until_discarded() {
 }
 
 #[test]
+fn a_failed_settings_save_does_not_say_saved() {
+    let saved = r#"{"display_name":"","start_page":"feed","editor_style":"markdown","notifications":true,"weekly_digest":false,"font_scale":1.0}"#;
+    let mut app = start(seeded_storage(&[(SETTINGS_KEY, saved)]));
+    app.press("text:App settings").unwrap();
+    app.wait_for("Save settings").unwrap();
+    app.press("text:Save settings").unwrap();
+    app.run_for(SERVER_ANSWER).unwrap();
+    app.wait_for("Enter a display name").unwrap();
+    assert!(!app.shows("Saved"), "a refused save reads as saved");
+}
+
+#[test]
 fn settings_loads_saves_and_guards() {
     let saved = r#"{"display_name":"Ada","start_page":"feed","editor_style":"markdown","notifications":true,"weekly_digest":false,"font_scale":1.0}"#;
     let storage = seeded_storage(&[(SETTINGS_KEY, saved)]);

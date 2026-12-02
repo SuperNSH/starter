@@ -146,7 +146,7 @@ pub(crate) fn settings_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
                                     save,
                                 )))
                                 .child(when(
-                                    move || form.submit_count() > 0 && !form.is_dirty(),
+                                    move || form.is_submit_successful() && !form.is_dirty(),
                                     move || text::muted("Saved"),
                                 ))
                                 .child(when(
