@@ -2,7 +2,7 @@
 
 ## Setup
 
-Follow [README.md](README.md) — nsh 0.7.1, the Rust targets, Xcode and the Android SDK, and `../nsh-query` and `../nsh-form` checked out beside this repo.
+Follow [README.md](README.md) — nsh 0.8.0, the Rust targets, Xcode and the Android SDK, and `../nsh-query` and `../nsh-form` checked out beside this repo.
 
 ### Sibling libraries
 
@@ -33,7 +33,7 @@ nsh test tests/smoke/pages.test.tsx
 
 `just check`, `just test` and `just test-tsx` run these; `just rules` runs the architecture rules alone. `just smoke` is the whole-tree headless gate. Real-input smoke runs go per target: `nsh test --target macos|ios|android` (web passes only what exists on the web; list the rest in `docs/STATUS.md`).
 
-`nsh build` and `nsh check` are not interchangeable: a typo in a `nsh.json` capability key fails `nsh build` and passes `nsh check`. Run both when you touch capabilities.
+`nsh build` and `nsh check` are not interchangeable. A typo in a `nsh.json` capability key does not fail: `nsh build` prints `warn nsh.json: capabilities.<key>, not granted` and still exits 0 (shown on 0.5.0: `docs/evidence/project/nsh-0.5.0/phase7-fact-capability-typo-0.5.0.log`). Read the `nsh build` output when you touch capabilities; the exit code will not tell you.
 
 ## Test rules
 
