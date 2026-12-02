@@ -29,7 +29,11 @@ pub fn tutorial_page() -> impl IntoElement {
             tour.measure();
         })
         .child(
+            // NSH 0.7.1 has no focus trap for a plain overlay: while the tour
+            // runs the page under it is inert, to keys and screen readers too.
             layout::page_scroll(0.0)
+                .disabled(move || tour.progress.get().is_some())
+                .accessibility_elements_hidden(move || tour.progress.get().is_some())
                 .on_scroll(move |_: &ScrollEvent| tour.measure())
                 .child(
                     layout::page_body()
