@@ -114,7 +114,11 @@ fn phone_shell() -> AnyElement {
                 .left_0()
                 .right_0()
                 .bottom_0()
-                .style_when(move || nav::current().parent().is_some(), |s| s.hidden())
+                .style_when(move || nav::current().parent().is_some(), |s| {
+                    s.opacity(0.0)
+                        .translate_y(relative(1.0))
+                        .pointer_events(nsh_core::PointerEvents::None)
+                })
                 .child(
                     when(
                         || os() == nsh_core::platform::Os::Android,
