@@ -73,7 +73,7 @@ fn history_row(
 ) -> impl IntoElement {
     base_button()
         .selected(move || entry.with(|e| e.2))
-        .on_press(move |_: &()| ed.travel(|h: &mut History| h.jump(at.get_untracked())))
+        .on_press(move |_: &()| ed.travel("Showing", |h: &mut History| h.jump(at.get_untracked())))
         .flex_row()
         .gap_2()
         .px_2()

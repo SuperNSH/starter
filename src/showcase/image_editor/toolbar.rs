@@ -74,7 +74,7 @@ fn actions(ed: Editor) -> impl IntoElement {
             "Undo",
             move || !can_undo.get(),
             move || {
-                ed.travel(|h| {
+                ed.travel("Undo", |h| {
                     h.undo();
                 })
             },
@@ -83,7 +83,7 @@ fn actions(ed: Editor) -> impl IntoElement {
             "Redo",
             move || !can_redo.get(),
             move || {
-                ed.travel(|h| {
+                ed.travel("Redo", |h| {
                     h.redo();
                 })
             },

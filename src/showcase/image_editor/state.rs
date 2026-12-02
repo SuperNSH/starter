@@ -162,13 +162,19 @@ impl Editor {
         }
     }
 
+    /// Sets the sliders and switches to `a`.
+    pub fn set_controls(&self, a: Adjust) {
+        self.brightness.set(a.brightness as f64);
+        self.contrast.set(a.contrast as f64);
+        self.saturation.set(a.saturation as f64);
+        self.blur.set(a.blur as f64);
+        self.grayscale.set(a.grayscale);
+        self.sepia.set(a.sepia);
+        self.invert.set(a.invert);
+    }
+
     pub fn reset_adjust(&self) {
-        for s in [self.brightness, self.contrast, self.saturation, self.blur] {
-            s.set(0.0);
-        }
-        for s in [self.grayscale, self.sepia, self.invert] {
-            s.set(false);
-        }
+        self.set_controls(Adjust::default());
     }
 
     /// The committed document.
@@ -201,12 +207,22 @@ impl Editor {
     /// Records `image` as an edit called `label`, refitting the view when
     /// the document's size changed.
     pub fn commit(&self, label: &str, image: Image) {
+        self.commit_with(label, image, self.adjust());
+    }
+
+    /// Records `image` with the controls `after` it; the step before keeps
+    /// the controls as they were, so undo brings them back.
+    fn commit_with(&self, label: &str, image: Image, after: Adjust) {
+        let before = self.adjust();
         let resized = self.history.with_untracked(|h| {
             let c = h.current();
             (c.w, c.h) != (image.w, image.h)
         });
         self.working.set(None);
-        self.history.update(|h| h.push(label, image));
+        self.history.update(|h| {
+            h.keep_adjust(before);
+            h.push(label, image, after);
+        });
         self.status.set(format!("{label} · step added"));
         if resized {
             self.crop.set(None);
@@ -221,12 +237,22 @@ impl Editor {
         self.commit(label, next);
     }
 
-    /// Moves through the history; the view refits when the size differs.
-    pub fn travel(&self, step: impl FnOnce(&mut History)) {
+    /// Moves through the history, called `verb` in the status line; the
+    /// controls follow the step shown and the view refits on a new size.
+    pub fn travel(&self, verb: &str, step: impl FnOnce(&mut History)) {
         let before = self.current();
-        self.history.update(step);
+        let live = self.adjust();
+        self.history.update(|h| {
+            h.keep_adjust(live);
+            step(h);
+        });
         self.working.set(None);
         self.crop.set(None);
+        let (label, adjust) = self
+            .history
+            .with_untracked(|h| (h.entry().label.clone(), h.entry().adjust));
+        self.set_controls(adjust);
+        self.status.set(format!("{verb} · {label}"));
         let after = self.current();
         if (before.w, before.h) != (after.w, after.h) {
             self.fit();
@@ -239,7 +265,8 @@ impl Editor {
         if a.is_identity() {
             return;
         }
-        self.commit(&format!("Adjust: {}", a.summary()), self.baked());
+        let label = format!("Adjust: {}", a.summary());
+        self.commit_with(&label, self.baked(), Adjust::default());
         self.reset_adjust();
         self.before.set(false);
     }
