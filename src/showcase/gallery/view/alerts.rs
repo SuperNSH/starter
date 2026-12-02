@@ -4,8 +4,16 @@
 
 use nsh_base::{AlertDialogInput, alert_dialog, hover_card};
 
+use crate::store::locale::text as tr;
+
+use super::basics::filled;
 use super::keys_tags::Tone;
 use super::*;
+
+/// The string under `key` now, for a call that takes its text once.
+fn now(key: &'static str) -> String {
+    tr(key)()
+}
 
 fn alert(
     tone: Tone,
@@ -28,20 +36,20 @@ fn alert(
                 .flex_1()
                 .gap_0p5()
                 .child(
-                    text(title)
+                    text(tr(title))
                         .text_sm()
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(move || theme().foreground),
                 )
-                .child(text::muted(body)),
+                .child(text::muted(tr(body))),
         )
 }
 
 const BANNERS: [(Tone, &str); 4] = [
-    (Tone::Info, "A desktop update installs after you restart."),
-    (Tone::Success, "All 1,284 records finished importing."),
-    (Tone::Warning, "Your API key expires in 6 days."),
-    (Tone::Danger, "Live updates are disconnected."),
+    (Tone::Info, "gallery.alerts.banner_info"),
+    (Tone::Success, "gallery.alerts.banner_success"),
+    (Tone::Warning, "gallery.alerts.banner_warning"),
+    (Tone::Danger, "gallery.alerts.banner_danger"),
 ];
 
 fn banner(at: usize, open: Signal<Vec<bool>>) -> impl IntoElement {
@@ -56,7 +64,7 @@ fn banner(at: usize, open: Signal<Vec<bool>>) -> impl IntoElement {
                 .px_3()
                 .py_1()
                 .bg(move || tone.color().opacity(0.15))
-                .child(view().flex_1().child(text::body(message)))
+                .child(view().flex_1().child(text::body(tr(message))))
                 .child(button::icon_button(
                     "✕",
                     [
@@ -71,16 +79,43 @@ fn banner(at: usize, open: Signal<Vec<bool>>) -> impl IntoElement {
     )
 }
 
+/// What the last alert came back with, read in the current language.
+#[derive(Clone, PartialEq)]
+enum Answer {
+    None,
+    Chose(String, Option<String>),
+    Closed,
+    Failed(String),
+}
+
+impl Answer {
+    fn line(&self) -> String {
+        match self {
+            Answer::None => tr("gallery.alerts.no_answer")(),
+            Answer::Chose(action, Some(value)) => filled(
+                "gallery.alerts.answered_with",
+                &[("action", action.clone()), ("value", value.clone())],
+            ),
+            Answer::Chose(action, None) => {
+                filled("gallery.alerts.answered", &[("action", action.clone())])
+            }
+            Answer::Closed => tr("gallery.alerts.closed")(),
+            Answer::Failed(error) => filled("gallery.alerts.failed", &[("error", error.clone())]),
+        }
+    }
+}
+
 /// The system's alert, `ask`ed in a task: its answer goes to `answer`.
-fn ask(dialog: nsh_base::AlertDialogOptions, answer: Signal<String>) {
+fn ask(dialog: nsh_base::AlertDialogOptions, answer: Signal<Answer>) {
     spawn(async move {
         let said = match dialog.show().await {
             Ok(result) => match (result.action, result.value) {
-                (Some(action), Some(value)) => format!("Answered {action} with “{value}”"),
-                (Some(action), None) => format!("Answered {action}"),
-                (None, _) => "Closed without a choice".to_owned(),
+                (Some(action), value) => {
+                    Answer::Chose(action.to_string(), value.map(|v| v.to_string()))
+                }
+                (None, _) => Answer::Closed,
             },
-            Err(error) => format!("The alert failed: {error}"),
+            Err(error) => Answer::Failed(error.to_string()),
         };
         answer.set(said);
     });
@@ -100,20 +135,22 @@ fn timed_card(label: &'static str, delay: f64) -> impl IntoElement {
                 .border_1()
                 .border_color(move || theme().border)
                 .test_id(&format!("hover-{}", delay as u32))
-                .child(text::body(label)),
+                .child(text::body(tr(label))),
         )
-        .child(view().p_3().max_w(px(220.0)).child(text::muted(format!(
-            "This card opened after {} ms",
-            delay as u32
-        ))))
+        .child(view().p_3().max_w(px(220.0)).child(text::muted(move || {
+            filled(
+                "gallery.alerts.hover_opened",
+                &[("ms", (delay as u32).to_string())],
+            )
+        })))
 }
 
 pub(super) fn alerts_section() -> impl IntoElement {
     let open = signal(vec![true; BANNERS.len()]);
-    let answer = signal("No answer yet".to_owned());
+    let answer = signal(Answer::None);
     let small = |label: &'static str, run: Box<dyn Fn()>| {
         button::button_with(
-            label,
+            tr(label),
             button::ButtonVariant::Outline,
             button::ButtonSize::Small,
             false,
@@ -122,35 +159,35 @@ pub(super) fn alerts_section() -> impl IntoElement {
         )
     };
     layout::section(
-        "Alerts and hover cards",
+        tr("gallery.alerts.title"),
         view()
             .flex_col()
             .gap_3()
             .child(alert(
                 Tone::Info,
                 "ℹ",
-                "Scheduled maintenance",
-                "Maintenance starts Friday at 22:00 UTC.",
+                "gallery.alerts.info_title",
+                "gallery.alerts.info_body",
             ))
             .child(alert(
                 Tone::Success,
                 "✓",
-                "Transfer submitted",
-                "It usually settles within one business day.",
+                "gallery.alerts.success_title",
+                "gallery.alerts.success_body",
             ))
             .child(alert(
                 Tone::Warning,
                 "!",
-                "Storage almost full",
-                "Free up space to keep syncing.",
+                "gallery.alerts.warning_title",
+                "gallery.alerts.warning_body",
             ))
             .child(alert(
                 Tone::Danger,
                 "✕",
-                "Payment declined",
-                "Unable to process your payment.",
+                "gallery.alerts.danger_title",
+                "gallery.alerts.danger_body",
             ))
-            .child(text::label("Banners"))
+            .child(text::label(tr("gallery.alerts.banners")))
             .child(
                 view()
                     .rounded(move || theme().radius)
@@ -161,7 +198,7 @@ pub(super) fn alerts_section() -> impl IntoElement {
                 move || open.with(|o| o.iter().all(|b| !b)),
                 move || {
                     button::button_with(
-                        "Show the banners again",
+                        tr("gallery.alerts.show_banners"),
                         button::ButtonVariant::Ghost,
                         button::ButtonSize::Small,
                         false,
@@ -170,84 +207,84 @@ pub(super) fn alerts_section() -> impl IntoElement {
                     )
                 },
             ))
-            .child(text::label("Alert dialog"))
+            .child(text::label(tr("gallery.alerts.alert_dialog")))
             .child(
                 view()
                     .flex_row()
                     .flex_wrap()
                     .gap_2()
                     .child(small(
-                        "Discard draft…",
+                        "gallery.alerts.discard_draft",
                         Box::new(move || {
                             ask(
                                 alert_dialog()
-                                    .title("Discard unsaved changes?")
-                                    .description("Your edits since the last save will be lost.")
-                                    .cancel("keep", "Keep editing")
-                                    .destructive("discard", "Discard"),
+                                    .title(now("gallery.alerts.discard_title"))
+                                    .description(now("gallery.alerts.discard_body"))
+                                    .cancel("keep", now("gallery.alerts.keep_editing"))
+                                    .destructive("discard", now("gallery.alerts.discard")),
                                 answer,
                             )
                         }),
                     ))
                     .child(small(
-                        "Request permission…",
+                        "gallery.alerts.request_permission",
                         Box::new(move || {
                             // Must be answered: neither Escape nor a press
                             // outside closes it.
                             ask(
                                 alert_dialog()
-                                    .title("Network permission required")
-                                    .description("Allow the app to reach the network?")
+                                    .title(now("gallery.alerts.permission_title"))
+                                    .description(now("gallery.alerts.permission_body"))
                                     .close_on_escape(false)
                                     .close_on_backdrop_press(false)
-                                    .cancel("deny", "Deny")
-                                    .action("allow", "Allow"),
+                                    .cancel("deny", now("gallery.alerts.deny"))
+                                    .action("allow", now("gallery.alerts.allow")),
                                 answer,
                             )
                         }),
                     ))
                     .child(small(
-                        "Share options…",
+                        "gallery.alerts.share_options",
                         Box::new(move || {
                             ask(
                                 alert_dialog()
-                                    .title("Share the report")
+                                    .title(now("gallery.alerts.share_title"))
                                     .action_sheet()
-                                    .action("link", "Copy link")
-                                    .action("mail", "Email")
-                                    .cancel("cancel", "Cancel"),
+                                    .action("link", now("gallery.alerts.copy_link"))
+                                    .action("mail", now("gallery.alerts.email"))
+                                    .cancel("cancel", now("gallery.alerts.cancel")),
                                 answer,
                             )
                         }),
                     ))
                     .child(small(
-                        "Rename…",
+                        "gallery.alerts.rename",
                         Box::new(move || {
                             ask(
                                 alert_dialog()
-                                    .title("Rename the file")
+                                    .title(now("gallery.alerts.rename_title"))
                                     .input(
                                         AlertDialogInput::new()
-                                            .default_value("Quarterly report")
+                                            .default_value(now("gallery.alerts.rename_default"))
                                             .select_text_on_focus(true)
                                             .required(true),
                                     )
-                                    .cancel("cancel", "Cancel")
-                                    .action("rename", "Rename"),
+                                    .cancel("cancel", now("gallery.alerts.cancel"))
+                                    .action("rename", now("gallery.alerts.rename_action")),
                                 answer,
                             )
                         }),
                     )),
             )
-            .child(text::muted(move || answer.get()))
-            .child(text::label("Hover card timing"))
+            .child(text::muted(move || answer.with(Answer::line)))
+            .child(text::label(tr("gallery.alerts.hover_timing")))
             .child(
                 view()
                     .flex_row()
                     .flex_wrap()
                     .gap_3()
-                    .child(timed_card("Fast open (200 ms)", 200.0))
-                    .child(timed_card("Slow open (1000 ms)", 1000.0)),
+                    .child(timed_card("gallery.alerts.fast_open", 200.0))
+                    .child(timed_card("gallery.alerts.slow_open", 1000.0)),
             ),
     )
 }

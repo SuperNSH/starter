@@ -4,6 +4,9 @@
 
 use nsh_base::{button as base_button, menu};
 
+use crate::store::locale::text as tr;
+
+use super::basics::filled;
 use super::*;
 
 /// A joined row or column of buttons in one frame, divided by hairlines.
@@ -38,7 +41,7 @@ fn segment(
     on_press: impl Fn() + 'static,
 ) -> AnyElement {
     button::button_with(
-        label,
+        tr(label),
         button::ButtonVariant::Ghost,
         button::ButtonSize::Small,
         false,
@@ -95,18 +98,43 @@ fn menu_half(
         .children(items)
 }
 
+const ALIGNS: [&str; 3] = [
+    "gallery.button_groups.left",
+    "gallery.button_groups.center",
+    "gallery.button_groups.right",
+];
+const ALIGNED: [&str; 3] = [
+    "gallery.button_groups.aligned_left",
+    "gallery.button_groups.aligned_center",
+    "gallery.button_groups.aligned_right",
+];
+const MARKS: [&str; 3] = [
+    "gallery.button_groups.bold",
+    "gallery.button_groups.italic",
+    "gallery.button_groups.underline",
+];
+
 pub(super) fn button_groups_section() -> impl IntoElement {
-    let last = signal(SharedString::from("Nothing yet"));
-    let did = move |what: &'static str| move || last.set(what.into());
+    // The key of what the last press did: read in the current language.
+    let last = signal("gallery.button_groups.did_nothing");
+    let did = move |what: &'static str| move || last.set(what);
     let align = signal(0_usize);
     let marks = signal(vec![true, false, false]);
     let toggle_mark = move |at: usize| move || marks.update(|m| m[at] = !m[at]);
+    let menu_entry = move |label: &'static str, what: &'static str| {
+        popups::menu_entry(tr(label), did(what)).into_element()
+    };
+    let segments = |keys: [(&'static str, &'static str); 3]| {
+        keys.into_iter()
+            .map(|(label, what)| segment(label, || false, did(what)))
+            .collect::<Vec<_>>()
+    };
     layout::section(
-        "Button menus and groups",
+        tr("gallery.button_groups.title"),
         view()
             .flex_col()
             .gap_4()
-            .child(text::label("Split button"))
+            .child(text::label(tr("gallery.button_groups.split")))
             .child(
                 view()
                     .flex_row()
@@ -120,12 +148,12 @@ pub(super) fn button_groups_section() -> impl IntoElement {
                             .overflow_hidden()
                             .child(
                                 button::button_with(
-                                    "Save",
+                                    tr("gallery.button_groups.save"),
                                     button::ButtonVariant::Primary,
                                     button::ButtonSize::Medium,
                                     false,
                                     None,
-                                    did("Saved the document"),
+                                    did("gallery.button_groups.did_save"),
                                 )
                                 .rounded(px(0.0)),
                             )
@@ -138,31 +166,38 @@ pub(super) fn button_groups_section() -> impl IntoElement {
                             .child(menu_half(
                                 "More save options",
                                 [
-                                    popups::menu_entry(
-                                        "Save as new file…",
-                                        did("Saved as a new file"),
-                                    )
-                                    .into_element(),
-                                    popups::menu_entry(
-                                        "Save as template…",
-                                        did("Saved as a template"),
-                                    )
-                                    .into_element(),
+                                    menu_entry(
+                                        "gallery.button_groups.save_as_file",
+                                        "gallery.button_groups.did_save_as_file",
+                                    ),
+                                    menu_entry(
+                                        "gallery.button_groups.save_as_template",
+                                        "gallery.button_groups.did_save_as_template",
+                                    ),
                                 ],
                             )),
                     )
                     .child(popups::dropdown_menu(
-                        "Export",
+                        tr("gallery.button_groups.export"),
                         [
-                            popups::menu_entry("Export all rows (.csv)", did("Exported as CSV"))
-                                .into_element(),
-                            popups::menu_entry("Download report (.pdf)", did("Exported as PDF"))
-                                .into_element(),
+                            menu_entry(
+                                "gallery.button_groups.export_csv",
+                                "gallery.button_groups.did_export_csv",
+                            ),
+                            menu_entry(
+                                "gallery.button_groups.export_pdf",
+                                "gallery.button_groups.did_export_pdf",
+                            ),
                         ],
                     )),
             )
-            .child(text::muted(move || format!("Last action: {}", last.get())))
-            .child(text::label("Groups"))
+            .child(text::muted(move || {
+                filled(
+                    "gallery.button_groups.last",
+                    &[("action", tr(last.get())())],
+                )
+            }))
+            .child(text::label(tr("gallery.button_groups.groups")))
             .child(
                 view()
                     .flex_row()
@@ -171,22 +206,34 @@ pub(super) fn button_groups_section() -> impl IntoElement {
                     .gap_4()
                     .child(joined(
                         false,
-                        vec![
-                            segment("Day", || false, did("Showed the day")),
-                            segment("Week", || false, did("Showed the week")),
-                            segment("Month", || false, did("Showed the month")),
-                        ],
+                        segments([
+                            ("gallery.button_groups.day", "gallery.button_groups.did_day"),
+                            (
+                                "gallery.button_groups.week",
+                                "gallery.button_groups.did_week",
+                            ),
+                            (
+                                "gallery.button_groups.month",
+                                "gallery.button_groups.did_month",
+                            ),
+                        ]),
                     ))
                     .child(joined(
                         true,
-                        vec![
-                            segment("Top", || false, did("Aligned to the top")),
-                            segment("Middle", || false, did("Aligned to the middle")),
-                            segment("Bottom", || false, did("Aligned to the bottom")),
-                        ],
+                        segments([
+                            ("gallery.button_groups.top", "gallery.button_groups.did_top"),
+                            (
+                                "gallery.button_groups.middle",
+                                "gallery.button_groups.did_middle",
+                            ),
+                            (
+                                "gallery.button_groups.bottom",
+                                "gallery.button_groups.did_bottom",
+                            ),
+                        ]),
                     )),
             )
-            .child(text::label("Single and multiple selection"))
+            .child(text::label(tr("gallery.button_groups.selection")))
             .child(
                 view()
                     .flex_row()
@@ -194,7 +241,7 @@ pub(super) fn button_groups_section() -> impl IntoElement {
                     .gap_4()
                     .child(joined(
                         false,
-                        ["Left", "Center", "Right"]
+                        ALIGNS
                             .into_iter()
                             .enumerate()
                             .map(|(at, label)| {
@@ -204,7 +251,7 @@ pub(super) fn button_groups_section() -> impl IntoElement {
                     ))
                     .child(joined(
                         false,
-                        ["Bold", "Italic", "Underline"]
+                        MARKS
                             .into_iter()
                             .enumerate()
                             .map(|(at, label)| {
@@ -214,19 +261,20 @@ pub(super) fn button_groups_section() -> impl IntoElement {
                     )),
             )
             .child(text::muted(move || {
-                let on: Vec<&str> = ["Bold", "Italic", "Underline"]
+                let on: Vec<String> = MARKS
                     .into_iter()
                     .zip(marks.get())
-                    .filter_map(|(name, on)| on.then_some(name))
+                    .filter(|&(_, on)| on)
+                    .map(|(name, _)| tr(name)())
                     .collect();
-                format!(
-                    "Aligned {} · marks {}",
-                    ["left", "center", "right"][align.get()],
-                    if on.is_empty() {
-                        "none".to_owned()
-                    } else {
-                        on.join(", ")
-                    }
+                let marks = if on.is_empty() {
+                    tr("gallery.button_groups.none")()
+                } else {
+                    on.join(", ")
+                };
+                filled(
+                    "gallery.button_groups.status",
+                    &[("align", tr(ALIGNED[align.get()])()), ("marks", marks)],
                 )
             })),
     )
