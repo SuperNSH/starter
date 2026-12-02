@@ -45,7 +45,7 @@ for dir in src/showcase/*/; do
 done
 rm -rf src/showcase packages assets/canvas tests/vision tests/trace docs/evidence \
     docs/upstream-drafts .zcode .github tools
-rm -f nsh.lock tests/showcase.rs \
+rm -f nsh.lock tests/showcase.rs tests/shell_showcase.rs \
     tests/smoke/controls.test.tsx \
     docs/STATUS.md docs/PROMPT.md docs/coverage.md docs/gpui-starter-parity.md \
     docs/nsh-0.5.0-migration.md docs/upstream-issues.md CHANGELOG.md \
