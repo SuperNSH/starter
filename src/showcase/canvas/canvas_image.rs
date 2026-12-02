@@ -16,6 +16,12 @@ use super::{Palette, caption, section};
 /// The photo the media section already ships (128 × 64).
 const PHOTO: ImageAsset = asset!("canvas/photo.png");
 
+/// Whether the canvas has room for the crop under the 1× and 2× drawings.
+fn crop_fits(width: f32, height: f32) -> bool {
+    let (w, h) = (PHOTO.size.width.0, PHOTO.size.height.0);
+    width >= w + 24.0 && height >= 12.0 + h * 3.0 + 28.0 + h
+}
+
 /// The specimen: the asset at 1×, 2× and a cropped detail. `width` is 0
 /// before the layout.
 fn draw(width: f32, height: f32) -> Painter {
@@ -46,7 +52,7 @@ fn draw(width: f32, height: f32) -> Painter {
     }
     // The crop: the right half of the asset, drawn at 2× — the same idea
     // as the showcase's two-scale raster, one step further.
-    if width >= w + 24.0 && height >= 12.0 + h * 3.0 + 28.0 + h {
+    if crop_fits(width, height) {
         let top = 12.0 + h * 3.0 + 28.0;
         p = p
             .stroke_rect(Bounds::new(point(px(12.0), px(top)), size(px(w), px(h))))
@@ -64,12 +70,15 @@ fn draw(width: f32, height: f32) -> Painter {
     p
 }
 
+/// The canvas height, tall enough for every drawing the specimen gates.
+const HEIGHT: f32 = 300.0;
+
 /// The image specimen section.
 #[component]
 pub(crate) fn ImageOnCanvas() -> impl IntoElement {
     let canvas_width = signal(0.0_f32);
     let canvas_height = signal(0.0_f32);
-    let height = 280.0;
+    let height = HEIGHT;
     let canvas = canvas(move || draw(canvas_width.get(), height))
         .h(px(height))
         .test_id("canvas-image")
@@ -96,4 +105,12 @@ pub(crate) fn ImageOnCanvas() -> impl IntoElement {
                 )
             })),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_shipped_height_has_room_for_the_crop() {
+        assert!(super::crop_fits(400.0, super::HEIGHT));
+    }
 }

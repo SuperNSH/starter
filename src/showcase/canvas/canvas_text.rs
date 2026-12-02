@@ -15,6 +15,14 @@ use super::{Palette, caption, section};
 /// The specimen's font sizes, in points.
 const SIZES: [f32; 3] = [14.0, 20.0, 28.0];
 
+/// The y of the aligned row, under the three sized rows.
+const ROW: f32 = 26.0 + (SIZES[0] + SIZES[1] + SIZES[2]) * 1.5 + 14.0;
+
+/// Whether the canvas has room for the outlined word under the aligned row.
+fn outline_fits(height: f32) -> bool {
+    height > ROW + 40.0
+}
+
 /// The specimen. `width` is 0 before the layout.
 fn draw(width: f32, height: f32) -> Painter {
     let c = Palette::now();
@@ -38,7 +46,7 @@ fn draw(width: f32, height: f32) -> Painter {
         baseline += size * 1.5;
     }
     // One string, three anchors: the row's y is mid-height of what is left.
-    let row = baseline + 14.0;
+    let row = ROW;
     let label = "aligned";
     for (align, anchor) in [
         (CanvasTextAlign::Left, 12.0),
@@ -52,7 +60,7 @@ fn draw(width: f32, height: f32) -> Painter {
             .text_baseline(CanvasTextBaseline::Middle)
             .fill_text(label, anchor, row);
     }
-    if height > row + 40.0 {
+    if outline_fits(height) {
         // The outlined word shows the stroke side of text.
         p = p
             .font("26px system-ui")
@@ -65,11 +73,14 @@ fn draw(width: f32, height: f32) -> Painter {
     p
 }
 
+/// The canvas height, tall enough for every drawing the specimen gates.
+const HEIGHT: f32 = 180.0;
+
 /// The text specimen section.
 #[component]
 pub(crate) fn TextOnCanvas() -> impl IntoElement {
     let canvas_width = signal(0.0_f32);
-    let height = 170.0;
+    let height = HEIGHT;
     let canvas = canvas(move || draw(canvas_width.get(), height))
         .h(px(height))
         .test_id("canvas-text")
@@ -89,4 +100,12 @@ pub(crate) fn TextOnCanvas() -> impl IntoElement {
                 "glyphs shape through the engine; the rules mark their baselines".to_owned()
             })),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_shipped_height_has_room_for_the_outline() {
+        assert!(super::outline_fits(super::HEIGHT));
+    }
 }

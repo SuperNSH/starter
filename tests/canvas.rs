@@ -301,7 +301,7 @@ fn the_text_and_image_specimens_draw_and_report_their_canvas() -> Result<(), Str
     app.wait_for("text:glyphs shape through the engine; the rules mark their baselines")?;
     // The image note ends in the canvas size, so the numbers also prove
     // the layout callback ran.
-    app.wait_for("text:/^128 × 64 drawn at 1×, 2× and as a right-half crop · canvas \\d+ × 280$/")?;
+    app.wait_for("text:/^128 × 64 drawn at 1×, 2× and as a right-half crop · canvas \\d+ × 300$/")?;
     Ok(())
 }
 
