@@ -6,7 +6,20 @@ use nsh_core::geometry::Axis;
 
 use super::*;
 
-const LABELS: [&str; 4] = ["Account", "Profile", "Documents", "Settings"];
+/// Each tab's name (what screen readers hear) and its text's key.
+const LABELS: [(&str, &str); 4] = [
+    ("Account", "gallery.tabs.account"),
+    ("Profile", "gallery.tabs.profile"),
+    ("Documents", "gallery.tabs.documents"),
+    ("Settings", "gallery.layout.crumb.settings"),
+];
+
+/// The looping carousel's slides, as string keys.
+const PLACES: [&str; 3] = [
+    "gallery.tabs.mountains",
+    "gallery.tabs.coast",
+    "gallery.tabs.desert",
+];
 
 #[derive(Clone, Copy, PartialEq)]
 enum Style {
@@ -53,7 +66,7 @@ fn styled_tabs(style: Style, name: &'static str, selected: Signal<usize>) -> imp
                     .shadow_sm()
             }),
     };
-    row.children(LABELS.iter().enumerate().map(move |(at, label)| {
+    row.children(LABELS.iter().enumerate().map(move |(at, (label, key))| {
         let on = move || selected.get() == at;
         tab()
             .selected(on)
@@ -67,7 +80,7 @@ fn styled_tabs(style: Style, name: &'static str, selected: Signal<usize>) -> imp
                     .outline_color(move || theme().ring)
             })
             .child(
-                text(*label)
+                text(locale::text(key))
                     .text_sm()
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(move || match (on(), style) {
@@ -86,7 +99,7 @@ const SLIDE: f32 = TALL - 44.0;
 
 /// A slide filling the viewport along its carousel's axis: `SLIDE` tall,
 /// or as wide as the carousel was laid out (`wide`).
-fn slide(label: String, wide: Option<Signal<f32>>) -> impl IntoElement {
+fn slide(label: impl Fn() -> String + 'static, wide: Option<Signal<f32>>) -> impl IntoElement {
     let frame = view().flex_1();
     let frame = match wide {
         None => frame.min_h(px(SLIDE)),
@@ -105,34 +118,40 @@ pub(super) fn tab_styles_section() -> impl IntoElement {
     let wide = signal(320.0_f32);
     let scroll_row = |content: AnyElement| scroll().horizontal().child(content);
     layout::section(
-        "Tab styles and carousels",
+        heading("Tab styles and carousels"),
         view()
             .flex_col()
             .gap_4()
-            .child(text::label("Underline"))
+            .child(text::label(locale::text("gallery.tabs.underline")))
             .child(scroll_row(
                 styled_tabs(Style::Underline, "underline", selected).into_element(),
             ))
-            .child(text::label("Pill"))
+            .child(text::label(locale::text("gallery.tabs.pill")))
             .child(scroll_row(
                 styled_tabs(Style::Pill, "pill", selected).into_element(),
             ))
-            .child(text::label("Outline"))
+            .child(text::label(locale::text("gallery.tabs.outline")))
             .child(scroll_row(
                 styled_tabs(Style::Outline, "outline", selected).into_element(),
             ))
-            .child(text::label("Segmented"))
+            .child(text::label(locale::text("gallery.tabs.segmented")))
             .child(scroll_row(
                 styled_tabs(Style::Segmented, "segmented", selected).into_element(),
             ))
             .child(text::muted(move || {
-                format!("Tab: {}", LABELS[selected.get()])
+                let tab = tf(LABELS[selected.get()].1, &[]);
+                tf("gallery.tabs.tab", &[("tab", tab)])
             }))
-            .child(text::label("Vertical carousel"))
+            .child(text::label(locale::text("gallery.tabs.vertical")))
             .child(
                 carousel::carousel_of(
                     "Vertical slides",
-                    (1..=4).map(|n| slide(format!("Slide {n}"), None)).collect(),
+                    (1..=4)
+                        .map(|n| {
+                            let label = move || tf("gallery.tabs.slide", &[("n", n.to_string())]);
+                            slide(label, None)
+                        })
+                        .collect(),
                     vertical,
                 )
                 .axis(Axis::Vertical)
@@ -140,9 +159,10 @@ pub(super) fn tab_styles_section() -> impl IntoElement {
                 .h(px(TALL)),
             )
             .child(text::muted(move || {
-                format!("Vertical slide {}", vertical.get() + 1)
+                let n = (vertical.get() + 1).to_string();
+                tf("gallery.tabs.vertical_slide", &[("n", n)])
             }))
-            .child(text::label("Looping carousel"))
+            .child(text::label(locale::text("gallery.tabs.looping")))
             .child(
                 view()
                     .on_layout(move |at: &nsh_core::Bounds<nsh_core::Points>| {
@@ -151,8 +171,8 @@ pub(super) fn tab_styles_section() -> impl IntoElement {
                     .child(
                         carousel::carousel_of(
                             "Looping slides",
-                            ["Mountains", "Coast", "Desert"]
-                                .map(|name| slide(name.to_owned(), Some(wide)))
+                            PLACES
+                                .map(|key| slide(locale::text(key), Some(wide)))
                                 .into_iter()
                                 .collect(),
                             looped,
@@ -163,11 +183,11 @@ pub(super) fn tab_styles_section() -> impl IntoElement {
                     ),
             )
             .child(text::muted(move || {
-                format!(
-                    "Looping slide {}: {}",
-                    looped.get() + 1,
-                    ["Mountains", "Coast", "Desert"][looped.get() as usize % 3]
-                )
+                let args = [
+                    ("n", (looped.get() + 1).to_string()),
+                    ("place", tf(PLACES[looped.get() as usize % 3], &[])),
+                ];
+                tf("gallery.tabs.looping_slide", &args)
             })),
     )
 }

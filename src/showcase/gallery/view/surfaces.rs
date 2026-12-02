@@ -13,7 +13,7 @@ pub(super) fn overlays_section(
     let popover_open = signal(false);
     let show_hidden = signal(true);
     layout::section(
-        "Overlays",
+        heading("Overlays"),
         view()
             .flex_col()
             .gap_4()
@@ -22,37 +22,47 @@ pub(super) fn overlays_section(
                     .flex_row()
                     .flex_wrap()
                     .gap_2()
-                    .child(popups::dropdown_menu(
-                        "Actions",
-                        [
-                            popups::menu_entry("Rename…", || ()).into_element(),
-                            popups::menu_entry("Duplicate", || ()).into_element(),
-                            popups::checkable_menu_entry("Show hidden", show_hidden, move |next| {
-                                show_hidden.set(next)
-                            })
-                            .into_element(),
-                            popups::submenu_of(
-                                "Move to…",
-                                [
-                                    popups::SubmenuEntry {
-                                        label: "Projects",
-                                        on_select: || {},
-                                        destructive: false,
-                                    },
-                                    popups::SubmenuEntry {
-                                        label: "Archive",
-                                        on_select: || {},
-                                        destructive: false,
-                                    },
-                                ],
-                            )
-                            .into_element(),
-                            popups::menu_divider().into_element(),
-                            popups::destructive_menu_entry("Delete…", || ()).into_element(),
-                        ],
-                    ))
+                    .child(relabeled(move || {
+                        popups::dropdown_menu(
+                            tr("gallery.surfaces.actions"),
+                            [
+                                popups::menu_entry(tr("gallery.surfaces.rename"), || ())
+                                    .into_element(),
+                                popups::menu_entry(tr("gallery.surfaces.duplicate"), || ())
+                                    .into_element(),
+                                popups::checkable_menu_entry(
+                                    tr("gallery.surfaces.show_hidden"),
+                                    show_hidden,
+                                    move |next| show_hidden.set(next),
+                                )
+                                .into_element(),
+                                popups::submenu_of(
+                                    tr("gallery.surfaces.move_to"),
+                                    [
+                                        popups::SubmenuEntry {
+                                            label: tr("gallery.surfaces.projects"),
+                                            on_select: || {},
+                                            destructive: false,
+                                        },
+                                        popups::SubmenuEntry {
+                                            label: tr("gallery.surfaces.archive"),
+                                            on_select: || {},
+                                            destructive: false,
+                                        },
+                                    ],
+                                )
+                                .into_element(),
+                                popups::menu_divider().into_element(),
+                                popups::destructive_menu_entry(
+                                    tr("gallery.surfaces.delete_menu"),
+                                    || (),
+                                )
+                                .into_element(),
+                            ],
+                        )
+                    }))
                     .child(button::button_with(
-                        "Filters sheet",
+                        locale::text("gallery.surfaces.filters_sheet"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Medium,
                         false,
@@ -60,27 +70,34 @@ pub(super) fn overlays_section(
                         move || open_sheet.set(true),
                     ))
                     .child(button::button_with(
-                        "Delete draft…",
+                        locale::text("gallery.surfaces.delete_draft"),
                         button::ButtonVariant::Danger,
                         button::ButtonSize::Medium,
                         move || !deletable.get(),
-                        None,
+                        Some("Delete draft…"),
                         move || {
                             dialog::confirm_destructive(
-                                "Delete the draft?",
-                                "This cannot be undone.",
-                                "Delete",
+                                tr("gallery.page.draft.title"),
+                                tr("gallery.surfaces.cannot_undo"),
+                                tr("gallery.page.delete"),
                                 move |confirmed| {
                                     if confirmed {
-                                        toast::notify("Draft deleted");
+                                        toast::notify(tf("gallery.surfaces.draft_deleted", &[]));
                                     }
                                 },
                             )
                         },
                     ))
                     .child(
-                        button::button("Notify", || toast::notify("Copied to the clipboard"))
-                            .into_element(),
+                        button::button_with(
+                            locale::text("gallery.surfaces.notify"),
+                            button::ButtonVariant::Primary,
+                            button::ButtonSize::Medium,
+                            false,
+                            Some("Notify"),
+                            || toast::notify(tf("gallery.surfaces.copied", &[])),
+                        )
+                        .into_element(),
                     ),
             )
             // Triggers hug their labels in one wrapping row; alone in the
@@ -93,7 +110,7 @@ pub(super) fn overlays_section(
                     .gap_2()
                     .child(popups::popover_of(
                         button::button_with(
-                            "Details",
+                            locale::text("gallery.surfaces.details"),
                             button::ButtonVariant::Outline,
                             button::ButtonSize::Medium,
                             false,
@@ -104,18 +121,20 @@ pub(super) fn overlays_section(
                             .w(px(220.0))
                             .flex_col()
                             .gap_1()
-                            .child(text::body("Shipped yesterday"))
-                            .child(text::muted("Popovers keep the task going.")),
+                            .child(text::body(locale::text("gallery.surfaces.shipped")))
+                            .child(text::muted(locale::text("gallery.surfaces.popover_note"))),
                         move |open| popover_open.set(open),
                     ))
                     .child(
                         view()
-                            .tooltip(popups::tooltip_of("Keyboard: mod+/"))
+                            .tooltip(popups::tooltip_of(locale::text(
+                                "gallery.surfaces.help_tip",
+                            )))
                             .child(button::icon_button("?", "Help", || ())),
                     )
                     .child(popups::hover_card_of(
                         button::button_with(
-                            "Hover me",
+                            locale::text("gallery.surfaces.hover_me"),
                             button::ButtonVariant::Ghost,
                             button::ButtonSize::Medium,
                             false,
@@ -125,38 +144,43 @@ pub(super) fn overlays_section(
                         view()
                             .w(px(200.0))
                             .child(text::body("Ada Lovelace"))
-                            .child(text::muted("Writes the first programs.")),
+                            .child(text::muted(locale::text("gallery.surfaces.ada_note"))),
                     )),
             )
             // Commands on the object under the pointer or finger: right
             // click on the desktops, a held finger on touch screens.
             .child(popups::context_menu_of(
-                layout::card().child(text::body(
-                    "Right-click (or hold) this card for its commands.",
-                )),
+                layout::card().child(text::body(locale::text("gallery.surfaces.context_note"))),
                 [
-                    popups::menu_entry("Duplicate card", || ()).into_element(),
+                    popups::menu_entry(locale::text("gallery.surfaces.duplicate_card"), || ())
+                        .into_element(),
                     popups::menu_divider().into_element(),
-                    popups::destructive_menu_entry("Delete card…", || ()).into_element(),
+                    popups::destructive_menu_entry(
+                        locale::text("gallery.surfaces.delete_card"),
+                        || (),
+                    )
+                    .into_element(),
                 ],
             ))
-            .child(command::command_palette(
-                vec![
-                    command::command_entry("open.gallery", "Open the UI gallery"),
-                    command::command_entry("toggle.dark", "Toggle dark appearance"),
-                    command::command_entry("copy.id", "Copy the app id"),
-                ],
-                "Type a command…",
-                false,
-                move |_| toast::notify("Command run"),
-            ))
+            .child(relabeled(|| {
+                command::command_palette(
+                    vec![
+                        command::command_entry("open.gallery", tr("gallery.surfaces.cmd.open")),
+                        command::command_entry("toggle.dark", tr("gallery.surfaces.cmd.dark")),
+                        command::command_entry("copy.id", tr("gallery.surfaces.cmd.copy_id")),
+                    ],
+                    tr("gallery.surfaces.cmd.placeholder"),
+                    false,
+                    move |_| toast::notify(tf("gallery.surfaces.cmd.run", &[])),
+                )
+            }))
             .child(
                 view()
                     .flex_row()
                     .flex_wrap()
                     .gap_2()
                     .child(button::button_with(
-                        "Open dialog",
+                        locale::text("gallery.surfaces.open_dialog"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -164,7 +188,7 @@ pub(super) fn overlays_section(
                         move || open_dialog.set(true),
                     ))
                     .child(button::button_with(
-                        "Open page sheet",
+                        locale::text("gallery.surfaces.open_page_sheet"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -172,7 +196,7 @@ pub(super) fn overlays_section(
                         move || open_form_sheet.set(true),
                     ))
                     .child(button::button_with(
-                        "Open full dialog",
+                        locale::text("gallery.surfaces.open_full_dialog"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -188,31 +212,36 @@ pub(super) fn data_section() -> impl IntoElement {
     let expanded = signal(vec![SharedString::from("src")]);
     let selected = signal(SharedString::from("src/ui"));
     layout::section(
-        "Data views",
+        heading("Data views"),
         view()
             .flex_col()
             .gap_4()
-            .child(table::table_of(
-                &["Invoice", "Status", "Total"],
-                &[
+            .child(relabeled(|| {
+                let header = [
+                    tr("gallery.surfaces.invoice"),
+                    tr("gallery.surfaces.status"),
+                    tr("gallery.surfaces.total"),
+                ];
+                let rows = [
                     vec!["INV001".into(), "Paid".into(), "$120.00".into()],
                     vec!["INV002".into(), "Due".into(), "$80.50".into()],
-                ],
-            ))
-            .child(
+                ];
+                table::table_of(&header, &rows).into_element()
+            }))
+            .child(relabeled(|| {
                 table::data_table_of(
                     vec![
-                        table::column("symbol", "Symbol", 120.0),
-                        table::column("last", "Last", 90.0),
-                        table::column("change", "Change", 90.0),
+                        table::column("symbol", tr("gallery.surfaces.symbol"), 120.0),
+                        table::column("last", tr("gallery.surfaces.last"), 90.0),
+                        table::column("change", tr("gallery.surfaces.change"), 90.0),
                     ],
                     nsh_base::DataTableRows::new(2)
                         .texts("symbol", ["AAPL", "MSFT"])
                         .numbers("last", [231.5, 412.0])
                         .numbers("change", [1.2, -0.4]),
                 )
-                .h(px(160.0)),
-            )
+                .h(px(160.0))
+            }))
             .child(tree::tree_of(
                 vec![tree::tree_row(
                     "src",
@@ -226,7 +255,9 @@ pub(super) fn data_section() -> impl IntoElement {
                 selected,
             ))
             .child(pagination::pagination_of(page, 12))
-            .child(text::muted(move || format!("Page {} of 12", page.get()))),
+            .child(text::muted(move || {
+                tf("gallery.surfaces.page", &[("n", page.get().to_string())])
+            })),
     )
 }
 
@@ -242,43 +273,42 @@ pub(super) fn surfaces_section() -> impl IntoElement {
             .child(DockLayout::tabs().panel("editor"), None),
     ));
     layout::section(
-        "Surfaces",
+        heading("Surfaces"),
         view()
             .flex_col()
             .gap_4()
-            .child(layout::card().child(text::body("A card: the raised surface.")))
+            .child(layout::card().child(text::body(locale::text("gallery.surfaces.card"))))
             .child(collapse::collapsible_section(
-                "Details",
+                locale::text("gallery.surfaces.details"),
                 open_details,
                 view()
                     .flex_col()
                     .gap_1()
-                    .child(text::body("Opened with a springing reveal."))
-                    .child(text::muted("State inside survives reopenings.")),
+                    .child(text::body(locale::text("gallery.surfaces.reveal")))
+                    .child(text::muted(locale::text("gallery.surfaces.reveal_note"))),
             ))
-            .child(collapse::accordion_of(
-                &[
+            .child(relabeled(move || {
+                let entries = [
                     collapse::AccordionEntry {
                         id: "shipping",
-                        title: "Shipping",
-                        content: "Two to four days.".into(),
+                        title: tr("gallery.stepper.shipping"),
+                        content: tr("gallery.surfaces.shipping_note").into(),
                     },
                     collapse::AccordionEntry {
                         id: "billing",
-                        title: "Billing",
-                        content: "Invoiced monthly.".into(),
+                        title: tr("gallery.surfaces.billing"),
+                        content: tr("gallery.surfaces.billing_note").into(),
                     },
-                ],
-                accordion,
-                false,
-            ))
+                ];
+                collapse::accordion_of(&entries, accordion, false).into_element()
+            }))
             .child(
                 carousel::carousel_of(
                     "Gallery",
                     vec![
-                        text::body("First slide").into_element(),
-                        text::body("Second slide").into_element(),
-                        text::body("Third slide").into_element(),
+                        text::body(locale::text("gallery.surfaces.slide1")).into_element(),
+                        text::body(locale::text("gallery.surfaces.slide2")).into_element(),
+                        text::body(locale::text("gallery.surfaces.slide3")).into_element(),
                     ],
                     page,
                 )
@@ -287,8 +317,8 @@ pub(super) fn surfaces_section() -> impl IntoElement {
             .child(
                 resizable::v_resizable_panels(
                     vec![
-                        text::body("Top pane").into_element(),
-                        text::muted("Drag the handle").into_element(),
+                        text::body(locale::text("gallery.surfaces.top_pane")).into_element(),
+                        text::muted(locale::text("gallery.surfaces.drag")).into_element(),
                     ],
                     sizes,
                 )
@@ -297,25 +327,25 @@ pub(super) fn surfaces_section() -> impl IntoElement {
             .child(
                 resizable::h_resizable_panels(
                     vec![
-                        text::body("Leading pane").into_element(),
-                        text::muted("Drag the handle").into_element(),
+                        text::body(locale::text("gallery.surfaces.leading_pane")).into_element(),
+                        text::muted(locale::text("gallery.surfaces.drag")).into_element(),
                     ],
                     row_sizes,
                 )
                 .h(px(120.0)),
             )
-            .child(
+            .child(relabeled(move || {
                 dock::dock_workspace(
                     vec![
                         dock::DockPanelSpec {
                             key: "files",
-                            title: "Files",
+                            title: tr("gallery.surfaces.files"),
                             content: "main.rs".into(),
                         },
                         dock::DockPanelSpec {
                             key: "editor",
-                            title: "Editor",
-                            content: "The workspace.".into(),
+                            title: tr("gallery.surfaces.editor"),
+                            content: tr("gallery.surfaces.workspace").into(),
                         },
                     ],
                     layout_signal,
@@ -324,10 +354,10 @@ pub(super) fn surfaces_section() -> impl IntoElement {
                 .rounded_lg()
                 .border_1()
                 .border_color(move || theme().border)
-                .overflow_hidden(),
-            )
+                .overflow_hidden()
+            }))
             .child(field::field(
-                "Notes",
+                locale::text("gallery.surfaces.notes"),
                 editor::editor_of(
                     "Notes",
                     signal(SharedString::from("fn main() {}\n")),
@@ -359,11 +389,14 @@ pub(super) fn surfaces_section() -> impl IntoElement {
 pub(super) fn link_section() -> impl IntoElement {
     let rail = element_ref();
     layout::section(
-        "Link and scroll bar",
+        heading("Link and scroll bar"),
         view()
             .flex_col()
             .gap_4()
-            .child(link::link_out("https://nsh.dev", "Read the NSH docs"))
+            .child(link::link_out(
+                "https://nsh.dev",
+                locale::text("gallery.surfaces.docs_link"),
+            ))
             .child(
                 view()
                     .relative()
@@ -375,7 +408,9 @@ pub(super) fn link_section() -> impl IntoElement {
                                 .gap_1()
                                 .p_3()
                                 .children((1..=30).map(|line| {
-                                    text::body(format!("Line {line} of the scrolled content"))
+                                    text::body(move || {
+                                        tf("gallery.surfaces.line", &[("n", line.to_string())])
+                                    })
                                 })),
                         ),
                     )

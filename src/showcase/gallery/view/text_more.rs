@@ -4,13 +4,17 @@
 
 use super::*;
 
+/// Each fact's label (a string key) and value.
 const FACTS: [(&str, &str); 6] = [
-    ("Name", "NSH starter"),
-    ("Version", "0.7.1"),
-    ("License", "MIT"),
-    ("Platforms", "iOS, Android, macOS, Windows, Linux, web"),
-    ("Repository", "github.com/SuperNSH/starter"),
-    ("A long label for the category", "UI, desktop, framework"),
+    ("gallery.text.name", "NSH starter"),
+    ("gallery.text.version", "0.7.1"),
+    ("gallery.text.license", "MIT"),
+    (
+        "gallery.text.platforms",
+        "iOS, Android, macOS, Windows, Linux, web",
+    ),
+    ("gallery.text.repository", "github.com/SuperNSH/starter"),
+    ("gallery.text.long_label", "UI, desktop, framework"),
 ];
 
 fn description_list(stacked: Signal<bool>, bordered: Signal<bool>) -> impl IntoElement {
@@ -44,7 +48,7 @@ fn description_list(stacked: Signal<bool>, bordered: Signal<bool>) -> impl IntoE
                 view()
                     .style_when(move || !stacked.get(), |s| s.w(px(140.0)))
                     .flex_shrink_0()
-                    .child(text::muted(*label)),
+                    .child(text::muted(locale::text(label))),
             )
             .child(
                 view()
@@ -65,14 +69,14 @@ enum Marker {
     Bordered,
 }
 
-fn marker(kind: Marker, mark: Option<AnyElement>, label: &'static str) -> impl IntoElement {
+fn marker(kind: Marker, mark: Option<AnyElement>, key: &'static str) -> impl IntoElement {
     let rule = || view().flex_1().h(px(1.0)).bg(move || theme().border);
     let content = view()
         .flex_row()
         .items_center()
         .gap_1p5()
         .children(mark)
-        .child(text::muted(label));
+        .child(text::muted(locale::text(key)));
     match kind {
         Marker::Plain => view().flex_row().child(content),
         Marker::Separator => view()
@@ -95,7 +99,7 @@ fn marker(kind: Marker, mark: Option<AnyElement>, label: &'static str) -> impl I
 
 /// A run of text set with the marker pen: a tinted ground behind it.
 fn highlight_run(run: &'static str) -> AnyElement {
-    text(run)
+    text(locale::text(run))
         .bg(move || crate::ui::tokens::warning().opacity(0.3))
         .into_element()
 }
@@ -120,9 +124,9 @@ fn clamped(budget: Signal<u32>, expanded: Signal<bool>) -> impl IntoElement {
             button::button_with(
                 move || {
                     if expanded.get() {
-                        "Show less"
+                        tf("gallery.text.show_less", &[])
                     } else {
-                        "Show more"
+                        tf("gallery.text.show_more", &[])
                     }
                 },
                 button::ButtonVariant::Ghost,
@@ -142,33 +146,33 @@ pub(super) fn text_more_section() -> impl IntoElement {
     let budget = signal(2_u32);
     let expanded = signal(false);
     layout::section(
-        "Descriptions and markers",
+        heading("Descriptions and markers"),
         view()
             .flex_col()
             .gap_4()
-            .child(text::label("Description list"))
+            .child(text::label(locale::text("gallery.text.description_list")))
             .child(
                 view()
                     .flex_row()
                     .flex_wrap()
                     .gap_4()
-                    .child(controls::switch_row("Stacked", stacked))
-                    .child(controls::switch_row("Bordered", bordered)),
+                    .child(switch_tr("gallery.text.stacked", "Stacked", stacked))
+                    .child(switch_tr("gallery.text.bordered", "Bordered", bordered)),
             )
             .child(description_list(stacked, bordered))
-            .child(text::label("Markers"))
-            .child(marker(Marker::Plain, None, "Plain status update"))
-            .child(marker(Marker::Separator, None, "Unread messages"))
-            .child(marker(Marker::Bordered, None, "Today"))
+            .child(text::label(locale::text("gallery.text.markers")))
+            .child(marker(Marker::Plain, None, "gallery.text.plain_status"))
+            .child(marker(Marker::Separator, None, "gallery.text.unread"))
+            .child(marker(Marker::Bordered, None, "gallery.text.today"))
             .child(marker(
                 Marker::Plain,
                 Some(spinner(12.0).into_element()),
-                "Alice is typing…",
+                "gallery.text.alice_typing",
             ))
             .child(marker(
                 Marker::Separator,
                 Some(text("🔒").text_xs().into_element()),
-                "Messages are end-to-end encrypted",
+                "gallery.text.encrypted",
             ))
             .child(when(failed, move || {
                 view()
@@ -183,10 +187,10 @@ pub(super) fn text_more_section() -> impl IntoElement {
                                 .text_color(move || theme().destructive)
                                 .into_element(),
                         ),
-                        "The message could not be sent.",
+                        "gallery.text.not_sent",
                     ))
                     .child(button::button_with(
-                        "Retry",
+                        locale::text("gallery.text.retry"),
                         button::ButtonVariant::Ghost,
                         button::ButtonSize::Small,
                         false,
@@ -196,22 +200,22 @@ pub(super) fn text_more_section() -> impl IntoElement {
             }))
             .child(when(
                 move || !failed.get(),
-                || marker(Marker::Plain, None, "Delivered"),
+                || marker(Marker::Plain, None, "gallery.text.delivered"),
             ))
             .child(
                 text("")
                     .text_sm()
                     .text_color(move || theme().foreground)
-                    .child(text("Release on "))
-                    .child(highlight_run("Friday"))
-                    .child(text(", after the "))
-                    .child(highlight_run("security review"))
-                    .child(text(" signs off.")),
+                    .child(text(locale::text("gallery.text.release.1")))
+                    .child(highlight_run("gallery.text.release.2"))
+                    .child(text(locale::text("gallery.text.release.3")))
+                    .child(highlight_run("gallery.text.release.4"))
+                    .child(text(locale::text("gallery.text.release.5"))),
             )
-            .child(text::label("Line budget"))
+            .child(text::label(locale::text("gallery.text.line_budget")))
             .child(view().flex_row().gap_2().children([1_u32, 2, 4].map(|n| {
                 button::choice_button(
-                    format!("{n} lines"),
+                    move || tf("gallery.text.lines", &[("n", n.to_string())]),
                     match n {
                         1 => "Budget 1 line",
                         2 => "Budget 2 lines",

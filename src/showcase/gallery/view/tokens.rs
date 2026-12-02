@@ -96,7 +96,8 @@ fn preview(message: Signal<String>) -> impl IntoElement {
 
 pub(super) fn tokens_section() -> impl IntoElement {
     let message = signal("Ask @alice to review [Image 1] 🙂".to_owned());
-    let sent = signal(None::<String>);
+    // The last message sent and its reference count; the line words it.
+    let sent = signal(None::<(String, usize)>);
     let insert = move |token: &'static str| {
         move || {
             message.update(|m| {
@@ -117,18 +118,22 @@ pub(super) fn tokens_section() -> impl IntoElement {
         })
     };
     layout::section(
-        "Token input",
+        heading("Token input"),
         view()
             .flex_col()
             .gap_3()
-            .child(field::multiline_field(message, "Message").test_id("token-composer"))
+            .child(
+                field::multiline_field(message, "")
+                    .placeholder(locale::text("gallery.tokens.placeholder"))
+                    .test_id("token-composer"),
+            )
             .child(
                 view()
                     .flex_row()
                     .flex_wrap()
                     .gap_2()
                     .child(button::button_with(
-                        "@ Mention",
+                        locale::text("gallery.tokens.mention"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -136,7 +141,7 @@ pub(super) fn tokens_section() -> impl IntoElement {
                         insert("@alice"),
                     ))
                     .child(button::button_with(
-                        "/ Command",
+                        locale::text("gallery.tokens.command"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -144,7 +149,7 @@ pub(super) fn tokens_section() -> impl IntoElement {
                         insert("/commit-pr"),
                     ))
                     .child(button::button_with(
-                        "$ Skill",
+                        locale::text("gallery.tokens.skill"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -152,7 +157,7 @@ pub(super) fn tokens_section() -> impl IntoElement {
                         insert("$nsh"),
                     ))
                     .child(button::button_with(
-                        "Image",
+                        locale::text("gallery.tokens.image"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -161,7 +166,7 @@ pub(super) fn tokens_section() -> impl IntoElement {
                     ))
                     .child(view().flex_1())
                     .child(button::button_with(
-                        "Send",
+                        locale::text("gallery.messaging.send"),
                         button::ButtonVariant::Primary,
                         button::ButtonSize::Small,
                         move || message.with(|m| m.trim().is_empty()),
@@ -170,10 +175,7 @@ pub(super) fn tokens_section() -> impl IntoElement {
                             let count = references();
                             let text = message.get_untracked();
                             batch(|| {
-                                sent.set(Some(format!(
-                                    "Sent “{}” with {count} references",
-                                    text.trim()
-                                )));
+                                sent.set(Some((text.trim().to_owned(), count)));
                                 message.set(String::new());
                             });
                         },
@@ -185,8 +187,14 @@ pub(super) fn tokens_section() -> impl IntoElement {
                     .child(preview(message)),
             )
             .child(text::muted(move || match sent.get() {
-                Some(note) => note,
-                None => format!("{} references", references()),
+                Some((text, n)) => {
+                    let args = [("text", text), ("n", n.to_string())];
+                    tf("gallery.tokens.sent", &args)
+                }
+                None => tf(
+                    "gallery.tokens.references",
+                    &[("n", references().to_string())],
+                ),
             })),
     )
 }

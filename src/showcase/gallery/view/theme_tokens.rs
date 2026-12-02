@@ -72,6 +72,17 @@ pub(super) const TOKENS: [(&str, &[&str]); 5] = [
 /// A step of the type scale: the style it sets on a text.
 type Size = fn(Text) -> Text;
 
+/// A token group's string key.
+pub(super) fn group_key(group: &str) -> &'static str {
+    match group {
+        "Surfaces" => "gallery.theme.group.surfaces",
+        "Actions" => "gallery.theme.group.actions",
+        "Status" => "gallery.theme.group.status",
+        "Charts" => "gallery.theme.group.charts",
+        _ => "gallery.theme.group.sidebar",
+    }
+}
+
 pub(super) fn token(name: &'static str) -> AdaptiveColor {
     theme().color(name).unwrap_or(AdaptiveColor::TRANSPARENT)
 }
@@ -122,7 +133,7 @@ pub(super) fn theme_section() -> impl IntoElement {
         ("2xl", Text::text_2xl, 24.0),
     ];
     layout::section(
-        "Theme",
+        heading("Theme"),
         view()
             .flex_col()
             .gap_4()
@@ -134,13 +145,13 @@ pub(super) fn theme_section() -> impl IntoElement {
                     .gap_3()
                     .child(text::body(move || {
                         if dark() {
-                            "Showing the dark values"
+                            tf("gallery.theme.dark_values", &[])
                         } else {
-                            "Showing the light values"
+                            tf("gallery.theme.light_values", &[])
                         }
                     }))
                     .child(button::button_with(
-                        "Toggle appearance",
+                        locale::text("gallery.theme.toggle"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -149,15 +160,18 @@ pub(super) fn theme_section() -> impl IntoElement {
                     )),
             )
             .children(TOKENS.iter().map(|(group, names)| {
-                view().gap_2().child(text::label(*group)).child(
-                    view()
-                        .flex_row()
-                        .flex_wrap()
-                        .gap_3()
-                        .children(names.iter().map(|name| swatch(name))),
-                )
+                view()
+                    .gap_2()
+                    .child(text::label(locale::text(group_key(group))))
+                    .child(
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .gap_3()
+                            .children(names.iter().map(|name| swatch(name))),
+                    )
             }))
-            .child(text::label("Radius"))
+            .child(text::label(locale::text("gallery.theme.radius")))
             .child(
                 view()
                     .flex_row()
@@ -178,12 +192,12 @@ pub(super) fn theme_section() -> impl IntoElement {
                             .child(text::muted(move || format!("{} pt", radius() * k)))
                     })),
             )
-            .child(text::label("Type scale"))
+            .child(text::label(locale::text("gallery.theme.type_scale")))
             .child(view().gap_1().children(scale.map(|(name, size, pt)| {
                 size(text(format!("{name} · {pt} pt · The quick brown fox")))
                     .text_color(move || theme().foreground)
             })))
-            .child(text::label("Spacing"))
+            .child(text::label(locale::text("gallery.theme.spacing")))
             .child(
                 view()
                     .gap_1()
