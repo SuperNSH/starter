@@ -15,33 +15,58 @@ use super::{
     history::History,
     jpeg, png,
     state::{Editor, OPEN_MAX},
-    widgets::{action, panel, slider_row},
+    widgets::{action, panel, slider_row, switch, tr},
 };
+use crate::store::locale;
 use crate::ui;
+use rust_i18n::t;
 
 /// The adjustment sliders and switches; they preview live and are baked
 /// into the document by Apply.
 pub(crate) fn adjustments(ed: Editor) -> impl IntoElement {
     let changed = computed(move || !ed.adjust().is_identity());
     panel(
-        "Adjustments",
+        locale::text("image_editor.adjustments"),
         view()
             .gap_3()
-            .child(slider_row("Brightness", ed.brightness, -100.0, 100.0))
-            .child(slider_row("Contrast", ed.contrast, -100.0, 100.0))
-            .child(slider_row("Saturation", ed.saturation, -100.0, 100.0))
-            .child(slider_row("Blur", ed.blur, 0.0, 8.0))
-            .child(ui::controls::switch_row("Grayscale", ed.grayscale))
-            .child(ui::controls::switch_row("Sepia", ed.sepia))
-            .child(ui::controls::switch_row("Invert", ed.invert))
+            .child(slider_row(
+                "Brightness",
+                "image_editor.brightness",
+                ed.brightness,
+                -100.0,
+                100.0,
+            ))
+            .child(slider_row(
+                "Contrast",
+                "image_editor.contrast",
+                ed.contrast,
+                -100.0,
+                100.0,
+            ))
+            .child(slider_row(
+                "Saturation",
+                "image_editor.saturation",
+                ed.saturation,
+                -100.0,
+                100.0,
+            ))
+            .child(slider_row("Blur", "image_editor.blur", ed.blur, 0.0, 8.0))
+            .child(switch("Grayscale", "image_editor.grayscale", ed.grayscale))
+            .child(switch("Sepia", "image_editor.sepia", ed.sepia))
+            .child(switch("Invert", "image_editor.invert", ed.invert))
             .child(ui::layout::divider())
-            .child(ui::controls::switch_row("Show before", ed.before))
+            .child(switch("Show before", "image_editor.show_before", ed.before))
             .child(
                 view()
                     .test_id("editor-adjust")
                     .child(ui::text::muted(move || {
-                        let view = if ed.before.get() { "before" } else { "after" };
-                        format!("Showing {view} · {}", ed.adjust().summary())
+                        locale::app_locale();
+                        let summary = ed.adjust().summary();
+                        if ed.before.get() {
+                            t!("image_editor.showing_before", summary = summary).to_string()
+                        } else {
+                            t!("image_editor.showing_after", summary = summary).to_string()
+                        }
                     })),
             )
             .child(
@@ -49,7 +74,7 @@ pub(crate) fn adjustments(ed: Editor) -> impl IntoElement {
                     .flex_row()
                     .gap_2()
                     .child(ui::button::button_with(
-                        "Apply adjustments",
+                        locale::text("image_editor.apply_adjustments"),
                         ui::button::ButtonVariant::Primary,
                         ui::button::ButtonSize::Small,
                         move || !changed.get(),
@@ -57,7 +82,7 @@ pub(crate) fn adjustments(ed: Editor) -> impl IntoElement {
                         move || ed.apply_adjust(),
                     ))
                     .child(action(
-                        "Reset",
+                        locale::text("image_editor.reset"),
                         move || !changed.get(),
                         move || ed.reset_adjust(),
                     )),
@@ -73,7 +98,11 @@ fn history_row(
 ) -> impl IntoElement {
     base_button()
         .selected(move || entry.with(|e| e.2))
-        .on_press(move |_: &()| ed.travel("Showing", |h: &mut History| h.jump(at.get_untracked())))
+        .on_press(move |_: &()| {
+            ed.travel(&tr("image_editor.showing"), |h: &mut History| {
+                h.jump(at.get_untracked())
+            })
+        })
         .flex_row()
         .gap_2()
         .px_2()
@@ -119,7 +148,7 @@ pub(crate) fn history(ed: Editor) -> impl IntoElement {
         })
     });
     panel(
-        "History",
+        locale::text("image_editor.history"),
         view()
             .gap_1()
             .test_id("editor-history")
@@ -130,7 +159,13 @@ pub(crate) fn history(ed: Editor) -> impl IntoElement {
             ))
             .child(ui::text::muted(move || {
                 let n = ed.history.with(|h| h.entries().len());
-                format!("{n} of {} steps kept", super::history::LIMIT)
+                locale::app_locale();
+                t!(
+                    "image_editor.steps_kept",
+                    n = n,
+                    limit = super::history::LIMIT
+                )
+                .to_string()
             })),
     )
 }
@@ -153,13 +188,20 @@ fn open_file(ed: Editor, file: PickedFile) {
             let (w, h) = (img.w, img.h);
             ed.reset_adjust();
             ed.crop.set(None);
-            ed.commit(&format!("Open {}", file.name), img);
-            ed.status.set(format!("Opened {} · {w} × {h}", file.name));
+            let name = file.name.as_str();
+            ed.commit(&t!("image_editor.step.open", name = name), img);
+            ed.status
+                .set(t!("image_editor.status.opened", name = name, w = w, h = h).to_string());
         }
-        Err(why) => ed.status.set(format!(
-            "{} ({}) did not open: {why}. PNG and JPEG files open here.",
-            file.name, file.mime
-        )),
+        Err(why) => ed.status.set(
+            t!(
+                "image_editor.status.not_opened",
+                name = file.name.as_str(),
+                mime = file.mime.as_str(),
+                why = why
+            )
+            .to_string(),
+        ),
     }
 }
 
@@ -167,14 +209,15 @@ fn open_file(ed: Editor, file: PickedFile) {
 fn save_to(img: &Image, path: &std::path::Path) -> String {
     let bytes = png::encode(img);
     match std::fs::write(path, &bytes) {
-        Ok(()) => format!(
-            "Saved {} × {} PNG ({} KB) to {}",
-            img.w,
-            img.h,
-            bytes.len().div_ceil(1024),
-            path.display()
-        ),
-        Err(e) => format!("Could not save: {e}"),
+        Ok(()) => t!(
+            "image_editor.status.saved",
+            w = img.w,
+            h = img.h,
+            kb = bytes.len().div_ceil(1024),
+            path = path.display()
+        )
+        .to_string(),
+        Err(e) => t!("image_editor.status.not_saved", error = e).to_string(),
     }
 }
 
@@ -191,7 +234,7 @@ pub(crate) fn file(ed: Editor) -> impl IntoElement {
             }
             match picked.into_iter().next() {
                 Some(file) => open_file(ed, file),
-                None => ed.status.set("Open cancelled".to_owned()),
+                None => ed.status.set(tr("image_editor.status.open_cancelled")),
             }
         });
     };
@@ -201,7 +244,7 @@ pub(crate) fn file(ed: Editor) -> impl IntoElement {
             let chosen = pick_save_path(
                 SaveDialog::new()
                     .file_name("edited.png")
-                    .title("Export PNG"),
+                    .title(tr("image_editor.export_png")),
             )
             .await;
             if !owner.is_live() {
@@ -209,27 +252,29 @@ pub(crate) fn file(ed: Editor) -> impl IntoElement {
             }
             ed.status.set(match chosen {
                 Ok(Some(path)) => save_to(&img, &path),
-                Ok(None) => "Export cancelled".to_owned(),
-                Err(e) => format!("Export needs a save dialog, which this platform lacks ({e})"),
+                Ok(None) => tr("image_editor.status.export_cancelled"),
+                Err(e) => t!("image_editor.status.no_save_dialog", error = e).to_string(),
             });
         });
     };
     let copy = move || {
         let summary = ed.history.with(|h| {
             let c = h.current();
-            format!(
-                "Image {} × {} px, {} edits, adjustments: {}",
-                c.w,
-                c.h,
-                h.number(h.at()),
-                ed.adjust().summary()
+            t!(
+                "image_editor.copy_summary_text",
+                w = c.w,
+                h = c.h,
+                edits = h.number(h.at()),
+                adjust = ed.adjust().summary()
             )
+            .to_string()
         });
         drop(set_clipboard(summary.clone()));
-        ed.status.set(format!("Copied: {summary}"));
+        ed.status
+            .set(t!("image_editor.status.copied", summary = summary).to_string());
     };
     panel(
-        "File",
+        locale::text("image_editor.file"),
         view()
             .gap_2()
             .child(
@@ -237,16 +282,29 @@ pub(crate) fn file(ed: Editor) -> impl IntoElement {
                     .flex_row()
                     .flex_wrap()
                     .gap_2()
-                    .child(action("Open image", false, open))
-                    .child(action("Export PNG", false, export))
-                    .child(action("Copy summary", false, copy))
-                    .child(action("New image", false, move || {
-                        ed.reset_adjust();
-                        ed.commit("Generated image", Image::sample(super::state::SAMPLE.0, super::state::SAMPLE.1));
-                    })),
+                    .child(action(locale::text("image_editor.open_image"), false, open))
+                    .child(action(
+                        locale::text("image_editor.export_png"),
+                        false,
+                        export,
+                    ))
+                    .child(action(
+                        locale::text("image_editor.copy_summary"),
+                        false,
+                        copy,
+                    ))
+                    .child(action(
+                        locale::text("image_editor.new_image"),
+                        false,
+                        move || {
+                            ed.reset_adjust();
+                            ed.commit(
+                                &tr("image_editor.step.generated"),
+                                Image::sample(super::state::SAMPLE.0, super::state::SAMPLE.1),
+                            );
+                        },
+                    )),
             )
-            .child(ui::text::muted(
-                "Opens PNGs and JPEGs from the photo picker; exports the adjusted image through the save dialog.",
-            )),
+            .child(ui::text::muted(locale::text("image_editor.file_note"))),
     )
 }

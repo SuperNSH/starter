@@ -13,6 +13,8 @@ use nsh_core::{
 };
 
 use super::{Palette, caption, section, tool_button};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// A node card's size, in canvas points.
 const NODE: (f32, f32) = (96.0, 40.0);
@@ -105,11 +107,15 @@ pub(crate) fn NodeGraph() -> impl IntoElement {
     let dragging = signal(Vec::<usize>::new());
     let last = signal((0.0_f32, 0.0_f32));
     let height = 280.0;
-    let selection_text = computed(move || format!("{} selected", selected.get().len()));
+    let selection_text = computed(move || {
+        locale::app_locale();
+        t!("canvas.graph.selected", n = selected.get().len()).to_string()
+    });
     let first_text = computed(move || {
         nodes.with(|placed| {
             let (x, y) = placed[0];
-            format!("first node {}, {}", x as i32, y as i32)
+            locale::app_locale();
+            t!("canvas.graph.first", x = x as i32, y = y as i32).to_string()
         })
     });
     let board = canvas(move || nodes.with(|placed| draw(placed, &selected.get(), marquee.get())))
@@ -176,8 +182,8 @@ pub(crate) fn NodeGraph() -> impl IntoElement {
         .border_color(move || theme().border)
         .bg(move || theme().muted);
     view().child(section(
-        "Node graph",
-        "drag a card to move it · drag the empty space to marquee-select",
+        locale::text("canvas.graph.title"),
+        locale::text("canvas.graph.subtitle"),
         view()
             .gap_3()
             .child(board)
@@ -186,7 +192,7 @@ pub(crate) fn NodeGraph() -> impl IntoElement {
                     .flex_row()
                     .gap_2()
                     .child(view().test_id("node-graph-reset").child(tool_button(
-                        "Reset",
+                        locale::text("canvas.action.reset"),
                         false,
                         move || {
                             batch(|| {

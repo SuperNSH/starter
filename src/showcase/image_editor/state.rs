@@ -13,7 +13,9 @@ use super::{
     filters::{self, Adjust},
     history::{History, LIMIT},
     paint::{self, Pt},
+    widgets::{tool_label, tr},
 };
+use rust_i18n::t;
 
 /// The generated picture's size.
 pub(crate) const SAMPLE: (u32, u32) = (240, 160);
@@ -130,7 +132,7 @@ pub(crate) struct Editor {
 impl Editor {
     pub fn new() -> Editor {
         let image = Image::sample(SAMPLE.0, SAMPLE.1);
-        let history = History::new("Generated image", image, LIMIT);
+        let history = History::new(tr("image_editor.step.generated"), image, LIMIT);
         Editor {
             shown: signal(history.current()),
             settled: signal(Adjust::default()),
@@ -152,7 +154,7 @@ impl Editor {
             stage: signal((0.0, 0.0)),
             drag: signal(None),
             crop: signal(None),
-            status: signal("Generated a 240 × 160 image".to_owned()),
+            status: signal(tr("image_editor.status.generated")),
         }
     }
 
@@ -275,7 +277,8 @@ impl Editor {
             h.keep_adjust(before);
             h.push(label, image, after);
         });
-        self.status.set(format!("{label} · step added"));
+        self.status
+            .set(t!("image_editor.status.step_added", label = label).to_string());
         if resized {
             self.crop.set(None);
             self.fit();
@@ -322,7 +325,7 @@ impl Editor {
         if a.is_identity() {
             return;
         }
-        let label = format!("Adjust: {}", a.summary());
+        let label = t!("image_editor.step.adjust", summary = a.summary()).to_string();
         batch(|| {
             self.commit_with(&label, self.baked(), Adjust::default());
             self.reset_adjust();
@@ -380,7 +383,7 @@ impl Editor {
             Tool::Fill => {
                 let mut img = (*self.current()).clone();
                 if paint::flood_fill(&mut img, d, self.ink(), 48) > 0 {
-                    self.commit("Fill", img);
+                    self.commit(&tr("image_editor.tool.fill"), img);
                 }
             }
             Tool::Crop => self.crop.set(None),
@@ -429,27 +432,29 @@ impl Editor {
         match tool {
             Tool::Brush | Tool::Eraser => {
                 if let Some(done) = self.working.get_untracked() {
-                    self.commit(tool.name(), (*done).clone());
+                    self.commit(&tool_label(tool), (*done).clone());
                 }
             }
             Tool::Line => {
                 paint::segment(&mut img, a, b, width, ink);
-                self.commit("Line", img);
+                self.commit(&tr("image_editor.tool.line"), img);
             }
             Tool::Rect => {
                 paint::rect_outline(&mut img, a, b, width, ink);
-                self.commit("Rectangle", img);
+                self.commit(&tr("image_editor.tool.rectangle"), img);
             }
             Tool::Ellipse => {
                 paint::ellipse_outline(&mut img, a, b, width, ink);
-                self.commit("Ellipse", img);
+                self.commit(&tr("image_editor.tool.ellipse"), img);
             }
             Tool::Crop => {
                 let r = Rect::spanning(a, b, img.w, img.h);
                 self.crop.set(r);
                 if let Some(r) = r {
-                    self.status
-                        .set(format!("Crop {} × {} at {}, {}", r.w, r.h, r.x, r.y));
+                    let (w, h, x, y) = (r.w, r.h, r.x, r.y);
+                    self.status.set(
+                        t!("image_editor.status.crop", w = w, h = h, x = x, y = y).to_string(),
+                    );
                 }
             }
             Tool::Fill | Tool::Pan => {}
@@ -462,7 +467,7 @@ impl Editor {
         };
         let doc = self.current();
         if r.x + r.w <= doc.w && r.y + r.h <= doc.h {
-            self.transform("Crop", |img| img.crop(r));
+            self.transform(&tr("image_editor.tool.crop"), |img| img.crop(r));
         }
     }
 }

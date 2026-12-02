@@ -8,6 +8,7 @@ use nsh_core::prelude::*;
 use super::model;
 use super::render;
 use super::state::{Chat, Message, Role, Status, clock_time};
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     text,
@@ -37,10 +38,8 @@ fn suggestions(chat: Chat) -> impl IntoElement {
         .justify_center()
         .gap_4()
         .p_6()
-        .child(text::title("How can I help?"))
-        .child(text::muted(
-            "Replies stream from a simulated model on the app clock.",
-        ))
+        .child(text::title(locale::text("ai_chat.empty.title")))
+        .child(text::muted(locale::text("ai_chat.empty.note")))
         .child(
             view()
                 .flex_row()
@@ -111,7 +110,13 @@ fn user_bubble(message: Memo<Option<Message>>) -> impl IntoElement {
                         .text_color(move || theme().primary_foreground),
                 ),
         )
-        .child(meta(field(|m| format!("You · {}", clock_time(m.at_ms)))))
+        .child(meta(field(|m| {
+            format!(
+                "{} · {}",
+                locale::text("ai_chat.you")(),
+                clock_time(m.at_ms)
+            )
+        })))
 }
 
 fn assistant(chat: Chat, message: Memo<Option<Message>>, last: Memo<bool>) -> impl IntoElement {
@@ -162,7 +167,7 @@ fn typing() -> impl IntoElement {
                 .bg(move || theme().muted_foreground)
                 .opacity(1.0 - i as f32 * 0.25)
         })))
-        .child(text::muted("Thinking…"))
+        .child(text::muted(locale::text("ai_chat.thinking")))
 }
 
 fn failure(chat: Chat) -> impl IntoElement {
@@ -177,13 +182,13 @@ fn failure(chat: Chat) -> impl IntoElement {
         .border_1()
         .border_color(move || theme().destructive)
         .child(
-            text("The connection dropped before the reply finished.")
+            text(locale::text("ai_chat.failed"))
                 .text_sm()
                 .flex_1()
                 .text_color(move || theme().destructive),
         )
         .child(button_with(
-            "Retry",
+            locale::text("ai_chat.retry"),
             ButtonVariant::Outline,
             ButtonSize::Small,
             move || chat.busy.get().is_some(),
@@ -204,10 +209,14 @@ fn actions(
         .gap_1()
         .child(when(
             move || status() == Status::Stopped,
-            || view().pr_2().child(text::muted("Stopped")),
+            || {
+                view()
+                    .pr_2()
+                    .child(text::muted(locale::text("ai_chat.stopped")))
+            },
         ))
         .child(button_with(
-            "Copy",
+            locale::text("ai_chat.copy"),
             ButtonVariant::Ghost,
             ButtonSize::Small,
             false,
@@ -215,14 +224,14 @@ fn actions(
             move || {
                 let text = message.with(|m| m.as_ref().map(|m| m.text.clone()).unwrap_or_default());
                 drop(set_clipboard(text));
-                crate::ui::toast::notify("Reply copied");
+                crate::ui::toast::notify(locale::text("ai_chat.reply_copied")());
             },
         ))
         .child(when(
             move || last.get(),
             move || {
                 button_with(
-                    "Regenerate",
+                    locale::text("ai_chat.regenerate"),
                     ButtonVariant::Ghost,
                     ButtonSize::Small,
                     move || chat.busy.get().is_some(),

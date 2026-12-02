@@ -6,6 +6,7 @@ use nsh_core::prelude::*;
 
 use super::model::MODELS;
 use super::state::Chat;
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     select::{choice, select_field},
@@ -32,7 +33,7 @@ pub fn composer(chat: Chat) -> impl IntoElement {
                 .value(move || chat.draft.get())
                 .on_change(move |text: &str| chat.draft.set(text.to_owned()))
                 .on_submit(move |_: &str| chat.send())
-                .placeholder("Message the assistant")
+                .placeholder(locale::text("ai_chat.placeholder"))
                 .placeholder_color(move || color(theme().muted_foreground))
                 .caret_color(move || color(theme().foreground))
                 .min_h(px(48.0))
@@ -61,15 +62,15 @@ pub fn composer(chat: Chat) -> impl IntoElement {
                     "Model",
                     MODELS.iter().map(|m| choice(m.id, m.title)).collect(),
                     chat.model,
-                    "Model",
+                    locale::text("ai_chat.model")(),
                 )))
                 .child(view().flex_1().child(when(is_desktop, || {
-                    text::muted("Return to send, Shift+Return for a new line")
+                    text::muted(locale::text("ai_chat.send_hint"))
                 })))
                 .child(
                     when(streaming, move || {
                         button_with(
-                            "Stop",
+                            locale::text("ai_chat.stop"),
                             ButtonVariant::Outline,
                             ButtonSize::Medium,
                             false,
@@ -79,7 +80,7 @@ pub fn composer(chat: Chat) -> impl IntoElement {
                     })
                     .otherwise(move || {
                         button_with(
-                            "Send",
+                            locale::text("ai_chat.send"),
                             ButtonVariant::Primary,
                             ButtonSize::Medium,
                             empty,

@@ -9,9 +9,11 @@ use super::content::Board;
 use super::minimap::{frame_for, minimap};
 use super::perf::{frames, hud, zoom_label};
 use super::state::{Stage, Tool, ZOOM_STEP};
+use crate::store::locale;
 use crate::ui;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with, icon_svg_button};
 use crate::ui::icons::lucide;
+use rust_i18n::t;
 
 const MINUS: &str = lucide!(r#"<path d="M5 12h14"/>"#);
 const PLUS: &str = lucide!(r#"<path d="M5 12h14"/><path d="M12 5v14"/>"#);
@@ -29,7 +31,10 @@ const TRASH: &str = lucide!(
 );
 
 /// A small quiet text action for the toolbar.
-fn text_action(label: &'static str, on_press: impl Fn() + 'static) -> impl IntoElement {
+fn text_action(
+    label: impl IntoReactive<SharedString>,
+    on_press: impl Fn() + 'static,
+) -> impl IntoElement {
     button_with(
         label,
         ButtonVariant::Ghost,
@@ -64,8 +69,14 @@ fn toolbar(stage: Stage) -> impl IntoElement {
             .into_element(),
     ]);
     let explore = ui::tabs::toolbar_group_of([
-        text_action("Random note", move || stage.fly_to_random()).into_element(),
-        text_action("Next cluster", move || stage.next_cluster()).into_element(),
+        text_action(locale::text("infinite_canvas.random_note"), move || {
+            stage.fly_to_random()
+        })
+        .into_element(),
+        text_action(locale::text("infinite_canvas.next_cluster"), move || {
+            stage.next_cluster()
+        })
+        .into_element(),
         ui::tabs::toggle("HUD", stage.hud, move |on| stage.hud.set(on)).into_element(),
     ]);
     let bar = ui::tabs::toolbar_bar([
@@ -117,9 +128,12 @@ fn editor(stage: Stage) -> impl IntoElement {
             })
             .unwrap_or_default()
     };
-    let heading = move || match (stage.selection.with(Vec::len), one()) {
-        (_, Some(id)) => format!("Note #{}", id + 1),
-        (n, None) => format!("{n} notes selected"),
+    let heading = move || {
+        locale::app_locale();
+        match (stage.selection.with(Vec::len), one()) {
+            (_, Some(id)) => t!("infinite_canvas.note_number", n = id + 1).to_string(),
+            (n, None) => t!("infinite_canvas.notes_selected", n = n).to_string(),
+        }
     };
     view()
         .test_id("ic-editor")
@@ -143,7 +157,7 @@ fn editor(stage: Stage) -> impl IntoElement {
                         .child(ui::text::label(heading)),
                 )
                 .child(button_with(
-                    "Delete",
+                    locale::text("infinite_canvas.delete"),
                     ButtonVariant::Ghost,
                     ButtonSize::Small,
                     false,
@@ -155,8 +169,8 @@ fn editor(stage: Stage) -> impl IntoElement {
             move || one().is_some(),
             move || {
                 ui::field::field(
-                    "Title",
-                    ui::field::text_field_frame("Note title")
+                    locale::text("infinite_canvas.title"),
+                    ui::field::text_field_frame(locale::text("infinite_canvas.note_title")())
                         .test_id("ic-title")
                         .value(title)
                         .on_change(move |t: &str| stage.rename_selected(t)),
@@ -174,9 +188,7 @@ fn hint() -> impl IntoElement {
         .bg(move || theme().card.opacity(0.9))
         .border_1()
         .border_color(move || theme().border)
-        .child(ui::text::muted(
-            "Drag to pan · Ctrl or ⌘ + scroll to zoom · double-click to add · Shift-drag to select",
-        ))
+        .child(ui::text::muted(locale::text("infinite_canvas.hint")))
 }
 
 /// The page.

@@ -4,12 +4,14 @@
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
-use super::parts::{CLOSE, empty_line, glyph_button, panel, status};
+use super::parts::{CLOSE, context_label, empty_line, glyph_button, panel, status};
 use crate::showcase::music::covers::small_cover;
 use crate::showcase::music::model::{TrackId, library};
 use crate::showcase::music::player::{Player, Queued};
 use crate::showcase::music::state::Music;
+use crate::store::locale;
 use crate::ui;
+use rust_i18n::t;
 
 /// How many of the context's next tracks the panel lists.
 const UPCOMING: usize = 5;
@@ -20,7 +22,7 @@ pub fn queue_panel(music: Music) -> impl IntoElement {
     let context = computed(move || music.player.with(|p| p.context_name.clone()));
     let has_queue = move || queue.with(|q| !q.is_empty());
     panel(
-        "Up next",
+        locale::text("music.up_next"),
         view()
             .flex_col()
             .gap_2()
@@ -32,14 +34,14 @@ pub fn queue_panel(music: Music) -> impl IntoElement {
                     .px_2()
                     .pt_1()
                     .child(status("music-queue-summary", move || {
+                        locale::app_locale();
                         match queue.with(Vec::len) {
-                            0 => String::from("Queue empty"),
-                            1 => String::from("1 queued"),
-                            n => format!("{n} queued"),
+                            0 => t!("music.queue_empty").to_string(),
+                            n => t!("music.queued", n = n).to_string(),
                         }
                     }))
                     .child(ui::button::button_with(
-                        "Clear",
+                        locale::text("music.clear"),
                         ui::button::ButtonVariant::Ghost,
                         ui::button::ButtonSize::Small,
                         move || !has_queue(),
@@ -49,7 +51,7 @@ pub fn queue_panel(music: Music) -> impl IntoElement {
             )
             .child(when(
                 move || !has_queue(),
-                || empty_line("Use Play next or Add to queue on a track."),
+                || empty_line(locale::text("music.queue_hint")),
             ))
             .child(view().test_id("music-queue").flex_col().child(each(
                 queue,
@@ -65,7 +67,8 @@ pub fn queue_panel(music: Music) -> impl IntoElement {
                         .flex_col()
                         .gap_1()
                         .child(view().px_2().pt_2().child(ui::text::label(move || {
-                            format!("Next from {}", context.get())
+                            locale::app_locale();
+                            t!("music.next_from", from = context_label(&context.get())).to_string()
                         })))
                         .child(view().test_id("music-upcoming").flex_col().child(dynamic(
                             move || {

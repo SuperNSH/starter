@@ -15,9 +15,13 @@ use nsh_core::{
     prelude::*,
 };
 
+use crate::store::locale;
+use rust_i18n::t;
+
 use super::{
     obj::{MODELS, Mesh, extent, parse},
     render::{Camera, Face, PITCH_LIMIT, project},
+    widgets::switch,
     widgets::{action, readout, section, slider_row},
 };
 use crate::ui;
@@ -75,16 +79,22 @@ fn describe(name: &str, mesh: &Result<Mesh, String>) -> (String, String) {
     match mesh {
         Ok(m) => {
             let [x, y, z] = extent(m);
+            let (x, y, z) = (format!("{x:.2}"), format!("{y:.2}"), format!("{z:.2}"));
             (
-                format!(
-                    "{name} · {} vertices · {} triangles",
-                    m.vertices.len(),
-                    m.triangles.len()
-                ),
-                format!("bounds {x:.2} × {y:.2} × {z:.2}"),
+                t!(
+                    "shaders.model.figures",
+                    name = name,
+                    vertices = m.vertices.len(),
+                    triangles = m.triangles.len()
+                )
+                .to_string(),
+                t!("shaders.model.bounds", x = x, y = y, z = z).to_string(),
             )
         }
-        Err(e) => (format!("{name} did not parse: {e}"), String::new()),
+        Err(e) => (
+            t!("shaders.model.not_parsed", name = name, error = e).to_string(),
+            String::new(),
+        ),
     }
 }
 
@@ -182,7 +192,10 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
         yaw.update(|y| *y += (at.0 - from.0) * DRAG_TURN);
         pitch.update(|p| *p = (*p + (at.1 - from.1) * DRAG_TURN).clamp(-PITCH_LIMIT, PITCH_LIMIT));
     });
-    let figures = computed(move || source.with(|s| mesh.with(|m| describe(s.name(), m))));
+    let figures = computed(move || {
+        locale::app_locale();
+        source.with(|s| mesh.with(|m| describe(s.name(), m)))
+    });
     let owner = Owner::current();
     let open = move || {
         spawn(async move {
@@ -199,17 +212,20 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
     };
     let camera_text = computed(move || {
         let deg = |r: f32| r.to_degrees().rem_euclid(360.0).round() as i32;
-        format!(
-            "drawn {} · yaw {}° · pitch {}° · distance {:.1}",
-            faces.with(|f| f.len()),
-            deg(yaw.get()),
-            pitch.get().to_degrees().round() as i32,
-            distance.get()
+        let distance = format!("{:.1}", distance.get());
+        locale::app_locale();
+        t!(
+            "shaders.model.camera",
+            drawn = faces.with(|f| f.len()),
+            yaw = deg(yaw.get()),
+            pitch = pitch.get().to_degrees().round() as i32,
+            distance = distance
         )
+        .to_string()
     });
     section(
-        "Model viewer",
-        "An OBJ parsed in Rust, projected on the CPU, culled, flat shaded and painter-sorted on a canvas",
+        locale::text("shaders.model.title"),
+        locale::text("shaders.model.about"),
         view()
             .gap_3()
             .child(
@@ -227,7 +243,7 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
                         &NAMES,
                         move |i| source.set(Source::Builtin(i)),
                     ))
-                    .child(action("Open OBJ…", false, open)),
+                    .child(action(locale::text("shaders.model.open"), false, open)),
             )
             .child(stage)
             .child(readout("shaders-model", move || figures.get().0))
@@ -239,18 +255,24 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
                     .flex_row()
                     .flex_wrap()
                     .gap_4()
-                    .child(ui::controls::switch_row("Wireframe", wireframe))
-                    .child(ui::controls::switch_row("Auto-rotate", spinning)),
+                    .child(switch("Wireframe", "shaders.model.wireframe", wireframe))
+                    .child(switch("Auto-rotate", "shaders.model.auto_rotate", spinning)),
             )
-            .child(slider_row("Distance", distance, 2.0, 12.0))
-            .child(
-                view()
-                    .flex_row()
-                    .child(action("Reset camera", false, move || {
-                        yaw.set(START.yaw);
-                        pitch.set(START.pitch);
-                        distance.set(f64::from(START.distance));
-                    })),
-            ),
+            .child(slider_row(
+                "Distance",
+                "shaders.model.distance",
+                distance,
+                2.0,
+                12.0,
+            ))
+            .child(view().flex_row().child(action(
+                locale::text("shaders.model.reset_camera"),
+                false,
+                move || {
+                    yaw.set(START.yaw);
+                    pitch.set(START.pitch);
+                    distance.set(f64::from(START.distance));
+                },
+            ))),
     )
 }

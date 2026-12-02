@@ -6,6 +6,7 @@ use nsh_base::{SliderValue, slider, theme};
 use nsh_core::prelude::*;
 
 use super::library::now_cover;
+use super::parts::context_label;
 use super::parts::{
     HEART, HEART_FILLED, MUTED, NEXT, PREV, REPEAT, REPEAT_ONE, SHUFFLE, VOLUME, glyph_button,
     play_button, status,
@@ -13,6 +14,7 @@ use super::parts::{
 use crate::showcase::music::model::{format_time, library};
 use crate::showcase::music::player::{Player, Repeat};
 use crate::showcase::music::state::Music;
+use crate::store::locale;
 
 /// Below this window width the volume control is left to the device's
 /// own buttons, as phone players do.
@@ -98,7 +100,7 @@ pub fn now_playing_bar(music: Music) -> impl IntoElement {
                                 .child(
                                     text(move || {
                                         current.get().map_or_else(
-                                            || String::from("Nothing playing"),
+                                            locale::text("music.nothing_playing"),
                                             |t| library().title(t),
                                         )
                                     })
@@ -112,9 +114,9 @@ pub fn now_playing_bar(music: Music) -> impl IntoElement {
                                         Some(t) => format!(
                                             "{} · {}",
                                             library().artist(t),
-                                            p.with(|p| p.context_name.clone())
+                                            p.with(|p| context_label(&p.context_name))
                                         ),
-                                        None => String::from("Pick an album to start"),
+                                        None => locale::text("music.pick_album")(),
                                     })
                                     .text_xs()
                                     .number_of_lines(1)

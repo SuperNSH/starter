@@ -11,6 +11,7 @@ use nsh_core::{
 };
 
 use super::{Palette, caption, section};
+use crate::store::locale;
 
 /// The glyphs: a name, SVG path data and whether it strokes.
 const GLYPHS: [(&str, &str, bool); 3] = [
@@ -88,8 +89,8 @@ fn glyph(name: &str, d: &str, stroked: bool) -> impl IntoElement {
 pub(crate) fn SvgDemo() -> impl IntoElement {
     let tiles = GLYPHS.map(|(name, d, stroked)| glyph(name, d, stroked));
     view().child(section(
-        "SVG",
-        "svg markup · Path2D from path data",
+        locale::text("canvas.svg.title"),
+        locale::text("canvas.svg.subtitle"),
         view()
             .gap_3()
             .child(
@@ -113,12 +114,13 @@ pub(crate) fn SvgDemo() -> impl IntoElement {
                     )
                     .children(tiles),
             )
-            .child(caption("svg-note", move || {
-                if cfg!(target_arch = "wasm32") {
-                    "markup: the browser draws it · paths: parsed natively".to_owned()
+            .child(caption(
+                "svg-note",
+                locale::text(if cfg!(target_arch = "wasm32") {
+                    "canvas.svg.note_web"
                 } else {
-                    "markup: resvg draws it natively · paths: parsed natively".to_owned()
-                }
-            })),
+                    "canvas.svg.note_native"
+                }),
+            )),
     ))
 }

@@ -15,6 +15,8 @@ use nsh_core::{
 };
 
 use super::{Palette, caption, section};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// A card's size, in canvas points.
 const CARD: (f32, f32) = (88.0, 36.0);
@@ -177,25 +179,20 @@ pub(crate) fn SharedBoard() -> impl IntoElement {
     .border_color(move || theme().border)
     .bg(move || theme().muted);
     view().child(section(
-        "Shared board",
-        "demo peers · simulated session, no server",
+        locale::text("canvas.collab.title"),
+        locale::text("canvas.collab.subtitle"),
         view()
             .gap_3()
             .child(board)
             .child(caption("collab-note", move || {
-                format!(
-                    "{} demo peers orbit the board; peer 1 nudges its card · tick {}",
-                    PEERS,
-                    tick.get()
-                )
+                locale::app_locale();
+                t!("canvas.collab.note", peers = PEERS, tick = tick.get()).to_string()
             }))
             .child(caption("collab-selection", move || {
-                format!(
-                    "selected: {}",
-                    selected
-                        .get()
-                        .map_or("none".to_owned(), |i| CARDS[i].0.to_owned())
-                )
+                let name = selected
+                    .get()
+                    .map_or_else(locale::text("canvas.none"), |i| CARDS[i].0.to_owned());
+                t!("canvas.selected", name = name).to_string()
             })),
     ))
 }

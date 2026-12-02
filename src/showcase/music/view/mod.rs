@@ -11,6 +11,7 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::state::Music;
+use crate::store::locale;
 use crate::ui;
 
 /// The page: a component, so the engine's clock is owned by it and stops
@@ -31,8 +32,8 @@ fn MusicScreen() -> impl IntoElement {
                     .pt(px(ui::layout::page_top()))
                     .text_color(move || theme().foreground)
                     .child(ui::text::page_intro(
-                        "Music",
-                        "Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.",
+                        locale::text("music.title"),
+                        locale::text("music.summary"),
                     ))
                     .child(
                         view()

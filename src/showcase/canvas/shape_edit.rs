@@ -7,6 +7,8 @@ use nsh_base::theme;
 use nsh_core::{Bounds, prelude::*};
 
 use super::{Palette, caption, section, tool_button};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// A shape: its kind and its bounds, in the canvas's own coordinates.
 #[derive(Clone, Copy, PartialEq)]
@@ -219,9 +221,9 @@ pub(crate) fn ShapeEditing() -> impl IntoElement {
         Some(i) => shapes.with(|all| {
             all.get(i)
                 .map(bounds_text)
-                .unwrap_or_else(|| "none".to_owned())
+                .unwrap_or_else(locale::text("canvas.none"))
         }),
-        None => "none".to_owned(),
+        None => locale::text("canvas.none")(),
     });
     let reset = move || {
         batch(|| {
@@ -317,20 +319,24 @@ pub(crate) fn ShapeEditing() -> impl IntoElement {
         .border_color(move || theme().border)
         .bg(move || theme().muted);
     view().child(section(
-        "Shape editing",
-        "tap selects · drag moves · handles resize",
+        locale::text("canvas.shape.title"),
+        locale::text("canvas.shape.subtitle"),
         view()
             .gap_3()
             .child(board)
             .child(
-                view().flex_row().gap_2().child(
-                    view()
-                        .test_id("shape-edit-reset")
-                        .child(tool_button("Reset", false, reset)),
-                ),
+                view()
+                    .flex_row()
+                    .gap_2()
+                    .child(view().test_id("shape-edit-reset").child(tool_button(
+                        locale::text("canvas.action.reset"),
+                        false,
+                        reset,
+                    ))),
             )
             .child(caption("shape-edit-selection", move || {
-                format!("selected bounds: {}", selection_text.get())
+                locale::app_locale();
+                t!("canvas.shape.bounds", bounds = selection_text.get()).to_string()
             })),
     ))
 }

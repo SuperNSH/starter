@@ -8,6 +8,7 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::{caption, section, tool_button};
+use crate::store::locale;
 
 /// `color` as CSS's `#rrggbb`, for the page's own stylesheet.
 fn css(color: Hsla) -> String {
@@ -66,8 +67,8 @@ pub(crate) fn Messaging() -> impl IntoElement {
         }
     };
     view().child(section(
-        "Web view",
-        "inline HTML · messages both ways",
+        locale::text("canvas.web.title"),
+        locale::text("canvas.web.subtitle"),
         view()
             .gap_3()
             .child(
@@ -88,7 +89,7 @@ pub(crate) fn Messaging() -> impl IntoElement {
                     .child(caption("to-page", to_page)),
             )
             .child(view().test_id("post-to-page").child(tool_button(
-                "Post to the page",
+                locale::text("canvas.web.post"),
                 false,
                 move || {
                     let n = sent.get() + 1;

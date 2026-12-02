@@ -12,6 +12,8 @@ use nsh_core::{
 };
 
 use super::{Palette, caption, section};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// The photo the media section already ships (128 × 64).
 const PHOTO: ImageAsset = asset!("canvas/photo.png");
@@ -92,17 +94,19 @@ pub(crate) fn ImageOnCanvas() -> impl IntoElement {
         .border_color(move || theme().border)
         .bg(move || theme().muted);
     view().child(section(
-        "Image on canvas",
-        "draw_image · one asset at two scales · draw_image_part crop",
+        locale::text("canvas.image.title"),
+        locale::text("canvas.image.subtitle"),
         view()
             .gap_3()
             .child(canvas)
             .child(caption("canvas-image-note", move || {
-                format!(
-                    "128 × 64 drawn at 1×, 2× and as a right-half crop · canvas {} × {}",
-                    canvas_width.get().round() as i32,
-                    canvas_height.get().round() as i32
+                locale::app_locale();
+                t!(
+                    "canvas.image.note",
+                    w = canvas_width.get().round() as i32,
+                    h = canvas_height.get().round() as i32
                 )
+                .to_string()
             })),
     ))
 }

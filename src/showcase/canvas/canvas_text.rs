@@ -11,6 +11,7 @@ use nsh_core::{
 };
 
 use super::{Palette, caption, section};
+use crate::store::locale;
 
 /// The specimen's font sizes, in points.
 const SIZES: [f32; 3] = [14.0, 20.0, 28.0];
@@ -91,14 +92,12 @@ pub(crate) fn TextOnCanvas() -> impl IntoElement {
         .border_color(move || theme().border)
         .bg(move || theme().muted);
     view().child(section(
-        "Text on canvas",
-        "fill_text · sizes, alignment, baselines · stroke_text",
-        view()
-            .gap_3()
-            .child(canvas)
-            .child(caption("canvas-text-note", move || {
-                "glyphs shape through the engine; the rules mark their baselines".to_owned()
-            })),
+        locale::text("canvas.text.title"),
+        locale::text("canvas.text.subtitle"),
+        view().gap_3().child(canvas).child(caption(
+            "canvas-text-note",
+            locale::text("canvas.text.note"),
+        )),
     ))
 }
 

@@ -159,7 +159,7 @@ fn shade(uv: vec2f) -> vec4f {
 "#
 );
 
-/// A demo: its tab name, what it shows, and its source.
+/// A demo: its tab name, the key of what it shows, and its source.
 pub(crate) struct Demo {
     pub name: &'static str,
     pub about: &'static str,
@@ -169,22 +169,22 @@ pub(crate) struct Demo {
 pub(crate) const DEMOS: [Demo; 4] = [
     Demo {
         name: "Plasma",
-        about: "Layered sine waves through a palette of the theme's chart colors",
+        about: "shaders.about.plasma",
         source: PLASMA,
     },
     Demo {
         name: "Fractal",
-        about: "Mandelbrot and Julia sets; drag to pan, zoom with the buttons",
+        about: "shaders.about.fractal",
         source: FRACTAL,
     },
     Demo {
         name: "Ripple",
-        about: "Rings spreading from where you touch or drag",
+        about: "shaders.about.ripple",
         source: RIPPLE,
     },
     Demo {
         name: "Raymarch",
-        about: "A sphere melting into a box, sphere-traced per pixel",
+        about: "shaders.about.raymarch",
         source: RAYMARCH,
     },
 ];
