@@ -364,7 +364,7 @@ fn mod_and_a_digit_open_the_first_sidebar_pages() {
     let mut app = desktop();
     app.wait_for("id:status-route >> text:Home").unwrap();
     app.press_key("mod+3").unwrap();
-    app.wait_for(&format!("id:status-route >> text:{}", pages[2].title()))
+    app.wait_for(&format!("id:status-route >> text:{}", pages[2].page().title))
         .unwrap();
     app.press_key("mod+1").unwrap();
     app.wait_for("id:status-route >> text:Home").unwrap();
