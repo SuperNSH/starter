@@ -269,6 +269,19 @@ impl Replica {
         Some(Change::Set(field))
     }
 
+    /// The stamp of the write `change` would overwrite on `obj` (a create's
+    /// is the deleted flag's).
+    pub fn holder(&self, obj: ObjId, change: &Change) -> Option<Stamp> {
+        let o = self.objects.get(&obj)?;
+        Some(match change {
+            Change::Create(_) | Change::Set(Field::Deleted(_)) => o.deleted.stamp,
+            Change::Set(Field::Pos(..)) => o.pos.stamp,
+            Change::Set(Field::Size(..)) => o.size.stamp,
+            Change::Set(Field::Text(_)) => o.text.stamp,
+            Change::Set(Field::Color(_)) => o.color.stamp,
+        })
+    }
+
     /// The object `id` if it exists and is not deleted; a connector also
     /// needs both of its ends.
     pub fn item(&self, id: ObjId) -> Option<Item> {

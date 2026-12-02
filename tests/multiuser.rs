@@ -89,6 +89,11 @@ fn the_move_tool_moves_by_world_units_and_undo_moves_back() -> Result<(), String
     drag_board(&mut app, 40.0, 0.0)?;
     app.wait_for("text:selected: rect at -10, -40")?;
     app.wait_for("text:You moved a rect")?;
+    drag_board(&mut app, 40.0, 0.0)?;
+    app.wait_for("text:selected: rect at 40, -40")?;
+    // Two undos in a row: the second still finds its own write current.
+    app.press("label:Undo")?;
+    app.wait_for("text:selected: rect at -10, -40")?;
     app.press("label:Undo")?;
     app.wait_for("text:selected: rect at -60, -40")?;
     Ok(())
@@ -412,6 +417,27 @@ fn real_server_carries_an_op_between_two_engines() -> Result<(), String> {
     ana.press("label:Note tool")?;
     drag_board(&mut ana, 0.0, 0.0)?;
     settle(&mut ana, &mut bo, "Ana added a note “New note”")?;
+    Ok(())
+}
+
+#[test]
+fn undo_leaves_a_newer_remote_edit_alone() -> Result<(), String> {
+    let mut ana = joined("undo", "Ana")?;
+    let mut bo = joined("undo", "Bo")?;
+    ana.press("label:Rect tool")?;
+    drag_board(&mut ana, 0.0, 0.0)?;
+    ana.press("label:Move tool")?;
+    drag_board(&mut ana, 40.0, 0.0)?;
+    ana.wait_for("text:selected: rect at -10, -40")?;
+    both_run(&mut ana, &mut bo, 300)?;
+    bo.press("label:Move tool")?;
+    drag_board(&mut bo, 40.0, 0.0)?;
+    both_run(&mut ana, &mut bo, 300)?;
+    ana.wait_for("text:selected: rect at 40, -40")?;
+    ana.press("label:Undo")?;
+    ana.wait_for("text:Not undone: someone changed it since")?;
+    ana.run_for(Duration::from_millis(300))?;
+    assert!(ana.screen().shows("selected: rect at 40, -40"));
     Ok(())
 }
 
