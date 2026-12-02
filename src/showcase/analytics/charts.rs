@@ -185,9 +185,9 @@ fn channel_scale() -> Scale {
 }
 
 /// The caption naming the channel with the most paid revenue, if any,
-/// in the app's language.
+/// in the app's language. Pure: the binding that shows it tracks the
+/// language.
 fn top_channel(split: &[f64]) -> String {
-    locale::app_locale();
     let best = split
         .iter()
         .enumerate()
@@ -207,7 +207,10 @@ fn channel_chart(ws: Workspace) -> impl IntoElement {
     });
     let rows =
         computed(move || Rows::from_columns(CHANNELS.len(), [("revenue".into(), split.get())]));
-    let top = move || split.with(|s| top_channel(s));
+    let top = move || {
+        locale::app_locale();
+        split.with(|s| top_channel(s))
+    };
     chart_card(
         "analytics.chart.by_channel",
         top,
