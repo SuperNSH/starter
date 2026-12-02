@@ -289,6 +289,7 @@ fn select_mode_drags_out_a_box_that_selects_notes() -> Result<(), String> {
         point(px(450.0), px(350.0)),
         DragOptions::default(),
     )?;
-    app.wait_for("text:/^\\d+ notes selected$/")?;
+    // At least two: "0 notes selected" is not a selection.
+    app.wait_for("text:/^([2-9]|[1-9]\\d+) notes selected$/")?;
     Ok(())
 }
