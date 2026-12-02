@@ -139,6 +139,24 @@ fn the_offline_banner_shows_and_writes_fail_while_offline() {
 }
 
 #[test]
+fn comments_still_loading_are_not_called_empty() {
+    let mut app = start();
+    app.wait_for("label:Post 3, Signals over snapshots")
+        .unwrap();
+    settle(&mut app);
+    // Feed rows with no comments say so too; the detail must add none.
+    let feed_rows = app.screen().count("text:No comments yet");
+    app.press("label:Post 3, Signals over snapshots").unwrap();
+    assert_eq!(
+        app.screen().count("text:No comments yet"),
+        feed_rows,
+        "the loading comments read as none"
+    );
+    settle(&mut app);
+    app.wait_for("text:2 comments").unwrap();
+}
+
+#[test]
 fn posting_a_comment_invalidates_the_detail_queries() {
     let mut app = start();
     app.wait_for("label:Post 3, Signals over snapshots")
