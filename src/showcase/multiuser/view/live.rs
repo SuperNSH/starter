@@ -164,7 +164,7 @@ pub(super) fn panel(session: Signal<Session>) -> View {
                     }))
                     .child(roster(session))
                     .child(text::muted(
-                        "Open this page in a second app window on the same room: edits and cursors cross live. The demo peers keep running locally; switch them off under Network.",
+                        "Open this page in a second app window on the same room: edits and cursors cross live. The demo peers keep running in this window only: their edits never reach the room. Switch them off under Network.",
                     ))
                     .into_element()
             },

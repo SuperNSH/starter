@@ -347,10 +347,9 @@ impl Session {
                     self.last_active[packet.from as usize] = Some(self.now);
                     let what = describe(self.me(), &op);
                     self.record(&op, what, outcome);
+                    // The demo peers are this window's: their ops never
+                    // reach the live room.
                     self.forget_if_deleted(&op, outcome);
-                    if outcome != Outcome::Duplicate {
-                        self.share(&op);
-                    }
                 }
             }
             Payload::Cursor(x, y) => {

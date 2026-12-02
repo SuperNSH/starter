@@ -414,3 +414,15 @@ fn real_server_carries_an_op_between_two_engines() -> Result<(), String> {
     settle(&mut ana, &mut bo, "Ana added a note “New note”")?;
     Ok(())
 }
+
+#[test]
+fn the_demo_peers_edits_stay_on_this_board() -> Result<(), String> {
+    let mut ana = joined("bots", "Ana")?;
+    ana.press("role:switch[Demo peers live]")?;
+    ana.run_for(Duration::from_secs(12))?;
+    ana.wait_for("id:mu-log >> text:/^(Ada|Ben|Cy) /")?;
+    ana.wait_for("text:0 queued · 0 sent · 0 received · 0 replayed")?;
+    let mut bo = joined("bots", "Bo")?;
+    bo.wait_for("text:/^4 objects/")?;
+    Ok(())
+}
