@@ -1,7 +1,7 @@
 //! A theme color browser: the tokens in a tree by category, filtered by
 //! a search, the chosen one shown large with its value and a copy.
 
-use super::theme_tokens::{TOKENS, token, value};
+use super::theme_tokens::{TOKENS, group_key, token, value};
 use super::*;
 
 /// The categories and their tokens that match `query` (a category's own
@@ -38,6 +38,7 @@ pub(super) fn theme_colors_section() -> impl IntoElement {
             .find(|name| *name == picked.as_ref())
     };
     let browser = dynamic(move || {
+        locale::app_locale();
         let items = query.with(|q| filtered(q));
         tree::tree_of(
             items
@@ -45,7 +46,7 @@ pub(super) fn theme_colors_section() -> impl IntoElement {
                 .map(|(category, names)| {
                     tree::tree_row(
                         category,
-                        category,
+                        tr(group_key(category)),
                         names
                             .into_iter()
                             .map(|name| tree::tree_row(name, name, vec![]))
@@ -58,17 +59,21 @@ pub(super) fn theme_colors_section() -> impl IntoElement {
         )
     });
     layout::section(
-        "Theme colors",
+        heading("Theme colors"),
         view()
             .flex_col()
             .gap_3()
-            .child(field::text_field(query, "Search colors").test_id("theme-color-search"))
+            .child(
+                field::text_field(query, "")
+                    .placeholder(locale::text("gallery.colors.search"))
+                    .test_id("theme-color-search"),
+            )
             .child(
                 view()
                     .flex_row()
                     .gap_2()
                     .child(button::button_with(
-                        "Expand all",
+                        locale::text("gallery.colors.expand_all"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -76,7 +81,7 @@ pub(super) fn theme_colors_section() -> impl IntoElement {
                         move || expanded.set(categories()),
                     ))
                     .child(button::button_with(
-                        "Collapse all",
+                        locale::text("gallery.colors.collapse_all"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -115,25 +120,30 @@ pub(super) fn theme_colors_section() -> impl IntoElement {
                                         .child(text::code(move || name().to_owned()))
                                         .child(text::muted(move || value(name())))
                                         .child(button::button_with(
-                                            "Copy name",
+                                            locale::text("gallery.colors.copy_name"),
                                             button::ButtonVariant::Outline,
                                             button::ButtonSize::Small,
                                             false,
-                                            None,
+                                            Some("Copy name"),
                                             move || {
                                                 drop(set_clipboard(name().to_owned()));
-                                                toast::notify(format!("Copied {}", name()));
+                                                let args = [("name", name().to_owned())];
+                                                toast::notify(tf("gallery.colors.copied", &args));
                                             },
                                         ))
                                 },
                             )
-                            .otherwise(|| text::muted("Choose a color in the tree.")),
+                            .otherwise(|| text::muted(locale::text("gallery.colors.choose"))),
                         ),
                     ),
             )
             .child(text::muted(move || {
                 let shown: usize = query.with(|q| filtered(q).iter().map(|(_, n)| n.len()).sum());
-                format!("{shown} colors · showing {}", selected.get())
+                let args = [
+                    ("n", shown.to_string()),
+                    ("name", selected.get().to_string()),
+                ];
+                tf("gallery.colors.count", &args)
             })),
     )
 }

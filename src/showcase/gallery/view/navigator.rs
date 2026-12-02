@@ -44,9 +44,17 @@ fn slug(title: &str) -> String {
         .join("-")
 }
 
+/// A section's title in the current language (its key is
+/// `gallery.nav.section.` and the slug with underscores). Tracked.
+pub(super) fn section_title(title: &str) -> String {
+    locale::app_locale();
+    let key = format!("gallery.nav.section.{}", slug(title).replace('-', "_"));
+    t!(key.as_str()).into_owned()
+}
+
 fn chip(title: &'static str, target: ElementRef) -> impl IntoElement {
     button::button_with(
-        title,
+        move || section_title(title),
         button::ButtonVariant::Outline,
         button::ButtonSize::Small,
         false,
@@ -67,7 +75,10 @@ pub(super) fn navigated(entries: Vec<Entry>) -> impl IntoElement {
     let targets: Vec<ElementRef> = entries.iter().map(|_| element_ref()).collect();
     let entries = Rc::new(entries);
     let shown = move |at: usize, entries: &[Entry]| {
-        query.with(|q| matches(q, entries[at].title, entries[at].words))
+        let entry = &entries[at];
+        // The English title and words match in every language.
+        let words = format!("{} {}", section_title(entry.title), entry.words);
+        query.with(|q| matches(q, entry.title, &words))
     };
     let chips = {
         let entries = entries.clone();
@@ -91,7 +102,8 @@ pub(super) fn navigated(entries: Vec<Entry>) -> impl IntoElement {
                 .flex_col()
                 .gap_2()
                 .child(
-                    field::text_field(query, "Search sections…")
+                    field::text_field(query, "")
+                        .placeholder(locale::text("gallery.nav.search.placeholder"))
                         .test_id("gallery-search")
                         .label("Search sections"),
                 )
@@ -106,10 +118,10 @@ pub(super) fn navigated(entries: Vec<Entry>) -> impl IntoElement {
                         .items_center()
                         .gap_2()
                         .py_6()
-                        .child(text::section_title("No matching sections"))
-                        .child(text::muted("Clear the search to see every section."))
+                        .child(text::section_title(locale::text("gallery.nav.search.none")))
+                        .child(text::muted(locale::text("gallery.nav.search.none_hint")))
                         .child(button::button_with(
-                            "Clear search",
+                            locale::text("gallery.nav.search.clear"),
                             button::ButtonVariant::Outline,
                             button::ButtonSize::Small,
                             false,

@@ -6,14 +6,15 @@ use super::*;
 
 const PHOTO: ImageAsset = asset!("canvas/photo.png");
 
-/// The grid's tiles: a name and the width-to-height ratio it keeps.
-const TILES: [(&str, f32); 6] = [
-    ("Square", 1.0),
-    ("Classic 4:3", 4.0 / 3.0),
-    ("Wide 16:9", 16.0 / 9.0),
-    ("Portrait 3:4", 3.0 / 4.0),
-    ("Panorama 21:9", 21.0 / 9.0),
-    ("Photo 3:2", 1.5),
+/// The grid's tiles: a name (what screen readers hear), its text's key and
+/// the width-to-height ratio it keeps.
+const TILES: [(&str, &str, f32); 6] = [
+    ("Square", "gallery.media.tile.square", 1.0),
+    ("Classic 4:3", "gallery.media.tile.classic", 4.0 / 3.0),
+    ("Wide 16:9", "gallery.media.tile.wide", 16.0 / 9.0),
+    ("Portrait 3:4", "gallery.media.tile.portrait", 3.0 / 4.0),
+    ("Panorama 21:9", "gallery.media.tile.panorama", 21.0 / 9.0),
+    ("Photo 3:2", "gallery.media.tile.photo", 1.5),
 ];
 
 /// The attachments: file name, size, kind.
@@ -58,7 +59,7 @@ fn avatar_with_presence(name: &'static str, size: f32, presence: Presence) -> im
 }
 
 fn tile(at: usize, selected: Signal<usize>) -> impl IntoElement {
-    let (name, ratio) = TILES[at];
+    let (name, key, ratio) = TILES[at];
     nsh_base::button()
         .on_press(move || selected.set(at))
         .selected(move || selected.get() == at)
@@ -81,7 +82,7 @@ fn tile(at: usize, selected: Signal<usize>) -> impl IntoElement {
                 .bg(move || theme().muted)
                 .label(name),
         )
-        .child(text::muted(name))
+        .child(text::muted(locale::text(key)))
 }
 
 fn attachment(at: usize, removed: Signal<Vec<usize>>) -> impl IntoElement {
@@ -124,7 +125,7 @@ pub(super) fn media_section() -> impl IntoElement {
         "Ken Thompson",
     ];
     layout::section(
-        "Media",
+        heading("Media"),
         view()
             .flex_col()
             .gap_4()
@@ -147,9 +148,7 @@ pub(super) fn media_section() -> impl IntoElement {
                         4,
                     )),
             )
-            .child(text::muted(
-                "Online, away and offline; the group shows four and a count.",
-            ))
+            .child(text::muted(locale::text("gallery.media.presence_note")))
             .child(
                 view()
                     .flex_row()
@@ -158,12 +157,14 @@ pub(super) fn media_section() -> impl IntoElement {
                     .children((0..TILES.len()).map(move |at| tile(at, selected))),
             )
             .child(text::muted(move || {
-                let (name, ratio) = TILES[selected.get()];
-                format!(
-                    "Showing {name} · {} of {} · ratio {ratio:.2}",
-                    selected.get() + 1,
-                    TILES.len()
-                )
+                let (_, key, ratio) = TILES[selected.get()];
+                let args = [
+                    ("name", tf(key, &[])),
+                    ("at", (selected.get() + 1).to_string()),
+                    ("total", TILES.len().to_string()),
+                    ("ratio", format!("{ratio:.2}")),
+                ];
+                tf("gallery.media.showing", &args)
             }))
             .child(
                 view()
@@ -174,7 +175,7 @@ pub(super) fn media_section() -> impl IntoElement {
             )
             .child(text::muted(move || {
                 let left = FILES.len() - removed.with(Vec::len);
-                format!("{left} attachments")
+                tf("gallery.media.attachments", &[("n", left.to_string())])
             })),
     )
 }

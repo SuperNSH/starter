@@ -15,7 +15,7 @@ const INVOICES: [(&str, &str, &str, &str); 5] = [
     ("INV005", "Paid", "PayPal", "$550.00"),
 ];
 
-fn cell(value: &'static str, strong: bool) -> impl IntoElement {
+fn cell(value: impl IntoReactive<SharedString>, strong: bool) -> impl IntoElement {
     table_cell().flex_1().px_3().py_2().child(
         text(value)
             .text_sm()
@@ -41,18 +41,24 @@ fn invoices_table() -> impl IntoElement {
                 .bg(move || theme().card)
                 .overflow_hidden()
                 .child(
-                    table_header()
-                        .bg(move || theme().muted)
-                        .child(table_row().children(
-                            ["Invoice", "Status", "Method", "Amount"].map(|title| {
+                    table_header().bg(move || theme().muted).child(
+                        table_row().children(
+                            [
+                                "gallery.surfaces.invoice",
+                                "gallery.surfaces.status",
+                                "gallery.tables.method",
+                                "gallery.tables.amount",
+                            ]
+                            .map(|title| {
                                 table_head().flex_1().px_3().py_2().child(
-                                    text(title)
+                                    text(locale::text(title))
                                         .text_xs()
                                         .font_weight(FontWeight::MEDIUM)
                                         .text_color(move || theme().muted_foreground),
                                 )
                             }),
-                        )),
+                        ),
+                    ),
                 )
                 .child(table_body().children(INVOICES.iter().enumerate().map(
                     |(at, (id, status, method, amount))| {
@@ -66,10 +72,10 @@ fn invoices_table() -> impl IntoElement {
                                     theme().card
                                 }
                             })
-                            .child(cell(id, true))
-                            .child(cell(status, false))
-                            .child(cell(method, false))
-                            .child(cell(amount, false))
+                            .child(cell(*id, true))
+                            .child(cell(*status, false))
+                            .child(cell(*method, false))
+                            .child(cell(*amount, false))
                     },
                 )))
                 .child(
@@ -79,7 +85,7 @@ fn invoices_table() -> impl IntoElement {
                         .bg(move || theme().muted)
                         .child(
                             table_row()
-                                .child(cell("Total", true))
+                                .child(cell(locale::text("gallery.surfaces.total"), true))
                                 .child(cell("", false))
                                 .child(cell("", false))
                                 .child(cell("$1,750.00", true)),
@@ -90,7 +96,7 @@ fn invoices_table() -> impl IntoElement {
             table_caption()
                 .pt_2()
                 .items_center()
-                .child(text::muted("A list of your recent invoices.")),
+                .child(text::muted(locale::text("gallery.tables.caption"))),
         )
 }
 
@@ -101,13 +107,11 @@ pub(super) fn tables_more_section() -> impl IntoElement {
     ]);
     let selected = signal(SharedString::from("src/main.rs"));
     layout::section(
-        "Trees and tables",
+        heading("Trees and tables"),
         view()
             .flex_col()
             .gap_3()
-            .child(text::muted(
-                "Arrow keys move through the tree; Right opens a folder, Left closes it.",
-            ))
+            .child(text::muted(locale::text("gallery.tables.tree_hint")))
             .child(tree::tree_of(
                 vec![
                     tree::tree_row(
@@ -143,11 +147,11 @@ pub(super) fn tables_more_section() -> impl IntoElement {
                 selected,
             ))
             .child(text::muted(move || {
-                format!(
-                    "Selected: {} · {} open",
-                    selected.get(),
-                    expanded.with(Vec::len)
-                )
+                let args = [
+                    ("item", selected.get().to_string()),
+                    ("n", expanded.with(Vec::len).to_string()),
+                ];
+                tf("gallery.tables.selected", &args)
             }))
             .child(invoices_table()),
     )

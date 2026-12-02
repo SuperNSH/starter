@@ -25,7 +25,7 @@ fn limited_combobox(value: Signal<Vec<SharedString>>) -> impl IntoElement {
         .value(move || Some(value.get()))
         .on_change(move |next: &Vec<SharedString>| value.set(limited(next, LIMIT)))
         .accessibility_label("Frameworks")
-        .placeholder(|| SharedString::from("Select frameworks…"))
+        .placeholder(|| SharedString::from(tf("gallery.pickers.frameworks_placeholder", &[])))
         .offset(px(4.0))
         .popup_style(popups::popup_surface)
         .backdrop_style(popups::popup_backdrop)
@@ -57,46 +57,55 @@ pub(super) fn pickers_more_section() -> impl IntoElement {
     let frameworks = signal(vec![SharedString::from("astro")]);
     let food = signal(None::<SharedString>);
     layout::section(
-        "More pickers",
+        heading("More pickers"),
         view()
             .flex_col()
             .gap_4()
             .child(field::field(
-                "Frameworks (up to 3)",
+                locale::text("gallery.pickers.frameworks"),
                 limited_combobox(frameworks),
             ))
             .child(text::muted(move || {
                 let picked = frameworks.get();
-                format!(
-                    "{} of {LIMIT} chosen: {}{}",
-                    picked.len(),
-                    picked.join(", "),
-                    if picked.len() == LIMIT {
-                        " · limit reached"
-                    } else {
-                        ""
-                    }
-                )
+                let args = [
+                    ("n", picked.len().to_string()),
+                    ("limit", LIMIT.to_string()),
+                    ("picked", picked.join(", ")),
+                ];
+                let chosen = tf("gallery.pickers.chosen", &args);
+                if picked.len() == LIMIT {
+                    format!("{chosen}{}", tf("gallery.pickers.limit_reached", &[]))
+                } else {
+                    chosen
+                }
             }))
             .child(field::field(
-                "Groceries",
-                select::select_field(
-                    "Groceries",
-                    vec![
-                        select::choice("apples", "Apples").group("Fruits"),
-                        select::choice("bananas", "Bananas").group("Fruits"),
-                        select::choice("cherries", "Cherries").group("Fruits"),
-                        select::choice("carrots", "Carrots").group("Vegetables"),
-                        select::choice("broccoli", "Broccoli").group("Vegetables"),
-                        select::choice("tea", "Tea").group("Beverages"),
-                        select::choice("coffee", "Coffee").group("Beverages"),
-                    ],
-                    food,
-                    "Pick one",
-                ),
+                locale::text("gallery.pickers.groceries"),
+                relabeled(move || {
+                    let fruits = tr("gallery.pickers.group.fruits");
+                    let vegetables = tr("gallery.pickers.group.vegetables");
+                    let beverages = tr("gallery.pickers.group.beverages");
+                    let item = |value, key| select::choice(value, tr(key));
+                    select::select_field(
+                        "Groceries",
+                        vec![
+                            item("apples", "gallery.pickers.apples").group(fruits),
+                            item("bananas", "gallery.pickers.bananas").group(fruits),
+                            item("cherries", "gallery.pickers.cherries").group(fruits),
+                            item("carrots", "gallery.pickers.carrots").group(vegetables),
+                            item("broccoli", "gallery.pickers.broccoli").group(vegetables),
+                            item("tea", "gallery.pickers.tea").group(beverages),
+                            item("coffee", "gallery.pickers.coffee").group(beverages),
+                        ],
+                        food,
+                        tr("gallery.pickers.pick_one"),
+                    )
+                }),
             ))
             .child(text::muted(move || {
-                format!("Groceries: {}", food.get().unwrap_or_else(|| "none".into()))
+                let picked = food.get().map(|f| f.to_string());
+                let picked = picked.unwrap_or_else(|| tf("gallery.pickers.none", &[]));
+                tf("gallery.pickers.groceries_picked", &[("picked", picked)])
             })),
     )
 }

@@ -31,6 +31,7 @@ pub(super) fn band(
 /// One shimmering line.
 #[derive(Clone, Copy)]
 struct Sweep {
+    /// The line's string key.
     label: &'static str,
     color: fn() -> AdaptiveColor,
     duration: Duration,
@@ -50,8 +51,8 @@ fn sweep(label: &'static str) -> Sweep {
 
 /// `line` drawn with its band at `progress`, muted elsewhere.
 fn shimmer_text(line: Sweep, progress: Signal<f32>) -> impl IntoElement {
-    let chars: Vec<char> = line.label.chars().collect();
     dynamic(move || {
+        let chars: Vec<char> = tf(line.label, &[]).chars().collect();
         let lit = band(chars.len(), progress.get(), line.spread, line.reverse);
         let runs = [
             (chars[..lit.start].iter().collect::<String>(), false),
@@ -105,27 +106,30 @@ pub(super) fn shimmer_section() -> impl IntoElement {
     let replays = signal(0_u32);
     let never = signal(0_u32);
     let row = |caption: &'static str, lines: Vec<AnyElement>| {
-        view().gap_1().child(text::label(caption)).children(lines)
+        view()
+            .gap_1()
+            .child(text::label(locale::text(caption)))
+            .children(lines)
     };
     layout::section(
-        "Shimmer",
+        heading("Shimmer"),
         view()
             .flex_col()
             .gap_3()
             .child(row(
-                "Default",
+                "gallery.shimmer.default",
                 vec![
-                    shimmer(sweep("Thinking…"), false, never).into_element(),
-                    shimmer(sweep("Searching the current project…"), false, never).into_element(),
+                    shimmer(sweep("gallery.shimmer.thinking"), false, never).into_element(),
+                    shimmer(sweep("gallery.shimmer.searching"), false, never).into_element(),
                 ],
             ))
             .child(row(
-                "Color",
+                "gallery.shimmer.color",
                 vec![
                     shimmer(
                         Sweep {
                             color: || theme().primary,
-                            ..sweep("Primary highlight")
+                            ..sweep("gallery.shimmer.primary")
                         },
                         false,
                         never,
@@ -134,7 +138,7 @@ pub(super) fn shimmer_section() -> impl IntoElement {
                     shimmer(
                         Sweep {
                             color: crate::ui::tokens::success,
-                            ..sweep("Success highlight")
+                            ..sweep("gallery.shimmer.success")
                         },
                         false,
                         never,
@@ -143,12 +147,12 @@ pub(super) fn shimmer_section() -> impl IntoElement {
                 ],
             ))
             .child(row(
-                "Duration",
+                "gallery.shimmer.duration",
                 vec![
                     shimmer(
                         Sweep {
                             duration: Duration::from_secs(1),
-                            ..sweep("Quick sweep · 1 second")
+                            ..sweep("gallery.shimmer.quick")
                         },
                         false,
                         never,
@@ -157,7 +161,7 @@ pub(super) fn shimmer_section() -> impl IntoElement {
                     shimmer(
                         Sweep {
                             duration: Duration::from_secs(4),
-                            ..sweep("Relaxed sweep · 4 seconds")
+                            ..sweep("gallery.shimmer.relaxed")
                         },
                         false,
                         never,
@@ -166,12 +170,12 @@ pub(super) fn shimmer_section() -> impl IntoElement {
                 ],
             ))
             .child(row(
-                "Spread and direction",
+                "gallery.shimmer.spread",
                 vec![
                     shimmer(
                         Sweep {
                             spread: 0.12,
-                            ..sweep("Narrow highlight · 0.12")
+                            ..sweep("gallery.shimmer.narrow")
                         },
                         false,
                         never,
@@ -180,7 +184,7 @@ pub(super) fn shimmer_section() -> impl IntoElement {
                     shimmer(
                         Sweep {
                             spread: 0.6,
-                            ..sweep("Wide highlight · 0.60")
+                            ..sweep("gallery.shimmer.wide")
                         },
                         false,
                         never,
@@ -189,7 +193,7 @@ pub(super) fn shimmer_section() -> impl IntoElement {
                     shimmer(
                         Sweep {
                             reverse: true,
-                            ..sweep("Reverse · right to left")
+                            ..sweep("gallery.shimmer.reverse")
                         },
                         false,
                         never,
@@ -202,13 +206,9 @@ pub(super) fn shimmer_section() -> impl IntoElement {
                     .flex_row()
                     .items_center()
                     .gap_3()
-                    .child(shimmer(
-                        sweep("Once: a single sweep, then it stops"),
-                        true,
-                        replays,
-                    ))
+                    .child(shimmer(sweep("gallery.shimmer.once"), true, replays))
                     .child(button::button_with(
-                        "Replay",
+                        locale::text("gallery.shimmer.replay"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,

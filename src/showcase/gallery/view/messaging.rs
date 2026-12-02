@@ -239,7 +239,7 @@ pub(super) fn messaging_section() -> impl IntoElement {
         });
     };
     layout::section(
-        "Messaging",
+        heading("Messaging"),
         view()
             .flex_col()
             .gap_4()
@@ -250,7 +250,11 @@ pub(super) fn messaging_section() -> impl IntoElement {
             )
             .child(text::muted(move || {
                 let total: u32 = unread.with(|u| u.iter().sum());
-                format!("{} · {total} unread in all", ROOMS[open.get()].0)
+                let args = [
+                    ("room", ROOMS[open.get()].0.to_owned()),
+                    ("n", total.to_string()),
+                ];
+                tf("gallery.messaging.unread", &args)
             }))
             .child(
                 layout::card()
@@ -261,23 +265,26 @@ pub(super) fn messaging_section() -> impl IntoElement {
                         move |m, _| bubble(m.get_untracked(), thread),
                     ))
                     .child(when(typing, typing_dots))
-                    .child(when(typing, || text::muted("Ada is typing…")))
+                    .child(when(typing, || {
+                        text::muted(locale::text("gallery.messaging.typing"))
+                    }))
                     .child(
                         view()
                             .flex_row()
                             .items_center()
                             .gap_2()
                             .child(
-                                field::text_field(draft, "Write a message")
+                                field::text_field(draft, "")
+                                    .placeholder(locale::text("gallery.messaging.placeholder"))
                                     .flex_1()
                                     .on_submit(move |_: &str| send()),
                             )
                             .child(button::button_with(
-                                "Send",
+                                locale::text("gallery.messaging.send"),
                                 button::ButtonVariant::Primary,
                                 button::ButtonSize::Small,
                                 move || draft.with(|d| d.trim().is_empty()),
-                                None,
+                                Some("Send"),
                                 send,
                             )),
                     ),

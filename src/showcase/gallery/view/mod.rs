@@ -6,12 +6,67 @@ use nsh_base::dock::{DockAreaLayout, DockLayout};
 use nsh_base::theme;
 use nsh_core::element::Text;
 use nsh_core::prelude::*;
+// nsh_core's prelude has a `t!` of its own; the gallery translates with rust-i18n.
+use rust_i18n::t;
 
+use crate::store::locale;
 use crate::ui::{
     avatar, button, carousel, collapse, color, command, controls, dialog, dock, editor, field,
     layout, link, number, pagination, pickers, popups, resizable, select, sheet, table, tabs, text,
     toast, tree,
 };
+
+/// Made again when the language changes, for wrappers that take their text
+/// once; the state they show lives in signals outside, so a rebuild keeps it.
+fn relabeled<E: IntoElements>(build: impl Fn() -> E + 'static) -> AnyElement {
+    dynamic(move || {
+        locale::app_locale();
+        untracked(&build)
+    })
+}
+
+thread_local! {
+    static KEPT: std::cell::RefCell<std::collections::HashMap<(String, &'static str), &'static str>> =
+        std::cell::RefCell::default();
+}
+
+/// `key`'s text now, for a wrapper that wants `&'static str`: kept once per
+/// language, so it never grows past the strings file. Read inside [`relabeled`].
+fn tr(key: &'static str) -> &'static str {
+    let language = rust_i18n::locale().to_string();
+    KEPT.with(|kept| {
+        *kept
+            .borrow_mut()
+            .entry((language, key))
+            .or_insert_with(|| Box::leak(t!(key).into_owned().into_boxed_str()))
+    })
+}
+
+/// `key`'s text with its `%{name}` slots filled, read on every run so a
+/// binding given it redraws when the language changes.
+fn tf(key: &'static str, args: &[(&str, String)]) -> String {
+    locale::app_locale();
+    args.iter()
+        .fold(t!(key).into_owned(), |text, (name, value)| {
+            text.replace(&format!("%{{{name}}}"), value)
+        })
+}
+
+/// A section's heading: its chip's text, in the current language.
+fn heading(title: &'static str) -> impl Fn() -> String + 'static {
+    move || navigator::section_title(title)
+}
+
+/// A switch row whose label follows the language; `name` stays what screen
+/// readers and tests know it by.
+fn switch_tr(key: &'static str, name: &'static str, checked: Signal<bool>) -> impl IntoElement {
+    controls::switch_row_with(
+        locale::text(key),
+        checked,
+        move |next| checked.set(next),
+        name,
+    )
+}
 
 /// Every section, in order: the navigator filters and reveals them.
 fn sections(
@@ -204,9 +259,8 @@ pub fn gallery_page() -> impl IntoElement {
                     layout::page_body()
                         .max_w(px(720.0))
                         .child(text::page_intro(
-                            "UI gallery",
-                            "Every control of the app's own library, with its states. \
-                         Hover, press, focus and disable each one.",
+                            locale::text("gallery.page.title"),
+                            locale::text("gallery.page.intro"),
                         ))
                         .child(navigator::navigated(sections(
                             open_dialog,
@@ -225,10 +279,10 @@ pub fn gallery_page() -> impl IntoElement {
                 view()
                     .flex_col()
                     .gap_3()
-                    .child(text::section_title("Invite a teammate"))
-                    .child(text::muted(
-                        "A page sheet: the presenting page stays visible behind it.",
-                    ))
+                    .child(text::section_title(locale::text(
+                        "gallery.page.invite.title",
+                    )))
+                    .child(text::muted(locale::text("gallery.page.invite.body")))
                     .into_element()
             },
         ))
@@ -240,12 +294,12 @@ pub fn gallery_page() -> impl IntoElement {
                     .flex_col()
                     .gap_3()
                     .p_4()
-                    .child(text::section_title("Review required"))
-                    .child(text::body(
-                        "A full-screen dialog covers the page until it is dismissed.",
-                    ))
+                    .child(text::section_title(locale::text(
+                        "gallery.page.review.title",
+                    )))
+                    .child(text::body(locale::text("gallery.page.review.body")))
                     .child(button::button_with(
-                        "Done",
+                        locale::text("gallery.page.done"),
                         button::ButtonVariant::Primary,
                         button::ButtonSize::Small,
                         false,
@@ -255,48 +309,57 @@ pub fn gallery_page() -> impl IntoElement {
                     .into_element()
             },
         ))
-        .child(dialog::dialog_card(
-            open_dialog,
-            "Delete the draft?".into(),
-            move || open_dialog.set(false),
-            || {
-                text::body("The draft and its autosave go with it. This cannot be undone.")
-                    .into_element()
-            },
-            move || {
-                view()
-                    .flex_row()
-                    .justify_end()
-                    .gap_2()
-                    .child(button::button_with(
-                        "Cancel",
-                        button::ButtonVariant::Outline,
-                        button::ButtonSize::Small,
-                        false,
-                        None,
-                        move || open_dialog.set(false),
-                    ))
-                    .child(button::button_with(
-                        "Delete",
-                        button::ButtonVariant::Danger,
-                        button::ButtonSize::Small,
-                        false,
-                        None,
-                        move || {
-                            deletable.set(true);
-                            open_dialog.set(false);
-                        },
-                    ))
-                    .into_element()
-            },
-        ))
+        .child(relabeled(move || {
+            dialog::dialog_card(
+                open_dialog,
+                tr("gallery.page.draft.title").into(),
+                move || open_dialog.set(false),
+                || text::body(locale::text("gallery.page.draft.body")).into_element(),
+                move || {
+                    view()
+                        .flex_row()
+                        .justify_end()
+                        .gap_2()
+                        .child(button::button_with(
+                            locale::text("gallery.page.cancel"),
+                            button::ButtonVariant::Outline,
+                            button::ButtonSize::Small,
+                            false,
+                            None,
+                            move || open_dialog.set(false),
+                        ))
+                        .child(button::button_with(
+                            locale::text("gallery.page.delete"),
+                            button::ButtonVariant::Danger,
+                            button::ButtonSize::Small,
+                            false,
+                            None,
+                            move || {
+                                deletable.set(true);
+                                open_dialog.set(false);
+                            },
+                        ))
+                        .into_element()
+                },
+            )
+        }))
         .child(sheet::sheet_of(open_sheet, Placement::Bottom, || {
             view()
                 .flex_col()
                 .gap_3()
-                .child(text::section_title("Filters"))
-                .child(controls::switch_row("Only unread", signal(false)))
-                .child(controls::switch_row("Sort by date", signal(true)))
+                .child(text::section_title(locale::text(
+                    "gallery.page.filters.title",
+                )))
+                .child(switch_tr(
+                    "gallery.page.filters.unread",
+                    "Only unread",
+                    signal(false),
+                ))
+                .child(switch_tr(
+                    "gallery.page.filters.by_date",
+                    "Sort by date",
+                    signal(true),
+                ))
                 .into_element()
         }))
 }

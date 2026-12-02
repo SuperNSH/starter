@@ -88,11 +88,11 @@ pub(super) fn ratings_section() -> impl IntoElement {
     let level = signal(40.0_f64);
     let speed = signal(1.0_f64);
     layout::section(
-        "Rating and sliders",
+        heading("Rating and sliders"),
         view()
             .flex_col()
             .gap_4()
-            .child(text::label("Rating"))
+            .child(text::label(locale::text("gallery.ratings.rating")))
             .child(
                 view()
                     .flex_row()
@@ -108,8 +108,10 @@ pub(super) fn ratings_section() -> impl IntoElement {
                     ))
                     .child(rating("Mood", mood, false, || theme().destructive)),
             )
-            .child(text::muted(move || format!("Rated {} of 5", stars.get())))
-            .child(text::label("Range"))
+            .child(text::muted(move || {
+                tf("gallery.ratings.rated", &[("n", stars.get().to_string())])
+            }))
+            .child(text::label(locale::text("gallery.ratings.range")))
             .child(styled(
                 base_slider()
                     .value(move || {
@@ -129,12 +131,19 @@ pub(super) fn ratings_section() -> impl IntoElement {
             ))
             .child(text::muted(move || {
                 let (a, b) = price.get();
+                let price = tf(
+                    "gallery.ratings.price",
+                    &[("low", a.to_string()), ("high", b.to_string())],
+                );
                 match released.get() {
-                    Some((x, y)) => format!("Price ${a} to ${b} · released at ${x} to ${y}"),
-                    None => format!("Price ${a} to ${b}"),
+                    Some((x, y)) => {
+                        let args = [("low", x.to_string()), ("high", y.to_string())];
+                        format!("{price}{}", tf("gallery.ratings.released", &args))
+                    }
+                    None => price,
                 }
             }))
-            .child(text::label("Vertical and logarithmic"))
+            .child(text::label(locale::text("gallery.ratings.vertical_log")))
             .child(
                 view()
                     .flex_row()
@@ -155,7 +164,9 @@ pub(super) fn ratings_section() -> impl IntoElement {
                         view()
                             .flex_1()
                             .gap_2()
-                            .child(text::muted(move || format!("Level {}", level.get())))
+                            .child(text::muted(move || {
+                                tf("gallery.ratings.level", &[("n", level.get().to_string())])
+                            }))
                             .child(styled(
                                 base_slider()
                                     .scale(SliderScale::Logarithmic)
@@ -167,7 +178,10 @@ pub(super) fn ratings_section() -> impl IntoElement {
                                     .accessibility_label("Speed"),
                                 false,
                             ))
-                            .child(text::muted(move || format!("Speed {:.2}×", speed.get()))),
+                            .child(text::muted(move || {
+                                let n = format!("{:.2}", speed.get());
+                                tf("gallery.ratings.speed", &[("n", n)])
+                            })),
                     ),
             ),
     )

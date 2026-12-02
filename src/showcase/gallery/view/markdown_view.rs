@@ -133,7 +133,7 @@ pub(super) fn block(b: Block) -> AnyElement {
 pub(super) fn markdown_section() -> impl IntoElement {
     let source = signal(SAMPLE.to_owned());
     layout::section(
-        "Markdown",
+        heading("Markdown"),
         view()
             .flex_row()
             .flex_wrap()
@@ -143,7 +143,7 @@ pub(super) fn markdown_section() -> impl IntoElement {
                     .flex_1()
                     .min_w(px(280.0))
                     .gap_2()
-                    .child(text::label("Source"))
+                    .child(text::label(locale::text("gallery.markdown.source")))
                     .child(
                         field::multiline_field(source, "Markdown")
                             .test_id("markdown-source")

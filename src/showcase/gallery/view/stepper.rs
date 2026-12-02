@@ -3,11 +3,12 @@
 
 use super::*;
 
+/// Each step's title and description, as string keys.
 const STEPS: [(&str, &str); 4] = [
-    ("Order details", "What you are buying."),
-    ("Shipping", "Where it goes."),
-    ("Preview", "Check before you pay."),
-    ("Finish", "Confirmation and receipt."),
+    ("gallery.stepper.order", "gallery.stepper.order_note"),
+    ("gallery.stepper.shipping", "gallery.stepper.shipping_note"),
+    ("gallery.stepper.preview", "gallery.stepper.preview_note"),
+    ("gallery.stepper.finish", "gallery.stepper.finish_note"),
 ];
 
 /// Where a step stands against the current one.
@@ -74,7 +75,7 @@ fn line(at: usize, step: Signal<usize>, vertical: bool) -> impl IntoElement {
 }
 
 fn title(at: usize, step: Signal<usize>) -> impl IntoElement {
-    text(STEPS[at].0)
+    text(locale::text(STEPS[at].0))
         .text_sm()
         .number_of_lines(1)
         .font_weight(FontWeight::MEDIUM)
@@ -106,7 +107,7 @@ pub(super) fn stepper(step: Signal<usize>, vertical: bool) -> impl IntoElement {
                     .child(
                         view()
                             .child(title(at, step))
-                            .child(text::muted(*description)),
+                            .child(text::muted(locale::text(description))),
                     ),
             );
         }
@@ -120,15 +121,20 @@ pub(super) fn stepper(step: Signal<usize>, vertical: bool) -> impl IntoElement {
             row = row.child(dot(at, step));
         }
         view().gap_2().child(row).child(text::body(move || {
-            format!(
-                "Step {} of {}: {}",
-                step.get() + 1,
-                STEPS.len(),
-                STEPS[step.get()].0
-            )
+            let args = [
+                ("at", (step.get() + 1).to_string()),
+                ("total", STEPS.len().to_string()),
+                ("title", tf(STEPS[step.get()].0, &[])),
+            ];
+            tf("gallery.stepper.step", &args)
         }))
     };
     let (back, next) = if vertical {
+        ("gallery.stepper.back_step", "gallery.stepper.next_step")
+    } else {
+        ("gallery.stepper.back", "gallery.stepper.next")
+    };
+    let names = if vertical {
         ("Back a step", "Next step")
     } else {
         ("Back", "Next")
@@ -138,19 +144,19 @@ pub(super) fn stepper(step: Signal<usize>, vertical: bool) -> impl IntoElement {
             .flex_row()
             .gap_2()
             .child(button::button_with(
-                back,
+                locale::text(back),
                 button::ButtonVariant::Outline,
                 button::ButtonSize::Small,
                 move || step.get() == 0,
-                None,
+                Some(names.0),
                 move || step.update(|s| *s = s.saturating_sub(1)),
             ))
             .child(button::button_with(
-                next,
+                locale::text(next),
                 button::ButtonVariant::Primary,
                 button::ButtonSize::Small,
                 move || step.get() == last,
-                None,
+                Some(names.1),
                 move || step.update(|s| *s = (*s + 1).min(last)),
             )),
     )
