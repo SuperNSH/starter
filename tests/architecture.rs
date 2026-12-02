@@ -431,6 +431,37 @@ fn every_language_has_every_string() {
     );
 }
 
+/// A key lives in one language pair: rust-i18n loads every file into one
+/// table, so a key two pairs define takes whichever loads last.
+#[test]
+fn every_string_key_lives_in_one_pair() {
+    let dir = root().join("i18n");
+    let mut owners: std::collections::BTreeMap<String, Vec<String>> = Default::default();
+    for entry in fs::read_dir(&dir).expect("the i18n folder").flatten() {
+        let path = entry.path();
+        let name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_owned();
+        if name == "en.yml" || name.ends_with(".en.yml") {
+            for key in locale_keys(&path) {
+                owners.entry(key).or_default().push(rel(&path));
+            }
+        }
+    }
+    let problems: Vec<String> = owners
+        .into_iter()
+        .filter(|(_, files)| files.len() > 1)
+        .map(|(key, files)| format!("`{key}` is in {}", files.join(" and ")))
+        .collect();
+    report(
+        "every string key lives in one language pair",
+        "keep the key in one pair and read it from there (docs/recipes/add-a-string.md).",
+        problems,
+    );
+}
+
 #[test]
 fn the_map_names_every_folder() {
     let map = read(&root().join("AGENTS.md"));
