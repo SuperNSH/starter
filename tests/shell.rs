@@ -62,6 +62,7 @@ use nsh_testing::Headless;
 fn phone() -> Headless {
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
     Headless::start(config).unwrap()
 }
 
@@ -70,6 +71,7 @@ fn desktop() -> Headless {
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.viewport = Size::new(Points(1280.0), Points(800.0));
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
     Headless::start(config).unwrap()
 }
 
@@ -304,6 +306,7 @@ fn a_link_of_the_claimed_scheme_opens_its_page() {
     // nsh's generated code claims `nsh.json`'s schemes; a test says so itself.
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>().url_schemes(["nsh-starter"]));
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
     let mut app = Headless::start(config).unwrap();
     app.wait_for("text:Home").unwrap();
     app.open_with_url("nsh-starter://settings").unwrap();
@@ -317,6 +320,7 @@ fn linux() -> Headless {
     config.viewport = Size::new(Points(1280.0), Points(800.0));
     config.environment.os = Os::Linux;
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
     Headless::start(config).unwrap()
 }
 
@@ -330,6 +334,9 @@ fn run_command(app: &mut Headless, name: &str) {
 }
 
 /// A sign-in keeps its token in memory, never in the machine's keychain.
+/// Every app these tests start takes it first: a session restore read the
+/// real Credential Manager from parallel test threads, and the Windows run
+/// crashed (access violation) while each test alone passed.
 fn memory_secrets() {
     nsh_starter::services::secrets::use_backend_for_process(Arc::new(MemoryBackend::new()));
 }
@@ -596,6 +603,7 @@ fn Guarded() -> impl nsh_core::prelude::IntoElement {
 fn a_panicking_page_shows_the_boundary_and_tries_again() {
     let mut config = EngineConfig::new(Root::of::<Guarded>());
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
     let mut app = Headless::start(config).unwrap();
     app.wait_for("id:page-failed >> text:This page failed")
         .unwrap();

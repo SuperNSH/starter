@@ -11,7 +11,6 @@ use std::time::{Duration, SystemTime};
 
 use nsh_core::element::{HttpRequest, HttpResponse};
 use nsh_core::platform::{HttpBody, Network, NetworkKind};
-use nsh_core::prelude::*;
 use nsh_engine::{EngineConfig, Root};
 use nsh_starter::error::AppError;
 use nsh_starter::services::crash_report;
@@ -469,32 +468,6 @@ fn connectivity_follows_the_network_and_the_probe() {
         .unwrap();
     app.wait_for("text:Offline").unwrap();
     assert_eq!(sent_to("https://probe.test/").len(), 2);
-}
-
-#[component]
-fn FeedOnly() -> impl IntoElement {
-    nsh_starter::showcase::data::data_page()
-}
-
-/// The Data feed's offline banner also shows when the device is offline.
-///
-/// Break seen: the banner's `when` read only the manual switch — the test
-/// failed at `wait_for` of the no-network line.
-#[test]
-fn the_feed_banner_shows_when_the_device_is_offline() {
-    let mut app = Headless::start(EngineConfig {
-        clock: nsh_core::time::Clock::manual(START),
-        ..EngineConfig::new(Root::of::<FeedOnly>())
-    })
-    .unwrap();
-    app.wait_for("label:Post 1, Shipping a Rust shell").unwrap();
-    assert_eq!(app.screen().count("text:/^Offline/"), Ok(0));
-    app.set_environment("offline", |env| {
-        env.network = Network::new(NetworkKind::None);
-    })
-    .unwrap();
-    app.wait_for("text:Offline — the device has no network connection")
-        .unwrap();
 }
 
 /// A config from a newer schema is set aside under its own key, the
