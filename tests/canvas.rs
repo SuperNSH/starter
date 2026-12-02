@@ -241,6 +241,42 @@ fn the_shape_editor_selects_moves_and_resizes() -> Result<(), String> {
 }
 
 #[test]
+fn a_drag_off_the_bezier_handles_scrolls_the_page() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:c1 164, 120 · c2 250, 190")?;
+    // c1 starts on the center, where every drag presses: move it away.
+    app.drag(
+        "id:bezier",
+        point(px(80.0), px(0.0)),
+        DragOptions::default(),
+    )?;
+    let top = |app: &Headless| {
+        let layout = app.screen().layout("id:bezier").ok().flatten();
+        layout.map(|l| l.bounds.origin.y.0)
+    };
+    let before = top(&app);
+    let readout = app
+        .screen()
+        .texts()
+        .into_iter()
+        .find(|t| t.starts_with("c1 "));
+    let readout = readout.map(str::to_owned);
+    app.drag(
+        "id:bezier",
+        point(px(0.0), px(-150.0)),
+        DragOptions::default(),
+    )?;
+    assert_ne!(top(&app), before, "the page scrolled under the finger");
+    let after = app
+        .screen()
+        .texts()
+        .into_iter()
+        .find(|t| t.starts_with("c1 "));
+    assert_eq!(after.map(str::to_owned), readout);
+    Ok(())
+}
+
+#[test]
 fn the_bezier_editor_drags_a_control_point_and_reset_restores_it() -> Result<(), String> {
     let mut app = app();
     app.wait_for("text:c1 164, 120 · c2 250, 190")?;
