@@ -23,7 +23,9 @@ pub(crate) struct Stats {
 
 /// A built scene with its stats.
 pub(crate) struct Frame {
-    pub painter: Painter,
+    /// Taken by the board canvas, the one reader: a frame of 20,000 notes
+    /// is not copied once more per build.
+    pub painter: std::cell::Cell<Option<Painter>>,
     pub stats: Stats,
 }
 
@@ -62,7 +64,7 @@ pub(crate) fn frames(stage: Stage) -> Memo<Frame> {
         });
         let draw_us = time::now().saturating_duration_since(start).as_micros() as u64;
         Frame {
-            painter,
+            painter: std::cell::Cell::new(Some(painter)),
             stats: Stats {
                 total,
                 visible,
