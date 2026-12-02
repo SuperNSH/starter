@@ -70,6 +70,7 @@ fn the_dialog_closes_on_escape_and_returns_focus() {
     app.wait_for("role:button[Rename file…]").unwrap();
     app.press("role:button[Rename file…]").unwrap();
     app.wait_for("text:Rename file").unwrap();
+    app.press_key("tab").unwrap();
     app.press_key("escape").unwrap();
     app.wait_for("text:Closed with Escape").unwrap();
     app.wait_for_gone("text:Rename file", Duration::from_secs(2))
@@ -86,6 +87,7 @@ fn the_dialog_keeps_escape_out_when_the_prop_says_so() {
     app.press("role:switch[Escape closes]").unwrap();
     app.press("role:button[Rename file…]").unwrap();
     app.wait_for("text:Rename file").unwrap();
+    app.press_key("tab").unwrap();
     app.press_key("escape").unwrap();
     app.wait_for("text:Escape ignored (close_on_escape is off)")
         .unwrap();
