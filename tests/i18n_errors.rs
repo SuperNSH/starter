@@ -38,6 +38,14 @@ fn ErrorsRoot() -> impl IntoElement {
         .child(nsh_starter::showcase::errors::errors_page())
 }
 
+#[component]
+fn MultiuserRoot() -> impl IntoElement {
+    view()
+        .flex_1()
+        .child(switches())
+        .child(nsh_starter::showcase::multiuser::multiuser_page())
+}
+
 fn start(root: Root, height: f32) -> Headless {
     Headless::start(EngineConfig {
         viewport: Size::new(px(1024.0), px(height)),
@@ -86,5 +94,25 @@ fn the_screens_switch_to_chinese_and_back() -> Result<(), String> {
         ],
     )?;
     drop(errors);
+
+    let mut multiuser = start(Root::of::<MultiuserRoot>(), 2400.0);
+    round_trip(
+        &mut multiuser,
+        &[
+            "共享白板：实时协作者、光标和无冲突编辑。",
+            "运行冲突演示",
+            "网络",
+            "全部 4 个副本一致",
+            "实时同步",
+        ],
+        &[
+            "A shared whiteboard with live peers, cursors and conflict-free edits.",
+            "Run conflict demo",
+            "Network",
+            "All 4 replicas agree",
+            "Live sync",
+        ],
+    )?;
+    drop(multiuser);
     Ok(())
 }

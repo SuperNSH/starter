@@ -9,48 +9,59 @@ use nsh_core::prelude::*;
 use super::super::live::Status;
 use super::super::session::Session;
 use super::{peer_tint, readout};
+use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::layout::card;
 use crate::ui::{controls, field, text};
+use rust_i18n::t;
 
-/// What the status line says about `s`'s link.
+/// What the status line says about `s`'s link; the reasons a connection
+/// failed stay as the transport gives them.
 fn status_line(s: &Session) -> String {
+    locale::app_locale();
     let link = &s.link;
     match &link.status {
-        Status::Off => {
-            "Not connected. Start the server with `just collab-server`, then connect.".into()
-        }
-        Status::Offline => "Working offline · edits wait for the room".into(),
-        Status::Connecting => format!("Connecting to {}…", link.url.trim()),
-        Status::Joining => "Joining the room…".into(),
+        Status::Off => t!("multiuser.live.off"),
+        Status::Offline => t!("multiuser.live.offline"),
+        Status::Connecting => t!("multiuser.live.connecting", url = link.url.trim()),
+        Status::Joining => t!("multiuser.live.joining"),
         Status::Connected => match link.remotes.len() {
-            0 => "Connected · nobody else in the room yet".into(),
-            1 => "Connected · 1 other person in the room".into(),
-            n => format!("Connected · {n} other people in the room"),
+            0 => t!("multiuser.live.alone"),
+            1 => t!("multiuser.live.one"),
+            n => t!("multiuser.live.many", n = n),
         },
-        Status::Waiting { attempt, at, why } => format!(
-            "Reconnecting in {:.1} s (attempt {attempt}) · {why}",
-            at.saturating_sub(s.now) as f32 / 1000.0
+        Status::Waiting { attempt, at, why } => t!(
+            "multiuser.live.waiting",
+            secs = format!("{:.1}", at.saturating_sub(s.now) as f32 / 1000.0),
+            attempt = attempt,
+            why = why
         ),
-        Status::Refused(why) => format!("Cannot connect: {why}"),
+        Status::Refused(why) => t!("multiuser.live.refused", why = why),
     }
+    .to_string()
 }
 
 /// The room's other people: name, activity and where they point.
 fn roster(session: Signal<Session>) -> impl IntoElement {
     let rows = computed(move || {
+        locale::app_locale();
         session.with(|s| {
             s.link
                 .remotes
                 .iter()
                 .map(|r| {
-                    let state = if s.link.active(r, s.now) {
-                        "active"
+                    let state = t!(if s.link.active(r, s.now) {
+                        "multiuser.peer.active"
                     } else {
-                        "idle"
-                    };
+                        "multiuser.peer.idle"
+                    });
                     let at = r.cursor.map_or(String::new(), |(x, y)| {
-                        format!(" · pointing at {}, {}", x.round() as i32, y.round() as i32)
+                        t!(
+                            "multiuser.live.pointing",
+                            x = x.round() as i32,
+                            y = y.round() as i32
+                        )
+                        .to_string()
                     });
                     (r.peer.color, format!("{} · {state}{at}", r.peer.name))
                 })
@@ -94,9 +105,9 @@ pub(super) fn panel(session: Signal<Session>) -> View {
     let disconnect = move || session.update(|s| s.link.wanted = false);
     card()
         .test_id("mu-live")
-        .child(text::section_title("Live sync"))
+        .child(text::section_title(locale::text("multiuser.live.title")))
         .child(controls::switch_row_with(
-            "Live mode",
+            locale::text("multiuser.live.mode"),
             move || shown.get(),
             move |next| {
                 shown.set(next);
@@ -118,13 +129,13 @@ pub(super) fn panel(session: Signal<Session>) -> View {
                             .flex_wrap()
                             .gap_2()
                             .child(
-                                field::text_field(url, "Server URL")
+                                field::text_field(url, locale::text("multiuser.live.url")())
                                     .test_id("mu-live-url")
                                     .flex_1()
                                     .min_w(px(220.0)),
                             )
                             .child(
-                                field::text_field(name, "Your name")
+                                field::text_field(name, locale::text("multiuser.live.name")())
                                     .test_id("mu-live-name")
                                     .w(px(160.0)),
                             ),
@@ -134,7 +145,7 @@ pub(super) fn panel(session: Signal<Session>) -> View {
                             .flex_row()
                             .gap_2()
                             .child(button_with(
-                                "Connect",
+                                locale::text("multiuser.live.connect"),
                                 ButtonVariant::Primary,
                                 ButtonSize::Small,
                                 move || wanted.get(),
@@ -142,7 +153,7 @@ pub(super) fn panel(session: Signal<Session>) -> View {
                                 connect,
                             ))
                             .child(button_with(
-                                "Disconnect",
+                                locale::text("multiuser.live.disconnect"),
                                 ButtonVariant::Outline,
                                 ButtonSize::Small,
                                 move || !wanted.get(),
@@ -152,21 +163,21 @@ pub(super) fn panel(session: Signal<Session>) -> View {
                     )
                     .child(readout("mu-live-status", move || session.with(status_line)))
                     .child(readout("mu-live-counts", move || {
+                        locale::app_locale();
                         session.with(|s| {
                             let l = &s.link;
-                            format!(
-                                "{} queued · {} sent · {} received · {} replayed",
-                                l.queue.len(),
-                                l.sent,
-                                l.received,
-                                l.replayed
+                            t!(
+                                "multiuser.live.counts",
+                                queued = l.queue.len(),
+                                sent = l.sent,
+                                received = l.received,
+                                replayed = l.replayed
                             )
+                            .to_string()
                         })
                     }))
                     .child(roster(session))
-                    .child(text::muted(
-                        "Open this page in a second app window on the same room: edits and cursors cross live. The demo peers keep running in this window only: their edits never reach the room. Switch them off under Network.",
-                    ))
+                    .child(text::muted(locale::text("multiuser.live.note")))
                     .into_element()
             },
         ))

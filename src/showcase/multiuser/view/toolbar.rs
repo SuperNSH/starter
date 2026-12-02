@@ -6,9 +6,11 @@ use nsh_core::prelude::*;
 
 use super::super::model::{Change, Field, Item, Kind};
 use super::super::session::{Session, Tool};
-use super::{object_tint, readout};
+use super::{kind_name, object_tint, readout, tool_name};
+use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with, choice_button, icon_button};
 use crate::ui::{field, layout, text};
+use rust_i18n::t;
 
 /// What screen readers hear for each tool (and what tests press).
 const TOOL_NAMES: [&str; 8] = [
@@ -41,7 +43,7 @@ pub(super) fn tools(session: Signal<Session>) -> impl IntoElement {
         .gap_2()
         .children(Tool::ALL.iter().enumerate().map(move |(at, &t)| {
             choice_button(
-                t.name(),
+                move || tool_name(t),
                 TOOL_NAMES[at],
                 move || tool.get() == t,
                 false,
@@ -50,7 +52,7 @@ pub(super) fn tools(session: Signal<Session>) -> impl IntoElement {
         }))
         .child(view().flex_1())
         .child(button_with(
-            move || format!("Undo ({})", depth.get()),
+            move || format!("{} ({})", locale::text("multiuser.undo")(), depth.get()),
             ButtonVariant::Outline,
             ButtonSize::Small,
             move || depth.get() == 0,
@@ -62,7 +64,7 @@ pub(super) fn tools(session: Signal<Session>) -> impl IntoElement {
         }))
         .child(icon_button("+", "Zoom in", move || zoom_by(session, 1.25)))
         .child(button_with(
-            "Reset view",
+            locale::text("multiuser.reset_view"),
             ButtonVariant::Ghost,
             ButtonSize::Small,
             false,
@@ -79,9 +81,9 @@ pub(super) fn tools(session: Signal<Session>) -> impl IntoElement {
 
 fn item_label(i: &Item) -> String {
     if i.text.is_empty() {
-        i.kind.name().to_owned()
+        kind_name(i.kind)
     } else {
-        format!("{} “{}”", i.kind.name(), i.text)
+        format!("{} “{}”", kind_name(i.kind), i.text)
     }
 }
 
@@ -89,27 +91,32 @@ fn item_label(i: &Item) -> String {
 /// selected.
 pub(super) fn status(session: Signal<Session>) -> impl IntoElement {
     let line = computed(move || {
+        locale::app_locale();
         session.with(|s| {
             let count = s.me().items().len();
             let (x, y) = s.camera;
-            format!(
-                "{count} objects · {} tool · view {}, {} at {}%",
-                s.tool.name(),
-                x.round() as i32,
-                y.round() as i32,
-                (s.zoom * 100.0).round() as i32
+            t!(
+                "multiuser.status",
+                count = count,
+                tool = tool_name(s.tool),
+                x = x.round() as i32,
+                y = y.round() as i32,
+                zoom = (s.zoom * 100.0).round() as i32
             )
+            .to_string()
         })
     });
     let selection = computed(move || {
+        locale::app_locale();
         session.with(|s| match s.selected.and_then(|id| s.me().item(id)) {
-            Some(i) => format!(
-                "selected: {} at {}, {}",
-                item_label(&i),
-                i.pos.0.round() as i32,
-                i.pos.1.round() as i32
-            ),
-            None => "selected: none".to_owned(),
+            Some(i) => t!(
+                "multiuser.selected",
+                item = item_label(&i),
+                x = i.pos.0.round() as i32,
+                y = i.pos.1.round() as i32
+            )
+            .to_string(),
+            None => t!("multiuser.selected_none").to_string(),
         })
     });
     view()
@@ -118,7 +125,13 @@ pub(super) fn status(session: Signal<Session>) -> impl IntoElement {
         .child(readout("mu-status", move || line.get()))
         .child(readout("mu-selection", move || selection.get()))
         .child(readout("mu-notice", move || {
-            session.with(|s| s.notice.clone().unwrap_or_default())
+            let notice = session.with(|s| s.notice.clone()).unwrap_or_default();
+            // The session's one notice, in the app's language.
+            if notice == "Not undone: someone changed it since" {
+                locale::text("multiuser.not_undone")()
+            } else {
+                notice
+            }
         }))
 }
 
@@ -155,16 +168,23 @@ pub(super) fn inspector(session: Signal<Session>) -> impl IntoElement {
         move || {
             layout::card()
                 .test_id("mu-inspector")
-                .child(text::label("Selected object"))
+                .child(text::label(locale::text("multiuser.inspector.title")))
                 .child(when(is_note, move || {
                     view()
                         .flex_row()
                         .flex_wrap()
                         .gap_2()
                         .items_center()
-                        .child(field::text_field(draft, "Note text").flex_1().min_w(px(160.0)))
+                        .child(
+                            field::text_field(
+                                draft,
+                                locale::text("multiuser.inspector.note_text")(),
+                            )
+                            .flex_1()
+                            .min_w(px(160.0)),
+                        )
                         .child(button_with(
-                            "Apply text",
+                            locale::text("multiuser.inspector.apply"),
                             ButtonVariant::Secondary,
                             ButtonSize::Small,
                             false,
@@ -179,15 +199,21 @@ pub(super) fn inspector(session: Signal<Session>) -> impl IntoElement {
                         .gap_2()
                         .items_center()
                         .children((0..5u8).map(move |c| {
-                            let current = move || selected.with(|i| i.as_ref().map(|i| i.color)) == Some(c);
+                            let current =
+                                move || selected.with(|i| i.as_ref().map(|i| i.color)) == Some(c);
                             choice_button("", COLOR_NAMES[c as usize], current, false, move || {
                                 edit(Change::Set(Field::Color(c)))
                             })
-                            .child(view().size(px(16.0)).rounded_full().bg(move || object_tint(c)))
+                            .child(
+                                view()
+                                    .size(px(16.0))
+                                    .rounded_full()
+                                    .bg(move || object_tint(c)),
+                            )
                         }))
                         .child(view().flex_1())
                         .child(button_with(
-                            "Smaller",
+                            locale::text("multiuser.inspector.smaller"),
                             ButtonVariant::Ghost,
                             ButtonSize::Small,
                             false,
@@ -195,7 +221,7 @@ pub(super) fn inspector(session: Signal<Session>) -> impl IntoElement {
                             move || resize(0.8),
                         ))
                         .child(button_with(
-                            "Larger",
+                            locale::text("multiuser.inspector.larger"),
                             ButtonVariant::Ghost,
                             ButtonSize::Small,
                             false,
@@ -203,7 +229,7 @@ pub(super) fn inspector(session: Signal<Session>) -> impl IntoElement {
                             move || resize(1.25),
                         ))
                         .child(button_with(
-                            "Delete",
+                            locale::text("multiuser.inspector.delete"),
                             ButtonVariant::Danger,
                             ButtonSize::Small,
                             false,
@@ -214,14 +240,12 @@ pub(super) fn inspector(session: Signal<Session>) -> impl IntoElement {
                             },
                         )),
                 )
-                .child(text::muted(
-                    "Each change is one op: it applies here at once and reaches the peers after the network's latency.",
-                ))
+                .child(text::muted(locale::text("multiuser.inspector.note")))
                 .into_element()
         },
     )
     .otherwise(|| {
-        text(move || "Pick the Select tool and tap an object to edit it.")
+        text(locale::text("multiuser.inspector.empty"))
             .text_sm()
             .text_color(move || theme().muted_foreground)
             .into_element()
