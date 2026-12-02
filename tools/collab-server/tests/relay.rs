@@ -108,3 +108,15 @@ async fn a_path_outside_rooms_is_refused() {
     let base = server().await;
     assert!(connect_async(format!("{base}/nowhere")).await.is_err());
 }
+
+#[tokio::test]
+async fn a_ping_is_answered_to_the_pinger_alone() {
+    let base = server().await;
+    let (mut a, _) = join(&base, "r4", "a").await;
+    let (mut b, _) = join(&base, "r4", "b").await;
+    assert_eq!(next(&mut a).await["type"], "joined");
+    send(&mut b, json!({"type": "ping"})).await;
+    assert_eq!(next(&mut b).await, json!({"type": "pong"}));
+    let quiet = tokio::time::timeout(Duration::from_millis(200), a.next()).await;
+    assert!(quiet.is_err(), "the pong went to the pinger only");
+}

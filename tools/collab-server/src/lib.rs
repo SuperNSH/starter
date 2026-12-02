@@ -10,11 +10,13 @@
 //! client → server  {"type":"join","peer":{"id":"…","name":"…","color":0}}
 //!                  {"type":"op","op":<any JSON>}
 //!                  {"type":"cursor","x":1.0,"y":2.0}
+//!                  {"type":"ping"}
 //! server → client  {"type":"welcome","peers":[peer…],"ops":[op…]}
 //!                  {"type":"joined","peer":peer}
 //!                  {"type":"op","from":"id","op":<the op>}
 //!                  {"type":"cursor","from":"id","x":1.0,"y":2.0}
 //!                  {"type":"left","id":"…"}
+//!                  {"type":"pong"}             (to the pinger only)
 //! ```
 
 use std::collections::{HashMap, HashSet};
@@ -44,6 +46,7 @@ enum FromClient {
     Join { peer: Peer },
     Op { op: Value },
     Cursor { x: f32, y: f32 },
+    Ping,
 }
 
 /// What the server sends.
@@ -55,6 +58,7 @@ enum ToClient<'a> {
     Op { from: &'a str, op: &'a Value },
     Cursor { from: &'a str, x: f32, y: f32 },
     Left { id: &'a str },
+    Pong,
 }
 
 struct Member {
@@ -213,6 +217,10 @@ fn handle(room: &mut Room, me: u64, msg: FromClient) {
                 );
                 room.log.push(op);
             }
+        }
+        FromClient::Ping => {
+            let text = serde_json::to_string(&ToClient::Pong).expect("messages serialize");
+            let _ = room.members[&me].tx.send(Message::text(text));
         }
         FromClient::Cursor { x, y } => {
             if let Some(from) = room.members[&me].peer.as_ref().map(|p| p.id.clone()) {

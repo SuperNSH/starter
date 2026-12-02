@@ -441,6 +441,36 @@ fn work_offline_closes_the_live_socket_until_it_is_off() -> Result<(), String> {
     Ok(())
 }
 
+/// Runs the clock a tick at a time until `sel` shows, for at most `max`.
+fn ticks_until(app: &mut Headless, sel: &str, max: Duration) -> Result<(), String> {
+    for _ in 0..max.as_millis() / 100 {
+        if app.screen().matches(sel)? {
+            return Ok(());
+        }
+        app.run_for(Duration::from_millis(100))?;
+    }
+    app.wait_for(sel)
+}
+
+#[test]
+fn a_silent_server_is_dropped_and_a_stuck_join_times_out() -> Result<(), String> {
+    let mut ana = joined("silent", "Ana")?;
+    // A quiet but healthy room stays up: its pings get answers.
+    for _ in 0..150 {
+        ana.run_for(Duration::from_millis(100))?;
+        assert!(ana.screen().matches("text:/^Connected · /")?);
+    }
+    relay::set_silent("silent", true);
+    let dropped = "text:/\\(attempt 1\\) · no answer from the server$/";
+    ticks_until(&mut ana, dropped, Duration::from_secs(11))?;
+    let stuck = "text:/\\(attempt 2\\) · timed out joining the room$/";
+    ticks_until(&mut ana, stuck, Duration::from_secs(6))?;
+    relay::set_silent("silent", false);
+    ana.run_for(Duration::from_secs(2))?;
+    ana.wait_for("text:/^Connected · /")?;
+    Ok(())
+}
+
 #[test]
 fn undo_leaves_a_newer_remote_edit_alone() -> Result<(), String> {
     let mut ana = joined("undo", "Ana")?;
