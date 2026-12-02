@@ -75,6 +75,65 @@ package:
     nsh package --target android
     nsh package --target web
 
+# The package-* recipes write release names (<name>-<version>-<platform>.<ext>) to
+# .nsh/release through scripts/release-package.sh, as .github/workflows/release.yml does.
+# Web: the static site as an offline PWA with .gz/.br siblings (scripts/web-pwa.mjs).
+package-web:
+    scripts/release-package.sh web
+
+# `appimage` adds an AppImage (appimagetool on PATH), `flatpak` a Flatpak (flatpak-builder).
+# Linux, on Linux: the packaged directory as .tar.gz; format: appimage or flatpak.
+package-linux format='':
+    scripts/release-package.sh linux .nsh/release {{ if format == '' { '' } else { '-- --format ' + format } }}
+
+# The installer needs Inno Setup 6 (`winget install JRSoftware.InnoSetup`); `msix` adds an MSIX.
+# Windows, on Windows: the .zip and the -setup.exe installer; format: msix.
+package-windows format='':
+    scripts/release-package.sh windows .nsh/release {{ if format == '' { '' } else { '-- --format ' + format } }}
+
+# `identity` ("Developer ID Application: ...") signs both with the hardened runtime; without it
+# the app is ad hoc signed.
+# macOS, on a Mac: the .app as .zip and .dmg.
+package-macos identity='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -n "{{identity}}" ]; then
+        scripts/release-package.sh macos .nsh/release -- --sign "{{identity}}"
+        export MACOS_SIGN_IDENTITY="{{identity}}"
+    else
+        scripts/release-package.sh macos
+    fi
+    app=$(ls -d .nsh/package/macos/*.app | head -n 1)
+    version=$(scripts/release-version.sh)
+    name=$(sed -n 's/^  "name": *"\([^"]*\)".*/\1/p' nsh.json | LC_ALL=C sed 's/[^A-Za-z0-9]/-/g')
+    arch=$(uname -m | sed 's/arm64/aarch64/')
+    scripts/macos-dmg.sh "$app" ".nsh/release/$name-$version-macos-$arch.dmg"
+
+# Install the Debian/Ubuntu packages `nsh package --target linux` builds with.
+install-linux-deps:
+    scripts/install-linux-deps.sh --package
+
+# THIRD_PARTY_NOTICES.md: every Rust crate's license (cargo-about 0.9.3, about.toml) and the fonts'.
+notices:
+    scripts/notices.sh
+
+# What release.yml would publish for this platform, uploading nothing:
+# this machine's desktop package, the web site and the notices in .nsh/release, with SHA256SUMS.
+release-local:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    scripts/release-version.sh >/dev/null
+    rm -rf .nsh/release
+    mkdir -p .nsh/release
+    scripts/notices.sh .nsh/release/THIRD_PARTY_NOTICES.md
+    case "$(uname -s)" in
+        Darwin) just package-macos ;;
+        Linux) just package-linux ;;
+        MINGW* | MSYS* | CYGWIN*) just package-windows ;;
+    esac
+    NOTICES=.nsh/release/THIRD_PARTY_NOTICES.md scripts/release-package.sh web
+    scripts/sha256sums.sh .nsh/release
+
 # The update feed of this version (docs/releasing.md): latest.json, signed
 # with `key`, beside the archives `nsh package` left in .nsh/out, all in
 # .nsh/release to upload together. Needs "updater" in nsh.json.
