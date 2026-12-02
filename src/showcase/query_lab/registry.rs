@@ -18,12 +18,13 @@ pub enum RegistrySort {
 impl RegistrySort {
     pub const ALL: [RegistrySort; 4] = [Self::Key, Self::Status, Self::Age, Self::Hits];
 
+    /// The string key of the column's button label.
     pub fn label(self) -> &'static str {
         match self {
-            Self::Key => "Key",
-            Self::Status => "Status",
-            Self::Age => "Age",
-            Self::Hits => "Hits",
+            Self::Key => "query_lab.sort.key",
+            Self::Status => "query_lab.sort.status",
+            Self::Age => "query_lab.sort.age",
+            Self::Hits => "query_lab.sort.hits",
         }
     }
 }
@@ -37,15 +38,15 @@ pub const FILTERS: [Option<QueryStatus>; 5] = [
     Some(QueryStatus::Cancelled),
 ];
 
-/// A filter's button label.
+/// The string key of a filter's button label.
 pub fn filter_label(filter: Option<QueryStatus>) -> &'static str {
     match filter {
-        None => "All",
-        Some(QueryStatus::Success) => "Success",
-        Some(QueryStatus::LoadingEmpty | QueryStatus::LoadingWithData) => "Loading",
-        Some(QueryStatus::Failure) => "Failed",
-        Some(QueryStatus::Cancelled) => "Cancelled",
-        Some(QueryStatus::Idle) => "Idle",
+        None => "query_lab.filter.all",
+        Some(QueryStatus::Success) => "query_lab.status.success",
+        Some(QueryStatus::LoadingEmpty | QueryStatus::LoadingWithData) => "query_lab.loading",
+        Some(QueryStatus::Failure) => "query_lab.filter.failed",
+        Some(QueryStatus::Cancelled) => "query_lab.status.cancelled",
+        Some(QueryStatus::Idle) => "query_lab.status.idle",
     }
 }
 

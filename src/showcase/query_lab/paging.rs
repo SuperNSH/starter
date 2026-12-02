@@ -8,7 +8,8 @@ use nsh_query::{
 };
 
 use super::api::{self, FeedPage, LabError, Page, USERS, User};
-use super::parts::{self, action, actions, key, lab_card, note, readout, status_badge};
+use super::parts::{self, action, actions, key, lab_card, note, readout, status_badge, tf, tr};
+use crate::store::locale;
 use crate::ui;
 
 /// The number after `lab`, `<name>` in a key, which the fetchers read.
@@ -41,8 +42,8 @@ pub fn dependent_card() -> impl IntoElement {
     );
     lab_card(
         "query_lab-dependent",
-        "Dependent query",
-        "Projects load only once their user has: B is disabled until A answers.",
+        "query_lab.dependent.title",
+        "query_lab.dependent.note",
     )
     .child(
         view()
@@ -65,7 +66,7 @@ pub fn dependent_card() -> impl IntoElement {
             .flex_row()
             .items_center()
             .gap_2()
-            .child(note(|| "A · user".to_owned()))
+            .child(note(|| tr("query_lab.dependent.user")))
             .child(status_badge(move || user.status()))
             .child(note(move || {
                 user.data().map(|u| u.name.to_owned()).unwrap_or_default()
@@ -76,16 +77,16 @@ pub fn dependent_card() -> impl IntoElement {
             .flex_row()
             .items_center()
             .gap_2()
-            .child(note(|| "B · projects".to_owned()))
+            .child(note(|| tr("query_lab.dependent.projects")))
             .child(status_badge(move || projects.status())),
     )
     .child(readout("query_lab-projects", move || {
         if !projects.is_enabled() {
-            "Waiting for the user".to_owned()
+            tr("query_lab.dependent.waiting")
         } else {
             match projects.data() {
                 Some(list) => list.join(", "),
-                None => "Loading projects".to_owned(),
+                None => tr("query_lab.dependent.loading"),
             }
         }
     }))
@@ -102,8 +103,8 @@ pub fn paged_card() -> impl IntoElement {
     let showing = move || query.data().map(|p| p.number);
     lab_card(
         "query_lab-paged",
-        "Paginated, keeping previous data",
-        "The last page stays up, marked, while the next one loads.",
+        "query_lab.paged.title",
+        "query_lab.paged.note",
     )
     .child(
         view()
@@ -113,13 +114,13 @@ pub fn paged_card() -> impl IntoElement {
             .child(status_badge(move || query.status()))
             .child(note(move || {
                 if query.is_placeholder_data() {
-                    format!(
-                        "Showing page {} while page {} loads",
-                        showing().unwrap_or(1),
-                        page.get()
+                    tf!(
+                        "query_lab.paged.showing",
+                        shown = showing().unwrap_or(1),
+                        next = page.get()
                     )
                 } else {
-                    format!("Page {} of {}", page.get(), api::PAGES)
+                    tf!("query_lab.paged.page", n = page.get(), of = api::PAGES)
                 }
             })),
     )
@@ -127,17 +128,17 @@ pub fn paged_card() -> impl IntoElement {
         query
             .data()
             .map(|p| p.items.join(", "))
-            .unwrap_or_else(|| "Loading".to_owned())
+            .unwrap_or_else(|| tr("query_lab.loading"))
     }))
     .child(actions([
         action(
-            "Previous",
+            locale::text("query_lab.paged.previous"),
             "Previous lab page",
             move || page.get() <= 1,
             move || page.update(|p| *p = p.saturating_sub(1).max(1)),
         ),
         action(
-            "Next",
+            locale::text("query_lab.paged.next"),
             "Next lab page",
             move || page.get() >= api::PAGES,
             move || page.update(|p| *p = (*p + 1).min(api::PAGES)),
@@ -160,20 +161,20 @@ pub fn infinite_card() -> impl IntoElement {
     };
     lab_card(
         "query_lab-infinite",
-        "Infinite query",
-        "Pages append under one key; the next page's cursor comes from the last.",
+        "query_lab.infinite.title",
+        "query_lab.infinite.note",
     )
     .child(note(move || {
-        format!(
-            "{} pages, {} entries{}",
-            feed.page_count(),
-            entries().len(),
-            if feed.has_next_page() {
-                ""
-            } else {
-                " · the end"
-            }
-        )
+        let counts = tf!(
+            "query_lab.infinite.counts",
+            pages = feed.page_count(),
+            entries = entries().len()
+        );
+        if feed.has_next_page() {
+            counts
+        } else {
+            format!("{counts}{}", tr("query_lab.infinite.end"))
+        }
     }))
     .child(view().flex_row().flex_wrap().gap_1().child(each(
         entries,
@@ -183,7 +184,7 @@ pub fn infinite_card() -> impl IntoElement {
         },
     )))
     .child(actions([action(
-        "Load more",
+        locale::text("query_lab.infinite.more"),
         "Load more entries",
         move || !feed.has_next_page() || feed.is_fetching_next_page(),
         move || feed.fetch_next_page(),

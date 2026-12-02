@@ -7,7 +7,8 @@ use nsh_core::prelude::*;
 use nsh_query::{Query, QueryStatus, RetryPolicy, query_client, use_query_manual_opts};
 
 use super::api::{self, LabError};
-use super::parts::{self, action, actions, key, lab_card, note, readout, status_badge};
+use super::parts::{self, action, actions, key, lab_card, note, readout, status_badge, tf, tr};
+use crate::store::locale;
 use crate::ui;
 
 /// The retry policy the card shows: three retries, 500 ms doubling.
@@ -39,14 +40,14 @@ pub fn retry_card() -> impl IntoElement {
     };
     lab_card(
         "query_lab-retries",
-        "Retries with backoff",
-        "Three retries, waiting longer before each. The server fails the first attempts.",
+        "query_lab.retries.title",
+        "query_lab.retries.note",
     )
     .child(
         view()
             .gap_1()
             .child(note(move || {
-                format!("Failures before success: {}", failures.get() as u32)
+                tf!("query_lab.retries.failures", n = failures.get() as u32)
             }))
             .child(
                 view()
@@ -62,7 +63,9 @@ pub fn retry_card() -> impl IntoElement {
                     .child(action("+", "More failures", false, move || step(1))),
             ),
     )
-    .child(note(move || format!("Backoff between attempts: {delays}")))
+    .child(note(move || {
+        tf!("query_lab.retries.backoff", delays = delays.clone())
+    }))
     .child(
         view()
             .flex_row()
@@ -70,16 +73,16 @@ pub fn retry_card() -> impl IntoElement {
             .gap_2()
             .child(status_badge(move || query.status()))
             .child(note(move || {
-                format!("{} failed attempts", query.failure_count())
+                tf!("query_lab.retries.failed", n = query.failure_count())
             })),
     )
     .child(readout("query_lab-retry-result", move || {
         match (query.data(), query.error()) {
             (_, Some(error)) if query.status() == QueryStatus::Failure => {
-                format!("Gave up: {}", error.0)
+                tf!("query_lab.retries.gave_up", error = error.0)
             }
             (Some(done), _) => done,
-            _ => "Not run yet".to_owned(),
+            _ => tr("query_lab.retries.not_run"),
         }
     }))
     .child(each(
@@ -88,7 +91,7 @@ pub fn retry_card() -> impl IntoElement {
         |line: ReadSignal<String>, _| note(move || line.get()),
     ))
     .child(actions([action(
-        "Run",
+        locale::text("query_lab.retries.run"),
         "Run flaky query",
         move || query.is_fetching(),
         move || {
@@ -107,8 +110,8 @@ pub fn cancel_card(clock: parts::Clock) -> impl IntoElement {
         use_query_manual_opts(key(["slow"]), parts::options(), |ctx| api::slow(ctx.signal));
     lab_card(
         "query_lab-cancel",
-        "Cancellation",
-        "A three second load. Cancel drops it; the data loaded before stays.",
+        "query_lab.cancel.title",
+        "query_lab.cancel.note",
     )
     .child(
         view()
@@ -118,29 +121,31 @@ pub fn cancel_card(clock: parts::Clock) -> impl IntoElement {
             .child(status_badge(move || query.status()))
             .child(note(move || {
                 if query.is_fetching() {
-                    format!(
-                        "Loading for {} s",
-                        clock.now().saturating_sub(started.get()) / 1000
+                    tf!(
+                        "query_lab.cancel.loading",
+                        s = clock.now().saturating_sub(started.get()) / 1000
                     )
                 } else if cancelled.get() {
-                    "Cancelled".to_owned()
+                    tr("query_lab.status.cancelled")
                 } else {
                     String::new()
                 }
             })),
     )
     .child(readout("query_lab-slow-result", move || {
-        query.data().unwrap_or_else(|| "No report yet".to_owned())
+        query
+            .data()
+            .unwrap_or_else(|| tr("query_lab.cancel.no_report"))
     }))
     .child(note(move || {
-        format!(
-            "Loads the server finished: {}",
-            server.with(|s| s.slow_done)
+        tf!(
+            "query_lab.cancel.finished",
+            n = server.with(|s| s.slow_done)
         )
     }))
     .child(actions([
         action(
-            "Start",
+            locale::text("query_lab.cancel.start"),
             "Start slow load",
             move || query.is_fetching(),
             move || {
@@ -150,7 +155,7 @@ pub fn cancel_card(clock: parts::Clock) -> impl IntoElement {
             },
         ),
         action(
-            "Cancel",
+            locale::text("query_lab.cancel.cancel"),
             "Cancel slow load",
             move || !query.is_fetching(),
             move || {
@@ -160,6 +165,9 @@ pub fn cancel_card(clock: parts::Clock) -> impl IntoElement {
         ),
     ]))
     .child(note(move || {
-        format!("Takes {} s", Duration::from_millis(api::SLOW_MS).as_secs())
+        tf!(
+            "query_lab.cancel.takes",
+            s = Duration::from_millis(api::SLOW_MS).as_secs()
+        )
     }))
 }

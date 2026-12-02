@@ -11,8 +11,9 @@ use nsh_query::{
     use_is_fetching,
 };
 
-use super::parts::{Clock, action, actions, age, key, lab_card, note, status_badge};
+use super::parts::{Clock, action, actions, age, key, lab_card, note, status_badge, tf, tr};
 use super::registry::{self, FILTERS, RegistrySort, filter_label};
+use crate::store::locale;
 use crate::ui;
 
 /// The lab's keys, as the diagnostics join them.
@@ -23,7 +24,7 @@ fn parse(joined: &str) -> QueryKey {
     QueryKey::new(joined.split("::"))
 }
 
-/// A small text button acting on one key.
+/// A small text button acting on one key; `label` is a string key.
 fn key_button(
     label: &'static str,
     name: String,
@@ -38,7 +39,7 @@ fn key_button(
         .rounded_sm()
         .hover(|s| s.bg(move || theme().accent))
         .active(|s| s.opacity(0.7))
-        .child(text(label).text_xs().text_color(move || {
+        .child(text(locale::text(label)).text_xs().text_color(move || {
             if destructive {
                 theme().destructive
             } else {
@@ -83,13 +84,13 @@ fn entry(clock: Clock, query: ReadSignal<QueryDiagnostic>) -> impl IntoElement {
                         .flex_row()
                         .gap_1()
                         .child(key_button(
-                            "Invalidate",
+                            "query_lab.invalidate",
                             format!("Invalidate {joined}"),
                             false,
                             move || query_client().invalidate(invalidate.clone()),
                         ))
                         .child(key_button(
-                            "Remove",
+                            "query_lab.remove",
                             format!("Remove {joined}"),
                             true,
                             move || query_client().remove(remove.clone()),
@@ -98,29 +99,42 @@ fn entry(clock: Clock, query: ReadSignal<QueryDiagnostic>) -> impl IntoElement {
         )
         .child(note(move || {
             query.with(|q| {
-                format!(
-                    "{} · {} hit{} · {} retr{}",
-                    q.cache_policy,
-                    q.cache_hits,
-                    if q.cache_hits == 1 { "" } else { "s" },
-                    q.retry_count,
-                    if q.retry_count == 1 { "y" } else { "ies" },
-                )
+                let hits = if q.cache_hits == 1 {
+                    tf!("query_lab.inspector.hit", n = q.cache_hits)
+                } else {
+                    tf!("query_lab.inspector.hits", n = q.cache_hits)
+                };
+                let retries = if q.retry_count == 1 {
+                    tf!("query_lab.inspector.retry", n = q.retry_count)
+                } else {
+                    tf!("query_lab.inspector.retries", n = q.retry_count)
+                };
+                format!("{} · {hits} · {retries}", q.cache_policy)
             })
         }))
         .child(note(move || match state() {
-            Some(s) => format!(
-                "{} · data {} · {} observer{}",
-                if s.is_stale { "stale" } else { "fresh" },
-                age(clock.now(), s.data_updated_at),
-                s.observers,
-                if s.observers == 1 { "" } else { "s" }
-            ),
-            None => "removed".to_owned(),
+            Some(s) => {
+                let observers = if s.observers == 1 {
+                    tf!("query_lab.inspector.observer", n = s.observers)
+                } else {
+                    tf!("query_lab.inspector.observers", n = s.observers)
+                };
+                tf!(
+                    "query_lab.inspector.state",
+                    fresh = tr(if s.is_stale {
+                        "query_lab.stale"
+                    } else {
+                        "query_lab.fresh"
+                    }),
+                    age = age(clock.now(), s.data_updated_at),
+                    observers = observers
+                )
+            }
+            None => tr("query_lab.inspector.removed"),
         }))
 }
 
-/// One summary figure: its value over its label.
+/// One summary figure: its value over its label (a string key).
 fn tile(id: &'static str, label: &'static str, value: impl Fn() -> String + 'static) -> View {
     view()
         .test_id(id)
@@ -138,13 +152,14 @@ fn tile(id: &'static str, label: &'static str, value: impl Fn() -> String + 'sta
                 .text_color(move || theme().foreground),
         )
         .child(
-            text(label)
+            text(locale::text(label))
                 .text_xs()
                 .text_color(move || theme().muted_foreground),
         )
 }
 
-/// A row of choices, one selected; `name` prefixes each button's name.
+/// A row of choices, one selected; `title` and `label` give string keys,
+/// `name` each button's name.
 fn choices<T: Copy + PartialEq + 'static>(
     title: &'static str,
     options: &'static [T],
@@ -157,10 +172,10 @@ fn choices<T: Copy + PartialEq + 'static>(
         .flex_wrap()
         .items_center()
         .gap_2()
-        .child(note(move || title.to_owned()))
+        .child(note(move || tr(title)))
         .children(options.iter().map(move |&option| {
             ui::button::choice_button(
-                label(option),
+                locale::text(label(option)),
                 name(option),
                 move || current.get() == option,
                 false,
@@ -189,12 +204,13 @@ fn sort_name(sort: RegistrySort) -> &'static str {
     }
 }
 
+/// The string key of a mutation's status in the log.
 fn mutation_label(status: MutationStatus) -> &'static str {
     match status {
-        MutationStatus::Idle => "idle",
-        MutationStatus::Loading => "running",
-        MutationStatus::Success => "succeeded",
-        MutationStatus::Failure => "failed",
+        MutationStatus::Idle => "query_lab.inspector.idle",
+        MutationStatus::Loading => "query_lab.inspector.running",
+        MutationStatus::Success => "query_lab.inspector.succeeded",
+        MutationStatus::Failure => "query_lab.inspector.failed",
     }
 }
 
@@ -213,48 +229,58 @@ pub fn inspector_card(clock: Clock) -> impl IntoElement {
     let figure = move |f: fn(registry::Summary) -> usize| move || f(summary.get()).to_string();
     lab_card(
         "query_lab-inspector",
-        "Cache devtools",
-        "Every lab key the client holds, live: status, policy, hits, retries, age and observers.",
+        "query_lab.inspector.title",
+        "query_lab.inspector.note",
     )
     .child(
         view()
             .flex_row()
             .flex_wrap()
             .gap_2()
-            .child(tile("query_lab-total", "Queries", figure(|s| s.queries)))
-            .child(tile("query_lab-fetching", "Fetching", move || {
-                fetching.get().to_string()
-            }))
-            .child(tile("query_lab-failed", "Failed", figure(|s| s.failed)))
+            .child(tile(
+                "query_lab-total",
+                "query_lab.inspector.queries",
+                figure(|s| s.queries),
+            ))
+            .child(tile(
+                "query_lab-fetching",
+                "query_lab.inspector.fetching",
+                move || fetching.get().to_string(),
+            ))
+            .child(tile(
+                "query_lab-failed",
+                "query_lab.filter.failed",
+                figure(|s| s.failed),
+            ))
             .child(tile(
                 "query_lab-cached",
-                "Cache entries",
+                "query_lab.inspector.cached",
                 figure(|s| s.cached),
             ))
             .child(tile(
                 "query_lab-mutations",
-                "Mutations",
+                "query_lab.inspector.mutations",
                 figure(|s| s.mutations),
             )),
     )
     .child(note(move || {
         let s = summary.get();
-        format!(
-            "{} cache hits · {} retries · {} requests served",
-            s.hits,
-            s.retries,
-            server.with(|s| s.requests)
+        tf!(
+            "query_lab.inspector.totals",
+            hits = s.hits,
+            retries = s.retries,
+            requests = server.with(|s| s.requests)
         )
     }))
     .child(choices(
-        "Status",
+        "query_lab.sort.status",
         &FILTERS,
         filter_label,
         filter_name,
         filter,
     ))
     .child(choices(
-        "Sort",
+        "query_lab.inspector.sort",
         &RegistrySort::ALL,
         RegistrySort::label,
         sort_name,
@@ -267,9 +293,11 @@ pub fn inspector_card(clock: Clock) -> impl IntoElement {
     )))
     .child(when(
         move || rows.with(|r| r.is_empty()),
-        || note(|| "No lab key matches the filter".to_owned()),
+        || note(|| tr("query_lab.inspector.no_match")),
     ))
-    .child(ui::text::label("Mutations"))
+    .child(ui::text::label(locale::text(
+        "query_lab.inspector.mutations",
+    )))
     .child(
         view()
             .test_id("query_lab-mutation-log")
@@ -278,17 +306,20 @@ pub fn inspector_card(clock: Clock) -> impl IntoElement {
                     d.mutations
                         .iter()
                         .map(|m| {
-                            format!(
-                                "{}: {}, {} retries",
-                                m.key.as_deref().unwrap_or("anonymous"),
-                                mutation_label(m.status),
-                                m.retry_count
+                            tf!(
+                                "query_lab.inspector.mutation_line",
+                                key = m
+                                    .key
+                                    .clone()
+                                    .unwrap_or_else(|| tr("query_lab.inspector.anonymous")),
+                                status = tr(mutation_label(m.status)),
+                                retries = m.retry_count
                             )
                         })
                         .collect()
                 });
                 if lines.is_empty() {
-                    return note(|| "No mutation cached".to_owned()).into_element();
+                    return note(|| tr("query_lab.inspector.no_mutation")).into_element();
                 }
                 view()
                     .gap_1()
@@ -301,18 +332,32 @@ pub fn inspector_card(clock: Clock) -> impl IntoElement {
             })),
     )
     .child(actions([
-        action("Invalidate all", "Invalidate all lab keys", false, || {
-            query_client().invalidate(key([]))
-        }),
-        action("Cancel all", "Cancel all lab loads", false, || {
-            query_client().cancel(key([]))
-        }),
-        action("Remove all", "Remove all lab keys", false, || {
-            query_client().remove(key([]))
-        }),
-        action("Reset all", "Reset all lab keys", false, || {
-            query_client().reset_queries(key([]));
-            query_client().get_mutation_cache().clear();
-        }),
+        action(
+            locale::text("query_lab.inspector.invalidate_all"),
+            "Invalidate all lab keys",
+            false,
+            || query_client().invalidate(key([])),
+        ),
+        action(
+            locale::text("query_lab.inspector.cancel_all"),
+            "Cancel all lab loads",
+            false,
+            || query_client().cancel(key([])),
+        ),
+        action(
+            locale::text("query_lab.inspector.remove_all"),
+            "Remove all lab keys",
+            false,
+            || query_client().remove(key([])),
+        ),
+        action(
+            locale::text("query_lab.inspector.reset_all"),
+            "Reset all lab keys",
+            false,
+            || {
+                query_client().reset_queries(key([]));
+                query_client().get_mutation_cache().clear();
+            },
+        ),
     ]))
 }

@@ -6,8 +6,9 @@ use nsh_base::{button, theme};
 use nsh_core::{element::IntoProp, prelude::*};
 
 use super::paint::swatch_color;
-use super::state::{LAYERS, PaletteId, SWATCHES, Tool};
+use super::state::{LAYER_KEYS, LAYERS, PaletteId, SWATCH_KEYS, SWATCHES, Tool, fill, tr};
 use super::view::Floating;
+use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with, choice_button};
 
 /// The body of palette `id`.
@@ -31,7 +32,7 @@ fn tools(f: Floating) -> impl IntoElement {
                 .gap_1p5()
                 .children(Tool::ALL.map(|tool| {
                     choice_button(
-                        tool.name(),
+                        locale::text(tool.key()),
                         tool.name(),
                         move || f.paint.with(|p| p.tool == tool),
                         false,
@@ -41,7 +42,7 @@ fn tools(f: Floating) -> impl IntoElement {
         )
         .child(
             button_with(
-                "Clear canvas",
+                locale::text("floating.clear"),
                 ButtonVariant::Ghost,
                 ButtonSize::Small,
                 move || f.paint.with(|p| p.marks.is_empty()),
@@ -94,10 +95,13 @@ fn colors(f: Floating) -> impl IntoElement {
                 .children((0..SWATCHES.len()).map(move |i| swatch(f, i))),
         )
         .child(
-            text(move || format!("Color: {}", f.paint.with(|p| SWATCHES[p.swatch])))
-                .text_xs()
-                .test_id("floating-color")
-                .text_color(move || theme().muted_foreground),
+            text(move || {
+                let swatch = f.paint.with(|p| SWATCH_KEYS[p.swatch]);
+                fill("floating.color", &[("v", &tr(swatch))])
+            })
+            .text_xs()
+            .test_id("floating-color")
+            .text_color(move || theme().muted_foreground),
         )
 }
 
@@ -145,7 +149,7 @@ fn layer_row(f: Floating, layer: usize) -> impl IntoElement {
                 .selected_style(|s| s.bg(move || theme().accent))
                 .focus(|s| s.outline(px(2.0)).outline_color(move || theme().ring))
                 .child(
-                    text(LAYERS[layer])
+                    text(locale::text(LAYER_KEYS[layer]))
                         .text_sm()
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(move || theme().foreground),
@@ -170,9 +174,12 @@ fn layers(f: Floating) -> impl IntoElement {
                 .map(move |layer| layer_row(f, layer)),
         )
         .child(
-            text(move || format!("Drawing on {}", f.paint.with(|p| LAYERS[p.layer])))
-                .text_xs()
-                .test_id("floating-layer")
-                .text_color(move || theme().muted_foreground),
+            text(move || {
+                let layer = f.paint.with(|p| LAYER_KEYS[p.layer]);
+                fill("floating.drawing_on", &[("v", &tr(layer))])
+            })
+            .text_xs()
+            .test_id("floating-layer")
+            .text_color(move || theme().muted_foreground),
         )
 }
