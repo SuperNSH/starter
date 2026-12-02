@@ -51,7 +51,7 @@ impl Default for Settings {
     }
 }
 
-pub(crate) fn settings_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
+pub(crate) fn settings_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
     let form = submit_first_form(Settings::default());
     // `load` replaces the values and their baseline, so what loaded reads
     // as clean, not dirty.

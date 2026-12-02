@@ -15,8 +15,8 @@ use nsh_base::{
 };
 use nsh_core::{
     element::{
-        AutoCapitalize, AutoFill, KeyboardDismissMode, KeyboardTaps, KeyboardType, ReturnKeyType,
-        Screen,
+        AutoCapitalize, AutoFill, KeyboardDismissMode, KeyboardTaps, KeyboardType, NavPage,
+        ReturnKeyType,
     },
     prelude::*,
     storage::Storage,

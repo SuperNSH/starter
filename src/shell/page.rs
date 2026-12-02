@@ -5,7 +5,7 @@
 //! page's record (`Page::frame`, `Page::action`), never from its name.
 
 use nsh_base::{nav_page, theme};
-use nsh_core::{element::Screen, prelude::*};
+use nsh_core::{element::NavPage, prelude::*};
 
 use crate::{
     native::{kit::native_icon_button, soft_edges},
@@ -21,7 +21,7 @@ use crate::{
 const CONTENT_MAX: f32 = 1040.0;
 
 /// The route's page as the stack shows it.
-pub fn page_screen(route: Route) -> Screen {
+pub fn page_screen(route: Route) -> NavPage {
     let page = route.page();
     let phone = !is_desktop();
     let ios = os() == nsh_core::platform::Os::Ios;

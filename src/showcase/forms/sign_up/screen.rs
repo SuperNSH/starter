@@ -3,7 +3,7 @@
 
 use super::*;
 
-pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
+pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
     let form = submit_first_form(SignUp::default());
     // The draft restores before anything reads the form; `load` makes the
     // restored values the baseline too, so a restored draft is not dirty.
@@ -301,7 +301,7 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
 }
 
 /// The screen's page furniture: title, drawn header, the dirty guard.
-pub(super) fn sign_up_nav(form: Form<SignUp>) -> Screen {
+pub(super) fn sign_up_nav(form: Form<SignUp>) -> NavPage {
     crate::ui::nav::themed_header(nav_page())
         .title(locale::text("forms.sign_up.title"))
         .header(page_header("forms.sign_up.title", None::<fn()>))

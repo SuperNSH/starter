@@ -9,9 +9,8 @@
 
 use std::time::Duration;
 
-use nsh_core::auth_session::{AuthSessionOutcome, AuthSessionRequest};
-use nsh_core::element::{close_auth_session, open_auth_session};
 use nsh_core::prelude::*;
+use nsh_oauth2::{AuthSessionOutcome, AuthSessionRequest, close_auth_session, open_auth_session};
 
 use super::{config, errors};
 use crate::error::AppError;
