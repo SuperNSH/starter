@@ -26,12 +26,13 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::showcase::forms::fields::{
-    RowReveal, SubmitRule, error_line, field_label, field_row, field_section, hint_line,
-    input_shell, message_banner, page_header, revealed_row, submit_first_form,
+    RowReveal, SubmitRule, confirm_discard_alert, error_line, field_label, field_row,
+    field_section, hint_line, input_shell, message_banner, page_header, revealed_row,
+    submit_first_form, translated,
 };
+use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::controls::progress_indeterminate;
-use crate::ui::dialog::confirm_destructive;
 use crate::ui::pickers::styled_date_picker;
 use crate::ui::popups::{popup_backdrop, popup_surface, popup_trigger_frame};
 use crate::ui::text;
@@ -231,7 +232,7 @@ fn text_field_row(
 /// types; the field's error waits for a submit like every other rule.
 fn username_row(
     username: Field<SignUp, String>,
-    answer: Signal<String>,
+    answer: Signal<&'static str>,
     input: nsh_base::Input,
 ) -> View {
     let hint = move || {
@@ -239,12 +240,12 @@ fn username_row(
             // The field's error line says it, in red, below the input.
             SharedString::from("")
         } else if !answer.get().is_empty() {
-            answer.get().into()
+            locale::text(answer.get())().into()
         } else if username.value().chars().count() < 3 {
             SharedString::from("")
         } else {
             // The live check is between the debounce and its answer.
-            SharedString::from("Checking…")
+            SharedString::from(locale::text("forms.sign_up.checking")())
         }
     };
     revealed_row(
@@ -255,7 +256,7 @@ fn username_row(
                     .flex_row()
                     .items_center()
                     .gap_2()
-                    .child(field_label("Username"))
+                    .child(field_label("forms.sign_up.username"))
                     .child(hint_line(hint)),
             )
             .child(username.bind(input))
