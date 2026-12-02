@@ -1,14 +1,22 @@
-//! The model viewer: a built-in OBJ parsed in Rust and drawn on a canvas
-//! by the CPU pipeline in `render.rs`, orbited by drag, zoomed by the
-//! distance slider, solid or wireframe, optionally turning on its own.
+//! The model viewer: a built-in OBJ, or one opened from a file, parsed in
+//! Rust and drawn on a canvas by the CPU pipeline in `render.rs`, orbited
+//! by drag, zoomed by the distance slider, solid or wireframe, optionally
+//! turning on its own, with its mesh's figures and the redraw rate.
 
+use std::cell::Cell;
+use std::rc::Rc;
 use std::time::Duration;
 
 use nsh_base::theme;
-use nsh_core::{Bounds, Points, prelude::*};
+use nsh_core::{
+    Bounds, Points,
+    file_dialog::FileFilter,
+    picker::{FilePickRequest, PickedFile, PickedStatus},
+    prelude::*,
+};
 
 use super::{
-    obj::{MODELS, parse},
+    obj::{MODELS, Mesh, extent, parse},
     render::{Camera, Face, PITCH_LIMIT, project},
     widgets::{action, readout, section, slider_row},
 };
@@ -24,6 +32,61 @@ const START: Camera = Camera {
     pitch: 0.4,
     distance: 4.0,
 };
+
+/// The largest OBJ the viewer opens.
+const MAX_FILE: u64 = 8 * 1024 * 1024;
+
+/// What the viewer shows: a built-in model, or an opened file's text (or
+/// why it could not be read).
+#[derive(Clone, PartialEq)]
+enum Source {
+    Builtin(usize),
+    File(String, Result<String, String>),
+}
+
+impl Source {
+    fn name(&self) -> &str {
+        match self {
+            Source::Builtin(at) => MODELS[*at].0,
+            Source::File(name, _) => name,
+        }
+    }
+
+    fn mesh(&self) -> Result<Mesh, String> {
+        match self {
+            Source::Builtin(at) => parse(MODELS[*at].1),
+            Source::File(_, text) => parse(text.as_ref().map_err(Clone::clone)?),
+        }
+    }
+}
+
+/// A picked file as a source: its text, or why it is not one.
+fn opened(file: PickedFile) -> Source {
+    let text = if file.status == PickedStatus::TooLarge {
+        Err(format!("larger than {} MB", MAX_FILE / 1024 / 1024))
+    } else {
+        String::from_utf8(file.data.bytes().to_vec()).map_err(|_| "not text".to_owned())
+    };
+    Source::File(file.name, text)
+}
+
+/// The mesh's figures: its counts and its extent.
+fn describe(name: &str, mesh: &Result<Mesh, String>) -> (String, String) {
+    match mesh {
+        Ok(m) => {
+            let [x, y, z] = extent(m);
+            (
+                format!(
+                    "{name} · {} vertices · {} triangles",
+                    m.vertices.len(),
+                    m.triangles.len()
+                ),
+                format!("bounds {x:.2} × {y:.2} × {z:.2}"),
+            )
+        }
+        Err(e) => (format!("{name} did not parse: {e}"), String::new()),
+    }
+}
 
 fn height() -> f32 {
     if is_desktop() { 340.0 } else { 280.0 }
@@ -62,7 +125,7 @@ fn draw(faces: &[Face], wireframe: bool) -> Painter {
 /// The viewer section.
 #[component]
 pub(crate) fn ModelViewer() -> impl IntoElement {
-    let model = signal(0_usize);
+    let source = signal(Source::Builtin(0));
     let yaw = signal(START.yaw);
     let pitch = signal(START.pitch);
     let distance = signal(f64::from(START.distance));
@@ -70,7 +133,14 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
     let spinning = signal(false);
     let size = signal((0.0_f32, 0.0_f32));
     let last = signal((0.0_f32, 0.0_f32));
-    let mesh = computed(move || parse(MODELS[model.get()].1));
+    let mesh = computed(move || source.with(Source::mesh));
+    // Painted frames, counted outside the reactive graph and read each second.
+    let painted = Rc::new(Cell::new(0_u32));
+    let fps = signal(0_u32);
+    {
+        let painted = painted.clone();
+        set_interval(Duration::from_secs(1), move || fps.set(painted.replace(0)));
+    }
     let faces = computed(move || {
         let (w, h) = size.get();
         let cam = Camera {
@@ -90,40 +160,43 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
             });
         }
     });
-    let stage = canvas(move || faces.with(|f| draw(f, wireframe.get())))
-        .h(px(height()))
-        .rounded(move || theme().radius)
-        .border_1()
-        .border_color(move || theme().border)
-        .bg(move || theme().muted)
-        .test_id("shaders-model-view")
-        .label("3D model")
-        .on_layout(move |frame: &Bounds<Points>| {
-            size.set((frame.size.width.0, frame.size.height.0))
-        })
-        .claim_touches(TouchClaim::on_start())
-        .keep_touches(true)
-        .on_responder_grant(move |e: &ResponderEvent| last.set((e.location.x.0, e.location.y.0)))
-        .on_responder_move(move |e: &ResponderEvent| {
-            let at = (e.location.x.0, e.location.y.0);
-            let from = last.get_untracked();
-            last.set(at);
-            yaw.update(|y| *y += (at.0 - from.0) * DRAG_TURN);
-            pitch.update(|p| {
-                *p = (*p + (at.1 - from.1) * DRAG_TURN).clamp(-PITCH_LIMIT, PITCH_LIMIT)
-            });
-        });
-    let model_text = computed(move || {
-        let name = MODELS[model.get()].0;
-        mesh.with(|m| match m {
-            Ok(m) => format!(
-                "{name} · {} vertices · {} triangles",
-                m.vertices.len(),
-                m.triangles.len()
-            ),
-            Err(e) => format!("{name} did not parse: {e}"),
-        })
+    let stage = canvas(move || {
+        painted.set(painted.get() + 1);
+        faces.with(|f| draw(f, wireframe.get()))
+    })
+    .h(px(height()))
+    .rounded(move || theme().radius)
+    .border_1()
+    .border_color(move || theme().border)
+    .bg(move || theme().muted)
+    .test_id("shaders-model-view")
+    .label("3D model")
+    .on_layout(move |frame: &Bounds<Points>| size.set((frame.size.width.0, frame.size.height.0)))
+    .claim_touches(TouchClaim::on_start())
+    .keep_touches(true)
+    .on_responder_grant(move |e: &ResponderEvent| last.set((e.location.x.0, e.location.y.0)))
+    .on_responder_move(move |e: &ResponderEvent| {
+        let at = (e.location.x.0, e.location.y.0);
+        let from = last.get_untracked();
+        last.set(at);
+        yaw.update(|y| *y += (at.0 - from.0) * DRAG_TURN);
+        pitch.update(|p| *p = (*p + (at.1 - from.1) * DRAG_TURN).clamp(-PITCH_LIMIT, PITCH_LIMIT));
     });
+    let figures = computed(move || source.with(|s| mesh.with(|m| describe(s.name(), m))));
+    let owner = Owner::current();
+    let open = move || {
+        spawn(async move {
+            let request = FilePickRequest::new(false, 1)
+                .filter(FileFilter::new("Wavefront OBJ", ["obj"]))
+                .max_size(MAX_FILE);
+            let picked = pick_files(request).await;
+            if owner.is_live()
+                && let Some(file) = picked.into_iter().next()
+            {
+                source.set(opened(file));
+            }
+        });
+    };
     let camera_text = computed(move || {
         let deg = |r: f32| r.to_degrees().rem_euclid(360.0).round() as i32;
         format!(
@@ -139,13 +212,27 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
         "An OBJ parsed in Rust, projected on the CPU, culled, flat shaded and painter-sorted on a canvas",
         view()
             .gap_3()
-            .child(ui::tabs::tab_bar(
-                move || model.get(),
-                &NAMES,
-                move |i| model.set(i),
-            ))
+            .child(
+                view()
+                    .flex_row()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_2()
+                    .child(ui::tabs::tab_bar(
+                        // An opened file selects no built-in tab.
+                        move || match source.get() {
+                            Source::Builtin(at) => at,
+                            Source::File(..) => usize::MAX,
+                        },
+                        &NAMES,
+                        move |i| source.set(Source::Builtin(i)),
+                    ))
+                    .child(action("Open OBJ…", false, open)),
+            )
             .child(stage)
-            .child(readout("shaders-model", move || model_text.get()))
+            .child(readout("shaders-model", move || figures.get().0))
+            .child(readout("shaders-bounds", move || figures.get().1))
+            .child(readout("shaders-fps", move || format!("{} fps", fps.get())))
             .child(readout("shaders-camera", move || camera_text.get()))
             .child(
                 view()

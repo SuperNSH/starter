@@ -6,7 +6,7 @@
 
 use std::time::Duration;
 
-use nsh_core::{Size, prelude::*};
+use nsh_core::{ImageData, Size, picker::PickedFile, prelude::*};
 use nsh_engine::{Clock, EngineConfig, Root};
 use nsh_starter::showcase::shaders::shaders_page;
 use nsh_testing::{DragOptions, Headless};
@@ -183,5 +183,54 @@ fn the_distance_slider_moves_the_camera() -> Result<(), String> {
     )?;
     let camera = line(&mut app, "drawn ");
     assert!(!camera.ends_with("distance 4.0"), "{camera}");
+    Ok(())
+}
+
+#[test]
+fn an_opened_obj_shows_its_figures_and_a_bad_one_its_error() -> Result<(), String> {
+    let mut app = started()?;
+    let tetra = "v 0 0 0\nv 3 0 0\nv 0 2 0\nv 0 0 1\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n";
+    let mut answers = vec![
+        PickedFile::new("broken.obj", "", ImageData::new(b"v 0 0\n".to_vec())),
+        PickedFile::new("tetra.obj", "", ImageData::new(tetra.as_bytes().to_vec())),
+    ];
+    let mut asked = Vec::new();
+    app.on_pick(move |pick| {
+        asked.push(format!("{pick:?}"));
+        assert!(
+            asked[0].contains("obj"),
+            "the pick offers OBJ files: {asked:?}"
+        );
+        answers.pop().into_iter().collect()
+    });
+    app.wait_for("text:bounds 2.00 × 2.00 × 2.00")?;
+    app.press("text:Open OBJ…")?;
+    app.wait_for("text:tetra.obj · 4 vertices · 4 triangles")?;
+    app.wait_for("text:bounds 3.00 × 2.00 × 1.00")?;
+    app.press("text:Open OBJ…")?;
+    app.wait_for("text:broken.obj did not parse: line 1: a vertex needs three numbers")?;
+    // A built-in tab brings its model back.
+    app.press("text:Cube")?;
+    app.wait_for("text:Cube · 8 vertices · 12 triangles")?;
+    Ok(())
+}
+
+#[test]
+fn the_frame_rate_follows_the_redraws() -> Result<(), String> {
+    let mut app = started()?;
+    app.run_for(Duration::from_secs(2))?;
+    app.wait_for("id:shaders-fps >> text:0 fps")?;
+    app.press("label:Auto-rotate")?;
+    app.run_for(Duration::from_secs(2))?;
+    let fps: u32 = app
+        .screen()
+        .texts()
+        .into_iter()
+        .find_map(|t| t.strip_suffix(" fps")?.parse().ok())
+        .unwrap_or(0);
+    assert!(
+        fps >= 30,
+        "turning on its own redraws about 60 times a second: {fps}"
+    );
     Ok(())
 }
