@@ -16,6 +16,17 @@ use nsh_testing::{Headless, MemoryStorage};
 /// updater (which each launch's update check reaches) are per process.
 static LANGUAGE: Mutex<()> = Mutex::new(());
 
+fn reopen_settings(storage: Arc<MemoryStorage>) -> Headless {
+    let config = EngineConfig {
+        clock: Clock::manual(SystemTime::UNIX_EPOCH),
+        storage: Some(storage),
+        ..EngineConfig::new(Root::of::<nsh_starter::App>())
+    };
+    let mut app = Headless::start(config).unwrap();
+    app.wait_for("id:settings-appearance").unwrap();
+    app
+}
+
 fn open_settings(storage: Arc<MemoryStorage>) -> Headless {
     let config = EngineConfig {
         clock: Clock::manual(SystemTime::UNIX_EPOCH),
@@ -58,8 +69,7 @@ fn the_name_saves_and_the_language_switches() {
         ..EngineConfig::new(Root::of::<nsh_starter::App>())
     })
     .unwrap();
-    app.wait_for("id:page-settings").unwrap();
-    app.press("id:page-settings").unwrap();
+    app.wait_for("id:settings-appearance").unwrap();
     app.wait_for("text:语言").unwrap();
     app.press("role:button[English]").unwrap();
     app.wait_for("text:Language").unwrap();
@@ -80,7 +90,7 @@ fn the_appearance_survives_a_relaunch() {
         .unwrap();
     assert!(stored(&storage).contains(r#""theme":"dark""#));
     drop(app);
-    let mut app = open_settings(storage);
+    let mut app = reopen_settings(storage);
     app.wait_for("text:/^(The app is dark.|当前为深色。)$/")
         .unwrap();
 }
@@ -107,7 +117,7 @@ fn a_palette_is_picked_saved_and_restored() {
     .unwrap();
     drop(app);
 
-    let mut again = open_settings(storage.clone());
+    let mut again = reopen_settings(storage.clone());
     again.wait_for("text:Gruvbox").unwrap();
 }
 
@@ -307,7 +317,7 @@ fn a_configured_feed_is_checked_at_launch_once_a_day() -> Result<(), String> {
     drop(app);
 
     // The same day: the stored check time holds the next launch's check off.
-    let mut again = open_settings(storage);
+    let mut again = reopen_settings(storage);
     again.wait_for("id:settings-updates >> text:Version 1.0.0")?;
     again.run_for(Duration::from_millis(200))?;
     assert_eq!(fake.now().checks, checks + 1);
