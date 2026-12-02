@@ -16,6 +16,7 @@ use nsh_engine::{EngineConfig, Root};
 use nsh_starter::error::AppError;
 use nsh_starter::services::crash_report;
 use nsh_starter::services::http::{HttpFut, HttpService};
+use nsh_starter::services::logging::RING_MAX;
 use nsh_starter::services::telemetry::TelemetryMode;
 use nsh_testing::{Headless, MemoryStorage};
 
@@ -60,12 +61,11 @@ fn config_migration_roundtrip() {
     )]);
     let mut app = app_with(storage.clone());
     app.wait_for("text:Home").unwrap();
-    // The logging ring is process-global and parallel tests share it.
-    // Clearing now bounds the read to this test's window, and the line
-    // itself names this engine's saved config ("Ada") — no other test's
+    // The logging ring is process-global and parallel tests share it, so
+    // this test never clears it (that raced the crash test's log check).
+    // The line names this engine's saved config ("Ada"): no other test's
     // engine saves a config with that name, so only this engine's
     // subscription (`startup::install`) can produce the asserted string.
-    nsh_starter::services::logging::clear_log();
     open_diagnostics(&mut app);
 
     // The migrated fields the config card shows.
@@ -78,11 +78,11 @@ fn config_migration_roundtrip() {
     // log card's snapshot cannot hold the line).
     app.wait_for("text:app.config").unwrap();
     assert!(
-        nsh_starter::services::logging::log_tail(200)
+        nsh_starter::services::logging::log_tail(RING_MAX)
             .iter()
             .any(|line| line.message == "config saved (app.config) for Ada"),
         "the subscription did not log: {:?}",
-        nsh_starter::services::logging::log_tail(200)
+        nsh_starter::services::logging::log_tail(RING_MAX)
     );
 
     // The migration was saved back in the current schema.
@@ -337,7 +337,7 @@ fn crash_reports_across_launches() {
     assert!(home.is_empty() || !report.location.contains(&home));
     // The hook also left a line in the log, and the log file is under the
     // data folder.
-    let logged = nsh_starter::services::logging::log_tail(500);
+    let logged = nsh_starter::services::logging::log_tail(RING_MAX);
     assert!(
         logged
             .iter()

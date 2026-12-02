@@ -158,15 +158,26 @@ pub fn default_dir() -> Option<PathBuf> {
 
 /// Writes a line from the panic hook: never waits for the log's lock (the
 /// panicking thread may hold it) and reads no engine clock.
+///
+/// Another thread may hold the lock for a moment, so it tries a few times,
+/// 1 ms apart, before giving the line up (the panicking thread itself may
+/// be the holder, and then waiting would never end).
 pub fn write_from_panic(message: &str, at_ms: f64) {
-    if let Ok(mut log) = LOG.try_lock() {
-        log.push(LogLine {
-            level: Level::Error,
-            message: message.to_owned(),
-            at_ms,
-        });
+    for _ in 0..PANIC_LOCK_TRIES {
+        if let Ok(mut log) = LOG.try_lock() {
+            log.push(LogLine {
+                level: Level::Error,
+                message: message.to_owned(),
+                at_ms,
+            });
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1));
     }
 }
+
+/// How many times the panic hook tries the log's lock.
+const PANIC_LOCK_TRIES: u32 = 50;
 
 /// The last `lines` log lines, oldest first.
 pub fn log_tail(lines: usize) -> Vec<LogLine> {
