@@ -192,7 +192,7 @@ pub(crate) fn SharedBoard() -> impl IntoElement {
                 let name = selected
                     .get()
                     .map_or_else(locale::text("canvas.none"), |i| CARDS[i].0.to_owned());
-                format!("{} {name}", locale::text("canvas.selected")())
+                t!("canvas.selected", name = name).to_string()
             })),
     ))
 }

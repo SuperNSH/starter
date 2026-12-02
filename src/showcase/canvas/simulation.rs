@@ -11,6 +11,7 @@ use nsh_core::{Bounds, Points, prelude::*};
 
 use super::{Palette, caption, section, tool_button};
 use crate::store::locale;
+use rust_i18n::t;
 
 /// The bars of the sweep, and the interval's period (about 30 Hz).
 const BARS: usize = 48;
@@ -66,7 +67,10 @@ pub(crate) fn FrameLoop() -> impl IntoElement {
             tick.update(|t| *t += 1);
         });
     });
-    let readout = move || format!("{} {}", locale::text("canvas.tick")(), tick.get());
+    let readout = move || {
+        locale::app_locale();
+        t!("canvas.tick", n = tick.get()).to_string()
+    };
     let canvas = canvas(move || draw(canvas_width.get(), height, tick.get()))
         .h(px(height))
         .test_id("sweep")

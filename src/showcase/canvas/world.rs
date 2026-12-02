@@ -233,11 +233,10 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
             )
             .to_string()
         }
-        None => format!(
-            "{} {}",
-            locale::text("canvas.selected")(),
-            locale::text("canvas.none")()
-        ),
+        None => {
+            let none = locale::text("canvas.none")();
+            t!("canvas.selected", name = none).to_string()
+        }
     });
     let zoom_by = move |factor: f32| zoom_about_center(zoom, pan, factor);
     let board = canvas(move || {
