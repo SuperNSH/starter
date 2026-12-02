@@ -8,7 +8,8 @@ use nsh_core::prelude::*;
 
 use crate::ui;
 
-use super::{api_line, section, status_line};
+use super::{Said, api_line, section, status_line};
+use crate::store::locale;
 
 /// The card, square.
 const SIZE: f32 = 160.0;
@@ -30,8 +31,8 @@ pub(crate) fn pinch_rotate() -> impl IntoElement {
         });
     };
     section(
-        "Pan, pinch and rotation",
-        "Three recognizers on one card, driven natively",
+        "motion.transform.title",
+        "motion.transform.subtitle",
         view()
             .flex_col()
             .gap(px(12.0))
@@ -71,7 +72,7 @@ pub(crate) fn pinch_rotate() -> impl IntoElement {
                             .items_center()
                             .justify_center()
                             .child(
-                                text("Drag me")
+                                text(locale::text("motion.transform.drag_me"))
                                     .text_size(px(15.0))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(move || theme().primary_foreground),
@@ -79,15 +80,14 @@ pub(crate) fn pinch_rotate() -> impl IntoElement {
                     ),
             )
             .child(status_line("transform-status", move || {
-                format!(
-                    "Drag {} pt · scale {:.2}× · angle {}°",
-                    drag.get(),
-                    pinched.get(),
-                    turned.get()
-                )
+                Said::new("motion.transform.status")
+                    .with("drag", drag.get())
+                    .with("scale", format!("{:.2}", pinched.get()))
+                    .with("angle", turned.get())
+                    .text()
             }))
             .child(ui::button::button_with(
-                "Reset",
+                locale::text("motion.transform.reset"),
                 ui::button::ButtonVariant::Secondary,
                 ui::button::ButtonSize::Medium,
                 false,
@@ -95,7 +95,7 @@ pub(crate) fn pinch_rotate() -> impl IntoElement {
                 reset,
             ))
             .child(api_line(
-                "Pinch and rotate run beside the pan",
+                "motion.transform.api",
                 "pan_values + pinch_value + rotation_value",
             )),
     )

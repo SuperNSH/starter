@@ -5,7 +5,7 @@
 use nsh_base::theme;
 use nsh_core::{element::LayoutAnimation, prelude::*};
 
-use super::{api_line, section, status_line};
+use super::{Said, api_line, section, status_line};
 
 /// A row's full height, gaps included: drops are counted in these.
 const ROW: f32 = 64.0;
@@ -95,8 +95,8 @@ pub(crate) fn drop_reorder() -> impl IntoElement {
     let order = signal((0..ITEMS.len()).collect::<Vec<usize>>());
     let dragging = signal(None::<usize>);
     section(
-        "Drag and drop",
-        "The pan is native; the drop lands in the data and springs home",
+        "motion.drag.title",
+        "motion.drag.subtitle",
         view()
             .flex_col()
             .gap(px(8.0))
@@ -110,10 +110,12 @@ pub(crate) fn drop_reorder() -> impl IntoElement {
                 },
             ))
             .child(status_line("drop-order", move || {
-                format!("Order: {}", order_line(&order.get()))
+                Said::new("motion.drag.order")
+                    .with("order", order_line(&order.get()))
+                    .text()
             }))
             .child(api_line(
-                "The drop settles on a spring",
+                "motion.drag.api",
                 "pan_values(None, Some(&y)) + on_pan_end",
             )),
     )

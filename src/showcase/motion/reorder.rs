@@ -12,7 +12,8 @@ use nsh_core::{
 
 use crate::ui;
 
-use super::{api_line, section, status_line};
+use super::{Said, api_line, section, status_line, tab_bar};
+use crate::store::locale;
 
 /// The tiles: a fixed palette keeps each id's color stable while it moves.
 const TILES: [u32; 5] = [1, 2, 3, 4, 5];
@@ -26,7 +27,11 @@ const PRESETS: [LayoutAnimation; 3] = [
     LayoutAnimation::EASE_IN_EASE_OUT,
     LayoutAnimation::LINEAR,
 ];
-const PRESET_LABELS: &[&str] = &["Spring", "Ease in out", "Linear"];
+const PRESET_LABELS: &[&str] = &[
+    "motion.layout.spring",
+    "motion.layout.ease",
+    "motion.layout.linear",
+];
 
 /// The tile color, stable per id.
 fn tile_color(id: u32) -> AdaptiveColor {
@@ -67,38 +72,37 @@ fn tile(id: u32) -> impl IntoElement {
 
 pub(crate) fn layout_reorder() -> impl IntoElement {
     let (items, preset) = (signal(TILES.to_vec()), signal(0_usize));
-    let status = signal(String::from("Idle"));
+    let status = signal(Said::new("motion.status.idle"));
+    // `what` is the status's key, naming what the press did.
     let reorder = Rc::new(move |reorder: fn(&mut Vec<u32>), what: &'static str| {
         // The animation is set before the change, for the commit it makes.
         animate_layout(PRESETS[preset.get_untracked()]);
         items.update(reorder);
-        status.set(format!(
-            "{} — order {}",
-            what,
-            order_line(&items.get_untracked())
-        ));
+        status.set(Said::new(what).with("order", order_line(&items.get_untracked())));
     });
-    let press = move |label: &'static str,
+    // `name` is the button's accessible name; `label` its label's key.
+    let press = move |name: &'static str,
+                      label: &'static str,
                       variant: ui::button::ButtonVariant,
                       f: fn(&mut Vec<u32>),
                       what: &'static str| {
         let reorder = reorder.clone();
         ui::button::button_with(
-            label,
+            locale::text(label),
             variant,
             ui::button::ButtonSize::Medium,
             false,
-            Some(label),
+            Some(name),
             move || reorder(f, what),
         )
     };
     section(
-        "Layout animations",
-        "Frames, inserts and removals of the next commit animate",
+        "motion.layout.title",
+        "motion.layout.subtitle",
         view()
             .flex_col()
             .gap(px(12.0))
-            .child(ui::tabs::tab_bar(
+            .child(tab_bar(
                 move || preset.get(),
                 PRESET_LABELS,
                 move |at: usize| preset.set(at),
@@ -114,19 +118,21 @@ pub(crate) fn layout_reorder() -> impl IntoElement {
                     .gap(px(8.0))
                     .child(press(
                         "Reverse",
+                        "motion.layout.reverse",
                         ui::button::ButtonVariant::Primary,
                         |v| v.reverse(),
-                        "Reversed",
+                        "motion.layout.reversed",
                     ))
                     .child(press(
                         "Shuffle",
+                        "motion.layout.shuffle",
                         ui::button::ButtonVariant::Secondary,
                         |v| shuffle(v.as_mut_slice()),
-                        "Shuffled",
+                        "motion.layout.shuffled",
                     )),
             )
-            .child(status_line("layout-status", move || status.get()))
-            .child(api_line("Set right before the change", "animate_layout")),
+            .child(status_line("layout-status", move || status.get().text()))
+            .child(api_line("motion.layout.api", "animate_layout")),
     )
 }
 

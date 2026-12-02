@@ -5,9 +5,10 @@
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
+use crate::store::locale;
 use crate::ui;
 
-use super::{api_line, section, status_line};
+use super::{Said, api_line, section, status_line};
 
 /// The staggered dots and the knob travel this far.
 const TRAVEL: f32 = 36.0;
@@ -24,13 +25,18 @@ fn dot(y: &AnimatedValue, color: AdaptiveColor) -> impl IntoElement {
 /// Calm motion (the page's switch, or the system's reduced motion) puts
 /// every value at its end at once.
 pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
-    let status = signal(String::from("Idle"));
-    let instant = move |name: &str| {
+    let status = signal(Said::new("motion.status.idle"));
+    // `said` is the status's key when calm motion skips the run.
+    let instant = move |said: &'static str| {
         let on = calm.get_untracked() || reduce_motion();
         if on {
-            status.set(format!("{name} instant"));
+            status.set(Said::new(said));
         }
         on
+    };
+    // The status's key for a run's end.
+    let ended = |finished: bool, done: &'static str, cut: &'static str| {
+        Said::new(if finished { done } else { cut })
     };
     // The stagger: four dots rise one after another (90 ms apart).
     let ys = [0.0; 4].map(animated_value);
@@ -58,7 +64,7 @@ pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
         KeyframeTiming::new(700.0).iterations(Some(2)),
     );
     let run_stagger = move || {
-        if instant("Stagger") {
+        if instant("motion.composite.stagger_instant") {
             return ys.iter().for_each(|y| y.set(0.0));
         }
         // Each dot starts away from rest, so the stagger is visible.
@@ -68,41 +74,44 @@ pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
         let end = stagger.start();
         spawn(async move {
             let finished = end.await;
-            status.set(format!(
-                "Stagger {}",
-                if finished { "finished" } else { "interrupted" }
+            status.set(ended(
+                finished,
+                "motion.composite.stagger_finished",
+                "motion.composite.stagger_interrupted",
             ));
         });
     };
     let run_jump = move || {
-        if instant("Sequence") {
+        if instant("motion.composite.sequence_instant") {
             return knob.set(0.0);
         }
         let end = jump.start();
         spawn(async move {
             let finished = end.await;
-            status.set(format!(
-                "Sequence {}",
-                if finished { "finished" } else { "interrupted" }
+            status.set(ended(
+                finished,
+                "motion.composite.sequence_finished",
+                "motion.composite.sequence_interrupted",
             ));
         });
     };
     let run_blink = move || {
-        if instant("Keyframes") {
+        if instant("motion.composite.keyframes_instant") {
             return pulse.set(1.0);
         }
         let end = blink.start();
         spawn(async move {
             let finished = end.await;
-            status.set(format!(
-                "Keyframes {}",
-                if finished { "finished" } else { "interrupted" }
+            status.set(ended(
+                finished,
+                "motion.composite.keyframes_finished",
+                "motion.composite.keyframes_interrupted",
             ));
         });
     };
     section(
-        "Composites",
-        "Groups of steps play as one, each step starting as the last ends",
+        "motion.composite.title",
+        "motion.composite.subtitle",
         view()
             .flex_col()
             .gap(px(12.0))
@@ -161,7 +170,7 @@ pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
                     .flex_wrap()
                     .gap(px(8.0))
                     .child(ui::button::button_with(
-                        "Stagger",
+                        locale::text("motion.composite.stagger"),
                         ui::button::ButtonVariant::Secondary,
                         ui::button::ButtonSize::Small,
                         false,
@@ -169,7 +178,7 @@ pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
                         run_stagger,
                     ))
                     .child(ui::button::button_with(
-                        "Sequence",
+                        locale::text("motion.composite.sequence"),
                         ui::button::ButtonVariant::Secondary,
                         ui::button::ButtonSize::Small,
                         false,
@@ -177,7 +186,7 @@ pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
                         run_jump,
                     ))
                     .child(ui::button::button_with(
-                        "Pulse ×2",
+                        locale::text("motion.composite.pulse"),
                         ui::button::ButtonVariant::Secondary,
                         ui::button::ButtonSize::Small,
                         false,
@@ -185,9 +194,9 @@ pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
                         run_blink,
                     )),
             )
-            .child(status_line("composite-status", move || status.get()))
+            .child(status_line("composite-status", move || status.get().text()))
             .child(api_line(
-                "Steps as data, run as one",
+                "motion.composite.api",
                 "Animation::sequence / stagger / keyframes",
             )),
     )
