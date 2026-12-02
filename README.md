@@ -66,8 +66,8 @@ The first build compiles the whole NSH crate graph and takes a while; builds aft
 ## From a clean clone to a running app
 
 ```sh
-git clone https://github.com/freeoxide/nsh-starter.git
-cd nsh-starter
+git clone https://github.com/SuperNSH/starter.git
+cd starter
 
 just check         # rustfmt + clippy -D warnings
 just test          # cargo test
