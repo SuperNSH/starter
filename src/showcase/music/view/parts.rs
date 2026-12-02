@@ -4,6 +4,7 @@
 use nsh_base::{button, theme};
 use nsh_core::{element::ImageSrc, prelude::*};
 
+use crate::store::locale;
 use crate::ui::{self, icons::lucide};
 
 pub const PLAY: &str = lucide!(r#"<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>"#);
@@ -136,11 +137,21 @@ pub fn panel(title: impl IntoReactive<SharedString>, body: impl IntoElement) -> 
 
 /// A quiet line bound to its state, with a test id on a wrapper (the ui
 /// text is opaque to `test_id`).
+/// What is playing from, as shown: the playlist's name translates, an
+/// album's title does not.
+pub fn context_label(name: &str) -> String {
+    if name == "Playlist" {
+        locale::text("music.playlist")()
+    } else {
+        name.to_owned()
+    }
+}
+
 pub fn status(id: &'static str, content: impl IntoReactive<SharedString>) -> impl IntoElement {
     view().test_id(id).child(ui::text::muted(content))
 }
 
 /// A line for an empty list.
-pub fn empty_line(content: &'static str) -> impl IntoElement {
+pub fn empty_line(content: impl IntoReactive<SharedString>) -> impl IntoElement {
     view().px_2().py_3().child(ui::text::muted(content))
 }
