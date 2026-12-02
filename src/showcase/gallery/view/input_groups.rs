@@ -2,6 +2,9 @@
 //! add-ons (text, an icon, a key, a button) and a step indicator that
 //! walks forward and back, laid out across or down.
 
+use crate::store::locale::text as tr;
+
+use super::basics::filled;
 use super::*;
 
 /// A field with `prefix` and `suffix` add-ons in one frame.
@@ -44,11 +47,11 @@ pub(super) fn input_groups_section() -> impl IntoElement {
     let copied = signal(0_u32);
     let step = signal(1_usize);
     layout::section(
-        "Input groups and steps",
+        tr("gallery.input_groups.title"),
         view()
             .flex_col()
             .gap_3()
-            .child(text::label("Input group"))
+            .child(text::label(tr("gallery.input_groups.input_group")))
             .child(input_group(
                 Some(addon_text("https://")),
                 field::text_field(site, "example.com").test_id("group-site"),
@@ -61,18 +64,26 @@ pub(super) fn input_groups_section() -> impl IntoElement {
             ))
             .child(input_group(
                 Some(text::muted("⌕").into_element()),
-                field::text_field(query, "Search…"),
+                field::text_field(query, tr("gallery.input_groups.search")())
+                    .placeholder(tr("gallery.input_groups.search")),
                 Some(super::keys_tags::kbd("cmd-k", true).into_element()),
             ))
             .child(input_group(
                 None,
-                field::text_field_frame("Password")
+                field::text_field_frame(tr("gallery.input_groups.password")())
+                    .placeholder(tr("gallery.input_groups.password"))
                     .value(move || secret.get())
                     .on_change(move |t: &str| secret.set(t.to_owned()))
                     .masked(move || !shown.get()),
                 Some(
                     button::button_with(
-                        move || if shown.get() { "Hide" } else { "Show" },
+                        move || {
+                            tr(if shown.get() {
+                                "gallery.input_groups.hide"
+                            } else {
+                                "gallery.input_groups.show"
+                            })()
+                        },
                         button::ButtonVariant::Ghost,
                         button::ButtonSize::Small,
                         false,
@@ -83,13 +94,14 @@ pub(super) fn input_groups_section() -> impl IntoElement {
                 ),
             ))
             .child(input_group(
-                Some(addon_text("API key")),
-                field::text_field_frame("Key")
+                Some(text::muted(tr("gallery.input_groups.api_key")).into_element()),
+                field::text_field_frame(tr("gallery.input_groups.key")())
+                    .placeholder(tr("gallery.input_groups.key"))
                     .value(|| "nsh_live_3f9a".to_owned())
                     .readonly(true),
                 Some(
                     button::button_with(
-                        "Copy",
+                        tr("gallery.input_groups.copy"),
                         button::ButtonVariant::Ghost,
                         button::ButtonSize::Small,
                         false,
@@ -100,15 +112,22 @@ pub(super) fn input_groups_section() -> impl IntoElement {
                 ),
             ))
             .child(text::muted(move || {
-                format!(
-                    "https://{}.com · ${} · copied {}× · password {}",
-                    site.get(),
-                    amount.get(),
-                    copied.get(),
-                    if shown.get() { "shown" } else { "hidden" }
+                let password = tr(if shown.get() {
+                    "gallery.input_groups.shown"
+                } else {
+                    "gallery.input_groups.hidden"
+                })();
+                filled(
+                    "gallery.input_groups.status",
+                    &[
+                        ("site", site.get()),
+                        ("amount", amount.get()),
+                        ("copied", copied.get().to_string()),
+                        ("password", password),
+                    ],
                 )
             }))
-            .child(text::label("Stepper"))
+            .child(text::label(tr("gallery.input_groups.stepper")))
             .child(super::stepper::stepper(step, false))
             .child(super::stepper::stepper(step, true)),
     )

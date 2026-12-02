@@ -7,6 +7,9 @@ use nsh_base::plot::{
 };
 use nsh_core::element::{RowAccessor, Rows};
 
+use crate::store::locale::text as tr;
+
+use super::basics::filled;
 use super::*;
 
 /// Open, high, low and close of each day.
@@ -23,16 +26,23 @@ const CANDLES: [(f64, f64, f64, f64); 10] = [
     (108.0, 112.0, 106.0, 111.0),
 ];
 
+/// Each score's name (a string key) and value.
 const SCORES: [(&str, f64); 6] = [
-    ("Speed", 82.0),
-    ("Design", 74.0),
-    ("Docs", 61.0),
-    ("Tests", 90.0),
-    ("Access", 68.0),
-    ("Size", 77.0),
+    ("gallery.charts.speed", 82.0),
+    ("gallery.charts.design", 74.0),
+    ("gallery.charts.docs", 61.0),
+    ("gallery.charts.tests", 90.0),
+    ("gallery.charts.access", 68.0),
+    ("gallery.charts.size", 77.0),
 ];
 
+/// The devices as the rows name them, and their names to read.
 const DEVICES: [&str; 3] = ["Desktop", "Mobile", "Tablet"];
+const DEVICE_NAMES: [&str; 3] = [
+    "gallery.charts.desktop",
+    "gallery.charts.mobile",
+    "gallery.charts.tablet",
+];
 const MONTHS: [&str; 6] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
 const VISITS: [[f64; 6]; 3] = [
     [186.0, 305.0, 237.0, 173.0, 209.0, 214.0],
@@ -63,14 +73,18 @@ fn linear(low: f64, high: f64) -> Scale {
     }
 }
 
-fn chart_card(title: &'static str, caption: String, chart: impl IntoElement) -> impl IntoElement {
+fn chart_card(
+    title: &'static str,
+    caption: impl Fn() -> String + 'static,
+    chart: impl IntoElement,
+) -> impl IntoElement {
     view()
         .flex_grow(1.0)
         .basis(px(280.0))
         .min_w(px(240.0))
         .child(
             layout::card()
-                .child(text::label(title))
+                .child(text::label(tr(title)))
                 .child(chart)
                 .child(text::muted(caption)),
         )
@@ -104,12 +118,16 @@ fn candlestick() -> impl IntoElement {
     );
     let days: Vec<&'static str> = vec!["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
     chart_card(
-        "Candlestick",
-        format!(
-            "{} of {} days closed higher",
-            rising_days(&CANDLES),
-            CANDLES.len()
-        ),
+        "gallery.charts.candlestick",
+        || {
+            filled(
+                "gallery.charts.rising",
+                &[
+                    ("rising", rising_days(&CANDLES).to_string()),
+                    ("days", CANDLES.len().to_string()),
+                ],
+            )
+        },
         plot()
             .data(rows)
             .x_scale(Some(band(&days)))
@@ -150,8 +168,16 @@ fn radar() -> impl IntoElement {
     );
     let average = SCORES.iter().map(|s| s.1).sum::<f64>() / SCORES.len() as f64;
     chart_card(
-        "Radar",
-        format!("Scores {average:.0} on average · best: Tests"),
+        "gallery.charts.radar",
+        move || {
+            filled(
+                "gallery.charts.scores",
+                &[
+                    ("average", format!("{average:.0}")),
+                    ("best", tr("gallery.charts.tests")()),
+                ],
+            )
+        },
         view()
             .items_center()
             .child(
@@ -182,7 +208,9 @@ fn radar() -> impl IntoElement {
                     .flex_wrap()
                     .justify_center()
                     .gap_2()
-                    .children(SCORES.map(|(name, score)| text::muted(format!("{name} {score}")))),
+                    .children(SCORES.map(|(name, score)| {
+                        text::muted(move || format!("{} {score}", tr(name)()))
+                    })),
             ),
     )
 }
@@ -210,9 +238,18 @@ fn stacked_bars() -> impl IntoElement {
         .enumerate()
         .max_by(|a, b| a.1.total_cmp(b.1))
         .map_or(0, |(at, _)| at);
+    let most = totals[best];
     chart_card(
-        "Stacked bars",
-        format!("{} leads with {} visits", MONTHS[best], totals[best]),
+        "gallery.charts.stacked_bars",
+        move || {
+            filled(
+                "gallery.charts.leads",
+                &[
+                    ("month", MONTHS[best].to_owned()),
+                    ("visits", most.to_string()),
+                ],
+            )
+        },
         view()
             .gap_2()
             .child(
@@ -245,13 +282,13 @@ fn stacked_bars() -> impl IntoElement {
                 view()
                     .flex_row()
                     .gap_3()
-                    .children(DEVICES.iter().enumerate().map(move |(at, device)| {
+                    .children(DEVICE_NAMES.iter().enumerate().map(move |(at, device)| {
                         view()
                             .flex_row()
                             .items_center()
                             .gap_1()
                             .child(view().size(px(10.0)).rounded_sm().bg(tint(at)))
-                            .child(text::muted(*device))
+                            .child(text::muted(tr(device)))
                     })),
             ),
     )
@@ -259,7 +296,7 @@ fn stacked_bars() -> impl IntoElement {
 
 pub(super) fn charts_section() -> impl IntoElement {
     layout::section(
-        "Charts",
+        tr("gallery.charts.title"),
         view()
             .flex_row()
             .flex_wrap()

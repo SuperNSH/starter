@@ -1,6 +1,9 @@
 //! The gallery's input sections: fields, controls, selection, navigation
 //! rows and pickers.
 
+use crate::store::locale::text as tr;
+
+use super::basics::{filled, per_language, static_texts};
 use super::*;
 
 pub(super) fn fields_section() -> impl IntoElement {
@@ -9,23 +12,27 @@ pub(super) fn fields_section() -> impl IntoElement {
     let bio = signal(String::new());
     let amount = signal(String::new());
     layout::section(
-        "Fields",
+        tr("gallery.fields.title"),
         view()
             .flex_col()
             .gap_4()
             .child(field::field(
-                "Display name",
+                tr("gallery.fields.display_name"),
                 field::text_field(name, "Ada Lovelace"),
             ))
             .child(field::field(
-                "Password",
+                tr("gallery.fields.password"),
                 field::password_field(password, "••••••••"),
             ))
             .child(field::field(
-                "About you",
-                field::multiline_field(bio, "A few lines about you"),
+                tr("gallery.fields.about_you"),
+                field::multiline_field(bio, tr("gallery.fields.about_you_hint")())
+                    .placeholder(tr("gallery.fields.about_you_hint")),
             ))
-            .child(field::field("Amount", field::numeric_field(amount, "0")))
+            .child(field::field(
+                tr("gallery.fields.amount"),
+                field::numeric_field(amount, "0"),
+            ))
             .child(text::muted(move || {
                 format!(
                     "{} {} {} {}",
@@ -49,23 +56,24 @@ pub(super) fn controls_section() -> impl IntoElement {
     let plan = signal(SharedString::from("Standard"));
     let level = signal(60.0_f64);
     layout::section(
-        "Controls",
+        tr("gallery.controls.title"),
         view()
             .flex_col()
             .gap_4()
             .child(controls::switch_row("Wi-Fi", wifi))
             .child(text::muted(move || {
-                if wifi.get() {
-                    "Wi-Fi is on".to_owned()
+                tr(if wifi.get() {
+                    "gallery.controls.wifi_on"
                 } else {
-                    "Wi-Fi is off".to_owned()
-                }
+                    "gallery.controls.wifi_off"
+                })()
             }))
-            .child(controls::checkbox_row(
-                "Subscribe to the changelog",
-                subscribe,
-            ))
-            .child(controls::checkbox_tri_state("Select all", all, 2))
+            .child(per_language(move || {
+                controls::checkbox_row(tr("gallery.controls.subscribe")(), subscribe)
+            }))
+            .child(per_language(move || {
+                controls::checkbox_tri_state(tr("gallery.controls.select_all")(), all, 2)
+            }))
             .child(controls::radio_group_control(
                 &["Basic", "Standard", "Pro"],
                 plan,
@@ -74,41 +82,66 @@ pub(super) fn controls_section() -> impl IntoElement {
             .child(controls::progress(move || level.get() as f32))
             .child(controls::progress_indeterminate())
             .child(text::muted(move || {
-                format!("Level {} of 100", level.get().round() as u32)
+                filled(
+                    "gallery.controls.level",
+                    &[("level", (level.get().round() as u32).to_string())],
+                )
             }))
             .child(text::muted(move || {
-                format!("{} of 2 selected, plan {}", all.get(), plan.get())
+                filled(
+                    "gallery.controls.selected",
+                    &[
+                        ("count", all.get().to_string()),
+                        ("plan", plan.get().to_string()),
+                    ],
+                )
             })),
     )
 }
 
 pub(super) fn selection_section() -> impl IntoElement {
+    const TABS: [&str; 3] = [
+        "gallery.selection.overview",
+        "gallery.selection.activity",
+        "gallery.selection.logs",
+    ];
     let tab = signal(0_usize);
     let bold = signal(true);
     let italic = signal(false);
     layout::section(
-        "Selection and toggles",
+        tr("gallery.selection.title"),
         view()
             .flex_col()
             .gap_4()
-            .child(tabs::tab_bar(
-                move || tab.get(),
-                &["Overview", "Activity", "Logs"],
-                move |at| tab.set(at),
-            ))
+            .child(per_language(move || {
+                tabs::tab_bar(
+                    move || tab.get(),
+                    static_texts(&TABS),
+                    move |at| tab.set(at),
+                )
+            }))
             .child(text::muted(move || {
-                format!("Showing {}", ["Overview", "Activity", "Logs"][tab.get()])
+                filled(
+                    "gallery.selection.showing",
+                    &[("tab", tr(TABS[tab.get()])())],
+                )
             }))
             .child(tabs::toggle_bar(vec![
-                tabs::toggle("Bold", bold, move |next| bold.set(next)).into_element(),
-                tabs::toggle("Italic", italic, move |next| italic.set(next)).into_element(),
+                tabs::toggle(tr("gallery.selection.bold"), bold, move |next| {
+                    bold.set(next)
+                })
+                .into_element(),
+                tabs::toggle(tr("gallery.selection.italic"), italic, move |next| {
+                    italic.set(next)
+                })
+                .into_element(),
             ]))
             .child(tabs::toolbar_bar(vec![
                 button::icon_button("↺", "Undo", || ()).into_element(),
                 button::icon_button("↻", "Redo", || ()).into_element(),
                 tabs::toolbar_divider().into_element(),
                 button::button_with(
-                    "Share",
+                    tr("gallery.selection.share"),
                     button::ButtonVariant::Ghost,
                     button::ButtonSize::Small,
                     false,
@@ -135,55 +168,80 @@ pub(super) fn selection_section() -> impl IntoElement {
     )
 }
 
+/// The key of a navigation row's name, by the row it names.
+fn row_name(row: &str) -> &'static str {
+    match row {
+        "Home" => "gallery.nav_rows.home",
+        "Inbox" => "gallery.nav_rows.inbox",
+        "Reports" => "gallery.nav_rows.reports",
+        "Archive" => "gallery.nav_rows.archive",
+        _ => "gallery.nav_rows.record",
+    }
+}
+
 pub(super) fn nav_rows_section() -> impl IntoElement {
+    // The row picked, by its English name: the rows compare it.
     let which = signal(SharedString::from("Home"));
+    let row = move |name: &'static str,
+                    trailing: fn() -> Option<nsh_core::element::View>,
+                    test_id: &'static str,
+                    enabled: bool| {
+        per_language(move || {
+            let pick = move || which.set(SharedString::from(name));
+            crate::ui::nav::nav_row(
+                tr(row_name(name))(),
+                trailing(),
+                computed(move || enabled && which.get().as_ref() == name),
+                test_id,
+                move || {
+                    if enabled {
+                        pick()
+                    }
+                },
+            )
+            .disabled(!enabled)
+        })
+    };
     layout::section(
-        "Navigation rows",
+        tr("gallery.nav_rows.title"),
         view()
             .flex_col()
             .gap_2()
             .children([
-                crate::ui::nav::nav_row(
-                    "Home",
-                    None,
-                    computed(move || which.get().as_ref() == "Home"),
-                    "nav-home",
-                    move || which.set(SharedString::from("Home")),
-                )
-                .into_element(),
-                crate::ui::nav::nav_row(
+                row("Home", || None, "nav-home", true),
+                row(
                     "Inbox",
-                    Some(view().child(layout::badge("4", layout::BadgeTone::Primary))),
-                    computed(move || which.get().as_ref() == "Inbox"),
+                    || Some(view().child(layout::badge("4", layout::BadgeTone::Primary))),
                     "nav-inbox",
-                    move || which.set(SharedString::from("Inbox")),
-                )
-                .into_element(),
-                crate::ui::nav::nav_row(
+                    true,
+                ),
+                row(
                     "Reports",
-                    Some(crate::ui::nav::chevron()),
-                    computed(move || which.get().as_ref() == "Reports"),
+                    || Some(crate::ui::nav::chevron()),
                     "nav-reports",
-                    move || which.set(SharedString::from("Reports")),
-                )
-                .into_element(),
-                crate::ui::nav::nav_row(
+                    true,
+                ),
+                row(
                     "Archive",
-                    Some(crate::ui::nav::chevron()),
-                    false,
+                    || Some(crate::ui::nav::chevron()),
                     "nav-archive",
-                    || (),
-                )
-                .disabled(true)
-                .into_element(),
+                    false,
+                ),
             ])
-            .child(text::muted(move || format!("{} row selected", which.get())))
-            .child(crate::ui::nav::list_row(
-                "Quarterly report",
-                "Ada Lovelace · 3 comments",
-                "nav-record",
-                move || which.set(SharedString::from("Record")),
-            )),
+            .child(text::muted(move || {
+                filled(
+                    "gallery.nav_rows.selected",
+                    &[("row", tr(row_name(&which.get()))())],
+                )
+            }))
+            .child(per_language(move || {
+                crate::ui::nav::list_row(
+                    tr("gallery.nav_rows.report")(),
+                    tr("gallery.nav_rows.report_detail"),
+                    "nav-record",
+                    move || which.set(SharedString::from("Record")),
+                )
+            })),
     )
 }
 
@@ -196,21 +254,26 @@ pub(super) fn pickers_section() -> impl IntoElement {
     // appearance: a picked color is data, not a style.
     let accent = signal(color(theme().primary));
     layout::section(
-        "Pickers",
+        tr("gallery.pickers.title"),
         view()
             .flex_col()
             .gap_4()
             .child(pickers::calendar_of(chosen))
-            .child(pickers::date_picker_of("Start date", chosen, "Pick a date"))
+            .child(per_language(move || {
+                pickers::date_picker_of("Start date", chosen, tr("gallery.pickers.pick_date")())
+            }))
             .child(field::field(
-                "Start time",
+                tr("gallery.pickers.start_time"),
                 pickers::time_field_of("Start time", time),
             ))
             .child(field::field(
-                "Seats",
+                tr("gallery.pickers.seats"),
                 number::number_field("Seats", count, "1"),
             ))
-            .child(field::field("Code", number::otp_field("Code", code, 6, 2)))
+            .child(field::field(
+                tr("gallery.pickers.code"),
+                number::otp_field("Code", code, 6, 2),
+            ))
             .child(color::color_picker_of(accent, |_| ()))
             .child(
                 view()
@@ -219,15 +282,18 @@ pub(super) fn pickers_section() -> impl IntoElement {
                     .child(color::color_swatch_of(color(theme().primary), true)),
             )
             .child(text::muted(move || {
-                format!(
-                    "Date {} time {} code {}",
-                    chosen
-                        .get()
-                        .and_then(|date| date.start())
-                        .map(|date| format!("{date}"))
-                        .unwrap_or_else(|| "none".to_owned()),
-                    time.get(),
-                    code.get()
+                let date = chosen
+                    .get()
+                    .and_then(|date| date.start())
+                    .map(|date| format!("{date}"))
+                    .unwrap_or_else(tr("gallery.pickers.none"));
+                filled(
+                    "gallery.pickers.status",
+                    &[
+                        ("date", date),
+                        ("time", time.get().to_string()),
+                        ("code", code.get().to_string()),
+                    ],
                 )
             })),
     )

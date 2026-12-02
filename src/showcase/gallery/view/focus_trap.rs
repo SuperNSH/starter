@@ -2,9 +2,17 @@
 //! trap area's buttons and never leave it, as a dialog keeps the focus.
 //! Keyboard bindings fire on the desktops only.
 
+use crate::store::locale::text as tr;
+
+use super::basics::{filled, per_language};
 use super::*;
 
-const TRAPPED: [&str; 3] = ["Trap button 1", "Trap button 2", "Trap button 3"];
+/// The trap's buttons, by the keys of their labels.
+const TRAPPED: [&str; 3] = [
+    "gallery.focus_trap.trap_1",
+    "gallery.focus_trap.trap_2",
+    "gallery.focus_trap.trap_3",
+];
 
 /// The stop after `at` among `count`, going back with `back`, wrapping.
 pub(super) fn cycle(at: Option<usize>, count: usize, back: bool) -> usize {
@@ -41,7 +49,7 @@ pub(super) fn focus_trap_section() -> impl IntoElement {
     let stops: Vec<ElementRef> = TRAPPED.iter().map(|_| element_ref()).collect();
     let outside = |label: &'static str| {
         button::button_with(
-            label,
+            tr(label),
             button::ButtonVariant::Outline,
             button::ButtonSize::Small,
             false,
@@ -51,20 +59,20 @@ pub(super) fn focus_trap_section() -> impl IntoElement {
     };
     let keys = stops.clone();
     layout::section(
-        "Focus trap",
+        tr("gallery.focus_trap.title"),
         view()
             .flex_col()
             .gap_3()
-            .child(text::muted(
-                "Turn the trap on, then press Tab: the focus stays in the area.",
-            ))
-            .child(controls::switch_row("Trap the focus", trapped))
+            .child(text::muted(tr("gallery.focus_trap.note")))
+            .child(per_language(move || {
+                controls::switch_row(tr("gallery.focus_trap.trap")(), trapped)
+            }))
             .child(
                 view()
                     .flex_row()
                     .gap_2()
-                    .child(outside("Outside 1"))
-                    .child(outside("Outside 2")),
+                    .child(outside("gallery.focus_trap.outside_1"))
+                    .child(outside("gallery.focus_trap.outside_2")),
             )
             .child(
                 view()
@@ -85,7 +93,7 @@ pub(super) fn focus_trap_section() -> impl IntoElement {
                     .children(TRAPPED.iter().zip(stops).enumerate().map(
                         move |(index, (label, stop))| {
                             button::button_with(
-                                *label,
+                                tr(label),
                                 button::ButtonVariant::Outline,
                                 button::ButtonSize::Small,
                                 false,
@@ -96,12 +104,15 @@ pub(super) fn focus_trap_section() -> impl IntoElement {
                         },
                     )),
             )
-            .child(outside("Outside 3"))
+            .child(outside("gallery.focus_trap.outside_3"))
             .child(when(trapped, move || trap_keys(keys.clone(), at)))
             .child(text::muted(move || match (trapped.get(), at.get()) {
-                (false, _) => "The focus is free".to_owned(),
-                (true, None) => "Trapped: press Tab".to_owned(),
-                (true, Some(index)) => format!("Trapped on {}", TRAPPED[index]),
+                (false, _) => tr("gallery.focus_trap.free")(),
+                (true, None) => tr("gallery.focus_trap.press_tab")(),
+                (true, Some(index)) => filled(
+                    "gallery.focus_trap.trapped_on",
+                    &[("button", tr(TRAPPED[index])())],
+                ),
             })),
     )
 }

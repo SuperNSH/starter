@@ -408,7 +408,9 @@ fn every_language_has_every_string() {
     // before the language (empty for `en.yml` and `zh-CN.yml`).
     let group = |file: &PathBuf| {
         let stem = file.file_stem().and_then(|s| s.to_str()).unwrap_or("");
-        stem.rsplit_once('.').map_or("", |(name, _)| name).to_owned()
+        stem.rsplit_once('.')
+            .map_or("", |(name, _)| name)
+            .to_owned()
     };
     let mut problems = Vec::new();
     for file in &files {

@@ -1,6 +1,8 @@
 //! Keyboard keys and tags: the Kbd mark for shortcuts (default and
 //! outlined) and tags in every tone, outlined, rounded and square.
 
+use crate::store::locale::text as tr;
+
 use super::*;
 
 /// A tone of a tag or an alert: its strong color.
@@ -14,13 +16,14 @@ pub(super) enum Tone {
     Info,
 }
 
+/// Each tone and the key of its tag's label.
 pub(super) const TONES: [(Tone, &str); 6] = [
-    (Tone::Default, "Tag"),
-    (Tone::Secondary, "Secondary"),
-    (Tone::Danger, "Danger"),
-    (Tone::Success, "Success"),
-    (Tone::Warning, "Warning"),
-    (Tone::Info, "Info"),
+    (Tone::Default, "gallery.keys_tags.tag"),
+    (Tone::Secondary, "gallery.keys_tags.secondary"),
+    (Tone::Danger, "gallery.keys_tags.danger"),
+    (Tone::Success, "gallery.keys_tags.success"),
+    (Tone::Warning, "gallery.keys_tags.warning"),
+    (Tone::Info, "gallery.keys_tags.info"),
 ];
 
 impl Tone {
@@ -125,7 +128,7 @@ fn tag(label: &'static str, tone: Tone, outline: bool, corner: Corner) -> impl I
         base.bg(move || tone.color().opacity(0.12))
     };
     base.child(
-        text(label)
+        text(tr(label))
             .text_xs()
             .font_weight(FontWeight::MEDIUM)
             .text_color(move || tone.color()),
@@ -133,7 +136,7 @@ fn tag(label: &'static str, tone: Tone, outline: bool, corner: Corner) -> impl I
 }
 
 fn tag_row(title: &'static str, outline: bool, corner: Corner) -> impl IntoElement {
-    view().gap_1p5().child(text::label(title)).child(
+    view().gap_1p5().child(text::label(tr(title))).child(
         view()
             .flex_row()
             .flex_wrap()
@@ -151,7 +154,7 @@ fn color_tag(label: &'static str, color: fn() -> AdaptiveColor) -> impl IntoElem
         .rounded_md()
         .bg(move || color().opacity(0.15))
         .child(
-            text(label)
+            text(tr(label))
                 .text_xs()
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(color),
@@ -169,11 +172,11 @@ pub(super) fn keys_tags_section() -> impl IntoElement {
         "enter",
     ];
     layout::section(
-        "Keys and tags",
+        tr("gallery.keys_tags.title"),
         view()
             .flex_col()
             .gap_4()
-            .child(text::label("Kbd"))
+            .child(text::label(tr("gallery.keys_tags.kbd")))
             .child(
                 view()
                     .flex_row()
@@ -182,9 +185,7 @@ pub(super) fn keys_tags_section() -> impl IntoElement {
                     .test_id("kbd-default")
                     .children(KEYS.map(|keys| kbd(keys, false))),
             )
-            .child(text::muted(
-                "Outlined: an edge alone, for emphasis on dense surfaces.",
-            ))
+            .child(text::muted(tr("gallery.keys_tags.outlined_note")))
             .child(
                 view()
                     .flex_row()
@@ -193,22 +194,25 @@ pub(super) fn keys_tags_section() -> impl IntoElement {
                     .test_id("kbd-outlined")
                     .children(["cmd-shift-p", "cmd-ctrl-t", "enter"].map(|keys| kbd(keys, true))),
             )
-            .child(tag_row("Tags", false, Corner::Default))
-            .child(tag_row("Outline", true, Corner::Default))
-            .child(tag_row("Rounded", false, Corner::Rounded))
-            .child(tag_row("Square", false, Corner::Square))
+            .child(tag_row("gallery.keys_tags.tags", false, Corner::Default))
+            .child(tag_row("gallery.keys_tags.outline", true, Corner::Default))
+            .child(tag_row("gallery.keys_tags.rounded", false, Corner::Rounded))
+            .child(tag_row("gallery.keys_tags.square", false, Corner::Square))
             .child(
-                view().gap_1p5().child(text::label("Colors")).child(
-                    view()
-                        .flex_row()
-                        .flex_wrap()
-                        .gap_2()
-                        .child(color_tag("Design", || theme().chart_1))
-                        .child(color_tag("Research", || theme().chart_2))
-                        .child(color_tag("Platform", || theme().chart_3))
-                        .child(color_tag("Growth", || theme().chart_4))
-                        .child(color_tag("Support", || theme().chart_5)),
-                ),
+                view()
+                    .gap_1p5()
+                    .child(text::label(tr("gallery.keys_tags.colors")))
+                    .child(
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .gap_2()
+                            .child(color_tag("gallery.keys_tags.design", || theme().chart_1))
+                            .child(color_tag("gallery.keys_tags.research", || theme().chart_2))
+                            .child(color_tag("gallery.keys_tags.platform", || theme().chart_3))
+                            .child(color_tag("gallery.keys_tags.growth", || theme().chart_4))
+                            .child(color_tag("gallery.keys_tags.support", || theme().chart_5)),
+                    ),
             ),
     )
 }

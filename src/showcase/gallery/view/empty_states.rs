@@ -2,6 +2,9 @@
 //! on a muted ground, around an avatar, and a search with no results.
 //! Each says what is missing and offers the one step that fills it.
 
+use crate::store::locale::text as tr;
+
+use super::basics::filled;
 use super::*;
 
 /// The frame of an empty state.
@@ -12,6 +15,7 @@ enum Frame {
     Background,
 }
 
+/// An empty state: `title` and `body` are string keys.
 fn empty(
     frame: Frame,
     mark: AnyElement,
@@ -35,8 +39,8 @@ fn empty(
         Frame::Background => base.bg(move || theme().muted),
     };
     base.child(mark)
-        .child(text::section_title(title))
-        .child(text::muted(body))
+        .child(text::section_title(tr(title)))
+        .child(text::muted(tr(body)))
         .child(
             view()
                 .flex_row()
@@ -62,13 +66,14 @@ fn glyph(symbol: &'static str) -> AnyElement {
         .into_element()
 }
 
+/// A small button labelled by the string under `label`.
 fn action(
     label: &'static str,
     variant: button::ButtonVariant,
     on_press: impl Fn() + 'static,
 ) -> AnyElement {
     button::button_with(
-        label,
+        tr(label),
         variant,
         button::ButtonSize::Small,
         false,
@@ -79,6 +84,7 @@ fn action(
 }
 
 pub(super) fn empty_states_section() -> impl IntoElement {
+    // The keys of the projects' names.
     let projects = signal(Vec::<&'static str>::new());
     let uploads = signal(0_u32);
     let refreshed = signal(0_u32);
@@ -86,7 +92,7 @@ pub(super) fn empty_states_section() -> impl IntoElement {
     let query = signal("roadmap".to_owned());
     let pages = ["Design system", "Website", "Mobile app"];
     layout::section(
-        "Empty states",
+        tr("gallery.empty_states.title"),
         view()
             .flex_col()
             .gap_3()
@@ -97,20 +103,32 @@ pub(super) fn empty_states_section() -> impl IntoElement {
                         empty(
                             Frame::Plain,
                             glyph("▤"),
-                            "No projects yet",
-                            "Create a project, or start from a sample.",
+                            "gallery.empty_states.no_projects",
+                            "gallery.empty_states.no_projects_body",
                             vec![
                                 action(
-                                    "Create project",
+                                    "gallery.empty_states.create_project",
                                     button::ButtonVariant::Primary,
-                                    move || projects.update(|p| p.push("Untitled project")),
+                                    move || {
+                                        projects.update(|p| {
+                                            p.push("gallery.empty_states.untitled_project")
+                                        })
+                                    },
                                 ),
                                 action(
-                                    "Import sample",
+                                    "gallery.empty_states.import_sample",
                                     button::ButtonVariant::Outline,
-                                    move || projects.update(|p| p.push("Starter project")),
+                                    move || {
+                                        projects.update(|p| {
+                                            p.push("gallery.empty_states.starter_project")
+                                        })
+                                    },
                                 ),
-                                link::link_out("https://nsh.dev", "Learn more").into_element(),
+                                link::link_out(
+                                    "https://nsh.dev",
+                                    tr("gallery.empty_states.learn_more"),
+                                )
+                                .into_element(),
                             ],
                         )
                     },
@@ -118,9 +136,16 @@ pub(super) fn empty_states_section() -> impl IntoElement {
                 .otherwise(move || {
                     view()
                         .gap_2()
-                        .child(text::body(move || projects.get().join(", ")))
+                        .child(text::body(move || {
+                            projects
+                                .get()
+                                .into_iter()
+                                .map(|key| tr(key)())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        }))
                         .child(button::button_with(
-                            "Reset example",
+                            tr("gallery.empty_states.reset"),
                             button::ButtonVariant::Ghost,
                             button::ButtonSize::Small,
                             false,
@@ -132,46 +157,56 @@ pub(super) fn empty_states_section() -> impl IntoElement {
             .child(empty(
                 Frame::Outline,
                 glyph("☁"),
-                "Cloud storage is empty",
-                "Upload files to reach them anywhere.",
+                "gallery.empty_states.cloud_empty",
+                "gallery.empty_states.cloud_empty_body",
                 vec![action(
-                    "Upload files…",
+                    "gallery.empty_states.upload",
                     button::ButtonVariant::Outline,
                     move || uploads.update(|n| *n += 1),
                 )],
             ))
             .child(text::muted(move || {
-                format!("Uploads asked: {}", uploads.get())
+                filled(
+                    "gallery.empty_states.uploads",
+                    &[("count", uploads.get().to_string())],
+                )
             }))
             .child(empty(
                 Frame::Background,
                 glyph("🔔"),
-                "No notifications",
-                "You're all caught up. New ones appear here.",
+                "gallery.empty_states.no_notifications",
+                "gallery.empty_states.no_notifications_body",
                 vec![action(
-                    "Refresh",
+                    "gallery.empty_states.refresh",
                     button::ButtonVariant::Outline,
                     move || refreshed.update(|n| *n += 1),
                 )],
             ))
             .child(text::muted(move || {
-                format!("Refreshed {}×", refreshed.get())
+                filled(
+                    "gallery.empty_states.refreshed",
+                    &[("count", refreshed.get().to_string())],
+                )
             }))
             .child(empty(
                 Frame::Plain,
                 avatar::avatar_image(|| None, "Alex Morgan", 44.0).into_element(),
-                "Alex is offline",
-                "Leave a message for Alex to read when they're back.",
+                "gallery.empty_states.offline",
+                "gallery.empty_states.offline_body",
                 vec![action(
-                    "Message Alex",
+                    "gallery.empty_states.message",
                     button::ButtonVariant::Primary,
                     move || messaged.set(true),
                 )],
             ))
             .child(when(messaged, || {
-                text::muted("Message draft opened for Alex")
+                text::muted(tr("gallery.empty_states.draft_opened"))
             }))
-            .child(field::text_field(query, "Search pages…").test_id("empty-search"))
+            .child(
+                field::text_field(query, tr("gallery.empty_states.search")())
+                    .placeholder(tr("gallery.empty_states.search"))
+                    .test_id("empty-search"),
+            )
             .child(dynamic(move || {
                 let hits: Vec<&str> = query.with(|q| {
                     let q = q.trim().to_lowercase();
@@ -184,10 +219,10 @@ pub(super) fn empty_states_section() -> impl IntoElement {
                     empty(
                         Frame::Outline,
                         glyph("⌕"),
-                        "No pages match",
-                        "Try another word, or clear the search.",
+                        "gallery.empty_states.no_match",
+                        "gallery.empty_states.no_match_body",
                         vec![action(
-                            "Clear search",
+                            "gallery.empty_states.clear_search",
                             button::ButtonVariant::Outline,
                             move || query.set(String::new()),
                         )],

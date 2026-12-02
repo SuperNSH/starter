@@ -4,6 +4,7 @@
 
 use nsh_core::element::ImageSrc;
 
+use crate::store::locale::text as tr;
 use crate::ui::icons::lucide;
 
 use super::*;
@@ -136,17 +137,17 @@ pub(super) fn icons_labels_section() -> impl IntoElement {
     let query = signal("doc".to_owned());
     let masked = signal(true);
     let colors: [(&str, Tint); 4] = [
-        ("Muted", || theme().muted_foreground),
-        ("Primary", || theme().primary),
-        ("Danger", || theme().destructive),
-        ("Success", crate::ui::tokens::success),
+        ("gallery.icons_labels.muted", || theme().muted_foreground),
+        ("gallery.icons_labels.primary", || theme().primary),
+        ("gallery.icons_labels.danger", || theme().destructive),
+        ("gallery.icons_labels.success", crate::ui::tokens::success),
     ];
     layout::section(
-        "Icons and labels",
+        tr("gallery.icons_labels.title"),
         view()
             .flex_col()
             .gap_4()
-            .child(text::label("Icons"))
+            .child(text::label(tr("gallery.icons_labels.icons")))
             .child(
                 view()
                     .flex_row()
@@ -181,7 +182,7 @@ pub(super) fn icons_labels_section() -> impl IntoElement {
                             .items_center()
                             .gap_1()
                             .child(icon(CATALOG[4].1, 16.0, color))
-                            .child(text::muted(name))
+                            .child(text::muted(tr(name)))
                     })),
             )
             .child(
@@ -196,14 +197,20 @@ pub(super) fn icons_labels_section() -> impl IntoElement {
                         .selected(move || liked.get())
                         .selected_style(|s| s.bg(move || theme().destructive.opacity(0.15))),
                     )
-                    .child(text::muted(
-                        move || {
-                            if liked.get() { "Liked" } else { "Not liked" }
-                        },
-                    )),
+                    .child(text::muted(move || {
+                        tr(if liked.get() {
+                            "gallery.icons_labels.liked"
+                        } else {
+                            "gallery.icons_labels.not_liked"
+                        })()
+                    })),
             )
-            .child(text::label("Label highlighting"))
-            .child(field::text_field(query, "Search labels").test_id("label-search"))
+            .child(text::label(tr("gallery.icons_labels.highlighting")))
+            .child(
+                field::text_field(query, tr("gallery.icons_labels.search")())
+                    .placeholder(tr("gallery.icons_labels.search"))
+                    .test_id("label-search"),
+            )
             .child(highlighted("Design system documentation", query))
             .child(highlighted("Document history · Shared docs", query))
             .child(highlighted("AAA中文BB", query))
@@ -212,7 +219,7 @@ pub(super) fn icons_labels_section() -> impl IntoElement {
                     .flex_row()
                     .items_center()
                     .gap_2()
-                    .child(text::muted("Available balance"))
+                    .child(text::muted(tr("gallery.icons_labels.balance")))
                     .child(text::body(move || {
                         if masked.get() {
                             "••••••"
@@ -221,7 +228,13 @@ pub(super) fn icons_labels_section() -> impl IntoElement {
                         }
                     }))
                     .child(button::button_with(
-                        move || if masked.get() { "Show" } else { "Hide" },
+                        move || {
+                            tr(if masked.get() {
+                                "gallery.icons_labels.show"
+                            } else {
+                                "gallery.icons_labels.hide"
+                            })()
+                        },
                         button::ButtonVariant::Ghost,
                         button::ButtonSize::Small,
                         false,
