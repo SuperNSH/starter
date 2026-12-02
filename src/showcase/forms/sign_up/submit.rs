@@ -19,15 +19,22 @@ pub(super) fn submit_button(
         ButtonSize::Large,
         move || form.is_submitting(),
         None,
-        move || form.submit(move |values: SignUp| fake_server(values, created)),
+        move || form.submit(move |values: SignUp| create_account(values, created)),
     ))
 }
 
 /// The fake sign-up server: latency, then a field error, else success.
-pub(super) async fn fake_server(
+/// Sends the sign-up; an account made from the draft ends the draft.
+pub(super) async fn create_account(
     values: SignUp,
     created: Signal<Option<String>>,
 ) -> Result<(), SubmitError> {
+    fake_server(values, created).await?;
+    Storage::remove_item(DRAFT_KEY);
+    Ok(())
+}
+
+async fn fake_server(values: SignUp, created: Signal<Option<String>>) -> Result<(), SubmitError> {
     timer(SERVER_LATENCY).await;
     if values.verification_code == "000000" {
         return Err(SubmitError::field(
