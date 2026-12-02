@@ -454,3 +454,16 @@ fn the_multiline_field_keeps_its_four_line_floor() -> Result<(), String> {
     assert!(field.bounds.size.height.0 >= 96.0, "{:?}", field.bounds);
     Ok(())
 }
+
+/// Filters the gallery to the sections matching `query`, as a user types
+/// it into the navigator's search: they come up to the top.
+fn find(app: &mut Headless, query: &str) -> Result<(), String> {
+    app.wait_for("id:gallery-search")?;
+    app.clear("id:gallery-search")?;
+    app.type_text("id:gallery-search", query)
+}
+
+#[path = "gallery/marks.rs"]
+mod marks;
+#[path = "gallery/navigator.rs"]
+mod navigator;
