@@ -26,9 +26,15 @@ pub fn field(
 /// The input frame: min height by target type, the input border, the
 /// focus ring, the caret and placeholder from the theme.
 fn frame(input: Input) -> Input {
+    framed(input, 0.0)
+}
+
+/// The frame with a height floor of at least `floor`: one bound `min_h`,
+/// as a later static one would not replace the bound one.
+fn framed(input: Input, floor: f32) -> Input {
     let touch = !is_desktop();
     input
-        .min_h(move || px(if touch { 44.0 } else { 36.0 }))
+        .min_h(move || px(floor.max(if touch { 44.0 } else { 36.0 })))
         .px_3()
         .py_2()
         .text_sm()
@@ -73,17 +79,19 @@ pub fn password_field(value: Signal<String>, placeholder: impl Into<String>) -> 
 
 /// A multi-line field: it grows with its content from a 4-line floor.
 pub fn multiline_field(value: Signal<String>, placeholder: impl Into<String>) -> Input {
-    frame(
+    framed(
         input()
             .value(move || value.get())
             .on_change(move |text: &str| value.set(text.to_owned()))
             .placeholder(placeholder.into())
-            // 4 lines of 14pt text: the floor a note needs to read as one.
-            .min_h(px(96.0))
             .multiline(true)
             .auto_capitalize(AutoCapitalize::Sentences),
+        MULTILINE_FLOOR,
     )
 }
+
+/// Four lines of 14pt text: the floor a note needs to read as one.
+const MULTILINE_FLOOR: f32 = 96.0;
 
 /// A numeric field: the digits keyboard, values kept as text.
 pub fn numeric_field(value: Signal<String>, placeholder: impl Into<String>) -> Input {
@@ -117,12 +125,11 @@ pub fn password_field_frame(placeholder: impl Into<String>) -> Input {
 /// The multi-line frame, four lines tall at the floor: bind a
 /// `BindField` over it as over [`text_field_frame`].
 pub fn multiline_field_frame(placeholder: impl Into<String>) -> Input {
-    frame(
+    framed(
         input()
             .placeholder(placeholder.into())
-            // 4 lines of 14pt text: the floor a note needs to read as one.
-            .min_h(px(96.0))
             .multiline(true)
             .auto_capitalize(AutoCapitalize::Sentences),
+        MULTILINE_FLOOR,
     )
 }

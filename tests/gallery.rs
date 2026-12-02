@@ -442,3 +442,15 @@ fn the_breadcrumb_walks_back_up_the_path() -> Result<(), String> {
     app.wait_for("id:layout-grid >> text:$48.2k")?;
     Ok(())
 }
+
+#[test]
+fn the_multiline_field_keeps_its_four_line_floor() -> Result<(), String> {
+    let mut app = start();
+    app.wait_for("text:A few lines about you")?;
+    let field = app
+        .screen()
+        .layout("text:A few lines about you")?
+        .ok_or("the bio field shows")?;
+    assert!(field.bounds.size.height.0 >= 96.0, "{:?}", field.bounds);
+    Ok(())
+}
