@@ -159,6 +159,26 @@ fn sections(
             charts_section,
         ),
         entry(
+            "Theme colors",
+            "theme color browser tree category token swatch copy",
+            theme_colors_section,
+        ),
+        entry(
+            "Shimmer",
+            "shimmer loading highlight sweep",
+            shimmer_section,
+        ),
+        entry(
+            "Empty states",
+            "empty state blank no results outline background avatar",
+            empty_states_section,
+        ),
+        entry(
+            "Alerts and hover cards",
+            "alert banner alert dialog confirm permission hover card timing",
+            alerts_section,
+        ),
+        entry(
             "Progress and spinners",
             "circular ring spinner loading button progress",
             rings_section,
@@ -281,11 +301,13 @@ pub fn gallery_page() -> impl IntoElement {
         }))
 }
 
+mod alerts;
 mod basics;
 mod button_groups;
 mod charts;
 mod code_editor;
 mod company_list;
+mod empty_states;
 mod focus_trap;
 mod icons_labels;
 mod input_groups;
@@ -300,21 +322,25 @@ mod navigator;
 mod pickers_more;
 mod ratings;
 mod rings;
+mod shimmer;
 mod stepper;
 mod stream;
 mod surfaces;
 mod tab_styles;
 mod tables_more;
 mod text_more;
+mod theme_colors;
 mod theme_tokens;
 mod tokens;
 mod toolbar;
 
+use alerts::*;
 use basics::*;
 use button_groups::*;
 use charts::*;
 use code_editor::*;
 use company_list::*;
+use empty_states::*;
 use focus_trap::*;
 use icons_labels::*;
 use input_groups::*;
@@ -328,11 +354,13 @@ use messaging::*;
 use pickers_more::*;
 use ratings::*;
 use rings::*;
+use shimmer::*;
 use stream::*;
 use surfaces::*;
 use tab_styles::*;
 use tables_more::*;
 use text_more::*;
+use theme_colors::*;
 use theme_tokens::*;
 use tokens::*;
 use toolbar::*;

@@ -465,6 +465,8 @@ fn find(app: &mut Headless, query: &str) -> Result<(), String> {
 
 #[path = "gallery/buttons.rs"]
 mod buttons;
+#[path = "gallery/feedback.rs"]
+mod feedback;
 #[path = "gallery/inputs.rs"]
 mod inputs;
 #[path = "gallery/marks.rs"]
