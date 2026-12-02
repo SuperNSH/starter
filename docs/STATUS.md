@@ -8,10 +8,12 @@ is unverified. Every area updates its own section as it lands work.
 
 Closed the gaps the first pass left: live multiuser (`tools/collab-server`, native and browser WebSocket), real audio in Music and the Audio clip player, JPEG and the phone layout in the image editor, real system values (`src/native/system/`, including Bluetooth, Focus and brightness on macOS), the notch floater, click-through and always-on-top windows, a click-through desktop clock.
 
-- Gates on the merged tree: fmt 0; clippy 0 (`--all-targets`; `--lib` for wasm32, aarch64-apple-ios-sim and x86_64-pc-windows-gnu); `cargo test` 552 passed; collab-server 5 passed; `nsh check`, `nsh build` with no warning; smoke `app` 2, `pages` 1 (30 pages), `vision/showcase_light` 1; remote-screen 9/9.
+- NSH 0.8.0: `Cargo.toml` pins `nsh-core`, `nsh-base` and `nsh-engine` at 0.8.0, and `.github/workflows/ci.yml` sets `NSH_VERSION: v0.8.0`. The sections below were measured on the versions they name.
+- Evidence: `docs/evidence` is 131M (`du -sh docs/evidence` at 4036af6; this includes untracked smoke PNGs under `docs/evidence/shell/smoke/`) and has 1003 tracked files (`git ls-files docs/evidence | wc -l`).
+- Gates: not run for this docs update (no test or build was run). Static count at 4036af6: 742 `#[test]` functions, 3 ignored (`grep -rn "#\[test\]" tests src | wc -l`, `grep -rn "#\[ignore" tests src | wc -l`). The last measured run (fmt, clippy, `cargo test`, `nsh check`, `nsh build`, the smoke suites, remote-screen) is not recorded here, so its pass counts are not repeated.
 - End to end: the native engines and headless Chrome (`tests/vision/multiuser_live.test.tsx`) synced through the real collab server.
 - Real on this Mac (read only): battery, volume, Wi-Fi, low power mode, brightness 25 % (DisplayServices). Bluetooth and Focus read only after the user's press; not pressed in any test, so their prompts and values are unverified.
-- Platform runs: macOS (dark and light), iOS simulator and web passed before this pass's last merges; Android: see below.
+- Platform runs: macOS (dark and light), iOS simulator and web passed before this pass's last merges; Android: see the "0.6.0 device runs (2026-11-19)" section below, the latest Android run recorded in this file.
 - Not verified: hearing the audio (tests use a fake speaker), a real brightness write, Bluetooth and Focus after the prompts, the notch floater's look (only open and close were tested), iOS with the Communication Notifications entitlement on a device, Windows and Linux at run time.
 - Out: Wayland layer-shell widgets (NSH's Linux backend has no layer-shell and keeps its GTK windows private).
 
@@ -176,7 +178,7 @@ New tests seen to fail once: `tests/home.rs` (Home skipping a page; `nav_tile` i
 
 ## Lists area audit notes (round 2)
 
-- Wrapper gap kept local: `src/features/lists/calendar_view.rs` does NOT
+- Wrapper gap kept local: `src/showcase/lists/calendar_view.rs` does NOT
   use `ui::pickers::calendar_of`, because that wrapper hardcodes its own
   `render_item` (it labels weekdays and months with bare numbers, so the
   month header would read "11" instead of "November 2026"), takes no
@@ -199,7 +201,7 @@ New tests seen to fail once: `tests/home.rs` (Home skipping a page; `nav_tile` i
 
 ## Lists and data views
 
-- Done: All nine deliverables in `src/features/lists/` — `Table` semantics
+- Done: All nine deliverables in `src/showcase/lists/` — `Table` semantics
   parts over an order book plus a sectioned list with sticky headers
   (orders.rs), `DataTable` over 3,000 deterministic quotes with app-side
   sorting, a fixed symbol column and stripes on `ui::table::data_table_of`
@@ -219,7 +221,7 @@ New tests seen to fail once: `tests/home.rs` (Home skipping a page; `nav_tile` i
   older loader + mounted-run span check, calendar selection + refused
   weekend, pager rows) on the manual clock, final run after the audit
   fixes; scoped `cargo clippy --all-targets` — no findings in
-  `src/features/lists/**` or `tests/lists.rs`; scoped `cargo fmt --check`
+  `src/showcase/lists/**` or `tests/lists.rs`; scoped `cargo fmt --check`
   clean for the area's files; `tsc -p tsconfig.json` exit 0 covering
   `vision/lists.test.tsx`; two audit rounds — r1 six findings (the
   chat-loader HIGH window bug, missing loader tests, calendar/input
