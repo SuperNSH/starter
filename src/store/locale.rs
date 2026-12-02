@@ -56,3 +56,27 @@ pub fn text(key: &'static str) -> impl Fn() -> String {
         t!(key).to_string()
     }
 }
+
+/// The strings under `keys`, as the `'static` list a control with fixed
+/// labels takes (`ui::tabs::tab_bar`). Tracked: called inside `dynamic`,
+/// it rebuilds the control in a new language. Each language's list is
+/// made once and kept, so switching back and forth allocates nothing new.
+pub fn static_labels(keys: &'static [&'static str]) -> &'static [&'static str] {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, PoisonError};
+
+    type Kept = HashMap<(String, String), &'static [&'static str]>;
+    static KEPT: Mutex<Option<Kept>> = Mutex::new(None);
+    app_locale();
+    let code = rust_i18n::locale().to_string();
+    let mut kept = KEPT.lock().unwrap_or_else(PoisonError::into_inner);
+    kept.get_or_insert_with(HashMap::new)
+        .entry((code, keys.join("\n")))
+        .or_insert_with(|| {
+            let labels: Vec<&'static str> = keys
+                .iter()
+                .map(|key| &*Box::leak(t!(*key).into_owned().into_boxed_str()))
+                .collect();
+            Box::leak(labels.into_boxed_slice())
+        })
+}
