@@ -73,8 +73,9 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Image> {
     if !matches!(hd.depth, 1 | 2 | 4 | 8 | 16) || (hd.depth < 8 && channels != 1) {
         return Err("an unsupported PNG bit depth");
     }
-    let raw = inflate::zlib(&idat)?;
     let stride = (hd.w as usize * bits).div_ceil(8);
+    // Each row is its filter byte and `stride` bytes: no more is needed.
+    let raw = inflate::zlib(&idat, (stride + 1) * hd.h as usize)?;
     let bpp = bits.div_ceil(8);
     let rows = unfilter(&raw, stride, bpp, hd.h as usize)?;
     let mut img = Image::filled(hd.w, hd.h, [0; 4]);

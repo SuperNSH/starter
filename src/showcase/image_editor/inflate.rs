@@ -91,7 +91,9 @@ impl Bits<'_> {
 }
 
 /// The bytes a zlib stream holds (the checksum is not checked).
-pub(crate) fn zlib(data: &[u8]) -> Result<Vec<u8>> {
+/// The bytes a zlib stream holds, refused past `max` of them so a small
+/// file cannot ask for a huge buffer.
+pub(crate) fn zlib(data: &[u8], max: usize) -> Result<Vec<u8>> {
     if data.len() < 2
         || data[0] & 0x0f != 8
         || (u16::from(data[0]) << 8 | u16::from(data[1])) % 31 != 0
@@ -101,11 +103,11 @@ pub(crate) fn zlib(data: &[u8]) -> Result<Vec<u8>> {
     if data[1] & 0x20 != 0 {
         return Err("a preset dictionary");
     }
-    inflate(&data[2..])
+    inflate(&data[2..], max)
 }
 
 /// The bytes a raw DEFLATE stream holds.
-pub(crate) fn inflate(data: &[u8]) -> Result<Vec<u8>> {
+pub(crate) fn inflate(data: &[u8], max: usize) -> Result<Vec<u8>> {
     let mut s = Bits {
         data,
         pos: 0,
@@ -128,13 +130,17 @@ pub(crate) fn inflate(data: &[u8]) -> Result<Vec<u8>> {
                     &mut out,
                     &Huffman::new(&lengths),
                     &Huffman::new(&[5; 30]),
+                    max,
                 )?;
             }
             2 => {
                 let (lit, dist) = dynamic(&mut s)?;
-                codes(&mut s, &mut out, &lit, &dist)?;
+                codes(&mut s, &mut out, &lit, &dist, max)?;
             }
             _ => return Err("a bad block type"),
+        }
+        if out.len() > max {
+            return Err("more data than the image holds");
         }
         if last {
             return Ok(out);
@@ -193,7 +199,7 @@ fn dynamic(s: &mut Bits) -> Result<(Huffman, Huffman)> {
     ))
 }
 
-fn codes(s: &mut Bits, out: &mut Vec<u8>, lit: &Huffman, dist: &Huffman) -> Result<()> {
+fn codes(s: &mut Bits, out: &mut Vec<u8>, lit: &Huffman, dist: &Huffman, max: usize) -> Result<()> {
     loop {
         let sym = s.decode(lit)? as usize;
         match sym {
@@ -212,6 +218,9 @@ fn codes(s: &mut Bits, out: &mut Vec<u8>, lit: &Huffman, dist: &Huffman) -> Resu
                 let back = DIST_BASE[d] as usize + s.bits(DIST_EXTRA[d] as u32)? as usize;
                 if back > out.len() {
                     return Err("a distance before the start");
+                }
+                if out.len() + len > max {
+                    return Err("more data than the image holds");
                 }
                 let from = out.len() - back;
                 // The copy may overlap what it writes: byte by byte.
@@ -233,7 +242,7 @@ mod tests {
         let data = [
             0x78, 0x01, 0x01, 0x05, 0x00, 0xfa, 0xff, b'h', b'e', b'l', b'l', b'o', 0, 0, 0, 0,
         ];
-        assert_eq!(zlib(&data).expect("inflates"), b"hello");
+        assert_eq!(zlib(&data, 64).expect("inflates"), b"hello");
     }
 
     #[test]
@@ -242,13 +251,23 @@ mod tests {
         let data = [
             0x78, 0x9c, 0x4b, 0x4c, 0x4a, 0x4e, 0x84, 0x21, 0x00, 0x1d, 0xe0, 0x04, 0x99,
         ];
-        assert_eq!(zlib(&data).expect("inflates"), b"abcabcabcabc");
+        assert_eq!(zlib(&data, 64).expect("inflates"), b"abcabcabcabc");
     }
 
     #[test]
     fn broken_streams_are_errors() {
-        assert!(zlib(&[0x78]).is_err());
-        assert!(zlib(&[0x00, 0x00, 0x00]).is_err());
-        assert!(zlib(&[0x78, 0x9c, 0x4b, 0x4c]).is_err());
+        assert!(zlib(&[0x78], 64).is_err());
+        assert!(zlib(&[0x00, 0x00, 0x00], 64).is_err());
+        assert!(zlib(&[0x78, 0x9c, 0x4b, 0x4c], 64).is_err());
+    }
+
+    #[test]
+    fn a_stream_past_the_cap_is_refused() {
+        // `zlib.compress(b"abcabcabcabc")`: 12 bytes out, over a cap of 8.
+        let data = [
+            0x78, 0x9c, 0x4b, 0x4c, 0x4a, 0x4e, 0x84, 0x21, 0x00, 0x1d, 0xe0, 0x04, 0x99,
+        ];
+        assert!(zlib(&data, 8).is_err());
+        assert!(zlib(&data, 12).is_ok());
     }
 }
