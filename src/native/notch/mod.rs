@@ -15,11 +15,11 @@ mod geometry;
 mod macos;
 
 #[cfg(target_os = "macos")]
-pub use macos::register as register_macos;
-#[cfg(target_os = "macos")]
 pub(crate) use geometry::cpu_percent;
 #[cfg(target_os = "macos")]
 pub(crate) use macos::cpu_ticks;
+#[cfg(target_os = "macos")]
+pub use macos::register as register_macos;
 
 /// The bridge's name among the native components.
 pub const BRIDGE: &str = "starter.notch";
