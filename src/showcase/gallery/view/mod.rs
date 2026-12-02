@@ -13,6 +13,179 @@ use crate::ui::{
     toast, tree,
 };
 
+/// Every section, in order: the navigator filters and reveals them.
+fn sections(
+    open_dialog: Signal<bool>,
+    open_sheet: Signal<bool>,
+    open_form_sheet: Signal<bool>,
+    open_full_dialog: Signal<bool>,
+    deletable: Signal<bool>,
+) -> Vec<navigator::Entry> {
+    use navigator::entry;
+    vec![
+        entry("Buttons", "press variant size disabled", buttons_section),
+        entry(
+            "Native controls",
+            "system uikit appkit switch segmented",
+            native_section,
+        ),
+        entry(
+            "Choices from a list",
+            "select combobox fruit tags",
+            choices_section,
+        ),
+        entry(
+            "Text and marks",
+            "title body badge skeleton code",
+            text_section,
+        ),
+        entry("Fields", "input text password multiline", fields_section),
+        entry("Controls", "switch checkbox radio slider", controls_section),
+        entry(
+            "Selection and toggles",
+            "tabs toggle toolbar avatar",
+            selection_section,
+        ),
+        entry("Navigation rows", "nav list row", nav_rows_section),
+        entry(
+            "Pickers",
+            "date calendar time number otp color",
+            pickers_section,
+        ),
+        entry(
+            "Overlays",
+            "menu popover tooltip dialog sheet toast command",
+            move || {
+                overlays_section(
+                    open_dialog,
+                    open_sheet,
+                    open_form_sheet,
+                    open_full_dialog,
+                    deletable,
+                )
+            },
+        ),
+        entry("Data views", "table data tree pagination", data_section),
+        entry(
+            "Surfaces",
+            "card accordion collapsible carousel resizable dock",
+            surfaces_section,
+        ),
+        entry("Link and scroll bar", "link url scrollbar", link_section),
+        entry("Layout", "breadcrumb group stat split", layout_section),
+        entry(
+            "Loading",
+            "spinner progress skeleton empty",
+            loading_section,
+        ),
+        entry("Messaging", "chat bubble reply", messaging_section),
+        entry("Media", "avatar image attachment", media_section),
+        entry("Markdown", "markdown preview source", markdown_section),
+        entry("Theme", "token color radius type spacing", theme_section),
+        entry(
+            "Keys and tags",
+            "kbd shortcut keyboard tag outline rounded square",
+            keys_tags_section,
+        ),
+        entry(
+            "Button menus and groups",
+            "split dropdown menu group segmented selection",
+            button_groups_section,
+        ),
+        entry(
+            "Icons and labels",
+            "icon lucide size label highlight mask",
+            icons_labels_section,
+        ),
+        entry(
+            "Toolbar",
+            "toolbar mixed controls select search toggle",
+            toolbar_section,
+        ),
+        entry(
+            "Rating and sliders",
+            "rating stars range slider vertical logarithmic",
+            ratings_section,
+        ),
+        entry(
+            "Input groups and steps",
+            "input group prefix suffix addon stepper wizard steps",
+            input_groups_section,
+        ),
+        entry(
+            "Token input",
+            "token mention command composer reference",
+            tokens_section,
+        ),
+        entry(
+            "More pickers",
+            "combobox limit select group grouped",
+            pickers_more_section,
+        ),
+        entry(
+            "Descriptions and markers",
+            "description list marker highlight clamp lines text view",
+            text_more_section,
+        ),
+        entry("Focus trap", "focus trap tab keyboard", focus_trap_section),
+        entry(
+            "Code editor",
+            "editor large text go to line soft wrap",
+            code_editor_section,
+        ),
+        entry(
+            "Streaming markdown",
+            "stream markdown fade copy block",
+            stream_section,
+        ),
+        entry(
+            "Sectioned list",
+            "list section search lazy load more companies sticky",
+            company_list_section,
+        ),
+        entry(
+            "Trees and tables",
+            "tree keyboard table bordered caption footer invoices",
+            tables_more_section,
+        ),
+        entry(
+            "Tab styles and carousels",
+            "tabs underline pill outline segmented carousel vertical looping",
+            tab_styles_section,
+        ),
+        entry(
+            "Charts",
+            "chart candlestick radar stacked bar plot",
+            charts_section,
+        ),
+        entry(
+            "Theme colors",
+            "theme color browser tree category token swatch copy",
+            theme_colors_section,
+        ),
+        entry(
+            "Shimmer",
+            "shimmer loading highlight sweep",
+            shimmer_section,
+        ),
+        entry(
+            "Empty states",
+            "empty state blank no results outline background avatar",
+            empty_states_section,
+        ),
+        entry(
+            "Alerts and hover cards",
+            "alert banner alert dialog confirm permission hover card timing",
+            alerts_section,
+        ),
+        entry(
+            "Progress and spinners",
+            "circular ring spinner loading button progress",
+            rings_section,
+        ),
+    ]
+}
+
 /// The UI gallery page.
 pub fn gallery_page() -> impl IntoElement {
     let open_dialog = signal(false);
@@ -35,31 +208,13 @@ pub fn gallery_page() -> impl IntoElement {
                             "Every control of the app's own library, with its states. \
                          Hover, press, focus and disable each one.",
                         ))
-                        .child(buttons_section())
-                        .child(native_section())
-                        .child(choices_section())
-                        .child(text_section())
-                        .child(fields_section())
-                        .child(controls_section())
-                        .child(selection_section())
-                        .child(nav_rows_section())
-                        .child(pickers_section())
-                        .child(overlays_section(
+                        .child(navigator::navigated(sections(
                             open_dialog,
                             open_sheet,
                             open_form_sheet,
                             open_full_dialog,
                             deletable,
-                        ))
-                        .child(data_section())
-                        .child(surfaces_section())
-                        .child(link_section())
-                        .child(layout_section())
-                        .child(loading_section())
-                        .child(messaging_section())
-                        .child(media_section())
-                        .child(markdown_section())
-                        .child(theme_section()),
+                        ))),
                 ),
         )
         .child(toast::toast_host())
@@ -146,22 +301,66 @@ pub fn gallery_page() -> impl IntoElement {
         }))
 }
 
+mod alerts;
 mod basics;
+mod button_groups;
+mod charts;
+mod code_editor;
+mod company_list;
+mod empty_states;
+mod focus_trap;
+mod icons_labels;
+mod input_groups;
 mod inputs;
+mod keys_tags;
 mod layout_parts;
 mod loading;
 mod markdown_view;
 mod media;
 mod messaging;
+mod navigator;
+mod pickers_more;
+mod ratings;
+mod rings;
+mod shimmer;
+mod stepper;
+mod stream;
 mod surfaces;
+mod tab_styles;
+mod tables_more;
+mod text_more;
+mod theme_colors;
 mod theme_tokens;
+mod tokens;
+mod toolbar;
 
+use alerts::*;
 use basics::*;
+use button_groups::*;
+use charts::*;
+use code_editor::*;
+use company_list::*;
+use empty_states::*;
+use focus_trap::*;
+use icons_labels::*;
+use input_groups::*;
 use inputs::*;
+use keys_tags::*;
 use layout_parts::*;
 use loading::*;
 use markdown_view::*;
 use media::*;
 use messaging::*;
+use pickers_more::*;
+use ratings::*;
+use rings::*;
+use shimmer::*;
+use stream::*;
 use surfaces::*;
+use tab_styles::*;
+use tables_more::*;
+use text_more::*;
+use theme_colors::*;
 use theme_tokens::*;
+use tokens::*;
+use toolbar::*;

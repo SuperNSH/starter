@@ -5,7 +5,7 @@
 use super::super::markdown::{Block, Inline, parse};
 use super::*;
 
-const SAMPLE: &str = "# Release notes\n\n\
+pub(super) const SAMPLE: &str = "# Release notes\n\n\
 Version **2.4** brings *faster* lists and a new `virtual_list` cache. \
 Read the [NSH docs](https://nsh.dev) for details.\n\n\
 ## Highlights\n\n\
@@ -53,7 +53,7 @@ fn body(inlines: Vec<Inline>) -> impl IntoElement {
     runs(inlines, Text::text_sm, FontWeight::NORMAL)
 }
 
-fn block(b: Block) -> AnyElement {
+pub(super) fn block(b: Block) -> AnyElement {
     match b {
         Block::Heading(level, inlines) => {
             let size: fn(Text) -> Text = match level {

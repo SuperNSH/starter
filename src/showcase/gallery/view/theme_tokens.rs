@@ -6,7 +6,7 @@ use super::*;
 
 /// Every color token the app's theme defines (shadcn's and the app's own),
 /// in groups.
-const TOKENS: [(&str, &[&str]); 5] = [
+pub(super) const TOKENS: [(&str, &[&str]); 5] = [
     (
         "Surfaces",
         &[
@@ -72,12 +72,12 @@ const TOKENS: [(&str, &[&str]); 5] = [
 /// A step of the type scale: the style it sets on a text.
 type Size = fn(Text) -> Text;
 
-fn token(name: &'static str) -> AdaptiveColor {
+pub(super) fn token(name: &'static str) -> AdaptiveColor {
     theme().color(name).unwrap_or(AdaptiveColor::TRANSPARENT)
 }
 
 /// A token's value now, as hue, saturation and lightness.
-fn value(name: &'static str) -> String {
+pub(super) fn value(name: &'static str) -> String {
     let c = color(token(name));
     format!(
         "{:.0}° {:.0}% {:.0}%",
