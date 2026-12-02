@@ -6,8 +6,9 @@
 use std::{sync::Arc, time::Duration};
 
 use nsh_core::{
-    Size,
+    ImageData, Size,
     audio::{AudioBackend, AudioCommand, AudioError, AudioEvent, AudioSink},
+    picker::PickedFile,
     prelude::*,
 };
 use nsh_engine::{Clock, EngineConfig, Root};
@@ -459,5 +460,69 @@ fn the_microphone_feeds_the_meter_and_reports_a_refusal() -> Result<(), String> 
         "text:Microphone unavailable: {}",
         ErrorKind::PermissionDenied.message()
     ))?;
+    Ok(())
+}
+
+/// `seconds` of a 220 Hz tone as a mono 16-bit WAV at 8 kHz.
+fn tone_wav(seconds: u32) -> Vec<u8> {
+    let rate = 8_000_u32;
+    let frames = rate * seconds;
+    let mut out = Vec::new();
+    for chunk in [
+        &b"RIFF"[..],
+        &(36 + frames * 2).to_le_bytes(),
+        b"WAVEfmt ",
+        &16_u32.to_le_bytes(),
+        &1_u16.to_le_bytes(),
+        &1_u16.to_le_bytes(),
+        &rate.to_le_bytes(),
+        &(rate * 2).to_le_bytes(),
+        &2_u16.to_le_bytes(),
+        &16_u16.to_le_bytes(),
+        b"data",
+        &(frames * 2).to_le_bytes(),
+    ] {
+        out.extend_from_slice(chunk);
+    }
+    for n in 0..frames {
+        let s = (n as f32 / rate as f32 * 220.0 * std::f32::consts::TAU).sin() * 8_000.0;
+        out.extend_from_slice(&(s as i16).to_le_bytes());
+    }
+    out
+}
+
+#[test]
+fn an_opened_file_draws_and_plays_in_pieces_and_a_bad_one_says_why() -> Result<(), String> {
+    let mut app = app();
+    let mut answers = vec![
+        PickedFile::new("notes.txt", "", ImageData::new(b"hello".to_vec())),
+        PickedFile::new("tone.wav", "", ImageData::new(tone_wav(10))),
+    ];
+    app.on_pick(move |_| answers.pop().into_iter().collect());
+    app.wait_for("id:audio-file >> text:Bundled voice clip · 8000 Hz · mono")?;
+    app.press("label:Open audio file")?;
+    app.wait_for("id:audio-file >> text:tone.wav · 8000 Hz · mono")?;
+    app.wait_for("text:0.00 s of 10.00 s")?;
+    app.press("role:button[Play]")?;
+    app.run_for(Duration::from_millis(100))?;
+    let calls = |app: &Headless| {
+        app.audio_calls()
+            .iter()
+            .map(|c| c.command)
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    assert_eq!(calls(&app), "load play", "the first piece plays");
+    // A second before the piece ends the next loads; at its end it plays.
+    app.run_for(Duration::from_millis(3_500))?;
+    assert_eq!(calls(&app), "load play load");
+    app.run_for(Duration::from_secs(1))?;
+    assert_eq!(calls(&app), "load play load stop unload play");
+    app.wait_for("text:/^4\\.[56]\\d s of 10\\.00 s$/")?;
+    app.press("label:Open audio file")?;
+    app.wait_for(
+        "id:audio-file >> text:notes.txt did not open: not an audio file this page reads (WAV, FLAC, MP3, Ogg)",
+    )?;
+    app.wait_for("text:/ of 10\\.00 s$/")?;
     Ok(())
 }

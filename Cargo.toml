@@ -28,6 +28,7 @@ getrandom = "0.4"
 sha2 = "0.10.9"
 url = "2.5"
 zeroize = "1.8"
+symphonia = { version = "0.5.5", default-features = false, features = ["flac", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }

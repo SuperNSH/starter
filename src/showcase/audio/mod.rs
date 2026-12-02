@@ -5,6 +5,7 @@
 //!
 //! Test: `tests/audio.rs`.
 
+mod decode;
 mod dsp;
 mod live;
 mod mic;
