@@ -8,7 +8,8 @@ use nsh_core::prelude::*;
 use super::composer::composer;
 use super::markdown::preview;
 use super::messages::conversation;
-use super::state::{Chat, Conversation};
+use super::state::{Chat, Conversation, UNTITLED};
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     dialog::confirm_destructive,
@@ -72,9 +73,9 @@ fn conversation_list(chat: Chat, opened: impl Fn() + Copy + 'static) -> impl Int
                 .justify_between()
                 .px_3()
                 .py_2()
-                .child(text::section_title("Chats"))
+                .child(text::section_title(locale::text("ai_chat.chats")))
                 .child(button_with(
-                    "New chat",
+                    locale::text("ai_chat.new_chat"),
                     ButtonVariant::Outline,
                     ButtonSize::Small,
                     false,
@@ -109,7 +110,7 @@ fn conversation_row(
                 .iter()
                 .rev()
                 .find(|m| !m.text.is_empty())
-                .map_or_else(|| "No messages yet".to_owned(), |m| preview(&m.text))
+                .map_or_else(locale::text("ai_chat.no_messages"), |m| preview(&m.text))
         })
     };
     nsh_base::button()
@@ -129,7 +130,7 @@ fn conversation_row(
         .selected_style(|s| s.bg(move || theme().accent))
         .focus(|s| s.outline(px(2.0)).outline_color(move || theme().ring))
         .child(
-            text(move || c.with(|c| c.title.clone()))
+            text(move || c.with(|c| shown_title(&c.title)))
                 .text_sm()
                 .font_weight(FontWeight::MEDIUM)
                 .number_of_lines(1)
@@ -141,6 +142,16 @@ fn conversation_row(
                 .number_of_lines(1)
                 .text_color(move || theme().muted_foreground),
         )
+}
+
+/// A conversation's title as shown: the untitled placeholder translates,
+/// a title the user gave or one taken from a prompt does not.
+fn shown_title(title: &str) -> String {
+    if title == UNTITLED {
+        locale::text("ai_chat.untitled")()
+    } else {
+        title.to_owned()
+    }
 }
 
 /// The open conversation: its header, the messages, the composer.
@@ -170,7 +181,7 @@ fn header(chat: Chat, listing: Option<Signal<bool>>) -> impl IntoElement {
         .border_color(move || theme().border)
         .children(listing.map(|listing| {
             button_with(
-                "Chats",
+                locale::text("ai_chat.chats"),
                 ButtonVariant::Ghost,
                 ButtonSize::Small,
                 false,
@@ -188,14 +199,14 @@ fn header(chat: Chat, listing: Option<Signal<bool>>) -> impl IntoElement {
                         .items_center()
                         .gap_2()
                         .child(
-                            text_field(name, "Chat name")
+                            text_field(name, locale::text("ai_chat.chat_name")())
                                 .test_id("ai_chat-rename")
                                 .submit_behavior(SubmitBehavior::Submit)
                                 .on_submit(move |_: &str| save())
                                 .flex_1(),
                         )
                         .child(button_with(
-                            "Save",
+                            locale::text("ai_chat.save"),
                             ButtonVariant::Primary,
                             ButtonSize::Small,
                             false,
@@ -203,7 +214,7 @@ fn header(chat: Chat, listing: Option<Signal<bool>>) -> impl IntoElement {
                             save,
                         ))
                         .child(button_with(
-                            "Cancel",
+                            locale::text("ai_chat.cancel"),
                             ButtonVariant::Ghost,
                             ButtonSize::Small,
                             false,
@@ -219,7 +230,7 @@ fn header(chat: Chat, listing: Option<Signal<bool>>) -> impl IntoElement {
                     .items_center()
                     .gap_1()
                     .child(
-                        text(move || chat.title())
+                        text(move || shown_title(&chat.title()))
                             .test_id("ai_chat-title")
                             .flex_1()
                             .text_base()
@@ -227,7 +238,7 @@ fn header(chat: Chat, listing: Option<Signal<bool>>) -> impl IntoElement {
                             .number_of_lines(1),
                     )
                     .child(button_with(
-                        "Rename",
+                        locale::text("ai_chat.rename"),
                         ButtonVariant::Ghost,
                         ButtonSize::Small,
                         false,
@@ -238,7 +249,7 @@ fn header(chat: Chat, listing: Option<Signal<bool>>) -> impl IntoElement {
                         },
                     ))
                     .child(button_with(
-                        "Delete",
+                        locale::text("ai_chat.delete"),
                         ButtonVariant::Ghost,
                         ButtonSize::Small,
                         false,
