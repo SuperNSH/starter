@@ -348,6 +348,13 @@ fn a_reverted_edit_rewrites_the_draft() {
 const SEEDED_DRAFT: &str = r#"{"email":"","username":"","phone":"","referral":"","birth_date":"2011-11-11","meeting_time":"09:30","region":null,"interests":[],"plan":null,"terms":false,"newsletter":false,"age":21.0,"favorite_color":"","budget":null,"bio":""}"#;
 
 #[test]
+fn a_swatch_picks_its_color() {
+    let mut app = start(seeded_storage(&[]));
+    app.press("label:Swatch 1").unwrap();
+    app.wait_for("text:/^#[0-9a-fA-F]{6}/").unwrap();
+}
+
+#[test]
 fn the_draft_autosaves_and_restores() {
     let storage = seeded_storage(&[]);
     {
