@@ -50,6 +50,7 @@ pub(crate) struct Stage {
     /// The selection box being dragged out, in screen points.
     pub band: Signal<Option<Rect>>,
     pub tool: Signal<Tool>,
+    /// The timing line; on by default only in debug builds, as gpui-starter's.
     pub hud: Signal<bool>,
     flight: Signal<Option<Flight>>,
     rng: Stored<Rng>,
@@ -73,7 +74,7 @@ impl Stage {
             selection: signal(Vec::new()),
             band: signal(None),
             tool: signal(Tool::Pan),
-            hud: signal(true),
+            hud: signal(cfg!(debug_assertions)),
             flight: signal(None),
             rng: stored(Rng::new(7)),
             cluster: stored(0),
