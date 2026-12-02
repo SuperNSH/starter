@@ -146,9 +146,33 @@ pub(crate) fn parse(source: &str) -> Result<Mesh, String> {
     Ok(mesh)
 }
 
+/// The mesh's extent along x, y and z (zero for no vertices).
+pub(crate) fn extent(mesh: &Mesh) -> [f32; 3] {
+    let mut lo = [f32::INFINITY; 3];
+    let mut hi = [f32::NEG_INFINITY; 3];
+    for v in &mesh.vertices {
+        for ((lo, hi), x) in lo.iter_mut().zip(hi.iter_mut()).zip(v) {
+            *lo = lo.min(*x);
+            *hi = hi.max(*x);
+        }
+    }
+    std::array::from_fn(|axis| (hi[axis] - lo[axis]).max(0.0))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_extent_spans_every_axis() {
+        assert_eq!(extent(&parse(CUBE).unwrap()), [2.0, 2.0, 2.0]);
+        assert_eq!(extent(&parse(PYRAMID).unwrap()), [2.0, 2.0, 2.0]);
+        let empty = Mesh {
+            vertices: Vec::new(),
+            triangles: Vec::new(),
+        };
+        assert_eq!(extent(&empty), [0.0, 0.0, 0.0]);
+    }
 
     fn sub(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
         [a[0] - b[0], a[1] - b[1], a[2] - b[2]]

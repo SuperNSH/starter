@@ -230,3 +230,52 @@ fn a_test_panic_writes_a_crash_report_and_the_app_runs_on() -> Result<(), String
     std::fs::remove_dir_all(&dir).unwrap();
     Ok(())
 }
+
+#[test]
+fn divide_by_zero_and_out_of_bounds_are_caught_by_the_boundary() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:Price: $12.00")?;
+    app.press("Divide by zero")?;
+    app.wait_for("id:errors-fallback >> text:/attempt to divide by zero/")?;
+    app.press("label:Reset the widget")?;
+    app.wait_for("text:Price: $12.00")?;
+    app.press("Index out of bounds")?;
+    app.wait_for(
+        "id:errors-fallback >> text:/index out of bounds: the len is 1 but the index is 3/",
+    )?;
+    app.press("label:Reset the widget")?;
+    app.wait_for("text:Price: $12.00")?;
+    app.wait_for("text:/attempt to divide by zero/")?;
+    Ok(())
+}
+
+#[test]
+fn a_missing_file_shows_an_app_error_and_its_os_cause() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:Nothing read yet.")?;
+    app.press("Read a missing file")?;
+    app.wait_for("id:errors-fs-chain >> text:Could not load the saved settings")?;
+    app.wait_for("id:errors-fs-chain >> text:settings.load")?;
+    app.wait_for("id:errors-fs-chain >> text:entity not found")?;
+    app.wait_for(
+        "id:errors-fs-chain >> text:/^Context: while reading .*missing-settings\\.json$/",
+    )?;
+    Ok(())
+}
+
+#[test]
+fn a_render_error_swaps_the_page_and_reload_brings_it_back() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:The page renders.")?;
+    app.press("Break the page")?;
+    app.wait_for("id:errors-render-page >> text:This page could not render")?;
+    app.wait_for("text:/section that does not exist/")?;
+    assert_eq!(app.screen().count("text:Price: $12.00")?, 0);
+    app.press("Reload page")?;
+    app.wait_for("text:The page renders.")?;
+    app.wait_for("text:Price: $12.00")?;
+    // The log outlived the page it was raised on.
+    app.wait_for("text:/section that does not exist/")?;
+    assert_eq!(app.screen().count("id:errors-render-page")?, 0);
+    Ok(())
+}

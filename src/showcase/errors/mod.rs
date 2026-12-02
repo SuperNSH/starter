@@ -5,7 +5,9 @@
 mod async_ops;
 mod boundary;
 mod crash;
+mod fs;
 mod log;
+mod render;
 mod structured;
 mod surfaces;
 mod view;

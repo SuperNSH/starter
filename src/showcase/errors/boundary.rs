@@ -1,5 +1,7 @@
-//! A panicking child inside an error boundary (`catch_error`): the failed
-//! part goes, the fallback shows why, and Reset makes it again.
+//! Panicking children inside an error boundary (`catch_error`): a missing
+//! field, a division by zero and an index out of bounds, each a real Rust
+//! panic in a binding. The failed part goes, the fallback shows the
+//! panic's own message, and Reset makes it again.
 
 use nsh_base::theme;
 use nsh_core::prelude::*;
@@ -10,34 +12,68 @@ use crate::ui::{
     text,
 };
 
-/// The section: a trigger and the guarded widget.
+/// The bug the widget has, if any.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Fault {
+    #[default]
+    None,
+    MissingField,
+    DivideByZero,
+    OutOfBounds,
+}
+
+/// The price tiers the widget indexes; one, so index 3 is past its end.
+const TIERS: [u32; 1] = [1200];
+
+/// The widget's price line: panics as `fault` says, as a bug in a view would.
+fn price(fault: Fault) -> String {
+    assert!(
+        fault != Fault::MissingField,
+        "the price widget read a missing field `price`"
+    );
+    let seats = u32::from(fault != Fault::DivideByZero);
+    let tier = if fault == Fault::OutOfBounds { 3 } else { 0 };
+    let cents = TIERS[tier] / seats;
+    format!("Price: ${}.{:02}", cents / 100, cents % 100)
+}
+
+/// The section: the triggers and the guarded widget.
 pub fn boundary(log: Log) -> impl IntoElement {
-    let broken = signal(false);
-    view()
-        .gap_3()
-        .child(view().flex_row().child(button_with(
-            "Crash the widget",
+    let fault = signal(Fault::None);
+    let trigger = move |label: &'static str, kind: Fault| {
+        button_with(
+            label,
             ButtonVariant::Danger,
             ButtonSize::Medium,
-            move || broken.get(),
+            move || fault.get() != Fault::None,
             None,
-            move || broken.set(true),
-        )))
+            move || fault.set(kind),
+        )
+    };
+    view()
+        .gap_3()
+        .child(
+            view()
+                .flex_row()
+                .flex_wrap()
+                .gap_2()
+                .child(trigger("Crash the widget", Fault::MissingField))
+                .child(trigger("Divide by zero", Fault::DivideByZero))
+                .child(trigger("Index out of bounds", Fault::OutOfBounds)),
+        )
         .child(catch_error(
-            move || widget(broken),
+            move || widget(fault),
             move |error, reset| {
                 log.record("panic", error.message.clone(), "Boundary");
                 fallback(error.to_string(), move || {
-                    broken.set(false);
+                    fault.set(Fault::None);
                     reset.reset();
                 })
             },
         ))
 }
 
-/// A price widget whose binding panics once `broken` is set, as a bug in
-/// a view would.
-fn widget(broken: Signal<bool>) -> impl IntoElement {
+fn widget(fault: Signal<Fault>) -> impl IntoElement {
     view()
         .test_id("errors-widget")
         .px_3()
@@ -45,16 +81,7 @@ fn widget(broken: Signal<bool>) -> impl IntoElement {
         .rounded_md()
         .border_1()
         .border_color(move || theme().border)
-        .child(
-            text(move || {
-                assert!(
-                    !broken.get(),
-                    "the price widget read a missing field `price`"
-                );
-                "Price: $12.00".to_owned()
-            })
-            .text_sm(),
-        )
+        .child(text(move || price(fault.get())).text_sm())
 }
 
 fn fallback(why: String, reset: impl Fn() + 'static) -> impl IntoElement {
@@ -89,4 +116,29 @@ fn fallback(why: String, reset: impl Fn() + 'static) -> impl IntoElement {
             Some("Reset the widget"),
             reset,
         ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn panic_of(fault: Fault) -> String {
+        let caught = std::panic::catch_unwind(|| price(fault)).expect_err("it panics");
+        caught
+            .downcast_ref::<String>()
+            .cloned()
+            .or_else(|| caught.downcast_ref::<&str>().map(|s| (*s).to_owned()))
+            .unwrap_or_default()
+    }
+
+    #[test]
+    fn each_fault_is_a_real_panic_and_none_prices() {
+        assert_eq!(price(Fault::None), "Price: $12.00");
+        assert_eq!(panic_of(Fault::DivideByZero), "attempt to divide by zero");
+        assert_eq!(
+            panic_of(Fault::OutOfBounds),
+            "index out of bounds: the len is 1 but the index is 3"
+        );
+        assert!(panic_of(Fault::MissingField).contains("missing field `price`"));
+    }
 }

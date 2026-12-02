@@ -200,3 +200,73 @@ fn a_phone_width_keeps_the_identifying_columns() -> Result<(), String> {
     wide.wait_for("label:Sort by Region")?;
     Ok(())
 }
+
+#[test]
+fn the_density_switch_changes_the_row_height() -> Result<(), String> {
+    let mut app = app();
+    let first = rows(&Filter::default(), Sort::default())[0];
+    let row = format!("label:Order {first}");
+    let height = |app: &Headless| {
+        app.screen()
+            .layout(&row)
+            .ok()
+            .flatten()
+            .map(|l| l.bounds.size.height.0)
+            .unwrap_or_default()
+    };
+    let comfortable = height(&app);
+    app.press("Compact")?;
+    app.run_for(Duration::from_millis(50))?;
+    let compact = height(&app);
+    assert!(
+        compact < comfortable,
+        "compact {compact} is shorter than comfortable {comfortable}"
+    );
+    app.press("Comfortable")?;
+    app.run_for(Duration::from_millis(50))?;
+    assert_eq!(height(&app), comfortable);
+    Ok(())
+}
+
+/// A desktop window, where the focused table hears its keys.
+fn desktop() -> Headless {
+    let mut config = EngineConfig {
+        viewport: Size::new(px(1024.0), px(1600.0)),
+        clock: Clock::manual(std::time::SystemTime::UNIX_EPOCH),
+        ..EngineConfig::new(nsh_testing::windowed_root::<PageRoot>())
+    };
+    config.environment.os = nsh_core::platform::Os::MacOs;
+    config.environment.idiom = nsh_core::platform::Idiom::Desktop;
+    let mut app = Headless::start(config).expect("the engine starts");
+    app.wait_for("text:Revenue").unwrap();
+    app
+}
+
+#[test]
+fn arrow_keys_move_the_highlight_and_return_opens_it() -> Result<(), String> {
+    let mut app = desktop();
+    let ids = rows(&Filter::default(), Sort::default());
+    let order = |at: usize| format!("label:Order {}", ids[at]);
+    let sheet = |at: usize| format!("text:Order #{}", ids[at]);
+    app.press(&order(0))?;
+    app.wait_for(&sheet(0))?;
+    // Escape closes the sheet; the focus goes back to the row it came from.
+    app.press_key("escape")?;
+    app.wait_for_gone(&sheet(0), Duration::from_secs(2))?;
+    assert!(app.screen().selected(&order(0))?);
+    app.press_key("down")?;
+    app.press_key("down")?;
+    assert!(app.screen().selected(&order(2))?);
+    assert!(!app.screen().selected(&order(0))?);
+    app.press_key("enter")?;
+    app.wait_for(&sheet(2))?;
+    app.press_key("escape")?;
+    app.wait_for_gone(&sheet(2), Duration::from_secs(2))?;
+    // Page Down crosses onto the next page; Escape drops the highlight.
+    app.press_key("pagedown")?;
+    app.wait_for("text:/^Page 2 of/")?;
+    assert!(app.screen().selected(&order(10))?);
+    app.press_key("escape")?;
+    assert!(!app.screen().selected(&order(10))?);
+    Ok(())
+}

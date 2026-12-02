@@ -7,16 +7,28 @@ use nsh_core::prelude::*;
 use super::async_ops::{retry, timeout};
 use super::boundary::boundary;
 use super::crash::crash;
+use super::fs::fs_error;
 use super::log::{Log, log_view};
+use super::render::{guarded, render_trigger};
 use super::structured::{offline, offline_banner, structured};
 use super::surfaces::{banner, inline, toasts};
 use crate::ui::{layout, text};
 
-/// The page.
+/// The page, under the boundary that shows its render-error state.
 pub fn errors_page() -> impl IntoElement {
     let log = Log::new();
     let is_offline = signal(false);
-    view().flex_1().bg(move || theme().background).child(
+    let broken = signal(false);
+    view()
+        .flex_1()
+        .bg(move || theme().background)
+        .child(guarded(log, broken, move || {
+            body(log, is_offline, broken).into_element()
+        }))
+}
+
+fn body(log: Log, is_offline: Signal<bool>, broken: Signal<bool>) -> impl IntoElement {
+    view().flex_1().child(
         layout::page_scroll(0.0).child(
             layout::page_body()
                 .child(text::page_intro(
@@ -43,6 +55,16 @@ pub fn errors_page() -> impl IntoElement {
                     "Error boundary",
                     "catch_error swaps a panicking part for a fallback with Reset.",
                     boundary(log),
+                ))
+                .child(section(
+                    "Render error",
+                    "A panic outside every inner boundary: the page's own swaps it whole.",
+                    render_trigger(broken),
+                ))
+                .child(section(
+                    "Filesystem error",
+                    "A failed read becomes an AppError caused by the OS error.",
+                    fs_error(log),
                 ))
                 .child(section(
                     "Retry with backoff",

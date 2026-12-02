@@ -24,7 +24,8 @@
         "oauth2.googleapis.com",
         "openidconnect.googleapis.com",
         "github.com",
-        "api.github.com"
+        "api.github.com",
+        "httpbin.org"
       ]
     },
     "openUrl": { "schemes": ["https"] },

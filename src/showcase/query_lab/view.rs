@@ -5,7 +5,7 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::parts::Clock;
-use super::{api, caching, inspector, mutation, paging, retries};
+use super::{api, caching, http, inspector, mutation, paging, retries};
 use crate::ui;
 
 /// The page.
@@ -29,7 +29,8 @@ pub fn query_lab_page() -> impl IntoElement {
                         .child(paging::infinite_card())
                         .child(mutation::mutation_card())
                         .child(mutation::prefetch_card(clock))
-                        .child(retries::cancel_card(clock)),
+                        .child(retries::cancel_card(clock))
+                        .child(http::http_card()),
                 )
                 .child(inspector::inspector_card(clock)),
         ),

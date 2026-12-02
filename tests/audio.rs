@@ -6,8 +6,9 @@
 use std::{sync::Arc, time::Duration};
 
 use nsh_core::{
-    Size,
+    ImageData, Size,
     audio::{AudioBackend, AudioCommand, AudioError, AudioEvent, AudioSink},
+    picker::PickedFile,
     prelude::*,
 };
 use nsh_engine::{Clock, EngineConfig, Root};
@@ -459,5 +460,40 @@ fn the_microphone_feeds_the_meter_and_reports_a_refusal() -> Result<(), String> 
         "text:Microphone unavailable: {}",
         ErrorKind::PermissionDenied.message()
     ))?;
+    Ok(())
+}
+
+/// The bundled clip's bytes, opened as a file of its own.
+const VOICE: &[u8] = include_bytes!("../assets/music/voice-clip.wav");
+
+#[test]
+fn an_opened_file_draws_and_plays_in_pieces_and_a_bad_one_says_why() -> Result<(), String> {
+    let mut app = app();
+    let mut answers = vec![
+        PickedFile::new("notes.txt", "", ImageData::new(b"hello".to_vec())),
+        PickedFile::new("voice.wav", "", ImageData::new(VOICE)),
+    ];
+    app.on_pick(move |_| answers.pop().into_iter().collect());
+    app.wait_for("id:audio-file >> text:Bundled voice clip · 8000 Hz · mono")?;
+    app.press("label:Open audio file")?;
+    app.wait_for("id:audio-file >> text:voice.wav · 8000 Hz · mono")?;
+    app.press("role:button[Play]")?;
+    app.run_for(Duration::from_millis(100))?;
+    let calls = |app: &Headless| {
+        app.audio_calls()
+            .iter()
+            .map(|c| c.command)
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    assert_eq!(calls(&app), "load play", "the first piece plays");
+    // A second before the piece ends the next loads; at its end it plays.
+    app.run_for(Duration::from_millis(3_500))?;
+    assert_eq!(calls(&app), "load play load");
+    app.run_for(Duration::from_secs(1))?;
+    assert_eq!(calls(&app), "load play load stop unload play");
+    app.wait_for("text:/^4\\.[56]\\d s of 6\\.00 s$/")?;
+    app.press("label:Open audio file")?;
+    app.wait_for("text:/^notes.txt did not open: not an audio file this page reads/")?;
     Ok(())
 }
