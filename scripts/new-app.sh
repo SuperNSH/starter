@@ -45,6 +45,9 @@ for dir in src/showcase/*/; do
 done
 rm -rf src/showcase packages assets/canvas tests/vision tests/trace docs/evidence \
     docs/upstream-drafts .zcode .github tools
+# The showcase's language pairs and every language test (each opens a showcase screen);
+# i18n/pages.*.yml stays: Home and Diagnostics read it.
+rm -f i18n/{canvas,errors,gallery-1,gallery-2,overlays,system}.{en,zh-CN}.yml tests/i18n_*.rs
 rm -f nsh.lock tests/showcase.rs \
     tests/smoke/controls.test.tsx \
     docs/STATUS.md docs/PROMPT.md docs/coverage.md docs/gpui-starter-parity.md \
