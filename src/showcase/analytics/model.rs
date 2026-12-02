@@ -149,14 +149,6 @@ impl Range {
             Range::D90 => 90,
         }
     }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Range::D7 => "7d",
-            Range::D30 => "30d",
-            Range::D90 => "90d",
-        }
-    }
 }
 
 /// What the page shows: a range, an optional region and channel, a search.
