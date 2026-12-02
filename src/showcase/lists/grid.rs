@@ -51,6 +51,8 @@ fn card(at: Position, starred: Signal<HashSet<usize>>) -> impl IntoElement {
                 .child(
                     button()
                         .accessibility_label(move || Some(format!("Star {}", n()).into()))
+                        // A toggled star reads as selected.
+                        .selected(is_starred)
                         .hit_slop(8.0)
                         .on_press(move |_: &()| {
                             starred.update(|set| {
@@ -105,8 +107,9 @@ fn grid_header(
                 .child(heading("Grid").child(note("Recycled cells; stars live in the data")))
                 .child(
                     text(move || match visible.get() {
-                        Some((first, last)) => format!("Viewable {first}–{last}"),
-                        None => "Viewable —".to_owned(),
+                        // The report counts items from 0; cards count from 1.
+                        Some((first, last)) => format!("Cards {}–{}", first + 1, last + 1),
+                        None => "Cards —".to_owned(),
                     })
                     .test_id("grid-visible")
                     .text_sm()
@@ -151,7 +154,7 @@ pub fn GridDemo() -> impl IntoElement {
     // Per-card state, keyed by id: a signal made in a row would travel
     // with the cell to the next card.
     let starred = signal(HashSet::<usize>::new());
-    // The first and last viewable rows, of the last report.
+    // The first and last viewable cards (0-based), of the last report.
     let visible = signal(None::<(usize, usize)>);
     let list = element_ref();
     let header = grid_header(visible, starred, list);
