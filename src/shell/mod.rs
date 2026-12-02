@@ -21,6 +21,7 @@ pub mod first_run;
 pub mod menus;
 pub mod page;
 pub mod palette;
+pub mod shutdown;
 pub mod status;
 pub mod tray;
 

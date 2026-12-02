@@ -276,6 +276,11 @@ pub fn sign_out() {
     forget_tokens();
 }
 
+pub fn pause_refresh() {
+    let timer = global::<RefreshTimer>();
+    timer.set(RefreshTimer(timer.get_untracked().0 + 1));
+}
+
 /// Removes the tokens from the secret store and revokes them.
 fn forget_tokens() {
     Owner::detached().run(|| {

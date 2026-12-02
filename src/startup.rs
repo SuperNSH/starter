@@ -5,7 +5,7 @@ use nsh_core::prelude::*;
 
 use crate::{
     services::logging,
-    shell::{back, chrome, commands, deep_link, menus, palette, tray},
+    shell::{back, chrome, commands, deep_link, menus, palette, shutdown, tray},
     store::{appearance, config, event_bus, lifecycle, nav, session, undo, update},
 };
 
@@ -29,6 +29,8 @@ pub fn install() {
     back::install();
 
     chrome::restore_rail();
+
+    shutdown::install();
 
     // 3. The window comes back when the Dock asks for it.
     chrome::show_on_reopen();
