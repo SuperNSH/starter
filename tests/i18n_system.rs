@@ -47,6 +47,14 @@ fn ListsRoot() -> impl IntoElement {
         .child(nsh_starter::showcase::lists::lists_page())
 }
 
+#[component]
+fn DataRoot() -> impl IntoElement {
+    view()
+        .flex_1()
+        .child(switches())
+        .child(nsh_starter::showcase::data::data_devtools_page())
+}
+
 fn start(root: Root) -> Headless {
     let config = EngineConfig {
         clock: Clock::manual(SystemTime::UNIX_EPOCH + Duration::from_secs(1_793_188_800)),
@@ -99,5 +107,14 @@ fn the_screens_read_in_chinese_and_back_in_english() -> Result<(), String> {
     lists.press("id:lists-tab-orders")?;
     reads(&mut lists, "en", &["Recent orders", "Directory", "Pending"])?;
     drop(lists);
+
+    let mut data = start(Root::of::<DataRoot>());
+    reads(&mut data, "zh", &["模拟 API", "查询缓存", "延迟", "从不"])?;
+    reads(
+        &mut data,
+        "en",
+        &["Fake API", "Query cache", "Latency", "Never"],
+    )?;
+    drop(data);
     Ok(())
 }

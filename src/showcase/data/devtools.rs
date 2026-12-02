@@ -4,19 +4,25 @@
 use nsh_base::{switch, theme};
 use nsh_core::prelude::*;
 use nsh_query::{QueryKey, query_client};
+use rust_i18n::t;
 
 use super::{DETAIL_TTL_MS, QueryInfo};
 use crate::services::fake_api::{self, ApiError, Comment, Post};
+use crate::store::locale;
 
 /// One choice of a three-way switch row; `kind` names the switch it acts on.
+/// `label` is its name for screen readers, and what it shows unless `shown`
+/// names a string to show instead (units such as "100 ms" stay as they are).
 fn choice(
     kind: &'static str,
     label: &'static str,
+    shown: Option<&'static str>,
     value: u64,
     current: impl Fn() -> u64 + 'static,
 ) -> impl IntoElement {
     let selected = move || current() == value;
-    crate::ui::button::choice_button(label, label, selected, false, move || {
+    let shown = move || shown.map_or_else(|| label.to_owned(), |key| locale::text(key)());
+    crate::ui::button::choice_button(shown, label, selected, false, move || {
         name_press(kind, value)
     })
 }
@@ -70,13 +76,13 @@ fn switch_row(
                 .flex_1()
                 .gap_1()
                 .child(
-                    text(label)
+                    text(locale::text(label))
                         .text_sm()
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(move || theme().foreground),
                 )
                 .child(
-                    text(note)
+                    text(locale::text(note))
                         .text_xs()
                         .text_color(move || theme().muted_foreground),
                 ),
@@ -90,53 +96,59 @@ fn api_section() -> impl IntoElement {
     view()
         .gap_3()
         .child(
-            text("Fake API")
+            text(locale::text("data.devtools.api"))
                 .text_sm()
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(move || theme().foreground),
         )
         .child(switch_row(
-            "Latency",
-            "How long every response waits",
+            "data.devtools.latency",
+            "data.devtools.latency_note",
             view().flex_row().gap_2().children(
                 [
-                    ("latency", "0 ms", 0_u64),
-                    ("latency", "100 ms", 100),
-                    ("latency", "400 ms", 400),
+                    ("latency", "0 ms", None, 0_u64),
+                    ("latency", "100 ms", None, 100),
+                    ("latency", "400 ms", None, 400),
                 ]
-                .map(|(kind, label, value)| {
-                    choice(kind, label, value, move || api.with(|api| api.latency_ms))
+                .map(|(kind, label, shown, value)| {
+                    choice(kind, label, shown, value, move || {
+                        api.with(|api| api.latency_ms)
+                    })
                 }),
             ),
         ))
         .child(switch_row(
-            "Failures",
-            "Which requests the fake API rejects",
+            "data.devtools.failures",
+            "data.devtools.failures_note",
             view().flex_row().gap_2().children(
                 [
-                    ("failures", "Never", 0_u64),
-                    ("failures", "Every 2nd", 2),
-                    ("failures", "All", 1),
+                    ("failures", "Never", Some("data.devtools.never"), 0_u64),
+                    ("failures", "Every 2nd", Some("data.devtools.every_2nd"), 2),
+                    ("failures", "All", Some("data.devtools.all"), 1),
                 ]
-                .map(|(kind, label, value)| {
-                    choice(kind, label, value, move || {
+                .map(|(kind, label, shown, value)| {
+                    choice(kind, label, shown, value, move || {
                         api.with(|api| api.fail_every as u64)
                     })
                 }),
             ),
         ))
         .child(switch_row(
-            "Offline",
-            "Requests fail at once while it is on",
+            "data.devtools.offline",
+            "data.devtools.offline_note",
             offline_switch(),
         ))
         .child(
             text(move || {
+                locale::app_locale();
                 api.with(|api| {
-                    format!(
-                        "{} requests, {} failed, {} in flight",
-                        api.requests, api.failures, api.in_flight
+                    t!(
+                        "data.devtools.counters",
+                        requests = api.requests,
+                        failed = api.failures,
+                        in_flight = api.in_flight
                     )
+                    .to_string()
                 })
             })
             .text_xs()
@@ -194,13 +206,18 @@ fn entry_row(info: ReadSignal<QueryInfo>) -> impl IntoElement {
                     .text_color(move || theme().card_foreground),
                 )
                 .child(
-                    text(move || info.with(|info| info.status).to_owned())
-                        .text_xs()
-                        .text_color(move || match info.with(|info| info.status) {
-                            "loaded" => theme().foreground,
-                            "loading" => theme().muted_foreground,
-                            _ => theme().destructive,
-                        }),
+                    text(move || match info.with(|info| info.status) {
+                        "loaded" => locale::text("data.devtools.loaded")(),
+                        "loading" => locale::text("data.devtools.loading")(),
+                        "error" => locale::text("data.devtools.error")(),
+                        other => other.to_owned(),
+                    })
+                    .text_xs()
+                    .text_color(move || match info.with(|info| info.status) {
+                        "loaded" => theme().foreground,
+                        "loading" => theme().muted_foreground,
+                        _ => theme().destructive,
+                    }),
                 ),
         )
         .child(
@@ -218,18 +235,17 @@ fn entry_row(info: ReadSignal<QueryInfo>) -> impl IntoElement {
                 // Only the detail queries carry the TTL; the feed is not
                 // cached, so it gets an age but no freshness verdict.
                 let judged = info.with(|info| info.key.first_segment() == "post");
-                match judged {
-                    true => format!(
-                        "{}s ago, {}",
-                        age_s(),
-                        if age_s() < DETAIL_TTL_MS / 1000 {
-                            "fresh"
-                        } else {
-                            "stale"
-                        }
-                    ),
-                    false => format!("{}s ago", age_s()),
+                locale::app_locale();
+                let ago = t!("data.devtools.ago", s = age_s()).to_string();
+                if !judged {
+                    return ago;
                 }
+                let verdict = if age_s() < DETAIL_TTL_MS / 1000 {
+                    "data.devtools.fresh"
+                } else {
+                    "data.devtools.stale"
+                };
+                format!("{ago}, {}", locale::text(verdict)())
             })
             .text_xs()
             .tabular_nums()
@@ -243,7 +259,7 @@ fn cache_section() -> impl IntoElement {
     view()
         .gap_3()
         .child(
-            text("Query cache")
+            text(locale::text("data.devtools.cache"))
                 .text_sm()
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(move || theme().foreground),
@@ -263,7 +279,7 @@ fn cache_section() -> impl IntoElement {
         .child(when(
             move || log.with(|log| log.0.is_empty()),
             || {
-                text("Open the feed or a post, and its keys show up here")
+                text(locale::text("data.devtools.empty"))
                     .text_xs()
                     .text_color(move || theme().muted_foreground)
             },
@@ -276,8 +292,8 @@ pub fn devtools_page() -> impl IntoElement {
     crate::ui::layout::page_scroll(0.0).child(
         crate::ui::layout::page_body()
             .child(crate::ui::text::page_intro(
-                "Query devtools",
-                "The fake API's knobs and the query cache: keys, states and timings.",
+                locale::text("data.devtools.title"),
+                locale::text("data.devtools.summary"),
             ))
             .child(api_section())
             .child(cache_section()),
