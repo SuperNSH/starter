@@ -7,7 +7,9 @@ use super::parts::{PLAY_NEXT, PLAYLIST_ADD, QUEUE_ADD, glyph_button};
 use crate::showcase::music::covers::{cover, small_cover};
 use crate::showcase::music::model::{AlbumId, TrackId, format_time, library, total_minutes};
 use crate::showcase::music::state::Music;
+use crate::store::locale;
 use crate::ui;
+use rust_i18n::t;
 
 /// The narrowest a grid tile may be, and the gap between tiles.
 const TILE_MIN: f32 = 150.0;
@@ -37,7 +39,7 @@ fn grid(music: Music) -> impl IntoElement {
     view()
         .flex_col()
         .gap_3()
-        .child(ui::text::section_title("Albums"))
+        .child(ui::text::section_title(locale::text("music.albums")))
         .child(
             view()
                 .test_id("music-grid")
@@ -94,19 +96,23 @@ fn album_tile(music: Music, id: AlbumId, tile: Memo<f32>) -> impl IntoElement {
 
 fn album_detail(music: Music, id: AlbumId) -> impl IntoElement {
     let album = library().album(id).expect("a catalog album");
-    let meta = format!(
-        "{} · {} · {} · {} tracks, {}",
-        album.artist,
-        album.year,
-        album.genre,
-        album.tracks.len(),
-        total_minutes(&album.tracks)
-    );
+    let meta = move || {
+        locale::app_locale();
+        t!(
+            "music.album_meta",
+            artist = album.artist,
+            year = album.year,
+            genre = album.genre,
+            n = album.tracks.len(),
+            total = total_minutes(&album.tracks)
+        )
+        .to_string()
+    };
     view()
         .flex_col()
         .gap_4()
         .child(view().self_start().child(ui::button::button_with(
-            "All albums",
+            locale::text("music.all_albums"),
             ui::button::ButtonVariant::Ghost,
             ui::button::ButtonSize::Small,
             false,
@@ -135,12 +141,15 @@ fn album_detail(music: Music, id: AlbumId) -> impl IntoElement {
                             view()
                                 .flex_row()
                                 .gap_2()
-                                .child(ui::button::button("Play album", move || {
-                                    music.act(|p| p.set_shuffle(false));
-                                    music.play_album(id, 0);
-                                }))
+                                .child(ui::button::button(
+                                    locale::text("music.play_album"),
+                                    move || {
+                                        music.act(|p| p.set_shuffle(false));
+                                        music.play_album(id, 0);
+                                    },
+                                ))
                                 .child(ui::button::button_with(
-                                    "Shuffle",
+                                    locale::text("music.shuffle"),
                                     ui::button::ButtonVariant::Secondary,
                                     ui::button::ButtonSize::Medium,
                                     false,

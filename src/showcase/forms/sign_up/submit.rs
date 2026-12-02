@@ -10,9 +10,9 @@ pub(super) fn submit_button(
     view().test_id("signup-submit").child(button_with(
         move || {
             if form.is_submitting() {
-                SharedString::from("Creating account…")
+                SharedString::from(locale::text("forms.sign_up.creating")())
             } else {
-                SharedString::from("Create account")
+                SharedString::from(locale::text("forms.sign_up.create")())
             }
         },
         ButtonVariant::Primary,
@@ -39,13 +39,13 @@ async fn fake_server(values: SignUp, created: Signal<Option<String>>) -> Result<
     if values.verification_code == "000000" {
         return Err(SubmitError::field(
             "verification_code",
-            "That code was rejected. Any six digits work except 000000.",
+            locale::text("forms.sign_up.code_refused")(),
         ));
     }
     if username_taken(&values.username) {
         return Err(SubmitError::field(
             "username",
-            "That username was taken while you typed. Try another.",
+            locale::text("forms.sign_up.username_lost")(),
         ));
     }
     created.set(Some(values.email));
@@ -55,7 +55,7 @@ async fn fake_server(values: SignUp, created: Signal<Option<String>>) -> Result<
 /// The fake availability check the async rule awaits.
 pub(super) async fn check_username(name: String) -> Option<String> {
     timer(USERNAME_CHECK_LATENCY).await;
-    username_taken(&name).then(|| "That username is taken".to_owned())
+    username_taken(&name).then(|| locale::text("forms.sign_up.username_taken")())
 }
 
 pub(super) fn username_taken(name: &str) -> bool {
@@ -72,14 +72,14 @@ pub(super) fn phone_rule() -> impl Fn(&String, &SignUp) -> Option<String> {
             .chars()
             .all(|c| c.is_ascii_digit() || "+()-. ".contains(c));
         let digits = phone.chars().filter(|c| c.is_ascii_digit()).count();
-        (!allowed || digits < 7).then(|| "Use digits, with optional + ( ) - and spaces".to_owned())
+        (!allowed || digits < 7).then(|| locale::text("forms.sign_up.phone_invalid")())
     }
 }
 
 pub(super) fn otp_rule() -> impl Fn(&String, &SignUp) -> Option<String> {
     |code: &String, _: &SignUp| {
         let shaped = code.chars().all(|c| c.is_ascii_digit()) && code.chars().count() == 6;
-        (!code.is_empty() && !shaped).then(|| "Enter the 6 digits".to_owned())
+        (!code.is_empty() && !shaped).then(|| locale::text("forms.sign_up.code_required")())
     }
 }
 
@@ -87,7 +87,7 @@ pub(super) fn budget_rule() -> impl Fn(&Option<f64>, &SignUp) -> Option<String> 
     |budget: &Option<f64>, _: &SignUp| {
         budget
             .is_some_and(|value| !(0.0..=10_000.0).contains(&value))
-            .then(|| "Between 0 and 10,000".to_owned())
+            .then(|| locale::text("forms.sign_up.budget_range")())
     }
 }
 
@@ -120,10 +120,10 @@ pub(super) fn open_settings(routes: Signal<Vec<FormsRoute>>) {
 
 /// The confirm the dirty guard raises; discard clears the draft.
 pub(super) fn confirm_discard(form: Form<SignUp>) {
-    confirm_destructive(
-        "Discard this draft?",
-        "The sign-up draft you started goes away.",
-        "Discard draft",
+    confirm_discard_alert(
+        "forms.sign_up.discard_title",
+        "forms.sign_up.discard_body",
+        "forms.sign_up.discard",
         move |discard| {
             if discard {
                 form.reset();

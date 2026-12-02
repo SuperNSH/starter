@@ -125,6 +125,18 @@ fn culling_draws_only_the_visible_notes_and_fit_shows_them_all() -> Result<(), S
 }
 
 #[test]
+fn fit_all_shows_every_note_of_the_largest_field() -> Result<(), String> {
+    let mut app = app();
+    app.press("text:20k")?;
+    app.wait_for("text:/^20,000 notes · /")?;
+    app.press("label:Fit all")?;
+    app.run_for(Duration::from_secs(1))?;
+    app.wait_for("text:/^LOD dots/")?;
+    assert_eq!(counts(&app), (20_000, 20_000), "fit all draws every note");
+    Ok(())
+}
+
+#[test]
 fn a_tap_selects_a_note_into_the_editor_and_delete_removes_it() -> Result<(), String> {
     let mut app = app();
     // A tap on the empty origin selects nothing.

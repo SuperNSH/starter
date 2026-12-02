@@ -8,13 +8,13 @@ use nsh_base::theme;
 use nsh_core::element::SharedString;
 use nsh_core::prelude::*;
 
-use super::{action, card, row, section};
+use super::{action, card, row, section, tr};
 use crate::error::AppError;
 use crate::services::{capabilities, logging, manifest, time};
 use crate::store::config::{self, validation};
-use crate::store::errors;
 use crate::store::event_bus::{self, BusEvent};
 use crate::store::tasks::{self, TaskInfo};
+use crate::store::{errors, locale};
 
 /// How many log lines the page shows.
 const TAIL_LINES: usize = 6;
@@ -23,10 +23,10 @@ const TAIL_LINES: usize = 6;
 pub(super) fn app_card() -> impl IntoElement {
     let (name, id, version) = manifest::info();
     card([
-        section("App").into_element(),
-        row("Name", move || name.clone()).into_element(),
-        row("Id", move || id.clone()).into_element(),
-        row("Version", move || version.clone()).into_element(),
+        section("diagnostics.app.title").into_element(),
+        row("diagnostics.app.name", move || name.clone()).into_element(),
+        row("diagnostics.app.id", move || id.clone()).into_element(),
+        row("diagnostics.app.version", move || version.clone()).into_element(),
     ])
 }
 
@@ -40,25 +40,32 @@ pub(super) fn config_card() -> impl IntoElement {
     let theme_setting = SharedString::from(app_config.theme);
     let palette = SharedString::from(app_config.palette);
     let mut rows = vec![
-        section("Config").into_element(),
-        row("Schema", move || format!("v{schema}").into()).into_element(),
-        row("Display name", move || {
+        section("diagnostics.config.title").into_element(),
+        row("diagnostics.config.schema", move || {
+            format!("v{schema}").into()
+        })
+        .into_element(),
+        row("diagnostics.config.display_name", move || {
             if display_name.is_empty() {
-                SharedString::from("(not set)")
+                tr("diagnostics.config.not_set").into()
             } else {
                 display_name.clone()
             }
         })
         .into_element(),
-        row("Theme", move || theme_setting.clone()).into_element(),
-        row("Palette", move || palette.clone()).into_element(),
+        row("diagnostics.config.theme", move || theme_setting.clone()).into_element(),
+        row("diagnostics.config.palette", move || palette.clone()).into_element(),
     ];
     if let Some(reason) = config::quarantined() {
-        let line = format!("A stored config was set aside; defaults in use: {reason}");
-        rows.push(row("Quarantined", move || line.clone().into()).into_element());
+        rows.push(
+            row("diagnostics.config.quarantined", move || {
+                format!("{} {reason}", tr("diagnostics.config.set_aside")).into()
+            })
+            .into_element(),
+        );
     }
     if lints.is_empty() {
-        rows.push(row("Lints", || "None".into()).into_element());
+        rows.push(row("diagnostics.config.lints", || tr("diagnostics.none").into()).into_element());
     }
     rows.extend(lints.into_iter().map(|lint| {
         let line = format!(
@@ -67,7 +74,7 @@ pub(super) fn config_card() -> impl IntoElement {
             lint.message,
             lint.field
         );
-        row("Lint", move || line.clone().into()).into_element()
+        row("diagnostics.config.lint", move || line.clone().into()).into_element()
     }));
     card(rows)
 }
@@ -76,8 +83,8 @@ pub(super) fn config_card() -> impl IntoElement {
 pub(super) fn capabilities_card() -> impl IntoElement {
     let caps = capabilities::registry();
     card(
-        std::iter::once(section("Capabilities").into_element()).chain(caps.into_iter().map(
-            |cap| {
+        std::iter::once(section("diagnostics.capabilities.title").into_element()).chain(
+            caps.into_iter().map(|cap| {
                 let name = cap.name.clone();
                 let declared = cap.declared;
                 view()
@@ -92,21 +99,25 @@ pub(super) fn capabilities_card() -> impl IntoElement {
                             .text_color(move || theme().foreground),
                     )
                     .child(
-                        text(if declared { "Declared" } else { "Not declared" })
-                            .text_xs()
-                            // Undeclared is the safe default, not a fault:
-                            // only a declared one draws the eye.
-                            .text_color(move || {
-                                if declared {
-                                    crate::ui::tokens::success()
-                                } else {
-                                    theme().muted_foreground
-                                }
-                            }),
+                        text(locale::text(if declared {
+                            "diagnostics.capabilities.declared"
+                        } else {
+                            "diagnostics.capabilities.not_declared"
+                        }))
+                        .text_xs()
+                        // Undeclared is the safe default, not a fault:
+                        // only a declared one draws the eye.
+                        .text_color(move || {
+                            if declared {
+                                crate::ui::tokens::success()
+                            } else {
+                                theme().muted_foreground
+                            }
+                        }),
                     )
                     .into_element()
-            },
-        )),
+            }),
+        ),
     )
 }
 
@@ -114,7 +125,7 @@ pub(super) fn capabilities_card() -> impl IntoElement {
 pub(super) fn tasks_card() -> impl IntoElement {
     let tasks = tasks::tasks();
     card([
-        section("Tasks").into_element(),
+        section("diagnostics.tasks.title").into_element(),
         each(
             move || tasks.get().0,
             |info: &TaskInfo| info.id,
@@ -136,7 +147,7 @@ pub(super) fn tasks_card() -> impl IntoElement {
                             format!(
                                 "#{} {}",
                                 info.with(|t| t.id),
-                                info.with(|t| t.state.as_str())
+                                state_text(info.with(|t| t.state))
                             )
                         })
                         .text_xs()
@@ -146,7 +157,9 @@ pub(super) fn tasks_card() -> impl IntoElement {
                         move || info.with(|t| t.state == tasks::TaskState::Running),
                         move || {
                             let id = info.with(|t| t.id);
-                            action("Cancel", move || tasks::cancel(id))
+                            action("Cancel", "diagnostics.tasks.cancel", move || {
+                                tasks::cancel(id);
+                            })
                         },
                     ))
                     .into_element()
@@ -157,8 +170,12 @@ pub(super) fn tasks_card() -> impl IntoElement {
         view()
             .flex_row()
             .gap_2()
-            .child(action("Start sample task", start_sample_task))
-            .child(action("Cancel all", || {
+            .child(action(
+                "Start sample task",
+                "diagnostics.tasks.start_sample",
+                start_sample_task,
+            ))
+            .child(action("Cancel all", "diagnostics.tasks.cancel_all", || {
                 tasks::cancel_all();
             }))
             .into_element(),
@@ -171,11 +188,20 @@ fn empty_tasks_note() -> impl IntoElement {
     when(
         move || tasks.with(|tasks| tasks.0.is_empty()),
         || {
-            text("No tasks yet")
+            text(locale::text("diagnostics.tasks.empty"))
                 .text_sm()
                 .text_color(move || theme().muted_foreground)
         },
     )
+}
+
+/// A task's state in words: the store's lower-case name, translated.
+fn state_text(state: tasks::TaskState) -> String {
+    tr(match state {
+        tasks::TaskState::Running => "diagnostics.tasks.running",
+        tasks::TaskState::Done => "diagnostics.tasks.done",
+        tasks::TaskState::Cancelled => "diagnostics.tasks.cancelled",
+    })
 }
 
 /// The sample task the card starts: five ticks a second apart, so a test
@@ -193,7 +219,7 @@ fn start_sample_task() {
 pub(super) fn events_card() -> impl IntoElement {
     let events = event_bus::events();
     card([
-        section("Events").into_element(),
+        section("diagnostics.events.title").into_element(),
         each(
             move || events.get().0,
             |event: &BusEvent| event.id,
@@ -228,8 +254,16 @@ pub(super) fn events_card() -> impl IntoElement {
         view()
             .flex_row()
             .gap_2()
-            .child(action("Publish test events", publish_test_events))
-            .child(action("Send test error", send_test_error))
+            .child(action(
+                "Publish test events",
+                "diagnostics.events.publish",
+                publish_test_events,
+            ))
+            .child(action(
+                "Send test error",
+                "diagnostics.events.send_error",
+                send_test_error,
+            ))
             .into_element(),
     ])
 }
@@ -245,11 +279,8 @@ fn publish_test_events() {
 /// this page to whatever the root mounted is provable in the field.
 fn send_test_error() {
     errors::report_error(
-        AppError::new(
-            "diagnostic",
-            "Test error from Diagnostics. Dismiss it when read.",
-        )
-        .detail("raised to verify the central surface"),
+        AppError::new("diagnostic", tr("diagnostics.events.test_error"))
+            .detail(tr("diagnostics.events.test_error_detail")),
     );
 }
 
@@ -259,7 +290,7 @@ fn empty_events_note() -> impl IntoElement {
     when(
         move || events.with(|events| events.0.is_empty()),
         || {
-            text("Nothing published yet")
+            text(locale::text("diagnostics.events.empty"))
                 .text_sm()
                 .text_color(move || theme().muted_foreground)
         },
@@ -283,7 +314,7 @@ pub(super) fn log_card() -> impl IntoElement {
     };
     refresh();
     card([
-        section("Log").into_element(),
+        section("diagnostics.log.title").into_element(),
         each(
             move || {
                 tail.get()
@@ -306,13 +337,13 @@ pub(super) fn log_card() -> impl IntoElement {
         when(
             move || tail.with(Vec::is_empty),
             || {
-                text("The log is empty")
+                text(locale::text("diagnostics.log.empty"))
                     .text_sm()
                     .text_color(move || theme().muted_foreground)
             },
         )
         .into_element(),
-        action("Clear log", move || {
+        action("Clear log", "diagnostics.log.clear", move || {
             logging::clear_log();
             refresh();
         })

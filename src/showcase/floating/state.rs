@@ -30,6 +30,16 @@ impl PaletteId {
         }
     }
 
+    /// The string key of its title, for what is drawn; [`Self::title`]
+    /// stays the English name screen readers and tests read.
+    pub(crate) fn title_key(self) -> &'static str {
+        match self {
+            PaletteId::Tools => "floating.palette.tools",
+            PaletteId::Colors => "floating.palette.colors",
+            PaletteId::Layers => "floating.palette.layers",
+        }
+    }
+
     /// The slug of its test ids and window id.
     pub(crate) fn slug(self) -> &'static str {
         match self {
@@ -181,6 +191,16 @@ impl Tool {
         }
     }
 
+    /// The string key of its drawn name.
+    pub(crate) fn key(self) -> &'static str {
+        match self {
+            Tool::Pen => "floating.tool.pen",
+            Tool::Brush => "floating.tool.brush",
+            Tool::Rectangle => "floating.tool.rectangle",
+            Tool::Eraser => "floating.tool.eraser",
+        }
+    }
+
     /// The line width a stroke of this tool gets.
     pub(crate) fn width(self) -> f32 {
         match self {
@@ -195,8 +215,38 @@ impl Tool {
 /// The swatches' names, in the order of [`super::paint::swatch_color`].
 pub(crate) const SWATCHES: [&str; 6] = ["Ink", "Indigo", "Sky", "Green", "Amber", "Pink"];
 
+/// The string keys of the swatches' drawn names, in [`SWATCHES`]' order.
+pub(crate) const SWATCH_KEYS: [&str; 6] = [
+    "floating.swatch.ink",
+    "floating.swatch.indigo",
+    "floating.swatch.sky",
+    "floating.swatch.green",
+    "floating.swatch.amber",
+    "floating.swatch.pink",
+];
+
 /// The layers, bottom first.
 pub(crate) const LAYERS: [&str; 3] = ["Background", "Sketch", "Details"];
+
+/// The string keys of the layers' drawn names, in [`LAYERS`]' order.
+pub(crate) const LAYER_KEYS: [&str; 3] = [
+    "floating.layer.background",
+    "floating.layer.sketch",
+    "floating.layer.details",
+];
+
+/// The string under `key` in the current language. Tracked.
+pub(crate) fn tr(key: &str) -> String {
+    crate::store::locale::app_locale();
+    rust_i18n::t!(key).to_string()
+}
+
+/// The string under `key` with each `%{name}` filled by its value. Tracked.
+pub(crate) fn fill(key: &str, values: &[(&str, &dyn std::fmt::Display)]) -> String {
+    values.iter().fold(tr(key), |text, (name, value)| {
+        text.replace(&format!("%{{{name}}}"), &value.to_string())
+    })
+}
 
 /// A mark on the canvas: a freehand stroke or a rectangle (its first and
 /// last points are the corners), on a layer, in a swatch.

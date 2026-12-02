@@ -8,7 +8,7 @@ use nsh_core::{element::AnyElement, prelude::*};
 use crate::{
     pages,
     routes::Route,
-    store::nav,
+    store::{locale, nav},
     ui::{
         layout,
         nav::{chevron, nav_row, nav_tile},
@@ -28,11 +28,9 @@ pub fn home_page() -> AnyElement {
                 .pt(px(layout::page_top()))
                 .pb(move || layout::page_bottom(16.0))
                 // The header above already says "Home".
-                .child(muted(
-                    "Everything the boilerplate demonstrates, one page each.",
-                ))
+                .child(muted(locale::text("home.intro")))
                 .child(
-                    view().gap_3().child(section_label("Pages")).child(
+                    view().gap_3().child(section_label("home.pages")).child(
                         view().flex_row().flex_wrap().gap_3().children(
                             pages::sidebar()
                                 .iter()
@@ -44,7 +42,7 @@ pub fn home_page() -> AnyElement {
                 // The rows under the cards, when the page table has any.
                 .when(!pages::home_rows().is_empty(), |page| {
                     page.child(
-                        view().gap_1().child(section_label("Pushed")).children(
+                        view().gap_1().child(section_label("home.pushed")).children(
                             pages::home_rows()
                                 .iter()
                                 .map(|(id, label, open)| demo_row(id, label, *open)),
@@ -55,8 +53,9 @@ pub fn home_page() -> AnyElement {
         .into_element()
 }
 
-fn section_label(label: &'static str) -> impl IntoElement {
-    text(label)
+/// A small heading over a group, the translation under `key`.
+fn section_label(key: &'static str) -> impl IntoElement {
+    text(locale::text(key))
         .text_xs()
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(move || theme().muted_foreground)

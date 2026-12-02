@@ -129,7 +129,12 @@ fn paint(d: &Density, cam: Camera, view: (f32, f32), frame: (f32, f32)) -> Paint
 
 /// The minimap, `frame` points large.
 pub(crate) fn minimap(stage: Stage, frame: (f32, f32)) -> impl IntoElement {
-    let density = computed(move || stage.board.with(Density::of));
+    // Every note is read, so a rename (which moves nothing) must not rerun it.
+    let layout = computed(move || stage.board.with(|b| b.layout));
+    let density = computed(move || {
+        layout.get();
+        stage.board.with_untracked(Density::of)
+    });
     // The camera centers on the world point under `m`, at its zoom.
     let jump = move |m: (f32, f32)| {
         let (cam, view) = (stage.camera.get_untracked(), stage.view.get_untracked());

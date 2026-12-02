@@ -2,10 +2,11 @@
 //! app-wide banner, a toast, and the line under a form field.
 
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::log::Log;
 use crate::error::AppError;
-use crate::store::errors;
+use crate::store::{errors, locale};
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     field::field,
@@ -30,7 +31,7 @@ pub fn banner(log: Log) -> impl IntoElement {
                 .flex_wrap()
                 .gap_2()
                 .child(button_with(
-                    "Network error",
+                    locale::text("errors.banner.network"),
                     ButtonVariant::Outline,
                     ButtonSize::Medium,
                     false,
@@ -42,7 +43,7 @@ pub fn banner(log: Log) -> impl IntoElement {
                     ),
                 ))
                 .child(button_with(
-                    "Storage error",
+                    locale::text("errors.banner.storage"),
                     ButtonVariant::Outline,
                     ButtonSize::Medium,
                     false,
@@ -54,7 +55,7 @@ pub fn banner(log: Log) -> impl IntoElement {
                     ),
                 ))
                 .child(button_with(
-                    "Internal error",
+                    locale::text("errors.banner.internal"),
                     ButtonVariant::Outline,
                     ButtonSize::Medium,
                     false,
@@ -71,13 +72,17 @@ pub fn banner(log: Log) -> impl IntoElement {
                 .flex_row()
                 .items_center()
                 .gap_3()
-                .child(text::muted(move || match queued() {
-                    0 => "No errors queued".to_owned(),
-                    1 => "1 error queued".to_owned(),
-                    n => format!("{n} errors queued (the banner shows the newest)"),
+                .child(text::muted(move || {
+                    locale::app_locale();
+                    match queued() {
+                        0 => t!("errors.banner.none"),
+                        1 => t!("errors.banner.one"),
+                        n => t!("errors.banner.many", n = n),
+                    }
+                    .to_string()
                 }))
                 .child(button_with(
-                    "Clear all",
+                    locale::text("errors.banner.clear"),
                     ButtonVariant::Ghost,
                     ButtonSize::Small,
                     move || queued() == 0,
@@ -94,13 +99,13 @@ pub fn toasts(log: Log) -> impl IntoElement {
         .flex_wrap()
         .gap_2()
         .child(button_with(
-            "Copy failed",
+            locale::text("errors.toasts.copy"),
             ButtonVariant::Outline,
             ButtonSize::Medium,
             false,
             None,
             move || {
-                crate::ui::toast::notify("Could not copy: the clipboard is busy");
+                crate::ui::toast::notify(t!("errors.toasts.copy_failed").to_string());
                 log.record(
                     "clipboard.busy",
                     "Could not copy: the clipboard is busy",
@@ -109,13 +114,13 @@ pub fn toasts(log: Log) -> impl IntoElement {
             },
         ))
         .child(button_with(
-            "Save conflict",
+            locale::text("errors.toasts.conflict"),
             ButtonVariant::Outline,
             ButtonSize::Medium,
             false,
             None,
             move || {
-                crate::ui::toast::notify("Not saved: someone else changed this note");
+                crate::ui::toast::notify(t!("errors.toasts.conflict_failed").to_string());
                 log.record(
                     "save.conflict",
                     "Not saved: someone else changed this note",
@@ -129,9 +134,9 @@ pub fn toasts(log: Log) -> impl IntoElement {
 pub fn email_problem(email: &str) -> Option<String> {
     let email = email.trim();
     if email.is_empty() {
-        Some("Enter an email address.".into())
+        Some(t!("errors.fields.email_empty").to_string())
     } else if !email.contains('@') || !email.rsplit('@').next().is_some_and(|d| d.contains('.')) {
-        Some("Use an address like name@example.com.".into())
+        Some(t!("errors.fields.email_invalid").to_string())
     } else {
         None
     }
@@ -141,8 +146,8 @@ pub fn email_problem(email: &str) -> Option<String> {
 pub fn age_problem(age: &str) -> Option<String> {
     match age.trim().parse::<u32>() {
         Ok(1..=120) => None,
-        Ok(_) => Some("Enter an age from 1 to 120.".into()),
-        Err(_) => Some("Enter the age in whole years.".into()),
+        Ok(_) => Some(t!("errors.fields.age_range").to_string()),
+        Err(_) => Some(t!("errors.fields.age_whole").to_string()),
     }
 }
 
@@ -153,12 +158,14 @@ pub fn inline(log: Log) -> impl IntoElement {
     let submitted = signal(false);
     let saved = signal(false);
     let email_error = move || {
+        locale::app_locale();
         submitted
             .get()
             .then(|| email.with(|e| email_problem(e)))
             .flatten()
     };
     let age_error = move || {
+        locale::app_locale();
         submitted
             .get()
             .then(|| age.with(|a| age_problem(a)))
@@ -183,7 +190,7 @@ pub fn inline(log: Log) -> impl IntoElement {
     view()
         .gap_3()
         .child(field(
-            "Email",
+            locale::text("errors.fields.email"),
             view()
                 .gap_1()
                 .child(
@@ -196,7 +203,7 @@ pub fn inline(log: Log) -> impl IntoElement {
                 .child(error_line(email_error)),
         ))
         .child(field(
-            "Age",
+            locale::text("errors.fields.age"),
             view()
                 .gap_1()
                 .child(
@@ -215,14 +222,17 @@ pub fn inline(log: Log) -> impl IntoElement {
                 .items_center()
                 .gap_3()
                 .child(button_with(
-                    "Validate",
+                    locale::text("errors.fields.validate"),
                     ButtonVariant::Primary,
                     ButtonSize::Medium,
                     false,
                     None,
                     validate,
                 ))
-                .child(when(move || saved.get(), || text::muted("Looks good."))),
+                .child(when(
+                    move || saved.get(),
+                    || text::muted(locale::text("errors.fields.ok")),
+                )),
         )
 }
 

@@ -74,9 +74,8 @@ pub(super) fn glass_row() -> impl IntoElement {
             .child(native_glass_bar(BAR_SYMBOLS, BAR_LABELS, true, tool)),
     );
     compare(
-        "Liquid Glass",
-        "Glass is for controls floating over content: toolbars, the tab bar, a play button. \
-         Keep it off cards and lists. Regular glass first, clear (the second bar) over media.",
+        "native_vs_app.liquid_glass.title",
+        "native_vs_app.liquid_glass.advice",
         app,
         native,
         move || format!("last pressed: {}", last.get()),
@@ -151,8 +150,8 @@ pub(super) fn buttons_row() -> impl IntoElement {
             press("Details"),
         ));
     compare(
-        "Buttons",
-        "System buttons for dialogs, toolbars and settings; the app's for branded calls to action.",
+        "native_vs_app.buttons.title",
+        "native_vs_app.buttons.advice",
         app,
         native,
         move || format!("last pressed: {}", last.get()),
@@ -162,8 +161,8 @@ pub(super) fn buttons_row() -> impl IntoElement {
 pub(super) fn switch_row() -> impl IntoElement {
     let on = signal(true);
     compare(
-        "Switch",
-        "An on/off setting that applies at once. On macOS the system prefers a checkbox for most of these.",
+        "native_vs_app.switch.title",
+        "native_vs_app.switch.advice",
         controls::switch_row("Wi-Fi", on),
         native_switch("Wi-Fi", on),
         move || format!("on: {}", on.get()),
@@ -173,8 +172,8 @@ pub(super) fn switch_row() -> impl IntoElement {
 pub(super) fn checkbox_row() -> impl IntoElement {
     let on = signal(false);
     compare(
-        "Checkbox",
-        "Options in a form or a settings pane, applied on save.",
+        "native_vs_app.checkbox.title",
+        "native_vs_app.checkbox.advice",
         controls::checkbox_row("Show hidden files", on),
         native_checkbox("Show hidden files", on),
         move || format!("checked: {}", on.get()),
@@ -184,8 +183,8 @@ pub(super) fn checkbox_row() -> impl IntoElement {
 pub(super) fn radio_row() -> impl IntoElement {
     let size = signal(SharedString::from("Medium"));
     compare(
-        "Radio group",
-        "One of a few visible options. Past five, use a pop-up.",
+        "native_vs_app.radio_group.title",
+        "native_vs_app.radio_group.advice",
         controls::radio_group_control(SIZES, size),
         native_radio_group(SIZES, size),
         move || format!("size: {}", size.get()),
@@ -195,8 +194,8 @@ pub(super) fn radio_row() -> impl IntoElement {
 pub(super) fn segmented_row() -> impl IntoElement {
     let at = signal(0_usize);
     compare(
-        "Segmented control",
-        "Switching the view of the same content.",
+        "native_vs_app.segmented_control.title",
+        "native_vs_app.segmented_control.advice",
         tabs::tab_bar(move || at.get(), VIEWS, move |next| at.set(next)),
         native_segmented(VIEWS, at),
         move || format!("view: {}", VIEWS.get(at.get()).unwrap_or(&"none")),
@@ -217,8 +216,8 @@ pub(super) fn tabs_row() -> impl IntoElement {
             SharedString::from(*PANE_BODIES.get(at.get()).unwrap_or(&""))
         })));
     compare(
-        "Tabs",
-        "Separate panes of one window: tabs over a box on macOS. iOS keeps tabs to the tab bar.",
+        "native_vs_app.tabs.title",
+        "native_vs_app.tabs.advice",
         app,
         native_tabs(PANES, PANE_BODIES, at),
         move || format!("pane: {}", PANES.get(at.get()).unwrap_or(&"none")),
@@ -229,8 +228,8 @@ pub(super) fn popup_row() -> impl IntoElement {
     let plan = signal(Some(SharedString::from("Pro")));
     let items = PLANS.iter().map(|p| select::choice(p, p)).collect();
     compare(
-        "Pop-up / select",
-        "One of many, closed until asked. The system menu matches every other app's.",
+        "native_vs_app.pop_up_select.title",
+        "native_vs_app.pop_up_select.advice",
         select::select_field("Plan", items, plan, "Choose a plan"),
         native_popup("Plan", PLANS, plan),
         move || format!("plan: {}", plan.get().unwrap_or_default()),
@@ -251,8 +250,8 @@ pub(super) fn text_row() -> impl IntoElement {
         .child(native_text_field(name, "Display name", false))
         .child(native_text_field(query, "Search", true));
     compare(
-        "Text and search fields",
-        "The system field brings the platform's editing menu, autofill and spell check.",
+        "native_vs_app.text_and_search_fields.title",
+        "native_vs_app.text_and_search_fields.advice",
         app,
         native,
         move || format!("name: {:?} · search: {:?}", name.get(), query.get()),
@@ -275,8 +274,8 @@ pub(super) fn slider_row() -> impl IntoElement {
         .child(native_progress(level))
         .child(native_spinner());
     compare(
-        "Slider, progress and activity",
-        "The slider drives both progress bars below it.",
+        "native_vs_app.slider_progress_and_activity.title",
+        "native_vs_app.slider_progress_and_activity.advice",
         app,
         native,
         move || format!("volume: {:.0}", volume.get()),
@@ -310,8 +309,8 @@ pub(super) fn stepper_row() -> impl IntoElement {
         }))
         .child(native_stepper(native_count, 0.0, 20.0, 1.0));
     compare(
-        "Stepper",
-        "Small counts nudged by one. macOS pairs the stepper with a field or label.",
+        "native_vs_app.stepper.title",
+        "native_vs_app.stepper.advice",
         number::number_field("Seats", count, "Seats"),
         native,
         move || format!("seats: {:?}", count.get()),
@@ -328,8 +327,8 @@ pub(super) fn today() -> Option<Date> {
 pub(super) fn date_row() -> impl IntoElement {
     let day = signal(today());
     compare(
-        "Date picker",
-        "The system picker follows the user's calendar, locale and first weekday.",
+        "native_vs_app.date_picker.title",
+        "native_vs_app.date_picker.advice",
         pickers::date_picker_of("Due date", day, "Pick a date"),
         native_date(day, false),
         move || format!("date: {:?}", day.get().and_then(|d| d.start())),
@@ -339,8 +338,8 @@ pub(super) fn date_row() -> impl IntoElement {
 pub(super) fn calendar_row() -> impl IntoElement {
     let day = signal(today());
     compare(
-        "Calendar",
-        "A month always open, for picking among nearby days.",
+        "native_vs_app.calendar.title",
+        "native_vs_app.calendar.advice",
         pickers::calendar_of(day),
         native_date(day, true),
         move || format!("date: {:?}", day.get().and_then(|d| d.start())),
@@ -350,8 +349,8 @@ pub(super) fn calendar_row() -> impl IntoElement {
 pub(super) fn color_row() -> impl IntoElement {
     let tint = signal(theme().primary.light);
     compare(
-        "Color",
-        "The system well opens the platform's color panel, with the user's saved colors.",
+        "native_vs_app.color.title",
+        "native_vs_app.color.advice",
         color::color_picker_of(tint, |_| {}),
         native_color_well(tint),
         move || {
@@ -430,8 +429,8 @@ pub(super) fn alerts_row(open_dialog: Signal<bool>, open_sheet: Signal<bool>) ->
             },
         ));
     compare(
-        "Dialogs and sheets",
-        "System alerts for short decisions (a sheet on the macOS window); the app's for any content.",
+        "native_vs_app.dialogs_and_sheets.title",
+        "native_vs_app.dialogs_and_sheets.advice",
         app,
         native,
         move || format!("system answer: {}", answer.get()),

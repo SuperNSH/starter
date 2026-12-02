@@ -5,11 +5,12 @@ use super::*;
 
 pub(super) fn age_row(age: Field<SignUp, f64>) -> View {
     field_row(
-        "Age",
+        "forms.sign_up.age",
         view()
             .gap_1()
             .child(hint_line(move || {
-                format!("{} years", age.value().round() as u32).into()
+                let years = age.value().round() as u32;
+                format!("{years} {}", locale::text("forms.sign_up.years")()).into()
             }))
             .child(
                 slider()
@@ -37,7 +38,7 @@ pub(super) fn switch_row(newsletter: Field<SignUp, bool>) -> View {
         .items_center()
         .justify_between()
         .min_h(px(44.0))
-        .child(text("Send me the newsletter").text_size(px(15.0)))
+        .child(text(locale::text("forms.sign_up.newsletter")).text_size(px(15.0)))
         .child(
             switch()
                 .checked(move || newsletter.value())
@@ -67,7 +68,7 @@ pub(super) fn switch_row(newsletter: Field<SignUp, bool>) -> View {
 
 pub(super) fn color_row(favorite_color: Field<SignUp, String>) -> View {
     field_row(
-        "Favorite color",
+        "forms.sign_up.color",
         view()
             .gap_2()
             .child(
@@ -117,7 +118,7 @@ pub(super) fn color_row(favorite_color: Field<SignUp, String>) -> View {
 
 pub(super) fn budget_row(budget: Field<SignUp, Option<f64>>) -> View {
     field_row(
-        "Daily budget",
+        "forms.sign_up.budget",
         view().test_id("signup-budget").child(
             number_input()
                 .value(move || budget.value())
@@ -147,13 +148,13 @@ pub(super) fn budget_row(budget: Field<SignUp, Option<f64>>) -> View {
     )
 }
 
-pub(super) fn code_row(code: Field<SignUp, String>, code_check: Signal<String>) -> View {
+pub(super) fn code_row(code: Field<SignUp, String>, code_check: Signal<&'static str>) -> View {
     let check = code_check;
     let field = code;
     view()
         .gap_1()
         .child(field_row(
-            "Verification code",
+            "forms.sign_up.code",
             view().test_id("signup-code").child(
                 otp_input()
                     .length(6)
@@ -164,14 +165,14 @@ pub(super) fn code_row(code: Field<SignUp, String>, code_check: Signal<String>) 
                         // A complete code is done being typed: put the
                         // keyboard away, or it covers the next control.
                         dismiss_keyboard();
-                        check.set("Checking the code…".into());
+                        check.set("forms.sign_up.code_checking");
                         let entered = field.value_untracked();
                         spawn(async move {
                             timer(CODE_CHECK_LATENCY).await;
                             check.set(if entered == "000000" {
-                                "That code was rejected".to_owned()
+                                "forms.sign_up.code_rejected"
                             } else {
-                                "Code looks good".to_owned()
+                                "forms.sign_up.code_good"
                             });
                         });
                     })
@@ -185,7 +186,10 @@ pub(super) fn code_row(code: Field<SignUp, String>, code_check: Signal<String>) 
             ),
             move || code.error(),
         ))
-        .child(hint_line(move || check.get().into()))
+        .child(hint_line(move || match check.get() {
+            "" => SharedString::from(""),
+            key => locale::text(key)().into(),
+        }))
 }
 
 pub(super) fn bio_row(
@@ -196,7 +200,7 @@ pub(super) fn bio_row(
     let api = editor_api;
     let field = bio;
     field_row(
-        "Short bio",
+        "forms.sign_up.bio",
         view()
             .h(px(140.0))
             .p_2()
@@ -215,7 +219,11 @@ pub(super) fn bio_row(
                 rich_editor()
                     .component_ref(&api)
                     .content(initial)
-                    .placeholder("A few words about you")
+                    .placeholder(move || {
+                        Some(SharedString::from(locale::text(
+                            "forms.sign_up.bio_placeholder",
+                        )()))
+                    })
                     .on_change(move |_: &RichEditorChange| {
                         if let Some(api) = api.api::<RichEditorApi>() {
                             field.set(api.doc_json().to_string());
@@ -262,7 +270,7 @@ pub(super) fn terms_row(terms: Field<SignUp, bool>) -> View {
                         .text_size(px(13.0))
                         .text_color(move || theme().primary_foreground),
                 )
-                .child(text("I accept the terms").text_size(px(15.0))),
+                .child(text(locale::text("forms.sign_up.terms")).text_size(px(15.0))),
         )
         .child(error_line(move || terms.error()))
 }

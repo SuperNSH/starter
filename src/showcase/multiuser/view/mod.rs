@@ -11,8 +11,9 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::live::Live;
-use super::model::PeerId;
-use super::session::{Session, TICK_MS};
+use super::model::{Kind, PeerId};
+use super::session::{Session, TICK_MS, Tool};
+use crate::store::locale;
 use crate::ui::{self, layout, text};
 
 mod board;
@@ -32,6 +33,32 @@ pub(super) fn peer_tint(peer: PeerId) -> AdaptiveColor {
 pub(super) fn object_tint(index: u8) -> AdaptiveColor {
     let t = theme();
     [t.chart_1, t.chart_2, t.chart_3, t.chart_4, t.chart_5][index as usize % 5]
+}
+
+/// A tool's name in the app's language.
+pub(super) fn tool_name(tool: Tool) -> String {
+    locale::text(match tool {
+        Tool::Select => "multiuser.tool.select",
+        Tool::Move => "multiuser.tool.move",
+        Tool::Note => "multiuser.tool.note",
+        Tool::Rect => "multiuser.tool.rect",
+        Tool::Ellipse => "multiuser.tool.ellipse",
+        Tool::Pen => "multiuser.tool.pen",
+        Tool::Connect => "multiuser.tool.connect",
+        Tool::Delete => "multiuser.tool.delete",
+    })()
+}
+
+/// An object kind's name in the app's language, as the status line and
+/// the inspector say it (the op log keeps the model's English words).
+pub(super) fn kind_name(kind: Kind) -> String {
+    locale::text(match kind {
+        Kind::Note => "multiuser.kind.note",
+        Kind::Rect => "multiuser.kind.rect",
+        Kind::Ellipse => "multiuser.kind.ellipse",
+        Kind::Stroke => "multiuser.kind.stroke",
+        Kind::Connector => "multiuser.kind.connector",
+    })()
 }
 
 /// A one-line readout under a panel, selectable in tests by its id.
@@ -62,8 +89,8 @@ pub fn multiuser_page() -> impl IntoElement {
             layout::page_body()
                 .max_w(px(1100.0))
                 .child(text::page_intro(
-                    "Multiuser canvas",
-                    "A shared whiteboard with live peers, cursors and conflict-free edits.",
+                    locale::text("multiuser.title"),
+                    locale::text("multiuser.summary"),
                 ))
                 .child(panels::presence(session))
                 .child(
@@ -85,7 +112,10 @@ pub fn multiuser_page() -> impl IntoElement {
                         .child(panels::network(session).flex_1().min_w(px(300.0)))
                         .child(panels::replicas(session).flex_1().min_w(px(300.0))),
                 )
-                .child(ui::layout::section("Op log", log::op_log(session))),
+                .child(ui::layout::section(
+                    locale::text("multiuser.op_log"),
+                    log::op_log(session),
+                )),
         ),
     )
 }

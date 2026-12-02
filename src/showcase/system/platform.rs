@@ -33,12 +33,10 @@ const NATIVE: Calls = Calls {
     focused: system::focused,
 };
 
-const FOCUS_DENIED: &str =
-    "Focus status access was denied: allow it for this app in the system's privacy settings";
-const FOCUS_RESTRICTED: &str = "Focus status is restricted here: a device policy, or a build without the Communication Notifications capability";
-const FOCUS_MISSING: &str =
-    "This system has no public Focus status API (macOS 12 and iOS 15 have one)";
-const READ_ONLY: &str = "The system gives apps this value to read, not to set";
+const FOCUS_DENIED: &str = "system.platform.focus_denied";
+const FOCUS_RESTRICTED: &str = "system.platform.focus_restricted";
+const FOCUS_MISSING: &str = "system.platform.focus_missing";
+const READ_ONLY: &str = "system.platform.read_only";
 
 pub(crate) struct Platform {
     name: &'static str,
@@ -145,7 +143,7 @@ impl SystemSource for Platform {
     }
 
     fn note(&self) -> &'static str {
-        "Rows marked Supported are this machine's own values, read again every second; Simulated rows are stand-ins the system gives an app no access to."
+        "system.platform.note"
     }
 
     fn capability(&self, control: Control) -> Capability {
@@ -232,10 +230,10 @@ impl SystemSource for Platform {
             SystemOp::Muted(on) => self.write(Value::Volume, Write::Muted(on)),
             SystemOp::Brightness(v) => self.write(Value::Brightness, Write::Brightness(v)),
             SystemOp::WiFi(on) => self.write(Value::WiFi, Write::WiFi(on)),
-            SystemOp::Charging(_) => {
-                Err("The charger is plugged in by hand; the app can only read it".to_owned())
+            SystemOp::Charging(_) => Err(rust_i18n::t!("system.platform.charger").to_string()),
+            SystemOp::Bluetooth(_) | SystemOp::DoNotDisturb(_) => {
+                Err(rust_i18n::t!(READ_ONLY).to_string())
             }
-            SystemOp::Bluetooth(_) | SystemOp::DoNotDisturb(_) => Err(READ_ONLY.to_owned()),
         }
     }
 

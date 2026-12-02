@@ -5,6 +5,7 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::markdown::{Block, Span};
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     text::mono_family,
@@ -85,7 +86,7 @@ fn list(items: impl Iterator<Item = (String, Vec<Span>)>) -> AnyElement {
 fn code_card(lang: String, code: String) -> impl IntoElement {
     let copied = code.clone();
     let label = if lang.is_empty() {
-        "code".to_owned()
+        locale::text("ai_chat.code")()
     } else {
         lang
     };
@@ -112,14 +113,14 @@ fn code_card(lang: String, code: String) -> impl IntoElement {
                         .text_color(move || theme().muted_foreground),
                 )
                 .child(button_with(
-                    "Copy code",
+                    locale::text("ai_chat.copy_code"),
                     ButtonVariant::Ghost,
                     ButtonSize::Small,
                     false,
                     None,
                     move || {
                         drop(set_clipboard(copied.clone()));
-                        crate::ui::toast::notify("Code copied");
+                        crate::ui::toast::notify(locale::text("ai_chat.code_copied")());
                     },
                 )),
         )

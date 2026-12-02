@@ -1,10 +1,12 @@
 //! The archive: `Pagination` over a generated set, ten rows a page. The
 //! page is the app's; the pager reports the page to go to.
 
+use crate::store::locale;
 use crate::ui::pagination::pagination_of;
 use crate::ui::text::muted;
 use nsh_base::theme;
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::heading;
 
@@ -55,9 +57,14 @@ pub fn PagerDemo() -> impl IntoElement {
         .flex_1()
         .gap_2()
         .pb_4()
-        .child(heading("Pages").child(muted(move || -> SharedString {
-            format!("{} entries, {} a page", ITEMS, PER_PAGE).into()
-        })))
+        .child(
+            heading("lists.pager.title").child(muted(move || -> SharedString {
+                locale::app_locale();
+                t!("lists.pager.note", items = ITEMS, per_page = PER_PAGE)
+                    .to_string()
+                    .into()
+            })),
+        )
         .child(
             view()
                 .flex_1()
@@ -74,10 +81,13 @@ pub fn PagerDemo() -> impl IntoElement {
         )
         .child(pagination_of(page, pages))
         .child(
-            text(move || format!("Page {} of {}", page.get(), pages))
-                .test_id("pager-caption")
-                .text_sm()
-                .tabular_nums()
-                .text_color(move || theme().muted_foreground),
+            text(move || {
+                locale::app_locale();
+                t!("lists.pager.caption", page = page.get(), pages = pages).to_string()
+            })
+            .test_id("pager-caption")
+            .text_sm()
+            .tabular_nums()
+            .text_color(move || theme().muted_foreground),
         )
 }

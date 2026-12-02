@@ -170,6 +170,16 @@ fn sorting_a_column_orders_the_rows() {
 }
 
 #[test]
+fn the_grid_header_counts_cards_from_one_and_a_star_says_it_is_on() {
+    let mut app = start::<GridDemo>();
+    app.wait_for("text:Card 1").unwrap();
+    app.wait_for("text:/^Cards 1–\\d+$/").unwrap();
+    assert_eq!(app.screen().selected("label:Star 2"), Ok(false));
+    app.press("label:Star 2").unwrap();
+    assert_eq!(app.screen().selected("label:Star 2"), Ok(true));
+}
+
+#[test]
 fn a_scroll_past_the_screen_keeps_the_stars_with_their_cards() {
     let mut app = start::<GridDemo>();
     app.wait_for("text:Card 1").unwrap();

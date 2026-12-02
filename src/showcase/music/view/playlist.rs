@@ -9,7 +9,9 @@ use super::parts::{CLOSE, DOWN, GRIP, UP, empty_line, glyph_button, panel, statu
 use crate::showcase::music::covers::small_cover;
 use crate::showcase::music::model::{format_time, library, total_minutes};
 use crate::showcase::music::state::{Entry, Music};
+use crate::store::locale;
 use crate::ui;
+use rust_i18n::t;
 
 /// A row's height plus the gap under it: drops are counted in these.
 const ROW: f32 = 56.0;
@@ -18,12 +20,18 @@ pub fn playlist_panel(music: Music) -> impl IntoElement {
     let summary = move || {
         music.playlist.with(|l| {
             let tracks: Vec<_> = l.iter().map(|e| e.track).collect();
-            format!("{} tracks · {}", tracks.len(), total_minutes(&tracks))
+            locale::app_locale();
+            t!(
+                "music.tracks_total",
+                n = tracks.len(),
+                total = total_minutes(&tracks)
+            )
+            .to_string()
         })
     };
     let empty = move || music.playlist.with(Vec::is_empty);
     panel(
-        "Playlist",
+        locale::text("music.playlist"),
         view()
             .flex_col()
             .gap_2()
@@ -36,7 +44,7 @@ pub fn playlist_panel(music: Music) -> impl IntoElement {
                     .pt_1()
                     .child(status("music-playlist-summary", summary))
                     .child(ui::button::button_with(
-                        "Play all",
+                        locale::text("music.play_all"),
                         ui::button::ButtonVariant::Secondary,
                         ui::button::ButtonSize::Small,
                         empty,
@@ -44,7 +52,9 @@ pub fn playlist_panel(music: Music) -> impl IntoElement {
                         move || music.play_playlist(0),
                     )),
             )
-            .child(when(empty, || empty_line("Add tracks from an album.")))
+            .child(when(empty, || {
+                empty_line(locale::text("music.playlist_empty"))
+            }))
             .child(
                 view()
                     .test_id("music-playlist")
@@ -96,8 +106,9 @@ fn playlist_row(music: Music, entry: Entry, index: ReadSignal<usize>) -> impl In
                 .on_pan_start(move |_: &PanEvent| dragging.set(true))
                 .on_pan_end(move |e: &PanEvent| {
                     dragging.set(false);
+                    // A drag the system cancelled moves nothing.
                     let steps = (e.translation.y.0 / ROW).round() as i32;
-                    if steps != 0 {
+                    if steps != 0 && !e.cancelled {
                         animate_layout(LayoutAnimation::SPRING);
                         music.move_entry(entry.id, steps);
                     }

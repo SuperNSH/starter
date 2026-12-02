@@ -3,13 +3,14 @@
 
 use nsh_base::theme;
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::log::Log;
 use crate::error::AppError;
-use crate::store::errors;
+use crate::store::{errors, locale};
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
-    controls::switch_row,
+    controls::switch_row_with,
     text,
 };
 
@@ -58,7 +59,7 @@ pub fn structured(log: Log) -> impl IntoElement {
                 ),
         )
         .child(view().flex_row().child(button_with(
-            "Raise it",
+            locale::text("errors.structured.raise"),
             ButtonVariant::Outline,
             ButtonSize::Medium,
             false,
@@ -81,38 +82,55 @@ pub(super) fn link(depth: usize, error: AppError) -> impl IntoElement {
                 .flex_wrap()
                 .items_center()
                 .gap_2()
-                .child(text::muted(if depth == 0 { "Error" } else { "Caused by" }))
+                .child(text::muted(locale::text(if depth == 0 {
+                    "errors.chain.error"
+                } else {
+                    "errors.chain.caused_by"
+                })))
                 .child(text::code(error.code.clone())),
         )
         .child(text::body(error.message.clone()))
-        .children(
-            error
-                .detail
-                .map(|detail| text::muted(format!("Context: {detail}"))),
-        )
+        .children(error.detail.map(|detail| {
+            text::muted(move || {
+                locale::app_locale();
+                t!("errors.chain.context", detail = detail.clone()).to_string()
+            })
+        }))
+}
+
+/// What the last Sync now did.
+#[derive(Clone, PartialEq)]
+enum SyncState {
+    Ready,
+    Held,
+    Synced(String),
 }
 
 /// The offline switch, and an action that needs the network.
 pub fn offline(offline: Signal<bool>, log: Log) -> impl IntoElement {
-    let status = signal(String::from("Online. Sync sends your changes now."));
+    let status = signal(SyncState::Ready);
     let sync = move || {
         if offline.get_untracked() {
-            status.set("Not synced: you are offline. Your changes are kept.".into());
+            status.set(SyncState::Held);
             log.record(
                 "network.offline",
                 "Sync attempted while offline",
                 "Offline banner",
             );
         } else {
-            status.set(format!(
-                "Synced at {}.",
-                crate::services::time::format_time(crate::services::time::now_ms())
-            ));
+            status.set(SyncState::Synced(crate::services::time::format_time(
+                crate::services::time::now_ms(),
+            )));
         }
     };
     view()
         .gap_3()
-        .child(switch_row("Simulate offline", offline))
+        .child(switch_row_with(
+            locale::text("errors.offline.simulate"),
+            offline,
+            move |next| offline.set(next),
+            "Simulate offline",
+        ))
         .child(
             view()
                 .flex_row()
@@ -120,14 +138,22 @@ pub fn offline(offline: Signal<bool>, log: Log) -> impl IntoElement {
                 .items_center()
                 .gap_3()
                 .child(button_with(
-                    "Sync now",
+                    locale::text("errors.offline.sync"),
                     ButtonVariant::Outline,
                     ButtonSize::Medium,
                     false,
                     None,
                     sync,
                 ))
-                .child(text::body(move || status.get())),
+                .child(text::body(move || {
+                    locale::app_locale();
+                    match status.get() {
+                        SyncState::Ready => t!("errors.offline.ready"),
+                        SyncState::Held => t!("errors.offline.held"),
+                        SyncState::Synced(at) => t!("errors.offline.synced", at = at),
+                    }
+                    .to_string()
+                })),
         )
 }
 
@@ -149,7 +175,7 @@ pub fn offline_banner(offline: Signal<bool>) -> impl IntoElement {
                 .border_color(crate::ui::tokens::warning)
                 .bg(move || theme().muted)
                 .child(
-                    text("You are offline. Changes sync when the connection returns.")
+                    text(locale::text("errors.offline.banner"))
                         .text_sm()
                         .text_color(move || theme().foreground),
                 )

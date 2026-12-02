@@ -83,7 +83,7 @@ fn the_native_controls_fall_back_to_the_apps_own() -> Result<(), String> {
     app.wait_for("text:Native presses: 2")?;
     app.wait_for("text:Airplane mode off · range Week")?;
     app.press("role:switch[Airplane mode]")?;
-    app.press("role:button[Month]")?;
+    app.press("id:gallery-section-native-controls >> role:button[Month]")?;
     app.wait_for("text:Airplane mode on · range Month")?;
     Ok(())
 }
@@ -454,3 +454,28 @@ fn the_multiline_field_keeps_its_four_line_floor() -> Result<(), String> {
     assert!(field.bounds.size.height.0 >= 96.0, "{:?}", field.bounds);
     Ok(())
 }
+
+/// Filters the gallery to the sections matching `query`, as a user types
+/// it into the navigator's search: they come up to the top.
+fn find(app: &mut Headless, query: &str) -> Result<(), String> {
+    app.wait_for("id:gallery-search")?;
+    app.clear("id:gallery-search")?;
+    app.type_text("id:gallery-search", query)
+}
+
+#[path = "gallery/buttons.rs"]
+mod buttons;
+#[path = "gallery/feedback.rs"]
+mod feedback;
+#[path = "gallery/inputs.rs"]
+mod inputs;
+#[path = "gallery/marks.rs"]
+mod marks;
+#[path = "gallery/navigator.rs"]
+mod navigator;
+#[path = "gallery/reading.rs"]
+mod reading;
+#[path = "gallery/tables.rs"]
+mod tables;
+#[path = "gallery/views.rs"]
+mod views;

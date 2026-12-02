@@ -2,8 +2,9 @@
 //! a point, fit, the level of detail and the background grid's spacing.
 //! Pure math, so every rule here is unit-tested without an engine.
 
-/// The zoom limits: low enough that 20,000 notes fit a desktop window.
-pub(crate) const ZOOM_MIN: f32 = 0.02;
+/// The zoom limits: low enough that the 20,000-note field fits a 700 pt
+/// tall board (`fit_all_shows_every_note_of_the_largest_field`).
+pub(crate) const ZOOM_MIN: f32 = 0.01;
 pub(crate) const ZOOM_MAX: f32 = 8.0;
 
 /// A rectangle in world units (or screen points, where a caller says so).

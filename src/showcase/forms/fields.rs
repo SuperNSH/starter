@@ -5,13 +5,50 @@
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
+use crate::store::locale;
 pub use crate::ui::form::{
-    SubmitRule, error_line, field_label, hint_line, input_shell, message_banner, submit_first_form,
+    SubmitRule, error_line, hint_line, input_shell, message_banner, submit_first_form,
 };
 use crate::ui::text;
 
+/// A field's label: the string under `key`.
+pub fn field_label(key: &'static str) -> AnyElement {
+    text::label(locale::text(key)).into_element()
+}
+
+/// `rule` with its message replaced by the string under `key`, looked up
+/// as the rule runs, so it reads in the language of the moment.
+pub fn translated<T, H>(
+    key: &'static str,
+    rule: impl Fn(&T, &H) -> Option<String>,
+) -> impl Fn(&T, &H) -> Option<String> {
+    move |value, values| rule(value, values).map(|_| locale::text(key)())
+}
+
+/// The system's discard confirmation, its texts the strings under the
+/// keys given. `on_answer` gets whether the user chose to discard.
+pub fn confirm_discard_alert(
+    title: &'static str,
+    description: &'static str,
+    confirm: &'static str,
+    on_answer: impl Fn(bool) + 'static,
+) {
+    spawn(async move {
+        let answer = nsh_base::alert_dialog()
+            .title(locale::text(title)())
+            .description(locale::text(description)())
+            .cancel("cancel", locale::text("forms.cancel")())
+            .destructive("confirm", locale::text(confirm)())
+            .show()
+            .await;
+        let confirmed = matches!(answer, Ok(result) if result.action.as_deref() == Some("confirm"));
+        on_answer(confirmed);
+    });
+}
+
 /// A section of fields: the ui card's box (rebuilt here: `ui::layout::card`
-/// returns `impl IntoElement`, which takes no children) and its title.
+/// returns `impl IntoElement`, which takes no children) and its title, the
+/// string under `title`.
 pub fn field_section(title: &'static str, fields: impl IntoIterator<Item = View>) -> View {
     view()
         .w_full()
@@ -23,11 +60,12 @@ pub fn field_section(title: &'static str, fields: impl IntoIterator<Item = View>
         .bg(move || theme().card)
         .p_4()
         .text_color(move || theme().card_foreground)
-        .child(text::section_title(title))
+        .child(text::section_title(locale::text(title)))
         .children(fields)
 }
 
-/// A labelled field: label, the control, its error.
+/// A labelled field: label (the string under `label`), the control, its
+/// error.
 pub fn field_row(
     label: &'static str,
     control: impl IntoElement,
@@ -131,7 +169,7 @@ pub fn revealed_row(row: View, failed: impl Fn() -> bool + 'static) -> View {
 
 /// The app's header for the desktops and the web (iOS and Android draw the
 /// system one from `title`): its back button pops the feature's own stack,
-/// so only a page the stack can pop passes `on_back`.
+/// so only a page the stack can pop passes `on_back`. `title` is a key.
 pub fn page_header(title: &'static str, on_back: Option<impl Fn() + 'static>) -> View {
     view()
         .min_h(px(40.0))
@@ -145,5 +183,5 @@ pub fn page_header(title: &'static str, on_back: Option<impl Fn() + 'static>) ->
         .children(on_back.map(|on_back| {
             crate::ui::button::icon_svg_button(crate::ui::icons::BACK, "Back", on_back)
         }))
-        .child(text::label(title))
+        .child(text::label(locale::text(title)))
 }

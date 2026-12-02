@@ -5,7 +5,7 @@
 use nsh_base::theme;
 use nsh_core::{element::LayoutAnimation, prelude::*};
 
-use super::{api_line, section, status_line};
+use super::{Said, api_line, section, status_line};
 
 /// A row's full height, gaps included: drops are counted in these.
 const ROW: f32 = 64.0;
@@ -52,7 +52,7 @@ fn handle(
             .on_pan_start(move |_: &PanEvent| dragging.set(Some(slot)))
             .on_pan_end(move |e: &PanEvent| {
                 dragging.set(None);
-                let steps = (e.translation.y.0 / ROW).round();
+                let steps = rows_moved(e.translation.y.0, e.cancelled);
                 if steps != 0.0
                     && let Some(to) = move_within(order.get_untracked(), slot, steps as i32)
                 {
@@ -95,8 +95,8 @@ pub(crate) fn drop_reorder() -> impl IntoElement {
     let order = signal((0..ITEMS.len()).collect::<Vec<usize>>());
     let dragging = signal(None::<usize>);
     section(
-        "Drag and drop",
-        "The pan is native; the drop lands in the data and springs home",
+        "motion.drag.title",
+        "motion.drag.subtitle",
         view()
             .flex_col()
             .gap(px(8.0))
@@ -110,11 +110,30 @@ pub(crate) fn drop_reorder() -> impl IntoElement {
                 },
             ))
             .child(status_line("drop-order", move || {
-                format!("Order: {}", order_line(&order.get()))
+                Said::new("motion.drag.order")
+                    .with("order", order_line(&order.get()))
+                    .text()
             }))
             .child(api_line(
-                "The drop settles on a spring",
+                "motion.drag.api",
                 "pan_values(None, Some(&y)) + on_pan_end",
             )),
     )
+}
+
+/// The rows a drag of `dy` moves its row by; none when the system
+/// cancelled the drag.
+fn rows_moved(dy: f32, cancelled: bool) -> f32 {
+    if cancelled { 0.0 } else { (dy / ROW).round() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cancelled_drag_moves_no_row() {
+        assert_eq!(rows_moved(ROW * 2.2, false), 2.0);
+        assert_eq!(rows_moved(ROW * 2.2, true), 0.0);
+    }
 }

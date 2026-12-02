@@ -3,8 +3,10 @@
 //! card's commands at the pointer or a held finger).
 
 use super::{
-    ButtonVariant, caption, overlay_button, popup_surface, scrim, shortcut, status_line, text_field,
+    ButtonVariant, Said, caption, overlay_button, popup_surface, said_line, scrim, shortcut,
+    status_line, text_field, tr,
 };
+use crate::store::locale;
 use nsh_base::{
     MenuItemElement, MenuSeparatorElement, OpenChangeReason, PopoverEvent, context_menu, menu,
     menu_item, menu_separator, popover, submenu, theme,
@@ -14,6 +16,7 @@ use nsh_core::prelude::*;
 /// A trigger the popup component owns the press of: the look of an
 /// outline button, as a plain view, so the trigger's one toggle fires.
 fn trigger_chip(label: &'static str, test_id: &'static str) -> impl IntoElement {
+    let label = locale::text(label);
     view()
         .min_h_9()
         .px_4()
@@ -63,7 +66,7 @@ fn separator() -> MenuSeparatorElement {
 /// A small section label inside a menu (the app arranges its items
 /// freely; the label is one of its children).
 fn group_label(label: &'static str) -> impl IntoElement {
-    text(label)
+    text(locale::text(label))
         .text_xs()
         .font_weight(FontWeight::SEMIBOLD)
         .px_3()
@@ -74,26 +77,33 @@ fn group_label(label: &'static str) -> impl IntoElement {
 
 /// A row's leading label.
 fn row_label(label: &'static str) -> impl IntoElement {
-    text(label)
+    text(locale::text(label))
         .text_sm()
         .text_color(move || theme().popover_foreground)
 }
 
 /// The reason a popup changed, named for the status line.
-fn reason_note(open: bool, reason: OpenChangeReason) -> String {
+fn reason_note(open: bool, reason: OpenChangeReason) -> Said {
     let why = match reason {
-        OpenChangeReason::TriggerPress => "trigger",
-        OpenChangeReason::PressOutside => "press outside",
-        OpenChangeReason::BackdropPress => "scrim",
-        OpenChangeReason::Cancel => "Escape",
-        OpenChangeReason::Select => "choice",
-        OpenChangeReason::Hover => "hover",
-        OpenChangeReason::Focus => "focus",
-        OpenChangeReason::LongPress => "long press",
-        OpenChangeReason::ContextMenu => "context menu",
-        _ => "app",
+        OpenChangeReason::TriggerPress => "overlays.reason.trigger",
+        OpenChangeReason::PressOutside => "overlays.reason.press_outside",
+        OpenChangeReason::BackdropPress => "overlays.reason.scrim",
+        OpenChangeReason::Cancel => "overlays.reason.escape",
+        OpenChangeReason::Select => "overlays.reason.choice",
+        OpenChangeReason::Hover => "overlays.reason.hover",
+        OpenChangeReason::Focus => "overlays.reason.focus",
+        OpenChangeReason::LongPress => "overlays.reason.long_press",
+        OpenChangeReason::ContextMenu => "overlays.reason.context_menu",
+        _ => "overlays.reason.app",
     };
-    format!("{} ({})", if open { "opened" } else { "closed" }, why)
+    Said::keyed(
+        if open {
+            "overlays.popup.opened"
+        } else {
+            "overlays.popup.closed"
+        },
+        why,
+    )
 }
 
 /// `Popover`: a share panel anchored to its button — a field, the people,
@@ -109,14 +119,14 @@ pub(crate) fn popover_section() -> impl IntoElement {
     let people = signal(vec![
         Person {
             name: "Floyd Wang".to_owned(),
-            role: "Owner",
+            role: "overlays.popover.owner",
         },
         Person {
             name: "Mira Chen".to_owned(),
-            role: "Can edit",
+            role: "overlays.popover.can_edit",
         },
     ]);
-    let status = signal("Closed".to_owned());
+    let status = signal(Said::of("overlays.status.closed"));
     let copied = signal(false);
     view()
         .flex_col()
@@ -126,20 +136,24 @@ pub(crate) fn popover_section() -> impl IntoElement {
                 .flex_row()
                 .items_center()
                 .gap_2()
-                .child(
-                    overlay_button("Copy link", ButtonVariant::Outline, move || {
+                .child(overlay_button(
+                    locale::text("overlays.popover.copy"),
+                    ButtonVariant::Outline,
+                    move || {
                         copied.set(true);
-                    }),
-                )
-                .child(text(move || {
-                    if copied.get() {
-                        "Link copied".to_owned()
-                    } else {
-                        "Share the link with the panel, or copy it directly.".to_owned()
-                    }
-                })
-                .text_xs()
-                .text_color(move || theme().muted_foreground)),
+                    },
+                ))
+                .child(
+                    text(move || {
+                        if copied.get() {
+                            tr("overlays.popover.copied")
+                        } else {
+                            tr("overlays.popover.hint")
+                        }
+                    })
+                    .text_xs()
+                    .text_color(move || theme().muted_foreground),
+                ),
         )
         .child(
             popover()
@@ -156,7 +170,7 @@ pub(crate) fn popover_section() -> impl IntoElement {
                 .offset(px(6.0))
                 .margin(px(8.0))
                 .popup_style(popup_surface)
-                .trigger(trigger_chip("Share", "share-trigger"))
+                .trigger(trigger_chip("overlays.popover.share", "share-trigger"))
                 .child(
                     view()
                         .w(px(300.0))
@@ -164,7 +178,7 @@ pub(crate) fn popover_section() -> impl IntoElement {
                         .gap_3()
                         .p_3()
                         .child(
-                            text("Share “Q3 roadmap”")
+                            text(locale::text("overlays.popover.heading"))
                                 .text_base()
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(move || theme().popover_foreground),
@@ -174,29 +188,46 @@ pub(crate) fn popover_section() -> impl IntoElement {
                                 .flex_row()
                                 .gap_2()
                                 .child(
-                                    text_field(invite, "Add people by email")
-                                        .test_id("invite-field")
-                                        .flex_1(),
+                                    // Rebuilt when the language changes, for
+                                    // its placeholder.
+                                    dynamic(move || {
+                                        text_field(invite, tr("overlays.popover.placeholder"))
+                                            .test_id("invite-field")
+                                            .flex_1()
+                                    }),
                                 )
                                 .child(
-                                    overlay_button("Invite", ButtonVariant::Outline, move || {
-                                        if invite.with(|v| v.contains('@')) {
-                                            let email = invite.get_untracked().trim().to_owned();
-                                            // The list is keyed by name: one row per address.
-                                            if people.with(|p| p.iter().any(|x| x.name == email)) {
-                                                status.set(format!("{email} is already invited"));
-                                                return;
+                                    overlay_button(
+                                        locale::text("overlays.popover.invite"),
+                                        ButtonVariant::Outline,
+                                        move || {
+                                            if invite.with(|v| v.contains('@')) {
+                                                let email =
+                                                    invite.get_untracked().trim().to_owned();
+                                                // The list is keyed by name: one row per address.
+                                                if people
+                                                    .with(|p| p.iter().any(|x| x.name == email))
+                                                {
+                                                    status.set(Said::with(
+                                                        "overlays.popover.already",
+                                                        email,
+                                                    ));
+                                                    return;
+                                                }
+                                                people.update(|p| {
+                                                    p.push(Person {
+                                                        name: email.clone(),
+                                                        role: "overlays.popover.can_view",
+                                                    })
+                                                });
+                                                invite.set(String::new());
+                                                status.set(Said::with(
+                                                    "overlays.popover.invited",
+                                                    email,
+                                                ));
                                             }
-                                            people.update(|p| {
-                                                p.push(Person {
-                                                    name: email.clone(),
-                                                    role: "Can view",
-                                                })
-                                            });
-                                            invite.set(String::new());
-                                            status.set(format!("Invited {email}"));
-                                        }
-                                    })
+                                        },
+                                    )
                                     .disabled(move || !invite.with(|v| v.contains('@'))),
                                 ),
                         )
@@ -216,7 +247,7 @@ pub(crate) fn popover_section() -> impl IntoElement {
                                             .text_color(move || theme().popover_foreground),
                                     )
                                     .child(
-                                        text(move || person.get().role.to_owned())
+                                        text(move || tr(person.get().role))
                                             .text_xs()
                                             .text_color(move || theme().muted_foreground),
                                     )
@@ -224,17 +255,15 @@ pub(crate) fn popover_section() -> impl IntoElement {
                         )),
                 ),
         )
-        .child(caption(
-            "Anchored, kept inside the safe area; a press outside closes it and still reaches what you hit — try Copy link while it is open.",
-        ))
-        .child(status_line({ let s = status; move || s.get() }))
+        .child(caption(locale::text("overlays.popover.note")))
+        .child(said_line(status))
 }
 
 /// `Menu`: sections, shortcut hints, a checkable item and an Export
 /// submenu (a cascading popup on the desktops, in place on phones).
 pub(crate) fn menu_section() -> impl IntoElement {
     let line_numbers = signal(true);
-    let last = signal("No choice yet".to_owned());
+    let last = signal(Said::of("overlays.menu.none"));
     view()
         .flex_col()
         .gap_3()
@@ -246,28 +275,24 @@ pub(crate) fn menu_section() -> impl IntoElement {
                 .margin(px(8.0))
                 .popup_style(popup_surface)
                 .backdrop_style(scrim)
-                .trigger(trigger_chip("Document actions", "actions-trigger"))
-                .child(group_label("Document"))
+                .trigger(trigger_chip("overlays.menu.trigger", "actions-trigger"))
+                .child(group_label("overlays.menu.document"))
                 .child(
                     menu_row(
                         menu_item()
                             .accessibility_label("Rename")
-                            .on_select({
-                                                                move || last.set("Renamed".to_owned())
-                            }),
+                            .on_select(move || last.set(Said::of("overlays.menu.renamed"))),
                     )
-                    .child(row_label("Rename…"))
+                    .child(row_label("overlays.menu.rename"))
                     .child(shortcut("⌘R")),
                 )
                 .child(
                     menu_row(
                         menu_item()
                             .accessibility_label("Duplicate")
-                            .on_select({
-                                                                move || last.set("Duplicated".to_owned())
-                            }),
+                            .on_select(move || last.set(Said::of("overlays.menu.duplicated"))),
                     )
-                    .child(row_label("Duplicate")),
+                    .child(row_label("overlays.menu.duplicate")),
                 )
                 .child(
                     menu_row(
@@ -276,54 +301,61 @@ pub(crate) fn menu_section() -> impl IntoElement {
                             .checked(move || Some(line_numbers.get()))
                             .on_select(move || {
                                 line_numbers.set(!line_numbers.get_untracked());
-                                last.set("Toggled line numbers".to_owned());
+                                last.set(Said::of("overlays.menu.toggled"));
                             })
                             .indicator(
                                 text("✓")
                                     .text_sm()
                                     .text_color(move || theme().primary)
-                                    .opacity(move || {
-                                        if line_numbers.get() {
-                                            1.0_f32
-                                        } else {
-                                            0.0_f32
-                                        }
-                                    }),
+                                    .opacity(
+                                        move || {
+                                            if line_numbers.get() { 1.0_f32 } else { 0.0_f32 }
+                                        },
+                                    ),
                             ),
                     )
-                    .child(row_label("Show line numbers"))
+                    .child(row_label("overlays.menu.line_numbers"))
                     .child(text(" ").text_sm()),
                 )
                 .child(separator())
-                .child(group_label("Export"))
+                .child(group_label("overlays.menu.export"))
                 .child(
                     submenu()
                         .offset(px(4.0))
                         .trigger(
                             menu_row(menu_item())
-                                .child(row_label("Export as…"))
+                                .child(row_label("overlays.menu.export_as"))
                                 .child(shortcut("›")),
                         )
-                        .back(menu_row(menu_item()).child(row_label("‹ Export")))
+                        .back(menu_row(menu_item()).child(row_label("overlays.menu.back")))
                         .child(
                             menu_row(
                                 menu_item()
                                     .accessibility_label("Export as Markdown")
                                     .on_select({
-                                                                                move || last.set("Exported Markdown".to_owned())
+                                        move || {
+                                            last.set(Said::with(
+                                                "overlays.menu.exported",
+                                                "Markdown",
+                                            ))
+                                        }
                                     }),
                             )
-                            .child(row_label("Markdown")),
+                            .child(
+                                text("Markdown")
+                                    .text_sm()
+                                    .text_color(move || theme().popover_foreground),
+                            ),
                         )
                         .child(
-                            menu_row(
-                                menu_item()
-                                    .accessibility_label("Export as HTML")
-                                    .on_select({
-                                                                                move || last.set("Exported HTML".to_owned())
-                                    }),
-                            )
-                            .child(row_label("HTML")),
+                            menu_row(menu_item().accessibility_label("Export as HTML").on_select(
+                                move || last.set(Said::with("overlays.menu.exported", "HTML")),
+                            ))
+                            .child(
+                                text("HTML")
+                                    .text_sm()
+                                    .text_color(move || theme().popover_foreground),
+                            ),
                         ),
                 )
                 .child(separator())
@@ -331,26 +363,22 @@ pub(crate) fn menu_section() -> impl IntoElement {
                     menu_row(
                         menu_item()
                             .accessibility_label("Delete")
-                            .on_select({
-                                                                move || last.set("Deleted".to_owned())
-                            }),
+                            .on_select(move || last.set(Said::of("overlays.menu.deleted"))),
                     )
                     .child(
-                        text("Delete…")
+                        text(locale::text("overlays.menu.delete"))
                             .text_sm()
                             .text_color(move || theme().destructive),
                     ),
                 ),
         )
-        .child(caption(
-            "A popup at the trigger with a cascading submenu; a sheet at the bottom on phones. The checkmark and the choice history outlive the menu.",
-        ))
-        .child(status_line({ let s = last; move || s.get() }))
+        .child(caption(locale::text("overlays.menu.note")))
+        .child(said_line(last))
         .child(status_line(move || {
             if line_numbers.get() {
-                "Line numbers: on".to_owned()
+                tr("overlays.menu.lines_on")
             } else {
-                "Line numbers: off".to_owned()
+                tr("overlays.menu.lines_off")
             }
         }))
 }
@@ -358,7 +386,7 @@ pub(crate) fn menu_section() -> impl IntoElement {
 /// `ContextMenu`: commands for the object under the pointer or finger —
 /// the secondary button on the desktops, a held finger on touch screens.
 pub(crate) fn context_menu_section() -> impl IntoElement {
-    let last = signal("No command yet".to_owned());
+    let last = signal(Said::of("overlays.context.none"));
     view()
         .flex_col()
         .gap_3()
@@ -383,39 +411,37 @@ pub(crate) fn context_menu_section() -> impl IntoElement {
                                 .font_family(crate::ui::text::mono_family)
                                 .text_color(move || theme().foreground),
                         )
-                        .child(caption("Right-click here, or hold a finger.")),
+                        .child(caption(locale::text("overlays.context.hint"))),
                 )
                 .child(
                     menu_row(
                         menu_item()
                             .accessibility_label("Copy")
-                            .on_select(move || last.set("Copied".to_owned())),
+                            .on_select(move || last.set(Said::of("overlays.context.copied"))),
                     )
-                    .child(row_label("Copy"))
+                    .child(row_label("overlays.context.copy"))
                     .child(shortcut("⌘C")),
                 )
                 .child(
                     menu_row(
                         menu_item()
                             .accessibility_label("Move to archive")
-                            .on_select(move || last.set("Moved to archive".to_owned())),
+                            .on_select(move || last.set(Said::of("overlays.context.archived"))),
                     )
-                    .child(row_label("Move to archive…")),
+                    .child(row_label("overlays.context.archive")),
                 )
                 .child(separator())
                 .child(
-                    menu_row(menu_item().on_select(move || last.set("Deleted".to_owned()))).child(
-                        text("Delete")
+                    menu_row(
+                        menu_item().on_select(move || last.set(Said::of("overlays.menu.deleted"))),
+                    )
+                    .child(
+                        text(locale::text("overlays.context.delete"))
                             .text_sm()
                             .text_color(move || theme().destructive),
                     ),
                 ),
         )
-        .child(caption(
-            "The menu opens where the pointer was; on touch screens it is a sheet.",
-        ))
-        .child(status_line({
-            let s = last;
-            move || s.get()
-        }))
+        .child(caption(locale::text("overlays.context.note")))
+        .child(said_line(last))
 }

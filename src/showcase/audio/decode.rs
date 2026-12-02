@@ -5,6 +5,8 @@
 
 use std::io::Cursor;
 
+use rust_i18n::t;
+
 use symphonia::core::{
     audio::SampleBuffer,
     codecs::{CODEC_TYPE_NULL, DecoderOptions},
@@ -32,8 +34,41 @@ impl Decoded {
     }
 }
 
+/// Why a file did not decode.
+#[derive(Clone, Debug, PartialEq)]
+pub enum DecodeError {
+    /// No reader took it.
+    NotAudio,
+    /// It holds no audio track.
+    NoTrack,
+    /// Its codec has no decoder here (the decoder's words).
+    Codec(String),
+    /// Decoding failed part way (the decoder's words).
+    Stopped(String),
+    /// It runs past [`MAX_SECONDS`].
+    TooLong,
+    /// It decoded to nothing.
+    Empty,
+}
+
+impl DecodeError {
+    /// The reason in the app's language; the decoder's own words stay as
+    /// it gives them. Tracked.
+    pub fn text(&self) -> String {
+        crate::store::locale::app_locale();
+        match self {
+            Self::NotAudio => t!("audio.decode.not_audio").to_string(),
+            Self::NoTrack => t!("audio.decode.no_track").to_string(),
+            Self::Codec(e) => t!("audio.decode.codec", error = e).to_string(),
+            Self::Stopped(e) => t!("audio.decode.stopped", error = e).to_string(),
+            Self::TooLong => t!("audio.decode.too_long", minutes = MAX_SECONDS / 60).to_string(),
+            Self::Empty => t!("audio.decode.empty").to_string(),
+        }
+    }
+}
+
 /// Decodes `bytes`, its format told by its content and `name`'s extension.
-pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, String> {
+pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, DecodeError> {
     let mut hint = Hint::new();
     if let Some((_, ext)) = name.rsplit_once('.') {
         hint.with_extension(&ext.to_ascii_lowercase());
@@ -46,17 +81,17 @@ pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, String> {
             &FormatOptions::default(),
             &MetadataOptions::default(),
         )
-        .map_err(|_| "not an audio file this page reads (WAV, FLAC, MP3, Ogg)".to_owned())?;
+        .map_err(|_| DecodeError::NotAudio)?;
     let mut format = probed.format;
     let track = format
         .tracks()
         .iter()
         .find(|t| t.codec_params.codec != CODEC_TYPE_NULL)
-        .ok_or("no audio track")?;
+        .ok_or(DecodeError::NoTrack)?;
     let (track_id, mut rate) = (track.id, track.codec_params.sample_rate.unwrap_or(0));
     let mut decoder = symphonia::default::get_codecs()
         .make(&track.codec_params, &DecoderOptions::default())
-        .map_err(|e| format!("its codec is not supported ({e})"))?;
+        .map_err(|e| DecodeError::Codec(e.to_string()))?;
     let (mut samples, mut channels) = (Vec::new(), 1);
     loop {
         let packet = match format.next_packet() {
@@ -64,7 +99,7 @@ pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, String> {
             // The stream's end reads as an unexpected end of its bytes.
             Err(Error::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => break,
             Err(Error::ResetRequired) => break,
-            Err(e) => return Err(format!("it stopped decoding ({e})")),
+            Err(e) => return Err(DecodeError::Stopped(e.to_string())),
         };
         if packet.track_id() != track_id {
             continue;
@@ -73,7 +108,7 @@ pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, String> {
             Ok(buffer) => buffer,
             // A damaged packet is skipped, as players do.
             Err(Error::DecodeError(_)) => continue,
-            Err(e) => return Err(format!("it stopped decoding ({e})")),
+            Err(e) => return Err(DecodeError::Stopped(e.to_string())),
         };
         let spec = *buffer.spec();
         rate = spec.rate;
@@ -87,11 +122,11 @@ pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, String> {
                 .map(|frame| frame.iter().sum::<f32>() / channels as f32),
         );
         if samples.len() as u64 > u64::from(MAX_SECONDS) * u64::from(rate) {
-            return Err(format!("longer than {} minutes", MAX_SECONDS / 60));
+            return Err(DecodeError::TooLong);
         }
     }
     if samples.is_empty() || rate == 0 {
-        return Err("it holds no audio".to_owned());
+        return Err(DecodeError::Empty);
     }
     Ok(Decoded {
         rate,
@@ -174,11 +209,11 @@ mod tests {
     fn what_is_not_audio_says_so() {
         assert_eq!(
             decode("notes.txt", b"hello".to_vec()).unwrap_err(),
-            "not an audio file this page reads (WAV, FLAC, MP3, Ogg)"
+            DecodeError::NotAudio
         );
         assert_eq!(
             decode("empty.wav", wav(&[], 8_000)).unwrap_err(),
-            "it holds no audio"
+            DecodeError::Empty
         );
     }
 }

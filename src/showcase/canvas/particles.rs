@@ -9,6 +9,8 @@ use nsh_base::theme;
 use nsh_core::{Bounds, Points, prelude::*};
 
 use super::{Palette, caption, section, tool_button};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// The dots on the field, and the interval's period (about 60 fps).
 const DOTS: usize = 48;
@@ -106,7 +108,15 @@ pub(crate) fn ParticleField() -> impl IntoElement {
             dots.update(|field| tick_field(field, canvas_width.get(), height));
         });
     });
-    let readout = move || format!("{} dots · tick {}", dots.with(Vec::len), tick.get());
+    let readout = move || {
+        locale::app_locale();
+        t!(
+            "canvas.particles.readout",
+            dots = dots.with(Vec::len),
+            tick = tick.get()
+        )
+        .to_string()
+    };
     let field = canvas(move || dots.with(|field| draw(field)))
         .h(px(height))
         .test_id("particle-field")
@@ -117,8 +127,8 @@ pub(crate) fn ParticleField() -> impl IntoElement {
         .border_color(move || theme().border)
         .bg(move || theme().muted);
     view().child(section(
-        "Particle field",
-        "canvas redrawn from a signal · bouncing dots at 60 ticks a second",
+        locale::text("canvas.particles.title"),
+        locale::text("canvas.particles.subtitle"),
         view()
             .gap_3()
             .child(field)
@@ -128,13 +138,17 @@ pub(crate) fn ParticleField() -> impl IntoElement {
                     .gap_2()
                     .child(view().test_id("particles-toggle").child(tool_button(
                         move || {
-                            if playing.get() { "Pause" } else { "Play" }
+                            locale::text(if playing.get() {
+                                "canvas.action.pause"
+                            } else {
+                                "canvas.action.play"
+                            })()
                         },
                         false,
                         move || playing.update(|p| *p = !*p),
                     )))
                     .child(view().test_id("particles-reset").child(tool_button(
-                        "Reset",
+                        locale::text("canvas.action.reset"),
                         false,
                         move || {
                             batch(|| {

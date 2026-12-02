@@ -21,6 +21,7 @@ mod transitions;
 mod view;
 
 pub use view::*;
+use view::{Said, tab_bar};
 
 use nsh_core::prelude::IntoElement;
 

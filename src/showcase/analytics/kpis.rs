@@ -10,6 +10,7 @@ use nsh_core::{
 
 use super::model::{self, Kpi};
 use super::state::Workspace;
+use crate::store::locale;
 use crate::ui;
 
 /// Cards wrap: four in a row on a desktop, one per row on a phone.
@@ -38,7 +39,7 @@ fn delta_row(kpi: Memo<Option<Kpi>>) -> impl IntoElement {
         .child(
             text(move || match delta() {
                 Some(d) => format!("{} {}", if rising() { "▲" } else { "▼" }, label(d)),
-                None => "No prior data".to_owned(),
+                None => locale::text("analytics.kpi.no_prior")(),
             })
             .text_xs()
             .font_weight(FontWeight::MEDIUM)
@@ -50,7 +51,7 @@ fn delta_row(kpi: Memo<Option<Kpi>>) -> impl IntoElement {
             }),
         )
         .child(
-            text("vs prior period")
+            text(locale::text("analytics.kpi.vs_prior"))
                 .text_xs()
                 .text_color(move || theme().muted_foreground),
         )
@@ -73,10 +74,12 @@ fn kpi_card(ws: Workspace, at: usize) -> impl IntoElement {
                 "aov" => "analytics-kpi-aov",
                 _ => "analytics-kpi-refunds",
             })
-            .child(ui::text::muted(move || {
-                kpi.with(|k| k.as_ref().map(|k| k.label).unwrap_or_default())
-                    .to_owned()
-            }))
+            .child(ui::text::muted(locale::text(match key {
+                "revenue" => "analytics.kpi.revenue",
+                "orders" => "analytics.kpi.orders",
+                "aov" => "analytics.kpi.aov",
+                _ => "analytics.kpi.refunds",
+            })))
             .child(
                 text(move || kpi.with(|k| k.as_ref().map(|k| k.value.clone()).unwrap_or_default()))
                     .text_2xl()

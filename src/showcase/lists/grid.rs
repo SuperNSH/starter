@@ -8,7 +8,10 @@ use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use nsh_base::{button, theme};
 use nsh_core::prelude::*;
 
+use rust_i18n::t;
+
 use super::{heading, note};
+use crate::store::locale;
 
 /// How many cards the grid holds.
 const CARDS: usize = 2000;
@@ -51,6 +54,8 @@ fn card(at: Position, starred: Signal<HashSet<usize>>) -> impl IntoElement {
                 .child(
                     button()
                         .accessibility_label(move || Some(format!("Star {}", n()).into()))
+                        // A toggled star reads as selected.
+                        .selected(is_starred)
                         .hit_slop(8.0)
                         .on_press(move |_: &()| {
                             starred.update(|set| {
@@ -102,11 +107,18 @@ fn grid_header(
                 .flex_row()
                 .items_end()
                 .justify_between()
-                .child(heading("Grid").child(note("Recycled cells; stars live in the data")))
+                .child(heading("lists.grid.title").child(note("lists.grid.note")))
                 .child(
-                    text(move || match visible.get() {
-                        Some((first, last)) => format!("Viewable {first}–{last}"),
-                        None => "Viewable —".to_owned(),
+                    text(move || {
+                        locale::app_locale();
+                        match visible.get() {
+                            // The report counts items from 0; cards count from 1.
+                            Some((first, last)) => {
+                                t!("lists.grid.cards", first = first + 1, last = last + 1)
+                                    .to_string()
+                            }
+                            None => t!("lists.grid.no_cards").to_string(),
+                        }
                     })
                     .test_id("grid-visible")
                     .text_sm()
@@ -120,14 +132,20 @@ fn grid_header(
                 .items_center()
                 .gap_2()
                 .child(
-                    text(move || format!("{} starred", starred.get().len()))
-                        .test_id("grid-starred")
-                        .text_sm()
-                        .tabular_nums()
-                        .text_color(move || theme().muted_foreground),
+                    text(move || {
+                        format!(
+                            "{} {}",
+                            starred.get().len(),
+                            locale::text("lists.grid.starred")()
+                        )
+                    })
+                    .test_id("grid-starred")
+                    .text_sm()
+                    .tabular_nums()
+                    .text_color(move || theme().muted_foreground),
                 )
                 .child(button_with(
-                    "Jump to card 1500",
+                    locale::text("lists.grid.jump"),
                     ButtonVariant::Secondary,
                     ButtonSize::Small,
                     false,
@@ -135,7 +153,7 @@ fn grid_header(
                     move || list.scroll_to_index(FAR, percentage(0.5), px(0.0), true),
                 ))
                 .child(button_with(
-                    "Back to the top",
+                    locale::text("lists.grid.top"),
                     ButtonVariant::Outline,
                     ButtonSize::Small,
                     false,
@@ -151,7 +169,7 @@ pub fn GridDemo() -> impl IntoElement {
     // Per-card state, keyed by id: a signal made in a row would travel
     // with the cell to the next card.
     let starred = signal(HashSet::<usize>::new());
-    // The first and last viewable rows, of the last report.
+    // The first and last viewable cards (0-based), of the last report.
     let visible = signal(None::<(usize, usize)>);
     let list = element_ref();
     let header = grid_header(visible, starred, list);

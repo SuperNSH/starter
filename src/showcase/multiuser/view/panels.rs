@@ -8,20 +8,30 @@ use nsh_core::prelude::*;
 use super::super::model::PeerId;
 use super::super::session::{NAMES, Session};
 use super::{peer_tint, readout};
+use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with, choice_button};
 use crate::ui::layout::{BadgeTone, badge, card};
 use crate::ui::{controls, text};
+use rust_i18n::t;
 
 const FOLLOW_NAMES: [&str; 4] = ["", "Follow Ada", "Follow Ben", "Follow Cy"];
 
-const LATENCIES: [(u32, &str); 4] = [
-    (0, "0 ms"),
-    (120, "120 ms"),
-    (600, "600 ms"),
-    (1500, "1500 ms"),
+/// A preset: its value, its screen-reader name, and its label's string
+/// key (none: the name is the label).
+type Preset = (u32, &'static str, Option<&'static str>);
+
+const LATENCIES: [Preset; 4] = [
+    (0, "0 ms", None),
+    (120, "120 ms", None),
+    (600, "600 ms", None),
+    (1500, "1500 ms", None),
 ];
 
-const DROPS: [(u32, &str); 3] = [(0, "No loss"), (10, "10 % loss"), (30, "30 % loss")];
+const DROPS: [Preset; 3] = [
+    (0, "No loss", Some("multiuser.loss.none")),
+    (10, "10 % loss", Some("multiuser.loss.10")),
+    (30, "30 % loss", Some("multiuser.loss.30")),
+];
 
 /// A peer's avatar: their initial on their color.
 fn avatar(peer: PeerId) -> impl IntoElement {
@@ -54,13 +64,13 @@ pub(super) fn presence(session: Signal<Session>) -> impl IntoElement {
                 .children((0..NAMES.len() as PeerId).map(move |peer| {
                     let active = computed(move || session.with(|s| s.active(peer)));
                     let state = move || {
-                        if peer > 0 && offline.get() {
-                            "unreachable"
+                        locale::text(if peer > 0 && offline.get() {
+                            "multiuser.peer.unreachable"
                         } else if active.get() {
-                            "active"
+                            "multiuser.peer.active"
                         } else {
-                            "idle"
-                        }
+                            "multiuser.peer.idle"
+                        })()
                     };
                     view()
                         .flex_row()
@@ -88,11 +98,14 @@ pub(super) fn presence(session: Signal<Session>) -> impl IntoElement {
                             move || {
                                 choice_button(
                                     move || {
-                                        if following.get() == Some(peer) {
-                                            "Following"
-                                        } else {
-                                            "Follow"
-                                        }
+                                        SharedString::from(locale::text(
+                                            if following.get() == Some(peer) {
+                                                "multiuser.following"
+                                            } else {
+                                                "multiuser.follow"
+                                            },
+                                        )(
+                                        ))
                                     },
                                     FOLLOW_NAMES[peer as usize],
                                     move || following.get() == Some(peer),
@@ -111,12 +124,12 @@ pub(super) fn presence(session: Signal<Session>) -> impl IntoElement {
                         ))
                 })),
         )
-        .child(readout("mu-follow", move || match following.get() {
-            Some(p) => format!(
-                "Following {}: the view keeps their cursor centered. Drag the board to stop.",
-                NAMES[p as usize]
-            ),
-            None => "Follow a peer to keep their cursor in view.".to_owned(),
+        .child(readout("mu-follow", move || {
+            locale::app_locale();
+            match following.get() {
+                Some(p) => t!("multiuser.following_note", name = NAMES[p as usize]).to_string(),
+                None => t!("multiuser.follow_hint").to_string(),
+            }
         }))
 }
 
@@ -124,37 +137,43 @@ pub(super) fn presence(session: Signal<Session>) -> impl IntoElement {
 /// replica settled it.
 pub(super) fn conflict(session: Signal<Session>) -> impl IntoElement {
     let story = computed(move || {
+        locale::app_locale();
         session.with(|s| {
             let c = s.conflict.as_ref()?;
             let [a, b] = &c.writes;
-            let wrote = format!(
-                "{} wrote “{}” ({}) while {} wrote “{}” ({}), before either saw the other's edit.",
-                NAMES[a.0 as usize],
-                a.2,
-                a.1.label(),
-                NAMES[b.0 as usize],
-                b.2,
-                b.1.label()
-            );
+            let wrote = t!(
+                "multiuser.conflict.wrote",
+                a = NAMES[a.0 as usize],
+                a_text = a.2,
+                a_stamp = a.1.label(),
+                b = NAMES[b.0 as usize],
+                b_text = b.2,
+                b_stamp = b.1.label()
+            )
+            .to_string();
             let (win, lose) = if c.winner() == a { (a, b) } else { (b, a) };
             let why = if win.1.clock == lose.1.clock {
-                "equal clocks, so the higher peer id breaks the tie"
+                t!("multiuser.conflict.tie")
             } else {
-                "it carries the later Lamport clock"
+                t!("multiuser.conflict.later")
             };
             let outcome = if s.conflict_settled() {
-                format!(
-                    "Resolved on every replica: “{}” wins, {why}. {}'s move and {}'s color both stay, since they write other registers.",
-                    win.2, NAMES[a.0 as usize], NAMES[b.0 as usize]
+                t!(
+                    "multiuser.conflict.resolved",
+                    text = win.2,
+                    why = why,
+                    a = NAMES[a.0 as usize],
+                    b = NAMES[b.0 as usize]
                 )
+                .to_string()
             } else {
-                "Resolving: the writes are still on their way to some replicas.".to_owned()
+                t!("multiuser.conflict.resolving").to_string()
             };
             Some((wrote, outcome))
         })
     });
     crate::ui::layout::section(
-        "Conflict demo",
+        locale::text("multiuser.conflict.title"),
         view()
             .flex_col()
             .gap_3()
@@ -165,14 +184,14 @@ pub(super) fn conflict(session: Signal<Session>) -> impl IntoElement {
                     .items_center()
                     .gap_3()
                     .child(button_with(
-                        "Run conflict demo",
+                        locale::text("multiuser.conflict.run"),
                         ButtonVariant::Outline,
                         ButtonSize::Small,
                         false,
                         None,
                         move || session.update(Session::run_conflict),
                     ))
-                    .child(text::muted("Ada and Ben edit one note at the same moment.")),
+                    .child(text::muted(locale::text("multiuser.conflict.note"))),
             )
             .child(when(
                 move || story.with(Option::is_some),
@@ -196,15 +215,17 @@ pub(super) fn conflict(session: Signal<Session>) -> impl IntoElement {
 }
 
 /// A row of preset buttons for one slider's setting.
-fn presets(value: Signal<f64>, options: &'static [(u32, &'static str)]) -> impl IntoElement {
+fn presets(value: Signal<f64>, options: &'static [Preset]) -> impl IntoElement {
     view()
         .flex_row()
         .flex_wrap()
         .gap_2()
-        .children(options.iter().map(move |&(preset, label)| {
+        .children(options.iter().map(move |&(preset, name, key)| {
             choice_button(
-                label,
-                label,
+                move || {
+                    SharedString::from(key.map_or_else(|| name.to_owned(), |k| locale::text(k)()))
+                },
+                name,
                 move || value.get() as u32 == preset,
                 false,
                 move || value.set(preset as f64),
@@ -230,71 +251,82 @@ pub(super) fn network(session: Signal<Session>) -> View {
     let live = computed(move || session.with(|s| s.live));
     let stats = computed(move || session.with(|s| s.net.stats));
     let queue = computed(move || {
+        locale::app_locale();
         session.with(|s| {
             if s.net.offline() {
-                format!(
-                    "Offline · {} local ops queued · {} incoming held",
-                    s.net.outbox_len(),
-                    s.net.held_len()
+                t!(
+                    "multiuser.net.offline",
+                    queued = s.net.outbox_len(),
+                    held = s.net.held_len()
                 )
             } else {
-                format!("Online · {} messages in flight", s.net.ops_pending())
+                t!("multiuser.net.online", n = s.net.ops_pending())
             }
+            .to_string()
         })
     });
     card()
         .test_id("mu-network")
-        .child(text::section_title("Network"))
+        .child(text::section_title(locale::text("multiuser.net.title")))
         .child(readout("mu-latency", move || {
-            session.with(|s| format!("Latency {} ms", s.net.latency_ms))
+            locale::app_locale();
+            session.with(|s| t!("multiuser.net.latency", ms = s.net.latency_ms).to_string())
         }))
         .child(controls::slider(latency, 0.0, 1500.0))
         .child(presets(latency, &LATENCIES))
         .child(readout("mu-loss", move || {
-            session.with(|s| format!("Packet loss {} %", s.net.drop_pct))
+            locale::app_locale();
+            session.with(|s| t!("multiuser.net.loss", pct = s.net.drop_pct).to_string())
         }))
         .child(controls::slider(loss, 0.0, 50.0))
         .child(presets(loss, &DROPS))
         .child(controls::switch_row_with(
-            "Work offline",
+            locale::text("multiuser.net.work_offline"),
             move || offline.get(),
             move |next| session.update(|s| s.set_offline(next)),
             "Work offline",
         ))
         .child(controls::switch_row_with(
-            "Demo peers live",
+            locale::text("multiuser.net.peers_live"),
             move || live.get(),
             move |next| session.update(|s| s.live = next),
             "Demo peers live",
         ))
         .child(readout("mu-queue", move || queue.get()))
         .child(readout("mu-stats", move || {
+            locale::app_locale();
             let s = stats.get();
-            format!(
-                "{} sent · {} delivered · {} dropped and resent · {} duplicates ignored · {} replayed",
-                s.sent, s.delivered, s.dropped, s.duplicated, s.replayed
+            t!(
+                "multiuser.net.stats",
+                sent = s.sent,
+                delivered = s.delivered,
+                dropped = s.dropped,
+                duplicated = s.duplicated,
+                replayed = s.replayed
             )
+            .to_string()
         }))
 }
 
 /// Every replica's board size and whether it matches the local one.
 pub(super) fn replicas(session: Signal<Session>) -> View {
     let agreement = computed(move || {
+        locale::app_locale();
         session.with(|s| {
             let n = s.replicas.len();
             if s.agreed() {
-                format!("All {n} replicas agree")
+                t!("multiuser.replicas.agree", n = n)
             } else {
-                format!(
-                    "{} of {n} replicas differ from yours · syncing",
-                    s.differing()
-                )
+                t!("multiuser.replicas.differ", differ = s.differing(), n = n)
             }
+            .to_string()
         })
     });
     card()
         .test_id("mu-replicas")
-        .child(text::section_title("Replicas"))
+        .child(text::section_title(locale::text(
+            "multiuser.replicas.title",
+        )))
         .child(readout("mu-agreement", move || agreement.get()))
         .children((0..NAMES.len()).map(move |r| {
             let row = computed(move || {
@@ -316,18 +348,36 @@ pub(super) fn replicas(session: Signal<Session>) -> View {
                 )
                 .child(
                     text(move || {
+                        locale::app_locale();
                         let (objects, ops) = (row.get().0, row.get().1);
-                        format!("{}: {objects} objects · {ops} ops merged", NAMES[r])
+                        t!(
+                            "multiuser.replicas.row",
+                            name = NAMES[r],
+                            objects = objects,
+                            ops = ops
+                        )
+                        .to_string()
                     })
                     .text_sm()
                     .flex_1(),
                 )
                 .child(
-                    when(move || row.get().2, || badge("in sync", BadgeTone::Success))
-                        .otherwise(|| badge("behind", BadgeTone::Warning)),
+                    when(
+                        move || row.get().2,
+                        || {
+                            badge(
+                                locale::text("multiuser.replicas.in_sync"),
+                                BadgeTone::Success,
+                            )
+                        },
+                    )
+                    .otherwise(|| {
+                        badge(
+                            locale::text("multiuser.replicas.behind"),
+                            BadgeTone::Warning,
+                        )
+                    }),
                 )
         }))
-        .child(text::muted(
-            "Each peer merges ops into its own copy. Same ops, any order: the same board.",
-        ))
+        .child(text::muted(locale::text("multiuser.replicas.note")))
 }

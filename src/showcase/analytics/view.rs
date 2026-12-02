@@ -8,16 +8,22 @@ use nsh_core::prelude::*;
 use super::model::{CHANNELS, REGIONS, Range};
 use super::state::{Preview, Workspace};
 use super::{charts, detail, kpis, table};
+use crate::store::locale;
 use crate::ui::{self, button::ButtonSize, button::ButtonVariant};
 
-const RANGE_LABELS: &[&str] = &["7d", "30d", "90d"];
+/// The range tabs' translation keys, in `Range::ALL`'s order.
+const RANGE_LABELS: &[&str] = &[
+    "analytics.range.7d",
+    "analytics.range.30d",
+    "analytics.range.90d",
+];
 
 /// The select values: `all`, then each index.
 const INDEX_VALUES: [&str; 4] = ["0", "1", "2", "3"];
 
-/// A select's items: every one, then each name.
-fn items(all: &'static str, names: [&'static str; 4]) -> Vec<nsh_base::SelectItem> {
-    std::iter::once(ui::select::choice("all", all))
+/// A select's items: every one (translated), then each name.
+fn items(all: &str, names: [&'static str; 4]) -> Vec<nsh_base::SelectItem> {
+    std::iter::once(nsh_base::SelectItem::new("all", all.to_owned()))
         .chain(
             INDEX_VALUES
                 .iter()
@@ -25,6 +31,20 @@ fn items(all: &'static str, names: [&'static str; 4]) -> Vec<nsh_base::SelectIte
                 .map(|(value, name)| ui::select::choice(value, name)),
         )
         .collect()
+}
+
+/// A select over `names` with an "all" choice, rebuilt in a new language:
+/// `name` is its accessible name, `all` the key of its "all" title.
+fn segment_select(
+    name: &'static str,
+    all: &'static str,
+    names: [&'static str; 4],
+    value: Signal<Option<SharedString>>,
+) -> impl IntoElement {
+    dynamic(move || {
+        let all = locale::text(all)();
+        ui::select::select_field(name, items(&all, names), value, all).into_element()
+    })
 }
 
 /// The filter bar: range, region, channel, search and the export.
@@ -35,33 +55,40 @@ fn filters(ws: Workspace) -> impl IntoElement {
         .flex_wrap()
         .items_end()
         .gap_3()
-        .child(ui::tabs::tab_bar(
-            move || {
-                Range::ALL
-                    .iter()
-                    .position(|r| *r == ws.range.get())
-                    .unwrap_or(1)
-            },
-            RANGE_LABELS,
-            move |at| ws.range.set(Range::ALL[at]),
-        ))
-        .child(control().child(ui::select::select_field(
+        .child(dynamic(move || {
+            ui::tabs::tab_bar(
+                move || {
+                    Range::ALL
+                        .iter()
+                        .position(|r| *r == ws.range.get())
+                        .unwrap_or(1)
+                },
+                locale::static_labels(RANGE_LABELS),
+                move |at| ws.range.set(Range::ALL[at]),
+            )
+            .into_element()
+        }))
+        .child(control().child(segment_select(
             "Region",
-            items("All regions", REGIONS),
+            "analytics.filter.all_regions",
+            REGIONS,
             ws.region,
-            "All regions",
         )))
-        .child(control().child(ui::select::select_field(
+        .child(control().child(segment_select(
             "Channel",
-            items("All channels", CHANNELS),
+            "analytics.filter.all_channels",
+            CHANNELS,
             ws.channel,
-            "All channels",
         )))
-        .child(view().flex_grow(2.0).basis(px(220.0)).child(
-            ui::field::text_field(ws.search, "Search customer or order").label("Search orders"),
-        ))
+        .child(
+            view().flex_grow(2.0).basis(px(220.0)).child(
+                ui::field::text_field(ws.search, "")
+                    .placeholder(locale::text("analytics.filter.search"))
+                    .label("Search orders"),
+            ),
+        )
         .child(ui::button::button_with(
-            "Export CSV",
+            locale::text("analytics.export"),
             ButtonVariant::Outline,
             ButtonSize::Medium,
             move || ws.shown() != Preview::Live,
@@ -70,14 +97,15 @@ fn filters(ws: Workspace) -> impl IntoElement {
         ))
 }
 
-/// The switches that force each state, for designing against them.
+/// The switches that force each state, for designing against them: `name`
+/// is the switch's accessible name, `key` its label's translation.
 fn previews(ws: Workspace) -> impl IntoElement {
-    let switch = move |label: &'static str, kind: Preview| {
+    let switch = move |name: &'static str, key: &'static str, kind: Preview| {
         ui::controls::switch_row_with(
-            label,
+            locale::text(key),
             move || ws.preview.get() == kind,
             move |on| ws.preview.set(if on { kind } else { Preview::Live }),
-            label,
+            name,
         )
     };
     view()
@@ -86,17 +114,22 @@ fn previews(ws: Workspace) -> impl IntoElement {
         .items_center()
         .gap_4()
         .child(
-            text("Preview")
+            text(locale::text("analytics.preview.title"))
                 .text_xs()
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(move || theme().muted_foreground),
         )
-        .child(switch("Loading", Preview::Loading))
-        .child(switch("Empty", Preview::Empty))
-        .child(switch("Error", Preview::Error))
+        .child(switch(
+            "Loading",
+            "analytics.preview.loading",
+            Preview::Loading,
+        ))
+        .child(switch("Empty", "analytics.preview.empty", Preview::Empty))
+        .child(switch("Error", "analytics.preview.error", Preview::Error))
 }
 
 /// A centered message card with one action: the empty and error states.
+/// The texts are translation keys.
 fn message(
     id: &'static str,
     heading: &'static str,
@@ -109,10 +142,10 @@ fn message(
         .items_center()
         .py_10()
         .gap_2()
-        .child(ui::text::section_title(heading))
-        .child(ui::text::muted(detail))
+        .child(ui::text::section_title(locale::text(heading)))
+        .child(ui::text::muted(locale::text(detail)))
         .child(view().pt_2().child(ui::button::button_with(
-            action,
+            locale::text(action),
             ButtonVariant::Secondary,
             ButtonSize::Medium,
             false,
@@ -139,16 +172,16 @@ fn body(ws: Workspace) -> impl IntoElement {
                 .child(table::table_skeleton()),
             Preview::Empty => body.child(message(
                 "analytics-empty",
-                "No orders match",
-                "Try a wider range, another segment or a shorter search.",
-                "Clear filters",
+                "analytics.empty.title",
+                "analytics.empty.hint",
+                "analytics.empty.clear",
                 move || ws.clear_filters(),
             )),
             Preview::Error => body.child(message(
                 "analytics-error",
-                "Could not load analytics",
-                "The reporting service did not answer. Your filters are kept.",
-                "Retry",
+                "analytics.error.title",
+                "analytics.error.hint",
+                "analytics.error.retry",
                 move || ws.retry(),
             )),
         }
@@ -165,8 +198,8 @@ pub fn analytics_page() -> impl IntoElement {
             ui::layout::page_scroll(0.0).child(
                 ui::layout::page_body()
                     .child(ui::text::page_intro(
-                        "Analytics",
-                        "Revenue, orders and customers across regions and channels.",
+                        locale::text("analytics.title"),
+                        locale::text("analytics.summary"),
                     ))
                     .child(view().gap_3().child(filters(ws)).child(previews(ws)))
                     .child(body(ws)),

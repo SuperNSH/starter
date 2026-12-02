@@ -3,6 +3,7 @@
 use super::{
     code_sections, dialog_section, dock_section, hovering, menus, panels, sheet_section, toasts,
 };
+use crate::store::locale;
 use crate::ui::button as ui_button;
 use crate::ui::controls as ui_controls;
 use crate::ui::field as ui_field;
@@ -10,11 +11,77 @@ use crate::ui::popups as ui_popups;
 use nsh_base::ButtonElement;
 use nsh_base::theme;
 use nsh_core::{element::StyleRefinement, prelude::*};
+// nsh_core's prelude has a `t!` of its own; the page translates with rust-i18n.
+use rust_i18n::t;
+
+/// A status line's message as data: a string key and the value its `%{v}`
+/// takes, read in the current language each time the line draws.
+#[derive(Clone, PartialEq)]
+pub(crate) struct Said {
+    key: &'static str,
+    value: Value,
+}
+
+/// What fills a message's `%{v}`: nothing, text as it is, or another key.
+#[derive(Clone, PartialEq)]
+enum Value {
+    None,
+    Text(String),
+    Key(&'static str),
+}
+
+impl Said {
+    /// The message under `key`, with no value.
+    pub(crate) fn of(key: &'static str) -> Self {
+        Self {
+            key,
+            value: Value::None,
+        }
+    }
+
+    /// The message under `key`, its `%{v}` filled with `text` as it is.
+    pub(crate) fn with(key: &'static str, text: impl Into<String>) -> Self {
+        Self {
+            key,
+            value: Value::Text(text.into()),
+        }
+    }
+
+    /// The message under `key`, its `%{v}` filled with the string under `value`.
+    pub(crate) fn keyed(key: &'static str, value: &'static str) -> Self {
+        Self {
+            key,
+            value: Value::Key(value),
+        }
+    }
+
+    /// The message in the current language (tracked).
+    pub(crate) fn read(&self) -> String {
+        locale::app_locale();
+        let value = match &self.value {
+            Value::None => String::new(),
+            Value::Text(text) => text.clone(),
+            Value::Key(key) => t!(*key).to_string(),
+        };
+        t!(self.key, v = value).to_string()
+    }
+}
+
+/// A status line showing a [`Said`] signal.
+pub(crate) fn said_line(said: Signal<Said>) -> impl IntoElement {
+    status_line(move || said.get().read())
+}
+
+/// The string under `key` in the current language, read once: for values
+/// a component takes only when it is built or shown.
+pub(crate) fn tr(key: &'static str) -> String {
+    locale::text(key)()
+}
 
 /// A section's button, forwarded to `crate::ui`'s with this section's
 /// variant names for the destructive commitment.
 pub(crate) fn overlay_button(
-    label: &'static str,
+    label: impl IntoReactive<SharedString>,
     variant: ButtonVariant,
     on_press: impl Fn() + 'static,
 ) -> ButtonElement {
@@ -42,9 +109,11 @@ pub(crate) enum ButtonVariant {
     Destructive,
 }
 
-/// A section's switch row, forwarded to `crate::ui`.
-pub(crate) fn overlay_switch(label: &'static str, on: Signal<bool>) -> impl IntoElement {
-    ui_controls::switch_row(label, on)
+/// A section's switch row, forwarded to `crate::ui`, labelled by the
+/// string under `key`; screen readers keep its English name.
+pub(crate) fn overlay_switch(key: &'static str, on: Signal<bool>) -> impl IntoElement {
+    let name = t!(key, locale = "en").to_string();
+    ui_controls::switch_row_with(locale::text(key), on, move |next| on.set(next), name)
 }
 
 /// A section's single-line field, `crate::ui`'s.
@@ -127,7 +196,7 @@ pub(crate) fn caption(note: impl IntoReactive<SharedString> + 'static) -> impl I
 fn framed(title: &'static str, flow: impl IntoElement) -> impl IntoElement {
     view()
         .gap_2()
-        .child(crate::ui::text::section_title(title))
+        .child(crate::ui::text::section_title(locale::text(title)))
         .child(crate::ui::layout::card().child(flow))
 }
 
@@ -139,7 +208,7 @@ pub(crate) fn status_line(value: impl Fn() -> String + 'static) -> impl IntoElem
         .text_color(move || theme().muted_foreground)
 }
 
-/// A trailing shortcut hint of a menu row.
+/// A trailing shortcut hint of a menu row (keys, not words: untranslated).
 pub(crate) fn shortcut(keys: &'static str) -> impl IntoElement {
     text(keys)
         .text_xs()
@@ -156,23 +225,47 @@ pub fn overlays_page() -> impl IntoElement {
                 crate::ui::layout::page_body()
                     .max_w(px(720.0))
                     .child(crate::ui::text::page_intro(
-                        "Overlays",
-                        "Dialogs, popups, menus, toasts and desktop surfaces, each in a flow.",
+                        locale::text("overlays.title"),
+                        locale::text("overlays.intro"),
                     ))
-                    .child(framed("Dialog", dialog_section::dialog_section()))
-                    .child(framed("Alert dialog", dialog_section::alert_section()))
-                    .child(framed("Sheet", sheet_section::sheet_section()))
-                    .child(framed("Popover", menus::popover_section()))
-                    .child(framed("Menu", menus::menu_section()))
-                    .child(framed("Context menu", menus::context_menu_section()))
-                    .child(framed("Hover card", hovering::hover_card_section()))
-                    .child(framed("Tooltip", hovering::tooltip_section()))
-                    .child(framed("Toasts", toasts::toasts_area()))
-                    .child(framed("Dock area", dock_section::dock_section()))
-                    .child(framed("Resizable panels", panels::panels_section()))
-                    .child(framed("Editor", code_sections::editor_section()))
-                    .child(framed("Diff view", code_sections::diff_section()))
-                    .child(framed("Text view", code_sections::text_section())),
+                    .child(framed(
+                        "overlays.dialog.title",
+                        dialog_section::dialog_section(),
+                    ))
+                    .child(framed(
+                        "overlays.alert.title",
+                        dialog_section::alert_section(),
+                    ))
+                    .child(framed(
+                        "overlays.sheet.title",
+                        sheet_section::sheet_section(),
+                    ))
+                    .child(framed("overlays.popover.title", menus::popover_section()))
+                    .child(framed("overlays.menu.title", menus::menu_section()))
+                    .child(framed(
+                        "overlays.context.title",
+                        menus::context_menu_section(),
+                    ))
+                    .child(framed(
+                        "overlays.hover.title",
+                        hovering::hover_card_section(),
+                    ))
+                    .child(framed(
+                        "overlays.tooltip.title",
+                        hovering::tooltip_section(),
+                    ))
+                    .child(framed("overlays.toasts.title", toasts::toasts_area()))
+                    .child(framed("overlays.dock.title", dock_section::dock_section()))
+                    .child(framed("overlays.panels.title", panels::panels_section()))
+                    .child(framed(
+                        "overlays.editor.title",
+                        code_sections::editor_section(),
+                    ))
+                    .child(framed("overlays.diff.title", code_sections::diff_section()))
+                    .child(framed(
+                        "overlays.text_view.title",
+                        code_sections::text_section(),
+                    )),
             ),
         ),
     )

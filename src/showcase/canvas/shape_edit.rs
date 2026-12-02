@@ -7,6 +7,8 @@ use nsh_base::theme;
 use nsh_core::{Bounds, prelude::*};
 
 use super::{Palette, caption, section, tool_button};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// A shape: its kind and its bounds, in the canvas's own coordinates.
 #[derive(Clone, Copy, PartialEq)]
@@ -219,9 +221,9 @@ pub(crate) fn ShapeEditing() -> impl IntoElement {
         Some(i) => shapes.with(|all| {
             all.get(i)
                 .map(bounds_text)
-                .unwrap_or_else(|| "none".to_owned())
+                .unwrap_or_else(locale::text("canvas.none"))
         }),
-        None => "none".to_owned(),
+        None => locale::text("canvas.none")(),
     });
     let reset = move || {
         batch(|| {
@@ -234,7 +236,25 @@ pub(crate) fn ShapeEditing() -> impl IntoElement {
         .h(px(height))
         .test_id("shape-edit")
         .label("Shape editor")
-        .claim_touches(TouchClaim::on_start())
+        // A shape or a handle takes the finger; elsewhere the page scrolls
+        // and a tap deselects.
+        .claim_touches(TouchClaim::on_start().ask(move |r: &ClaimRequest| {
+            let at = (r.event.location.x.0, r.event.location.y.0);
+            let all = shapes.get_untracked();
+            let on_handle = selected
+                .get_untracked()
+                .and_then(|i| all.get(i))
+                .is_some_and(|s| handle_at(at, s).is_some());
+            if on_handle || shape_at(at, &all).is_some() {
+                r.claim();
+            }
+        }))
+        .on_press(move |e: &PressEvent| {
+            let at = (e.position.x.0, e.position.y.0);
+            if shapes.with_untracked(|all| shape_at(at, all)).is_none() {
+                selected.set(None);
+            }
+        })
         .keep_touches(true)
         .on_responder_grant(move |e: &ResponderEvent| {
             let at = (e.location.x.0, e.location.y.0);
@@ -299,20 +319,24 @@ pub(crate) fn ShapeEditing() -> impl IntoElement {
         .border_color(move || theme().border)
         .bg(move || theme().muted);
     view().child(section(
-        "Shape editing",
-        "tap selects · drag moves · handles resize",
+        locale::text("canvas.shape.title"),
+        locale::text("canvas.shape.subtitle"),
         view()
             .gap_3()
             .child(board)
             .child(
-                view().flex_row().gap_2().child(
-                    view()
-                        .test_id("shape-edit-reset")
-                        .child(tool_button("Reset", false, reset)),
-                ),
+                view()
+                    .flex_row()
+                    .gap_2()
+                    .child(view().test_id("shape-edit-reset").child(tool_button(
+                        locale::text("canvas.action.reset"),
+                        false,
+                        reset,
+                    ))),
             )
             .child(caption("shape-edit-selection", move || {
-                format!("selected bounds: {}", selection_text.get())
+                locale::app_locale();
+                t!("canvas.shape.bounds", bounds = selection_text.get()).to_string()
             })),
     ))
 }

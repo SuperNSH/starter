@@ -7,9 +7,12 @@ use nsh_core::{element::IntoProp, prelude::*};
 
 use super::catalog::{Board, WidgetKind, WidgetSize};
 use super::clock::clock_widget;
+use super::controls::words;
 use super::view::System;
 use super::widgets::{Meter, battery_widget, calendar_widget, metric_widget, weather_widget};
+use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with, choice_button};
+use rust_i18n::t;
 
 /// A small labelled action, named `name` for screen readers and tests:
 /// built here because `ui::button` names are `&'static str` and these
@@ -44,7 +47,7 @@ fn chip(
                 .outline_color(move || theme().ring)
         })
         .child(
-            text(label)
+            text(move || words(label))
                 .text_xs()
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(move || theme().foreground),
@@ -90,7 +93,7 @@ fn edit_bar(sys: System, kind: WidgetKind) -> impl IntoElement {
         }))
         .child(view().flex_1())
         .child(chip(
-            "Remove",
+            "system.board.remove",
             format!("Remove {title}"),
             || false,
             move || sys.edit_board(|b| b.remove(kind)),
@@ -139,7 +142,7 @@ fn widget(sys: System, kind: WidgetKind, editing: Signal<bool>) -> impl IntoElem
         .border_color(move || theme().border)
         .bg(move || theme().card)
         .child(
-            text(kind.title())
+            text(locale::text(kind.title_key()))
                 .text_xs()
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(move || theme().muted_foreground),
@@ -158,9 +161,9 @@ fn catalog(sys: System) -> impl IntoElement {
         .child(
             text(move || {
                 if sys.board.with(|b| b.missing().is_empty()) {
-                    "Every widget is on the board".to_owned()
+                    locale::text("system.board.all_added")()
                 } else {
-                    "Add".to_owned()
+                    locale::text("system.board.add")()
                 }
             })
             .text_sm()
@@ -171,7 +174,7 @@ fn catalog(sys: System) -> impl IntoElement {
                 move || !sys.board.with(|b| b.contains(kind)),
                 move || {
                     chip(
-                        kind.title(),
+                        kind.title_key(),
                         format!("Add {}", kind.title()),
                         || false,
                         move || {
@@ -199,9 +202,9 @@ pub(crate) fn widget_board(sys: System) -> impl IntoElement {
                 .child(choice_button(
                     move || {
                         if editing.get() {
-                            "Done"
+                            locale::text("system.board.done")()
                         } else {
-                            "Edit widgets"
+                            locale::text("system.board.edit")()
                         }
                     },
                     "Edit widgets",
@@ -210,7 +213,7 @@ pub(crate) fn widget_board(sys: System) -> impl IntoElement {
                     move || editing.update(|e| *e = !*e),
                 ))
                 .child(button_with(
-                    "Reset board",
+                    locale::text("system.board.reset"),
                     ButtonVariant::Ghost,
                     ButtonSize::Small,
                     false,
@@ -219,11 +222,15 @@ pub(crate) fn widget_board(sys: System) -> impl IntoElement {
                 ))
                 .child(view().flex_1())
                 .child(
-                    text(move || format!("{} widgets", sys.board.with(|b| b.widgets.len())))
-                        .text_xs()
-                        .tabular_nums()
-                        .test_id("system-widget-count")
-                        .text_color(move || theme().muted_foreground),
+                    text(move || {
+                        locale::app_locale();
+                        let n = sys.board.with(|b| b.widgets.len());
+                        t!("system.board.count", n = n).to_string()
+                    })
+                    .text_xs()
+                    .tabular_nums()
+                    .test_id("system-widget-count")
+                    .text_color(move || theme().muted_foreground),
                 ),
         )
         .child(catalog(sys))
@@ -242,11 +249,13 @@ pub(crate) fn widget_board(sys: System) -> impl IntoElement {
                 let order = sys.board.with(|b| {
                     b.widgets
                         .iter()
-                        .map(|w| format!("{} {}", w.kind.title(), w.size.label()))
+                        .map(|w| {
+                            format!("{} {}", locale::text(w.kind.title_key())(), w.size.label())
+                        })
                         .collect::<Vec<_>>()
                         .join(", ")
                 });
-                format!("Order: {order}")
+                format!("{} {order}", locale::text("system.board.order")())
             })
             .text_xs()
             .test_id("system-widget-order")

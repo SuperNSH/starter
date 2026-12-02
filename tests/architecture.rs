@@ -403,9 +403,22 @@ fn every_language_has_every_string() {
         .filter(|path| path.extension().is_some_and(|ext| ext == "yml"))
         .collect();
     files.sort();
-    let all: BTreeSet<String> = files.iter().flat_map(|file| locale_keys(file)).collect();
+    // A screen may keep its strings in its own pair (`gallery.en.yml`,
+    // `gallery.zh-CN.yml`): files compare within their group, the name
+    // before the language (empty for `en.yml` and `zh-CN.yml`).
+    let group = |file: &PathBuf| {
+        let stem = file.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+        stem.rsplit_once('.')
+            .map_or("", |(name, _)| name)
+            .to_owned()
+    };
     let mut problems = Vec::new();
     for file in &files {
+        let all: BTreeSet<String> = files
+            .iter()
+            .filter(|other| group(other) == group(file))
+            .flat_map(|other| locale_keys(other))
+            .collect();
         let have = locale_keys(file);
         for key in all.difference(&have) {
             problems.push(format!("{}: missing `{key}`", rel(file)));
@@ -414,6 +427,37 @@ fn every_language_has_every_string() {
     report(
         "every language file under i18n/ has every key",
         "add the missing key to the file named, translated (docs/recipes/add-a-string.md).",
+        problems,
+    );
+}
+
+/// A key lives in one language pair: rust-i18n loads every file into one
+/// table, so a key two pairs define takes whichever loads last.
+#[test]
+fn every_string_key_lives_in_one_pair() {
+    let dir = root().join("i18n");
+    let mut owners: std::collections::BTreeMap<String, Vec<String>> = Default::default();
+    for entry in fs::read_dir(&dir).expect("the i18n folder").flatten() {
+        let path = entry.path();
+        let name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_owned();
+        if name == "en.yml" || name.ends_with(".en.yml") {
+            for key in locale_keys(&path) {
+                owners.entry(key).or_default().push(rel(&path));
+            }
+        }
+    }
+    let problems: Vec<String> = owners
+        .into_iter()
+        .filter(|(_, files)| files.len() > 1)
+        .map(|(key, files)| format!("`{key}` is in {}", files.join(" and ")))
+        .collect();
+    report(
+        "every string key lives in one language pair",
+        "keep the key in one pair and read it from there (docs/recipes/add-a-string.md).",
         problems,
     );
 }

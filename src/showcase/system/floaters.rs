@@ -16,13 +16,14 @@ use nsh_core::{
 use super::clock::digital;
 use super::view::System;
 use crate::native::notch;
+use crate::store::locale;
 use crate::ui::controls::switch_row_with;
 use crate::ui::text::muted;
 
 /// The notch floater's switch, and the bridge that carries it to AppKit.
 fn notch_row() -> AnyElement {
     if !notch::available() {
-        return muted("The notch floater is an AppKit panel: macOS only.").into_element();
+        return muted(locale::text("system.floaters.notch_unavailable")).into_element();
     }
     // The floater outlives the page, so the switch starts where it is.
     let shown = signal(notch::shown());
@@ -30,14 +31,12 @@ fn notch_row() -> AnyElement {
         .flex_col()
         .gap_1()
         .child(switch_row_with(
-            "Notch floater",
+            locale::text("system.floaters.notch"),
             move || shown.get(),
             move |on| shown.set(on),
             "Notch floater",
         ))
-        .child(muted(
-            "Sits over the notch (top center under the menu bar without one); hover it for the time, battery and CPU.",
-        ))
+        .child(muted(locale::text("system.floaters.notch_note")))
         .child(
             nsh_core::element::native(notch::BRIDGE)
                 .prop("shown", move || JsonValue::from(shown.get()))
@@ -65,7 +64,7 @@ fn clock_window(sys: System, open: Signal<bool>) -> impl IntoElement {
     desktop_window()
         .id("system-clock")
         .kind(WindowKind::Panel)
-        .title("Desktop clock".to_owned())
+        .title(locale::text("system.floaters.clock")())
         .default_size(size(px(240.0), px(104.0)))
         .default_position(WindowPosition::At(point(px(56.0), px(120.0))))
         .attributes(attributes)
@@ -91,7 +90,7 @@ fn clock_window(sys: System, open: Signal<bool>) -> impl IntoElement {
                         .text_color(move || theme().card_foreground),
                 )
                 .child(
-                    text("UTC · clicks pass through")
+                    text(locale::text("system.floaters.clock_caption"))
                         .text_xs()
                         .text_color(move || theme().muted_foreground),
                 )
@@ -101,23 +100,23 @@ fn clock_window(sys: System, open: Signal<bool>) -> impl IntoElement {
 /// The desktop clock's switch and window (desktops only).
 fn clock_row(sys: System) -> AnyElement {
     if !is_desktop() {
-        return muted("The desktop clock is a window of its own: desktops only.").into_element();
+        return muted(locale::text("system.floaters.clock_unavailable")).into_element();
     }
     let open = signal(false);
     view()
         .flex_col()
         .gap_1()
         .child(switch_row_with(
-            "Desktop clock",
+            locale::text("system.floaters.clock"),
             move || open.get(),
             move |on| open.set(on),
             "Desktop clock",
         ))
         .child(view().test_id("system-desktop-clock").child(muted(move || {
             if open.get() {
-                "Open: borderless, transparent, click-through, above other windows"
+                locale::text("system.floaters.clock_open")()
             } else {
-                "Closed"
+                locale::text("system.floaters.clock_closed")()
             }
         })))
         .child(clock_window(sys, open))

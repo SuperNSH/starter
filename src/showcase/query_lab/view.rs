@@ -6,6 +6,7 @@ use nsh_core::prelude::*;
 
 use super::parts::Clock;
 use super::{api, caching, http, inspector, mutation, paging, retries};
+use crate::store::locale;
 use crate::ui;
 
 /// The page.
@@ -17,8 +18,8 @@ pub fn query_lab_page() -> impl IntoElement {
         ui::layout::page_scroll(0.0).child(
             ui::layout::page_body()
                 .child(ui::text::page_intro(
-                    "Query lab",
-                    "Every nsh-query feature with knobs, against a fake server on the app's clock.",
+                    locale::text("query_lab.title"),
+                    locale::text("query_lab.intro"),
                 ))
                 .child(
                     grid.child(caching::stale_card(clock))

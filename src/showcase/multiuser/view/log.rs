@@ -7,13 +7,18 @@ use nsh_core::prelude::*;
 use super::super::model::Outcome;
 use super::super::session::{LogEntry, Session};
 use super::peer_tint;
+use crate::store::locale;
+use rust_i18n::t;
 
 fn outcome_label(outcome: Outcome) -> String {
+    locale::app_locale();
     match outcome {
-        Outcome::Applied => "applied".to_owned(),
-        Outcome::Superseded(by) => format!("lost to {}", by.label()),
-        Outcome::Duplicate => "duplicate ignored".to_owned(),
+        Outcome::Applied => t!("multiuser.outcome.applied"),
+        Outcome::Superseded(by) => t!("multiuser.outcome.lost", by = by.label()),
+        Outcome::Duplicate => t!("multiuser.outcome.duplicate"),
+        Outcome::Refused => t!("multiuser.outcome.refused"),
     }
+    .to_string()
 }
 
 /// One row; the cell follows whichever entry it is bound to.
@@ -84,7 +89,7 @@ pub(super) fn op_log(session: Signal<Session>) -> impl IntoElement {
     .estimated_item_size(px(36.0))
     .separator(|| view().h(px(1.0)).bg(move || theme().border))
     .empty(
-        text("No ops yet. Draw something, or wait for a peer.")
+        text(locale::text("multiuser.log.empty"))
             .text_sm()
             .text_color(move || theme().muted_foreground),
     )

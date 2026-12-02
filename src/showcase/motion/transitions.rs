@@ -6,11 +6,13 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::{api_line, section};
+use crate::store::locale;
 
-/// One route's titles: its name and what a tap does.
+/// One route's titles: its name (a demo name, also its accessible name)
+/// and the translation key of what a tap does.
 const ROUTES: [(&str, &str); 2] = [
-    ("Route A — alpha", "Tap to leave through the left"),
-    ("Route B — beta", "Tap to leave through the right"),
+    ("Route A — alpha", "motion.transitions.leave_left"),
+    ("Route B — beta", "motion.transitions.leave_right"),
 ];
 
 /// One route's pane. It owns its motion, plays its exit when pressed, and
@@ -53,7 +55,7 @@ fn pane(index: usize, route: Signal<usize>) -> impl IntoElement {
                 .text_color(move || theme().secondary_foreground),
         )
         .child(
-            text(hint)
+            text(locale::text(hint))
                 .text_size(px(13.0))
                 .text_color(move || theme().muted_foreground),
         )
@@ -64,15 +66,15 @@ fn pane(index: usize, route: Signal<usize>) -> impl IntoElement {
 pub(crate) fn route_flip() -> impl IntoElement {
     let route = signal(0_usize);
     section(
-        "Transitions",
-        "The exit is awaited before the route flips; the entrance plays on mount",
+        "motion.transitions.title",
+        "motion.transitions.subtitle",
         view()
             .flex_col()
             .gap(px(12.0))
             .child(when(move || route.get() == 0, move || pane(0, route)))
             .child(when(move || route.get() == 1, move || pane(1, route)))
             .child(api_line(
-                "Motions on both sides of the flip",
+                "motion.transitions.api",
                 "motion().entering / play",
             )),
     )

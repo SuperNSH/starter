@@ -5,18 +5,50 @@ use std::time::Duration;
 
 use nsh_base::theme;
 use nsh_core::{Bounds, Points, prelude::*};
+// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
+use rust_i18n::t;
 
 use super::draw;
-use super::parts::{field_row, panel, readout, small_button, value_slider};
+use super::parts::{field_row, panel, readout, small_button, tab_bar, value_slider};
 use crate::services::microphone;
 use crate::showcase::audio::dsp::meter::SILENCE_DB;
 use crate::showcase::audio::live::{BANDS, HISTORY, Live, SourceKind};
 use crate::showcase::audio::mic;
+use crate::store::locale;
 use crate::ui;
 
 const TICK: Duration = Duration::from_millis(50);
-const SOURCES: &[&str] = &["Voice", "Tone", "Microphone"];
-const VIEWS: &[&str] = &["Bars", "Line"];
+/// The source tabs' and spectrum views' translation keys.
+const SOURCES: &[&str] = &[
+    "audio.live.voice",
+    "audio.live.tone",
+    "audio.live.microphone",
+];
+const VIEWS: &[&str] = &["audio.live.bars", "audio.live.line"];
+
+/// What the microphone is doing, as the status line says it.
+#[derive(Clone, PartialEq)]
+enum MicStatus {
+    /// Not the source: no line.
+    Off,
+    Asking,
+    Recording,
+    /// Why not, in the platform's words.
+    Unavailable(String),
+}
+
+impl MicStatus {
+    /// The line in the app's language. Tracked.
+    fn text(&self) -> String {
+        locale::app_locale();
+        match self {
+            MicStatus::Off => String::new(),
+            MicStatus::Asking => t!("audio.live.asking").to_string(),
+            MicStatus::Recording => t!("audio.live.recording").to_string(),
+            MicStatus::Unavailable(why) => t!("audio.live.unavailable", why = why).to_string(),
+        }
+    }
+}
 
 /// Frequency marks under the spectrum: the band each falls in.
 fn marks() -> Vec<(usize, &'static str)> {
@@ -65,10 +97,10 @@ impl State {
 
 /// Makes the microphone the source and starts recording into it; the
 /// status says whether it records or why it cannot.
-fn start_mic(s: State, status: Signal<String>, owner: Owner, mine: Mine) {
+fn start_mic(s: State, status: Signal<MicStatus>, owner: Owner, mine: Mine) {
     let buffer = mic::Buffer::default();
     s.change(|l| l.set_input(Box::new(mic::MicSource::new(buffer.clone()))));
-    status.set("Asking for the microphone…".into());
+    status.set(MicStatus::Asking);
     let ticket = mine.ticket.get() + 1;
     mine.ticket.set(ticket);
     // Detached so it outlives an unmount mid-start and can end what it began.
@@ -86,8 +118,8 @@ fn start_mic(s: State, status: Signal<String>, owner: Owner, mine: Mine) {
             mine.recording.set(started.is_ok());
             if owner.is_live() {
                 status.set(match started {
-                    Ok(()) => "Recording from the microphone".into(),
-                    Err(error) => format!("Microphone unavailable: {}", error.kind().message()),
+                    Ok(()) => MicStatus::Recording,
+                    Err(error) => MicStatus::Unavailable(error.kind().message().to_string()),
                 });
             }
         })
@@ -105,9 +137,9 @@ struct Claim {
 type Mine = std::rc::Rc<Claim>;
 
 /// Ends a recording this section started and clears its status.
-fn stop_mic(status: Signal<String>, mine: &Mine) {
+fn stop_mic(status: Signal<MicStatus>, mine: &Mine) {
     cancel_recording(mine);
-    status.set(String::new());
+    status.set(MicStatus::Off);
 }
 
 /// Ends the section's recording, or the start in flight, touching no
@@ -140,7 +172,7 @@ pub fn LiveInput() -> impl IntoElement {
         }
     });
     let (source, mode) = (signal(0_usize), signal(0_usize));
-    let mic_status = signal(String::new());
+    let mic_status = signal(MicStatus::Off);
     let owner = Owner::current();
     // The handler must be `Copy`, so it reaches the flag through a store;
     // the cleanup keeps its own handle, as the store is gone by then.
@@ -152,8 +184,8 @@ pub fn LiveInput() -> impl IntoElement {
     let running = move || s.read(|l| l.running);
     let clipped = move || s.read(|l| l.meter.clipped);
     panel(
-        "Live input",
-        "A synthetic voice or tone, or the microphone, through one source seam",
+        "audio.live.title",
+        "audio.live.subtitle",
         view()
             .flex_col()
             .gap_3()
@@ -164,7 +196,7 @@ pub fn LiveInput() -> impl IntoElement {
                     .items_center()
                     .justify_between()
                     .gap_2()
-                    .child(ui::tabs::tab_bar(
+                    .child(tab_bar(
                         move || source.get(),
                         SOURCES,
                         move |at: usize| {
@@ -189,11 +221,11 @@ pub fn LiveInput() -> impl IntoElement {
                     ))
                     .child(ui::button::button_with(
                         move || {
-                            if running() {
-                                "Stop input"
+                            locale::text(if running() {
+                                "audio.live.stop"
                             } else {
-                                "Start input"
-                            }
+                                "audio.live.start"
+                            })()
                         },
                         ui::button::ButtonVariant::Secondary,
                         ui::button::ButtonSize::Small,
@@ -213,8 +245,8 @@ pub fn LiveInput() -> impl IntoElement {
                     )),
             )
             .child(when(
-                move || !mic_status.get().is_empty(),
-                move || readout("audio-mic-status", move || mic_status.get()),
+                move || mic_status.get() != MicStatus::Off,
+                move || readout("audio-mic-status", move || mic_status.get().text()),
             ))
             .child(
                 canvas(move || s.read(|l| draw::meter(l, meter_w.get(), 14.0)))
@@ -232,35 +264,37 @@ pub fn LiveInput() -> impl IntoElement {
                     .items_center()
                     .gap_2()
                     .child(readout("audio-levels", move || {
+                        locale::app_locale();
                         s.read(|l| {
-                            format!(
-                                "RMS {} · Peak {} · Hold {} dBFS",
-                                db(l.meter.rms_db),
-                                db(l.meter.peak_db),
-                                db(l.meter.held_db)
+                            t!(
+                                "audio.live.levels",
+                                rms = db(l.meter.rms_db),
+                                peak = db(l.meter.peak_db),
+                                hold = db(l.meter.held_db)
                             )
+                            .to_string()
                         })
                     }))
                     .child(view().flex_1())
                     .child(dynamic(move || {
                         let (label, tone) = if clipped() {
-                            ("Clipped", ui::layout::BadgeTone::Danger)
+                            ("audio.live.clipped", ui::layout::BadgeTone::Danger)
                         } else {
-                            ("No clipping", ui::layout::BadgeTone::Neutral)
+                            ("audio.live.no_clipping", ui::layout::BadgeTone::Neutral)
                         };
                         view()
                             .test_id("audio-clip")
-                            .child(ui::layout::badge(label, tone))
+                            .child(ui::layout::badge(locale::text(label), tone))
                     }))
                     .child(small_button(
-                        "Reset",
+                        locale::text("audio.live.reset"),
                         "Reset clip",
                         move || !clipped(),
                         move || s.change(|l| l.meter.reset_clip()),
                     )),
             )
             .child(field_row(
-                "Input gain",
+                "audio.live.gain",
                 view()
                     .flex_1()
                     .flex_row()
@@ -293,12 +327,8 @@ pub fn LiveInput() -> impl IntoElement {
                     .items_center()
                     .justify_between()
                     .gap_2()
-                    .child(ui::text::label("Spectrum"))
-                    .child(ui::tabs::tab_bar(
-                        move || mode.get(),
-                        VIEWS,
-                        move |at| mode.set(at),
-                    )),
+                    .child(ui::text::label(locale::text("audio.live.spectrum")))
+                    .child(tab_bar(move || mode.get(), VIEWS, move |at| mode.set(at))),
             )
             .child(
                 canvas(move || {
@@ -311,14 +341,16 @@ pub fn LiveInput() -> impl IntoElement {
                 .on_layout(move |f: &Bounds<Points>| spec_w.set(f.size.width.0)),
             )
             .child(readout("audio-spectrum-peak", move || {
+                locale::app_locale();
                 s.read(|l| {
                     let top = (0..BANDS)
                         .max_by(|&a, &b| l.bands[a].total_cmp(&l.bands[b]))
                         .unwrap_or(0);
                     if l.bands[top] <= 0.0 {
-                        String::from("Spectrum quiet")
+                        t!("audio.live.quiet").to_string()
                     } else {
-                        format!("Loudest band near {:.0} Hz", Live::band_hz(top))
+                        let hz = format!("{:.0}", Live::band_hz(top));
+                        t!("audio.live.loudest", hz = hz).to_string()
                     }
                 })
             })),

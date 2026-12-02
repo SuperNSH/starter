@@ -2,7 +2,8 @@
 //! files in the left dock and a terminal below — whose tabs drag between
 //! groups and whose docks toggle; the layout lives in the app's data.
 
-use super::{ButtonVariant, caption, overlay_button, status_line};
+use super::{ButtonVariant, Said, caption, overlay_button, status_line, tr};
+use crate::store::locale;
 use nsh_base::dock::{
     DockAreaApi, DockAreaEvent, DockAreaLayout, DockInfo, DockLayout, DockNode, DockPanel,
     DockPlacement, DockRegion, DockTab, PanelId,
@@ -11,16 +12,25 @@ use nsh_base::{DockArea, dock_area, theme};
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
-/// What the panels are called in tabs and the status line.
+/// The string key of what a panel is called in tabs and the status line.
 fn title(panel: &str) -> &'static str {
     match panel {
-        "files" => "Files",
-        "readme" => "Readme",
-        "main" => "main.rs",
-        "preview" => "Preview",
-        "terminal" => "Terminal",
-        _ => "…",
+        "files" => "overlays.dock.files",
+        "readme" => "overlays.dock.readme",
+        "main" => "overlays.dock.main",
+        "preview" => "overlays.dock.preview",
+        "terminal" => "overlays.dock.terminal",
+        _ => "overlays.dock.unknown",
     }
+}
+
+/// What the dock's status line last heard: nothing yet, a new layout, or
+/// a message.
+#[derive(Clone, PartialEq)]
+enum DockNote {
+    None,
+    Layout(DockNode),
+    Said(Said),
 }
 
 /// The workspace at first: two editor groups side by side, files on the
@@ -54,7 +64,7 @@ fn initial_layout() -> DockAreaLayout {
 fn describe(node: &DockNode) -> String {
     match node {
         DockNode::Tabs { panels, .. } => {
-            let names: Vec<&str> = panels.iter().map(|p| title(p.as_str())).collect();
+            let names: Vec<String> = panels.iter().map(|p| tr(title(p.as_str()))).collect();
             format!("[{}]", names.join(", "))
         }
         DockNode::Split { axis, children, .. } => {
@@ -128,13 +138,13 @@ fn panel_content_owned(panel: String) -> impl IntoElement {
             .justify_center()
             .gap_1()
             .child(
-                text("Live preview")
+                text(locale::text("overlays.dock.live_preview"))
                     .text_sm()
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(move || theme().foreground),
             )
             .child(
-                text("Follows the editor beside it")
+                text(locale::text("overlays.dock.live_preview_note"))
                     .text_xs()
                     .text_color(move || theme().muted_foreground),
             ),
@@ -153,7 +163,7 @@ fn panel_content_owned(panel: String) -> impl IntoElement {
                 .text_color(move || theme().foreground),
             )
             .child(
-                text("A dockable panel; drag its tab onto another group.")
+                text(locale::text("overlays.dock.panel_note"))
                     .text_xs()
                     .text_color(move || theme().muted_foreground),
             ),
@@ -164,7 +174,7 @@ fn panel_content_owned(panel: String) -> impl IntoElement {
 /// the area's own methods, and every edit lands back in `layout`.
 pub(crate) fn dock_section() -> impl IntoElement {
     let layout = signal(initial_layout());
-    let status = signal(String::new());
+    let status = signal(DockNote::None);
     let area = component_ref::<DockArea>();
     view()
         .flex_col()
@@ -174,33 +184,35 @@ pub(crate) fn dock_section() -> impl IntoElement {
                 .flex_row()
                 .flex_wrap()
                 .gap_2()
-                .child(
-                    overlay_button("Reset layout", ButtonVariant::Outline, {
-                                                move || layout.set(initial_layout())
-                    }),
-                )
-                .child(
-                    overlay_button("Toggle files", ButtonVariant::Ghost, {
-                                                move || {
+                .child(overlay_button(
+                    locale::text("overlays.dock.reset"),
+                    ButtonVariant::Outline,
+                    move || layout.set(initial_layout()),
+                ))
+                .child(overlay_button(
+                    locale::text("overlays.dock.toggle_files"),
+                    ButtonVariant::Ghost,
+                    {
+                        move || {
                             if let Some(api) = area.api::<DockAreaApi>() {
                                 api.toggle_dock(DockPlacement::Left);
                             }
                         }
-                    }),
-                )
-                .child(
-                    overlay_button("Toggle terminal", ButtonVariant::Ghost, {
-                                                move || {
+                    },
+                ))
+                .child(overlay_button(
+                    locale::text("overlays.dock.toggle_terminal"),
+                    ButtonVariant::Ghost,
+                    {
+                        move || {
                             if let Some(api) = area.api::<DockAreaApi>() {
                                 api.toggle_dock(DockPlacement::Bottom);
                             }
                         }
-                    }),
-                ),
+                    },
+                )),
         )
-        .child(caption(
-            "Drag a tab onto another group or a group's edge; the line below is the layout as data, updated by every edit and by Reset.",
-        ))
+        .child(caption(locale::text("overlays.dock.note")))
         .child(
             view()
                 .flex_1()
@@ -217,21 +229,27 @@ pub(crate) fn dock_section() -> impl IntoElement {
                         .flex_1()
                         .layout(move || Some(layout.get()))
                         .on_layout_change({
-                                                                                    move |next: &DockAreaLayout| {
-                                status.set(describe(&next.center));
+                            move |next: &DockAreaLayout| {
+                                status.set(DockNote::Layout(next.center.clone()));
                                 layout.set(next.clone());
                             }
                         })
                         .on_panel_active_change({
-                                                        move |e: &DockAreaEvent| {
+                            move |e: &DockAreaEvent| {
                                 if let DockAreaEvent::PanelActiveChange(panel, true) = e {
-                                    status.set(format!("Showing {}", title(panel.as_str())));
+                                    status.set(DockNote::Said(Said::keyed(
+                                        "overlays.dock.showing",
+                                        title(panel.as_str()),
+                                    )));
                                 }
                             }
                         })
                         .on_panel_remove({
-                                                        move |panel: &PanelId| {
-                                status.set(format!("Closed {}", title(panel.as_str())));
+                            move |panel: &PanelId| {
+                                status.set(DockNote::Said(Said::keyed(
+                                    "overlays.dock.closed",
+                                    title(panel.as_str()),
+                                )));
                             }
                         })
                         .handle_accessibility_label("Resize panels")
@@ -252,7 +270,9 @@ pub(crate) fn dock_section() -> impl IntoElement {
                         .content_style(|s| s.flex_1().overflow_hidden())
                         .dock_style(|s| s.bg(move || theme().card))
                         .drawer_style(|s| {
-                            s.border_r_1().border_color(move || theme().border).bg(move || theme().card)
+                            s.border_r_1()
+                                .border_color(move || theme().border)
+                                .bg(move || theme().card)
                         })
                         .sheet_style(|s| {
                             s.rounded_t(move || theme().radius)
@@ -271,7 +291,7 @@ pub(crate) fn dock_section() -> impl IntoElement {
                                 .px_3()
                                 .test_id(&format!("tab-{}", tab.panel.as_str()))
                                 .child(
-                                    text(name)
+                                    text(locale::text(name))
                                         .text_xs()
                                         .font_weight(if active {
                                             FontWeight::SEMIBOLD
@@ -308,7 +328,7 @@ pub(crate) fn dock_section() -> impl IntoElement {
                                 .border_color(move || theme().border)
                                 .px_2()
                                 .child(
-                                    text(title(dock_name(dock.placement)))
+                                    text(locale::text(title(dock_name(dock.placement))))
                                         .text_xs()
                                         .font_weight(FontWeight::SEMIBOLD)
                                         .text_color(move || theme().muted_foreground),
@@ -316,15 +336,21 @@ pub(crate) fn dock_section() -> impl IntoElement {
                         })
                         .render_empty(|_: &DockPlacement| {
                             view().flex_1().items_center().justify_center().child(
-                                text("Every panel is closed; Reset brings them back")
+                                text(locale::text("overlays.dock.empty"))
                                     .text_sm()
                                     .text_color(move || theme().muted_foreground),
                             )
                         }),
                 ),
         )
-        .child(status_line({ let s = status; move || s.get() }))
-        .child(status_line(move || format!("Layout: {}", describe(&layout.get().center))))
+        .child(status_line(move || match status.get() {
+            DockNote::None => String::new(),
+            DockNote::Layout(center) => describe(&center),
+            DockNote::Said(said) => said.read(),
+        }))
+        .child(status_line(move || {
+            Said::with("overlays.dock.layout", describe(&layout.get().center)).read()
+        }))
 }
 
 /// A dock placement's key.

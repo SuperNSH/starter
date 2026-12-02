@@ -14,52 +14,75 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
     }
 
     let email = field!(form, email)
-        .check(rules::required("Enter your email"))
-        .check(rules::email("That is not an email"));
+        .check(translated(
+            "forms.sign_up.email_required",
+            rules::required(""),
+        ))
+        .check(translated("forms.sign_up.email_invalid", rules::email("")));
     let password = field!(form, password)
-        .check(rules::required("Choose a password"))
-        .check(rules::min_length(8, "Use at least 8 characters"));
-    let confirm_password = field!(form, confirm_password).check(rules::matches(
-        |values: &SignUp| &values.password,
-        "Passwords do not match",
+        .check(translated(
+            "forms.sign_up.password_required",
+            rules::required(""),
+        ))
+        .check(translated(
+            "forms.sign_up.password_short",
+            rules::min_length(8, ""),
+        ));
+    let confirm_password = field!(form, confirm_password).check(translated(
+        "forms.sign_up.confirm_mismatch",
+        rules::matches(|values: &SignUp| &values.password, ""),
     ));
     let username = field!(form, username)
-        .check(rules::required("Pick a username"))
-        .check(rules::min_length(3, "Use at least 3 characters"))
+        .check(translated(
+            "forms.sign_up.username_required",
+            rules::required(""),
+        ))
+        .check(translated(
+            "forms.sign_up.username_short",
+            rules::min_length(3, ""),
+        ))
         .validators(
             FieldValidators::new()
                 .on_dynamic_async(check_username)
                 .on_dynamic_async_debounce(USERNAME_DEBOUNCE),
         );
     let phone = field!(form, phone).check(phone_rule());
-    let referral =
-        field!(form, referral).check(rules::unsigned_number::<u32, SignUp>("Use digits only"));
+    let referral = field!(form, referral).check(translated(
+        "forms.sign_up.referral_digits",
+        rules::unsigned_number::<u32, SignUp>(""),
+    ));
     let birth_date = field!(form, birth_date).check(|date: &DateTime, _: &SignUp| {
-        (!date.start().is_some()).then(|| "Pick your birth date".to_owned())
+        (!date.start().is_some()).then(|| locale::text("forms.sign_up.birth_date_required")())
     });
     let meeting_time = field!(form, meeting_time);
     let region = field!(form, region);
     let interests = field!(form, interests);
-    let plan = field!(form, plan).check(rules::required("Choose a plan"));
+    let plan = field!(form, plan).check(translated(
+        "forms.sign_up.plan_required",
+        rules::required(""),
+    ));
     let newsletter = field!(form, newsletter);
     let age = field!(form, age);
     let favorite_color = field!(form, favorite_color);
     let budget = field!(form, budget).check(budget_rule());
     let verification_code = field!(form, verification_code)
-        .check(rules::required("Enter the 6 digits"))
+        .check(translated(
+            "forms.sign_up.code_required",
+            rules::required(""),
+        ))
         .check(otp_rule());
     let bio = field!(form, bio).check(|bio: &String, _: &SignUp| {
-        (!doc_has_text(bio)).then(|| "Write a line or two about you".to_owned())
+        (!doc_has_text(bio)).then(|| locale::text("forms.sign_up.bio_required")())
     });
     let terms = field!(form, terms).check(|terms: &bool, _: &SignUp| {
-        (!terms).then(|| "Accept the terms to continue".to_owned())
+        (!terms).then(|| locale::text("forms.sign_up.terms_required")())
     });
 
     // What the fake code check said about the code as it was completed.
-    let code_check = signal(String::new());
+    let code_check = signal("");
     // What the availability check answered for the name as it stands —
     // raw, unlike the field's error, which waits for the first submit.
-    let username_answer = signal(String::new());
+    let username_answer = signal("");
     let username_seen = stored(0_u64);
     effect(move || {
         let name = username.value();
@@ -68,7 +91,7 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
             *seen
         });
         // A new edit clears the last answer and drops an older one's write.
-        username_answer.set(String::new());
+        username_answer.set("");
         if name.chars().count() < 3 {
             return;
         }
@@ -77,9 +100,9 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
             timer(USERNAME_DEBOUNCE + USERNAME_CHECK_LATENCY).await;
             if username_seen.with(|seen| *seen) == seen {
                 answer.set(if username_taken(&name) {
-                    "That username is taken".to_owned()
+                    "forms.sign_up.username_taken"
                 } else {
-                    "Available".to_owned()
+                    "forms.sign_up.username_available"
                 });
             }
         });
@@ -104,17 +127,15 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
     // A failed submit scrolls the first failing row's label into view.
     let reveal = RowReveal::provide(form, SCROLL_TOP_INSET);
 
-    let submit = move || form.submit(move |values: SignUp| create_account(values, created));
-
     // The bio editor reads its first document once, before the body ends.
     let bio_api = component_ref::<RichEditor>();
     let initial_bio = serde_json::from_str::<Value>(&bio.value_untracked()).ok();
 
     let account = field_section(
-        "Account",
+        "forms.sign_up.account",
         [
             text_field_row(
-                "Email",
+                "forms.sign_up.email",
                 email,
                 input_shell(move || email.error().is_some())
                     .placeholder("ada@example.com")
@@ -122,50 +143,50 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
                     .auto_capitalize(AutoCapitalize::None)
                     .auto_correct(false)
                     .auto_fill(AutoFill::Email)
-                    .return_key_type(ReturnKeyType::Done)
-                    .on_submit(move |_: &str| submit())
+                    // Return moves on; only the button submits the form.
+                    .return_key_type(ReturnKeyType::Next)
+                    .on_submit(move |_: &str| password.focus())
                     .test_id("signup-email"),
             ),
             text_field_row(
-                "Password",
+                "forms.sign_up.password",
                 password,
                 input_shell(move || password.error().is_some())
-                    .placeholder("At least 8 characters")
+                    .placeholder(locale::text("forms.sign_up.password_placeholder"))
                     .masked(true)
                     .auto_fill(AutoFill::NewPassword)
-                    .return_key_type(ReturnKeyType::Done)
-                    .on_submit(move |_: &str| submit())
+                    .return_key_type(ReturnKeyType::Next)
+                    .on_submit(move |_: &str| confirm_password.focus())
                     .test_id("signup-password"),
             ),
             text_field_row(
-                "Confirm password",
+                "forms.sign_up.confirm",
                 confirm_password,
                 input_shell(move || confirm_password.error().is_some())
-                    .placeholder("Type the password again")
+                    .placeholder(locale::text("forms.sign_up.confirm_placeholder"))
                     .masked(true)
                     .auto_fill(AutoFill::NewPassword)
-                    .return_key_type(ReturnKeyType::Done)
-                    .on_submit(move |_: &str| submit())
+                    .return_key_type(ReturnKeyType::Next)
+                    .on_submit(move |_: &str| username.focus())
                     .test_id("signup-confirm"),
             ),
             username_row(
                 username,
                 username_answer,
                 input_shell(move || username.error().is_some())
-                    .placeholder("Lowercase letters and digits")
+                    .placeholder(locale::text("forms.sign_up.username_placeholder"))
                     .auto_capitalize(AutoCapitalize::None)
                     .auto_correct(false)
                     .auto_fill(AutoFill::Username)
                     .return_key_type(ReturnKeyType::Done)
-                    .on_submit(move |_: &str| submit())
                     .test_id("signup-username"),
             ),
             phone_row(phone),
             text_field_row(
-                "Referral code",
+                "forms.sign_up.referral",
                 referral,
                 input_shell(move || referral.error().is_some())
-                    .placeholder("Who sent you here")
+                    .placeholder(locale::text("forms.sign_up.referral_placeholder"))
                     .keyboard_type(KeyboardType::Number)
                     .auto_fill(AutoFill::Off)
                     .return_key_type(ReturnKeyType::Done)
@@ -175,7 +196,7 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
     );
 
     let profile = field_section(
-        "Profile",
+        "forms.sign_up.profile",
         [
             date_row(birth_date),
             time_row(meeting_time),
@@ -187,7 +208,7 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
     );
 
     let preferences = field_section(
-        "Preferences",
+        "forms.sign_up.preferences",
         [
             switch_row(newsletter),
             color_row(favorite_color),
@@ -196,7 +217,7 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
     );
 
     let verify = field_section(
-        "Verify",
+        "forms.sign_up.verify",
         [
             code_row(verification_code, code_check),
             bio_row(bio, bio_api, initial_bio),
@@ -213,7 +234,7 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
                 view()
                     .gap_2()
                     .child(progress_indeterminate())
-                    .child(text::muted("Contacting the fake server…"))
+                    .child(text::muted(locale::text("forms.sign_up.contacting")))
             },
         ))
         .child(when(
@@ -230,13 +251,18 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
             move || {
                 let email = created.get().unwrap_or_default();
                 message_banner(
-                    move || format!("Account created for {email}").into(),
+                    move || {
+                        locale::app_locale();
+                        rust_i18n::t!("forms.sign_up.created", email = email)
+                            .to_string()
+                            .into()
+                    },
                     move || theme().primary,
                 )
             },
         ))
         .child(button_with(
-            "App settings",
+            locale::text("forms.sign_up.open_settings"),
             ButtonVariant::Ghost,
             ButtonSize::Medium,
             false,
@@ -277,8 +303,8 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
 /// The screen's page furniture: title, drawn header, the dirty guard.
 pub(super) fn sign_up_nav(form: Form<SignUp>) -> Screen {
     crate::ui::nav::themed_header(nav_page())
-        .title("Sign up")
-        .header(page_header("Sign up", None::<fn()>))
+        .title(locale::text("forms.sign_up.title"))
+        .header(page_header("forms.sign_up.title", None::<fn()>))
         .pop_on_back(move || !form.is_dirty())
         .on_back_press(move || {
             // Discard clears the draft; the next back goes through, the

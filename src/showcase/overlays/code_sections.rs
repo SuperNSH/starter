@@ -2,7 +2,8 @@
 //! small sample, a `DiffView` over two versions of it, and a `TextView`
 //! rendering long styled text.
 
-use super::{ButtonVariant, caption, overlay_button, status_line};
+use super::{ButtonVariant, Said, caption, overlay_button, said_line, status_line};
+use crate::store::locale;
 use nsh_base::text_view::PartStyle;
 use nsh_base::{
     DiffLayout, DiffStats, TextViewClasses, TextViewStyles, diff_view, editor, text_view, theme,
@@ -11,6 +12,8 @@ use nsh_core::{
     element::{Style, StyleRefinement},
     prelude::*,
 };
+// nsh_core's prelude has a `t!` of its own; the page translates with rust-i18n.
+use rust_i18n::t;
 
 /// The sample the editor starts from.
 const SAMPLE: &str = r#"// The pipeline's retry policy.
@@ -57,17 +60,17 @@ pub(crate) fn editor_section() -> impl IntoElement {
                     changes.update(|count| *count += 1);
                 }),
         )
-        .child(status_line(move || format!("Edits: {}", changes.get())))
-        .child(caption(
-            "Highlighting, folding and the active line come with the editor; the app styles its parts.",
-        ))
+        .child(status_line(move || {
+            Said::with("overlays.editor.edits", changes.get().to_string()).read()
+        }))
+        .child(caption(locale::text("overlays.editor.note")))
 }
 
 /// `DiffView` over two versions of the sample, switchable between the
 /// split and unified layouts, with the diff's stats.
 pub(crate) fn diff_section() -> impl IntoElement {
     let layout = signal(DiffLayout::Split);
-    let stats = signal("—".to_owned());
+    let stats = signal(None::<(usize, usize, usize)>);
     let set_split = move || layout.set(DiffLayout::Split);
     let set_unified = move || layout.set(DiffLayout::Unified);
     view()
@@ -80,19 +83,39 @@ pub(crate) fn diff_section() -> impl IntoElement {
                 .child(
                     when(
                         move || layout.get() == DiffLayout::Split,
-                        move || overlay_button("Side by side", ButtonVariant::Primary, set_split),
+                        move || {
+                            overlay_button(
+                                locale::text("overlays.diff.split"),
+                                ButtonVariant::Primary,
+                                set_split,
+                            )
+                        },
                     )
                     .otherwise(move || {
-                        overlay_button("Side by side", ButtonVariant::Outline, set_split)
+                        overlay_button(
+                            locale::text("overlays.diff.split"),
+                            ButtonVariant::Outline,
+                            set_split,
+                        )
                     }),
                 )
                 .child(
                     when(
                         move || layout.get() == DiffLayout::Unified,
-                        move || overlay_button("Unified", ButtonVariant::Primary, set_unified),
+                        move || {
+                            overlay_button(
+                                locale::text("overlays.diff.unified"),
+                                ButtonVariant::Primary,
+                                set_unified,
+                            )
+                        },
                     )
                     .otherwise(move || {
-                        overlay_button("Unified", ButtonVariant::Outline, set_unified)
+                        overlay_button(
+                            locale::text("overlays.diff.unified"),
+                            ButtonVariant::Outline,
+                            set_unified,
+                        )
                     }),
                 ),
         )
@@ -105,18 +128,32 @@ pub(crate) fn diff_section() -> impl IntoElement {
                 .line_height(px(20.0))
                 .h(px(300.0))
                 .on_stats_change(move |s: &DiffStats| {
-                    stats.set(format!("+{} −{} in {} changes", s.added, s.deleted, s.hunks));
+                    stats.set(Some((
+                        s.added as usize,
+                        s.deleted as usize,
+                        s.hunks as usize,
+                    )));
                 }),
         )
-        .child(status_line({ let s = stats; move || s.get() }))
-        .child(caption(
-            "Changed words are highlighted within the lines; unchanged runs collapse until expanded.",
-        ))
+        .child(status_line(move || match stats.get() {
+            None => "—".to_owned(),
+            Some((added, deleted, hunks)) => {
+                locale::app_locale();
+                t!(
+                    "overlays.diff.stats",
+                    added = added,
+                    deleted = deleted,
+                    hunks = hunks
+                )
+                .to_string()
+            }
+        }))
+        .child(caption(locale::text("overlays.diff.note")))
 }
 
 /// `TextView` over a long styled document, with the app's part classes.
 pub(crate) fn text_section() -> impl IntoElement {
-    let last_link = signal("No link yet".to_owned());
+    let last_link = signal(Said::of("overlays.text_view.none"));
     view()
         .flex_col()
         .gap_3()
@@ -144,18 +181,16 @@ pub(crate) fn text_section() -> impl IntoElement {
                     ..Default::default()
                 })
                 .on_link_press({
-                                        move |e: &nsh_base::TextViewLinkPressEvent| {
-                        last_link.set(format!("Link: {}", e.url));
+                    move |e: &nsh_base::TextViewLinkPressEvent| {
+                        last_link.set(Said::with("overlays.text_view.link", e.url.to_string()));
                     }
                 }),
         )
-        .child(status_line({ let s = last_link; move || s.get() }))
-        .child(caption(
-            "Markdown with tables, task lists and alerts, styled part by part with the theme's tokens.",
-        ))
+        .child(said_line(last_link))
+        .child(caption(locale::text("overlays.text_view.note")))
 }
 
-/// The long document the text view renders.
+/// The long document the text view renders: sample content, left in English.
 const LONG_DOCUMENT: &str = "\
 # Style guide
 

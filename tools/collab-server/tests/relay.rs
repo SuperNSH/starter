@@ -13,9 +13,13 @@ use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
 type Client = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
 async fn server() -> String {
+    server_with(collab_server::Limits::default()).await
+}
+
+async fn server_with(limits: collab_server::Limits) -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
-    tokio::spawn(collab_server::serve(listener));
+    tokio::spawn(collab_server::serve_with(listener, limits));
     format!("ws://{addr}")
 }
 
@@ -107,4 +111,80 @@ async fn rooms_are_apart_and_a_disconnect_is_a_leave() {
 async fn a_path_outside_rooms_is_refused() {
     let base = server().await;
     assert!(connect_async(format!("{base}/nowhere")).await.is_err());
+}
+
+#[tokio::test]
+async fn a_ping_is_answered_to_the_pinger_alone() {
+    let base = server().await;
+    let (mut a, _) = join(&base, "r4", "a").await;
+    let (mut b, _) = join(&base, "r4", "b").await;
+    assert_eq!(next(&mut a).await["type"], "joined");
+    send(&mut b, json!({"type": "ping"})).await;
+    assert_eq!(next(&mut b).await, json!({"type": "pong"}));
+    let quiet = tokio::time::timeout(Duration::from_millis(200), a.next()).await;
+    assert!(quiet.is_err(), "the pong went to the pinger only");
+}
+
+#[tokio::test]
+async fn a_full_log_refuses_ops_and_a_long_message_closes_the_socket() {
+    let base = server_with(collab_server::Limits {
+        max_ops: 2,
+        max_message: 1024,
+        ..collab_server::Limits::default()
+    })
+    .await;
+    let (mut a, _) = join(&base, "r5", "a").await;
+    for clock in 1..=2 {
+        send(&mut a, json!({"type": "op", "op": {"clock": clock}})).await;
+    }
+    send(&mut a, json!({"type": "op", "op": {"clock": 3}})).await;
+    let refused = next(&mut a).await;
+    assert_eq!(refused["type"], "refused");
+    let (_late, welcome) = join(&base, "r5", "late").await;
+    assert_eq!(welcome["ops"].as_array().unwrap().len(), 2);
+    let long = "x".repeat(2048);
+    let _ = a
+        .send(Message::text(
+            json!({"type": "cursor", "pad": long}).to_string(),
+        ))
+        .await;
+    let ended = tokio::time::timeout(Duration::from_secs(2), async {
+        loop {
+            match a.next().await {
+                None | Some(Err(_)) => break,
+                Some(Ok(msg)) if msg.is_close() => break,
+                Some(Ok(_)) => {}
+            }
+        }
+    })
+    .await;
+    assert!(ended.is_ok(), "the server closed the socket");
+}
+
+#[tokio::test]
+async fn a_token_and_the_room_cap_gate_the_handshake() {
+    let base = server_with(collab_server::Limits {
+        token: Some("s3cret".into()),
+        max_rooms: 1,
+        ..collab_server::Limits::default()
+    })
+    .await;
+    assert!(connect_async(format!("{base}/room/r6")).await.is_err());
+    assert!(
+        connect_async(format!("{base}/room/r6?token=wrong"))
+            .await
+            .is_err()
+    );
+    let first = connect_async(format!("{base}/room/r6?token=s3cret")).await;
+    assert!(first.is_ok());
+    assert!(
+        connect_async(format!("{base}/room/r6?token=s3cret"))
+            .await
+            .is_ok()
+    );
+    assert!(
+        connect_async(format!("{base}/room/r7?token=s3cret"))
+            .await
+            .is_err()
+    );
 }

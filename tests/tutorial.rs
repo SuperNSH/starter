@@ -191,3 +191,37 @@ fn the_search_and_the_switch_narrow_the_orders() -> Result<(), String> {
     assert!(app.screen().shows("Grace Hopper"));
     Ok(())
 }
+
+#[test]
+fn every_step_spotlights_its_own_target() -> Result<(), String> {
+    let mut app = app();
+    let targets = [
+        "tutorial-search",
+        "tutorial-range",
+        "tutorial-metrics",
+        "tutorial-chart",
+        "tutorial-filters",
+        "tutorial-restart",
+    ];
+    for (step, target) in targets.into_iter().enumerate() {
+        app.wait_for(&format!("text:Step {} of 6", step + 1))?;
+        spotlit(&mut app, target)?;
+        app.press_key("right")?;
+    }
+    Ok(())
+}
+
+#[test]
+fn the_page_under_the_tour_takes_no_input_until_it_closes() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("id:tutorial-callout")?;
+    let switch = "role:switch[Only active customers]";
+    assert!(
+        !app.screen().enabled(switch)?,
+        "the page is inert under the tour"
+    );
+    app.press("label:Skip the tour")?;
+    app.wait_for_gone("id:tutorial-callout", Duration::from_secs(2))?;
+    assert!(app.screen().enabled(switch)?);
+    Ok(())
+}

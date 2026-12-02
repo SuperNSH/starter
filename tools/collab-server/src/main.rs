@@ -1,5 +1,6 @@
 //! `collab-server [port]`: the relay on 127.0.0.1 (port 8787 unless given
-//! or set in `COLLAB_PORT`). `COLLAB_HOST=0.0.0.0` exposes it to the LAN.
+//! or set in `COLLAB_PORT`). `COLLAB_HOST=0.0.0.0` exposes it to the LAN;
+//! `COLLAB_TOKEN` then makes every client connect with `?token=<it>`.
 
 #[tokio::main]
 async fn main() {
@@ -12,5 +13,9 @@ async fn main() {
         .await
         .unwrap_or_else(|e| panic!("cannot listen on {host}:{port}: {e}"));
     println!("collab-server listening on ws://{host}:{port}/room/<name>");
-    collab_server::serve(listener).await;
+    let limits = collab_server::Limits {
+        token: std::env::var("COLLAB_TOKEN").ok().filter(|t| !t.is_empty()),
+        ..collab_server::Limits::default()
+    };
+    collab_server::serve_with(listener, limits).await;
 }

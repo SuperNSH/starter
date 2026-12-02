@@ -9,7 +9,10 @@ use nsh_query::{
 };
 
 use super::api::{self, Detail, LabError, Todo};
-use super::parts::{self, Clock, action, actions, key, lab_card, note, readout, status_badge};
+use super::parts::{
+    self, Clock, action, actions, key, lab_card, note, readout, status_badge, tf, tr,
+};
+use crate::store::locale;
 use crate::ui;
 
 /// The optimistic mutation's card.
@@ -18,6 +21,7 @@ pub fn mutation_card() -> impl IntoElement {
         use_query_with(key(["todos"]), parts::options(), |_| api::todos());
     let draft = signal(String::new());
     let fail = signal(false);
+    // The server's refusal, shown after the translated "Rolled back" line.
     let rolled_back = signal(None::<String>);
     let add = use_mutation_with_context(
         MutationOptions::new()
@@ -34,7 +38,7 @@ pub fn mutation_card() -> impl IntoElement {
             })
             .on_error_ctx(move |error: &LabError, _: &String, _: &()| {
                 todos.rollback();
-                rolled_back.set(Some(format!("Rolled back: {}", error.0)));
+                rolled_back.set(Some(error.0.clone()));
             })
             .invalidates(key(["todos"])),
         move |title: String, _| api::add_todo(title, fail.get_untracked()),
@@ -48,11 +52,11 @@ pub fn mutation_card() -> impl IntoElement {
     };
     lab_card(
         "query_lab-mutation",
-        "Optimistic mutation",
-        "The new row shows before the server answers; a refusal puts the list back.",
+        "query_lab.mutation.title",
+        "query_lab.mutation.note",
     )
     .child(ui::controls::switch_row_with(
-        "Force failure",
+        locale::text("query_lab.mutation.force"),
         move || fail.get(),
         move |on| fail.set(on),
         "Force failure",
@@ -63,13 +67,19 @@ pub fn mutation_card() -> impl IntoElement {
             .items_center()
             .gap_2()
             .child(
-                view().flex_1().child(
-                    ui::field::text_field(draft, "New todo")
+                // Rebuilt when the language changes, for its placeholder.
+                view().flex_1().child(dynamic(move || {
+                    ui::field::text_field(draft, tr("query_lab.mutation.placeholder"))
                         .label("New todo")
-                        .on_submit(move |_: &str| submit()),
-                ),
+                        .on_submit(move |_: &str| submit())
+                })),
             )
-            .child(action("Add", "Add todo", false, submit)),
+            .child(action(
+                locale::text("query_lab.mutation.add"),
+                "Add todo",
+                false,
+                submit,
+            )),
     )
     .child(each(
         move || todos.data().unwrap_or_default(),
@@ -83,27 +93,36 @@ pub fn mutation_card() -> impl IntoElement {
                 .child(ui::text::body(move || todo.with(|t| t.title.clone())))
                 .child(when(
                     move || todo.with(|t| t.pending),
-                    || ui::layout::badge("Saving", ui::layout::BadgeTone::Info),
+                    || {
+                        ui::layout::badge(
+                            locale::text("query_lab.mutation.saving"),
+                            ui::layout::BadgeTone::Info,
+                        )
+                    },
                 ))
         },
     ))
     .child(note(move || {
-        let status = match add.status() {
-            MutationStatus::Idle => "idle",
-            MutationStatus::Loading => "saving",
-            MutationStatus::Success => "saved",
-            MutationStatus::Failure => "failed",
-        };
-        format!("Mutation {status}")
+        tr(match add.status() {
+            MutationStatus::Idle => "query_lab.mutation.idle",
+            MutationStatus::Loading => "query_lab.mutation.loading",
+            MutationStatus::Success => "query_lab.mutation.saved",
+            MutationStatus::Failure => "query_lab.mutation.failed",
+        })
     }))
     .child(
-        text(move || rolled_back.get().unwrap_or_default())
-            .test_id("query_lab-rollback")
-            .text_xs()
-            .text_color(move || theme().destructive),
+        text(move || {
+            rolled_back
+                .get()
+                .map(|error| tf!("query_lab.mutation.rolled_back", error = error))
+                .unwrap_or_default()
+        })
+        .test_id("query_lab-rollback")
+        .text_xs()
+        .text_color(move || theme().destructive),
     )
     .child(actions([action(
-        "Invalidate todos",
+        locale::text("query_lab.mutation.invalidate"),
         "Invalidate todos",
         false,
         move || query_client().invalidate(key(["todos"])),
@@ -148,8 +167,8 @@ pub fn prefetch_card(clock: Clock) -> impl IntoElement {
     };
     lab_card(
         "query_lab-prefetch",
-        "Prefetch and invalidation",
-        "Hovering or pressing an item loads it ahead; invalidating reloads what is shown.",
+        "query_lab.prefetch.title",
+        "query_lab.prefetch.note",
     )
     .child(
         view()
@@ -160,10 +179,11 @@ pub fn prefetch_card(clock: Clock) -> impl IntoElement {
                 let name: &'static str = ["Item 1", "Item 2", "Item 3"][id as usize - 1];
                 ui::button::choice_button(
                     move || {
+                        let item = tf!("query_lab.prefetch.item", n = id);
                         if cached(id) {
-                            format!("{name} · cached")
+                            tf!("query_lab.prefetch.cached", item = item)
                         } else {
-                            name.to_owned()
+                            item
                         }
                     },
                     name,
@@ -183,20 +203,22 @@ pub fn prefetch_card(clock: Clock) -> impl IntoElement {
             .child(status_badge(move || detail.status()))
             .child(readout("query_lab-detail", move || {
                 match (selected.get(), detail.data()) {
-                    (None, _) => "Pick an item".to_owned(),
-                    (Some(id), Some(d)) if d.id == id => format!("Item {id}, read #{}", d.read),
-                    (Some(id), _) => format!("Loading item {id}"),
+                    (None, _) => tr("query_lab.prefetch.pick"),
+                    (Some(id), Some(d)) if d.id == id => {
+                        tf!("query_lab.prefetch.read", n = id, read = d.read)
+                    }
+                    (Some(id), _) => tf!("query_lab.prefetch.loading", n = id),
                 }
             })),
     )
     .child(note(move || {
-        format!(
-            "The server read {} details",
-            server.with(|s| s.detail_reads)
+        tf!(
+            "query_lab.prefetch.reads",
+            n = server.with(|s| s.detail_reads)
         )
     }))
     .child(actions([action(
-        "Invalidate details",
+        locale::text("query_lab.prefetch.invalidate"),
         "Invalidate details",
         false,
         move || query_client().invalidate(key(["detail"])),

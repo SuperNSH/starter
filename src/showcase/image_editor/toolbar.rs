@@ -6,9 +6,11 @@ use nsh_core::prelude::*;
 
 use super::{
     state::{Editor, SWATCHES, Tool, swatch_color},
-    widgets::{action, slider_row, swatch},
+    widgets::{action, slider_row, swatch, tool_label, tr},
 };
+use crate::store::locale;
 use crate::ui;
+use rust_i18n::t;
 
 const SWATCH_NAMES: [&str; SWATCHES] = [
     "Ink", "Paper", "Chart 1", "Chart 2", "Chart 3", "Chart 4", "Chart 5", "Alert",
@@ -23,7 +25,10 @@ fn row() -> nsh_core::element::View {
 fn tools(ed: Editor) -> impl IntoElement {
     row().test_id("editor-tools").children(Tool::ALL.map(|t| {
         ui::button::choice_button(
-            t.name(),
+            move || {
+                locale::app_locale();
+                tool_label(t)
+            },
             t.name(),
             move || ed.tool.get() == t,
             false,
@@ -32,7 +37,8 @@ fn tools(ed: Editor) -> impl IntoElement {
                 if t != Tool::Crop {
                     ed.crop.set(None);
                 }
-                ed.status.set(format!("{} tool", t.name()));
+                ed.status
+                    .set(t!("image_editor.status.tool", tool = tool_label(t)).to_string());
             },
         )
     }))
@@ -57,12 +63,13 @@ fn ink(ed: Editor) -> impl IntoElement {
                     )
                 })),
         )
-        .child(
-            view()
-                .flex_1()
-                .min_w(px(180.0))
-                .child(slider_row("Size", ed.size, 1.0, 40.0)),
-        )
+        .child(view().flex_1().min_w(px(180.0)).child(slider_row(
+            "Size",
+            "image_editor.size",
+            ed.size,
+            1.0,
+            40.0,
+        )))
 }
 
 /// Undo and redo, the quarter turns and flips, and the view's zoom.
@@ -71,58 +78,79 @@ fn actions(ed: Editor) -> impl IntoElement {
     let can_redo = computed(move || ed.history.with(|h| h.can_redo()));
     row()
         .child(action(
-            "Undo",
+            locale::text("image_editor.undo"),
             move || !can_undo.get(),
             move || {
-                ed.travel(|h| {
+                ed.travel(&tr("image_editor.undo"), |h| {
                     h.undo();
                 })
             },
         ))
         .child(action(
-            "Redo",
+            locale::text("image_editor.redo"),
             move || !can_redo.get(),
             move || {
-                ed.travel(|h| {
+                ed.travel(&tr("image_editor.redo"), |h| {
                     h.redo();
                 })
             },
         ))
         .child(ui::tabs::toolbar_divider())
-        .child(action("Rotate left", false, move || {
-            ed.transform("Rotate left", |i| i.rotate_ccw())
-        }))
-        .child(action("Rotate right", false, move || {
-            ed.transform("Rotate right", |i| i.rotate_cw())
-        }))
-        .child(action("Flip H", false, move || {
-            ed.transform("Flip horizontal", |i| i.flip_h())
-        }))
-        .child(action("Flip V", false, move || {
-            ed.transform("Flip vertical", |i| i.flip_v())
-        }))
+        .child(action(
+            locale::text("image_editor.rotate_left"),
+            false,
+            move || ed.transform(&tr("image_editor.rotate_left"), |i| i.rotate_ccw()),
+        ))
+        .child(action(
+            locale::text("image_editor.rotate_right"),
+            false,
+            move || ed.transform(&tr("image_editor.rotate_right"), |i| i.rotate_cw()),
+        ))
+        .child(action(
+            locale::text("image_editor.flip_h"),
+            false,
+            move || ed.transform(&tr("image_editor.flip_horizontal"), |i| i.flip_h()),
+        ))
+        .child(action(
+            locale::text("image_editor.flip_v"),
+            false,
+            move || ed.transform(&tr("image_editor.flip_vertical"), |i| i.flip_v()),
+        ))
         .child(ui::tabs::toolbar_divider())
-        .child(action("Zoom out", false, move || ed.zoom_by(1.0 / 1.25)))
-        .child(action("Zoom in", false, move || ed.zoom_by(1.25)))
-        .child(action("Fit", false, move || ed.fit()))
+        .child(action(
+            locale::text("image_editor.zoom_out"),
+            false,
+            move || ed.zoom_by(1.0 / 1.25),
+        ))
+        .child(action(
+            locale::text("image_editor.zoom_in"),
+            false,
+            move || ed.zoom_by(1.25),
+        ))
+        .child(action(locale::text("image_editor.fit"), false, move || {
+            ed.fit()
+        }))
 }
 
 /// The bar a pending crop shows: its size, Apply and Cancel.
 fn crop_bar(ed: Editor) -> impl IntoElement {
     let pending = computed(move || ed.crop.get().is_some());
     row()
-        .child(ui::text::muted(move || match ed.crop.get() {
-            Some(r) => format!("Crop to {} × {}", r.w, r.h),
-            None if ed.tool.get() == Tool::Crop => "Drag over the image to crop".to_owned(),
-            None => String::new(),
+        .child(ui::text::muted(move || {
+            locale::app_locale();
+            match ed.crop.get() {
+                Some(r) => t!("image_editor.crop_to", w = r.w, h = r.h).to_string(),
+                None if ed.tool.get() == Tool::Crop => tr("image_editor.crop_hint"),
+                None => String::new(),
+            }
         }))
         .child(action(
-            "Apply crop",
+            locale::text("image_editor.apply_crop"),
             move || !pending.get(),
             move || ed.apply_crop(),
         ))
         .child(action(
-            "Cancel crop",
+            locale::text("image_editor.cancel_crop"),
             move || !pending.get(),
             move || ed.crop.set(None),
         ))
@@ -154,7 +182,9 @@ pub(crate) fn readout(ed: Editor) -> impl IntoElement {
                         let c = h.current();
                         (c.w, c.h)
                     });
-                    format!("{w} × {h} px · zoom {}%", (ed.zoom.get() * 100.0).round())
+                    let zoom = (ed.zoom.get() * 100.0).round();
+                    locale::app_locale();
+                    t!("image_editor.readout", w = w, h = h, zoom = zoom).to_string()
                 })),
         )
         .child(

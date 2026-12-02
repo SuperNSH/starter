@@ -4,7 +4,24 @@
 use nsh_base::{button as base_button, theme};
 use nsh_core::{element::IntoProp, prelude::*};
 
+use crate::store::locale;
 use crate::ui;
+
+/// The string under `key` in the language now, for text the editor keeps
+/// as data (history steps, the status line).
+pub(crate) fn tr(key: &str) -> String {
+    rust_i18n::t!(key).to_string()
+}
+
+/// A tool's name in the language now (its key follows its English name).
+pub(crate) fn tool_label(tool: super::state::Tool) -> String {
+    tr(&format!("image_editor.tool.{}", tool.name().to_lowercase()))
+}
+
+/// A switch row whose label translates; screen readers hear `name`.
+pub(crate) fn switch(name: &'static str, key: &'static str, on: Signal<bool>) -> impl IntoElement {
+    ui::controls::switch_row_with(locale::text(key), on, move |next| on.set(next), name)
+}
 
 /// A small outline action; the label is reactive so toggles can name
 /// their state.
@@ -27,6 +44,7 @@ pub(crate) fn action(
 /// by its name (whole steps from `min` to `max`).
 pub(crate) fn slider_row(
     name: &'static str,
+    key: &'static str,
     value: Signal<f64>,
     min: f64,
     max: f64,
@@ -37,8 +55,10 @@ pub(crate) fn slider_row(
             view()
                 .flex_row()
                 .justify_between()
-                .child(ui::text::label(name))
-                .child(ui::text::muted(move || format!("{name} {}", value.get()))),
+                .child(ui::text::label(locale::text(key)))
+                .child(ui::text::muted(move || {
+                    format!("{} {}", locale::text(key)(), value.get())
+                })),
         )
         .child(ui::controls::slider_named(name, value, min, max))
 }
@@ -78,7 +98,10 @@ pub(crate) fn swatch<M>(
 }
 
 /// A card with a title: one panel of the editor.
-pub(crate) fn panel(title: &'static str, body: impl IntoElement) -> impl IntoElement {
+pub(crate) fn panel(
+    title: impl IntoReactive<SharedString>,
+    body: impl IntoElement,
+) -> impl IntoElement {
     ui::layout::card()
         .child(ui::text::section_title(title))
         .child(body)

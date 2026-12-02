@@ -6,7 +6,8 @@
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
-use super::{api_line, section, status_line};
+use super::{Said, api_line, section, status_line};
+use crate::store::locale;
 
 /// The scrubber's playfield.
 const HEIGHT: f32 = 150.0;
@@ -94,14 +95,14 @@ pub(crate) fn scrubber() -> impl IntoElement {
         .child(when(
             move || at.get().is_none(),
             move || {
-                text("Drag sideways to scrub")
+                text(locale::text("motion.scrub.hint"))
                     .text_size(px(14.0))
                     .text_color(move || theme().muted_foreground)
             },
         ));
     section(
-        "Pan activation",
-        "The platform decides as the finger moves; the code only hears the grant",
+        "motion.scrub.title",
+        "motion.scrub.subtitle",
         view()
             .flex_col()
             .gap(px(12.0))
@@ -109,17 +110,18 @@ pub(crate) fn scrubber() -> impl IntoElement {
             .child(status_line("scrub-status", move || {
                 // One grant, two grants: the count word follows the number.
                 let grants = match grants.get() {
-                    1 => String::from("1 grant"),
-                    n => format!("{n} grants"),
+                    1 => Said::new("motion.scrub.grant").text(),
+                    n => Said::new("motion.scrub.grants").with("n", n).text(),
                 };
-                match (at.get(), held.get()) {
-                    (Some(x), true) => format!("{grants} · scrubbing at {}", x.round()),
-                    (Some(x), false) => format!("{grants} · scrubbed to {}", x.round()),
-                    (None, _) => format!("{grants} · idle"),
-                }
+                let said = match (at.get(), held.get()) {
+                    (Some(x), true) => Said::new("motion.scrub.scrubbing").with("x", x.round()),
+                    (Some(x), false) => Said::new("motion.scrub.scrubbed").with("x", x.round()),
+                    (None, _) => Said::new("motion.scrub.idle"),
+                };
+                said.with("grants", grants).text()
             }))
             .child(api_line(
-                "A scrubber in a scrolling page",
+                "motion.scrub.api",
                 "claim_touches(TouchClaim::on_pan(..))",
             )),
     )

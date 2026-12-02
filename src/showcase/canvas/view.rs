@@ -4,6 +4,7 @@ use super::{
     bezier, canvas_image, canvas_text, charts, collab, media, node_graph, particles, shader,
     shape_edit, simulation, sketch, svg, web, world,
 };
+use crate::store::locale;
 use crate::ui;
 use nsh_base::theme;
 use nsh_core::prelude::*;
@@ -42,8 +43,8 @@ pub(crate) fn series_tint(series: usize) -> AdaptiveColor {
 /// A section: the ui section header over a card around one demo's body,
 /// with the demo's elements as its subtitle (the pages' shared shape).
 pub(crate) fn section(
-    title: &'static str,
-    subtitle: &'static str,
+    title: impl IntoReactive<SharedString>,
+    subtitle: impl IntoReactive<SharedString>,
     body: impl IntoElement,
 ) -> impl IntoElement {
     ui::layout::section(
@@ -96,28 +97,27 @@ pub(crate) fn tool_button(
 /// The canvas and graphics page, one section per element it covers.
 pub fn canvas_page() -> impl IntoElement {
     view().flex_1().bg(move || theme().background).child(
-        crate::ui::layout::page_scroll(0.0)
-            .child(
-                ui::layout::page_body()
-                    .child(ui::text::page_intro(
-                        "Canvas and graphics",
-                        "Drawing, animation, charts, shaders, SVG, media, the web view, and the gpui-starter canvas pages ported: editors, graph, particles, text and image specimens, shared board",
-                    ))
-                    .child(sketch::sketch())
-                    .child(simulation::frame_loop())
-                    .child(charts::charts())
-                    .child(shader::shader_demo())
-                    .child(svg::svg_demo())
-                    .child(media::media())
-                    .child(web::messaging())
-                    .child(world::world_board())
-                    .child(shape_edit::shape_editing())
-                    .child(bezier::bezier_editor())
-                    .child(node_graph::node_graph())
-                    .child(particles::particle_field())
-                    .child(canvas_text::text_on_canvas())
-                    .child(canvas_image::image_on_canvas())
-                    .child(collab::shared_board()),
-            ),
+        crate::ui::layout::page_scroll(0.0).child(
+            ui::layout::page_body()
+                .child(ui::text::page_intro(
+                    locale::text("canvas.title"),
+                    locale::text("canvas.summary"),
+                ))
+                .child(sketch::sketch())
+                .child(simulation::frame_loop())
+                .child(charts::charts())
+                .child(shader::shader_demo())
+                .child(svg::svg_demo())
+                .child(media::media())
+                .child(web::messaging())
+                .child(world::world_board())
+                .child(shape_edit::shape_editing())
+                .child(bezier::bezier_editor())
+                .child(node_graph::node_graph())
+                .child(particles::particle_field())
+                .child(canvas_text::text_on_canvas())
+                .child(canvas_image::image_on_canvas())
+                .child(collab::shared_board()),
+        ),
     )
 }

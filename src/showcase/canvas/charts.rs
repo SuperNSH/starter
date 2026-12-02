@@ -12,6 +12,8 @@ use nsh_core::{
 };
 
 use super::{caption, section, series_tint, tool_button};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// The days both charts show.
 const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -67,7 +69,7 @@ fn orders(seed: u32) -> (Vec<f64>, Vec<f64>) {
 }
 
 /// One legend entry: a swatch of the series' color and its name.
-fn legend_entry(tint: usize, label: &'static str) -> impl IntoElement {
+fn legend_entry(tint: usize, key: &'static str) -> impl IntoElement {
     view()
         .flex_row()
         .items_center()
@@ -79,7 +81,7 @@ fn legend_entry(tint: usize, label: &'static str) -> impl IntoElement {
                 .bg(move || series_tint(tint)),
         )
         .child(
-            text(label)
+            text(locale::text(key))
                 .text_xs()
                 .text_color(move || theme().muted_foreground),
         )
@@ -109,15 +111,27 @@ pub(crate) fn Charts() -> impl IntoElement {
     });
     let line_readout = computed(move || {
         let total: f64 = line_rows.with(|rows| rows.column("sessions").unwrap_or(&[]).iter().sum());
-        format!("batch #{} · {} sessions", seed.get(), total as u32)
+        locale::app_locale();
+        t!(
+            "canvas.charts.sessions_total",
+            batch = seed.get(),
+            total = total as u32
+        )
+        .to_string()
     });
     let store_readout = computed(move || {
         let total: f64 = bar_rows.with(|rows| rows.column("store").unwrap_or(&[]).iter().sum());
-        format!("batch #{} · {} store orders", seed.get(), total as u32)
+        locale::app_locale();
+        t!(
+            "canvas.charts.orders_total",
+            batch = seed.get(),
+            total = total as u32
+        )
+        .to_string()
     });
     view().child(section(
-        "Charts",
-        "nsh/base/plot · line and bar from generated rows",
+        locale::text("canvas.charts.title"),
+        locale::text("canvas.charts.subtitle"),
         view()
             .gap_4()
             .child(
@@ -147,7 +161,7 @@ pub(crate) fn Charts() -> impl IntoElement {
                                     .stroke_width(px(2.0)),
                             ),
                     )
-                    .child(legend(&[(0, "Sessions")]))
+                    .child(legend(&[(0, "canvas.charts.sessions")]))
                     .child(caption("line-total", move || line_readout.get())),
             )
             .child(
@@ -190,11 +204,16 @@ pub(crate) fn Charts() -> impl IntoElement {
                                     .corner_radii(BarCornerRadii::all(px(3.0))),
                             ),
                     )
-                    .child(legend(&[(1, "Web"), (2, "Store")]))
+                    .child(legend(&[
+                        (1, "canvas.charts.web"),
+                        (2, "canvas.charts.store"),
+                    ]))
                     .child(caption("bar-total", move || store_readout.get())),
             )
-            .child(tool_button("New data", false, move || {
-                seed.update(|s| *s += 1)
-            })),
+            .child(tool_button(
+                locale::text("canvas.charts.new_data"),
+                false,
+                move || seed.update(|s| *s += 1),
+            )),
     ))
 }
