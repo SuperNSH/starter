@@ -1,6 +1,6 @@
 //! The model viewer: a built-in OBJ, or one opened from a file, parsed in
 //! Rust and drawn on a canvas by the CPU pipeline in `render.rs`, orbited
-//! by drag, zoomed by the distance slider, solid or wireframe, optionally
+//! by drag, zoomed by the distance slider, the wheel or a pinch, solid or wireframe, optionally
 //! turning on its own, with its mesh's figures and the redraw rate.
 
 use std::cell::Cell;
@@ -30,6 +30,10 @@ const NAMES: [&str; 3] = [MODELS[0].0, MODELS[1].0, MODELS[2].0];
 /// Radians of turn per point dragged, and per second turning on its own.
 const DRAG_TURN: f32 = 0.01;
 const SPIN: f32 = 0.6;
+const MIN_DISTANCE: f64 = 2.0;
+const MAX_DISTANCE: f64 = 12.0;
+const WHEEL_ZOOM: f32 = 0.1;
+const PIXELS_PER_LINE: f32 = 40.0;
 const TICK: Duration = Duration::from_millis(16);
 const START: Camera = Camera {
     yaw: 0.6,
@@ -182,6 +186,18 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
     .test_id("shaders-model-view")
     .label("3D model")
     .on_layout(move |frame: &Bounds<Points>| size.set((frame.size.width.0, frame.size.height.0)))
+    .on_wheel(move |e: &WheelEvent| {
+        let lines = match e.delta {
+            WheelDelta::Lines(d) => d.y,
+            WheelDelta::Points(d) => d.y.0 / PIXELS_PER_LINE,
+        };
+        let factor = f64::from((-lines * WHEEL_ZOOM).exp());
+        distance.update(|d| *d = (*d * factor).clamp(MIN_DISTANCE, MAX_DISTANCE));
+    })
+    .on_pinch(move |e: &PinchEvent| {
+        let scale = f64::from(1.0 + e.delta.0).max(0.1);
+        distance.update(|d| *d = (*d / scale).clamp(MIN_DISTANCE, MAX_DISTANCE));
+    })
     .claim_touches(TouchClaim::on_start())
     .keep_touches(true)
     .on_responder_grant(move |e: &ResponderEvent| last.set((e.location.x.0, e.location.y.0)))
@@ -262,8 +278,8 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
                 "Distance",
                 "shaders.model.distance",
                 distance,
-                2.0,
-                12.0,
+                MIN_DISTANCE,
+                MAX_DISTANCE,
             ))
             .child(view().flex_row().child(action(
                 locale::text("shaders.model.reset_camera"),
