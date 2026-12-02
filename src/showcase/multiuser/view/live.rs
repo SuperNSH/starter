@@ -20,6 +20,7 @@ fn status_line(s: &Session) -> String {
         Status::Off => {
             "Not connected. Start the server with `just collab-server`, then connect.".into()
         }
+        Status::Offline => "Working offline · edits wait for the room".into(),
         Status::Connecting => format!("Connecting to {}…", link.url.trim()),
         Status::Joining => "Joining the room…".into(),
         Status::Connected => match link.remotes.len() {

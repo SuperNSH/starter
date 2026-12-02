@@ -421,6 +421,27 @@ fn real_server_carries_an_op_between_two_engines() -> Result<(), String> {
 }
 
 #[test]
+fn work_offline_closes_the_live_socket_until_it_is_off() -> Result<(), String> {
+    let mut ana = joined("away", "Ana")?;
+    let mut bo = joined("away", "Bo")?;
+    both_run(&mut ana, &mut bo, 200)?;
+    ana.press("role:switch[Work offline]")?;
+    both_run(&mut ana, &mut bo, 200)?;
+    ana.wait_for("text:Working offline · edits wait for the room")?;
+    bo.wait_for("text:Connected · nobody else in the room yet")?;
+    ana.press("label:Note tool")?;
+    drag_board(&mut ana, 0.0, 0.0)?;
+    both_run(&mut ana, &mut bo, 300)?;
+    ana.wait_for("text:/^1 queued · 0 sent · /")?;
+    assert!(bo.screen().matches("text:/^4 objects/")?);
+    ana.press("role:switch[Work offline]")?;
+    both_run(&mut ana, &mut bo, 300)?;
+    ana.wait_for("text:/^Connected · /")?;
+    bo.wait_for("text:/^5 objects/")?;
+    Ok(())
+}
+
+#[test]
 fn undo_leaves_a_newer_remote_edit_alone() -> Result<(), String> {
     let mut ana = joined("undo", "Ana")?;
     let mut bo = joined("undo", "Bo")?;

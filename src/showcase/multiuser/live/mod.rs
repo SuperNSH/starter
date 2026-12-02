@@ -33,6 +33,8 @@ const ACTIVE_FOR_MS: u64 = 5_000;
 pub enum Status {
     /// Not asked to connect.
     Off,
+    /// Asked to connect, but the page works offline.
+    Offline,
     /// A socket is opening.
     Connecting,
     /// The socket is open and the join is on its way.
@@ -135,8 +137,16 @@ impl Live {
             }
             return;
         }
+        // Work offline holds the socket closed too; edits queue meanwhile.
+        if s.net.offline() {
+            if self.link.take().is_some() || s.link.status != Status::Offline {
+                s.link.status = Status::Offline;
+                s.link.remotes.clear();
+            }
+            return;
+        }
         let due = match &s.link.status {
-            Status::Off => true,
+            Status::Off | Status::Offline => true,
             Status::Waiting { at, .. } => s.now >= *at,
             _ => false,
         };
