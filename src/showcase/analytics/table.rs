@@ -3,10 +3,10 @@
 //! Narrow widths keep the identifying columns only.
 
 use nsh_base::{button, theme};
-use nsh_core::prelude::*;
+use nsh_core::{keymap::When, prelude::*};
 
 use super::model::{self, Order, SortKey, Status};
-use super::state::{PAGE_SIZE, Workspace, order};
+use super::state::{Density, PAGE_SIZE, Workspace, order};
 use crate::ui::{self, button::ButtonSize, button::ButtonVariant, layout::BadgeTone};
 
 /// Below this width the table drops its secondary columns.
@@ -158,14 +158,23 @@ fn row(ws: Workspace, id: u32, wide: Signal<bool>) -> impl IntoElement {
     let Some(order) = order(id) else {
         return view().into_element();
     };
+    let highlighted = move || ws.highlighted() == Some(id);
     button()
         .on_press(move || ws.open(id))
         .accessibility_label(format!("Order {id}"))
+        .selected(highlighted)
         .flex_row()
         .items_center()
-        .min_h(px(40.0))
+        .min_h(move || px(ws.density.get().row_height()))
         .border_t_1()
         .border_color(move || theme().border)
+        .bg(move || {
+            if highlighted() {
+                theme().accent
+            } else {
+                theme().card
+            }
+        })
         .hover(|s| s.bg(move || theme().accent))
         .active(|s| s.bg(move || theme().accent))
         .focus(|s| s.bg(move || theme().accent))
@@ -181,7 +190,10 @@ fn row(ws: Workspace, id: u32, wide: Signal<bool>) -> impl IntoElement {
                     frame
                         .child(
                             text(value(order, column.key))
-                                .text_sm()
+                                .text_size(move || match ws.density.get() {
+                                    Density::Compact => px(12.0),
+                                    Density::Comfortable => px(14.0),
+                                })
                                 .number_of_lines(1)
                                 .tabular_nums()
                                 .text_color(move || theme().card_foreground),
@@ -252,9 +264,72 @@ fn pager(ws: Workspace) -> impl IntoElement {
         )
 }
 
+/// The keys of the focused table: the arrows move the highlight (a page at a
+/// time with Page Up / Down), Return opens its sheet, Escape drops it.
+const KEYS: [(&str, isize); 6] = [
+    ("up", -1),
+    ("down", 1),
+    ("pageup", -(PAGE_SIZE as isize)),
+    ("pagedown", PAGE_SIZE as isize),
+    ("home", isize::MIN / 2),
+    ("end", isize::MAX / 2),
+];
+
+/// Binds the table's keys while the focus is inside it, as a focused data
+/// table takes them; a text field elsewhere keeps its own arrows.
+fn bind_keys(ws: Workspace, focused: Signal<bool>) {
+    let options = || KeyOptions {
+        when: When::NotEditing,
+        for_focus: true,
+        ..Default::default()
+    };
+    effect(move || {
+        if !focused.get() {
+            return;
+        }
+        for (key, delta) in KEYS {
+            on_key_with(
+                key,
+                KeyOptions {
+                    repeat: true,
+                    ..options()
+                },
+                move |_| ws.step(delta),
+            );
+        }
+        on_key_with("enter", options(), move |_| ws.open_highlighted());
+        on_key_with("escape", options(), move |_| ws.cursor.set(None));
+    });
+}
+
+/// The Compact / Comfortable switch of the rows' height.
+fn density_switch(ws: Workspace) -> impl IntoElement {
+    ui::tabs::tab_bar(
+        move || {
+            Density::ALL
+                .iter()
+                .position(|d| *d == ws.density.get())
+                .unwrap_or(1)
+        },
+        &["Compact", "Comfortable"],
+        move |at| ws.density.set(Density::ALL[at]),
+    )
+}
+
 /// The table card.
 pub fn orders_table(ws: Workspace) -> impl IntoElement {
     let wide = signal(true);
+    let focused = signal(false);
+    let body = element_ref();
+    body.on_focus_in(move || focused.set(true));
+    body.on_focus_out(move || focused.set(false));
+    bind_keys(ws, focused);
+    // A closed sheet hands the keyboard back to the table, on the row it showed.
+    effect(move || {
+        if !ws.sheet_open.get() && ws.cursor.get_untracked().is_some() {
+            body.focus();
+        }
+    });
     ui::layout::card()
         .gap_0()
         .on_layout(move |frame: &Bounds<Points>| wide.set(frame.size.width.0 >= WIDE))
@@ -266,14 +341,21 @@ pub fn orders_table(ws: Workspace) -> impl IntoElement {
                 .pb_2()
                 .child(ui::text::section_title("Orders"))
                 .child(
-                    text(move || {
-                        ws.copied
-                            .get()
-                            .map(|n| format!("Copied {n} rows as CSV"))
-                            .unwrap_or_default()
-                    })
-                    .text_xs()
-                    .text_color(move || theme().muted_foreground),
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(
+                            text(move || {
+                                ws.copied
+                                    .get()
+                                    .map(|n| format!("Copied {n} rows as CSV"))
+                                    .unwrap_or_default()
+                            })
+                            .text_xs()
+                            .text_color(move || theme().muted_foreground),
+                        )
+                        .child(density_switch(ws)),
                 ),
         )
         .child(view().flex_row().child(dynamic(move || {
@@ -282,11 +364,19 @@ pub fn orders_table(ws: Workspace) -> impl IntoElement {
                 .map(|at| header_cell(ws, &COLUMNS[at]).into_element())
                 .collect::<Vec<_>>()
         })))
-        .child(each(
-            move || ws.page_rows(),
-            |id: &u32| *id,
-            move |id: ReadSignal<u32>, _| row(ws, id.get_untracked(), wide),
-        ))
+        .child(
+            view()
+                .test_id("analytics-rows")
+                .label("Orders, arrow keys move, Return opens")
+                .element_ref(&body)
+                .focusable(true)
+                .focus(|s| s.outline(px(2.0)).outline_color(move || theme().ring))
+                .child(each(
+                    move || ws.page_rows(),
+                    |id: &u32| *id,
+                    move |id: ReadSignal<u32>, _| row(ws, id.get_untracked(), wide),
+                )),
+        )
         .child(pager(ws))
 }
 

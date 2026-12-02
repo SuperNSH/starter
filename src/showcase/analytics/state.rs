@@ -33,6 +33,37 @@ pub enum Preview {
     Error,
 }
 
+/// How tall the table's rows are.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Density {
+    Compact,
+    #[default]
+    Comfortable,
+}
+
+impl Density {
+    pub const ALL: [Density; 2] = [Density::Compact, Density::Comfortable];
+
+    /// A row's least height, in points.
+    pub fn row_height(self) -> f32 {
+        match self {
+            Density::Compact => 32.0,
+            Density::Comfortable => 44.0,
+        }
+    }
+}
+
+/// The row a keyboard step lands on: `delta` rows from `cursor` (from the
+/// first row when nothing is highlighted), kept inside `len` rows.
+pub fn stepped(cursor: Option<usize>, delta: isize, len: usize) -> Option<usize> {
+    let last = len.checked_sub(1)?;
+    Some(match cursor {
+        None if delta < 0 => last,
+        None => 0,
+        Some(at) => at.saturating_add_signed(delta).min(last),
+    })
+}
+
 /// The workspace's signals and the figures derived from them.
 #[derive(Clone, Copy)]
 pub struct Workspace {
@@ -46,6 +77,9 @@ pub struct Workspace {
     /// The table's page, from 0.
     pub page: Signal<usize>,
     pub selected: Signal<Option<u32>>,
+    pub density: Signal<Density>,
+    /// The keyboard's highlighted row, as an index into [`Self::rows`].
+    pub cursor: Signal<Option<usize>>,
     pub sheet_open: Signal<bool>,
     pub preview: Signal<Preview>,
     /// How many rows the last export copied.
@@ -72,6 +106,7 @@ impl Workspace {
         let search = signal(String::new());
         let sort = signal(Sort::default());
         let page = signal(0_usize);
+        let cursor = signal(None::<usize>);
         let filter = computed(move || Filter {
             range: range.get(),
             region: index_of(region.get()),
@@ -93,6 +128,7 @@ impl Workspace {
             filter.with(|_| ());
             sort.with(|_| ());
             page.set(0);
+            cursor.set(None);
         });
         Workspace {
             range,
@@ -102,6 +138,8 @@ impl Workspace {
             sort,
             page,
             selected: signal(None),
+            density: signal(Density::default()),
+            cursor,
             sheet_open: signal(false),
             preview: signal(Preview::Live),
             copied: signal(None),
@@ -132,10 +170,37 @@ impl Workspace {
             .with(|r| r.iter().skip(at).take(PAGE_SIZE).copied().collect())
     }
 
-    /// Opens the detail sheet on `id`.
+    /// Opens the detail sheet on `id`, which the highlight follows.
     pub fn open(&self, id: u32) {
+        let at = self
+            .rows
+            .with_untracked(|r| r.iter().position(|r| *r == id));
+        self.cursor.set(at);
         self.selected.set(Some(id));
         self.sheet_open.set(true);
+    }
+
+    /// Moves the highlight `delta` rows, turning the page to follow it.
+    pub fn step(&self, delta: isize) {
+        let len = self.rows.with_untracked(|r| r.len());
+        let Some(at) = stepped(self.cursor.get_untracked(), delta, len) else {
+            return;
+        };
+        self.cursor.set(Some(at));
+        self.page.set(at / PAGE_SIZE);
+    }
+
+    /// The highlighted order's id, if a row is highlighted.
+    pub fn highlighted(&self) -> Option<u32> {
+        let at = self.cursor.get()?;
+        self.rows.with(|r| r.get(at).copied())
+    }
+
+    /// Opens the highlighted row's sheet.
+    pub fn open_highlighted(&self) {
+        if let Some(id) = untracked(|| self.highlighted()) {
+            self.open(id);
+        }
     }
 
     /// Back to every order of the range.
@@ -170,5 +235,21 @@ impl Workspace {
         drop(set_clipboard(text));
         self.copied.set(Some(rows));
         crate::ui::toast::notify(format!("Copied {rows} rows as CSV"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::stepped;
+
+    #[test]
+    fn a_step_starts_at_an_end_and_stays_inside_the_rows() {
+        assert_eq!(stepped(None, 1, 5), Some(0));
+        assert_eq!(stepped(None, -1, 5), Some(4));
+        assert_eq!(stepped(Some(2), 1, 5), Some(3));
+        assert_eq!(stepped(Some(4), 1, 5), Some(4));
+        assert_eq!(stepped(Some(0), -1, 5), Some(0));
+        assert_eq!(stepped(Some(3), 8, 5), Some(4));
+        assert_eq!(stepped(Some(1), 0, 0), None);
     }
 }
