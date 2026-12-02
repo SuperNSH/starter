@@ -48,6 +48,7 @@ rm -rf src/showcase packages assets/canvas tests/vision tests/trace docs/evidenc
 # The showcase's language pairs and every language test (each opens a showcase screen);
 # i18n/pages.*.yml stays: Home and Diagnostics read it.
 rm -f i18n/{canvas,errors,gallery-1,gallery-2,overlays,system}.{en,zh-CN}.yml tests/i18n_*.rs
+rm -rf tests/gallery tests/multiuser
 rm -f nsh.lock tests/showcase.rs tests/shell_showcase.rs \
     tests/smoke/controls.test.tsx \
     docs/STATUS.md docs/PROMPT.md docs/coverage.md docs/gpui-starter-parity.md \
@@ -105,7 +106,8 @@ edit("src/pages/mod.rs", [
     ("text", "        list.extend(showcase::TABS.iter().copied().map(Route::Showcase));\n        list.push(Route::Items);\n", "        list.push(Route::Items);\n        list.push(Route::Settings);\n"),
     ("text", "        list.extend_from_slice(showcase::HOME_ROWS);\n", ""),
 ])
-edit("src/pages/home/view.rs", [("text", "\"Everything the boilerplate demonstrates, one page each.\"", "\"Every page of the app.\"")])
+edit("i18n/pages.en.yml", [("text", "home.intro: \"Everything the boilerplate demonstrates, one page each.\"", "home.intro: \"Every page of the app.\"")])
+edit("i18n/pages.zh-CN.yml", [("text", 'home.intro: "模板演示的所有内容，每项一页。"', "home.intro: \"应用的每个页面。\"")])
 edit("tests/architecture.rs", [
     ("text", "    (\"src/routes.rs\", &[\"showcase\"]),\n", "    (\"src/routes.rs\", &[]),\n"),
     ("text", "    for group in [\"pages\", \"showcase\"] {", "    for group in [\"pages\"] {"),
