@@ -256,6 +256,21 @@ fn the_start_loader_brings_new_messages_without_jumping() {
 }
 
 #[test]
+fn a_sent_message_brings_the_unloaded_newer_ones_with_it() {
+    let mut app = start::<ChatDemo>();
+    app.wait_for("text:msg 280").unwrap();
+    // Sent before the newer pages (281..=300) loaded: they join under it,
+    // so the window stays one gapless run.
+    app.type_text("id:chat-draft", "Shipping now").unwrap();
+    app.press("label:Send").unwrap();
+    app.wait_for("text:msg 301").unwrap();
+    app.wait_for("text:msg 300").unwrap();
+    let ids = visible_msgs(&app);
+    let span = ids.last().unwrap_or(&0) - ids.first().unwrap_or(&0) + 1;
+    assert_eq!(span, ids.len() as u32, "a gap opened: {ids:?}");
+}
+
+#[test]
 fn loading_older_messages_appends_at_the_top() {
     let mut app = start::<ChatDemo>();
     app.wait_for("text:msg 280").unwrap();
