@@ -123,6 +123,22 @@ fn sections(
             pickers_more_section,
         ),
         entry(
+            "Descriptions and markers",
+            "description list marker highlight clamp lines text view",
+            text_more_section,
+        ),
+        entry("Focus trap", "focus trap tab keyboard", focus_trap_section),
+        entry(
+            "Code editor",
+            "editor large text go to line soft wrap",
+            code_editor_section,
+        ),
+        entry(
+            "Streaming markdown",
+            "stream markdown fade copy block",
+            stream_section,
+        ),
+        entry(
             "Progress and spinners",
             "circular ring spinner loading button progress",
             rings_section,
@@ -247,6 +263,8 @@ pub fn gallery_page() -> impl IntoElement {
 
 mod basics;
 mod button_groups;
+mod code_editor;
+mod focus_trap;
 mod icons_labels;
 mod input_groups;
 mod inputs;
@@ -261,13 +279,17 @@ mod pickers_more;
 mod ratings;
 mod rings;
 mod stepper;
+mod stream;
 mod surfaces;
+mod text_more;
 mod theme_tokens;
 mod tokens;
 mod toolbar;
 
 use basics::*;
 use button_groups::*;
+use code_editor::*;
+use focus_trap::*;
 use icons_labels::*;
 use input_groups::*;
 use inputs::*;
@@ -280,7 +302,9 @@ use messaging::*;
 use pickers_more::*;
 use ratings::*;
 use rings::*;
+use stream::*;
 use surfaces::*;
+use text_more::*;
 use theme_tokens::*;
 use tokens::*;
 use toolbar::*;

@@ -471,3 +471,5 @@ mod inputs;
 mod marks;
 #[path = "gallery/navigator.rs"]
 mod navigator;
+#[path = "gallery/reading.rs"]
+mod reading;
