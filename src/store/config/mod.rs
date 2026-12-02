@@ -131,6 +131,12 @@ pub fn peek() -> AppConfig {
     applied(config)
 }
 
+/// Whether a stored document exists that cannot be read (a newer schema,
+/// say): a background save would overwrite what the quarantine keeps.
+pub fn unreadable() -> bool {
+    nsh_core::storage::Storage::get_item(CONFIG_KEY).is_some_and(|raw| migrate(&raw).is_err())
+}
+
 /// Every read hands the telemetry gate the stored consent, so the gate
 /// follows the config from the launch's first read on.
 fn applied(config: AppConfig) -> AppConfig {

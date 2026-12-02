@@ -154,6 +154,9 @@ pub fn flush_last_route() {
 }
 
 fn save_route(path: String) {
+    if config::unreadable() {
+        return;
+    }
     let mut stored = config::load();
     if stored.last_route != path {
         stored.last_route = path;
