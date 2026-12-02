@@ -1,6 +1,8 @@
 # gpui-starter parity
 
-This repo mirrors `gpui-starter` (a desktop GPUI boilerplate) feature for feature where NSH gives the idea a place to live. This page says, for each feature of that boilerplate, what the NSH version here is — or why NSH makes it meaningless. The source list is gpui-starter's README feature list and its `docs/desktop-boilerplate-features-plan.md`.
+This repo mirrors `gpui-starter` (a desktop GPUI boilerplate) feature for feature where NSH gives the idea a place to live. This page says, for each feature of that boilerplate, what the NSH version here is — or why NSH makes it meaningless.
+
+Reference: gpui-starter at `~/fo/gpui-starter`, commit `9068480` (`git -C ~/fo/gpui-starter rev-parse --short HEAD`, read 2026-12-02). The feature list is gpui-starter's README. The desktop-boilerplate plan, `docs/desktop-boilerplate-features-plan.md`, exists only in `~/ps/torii/gpui-starter/docs/`; `~/fo/gpui-starter/docs/` does not have it (`ls` of both paths). The plan cited below is that `~/ps/torii` copy, whose commit was not recorded.
 
 Legend: **ported** — a real implementation exists in this app; **adapted** — the same job, done the NSH way; **out** — NSH's model removes the problem.
 
