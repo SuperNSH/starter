@@ -10,6 +10,7 @@ use nsh_core::{
 };
 
 use super::{caption, section, tool_button};
+use crate::store::locale;
 
 /// The full photo (128 × 64).
 const PHOTO: ImageAsset = asset!("canvas/photo.png");
@@ -54,9 +55,10 @@ fn Images() -> impl IntoElement {
                         .w_full()
                         .h(px(110.0)),
                 )
-                .child(caption("image-placeholder-note", move || {
-                    "placeholder while loading, a 250 ms fade in".to_owned()
-                })),
+                .child(caption(
+                    "image-placeholder-note",
+                    locale::text("canvas.media.placeholder_note"),
+                )),
         )
         .child(
             view()
@@ -73,7 +75,10 @@ fn Images() -> impl IntoElement {
                                 .w_full()
                                 .h(px(76.0)),
                         )
-                        .child(caption("blur-up-tiny", move || "8 × 4, blurred".to_owned())),
+                        .child(caption(
+                            "blur-up-tiny",
+                            locale::text("canvas.media.blurred"),
+                        )),
                 )
                 .child(
                     view()
@@ -85,9 +90,7 @@ fn Images() -> impl IntoElement {
                                 .w_full()
                                 .h(px(76.0)),
                         )
-                        .child(caption("blur-up-full", move || {
-                            "128 × 64, sharp".to_owned()
-                        })),
+                        .child(caption("blur-up-full", locale::text("canvas.media.sharp"))),
                 ),
         )
 }
@@ -143,7 +146,11 @@ fn Player() -> impl IntoElement {
                 .items_center()
                 .child(view().test_id("video-play").child(tool_button(
                     move || {
-                        if playing.get() { "Pause" } else { "Play" }
+                        locale::text(if playing.get() {
+                            "canvas.action.pause"
+                        } else {
+                            "canvas.action.play"
+                        })()
                     },
                     move || !loaded.get(),
                     move || playing.update(|p| *p = !*p),
@@ -156,14 +163,12 @@ fn Player() -> impl IntoElement {
 #[component]
 pub(crate) fn Media() -> impl IntoElement {
     view().child(section(
-        "Images and video",
-        "asset images · bundled MP4",
+        locale::text("canvas.media.title"),
+        locale::text("canvas.media.subtitle"),
         view()
             .gap_4()
             .child(images())
             .child(player())
-            .child(caption("clip-note", move || {
-                "the clip plays from the app bundle; no server".to_owned()
-            })),
+            .child(caption("clip-note", locale::text("canvas.media.clip_note"))),
     ))
 }

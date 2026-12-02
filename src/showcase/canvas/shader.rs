@@ -13,6 +13,7 @@ use nsh_core::{
 };
 
 use super::{caption, section, tool_button};
+use crate::store::locale;
 
 /// The program: two drifting aurora bands shaded over the box, its clock
 /// (`nsh.time`) running unless paused. `drift` redraws it even when
@@ -62,7 +63,7 @@ pub(crate) fn ShaderDemo() -> impl IntoElement {
             .test_id("shader-view")
             .label("Aurora shader")
             .child(
-                text("Aurora — WGSL over this box")
+                text(locale::text("canvas.shader.over"))
                     .text_xs()
                     .text_color(move || theme().foreground.opacity(0.7)),
             )
@@ -76,15 +77,15 @@ pub(crate) fn ShaderDemo() -> impl IntoElement {
             .items_center()
             .justify_center()
             .child(
-                text("Shader unavailable — background fallback")
+                text(locale::text("canvas.shader.unavailable"))
                     .text_xs()
                     .text_color(move || theme().muted_foreground),
             )
             .into_element(),
     };
     view().child(section(
-        "Shader",
-        "WGSL · wgpu on iOS, Android, macOS, Windows, Linux · WebGL 2 on the web",
+        locale::text("canvas.shader.title"),
+        locale::text("canvas.shader.subtitle"),
         view()
             .gap_3()
             .child(stage)
@@ -94,16 +95,26 @@ pub(crate) fn ShaderDemo() -> impl IntoElement {
                     .gap_2()
                     .child(view().test_id("shader-pause").child(tool_button(
                         move || {
-                            if paused.get() { "Resume" } else { "Pause" }
+                            locale::text(if paused.get() {
+                                "canvas.action.resume"
+                            } else {
+                                "canvas.action.pause"
+                            })()
                         },
                         false,
                         move || paused.update(|p| *p = !*p),
                     )))
-                    .child(tool_button("Calm", false, move || drift.set(0.2)))
-                    .child(tool_button("Swift", false, move || drift.set(1.6))),
+                    .child(tool_button(
+                        locale::text("canvas.shader.calm"),
+                        false,
+                        move || drift.set(0.2),
+                    ))
+                    .child(tool_button(
+                        locale::text("canvas.shader.swift"),
+                        false,
+                        move || drift.set(1.6),
+                    )),
             )
-            .child(caption("shader-note", move || {
-                "An animated shader draws every frame; children draw over it.".to_owned()
-            })),
+            .child(caption("shader-note", locale::text("canvas.shader.note"))),
     ))
 }

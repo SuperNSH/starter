@@ -14,6 +14,8 @@ use nsh_core::{
 };
 
 use super::{Palette, caption, section, tool_button};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// A node's size, in world units.
 const NODE: (f32, f32) = (120.0, 56.0);
@@ -197,24 +199,45 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
     let wave = animated_value(1.0);
     let camera_text = computed(move || {
         let (zx, px, py) = (zoom.get(), pan.get().0, pan.get().1);
-        format!("world {}% · pan {}, {}", at(zx * 100.0), at(px), at(py))
+        locale::app_locale();
+        t!(
+            "canvas.world.camera",
+            zoom = at(zx * 100.0),
+            x = at(px),
+            y = at(py)
+        )
+        .to_string()
     });
     let under_text = computed(move || {
         let (p, z, s) = (pan.get(), zoom.get(), size.get());
         let center = to_world((s.0 / 2.0, s.1 / 2.0), p, z, (s.0 / 2.0, s.1 / 2.0));
-        format!(
-            "center {}, {} · under: {}",
-            at(center.0),
-            at(center.1),
-            node_at(center).map_or("none", |i| NODES[i].0)
+        let none = locale::text("canvas.none")();
+        let under = node_at(center).map_or(none.as_str(), |i| NODES[i].0);
+        t!(
+            "canvas.world.center",
+            x = at(center.0),
+            y = at(center.1),
+            under = under
         )
+        .to_string()
     });
     let selection_text = computed(move || match selected.get() {
         Some(i) => {
             let (x, y) = nodes.get()[i];
-            format!("selected: {} · {}, {}", NODES[i].0, at(x), at(y))
+            locale::app_locale();
+            t!(
+                "canvas.world.selected",
+                name = NODES[i].0,
+                x = at(x),
+                y = at(y)
+            )
+            .to_string()
         }
-        None => "selected: none".to_owned(),
+        None => format!(
+            "{} {}",
+            locale::text("canvas.selected")(),
+            locale::text("canvas.none")()
+        ),
     });
     let zoom_by = move |factor: f32| zoom_about_center(zoom, pan, factor);
     let board = canvas(move || {
@@ -283,8 +306,8 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
     .border_color(move || theme().border)
     .bg(move || theme().muted);
     view().child(section(
-        "Infinite board",
-        "camera pan and zoom · content in world coordinates",
+        locale::text("canvas.world.title"),
+        locale::text("canvas.world.subtitle"),
         view()
             .gap_3()
             .child(board)
@@ -293,17 +316,29 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
                     .flex_row()
                     .flex_wrap()
                     .gap_2()
-                    .child(tool_button("Zoom in", false, move || zoom_by(1.25)))
-                    .child(tool_button("Zoom out", false, move || zoom_by(0.8)))
+                    .child(tool_button(
+                        locale::text("canvas.world.zoom_in"),
+                        false,
+                        move || zoom_by(1.25),
+                    ))
+                    .child(tool_button(
+                        locale::text("canvas.world.zoom_out"),
+                        false,
+                        move || zoom_by(0.8),
+                    ))
                     // "Recenter", not "Reset": the page's other sections
                     // have their own resets, and recentering keeps the
                     // selection.
-                    .child(tool_button("Recenter", false, move || {
-                        batch(|| {
-                            zoom.set(1.0);
-                            pan.set((0.0, 0.0));
-                        });
-                    })),
+                    .child(tool_button(
+                        locale::text("canvas.world.recenter"),
+                        false,
+                        move || {
+                            batch(|| {
+                                zoom.set(1.0);
+                                pan.set((0.0, 0.0));
+                            });
+                        },
+                    )),
             )
             .child(caption("world-readout", move || camera_text.get()))
             .child(caption("world-center", move || under_text.get()))

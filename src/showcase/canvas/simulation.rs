@@ -10,6 +10,7 @@ use nsh_base::theme;
 use nsh_core::{Bounds, Points, prelude::*};
 
 use super::{Palette, caption, section, tool_button};
+use crate::store::locale;
 
 /// The bars of the sweep, and the interval's period (about 30 Hz).
 const BARS: usize = 48;
@@ -65,7 +66,7 @@ pub(crate) fn FrameLoop() -> impl IntoElement {
             tick.update(|t| *t += 1);
         });
     });
-    let readout = move || format!("tick {}", tick.get());
+    let readout = move || format!("{} {}", locale::text("canvas.tick")(), tick.get());
     let canvas = canvas(move || draw(canvas_width.get(), height, tick.get()))
         .h(px(height))
         .test_id("sweep")
@@ -76,8 +77,8 @@ pub(crate) fn FrameLoop() -> impl IntoElement {
         .border_color(move || theme().border)
         .bg(move || theme().muted);
     view().child(section(
-        "Frame loop",
-        "canvas redrawn from a signal · 30 ticks a second",
+        locale::text("canvas.frame_loop.title"),
+        locale::text("canvas.frame_loop.subtitle"),
         view()
             .gap_3()
             .child(canvas)
@@ -91,14 +92,18 @@ pub(crate) fn FrameLoop() -> impl IntoElement {
                         // for the press walks up from the text it matches.
                         view().test_id("sim-toggle").child(tool_button(
                             move || {
-                                if playing.get() { "Pause" } else { "Play" }
+                                locale::text(if playing.get() {
+                                    "canvas.action.pause"
+                                } else {
+                                    "canvas.action.play"
+                                })()
                             },
                             false,
                             move || playing.update(|p| *p = !*p),
                         )),
                     )
                     .child(view().test_id("frame-loop-reset").child(tool_button(
-                        "Reset",
+                        locale::text("canvas.action.reset"),
                         false,
                         move || tick.set(0),
                     ))),

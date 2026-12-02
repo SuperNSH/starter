@@ -12,6 +12,8 @@ use nsh_core::{
 };
 
 use super::{Palette, caption, section, series_tint, tool_button};
+use crate::store::locale;
+use rust_i18n::t;
 
 /// A stroke drawn since the pointer went down: its color, its width and
 /// the points in the canvas's own coordinates (points from its top left).
@@ -26,7 +28,7 @@ struct Stroke {
 const WIDTHS: [f32; 3] = [2.0, 4.0, 8.0];
 
 /// The sketch, over its dot grid, `width` wide (0 before its layout).
-fn draw(width: f32, height: f32, strokes: &[Stroke]) -> Painter {
+fn draw(width: f32, height: f32, strokes: &[Stroke], hint: &str) -> Painter {
     let c = Palette::now();
     let mut p = Painter::new().fill_color(c.border);
     let mut x = 8.0;
@@ -44,7 +46,7 @@ fn draw(width: f32, height: f32, strokes: &[Stroke]) -> Painter {
             .fill_color(c.muted_foreground)
             .text_align(CanvasTextAlign::Center)
             .text_baseline(CanvasTextBaseline::Middle)
-            .fill_text("Draw here", width / 2.0, height / 2.0);
+            .fill_text(hint, width / 2.0, height / 2.0);
     }
     for stroke in strokes {
         p = p
@@ -123,42 +125,52 @@ pub(crate) fn Sketch() -> impl IntoElement {
     let count_text = computed(move || {
         strokes.with(|drawn| {
             let points: usize = drawn.iter().map(|s| s.points.len()).sum();
-            format!("{} strokes · {points} points", drawn.len())
+            locale::app_locale();
+            t!(
+                "canvas.sketch.count",
+                strokes = drawn.len(),
+                points = points
+            )
+            .to_string()
         })
     });
     let has_strokes = computed(move || strokes.with(|s| !s.is_empty()));
-    let sketch = canvas(move || strokes.with(|drawn| draw(canvas_width.get(), height, drawn)))
-        .h(px(height))
-        .test_id("sketch")
-        .label("Drawing canvas")
-        .on_layout(move |frame: &Bounds<Points>| canvas_width.set(frame.size.width.0))
-        // The page around it must not scroll while a stroke is down.
-        .claim_touches(TouchClaim::on_start())
-        .keep_touches(true)
-        .on_responder_grant(move |e: &ResponderEvent| {
-            let at = (e.location.x.0, e.location.y.0);
-            let (series, width) = (series.get_untracked(), width.get_untracked());
-            strokes.update(|s| {
-                s.push(Stroke {
-                    series,
-                    width,
-                    points: vec![at],
-                })
-            });
-        })
-        .on_responder_move(move |e: &ResponderEvent| {
-            let at = (e.location.x.0, e.location.y.0);
-            strokes.update(|s| {
-                if let Some(stroke) = s.last_mut()
-                    && stroke.points.last().copied() != Some(at)
-                {
-                    stroke.points.push(at);
-                }
-            });
+    // The hint is looked up once per language, not on every redraw.
+    let hint = computed(move || locale::text("canvas.sketch.hint")());
+    let sketch = canvas(move || {
+        hint.with(|hint| strokes.with(|drawn| draw(canvas_width.get(), height, drawn, hint)))
+    })
+    .h(px(height))
+    .test_id("sketch")
+    .label("Drawing canvas")
+    .on_layout(move |frame: &Bounds<Points>| canvas_width.set(frame.size.width.0))
+    // The page around it must not scroll while a stroke is down.
+    .claim_touches(TouchClaim::on_start())
+    .keep_touches(true)
+    .on_responder_grant(move |e: &ResponderEvent| {
+        let at = (e.location.x.0, e.location.y.0);
+        let (series, width) = (series.get_untracked(), width.get_untracked());
+        strokes.update(|s| {
+            s.push(Stroke {
+                series,
+                width,
+                points: vec![at],
+            })
         });
+    })
+    .on_responder_move(move |e: &ResponderEvent| {
+        let at = (e.location.x.0, e.location.y.0);
+        strokes.update(|s| {
+            if let Some(stroke) = s.last_mut()
+                && stroke.points.last().copied() != Some(at)
+            {
+                stroke.points.push(at);
+            }
+        });
+    });
     view().child(section(
-        "Sketch",
-        "canvas · responder input · undo",
+        locale::text("canvas.sketch.title"),
+        locale::text("canvas.sketch.subtitle"),
         view()
             .gap_3()
             .child(sketch)
@@ -172,7 +184,7 @@ pub(crate) fn Sketch() -> impl IntoElement {
                     .children((0..3).map(|s| color_swatch(s, series)))
                     .child(view().flex_1())
                     .child(tool_button(
-                        "Undo",
+                        locale::text("canvas.action.undo"),
                         move || !has_strokes.get(),
                         move || {
                             strokes.update(|s| {
@@ -181,7 +193,7 @@ pub(crate) fn Sketch() -> impl IntoElement {
                         },
                     ))
                     .child(tool_button(
-                        "Clear",
+                        locale::text("canvas.action.clear"),
                         move || !has_strokes.get(),
                         move || strokes.set(Vec::new()),
                     )),

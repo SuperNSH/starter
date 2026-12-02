@@ -7,6 +7,7 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::{Palette, caption, section, tool_button};
+use crate::store::locale;
 
 /// A handle's hit radius: anchors pick slightly larger than controls.
 const ANCHOR_SIDE: f32 = 12.0;
@@ -142,8 +143,8 @@ pub(crate) fn BezierEditor() -> impl IntoElement {
         .border_color(move || theme().border)
         .bg(move || theme().muted);
     view().child(section(
-        "Bézier path editor",
-        "anchors and control points · drag to shape the curve",
+        locale::text("canvas.bezier.title"),
+        locale::text("canvas.bezier.subtitle"),
         view()
             .gap_3()
             .child(board)
@@ -152,7 +153,7 @@ pub(crate) fn BezierEditor() -> impl IntoElement {
                     .flex_row()
                     .gap_2()
                     .child(view().test_id("bezier-reset").child(tool_button(
-                        "Reset",
+                        locale::text("canvas.action.reset"),
                         false,
                         move || points.set(START),
                     ))),
