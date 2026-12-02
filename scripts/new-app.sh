@@ -48,7 +48,7 @@ rm -rf src/showcase packages assets/canvas tests/vision tests/trace docs/evidenc
 # The showcase's language pairs and every language test (each opens a showcase screen);
 # i18n/pages.*.yml stays: Home and Diagnostics read it.
 rm -f i18n/{canvas,errors,gallery-1,gallery-2,overlays,system}.{en,zh-CN}.yml tests/i18n_*.rs
-rm -f nsh.lock tests/showcase.rs \
+rm -f nsh.lock tests/showcase.rs tests/shell_showcase.rs \
     tests/smoke/controls.test.tsx \
     docs/STATUS.md docs/PROMPT.md docs/coverage.md docs/gpui-starter-parity.md \
     docs/nsh-0.5.0-migration.md docs/upstream-issues.md CHANGELOG.md \
