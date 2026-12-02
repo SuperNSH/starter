@@ -90,7 +90,7 @@ fn dots(animation: fn(nsh_core::element::View) -> nsh_core::element::View) -> im
         }))
 }
 
-fn labeled(caption: &'static str, mark: impl IntoElement) -> impl IntoElement {
+fn labeled(caption: impl IntoReactive<SharedString>, mark: impl IntoElement) -> impl IntoElement {
     view()
         .items_center()
         .gap_1p5()
@@ -118,11 +118,11 @@ pub(super) fn rings_section() -> impl IntoElement {
     });
     let presets = [0.0, 25.0, 50.0, 75.0, 100.0];
     layout::section(
-        "Progress and spinners",
+        heading("Progress and spinners"),
         view()
             .flex_col()
             .gap_4()
-            .child(text::label("Circular"))
+            .child(text::label(locale::text("gallery.rings.circular")))
             .child(
                 view()
                     .flex_row()
@@ -135,12 +135,13 @@ pub(super) fn rings_section() -> impl IntoElement {
                             .gap_1()
                             .child(text::body(move || {
                                 if analysis.get() >= 100.0 {
-                                    "Analysis complete".to_owned()
+                                    tf("gallery.rings.analysis_done", &[])
                                 } else {
-                                    format!("Analyzing project · {} %", analysis.get())
+                                    let pct = analysis.get().to_string();
+                                    tf("gallery.rings.analyzing", &[("pct", pct)])
                                 }
                             }))
-                            .child(text::muted("Scanning components and dependencies.")),
+                            .child(text::muted(locale::text("gallery.rings.scanning"))),
                     ),
             )
             .child(
@@ -164,7 +165,7 @@ pub(super) fn rings_section() -> impl IntoElement {
                         )
                     })),
             )
-            .child(text::label("Button with progress"))
+            .child(text::label(locale::text("gallery.rings.button")))
             .child(
                 view()
                     .flex_row()
@@ -174,8 +175,10 @@ pub(super) fn rings_section() -> impl IntoElement {
                     .child(
                         button::button_with(
                             move || match installing.get() {
-                                Some(at) => format!("Installing… {at} %"),
-                                None => "Install update".to_owned(),
+                                Some(at) => {
+                                    tf("gallery.rings.installing", &[("pct", at.to_string())])
+                                }
+                                None => tf("gallery.rings.install", &[]),
                             },
                             button::ButtonVariant::Primary,
                             button::ButtonSize::Medium,
@@ -197,38 +200,50 @@ pub(super) fn rings_section() -> impl IntoElement {
                     .child(ring(|| 50.0, 20.0, || theme().primary))
                     .child(ring(|| 80.0, 20.0, crate::ui::tokens::success)),
             )
-            .child(text::label("Spinners"))
+            .child(text::label(locale::text("gallery.rings.spinners")))
             .child(
                 view()
                     .flex_row()
                     .flex_wrap()
                     .gap_4()
-                    .child(labeled("Default", spinner(20.0)))
                     .child(labeled(
-                        "Success",
+                        locale::text("gallery.rings.default"),
+                        spinner(20.0),
+                    ))
+                    .child(labeled(
+                        locale::text("gallery.rings.success"),
                         spinner_tinted(20.0, crate::ui::tokens::success),
                     ))
                     .child(labeled(
-                        "Warning",
+                        locale::text("gallery.rings.warning"),
                         spinner_tinted(20.0, crate::ui::tokens::warning),
                     ))
                     .child(labeled(
-                        "Danger",
+                        locale::text("gallery.rings.danger"),
                         spinner_tinted(20.0, || theme().destructive),
                     ))
                     .child(labeled("12 pt", spinner(12.0)))
                     .child(labeled("36 pt", spinner(36.0)))
                     .child(labeled(
-                        "Icon",
+                        locale::text("gallery.rings.icon"),
                         svg(ImageSrc::svg_markup(LOADER))
                             .size(px(20.0))
                             .text_color(move || theme().primary)
                             .animate_spin()
                             .label("Loading"),
                     ))
-                    .child(labeled("Pulse", dots(|v| v.animate_pulse())))
-                    .child(labeled("Bounce", dots(|v| v.animate_bounce())))
-                    .child(labeled("Ping", dots(|v| v.animate_ping()))),
+                    .child(labeled(
+                        locale::text("gallery.rings.pulse"),
+                        dots(|v| v.animate_pulse()),
+                    ))
+                    .child(labeled(
+                        locale::text("gallery.rings.bounce"),
+                        dots(|v| v.animate_bounce()),
+                    ))
+                    .child(labeled(
+                        locale::text("gallery.rings.ping"),
+                        dots(|v| v.animate_ping()),
+                    )),
             ),
     )
 }

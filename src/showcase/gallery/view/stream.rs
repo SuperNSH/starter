@@ -62,14 +62,14 @@ fn block_row(source: String, writing: bool, fade: Signal<bool>, at: usize) -> An
         )
         .child(
             button::button_with(
-                "Copy",
+                locale::text("gallery.stream.copy"),
                 button::ButtonVariant::Ghost,
                 button::ButtonSize::Small,
                 false,
                 None,
                 move || {
                     drop(set_clipboard(copied.clone()));
-                    toast::notify("Copied the block");
+                    toast::notify(tf("gallery.stream.copied", &[]));
                 },
             )
             .accessibility_label(format!("Copy block {}", at + 1)),
@@ -106,7 +106,7 @@ pub(super) fn stream_section() -> impl IntoElement {
         })
     };
     layout::section(
-        "Streaming markdown",
+        heading("Streaming markdown"),
         view()
             .flex_col()
             .gap_3()
@@ -117,22 +117,28 @@ pub(super) fn stream_section() -> impl IntoElement {
                     .items_center()
                     .gap_3()
                     .child(button::button_with(
-                        "Replay",
+                        locale::text("gallery.shimmer.replay"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
                         Some("Replay the stream"),
                         replay,
                     ))
-                    .child(controls::switch_row("Fade in streamed text", fade)),
+                    .child(switch_tr(
+                        "gallery.stream.fade",
+                        "Fade in streamed text",
+                        fade,
+                    )),
             )
             .child(text::muted(move || {
+                let total = ("total", total.to_string());
                 if streaming.get() {
-                    format!("Streaming… {} of {total} characters", shown.get())
+                    let args = [("n", shown.get().to_string()), total];
+                    tf("gallery.stream.streaming", &args)
                 } else if shown.get() == 0 {
-                    "Press Replay to stream the document".to_owned()
+                    tf("gallery.stream.idle", &[])
                 } else {
-                    format!("Streamed {total} characters")
+                    tf("gallery.stream.streamed", &[total])
                 }
             }))
             .child(
