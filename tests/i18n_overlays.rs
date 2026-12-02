@@ -67,7 +67,10 @@ fn RemoteScreenRoot() -> impl IntoElement {
 }
 
 /// A tall desktop window on the manual clock, so page headings draw.
-fn start<C: Component + Default + 'static>() -> Headless {
+fn start<C: Component + Default + 'static>() -> Headless
+where
+    C::Props: Default,
+{
     let mut config = EngineConfig {
         viewport: Size::new(px(1280.0), px(4000.0)),
         clock: Clock::manual(std::time::SystemTime::UNIX_EPOCH),

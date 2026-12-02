@@ -209,7 +209,6 @@ pub(crate) fn status_line(value: impl Fn() -> String + 'static) -> impl IntoElem
 }
 
 /// A trailing shortcut hint of a menu row (keys, not words: untranslated).
-
 pub(crate) fn shortcut(keys: &'static str) -> impl IntoElement {
     text(keys)
         .text_xs()
