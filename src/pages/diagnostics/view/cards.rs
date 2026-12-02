@@ -113,19 +113,15 @@ pub(super) fn capabilities_card() -> impl IntoElement {
                             .text_xs()
                             .text_color(move || theme().muted_foreground),
                     )
-                    .child(
-                        text(locale::text(state))
-                            .text_xs()
-                            .text_color(move || {
-                                if degraded {
-                                    crate::ui::tokens::warning()
-                                } else if enabled {
-                                    crate::ui::tokens::success()
-                                } else {
-                                    theme().muted_foreground
-                                }
-                            }),
-                    )
+                    .child(text(locale::text(state)).text_xs().text_color(move || {
+                        if degraded {
+                            crate::ui::tokens::warning()
+                        } else if enabled {
+                            crate::ui::tokens::success()
+                        } else {
+                            theme().muted_foreground
+                        }
+                    }))
                     .into_element()
             }),
         ),

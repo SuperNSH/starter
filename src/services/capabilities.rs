@@ -47,7 +47,11 @@ fn allowed(name: &str, access: &nsh_core::access::Access) -> Option<bool> {
     };
     Some(match name {
         "windows" => all(|c| c.windows.is_some()),
-        "network" => all(|c| !c.network.hosts.is_empty() || !c.network.http.is_empty() || !c.network.sockets.is_empty()),
+        "network" => all(|c| {
+            !c.network.hosts.is_empty()
+                || !c.network.http.is_empty()
+                || !c.network.sockets.is_empty()
+        }),
         "webview" => access.allows_webviews(),
         "statusBar" => access.allows_status_bar(),
         "clipboard" => access.allows_clipboard(),
