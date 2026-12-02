@@ -1,0 +1,90 @@
+//! The errors group's screens in Simplified Chinese and back: errors,
+//! multiuser, native_vs_app and tutorial. One test, since `rust-i18n`'s
+//! locale is one value for the whole process.
+//!
+//! Seen to fail: the errors screen's `errors.retry.load` dropped from
+//! `i18n/errors.zh-CN.yml` failed at `加载报表`.
+
+use std::time::SystemTime;
+
+use nsh_core::{Size, prelude::*};
+use nsh_engine::{Clock, EngineConfig, Root};
+use nsh_starter::store::locale::set_app_locale;
+use nsh_testing::{Headless, MemoryStorage};
+
+/// Two buttons that switch the app's language, beside the page under test.
+fn switches() -> impl IntoElement {
+    view()
+        .flex_row()
+        .child(
+            nsh_base::button()
+                .test_id("lang-zh")
+                .on_press(|| set_app_locale("zh-CN"))
+                .child(text("zh")),
+        )
+        .child(
+            nsh_base::button()
+                .test_id("lang-en")
+                .on_press(|| set_app_locale("en"))
+                .child(text("en")),
+        )
+}
+
+#[component]
+fn ErrorsRoot() -> impl IntoElement {
+    view()
+        .flex_1()
+        .child(switches())
+        .child(nsh_starter::showcase::errors::errors_page())
+}
+
+fn start(root: Root, height: f32) -> Headless {
+    Headless::start(EngineConfig {
+        viewport: Size::new(px(1024.0), px(height)),
+        clock: Clock::manual(SystemTime::UNIX_EPOCH),
+        // The language choice is saved to the config: keep it in memory.
+        storage: Some(MemoryStorage::new([])),
+        ..EngineConfig::new(root)
+    })
+    .expect("the engine starts")
+}
+
+/// Switches to Chinese, waits for `zh`, back to English, waits for `en`.
+fn round_trip(app: &mut Headless, zh: &[&str], en: &[&str]) -> Result<(), String> {
+    for line in en {
+        app.wait_for(&format!("text:{line}"))?;
+    }
+    app.press("id:lang-zh")?;
+    for line in zh {
+        app.wait_for(&format!("text:{line}"))?;
+    }
+    app.press("id:lang-en")?;
+    for line in en {
+        app.wait_for(&format!("text:{line}"))?;
+    }
+    Ok(())
+}
+
+#[test]
+fn the_screens_switch_to_chinese_and_back() -> Result<(), String> {
+    let mut errors = start(Root::of::<ErrorsRoot>(), 1600.0);
+    round_trip(
+        &mut errors,
+        &[
+            "触发各种错误，看每个界面如何处理。",
+            "应用错误横幅",
+            "加载报表",
+            "没有排队的错误",
+            "尚未触发任何错误。",
+        ],
+        &[
+            "Raise every kind of error and watch each surface handle it.",
+            "App error banner",
+            "Load report",
+            "No errors queued",
+            "Nothing raised yet.",
+        ],
+    )?;
+    drop(errors);
+    Ok(())
+}

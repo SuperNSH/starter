@@ -4,11 +4,13 @@
 use std::time::Duration;
 
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::log::Log;
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
-    controls::switch_row,
+    controls::switch_row_with,
     text,
 };
 
@@ -80,7 +82,12 @@ pub fn retry(log: Log) -> impl IntoElement {
     let busy = move || matches!(state.get(), Load::Trying(_) | Load::Waiting { .. });
     view()
         .gap_3()
-        .child(switch_row("Always fail", always_fail))
+        .child(switch_row_with(
+            locale::text("errors.retry.always_fail"),
+            always_fail,
+            move |next| always_fail.set(next),
+            "Always fail",
+        ))
         .child(
             view()
                 .flex_row()
@@ -89,11 +96,11 @@ pub fn retry(log: Log) -> impl IntoElement {
                 .gap_3()
                 .child(button_with(
                     move || {
-                        SharedString::from(if state.get() == Load::GaveUp {
-                            "Retry"
+                        SharedString::from(locale::text(if state.get() == Load::GaveUp {
+                            "errors.retry.retry"
                         } else {
-                            "Load report"
-                        })
+                            "errors.retry.load"
+                        })())
                     },
                     ButtonVariant::Primary,
                     ButtonSize::Medium,
@@ -101,17 +108,20 @@ pub fn retry(log: Log) -> impl IntoElement {
                     None,
                     load,
                 ))
-                .child(text::body(move || match state.get() {
-                    Load::Idle => "Not loaded yet.".to_owned(),
-                    Load::Trying(n) => format!("Loading, attempt {n} of {ATTEMPTS}…"),
-                    Load::Waiting { failed, wait } => format!(
-                        "Attempt {failed} failed. Retrying in {:.1} s…",
-                        wait.as_secs_f32()
-                    ),
-                    Load::Loaded { attempts } => {
-                        format!("Loaded 128 rows after {attempts} attempts.")
+                .child(text::body(move || {
+                    locale::app_locale();
+                    match state.get() {
+                        Load::Idle => t!("errors.retry.idle"),
+                        Load::Trying(n) => t!("errors.retry.trying", n = n, total = ATTEMPTS),
+                        Load::Waiting { failed, wait } => t!(
+                            "errors.retry.waiting",
+                            n = failed,
+                            wait = format!("{:.1}", wait.as_secs_f32())
+                        ),
+                        Load::Loaded { attempts } => t!("errors.retry.loaded", n = attempts),
+                        Load::GaveUp => t!("errors.retry.gave_up", n = ATTEMPTS),
                     }
-                    Load::GaveUp => format!("Gave up after {ATTEMPTS} attempts."),
+                    .to_string()
                 })),
         )
 }
@@ -165,7 +175,7 @@ pub fn timeout(log: Log) -> impl IntoElement {
                 .flex_wrap()
                 .gap_2()
                 .child(button_with(
-                    "Call, 2 s timeout",
+                    locale::text("errors.timeout.call_2"),
                     ButtonVariant::Outline,
                     ButtonSize::Medium,
                     pending,
@@ -173,7 +183,7 @@ pub fn timeout(log: Log) -> impl IntoElement {
                     call(Duration::from_secs(2)),
                 ))
                 .child(button_with(
-                    "Call, 8 s timeout",
+                    locale::text("errors.timeout.call_8"),
                     ButtonVariant::Outline,
                     ButtonSize::Medium,
                     pending,
@@ -181,17 +191,15 @@ pub fn timeout(log: Log) -> impl IntoElement {
                     call(Duration::from_secs(8)),
                 )),
         )
-        .child(text::body(move || match state.get() {
-            Call::Idle => "The service takes 5 s to answer.".to_owned(),
-            Call::Pending(limit) => format!(
-                "Waiting for the service (gives up after {} s)…",
-                limit.as_secs()
-            ),
-            Call::Answered => "The service answered in 5 s.".to_owned(),
-            Call::TimedOut(limit) => format!(
-                "Timed out after {} s. Try a longer timeout.",
-                limit.as_secs()
-            ),
+        .child(text::body(move || {
+            locale::app_locale();
+            match state.get() {
+                Call::Idle => t!("errors.timeout.idle"),
+                Call::Pending(limit) => t!("errors.timeout.pending", n = limit.as_secs()),
+                Call::Answered => t!("errors.timeout.answered"),
+                Call::TimedOut(limit) => t!("errors.timeout.timed_out", n = limit.as_secs()),
+            }
+            .to_string()
         }))
 }
 

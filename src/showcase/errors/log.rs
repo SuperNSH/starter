@@ -5,6 +5,7 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use crate::services::time::format_time;
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     text,
@@ -80,10 +81,15 @@ pub fn log_view(log: Log) -> impl IntoElement {
                 .justify_between()
                 .child(text::muted(move || {
                     let n = log.entries.with(Vec::len);
-                    format!("{n} {}", if n == 1 { "entry" } else { "entries" })
+                    let unit = if n == 1 {
+                        "errors.log.entry"
+                    } else {
+                        "errors.log.entries"
+                    };
+                    format!("{n} {}", locale::text(unit)())
                 }))
                 .child(button_with(
-                    "Clear log",
+                    locale::text("errors.log.clear"),
                     ButtonVariant::Outline,
                     ButtonSize::Small,
                     empty,
@@ -92,7 +98,7 @@ pub fn log_view(log: Log) -> impl IntoElement {
                 )),
         )
         .child(
-            when(empty, || text::muted("Nothing raised yet.")).otherwise(move || {
+            when(empty, || text::muted(locale::text("errors.log.empty"))).otherwise(move || {
                 view()
                     .test_id("errors-log")
                     .rounded_md()
@@ -128,7 +134,22 @@ fn row(entry: ReadSignal<Entry>) -> impl IntoElement {
         .child(text::code(e.code.clone()))
         .child(text(e.message.clone()).text_sm().flex_1().min_w(px(160.0)))
         .child(crate::ui::layout::badge(
-            e.surface,
+            surface_label(e.surface),
             crate::ui::layout::BadgeTone::Neutral,
         ))
+}
+
+/// A surface's name as the log's badge shows it, in the app's language.
+fn surface_label(surface: &'static str) -> impl Fn() -> String {
+    let key = match surface {
+        "Banner" => Some("errors.surface.banner"),
+        "Toast" => Some("errors.surface.toast"),
+        "Inline" => Some("errors.surface.inline"),
+        "Boundary" => Some("errors.surface.boundary"),
+        "Render error page" => Some("errors.surface.render"),
+        "Offline banner" => Some("errors.surface.offline"),
+        "Crash report" => Some("errors.surface.crash"),
+        _ => None,
+    };
+    move || key.map_or_else(|| surface.to_owned(), |key| locale::text(key)())
 }

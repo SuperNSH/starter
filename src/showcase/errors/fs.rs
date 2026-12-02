@@ -8,6 +8,7 @@ use nsh_core::prelude::*;
 use super::log::Log;
 use super::structured::link;
 use crate::error::AppError;
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     text,
@@ -35,7 +36,7 @@ pub fn fs_error(log: Log) -> impl IntoElement {
     view()
         .gap_3()
         .child(view().flex_row().child(button_with(
-            "Read a missing file",
+            locale::text("errors.fs.read"),
             ButtonVariant::Outline,
             ButtonSize::Medium,
             false,
@@ -60,7 +61,7 @@ pub fn fs_error(log: Log) -> impl IntoElement {
                         .map(|(depth, e)| link(depth, e)),
                 )
                 .into_element(),
-            None => text::muted("Nothing read yet.").into_element(),
+            None => text::muted(locale::text("errors.fs.empty")).into_element(),
         }))
 }
 
