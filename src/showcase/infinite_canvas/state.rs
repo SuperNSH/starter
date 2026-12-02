@@ -255,15 +255,16 @@ impl Stage {
     /// Flies to the next cluster, framed.
     pub(crate) fn next_cluster(&self) {
         let v = self.view.get_untracked();
+        // The next cluster with a live note, from where the last one left off.
         let rect = self.board.with_untracked(|b| {
             let n = b.clusters.len();
-            (n > 0).then(|| {
+            (0..n).find_map(|_| {
                 let at = self.cluster.with(|c| {
                     let at = *c % n;
                     *c = at + 1;
                     at
                 });
-                b.clusters[at]
+                b.cluster_bounds(at)
             })
         });
         if let Some(r) = rect {

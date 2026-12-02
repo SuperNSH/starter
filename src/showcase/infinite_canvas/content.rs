@@ -99,14 +99,14 @@ impl Note {
 }
 
 /// The board: notes by id (a deleted note leaves `None`, so ids and the
-/// drawing order stay put), connectors by id pair, the clusters' bounds
+/// drawing order stay put), connectors by id pair, each cluster's id range
 /// and the index over the live notes.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Board {
     notes: Vec<Option<Note>>,
     live: usize,
     pub edges: Vec<(u32, u32)>,
-    pub clusters: Vec<Rect>,
+    pub clusters: Vec<std::ops::Range<u32>>,
     pub index: GridIndex,
 }
 
@@ -139,7 +139,6 @@ impl Board {
                 center.1 - n.div_ceil(cols) as f32 * cell_h / 2.0,
             );
             let first = board.notes.len() as u32;
-            let mut bounds: Option<Rect> = None;
             let tint = rng.below(5) as u8;
             for i in 0..n {
                 let (col, row) = ((i % cols) as f32, (i / cols) as f32);
@@ -161,7 +160,6 @@ impl Board {
                     ),
                     body: LINES[rng.below(LINES.len())],
                 };
-                bounds = Some(bounds.map_or(note.rect(), |b| b.union(&note.rect())));
                 board.push(note);
                 // About one connector per three notes, within the cluster.
                 if i > 0 && rng.below(3) == 0 {
@@ -170,9 +168,19 @@ impl Board {
                 }
             }
             made += n;
-            board.clusters.extend(bounds);
+            board.clusters.push(first..first + n as u32);
         }
         board
+    }
+
+    /// The bounds of cluster `at`'s live notes, where they are now;
+    /// `None` once all of them are deleted.
+    pub(crate) fn cluster_bounds(&self, at: usize) -> Option<Rect> {
+        self.clusters
+            .get(at)?
+            .clone()
+            .filter_map(|id| self.get(id).map(Note::rect))
+            .reduce(|a, b| a.union(&b))
     }
 
     fn push(&mut self, note: Note) -> u32 {
@@ -307,6 +315,21 @@ mod tests {
                 .all(|(a, b)| board.get(*a).is_some() && board.get(*b).is_some())
         );
         assert!(board.clusters.len() > 10);
+    }
+
+    #[test]
+    fn a_cluster_is_framed_where_its_notes_are_now() {
+        let mut board = Board::generate(SIZES[0]);
+        let ids = board.clusters[0].clone();
+        let before = board.cluster_bounds(0).expect("the cluster has notes");
+        let all: Vec<u32> = ids.clone().collect();
+        for &id in &all {
+            board.translate(id, (500.0, 0.0));
+        }
+        let moved = board.cluster_bounds(0).expect("the cluster has notes");
+        assert_eq!(moved.x, before.x + 500.0);
+        board.delete(&all);
+        assert_eq!(board.cluster_bounds(0), None);
     }
 
     #[test]
