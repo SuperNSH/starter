@@ -1,6 +1,6 @@
 # nsh-starter
 
-A production-grade application boilerplate for [Native Shell](https://nsh.dev) (NSH): clone it, rename it, ship it on macOS, iOS, Android and the web. It is also the living reference for what NSH 0.7.1 can do — every element and base component ships in a real screen, all async state runs on [`nsh-query`](../nsh-query) and every form on [`nsh-form`](../nsh-form).
+A production-grade application boilerplate for [Native Shell](https://nsh.dev) (NSH): clone it, rename it, ship it on macOS, iOS, Android and the web. It is also the living reference for what NSH 0.8.0 can do — most elements and base components ship in a real screen (`docs/coverage.md` lists the ones that do not yet), all async state runs on [`nsh-query`](../nsh-query) and every form on [`nsh-form`](../nsh-form).
 
 The app is Rust-first: one crate at the repo root is the UI, and `packages/remote-screen` is a TypeScript (TSX) feature published as a signed package and loaded on demand, proving the mixed path. There is no server and no account anywhere; a local fake API backs the data screens.
 
@@ -23,7 +23,7 @@ The app is Rust-first: one crate at the repo root is the UI, and `packages/remot
 | Shaders | shaders | four WGSL programs (plasma, Mandelbrot/Julia explorer, touch ripple, raymarched SDF) with speed and parameters, and a CPU 3D model viewer (OBJ parser, orbit camera, flat shading) |
 | Image editor | image_editor | an RGBA document with brush, eraser, line, shapes, flood fill, crop, rotate, flip, adjustments with before/after, snapshot history, PNG open and export |
 | Analytics | analytics | KPI cards with sparklines, range / region / channel / search filters, area, bar and donut `Plot` charts, a sortable paged table, a detail sheet, loading / empty / error previews, CSV export |
-| Music | music | albums with generated covers, a reorderable playlist, an up-next queue, a now-playing bar with seek, shuffle, repeat and volume, on a simulated engine |
+| Music | music | albums with generated covers, a reorderable playlist, an up-next queue, a now-playing bar with seek, shuffle, repeat and volume; it plays real audio through NSH's `audio_player` (`src/showcase/music/output.rs:129`), with the app's clock where nothing plays sound |
 | Audio | audio | a min/max/RMS waveform with zoom and region selection, a scrubbable transport, a level meter with peak hold, gain, and an FFT spectrum |
 | AI chat | ai_chat | conversations, a streaming reply on a `virtual_list` that follows the end, stop, regenerate, copy, a model picker, suggested prompts and markdown replies |
 | Tutorial | tutorial | a spotlight tour: measured targets, a dimmed backdrop with a ring, a callout with steps and keys, announcements, "don't show again" saved in the config |
@@ -36,24 +36,25 @@ The app is Rust-first: one crate at the repo root is the UI, and `packages/remot
 ## Prerequisites
 
 - **macOS** with Xcode and an iOS simulator runtime (tested against iOS 27).
-- **nsh 0.7.1**, from the release's installer (Homebrew's tap still ships 0.4.0):
+- **nsh 0.8.0**, from the release's installer (Homebrew's tap still ships 0.4.0):
   ```sh
-  curl -fsSL https://github.com/longbridge/nsh/releases/download/v0.7.1/install.sh | NSH_VERSION=v0.7.1 sh
+  curl -fsSL https://github.com/longbridge/nsh/releases/download/v0.8.0/install.sh | NSH_VERSION=v0.8.0 sh
   nsh component add android ios web
   ```
-  It installs into `~/.nsh` and links `~/.local/bin/nsh`. `nsh --version` must print 0.7.1: if an older Homebrew `nsh` comes first on your `PATH`, put `~/.local/bin` before it. The Rust crates pin 0.7.1, and the CLI must match them. Platform runtimes are components since 0.5.0; a command that needs one also adds it on demand.
+  It installs into `~/.nsh` and links `~/.local/bin/nsh`. `nsh --version` must print 0.8.0: if an older Homebrew `nsh` comes first on your `PATH`, put `~/.local/bin` before it. The Rust crates pin 0.8.0 (`Cargo.toml`), and the CLI must match them. Platform runtimes are components since 0.5.0; a command that needs one also adds it on demand.
 - **Rust stable** with the cross-compile targets:
   ```sh
   rustup target add aarch64-apple-ios aarch64-apple-ios-sim \
       aarch64-linux-android armv7-linux-androideabi x86_64-linux-android \
       wasm32-unknown-unknown
   ```
-- **Android SDK and NDK 29** (Android Studio's SDK is fine), with `ANDROID_HOME` pointing at the SDK. `/usr/bin/java` on macOS is a stub with no runtime behind it; export Android Studio's JDK before Android builds:
+- **Android SDK and NDK 28** (Android Studio's SDK is fine), with `ANDROID_HOME` pointing at the SDK. The Android builds recorded in `docs/STATUS.md` used NDK 28; NDK 29's `llvm-ar` looped on the author's Mac. CI installs the runner's latest NDK and pins none (`ANDROID_NDK_LATEST_HOME`, `.github/workflows/ci.yml:164`). `/usr/bin/java` on macOS is a stub with no runtime behind it; export Android Studio's JDK before Android builds:
   ```sh
   export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
   ```
 - **just** for the recipes (`brew install just`).
-- The two sibling libraries, for the TSX package only. The Rust crate takes `nsh-query` and `nsh-form` 0.1.0 from crates.io; `packages/remote-screen` links their TypeScript packages from checkouts next to this repo:
+- **bun**, for the TSX package only: `scripts/link-siblings.sh` runs `bun install` in `packages/remote-screen`.
+- The two sibling libraries, for the TSX package only. The Rust crate vendors `nsh-query` and `nsh-form` 0.1.0 under `vendor/` (`Cargo.toml:14-15`); `packages/remote-screen` links their TypeScript packages from checkouts next to this repo, as `../nsh-query` and `../nsh-form` or as `../query` and `../form`:
   ```
   parent/
   ├── nsh-starter/   (this repo)
@@ -71,8 +72,10 @@ cd starter
 
 just check         # rustfmt + clippy -D warnings
 just test          # cargo test
-nsh check          # TSX type check (runs cargo check first)
+nsh check          # TSX type check at the root (runs cargo check first)
 nsh test           # cargo test, then the headless TSX tests
+scripts/link-siblings.sh   # links ../nsh-query and ../nsh-form into packages/remote-screen (needs them checked out)
+just test-tsx      # packages/remote-screen: nsh check, nsh build, nsh test
 just run-macos     # AppKit dev host, rebuilds and restarts on change
 just run-ios       # iOS simulator
 just run-android   # first device adb lists
@@ -89,7 +92,7 @@ just run-web       # the browser
 | `just test` | `cargo test`; `just test settings` runs one screen's file |
 | `just rules` | the architecture rules alone ([AGENTS.md](AGENTS.md)) |
 | `just new-app <dir> <name> <id>` | a new app from this starter, without the demo screens (see below) |
-| `just test-tsx` | `nsh check`, `nsh build` (warnings denied) and `nsh test` inside `packages/remote-screen` |
+| `just test-tsx` | `scripts/link-siblings.sh`, then `nsh check`, `nsh build` and `nsh test` inside `packages/remote-screen` |
 | `just smoke` | `nsh test` at the root, then `just test-tsx` — the whole-tree headless gate |
 | `just run-macos` / `run-ios` / `run-android` / `run-web` | `nsh run --target <t>` |
 | `just package` | `nsh package --target macos`, `ios-simulator`, `android` and `web`, into `.nsh/out` |
