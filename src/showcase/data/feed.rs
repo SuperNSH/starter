@@ -240,6 +240,8 @@ pub fn feed_page() -> impl IntoElement {
     });
     let like = feed_like(rows);
     let refreshing = signal(false);
+    // When the data last landed as the pull began: the spinner waits for newer.
+    let refreshed_from = stored(0_u64);
     // Reloads go through this tick: the infinite query's fetch task belongs
     // to whoever pressed, and the Retry control's branch unmounts the moment
     // the reset flips the status, so it must not own the load.
@@ -289,6 +291,8 @@ pub fn feed_page() -> impl IntoElement {
     .on_refresh(move |_: &()| {
         // The pages about to arrive carry the server truth; drop the edits.
         edits.set(FeedEdits::default());
+        let at = untracked(|| posts.data_updated_at());
+        refreshed_from.with(|from| *from = at);
         refreshing.set(true);
         reloads.update(|n| *n += 1);
     })
@@ -331,10 +335,10 @@ pub fn feed_page() -> impl IntoElement {
             posts.refetch();
         }
     });
-    // The spinner goes down when the first page of the run lands or the run
-    // fails.
+    // The spinner goes down when the run's first page lands or the run fails.
     effect(move || {
-        let settled = posts.page_count() >= 1 || posts.status() == QueryStatus::Failure;
+        let landed = posts.data_updated_at() != refreshed_from.with(|from| *from);
+        let settled = landed || posts.status() == QueryStatus::Failure;
         if refreshing.get() && settled {
             refreshing.set(false);
         }
