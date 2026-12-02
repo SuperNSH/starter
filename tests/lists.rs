@@ -202,9 +202,10 @@ fn a_scroll_past_the_screen_keeps_the_stars_with_their_cards() {
     app.wait_for("text:Card 135").unwrap();
     assert_eq!(
         app.screen().count("text:★"),
-        Ok(0),
+        Ok(1),
         "a star travelled with a cell"
     );
+    assert_eq!(app.screen().selected("label:Star 2"), Ok(true));
 
     // Back almost at the top: the star is still on the second card.
     app.scroll("id:grid", px(-5200.0)).unwrap();
