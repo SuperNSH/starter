@@ -80,12 +80,10 @@ fn profile_card() -> impl IntoElement {
                     view()
                         .flex_1()
                         .child(text::body("Grace Hopper"))
-                        .child(text::muted("Rear admiral · compilers")),
+                        .child(text::muted(locale::text("gallery.loading.profile_role"))),
                 ),
         )
-        .child(text::body(
-            "Wrote the first compiler and popularised the term debugging.",
-        ))
+        .child(text::body(locale::text("gallery.loading.profile_bio")))
 }
 
 /// An empty state: what is missing, why, and the one action that fills it.
@@ -112,10 +110,10 @@ fn empty_state(on_create: impl Fn() + 'static) -> impl IntoElement {
                         .text_color(move || theme().muted_foreground),
                 ),
         )
-        .child(text::section_title("No reports yet"))
-        .child(text::muted("Reports you run appear here, newest first."))
+        .child(text::section_title(locale::text("gallery.loading.empty")))
+        .child(text::muted(locale::text("gallery.loading.empty_hint")))
         .child(button::button_with(
-            "Run a report",
+            locale::text("gallery.loading.run_report"),
             button::ButtonVariant::Outline,
             button::ButtonSize::Small,
             false,
@@ -160,7 +158,7 @@ pub(super) fn loading_section() -> impl IntoElement {
     };
     reload();
     layout::section(
-        "Loading",
+        heading("Loading"),
         view()
             .flex_col()
             .gap_4()
@@ -177,9 +175,9 @@ pub(super) fn loading_section() -> impl IntoElement {
                         button::button_with(
                             move || {
                                 if saving.get() {
-                                    "Saving…"
+                                    tf("gallery.loading.saving", &[])
                                 } else {
-                                    "Save changes"
+                                    tf("gallery.loading.save", &[])
                                 }
                             },
                             button::ButtonVariant::Primary,
@@ -191,8 +189,8 @@ pub(super) fn loading_section() -> impl IntoElement {
                         .child(when(move || saving.get(), || spinner(14.0))),
                     )
                     .child(text::muted(move || match saved.get() {
-                        0 => "Not saved yet".to_owned(),
-                        n => format!("Saved {n}×"),
+                        0 => tf("gallery.loading.not_saved", &[]),
+                        n => tf("gallery.loading.saved", &[("n", n.to_string())]),
                     })),
             )
             .child(
@@ -206,14 +204,14 @@ pub(super) fn loading_section() -> impl IntoElement {
                             .child(text::body(move || {
                                 let pct = (upload.get() * 100.0).round() as u32;
                                 if pct >= 100 {
-                                    "Upload complete".to_owned()
+                                    tf("gallery.loading.upload_done", &[])
                                 } else {
-                                    format!("Upload {pct} %")
+                                    tf("gallery.loading.upload", &[("pct", pct.to_string())])
                                 }
                             }))
                             .child(view().flex_1())
                             .child(button::button_with(
-                                "Start upload",
+                                locale::text("gallery.loading.start_upload"),
                                 button::ButtonVariant::Outline,
                                 button::ButtonSize::Small,
                                 move || uploading.get(),
@@ -229,7 +227,7 @@ pub(super) fn loading_section() -> impl IntoElement {
             .child(
                 view()
                     .gap_2()
-                    .child(text::muted("Syncing contacts: the extent is unknown."))
+                    .child(text::muted(locale::text("gallery.loading.syncing")))
                     .child(controls::progress_indeterminate()),
             )
             .child(
@@ -242,14 +240,14 @@ pub(super) fn loading_section() -> impl IntoElement {
                             .gap_3()
                             .child(text::body(move || {
                                 if loaded.get() {
-                                    "Profile loaded"
+                                    tf("gallery.loading.profile_loaded", &[])
                                 } else {
-                                    "Loading profile…"
+                                    tf("gallery.loading.profile_loading", &[])
                                 }
                             }))
                             .child(view().flex_1())
                             .child(button::button_with(
-                                "Reload profile",
+                                locale::text("gallery.loading.reload"),
                                 button::ButtonVariant::Ghost,
                                 button::ButtonSize::Small,
                                 false,
@@ -265,7 +263,14 @@ pub(super) fn loading_section() -> impl IntoElement {
             ))
             .child(when(
                 move || reports.get() > 0,
-                move || text::body(move || format!("{} report ready", reports.get())),
+                move || {
+                    text::body(move || {
+                        tf(
+                            "gallery.loading.reports",
+                            &[("n", reports.get().to_string())],
+                        )
+                    })
+                },
             )),
     )
 }
