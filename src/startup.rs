@@ -16,6 +16,7 @@ pub fn install() {
     on_key("mod+k", move |_| palette::toggle());
     on_key("mod+z", move |_| undo::undo());
     on_key("mod+shift+z", move |_| undo::redo());
+    on_key("mod+y", move |_| undo::redo());
     on_key(chrome::sidebar_key(), move |_| chrome::toggle_sidebar());
     for (n, route) in menus::numbered_pages() {
         on_key(&menus::page_key(n), move |_| nav::open(route));
@@ -60,4 +61,7 @@ pub fn install() {
 
     // 10. At most one update check a day, when nsh.json names a feed.
     update::check_at_launch();
+
+    // 11. Crash reports from earlier runs go to the configured endpoint, if any.
+    crate::store::crash::upload_at_launch();
 }

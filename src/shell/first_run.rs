@@ -14,7 +14,7 @@ use crate::store::config;
 use crate::store::errors;
 
 /// The storage key marking the flow as completed.
-pub const FIRST_RUN_KEY: &str = "app.first_run_done";
+pub use crate::store::config::FIRST_RUN_KEY;
 
 /// Whether the flow has completed ever (a root checks this before
 /// showing the page; the read is synchronous and cheap).

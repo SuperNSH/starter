@@ -89,6 +89,16 @@ fn set_upload(change: impl FnOnce(&mut Upload)) {
 
 /// Uploads every waiting report, retrying after [`RETRY_DELAYS`]. Without
 /// an endpoint nothing leaves the device and the state says so.
+/// At launch: sends what earlier runs left, when an endpoint is set. Reads
+/// the config without saving it, so a migration's save waits for a real load.
+pub fn upload_at_launch() {
+    let endpoint = config::peek().crash_report_endpoint;
+    let waiting = data_dir().is_some_and(|dir| !crash_report::pending(&dir).is_empty());
+    if !endpoint.is_empty() && waiting {
+        upload();
+    }
+}
+
 pub fn upload() {
     let endpoint = config::load().crash_report_endpoint;
     if endpoint.is_empty() {

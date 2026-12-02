@@ -18,7 +18,7 @@ use crate::error::AppError;
 use crate::services::auth::{
     self, AuthProvider, AuthUser, Grant, ProviderId, SecretString, TokenSet, oauth,
 };
-use crate::services::{secrets, time};
+use crate::services::{analytics, secrets, time};
 
 /// The secret store's key for the session's [`TokenSet`].
 pub const TOKENS_KEY: &str = "session.tokens";
@@ -188,6 +188,10 @@ async fn finish(provider: &dyn AuthProvider, tokens: TokenSet) -> Result<AuthUse
 }
 
 fn signed_in(account: Account) {
+    analytics::track(
+        "sign_in",
+        serde_json::json!({ "provider": format!("{:?}", account.provider) }),
+    );
     let expires_at = account.expires_at;
     set(SessionState::SignedIn(account));
     if let Some(end) = expires_at {

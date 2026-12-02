@@ -376,7 +376,7 @@ fn crash_reports_across_launches() {
         config_with(r#","crash_report_endpoint":"https://crash.test/ok""#),
         Some(dir.clone()),
     );
-    app.press("role:button[Upload reports]").unwrap();
+    // No press: the launch sends what an earlier run left.
     app.wait_for("text:/^1 uploaded$/").unwrap();
     assert!(crash_report::pending(&dir).is_empty());
     let posted = sent_to("https://crash.test/ok");

@@ -7,6 +7,7 @@ use nsh_core::prelude::*;
 use super::{action, actions, card, row, section};
 use crate::services::{logging, manifest, secrets, telemetry};
 use crate::store::connectivity::{self, Probe};
+use crate::store::hotkey::{self, HotkeyStatus};
 use crate::store::{config, crash, errors, undo};
 
 /// Copy all, the logs folder, first run, a test panic, the latest error.
@@ -138,7 +139,15 @@ pub(super) fn platform_card() -> impl IntoElement {
         section("Platform").into_element(),
         row("Notifications", move || permission.get()).into_element(),
         row("Secure storage", move || secure.get()).into_element(),
-        // No store function reports the tray's global shortcut, so no row.
+        row("Global shortcut", || {
+            let (key, status) = hotkey::status();
+            match status {
+                HotkeyStatus::Registered => format!("{key}: registered").into(),
+                HotkeyStatus::Refused => format!("{key}: refused by the system").into(),
+                HotkeyStatus::NotRegistered => "Not registered on this platform".into(),
+            }
+        })
+        .into_element(),
         row("Undo", || {
             let (back, forward) = undo::history().with(undo::UndoHistory::depth);
             format!("{back} to undo, {forward} to redo").into()
