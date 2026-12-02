@@ -88,6 +88,21 @@ fn sections(
             keys_tags_section,
         ),
         entry(
+            "Button menus and groups",
+            "split dropdown menu group segmented selection",
+            button_groups_section,
+        ),
+        entry(
+            "Icons and labels",
+            "icon lucide size label highlight mask",
+            icons_labels_section,
+        ),
+        entry(
+            "Toolbar",
+            "toolbar mixed controls select search toggle",
+            toolbar_section,
+        ),
+        entry(
             "Progress and spinners",
             "circular ring spinner loading button progress",
             rings_section,
@@ -211,6 +226,8 @@ pub fn gallery_page() -> impl IntoElement {
 }
 
 mod basics;
+mod button_groups;
+mod icons_labels;
 mod inputs;
 mod keys_tags;
 mod layout_parts;
@@ -222,8 +239,11 @@ mod navigator;
 mod rings;
 mod surfaces;
 mod theme_tokens;
+mod toolbar;
 
 use basics::*;
+use button_groups::*;
+use icons_labels::*;
 use inputs::*;
 use keys_tags::*;
 use layout_parts::*;
@@ -234,3 +254,4 @@ use messaging::*;
 use rings::*;
 use surfaces::*;
 use theme_tokens::*;
+use toolbar::*;

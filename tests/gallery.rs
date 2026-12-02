@@ -463,6 +463,8 @@ fn find(app: &mut Headless, query: &str) -> Result<(), String> {
     app.type_text("id:gallery-search", query)
 }
 
+#[path = "gallery/buttons.rs"]
+mod buttons;
 #[path = "gallery/marks.rs"]
 mod marks;
 #[path = "gallery/navigator.rs"]
