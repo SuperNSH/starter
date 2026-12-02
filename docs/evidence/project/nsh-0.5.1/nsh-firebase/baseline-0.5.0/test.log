@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-firebase
+$ cd ~/fo/nsh-firebase
 $ cargo test --no-fail-fast
 # 2026-11-17 00:28:07 nsh=nsh 0.5.1 (224d9a7)
     Blocking waiting for file lock on package cache
@@ -289,7 +289,7 @@ $ cargo test --no-fail-fast
    Compiling quickjs-jit-core v0.14.2
    Compiling sha3 v0.12.0
    Compiling shake v0.1.0
-   Compiling nsh-firebase-core v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-core)
+   Compiling nsh-firebase-core v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-core)
    Compiling ecdsa v0.17.0
    Compiling primeorder v0.14.0
    Compiling ed25519-dalek v3.0.0
@@ -327,14 +327,14 @@ $ cargo test --no-fail-fast
    Compiling phf_generator v0.11.3
    Compiling phf v0.11.3
    Compiling fnv v1.0.7
-   Compiling nsh-firebase-storage v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-storage)
+   Compiling nsh-firebase-storage v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-storage)
    Compiling parking_lot v0.12.5
    Compiling ureq v3.5.1
    Compiling quickjs-jit-stdlib v0.14.2
    Compiling oxc_sourcemap v9.0.0
    Compiling futf v0.1.5
-   Compiling nsh-firebase-analytics v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-analytics)
-   Compiling nsh-firebase-auth v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-auth)
+   Compiling nsh-firebase-analytics v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-analytics)
+   Compiling nsh-firebase-auth v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-auth)
    Compiling bit-set v0.8.0
    Compiling onig v6.5.3
    Compiling iana-time-zone v0.1.65
@@ -346,35 +346,35 @@ $ cargo test --no-fail-fast
    Compiling str_indices v0.4.4
    Compiling ahash v0.8.12
    Compiling nsh-js v0.5.0
-   Compiling nsh-firebase-messaging v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-messaging)
-   Compiling nsh-firebase-perf v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-perf)
+   Compiling nsh-firebase-messaging v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-messaging)
+   Compiling nsh-firebase-perf v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-perf)
    Compiling tendril v0.4.3
    Compiling vte v0.15.0
    Compiling freeoxide-gpui-form-core v0.11.0
    Compiling fancy-regex v0.16.2
-   Compiling nsh-firebase-installations v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-installations)
+   Compiling nsh-firebase-installations v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-installations)
    Compiling chrono v0.4.45
    Compiling imara-diff v0.2.0
    Compiling markdown v1.0.0
-   Compiling nsh-firebase-functions v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-functions)
+   Compiling nsh-firebase-functions v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-functions)
    Compiling markup5ever v0.12.1
-   Compiling nsh-firebase-firestore v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-firestore)
+   Compiling nsh-firebase-firestore v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-firestore)
    Compiling ropey v1.6.1
    Compiling gpui-query v0.3.1
-   Compiling nsh-firebase-app-check v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-app-check)
-   Compiling nsh-firebase-crashlytics v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-crashlytics)
-   Compiling nsh-firebase-remote-config v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-remote-config)
+   Compiling nsh-firebase-app-check v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-app-check)
+   Compiling nsh-firebase-crashlytics v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-crashlytics)
+   Compiling nsh-firebase-remote-config v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-remote-config)
    Compiling syntect v5.3.0
    Compiling nsh-engine v0.5.0
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
    Compiling two-face v0.4.5
    Compiling xml5ever v0.18.1
    Compiling nsh-testing v0.5.0
-   Compiling nsh-firebase-database v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-database)
+   Compiling nsh-firebase-database v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-database)
    Compiling markup5ever_rcdom v0.3.0
    Compiling nsh-base v0.5.0
-   Compiling nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
-   Compiling demo-rs v0.1.0 (/Users/hmziq/fo/nsh-firebase/examples/demo-rs)
+   Compiling nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
+   Compiling demo-rs v0.1.0 (~/fo/nsh-firebase/examples/demo-rs)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 6m 20s
      Running unittests src/lib.rs (target/debug/deps/demo_rs-1e1e8858a5662edd)
 

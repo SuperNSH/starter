@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-firebase/examples/demo
+$ cd ~/fo/nsh-firebase/examples/demo
 $ nsh test tests/demo.test.tsx
 # 2026-11-17 04:27:50 nsh=nsh 0.5.1 (224d9a7)
 warn the status bar is not granted: add `"statusBar": true` to capabilities in nsh.json

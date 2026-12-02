@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-auth
+$ cd ~/fo/nsh-auth
 $ cargo clippy -p nsh-auth --target wasm32-unknown-unknown --all-features -- -D warnings
 # 2026-11-17 00:30:36 nsh=nsh 0.5.1 (224d9a7)
     Blocking waiting for file lock on package cache

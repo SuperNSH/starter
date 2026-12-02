@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-starter
+$ cd ~/fo/nsh-starter
 $ cargo clippy --all-targets -- -D warnings
 # 2026-11-17 05:44:32 nsh=nsh 0.5.1 (224d9a7)
    Compiling ring v0.17.14
@@ -29,11 +29,11 @@ $ cargo clippy --all-targets -- -D warnings
     Checking nsh-js v0.5.1
     Checking nsh-package v0.5.1
     Checking nsh-base v0.5.1
-    Checking nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+    Checking nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Checking nsh-engine v0.5.1
     Checking nsh-testing v0.5.1
     Checking nsh-platform-macos v0.5.1
-    Checking nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
-    Checking nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+    Checking nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
+    Checking nsh-starter v0.1.0 (~/fo/nsh-starter)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 13s
 # exit 0 (958s)

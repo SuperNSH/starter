@@ -227,14 +227,14 @@ error building the web runtime of nsh-starter failed
    Compiling anstream v1.0.0
    Compiling nsh-dev v0.5.0
    Compiling md-5 v0.10.6
-   Compiling nsh-app-nsh-starter-web v0.0.0 (/Users/hmziq/fo/nsh-starter/.nsh/rust/web)
+   Compiling nsh-app-nsh-starter-web v0.0.0 (~/fo/nsh-starter/.nsh/rust/web)
    Compiling unicode-bidi v0.3.18
    Compiling env_logger v0.11.11
    Compiling nsh-core v0.5.0
 error: failed to run custom build command for `zstd-sys v2.1.2+zstd.1.5.7`
 
 Caused by:
-  process didn't exit successfully: `/Users/hmziq/fo/nsh-starter/target/web-dev/build/zstd-sys-4c15f80534dca1eb/build-script-build` (exit status: 1)
+  process didn't exit successfully: `~/fo/nsh-starter/target/web-dev/build/zstd-sys-4c15f80534dca1eb/build-script-build` (exit status: 1)
   --- stdout
   cargo:rerun-if-env-changed=ZSTD_SYS_USE_PKG_CONFIG
   cargo:rerun-if-env-changed=ZSTD_SYS_NO_HIDE_SYMBOLS

@@ -193,7 +193,7 @@ $ (cd .) cargo clippy --all-targets -- -D warnings
     Checking gpui-query v0.3.1
     Checking quickjs-jit-stdlib v0.14.1
     Checking ureq v3.5.1
-    Checking nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+    Checking nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Checking nsh-js v0.4.0
     Checking nsh-engine v0.4.0
     Checking regex-automata v0.4.18

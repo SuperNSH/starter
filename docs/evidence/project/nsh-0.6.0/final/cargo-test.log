@@ -27,13 +27,13 @@
    Compiling nsh-package v0.6.0
    Compiling nsh-js v0.6.0
    Compiling nsh-base v0.6.0
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
    Compiling nsh-engine v0.6.0
-   Compiling nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
+   Compiling nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
    Compiling nsh-platform-apple v0.6.0
    Compiling nsh-testing v0.6.0
    Compiling nsh-platform-macos v0.6.0
-   Compiling nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+   Compiling nsh-starter v0.1.0 (~/fo/nsh-starter)
 warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default

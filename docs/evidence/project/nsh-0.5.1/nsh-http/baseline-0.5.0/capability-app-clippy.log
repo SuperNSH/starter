@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app
+$ cd ~/fo/nsh-http/crates/nsh-http/tests/capability-app
 $ cargo clippy --all-targets -- -D warnings
 # 2026-11-17 00:17:39 nsh=nsh 0.5.1 (224d9a7)
     Blocking waiting for file lock on package cache
@@ -309,14 +309,14 @@ $ cargo clippy --all-targets -- -D warnings
     Checking objc2-image-io v0.3.2
     Checking objc2-io-kit v0.3.2
     Checking nsh-engine v0.5.0
-    Checking nsh-http v0.1.0 (/Users/hmziq/fo/nsh-http/crates/nsh-http)
+    Checking nsh-http v0.1.0 (~/fo/nsh-http/crates/nsh-http)
     Checking jiff v0.2.43
     Checking anstream v1.0.0
     Checking two-face v0.4.5
     Checking env_logger v0.11.11
     Checking nsh-base v0.5.0
     Checking nsh-platform-macos v0.5.0
-    Checking nsh-app-capability v0.1.0 (/Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app)
+    Checking nsh-app-capability v0.1.0 (~/fo/nsh-http/crates/nsh-http/tests/capability-app)
 error: using `clone` on type `Signal<Vec<String>>` which implements the `Copy` trait
   --> src/lib.rs:90:21
    |

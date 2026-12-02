@@ -98,7 +98,7 @@ warning: onig_sys@69.9.3: error: daemon compilation did not complete; the compil
 error: failed to run custom build command for `onig_sys v69.9.3`
 
 Caused by:
-  process didn't exit successfully: `/Users/hmziq/fo/nsh-starter/target/check/debug/build/onig_sys-070751f07ed61de1/build-script-build` (exit status: 1)
+  process didn't exit successfully: `~/fo/nsh-starter/target/check/debug/build/onig_sys-070751f07ed61de1/build-script-build` (exit status: 1)
   --- stdout
   cargo:rerun-if-env-changed=RUSTONIG_DYNAMIC_LIBONIG
   cargo:rerun-if-env-changed=RUSTONIG_STATIC_LIBONIG
@@ -149,7 +149,7 @@ Caused by:
   --- stderr
 
 
-  error occurred in cc-rs: command did not execute successfully (status code exit status: 1): "kache" "aarch64-linux-android-clang" "-O0" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-g" "-gdwarf-2" "-fno-omit-frame-pointer" "-I" "/Users/hmziq/fo/nsh-starter/target/check/aarch64-linux-android/debug/build/onig_sys-b1a1367c1c5ab17d/out" "-I" "oniguruma/src" "-w" "-DHAVE_UNISTD_H=1" "-DHAVE_SYS_TYPES_H=1" "-DHAVE_SYS_TIME_H=1" "-DHAVE_ALLOCA_H=1" "-o" "/Users/hmziq/fo/nsh-starter/target/check/aarch64-linux-android/debug/build/onig_sys-b1a1367c1c5ab17d/out/532c78c9447d119f-regexec.o" "-c" "oniguruma/src/regexec.c"
+  error occurred in cc-rs: command did not execute successfully (status code exit status: 1): "kache" "aarch64-linux-android-clang" "-O0" "-DANDROID" "-ffunction-sections" "-fdata-sections" "-fPIC" "-g" "-gdwarf-2" "-fno-omit-frame-pointer" "-I" "~/fo/nsh-starter/target/check/aarch64-linux-android/debug/build/onig_sys-b1a1367c1c5ab17d/out" "-I" "oniguruma/src" "-w" "-DHAVE_UNISTD_H=1" "-DHAVE_SYS_TYPES_H=1" "-DHAVE_SYS_TIME_H=1" "-DHAVE_ALLOCA_H=1" "-o" "~/fo/nsh-starter/target/check/aarch64-linux-android/debug/build/onig_sys-b1a1367c1c5ab17d/out/532c78c9447d119f-regexec.o" "-c" "oniguruma/src/regexec.c"
 
 
 warning: build failed, waiting for other jobs to finish...

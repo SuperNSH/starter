@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-form
+$ cd ~/fo/nsh-form
 $ cargo test --all-features
 # 2026-11-17 05:13:10 nsh=nsh 0.5.1 (224d9a7)
    Compiling quickjs-jit-sys v0.14.2
@@ -12,7 +12,7 @@ $ cargo test --all-features
    Compiling nsh-base v0.5.1
    Compiling nsh-engine v0.5.1
    Compiling nsh-testing v0.5.1
-   Compiling nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
+   Compiling nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 24s
      Running unittests src/lib.rs (target/debug/deps/nsh_form-53acd4b860e8ad63)
 

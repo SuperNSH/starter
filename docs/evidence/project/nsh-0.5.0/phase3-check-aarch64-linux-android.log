@@ -1,5 +1,5 @@
 # NDK 29's llvm-ar on this Mac is a shell script that execs itself (loops forever); NDK 28's real llvm-ar is used instead.
-$ CC_aarch64_linux_android=/Users/hmziq/Library/Android/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/darwin-x86_64/bin/aarch64-linux-android26-clang AR_aarch64_linux_android=/Users/hmziq/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-ar cargo check --lib --target aarch64-linux-android
+$ CC_aarch64_linux_android=~/Library/Android/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/darwin-x86_64/bin/aarch64-linux-android26-clang AR_aarch64_linux_android=~/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-ar cargo check --lib --target aarch64-linux-android
 warning: (arm64) build/serde_core-2ec7436a82eb9986/build_script_build-2ec7436a82eb9986.build_script_build.cc19e27832aaa20c-cgu.0.rcgu.o unable to open object file: No such file or directory
    Compiling ring v0.17.14
 warning: (arm64) build/rust-i18n-fe76e3e549ad9c12/build_script_build-fe76e3e549ad9c12.build_script_build.29e3e44f579bf8df-cgu.0.rcgu.o unable to open object file: No such file or directory
@@ -91,12 +91,12 @@ warning: (arm64) deps/libversion_check-5136faba293a8a1a.rlib(version_check-5136f
     Checking tokio-rustls v0.26.6
     Checking tokio-tungstenite v0.28.0
     Checking nsh-core v0.5.0
-    Checking nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+    Checking nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Checking onig v6.5.3
     Checking syntect v5.3.0
     Checking two-face v0.4.5
     Checking nsh-base v0.5.0
-    Checking nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
-    Checking nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+    Checking nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
+    Checking nsh-starter v0.1.0 (~/fo/nsh-starter)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 9m 27s
 [exit 0]

@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-query
+$ cd ~/fo/nsh-query
 $ cargo clippy --all-targets -- -D warnings
 # 2026-11-16 23:50:16 nsh=nsh 0.5.1 (224d9a7)
     Blocking waiting for file lock on package cache
@@ -347,7 +347,7 @@ $ cargo clippy --all-targets -- -D warnings
     Checking nsh-core v0.5.0
     Checking nsh-js v0.5.0
     Checking nsh-package v0.5.0
-    Checking nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+    Checking nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Checking nsh-engine v0.5.0
     Checking nsh-testing v0.5.0
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 8m 30s

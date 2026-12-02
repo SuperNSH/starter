@@ -3,7 +3,7 @@ warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dw
   |
   = note: `#[warn(linker_messages)]` on by default
 
-   Compiling nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+   Compiling nsh-starter v0.1.0 (~/fo/nsh-starter)
 warning: `nsh-starter` (test "shell") generated 1 warning
 warning: `nsh-starter` (bin "nsh-starter") generated 1 warning (1 duplicate)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 05s

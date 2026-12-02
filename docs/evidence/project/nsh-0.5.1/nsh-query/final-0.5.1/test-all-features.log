@@ -1,7 +1,7 @@
-$ cd /Users/hmziq/fo/nsh-query
+$ cd ~/fo/nsh-query
 $ cargo test --all-features
 # 2026-11-17 03:11:26 nsh=nsh 0.5.1 (224d9a7)
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 17.73s
      Running unittests src/lib.rs (target/debug/deps/nsh_query-07795fd5229b1e1f)
 

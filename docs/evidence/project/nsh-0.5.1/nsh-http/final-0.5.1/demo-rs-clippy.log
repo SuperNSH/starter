@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-http
+$ cd ~/fo/nsh-http
 $ cargo clippy --manifest-path examples/demo-rs/Cargo.toml --all-targets -- -D warnings
 # 2026-11-17 06:52:04 nsh=nsh 0.5.1 (224d9a7)
    Compiling ring v0.17.14
@@ -30,10 +30,10 @@ $ cargo clippy --manifest-path examples/demo-rs/Cargo.toml --all-targets -- -D w
     Checking nsh-package v0.5.1
     Checking nsh-js v0.5.1
     Checking nsh-base v0.5.1
-    Checking nsh-http v0.1.0 (/Users/hmziq/fo/nsh-http/crates/nsh-http)
+    Checking nsh-http v0.1.0 (~/fo/nsh-http/crates/nsh-http)
     Checking nsh-engine v0.5.1
     Checking nsh-testing v0.5.1
     Checking nsh-platform-macos v0.5.1
-    Checking nsh-app-demo-rs v0.1.0 (/Users/hmziq/fo/nsh-http/examples/demo-rs)
+    Checking nsh-app-demo-rs v0.1.0 (~/fo/nsh-http/examples/demo-rs)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 33.19s
 # exit 0 (33s)

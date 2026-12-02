@@ -1,4 +1,4 @@
-$ (cd /Users/hmziq/fo/nsh-form/packages/nsh-form) /Users/hmziq/.nsh/bin/nsh test
+$ (cd ~/fo/nsh-form/packages/nsh-form) ~/.nsh/bin/nsh test
 ✓ bundled App.tsx (244751 B in 31.3 ms)
 ✓ tests/aliases.test.tsx › al1. useForm is createForm: a form made with it takes typed values (56ms)
 ✓ tests/aliases.test.tsx › al2. useField is createField: its validators run on typing (6ms)

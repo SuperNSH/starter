@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/.worktrees/nsh-form-tanstack/packages/nsh-form
+$ cd ~/fo/.worktrees/nsh-form-tanstack/packages/nsh-form
 $ /opt/homebrew/bin/nsh test
 # 2026-11-17 04:43:19 nsh=nsh 0.5.1 (224d9a7)
 ✓ bundled App.tsx (243761 B in 28.5 ms)

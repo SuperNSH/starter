@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-query/packages/nsh-query
+$ cd ~/fo/nsh-query/packages/nsh-query
 $ nsh test
 # 2026-11-17 03:42:11 nsh=nsh 0.5.1 (224d9a7)
 warn the status bar is not granted: add `"statusBar": true` to capabilities in nsh.json

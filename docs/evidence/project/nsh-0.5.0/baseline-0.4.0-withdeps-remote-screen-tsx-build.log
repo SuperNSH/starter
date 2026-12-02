@@ -1,4 +1,4 @@
-$ (cd /Users/hmziq/fo/nsh-starter/packages/remote-screen) /opt/homebrew/bin/nsh build
+$ (cd ~/fo/nsh-starter/packages/remote-screen) /opt/homebrew/bin/nsh build
 error building App.tsx failed
 [31m[MISSING_EXPORT] [0m"noRetries" is not exported by "../../../nsh-query/packages/nsh-query/src/index.ts".
    [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/Dashboard.tsx:2:23 [38;5;246m][0m

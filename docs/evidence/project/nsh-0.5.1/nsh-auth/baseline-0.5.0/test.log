@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-auth
+$ cd ~/fo/nsh-auth
 $ cargo test --workspace --no-fail-fast
 # 2026-11-17 00:27:20 nsh=nsh 0.5.1 (224d9a7)
    Compiling cfg-if v1.0.5
@@ -195,8 +195,8 @@ $ cargo test --workspace --no-fail-fast
    Compiling reqwest v0.12.28
    Compiling nsh-core v0.5.0
    Compiling apple-native-keyring-store v1.0.2
-   Compiling nsh-auth v0.1.0 (/Users/hmziq/fo/nsh-auth/crates/nsh-auth)
-   Compiling nsh-auth-keyring v0.1.0 (/Users/hmziq/fo/nsh-auth/crates/nsh-auth-keyring)
+   Compiling nsh-auth v0.1.0 (~/fo/nsh-auth/crates/nsh-auth)
+   Compiling nsh-auth-keyring v0.1.0 (~/fo/nsh-auth/crates/nsh-auth-keyring)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 51s
      Running unittests src/lib.rs (target/debug/deps/nsh_auth-e4b3e721d2dcbee4)
 

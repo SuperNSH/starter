@@ -1,8 +1,8 @@
-$ cd /Users/hmziq/fo/nsh-query
+$ cd ~/fo/nsh-query
 $ cargo test --all-features
 # 2026-11-17 00:05:42 nsh=nsh 0.5.1 (224d9a7)
    Compiling gpui-query-http v0.1.0
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 08s
      Running unittests src/lib.rs (target/debug/deps/nsh_query-515abad5fc681398)
 

@@ -1,4 +1,4 @@
-$ (cd /Users/hmziq/fo/nsh-query/packages/nsh-query) /Users/hmziq/.nsh/bin/nsh test
+$ (cd ~/fo/nsh-query/packages/nsh-query) ~/.nsh/bin/nsh test
 warn the status bar is not granted: add `"statusBar": true` to capabilities in nsh.json
 ✓ bundled App.tsx (278529 B in 19.5 ms)
 warn the status bar is not granted: add `"statusBar": true` to capabilities in nsh.json

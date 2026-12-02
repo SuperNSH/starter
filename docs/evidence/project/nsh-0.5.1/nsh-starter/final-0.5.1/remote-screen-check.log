@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-starter/packages/remote-screen
+$ cd ~/fo/nsh-starter/packages/remote-screen
 $ nsh check
 # 2026-11-17 06:52:44 nsh=nsh 0.5.1 (224d9a7)
 src/Dashboard.tsx(2,23): error TS2305: Module '"nsh-query"' has no exported member 'noRetries'.

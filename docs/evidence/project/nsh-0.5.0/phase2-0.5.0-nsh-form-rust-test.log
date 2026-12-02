@@ -225,7 +225,7 @@ $ cargo test --no-fail-fast
    Compiling quickjs-jit v0.14.2
    Compiling quickjs-jit-stdlib v0.14.2
    Compiling nsh-js v0.5.0
-   Compiling nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
+   Compiling nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
    Compiling nsh-engine v0.5.0
    Compiling nsh-testing v0.5.0
     Finished `test` profile [unoptimized + debuginfo] target(s) in 7m 28s

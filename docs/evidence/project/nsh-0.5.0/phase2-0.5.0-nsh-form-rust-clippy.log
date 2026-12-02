@@ -17,6 +17,6 @@ $ cargo clippy --all-targets -- -D warnings
     Checking nsh-base v0.5.0
     Checking nsh-engine v0.5.0
     Checking nsh-testing v0.5.0
-    Checking nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
+    Checking nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 43s
 [exit 0]

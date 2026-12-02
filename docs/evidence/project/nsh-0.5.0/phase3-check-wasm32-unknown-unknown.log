@@ -225,8 +225,8 @@ warning: (arm64) deps/libregex_syntax-d8cc39f205dd1748.rlib(regex_syntax-d8cc39f
     Checking url v2.5.8
     Checking nsh-core v0.5.0
     Checking nsh-base v0.5.0
-    Checking nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
-    Checking nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
-    Checking nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+    Checking nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
+    Checking nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
+    Checking nsh-starter v0.1.0 (~/fo/nsh-starter)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 18s
 [exit 0]

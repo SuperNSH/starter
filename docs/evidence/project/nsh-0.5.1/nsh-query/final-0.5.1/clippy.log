@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-query
+$ cd ~/fo/nsh-query
 $ cargo clippy --all-targets -- -D warnings
 # 2026-11-17 02:49:26 nsh=nsh 0.5.1 (224d9a7)
    Compiling ring v0.17.14
@@ -23,7 +23,7 @@ $ cargo clippy --all-targets -- -D warnings
     Checking quickjs-jit-stdlib v0.14.2
     Checking nsh-js v0.5.1
     Checking nsh-package v0.5.1
-    Checking nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+    Checking nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Checking nsh-engine v0.5.1
     Checking nsh-testing v0.5.1
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.51s

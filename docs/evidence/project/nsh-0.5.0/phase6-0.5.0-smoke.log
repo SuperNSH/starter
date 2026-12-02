@@ -1,4 +1,4 @@
-$ just smoke (nsh=/Users/hmziq/.local/bin/nsh nsh 0.5.0 (f4d68f7))
+$ just smoke (nsh=~/.local/bin/nsh nsh 0.5.0 (f4d68f7))
 nsh test App.test.tsx
 ✓ built the Rust crate nsh-starter (8m 14s)
 ✓ built the headless runner of nsh-starter (13m 28s, 1 warning: -v shows it)

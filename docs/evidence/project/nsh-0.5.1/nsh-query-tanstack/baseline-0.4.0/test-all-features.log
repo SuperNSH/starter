@@ -1,8 +1,8 @@
-$ cd /Users/hmziq/fo/.worktrees/nsh-query-tanstack
+$ cd ~/fo/.worktrees/nsh-query-tanstack
 $ cargo test --all-features
 # 2026-11-17 01:24:46 nsh=nsh 0.5.1 (224d9a7)
    Compiling gpui-query-http v0.1.0
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/.worktrees/nsh-query-tanstack/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/.worktrees/nsh-query-tanstack/crates/nsh-query)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 56.58s
      Running unittests src/lib.rs (target/debug/deps/nsh_query-5901daf46a2d9515)
 

@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-form
+$ cd ~/fo/nsh-form
 $ cargo test
 # 2026-11-17 04:27:42 nsh=nsh 0.5.1 (224d9a7)
    Compiling ring v0.17.14
@@ -30,7 +30,7 @@ $ cargo test
    Compiling nsh-base v0.5.1
    Compiling nsh-engine v0.5.1
    Compiling nsh-testing v0.5.1
-   Compiling nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
+   Compiling nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 55s
      Running unittests src/lib.rs (target/debug/deps/nsh_form-5108c4a6c0b59568)
 

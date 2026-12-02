@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-auth
+$ cd ~/fo/nsh-auth
 $ cargo clippy --workspace --all-targets -- -D warnings
 # 2026-11-17 00:23:03 nsh=nsh 0.5.1 (224d9a7)
     Blocking waiting for file lock on package cache
@@ -243,7 +243,7 @@ $ cargo clippy --workspace --all-targets -- -D warnings
     Checking reqwest v0.12.28
     Checking nsh-core v0.5.0
     Checking apple-native-keyring-store v1.0.2
-    Checking nsh-auth v0.1.0 (/Users/hmziq/fo/nsh-auth/crates/nsh-auth)
-    Checking nsh-auth-keyring v0.1.0 (/Users/hmziq/fo/nsh-auth/crates/nsh-auth-keyring)
+    Checking nsh-auth v0.1.0 (~/fo/nsh-auth/crates/nsh-auth)
+    Checking nsh-auth-keyring v0.1.0 (~/fo/nsh-auth/crates/nsh-auth-keyring)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 16s
 # exit 0 (257s)

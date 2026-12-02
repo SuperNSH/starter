@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/.worktrees/nsh-query-tanstack
+$ cd ~/fo/.worktrees/nsh-query-tanstack
 $ cargo clippy --all-targets --all-features -- -D warnings
 # 2026-11-17 06:50:28 nsh=nsh 0.5.1 (224d9a7)
     Blocking waiting for file lock on package cache
@@ -6,6 +6,6 @@ $ cargo clippy --all-targets --all-features -- -D warnings
     Blocking waiting for file lock on package cache
     Blocking waiting for file lock on package cache
     Checking gpui-query-http v0.1.0
-    Checking nsh-query v0.1.0 (/Users/hmziq/fo/.worktrees/nsh-query-tanstack/crates/nsh-query)
+    Checking nsh-query v0.1.0 (~/fo/.worktrees/nsh-query-tanstack/crates/nsh-query)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.21s
 # exit 0 (7s)

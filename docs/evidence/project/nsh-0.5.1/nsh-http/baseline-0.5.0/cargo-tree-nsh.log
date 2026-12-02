@@ -1,11 +1,11 @@
-$ cd /Users/hmziq/fo/nsh-http
+$ cd ~/fo/nsh-http
 $ cargo tree --locked -e normal,dev,build --prefix none --all-features | grep -E '^nsh-' | sort -u
 # 2026-11-17 00:05:35 nsh=nsh 0.5.1 (224d9a7)
 nsh-core v0.5.0
 nsh-core v0.5.0 (*)
 nsh-engine v0.5.0
 nsh-engine v0.5.0 (*)
-nsh-http v0.1.0 (/Users/hmziq/fo/nsh-http/crates/nsh-http)
+nsh-http v0.1.0 (~/fo/nsh-http/crates/nsh-http)
 nsh-i18n v0.5.0
 nsh-js v0.5.0
 nsh-macros v0.5.0 (proc-macro)

@@ -1,2 +1,2 @@
-$ (cd /Users/hmziq/fo/nsh-query/packages/nsh-query) /Users/hmziq/.nsh/bin/nsh check
+$ (cd ~/fo/nsh-query/packages/nsh-query) ~/.nsh/bin/nsh check
 [exit 0]

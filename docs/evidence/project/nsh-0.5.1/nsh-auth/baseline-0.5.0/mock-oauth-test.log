@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-auth/tools/mock-oauth
+$ cd ~/fo/nsh-auth/tools/mock-oauth
 $ bun test
 # 2026-11-17 05:44:43 nsh=nsh 0.5.1 (224d9a7)
 bun test v1.4.4 (38afee6c8)

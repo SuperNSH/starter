@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-http
+$ cd ~/fo/nsh-http
 $ cargo test -p nsh-http --all-features --no-fail-fast -- --include-ignored
 # 2026-11-17 06:52:02 nsh=nsh 0.5.1 (224d9a7)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s

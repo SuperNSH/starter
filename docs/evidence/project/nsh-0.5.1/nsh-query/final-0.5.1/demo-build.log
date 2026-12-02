@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-query/examples/demo
+$ cd ~/fo/nsh-query/examples/demo
 $ nsh build App.tsx
 # 2026-11-17 03:42:25 nsh=nsh 0.5.1 (224d9a7)
 error building App.tsx failed

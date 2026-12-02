@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-starter
+$ cd ~/fo/nsh-starter
 $ nsh check
 # 2026-11-17 06:42:37 nsh=nsh 0.5.1 (224d9a7)
 ✓ checked nsh-starter (2.2s)

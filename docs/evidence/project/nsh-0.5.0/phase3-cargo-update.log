@@ -153,35 +153,35 @@ note: pass `--verbose` to see 2 unchanged dependencies behind latest
   Downloaded nsh-platform-macos v0.5.0
 │                       ├── nsh-core v0.5.0
 │                       │   ├── nsh-base v0.5.0
-│                       │   │   ├── nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
-│                       │   │   │   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│                       │   │   ├── nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
+│                       │   │   │   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
 │                       │   │   ├── nsh-platform-macos v0.5.0
-│                       │   │   │   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
-│                       │   │   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│                       │   │   │   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
+│                       │   │   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
 │                       │   ├── nsh-engine v0.5.0
 │                       │   │   ├── nsh-platform-apple v0.5.0
 │                       │   │   │   └── nsh-platform-macos v0.5.0 (*)
 │                       │   │   ├── nsh-platform-macos v0.5.0 (*)
 │                       │   │   └── nsh-testing v0.5.0
-│                       │   │       └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
-│                       │   │   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
-│                       │   ├── nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form) (*)
+│                       │   │       └── nsh-starter v0.1.0 (~/fo/nsh-starter)
+│                       │   │   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
+│                       │   ├── nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form) (*)
 │                       │   ├── nsh-js v0.5.0
 │                       │   │   └── nsh-engine v0.5.0 (*)
 │                       │   ├── nsh-package v0.5.0
 │                       │   │   └── nsh-engine v0.5.0 (*)
 │                       │   ├── nsh-platform-apple v0.5.0 (*)
 │                       │   ├── nsh-platform-macos v0.5.0 (*)
-│                       │   ├── nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
-│                       │   │   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
-│                       │   ├── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│                       │   ├── nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
+│                       │   │   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
+│                       │   ├── nsh-starter v0.1.0 (~/fo/nsh-starter)
 │                       │   └── nsh-testing v0.5.0 (*)
-│                       └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│                       └── nsh-starter v0.1.0 (~/fo/nsh-starter)
 │   │       │       ├── nsh-js v0.5.0 (*)
 │   │       │           └── nsh-js v0.5.0 (*)
-│   │       └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│   │       └── nsh-starter v0.1.0 (~/fo/nsh-starter)
 │   ├── nsh-base v0.5.0 (*)
-│   ├── nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form) (*)
+│   ├── nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form) (*)
 │   └── nsh-testing v0.5.0 (*)
     │       ├── nsh-base v0.5.0 (*)
     │           └── nsh-base v0.5.0 (*)
@@ -226,7 +226,7 @@ note: pass `--verbose` to see 2 unchanged dependencies behind latest
 ├── nsh-core v0.5.0 (*)
         └── nsh-base v0.5.0 (*)
     │   ├── nsh-core v0.5.0 (*)
-│       └── nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query) (*)
+│       └── nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query) (*)
 ├── nsh-package v0.5.0 (*)
 ├── nsh-core v0.5.0 (*)
 └── nsh-macros v0.5.0 (proc-macro) (*)
@@ -245,11 +245,11 @@ note: pass `--verbose` to see 2 unchanged dependencies behind latest
 ├── nsh-js v0.5.0 (*)
 ├── nsh-platform-apple v0.5.0 (*)
 ├── nsh-platform-macos v0.5.0 (*)
-├── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+├── nsh-starter v0.1.0 (~/fo/nsh-starter)
 ├── nsh-testing v0.5.0 (*)
 │   ├── nsh-core v0.5.0 (*)
 │   ├── nsh-base v0.5.0 (*)
-│   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
     └── nsh-core v0.5.0 (*)
 ├── nsh-base v0.5.0 (*)
 ├── nsh-core v0.5.0 (*)
@@ -261,7 +261,7 @@ note: pass `--verbose` to see 2 unchanged dependencies behind latest
 │   ├── nsh-core v0.5.0 (*)
 │   ├── nsh-js v0.5.0 (*)
 │   ├── nsh-package v0.5.0 (*)
-│   ├── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│   ├── nsh-starter v0.1.0 (~/fo/nsh-starter)
 │   ├── nsh-updater v0.5.0 (*)
     ├── nsh-base v0.5.0 (*)
     ├── nsh-core v0.5.0 (*)
@@ -270,7 +270,7 @@ note: pass `--verbose` to see 2 unchanged dependencies behind latest
     ├── nsh-package v0.5.0 (*)
     ├── nsh-platform-apple v0.5.0 (*)
     ├── nsh-platform-macos v0.5.0 (*)
-    ├── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+    ├── nsh-starter v0.1.0 (~/fo/nsh-starter)
     ├── nsh-updater v0.5.0 (*)
 │               ├── nsh-core v0.5.0 (*)
 │               ├── nsh-js v0.5.0 (*)
@@ -287,28 +287,28 @@ note: pass `--verbose` to see 2 unchanged dependencies behind latest
 --- tree -i nsh-core
 nsh-core v0.5.0
 ├── nsh-base v0.5.0
-│   ├── nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
-│   │   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│   ├── nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
+│   │   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
 │   ├── nsh-platform-macos v0.5.0
-│   │   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
-│   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│   │   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
+│   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
 ├── nsh-engine v0.5.0
 │   ├── nsh-platform-apple v0.5.0
 │   │   └── nsh-platform-macos v0.5.0 (*)
 │   ├── nsh-platform-macos v0.5.0 (*)
 │   └── nsh-testing v0.5.0
 │       [dev-dependencies]
-│       └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+│       └── nsh-starter v0.1.0 (~/fo/nsh-starter)
 │   [dev-dependencies]
-│   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
-├── nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form) (*)
+│   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
+├── nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form) (*)
 ├── nsh-js v0.5.0
 │   └── nsh-engine v0.5.0 (*)
 ├── nsh-package v0.5.0
 │   └── nsh-engine v0.5.0 (*)
 ├── nsh-platform-apple v0.5.0 (*)
 ├── nsh-platform-macos v0.5.0 (*)
-├── nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
-│   └── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
-├── nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+├── nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
+│   └── nsh-starter v0.1.0 (~/fo/nsh-starter)
+├── nsh-starter v0.1.0 (~/fo/nsh-starter)
 └── nsh-testing v0.5.0 (*)

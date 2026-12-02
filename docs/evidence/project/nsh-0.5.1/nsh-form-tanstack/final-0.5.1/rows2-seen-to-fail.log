@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/.worktrees/nsh-form-tanstack/packages/nsh-form
+$ cd ~/fo/.worktrees/nsh-form-tanstack/packages/nsh-form
 $ nsh test tests/rows2.test.tsx
 # 2026-11-17 06:57:20 nsh=nsh 0.5.1 (224d9a7)
 ✓ bundled App.tsx (244751 B in 20.2 ms)

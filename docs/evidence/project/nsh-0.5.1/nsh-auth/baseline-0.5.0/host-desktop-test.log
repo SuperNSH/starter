@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-auth/examples/host-desktop
+$ cd ~/fo/nsh-auth/examples/host-desktop
 $ cargo test --no-fail-fast
 # 2026-11-17 05:13:41 nsh=nsh 0.5.1 (224d9a7)
    Compiling unicode-ident v1.0.27
@@ -100,13 +100,13 @@ $ cargo test --no-fail-fast
    Compiling nsh-core v0.5.0
    Compiling nsh-engine v0.5.0
    Compiling nsh-base v0.5.0
-   Compiling nsh-auth v0.1.0 (/Users/hmziq/fo/nsh-auth/crates/nsh-auth)
-   Compiling nsh-http v0.1.0 (/Users/hmziq/fo/nsh-http/crates/nsh-http)
-   Compiling nsh-auth-keyring v0.1.0 (/Users/hmziq/fo/nsh-auth/crates/nsh-auth-keyring)
+   Compiling nsh-auth v0.1.0 (~/fo/nsh-auth/crates/nsh-auth)
+   Compiling nsh-http v0.1.0 (~/fo/nsh-http/crates/nsh-http)
+   Compiling nsh-auth-keyring v0.1.0 (~/fo/nsh-auth/crates/nsh-auth-keyring)
    Compiling nsh-platform-apple v0.5.0
    Compiling nsh-testing v0.5.0
    Compiling nsh-platform-macos v0.5.0
-   Compiling host-desktop v0.1.0 (/Users/hmziq/fo/nsh-auth/examples/host-desktop)
+   Compiling host-desktop v0.1.0 (~/fo/nsh-auth/examples/host-desktop)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 21s
      Running unittests src/lib.rs (target/debug/deps/host_desktop-8627151f855e633e)
 

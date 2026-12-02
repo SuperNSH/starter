@@ -310,7 +310,7 @@ $ (cd .) cargo test
    Compiling nsh-base v0.4.0
    Compiling nsh-engine v0.4.0
    Compiling nsh-testing v0.4.0
-   Compiling nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
+   Compiling nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 25m 06s
      Running unittests src/lib.rs (target/debug/deps/nsh_form-692f9959cc1ceeab)
 

@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-firebase
+$ cd ~/fo/nsh-firebase
 $ bash scripts/gate-tsx.sh tests/perf-app.tsx tests/perf.test.tsx
 # 2026-11-17 01:30:22 nsh=nsh 0.5.1 (224d9a7)
 ✓ built App.tsx into .nsh/out (16.4 KB js, 39.8 KB bytecode, 5ms)

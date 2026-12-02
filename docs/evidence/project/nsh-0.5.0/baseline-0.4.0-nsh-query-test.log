@@ -266,7 +266,7 @@ $ (cd .) cargo test
    Compiling nsh-core v0.4.0
    Compiling nsh-package v0.4.0
    Compiling nsh-js v0.4.0
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
    Compiling nsh-engine v0.4.0
    Compiling nsh-testing v0.4.0
     Finished `test` profile [unoptimized + debuginfo] target(s) in 8m 57s

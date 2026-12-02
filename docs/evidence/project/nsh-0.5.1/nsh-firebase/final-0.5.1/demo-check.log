@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-firebase/examples/demo
+$ cd ~/fo/nsh-firebase/examples/demo
 $ nsh check App.tsx
 # 2026-11-17 04:27:50 nsh=nsh 0.5.1 (224d9a7)
 src/screens/auth.tsx(38,27): error TS2558: Expected 12 type arguments, but got 1.

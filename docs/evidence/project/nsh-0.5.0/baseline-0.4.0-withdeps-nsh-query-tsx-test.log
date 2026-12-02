@@ -1,4 +1,4 @@
-$ (cd /Users/hmziq/fo/nsh-query/packages/nsh-query) /opt/homebrew/bin/nsh test
+$ (cd ~/fo/nsh-query/packages/nsh-query) /opt/homebrew/bin/nsh test
 ✓ bundled App.tsx (278333 B in 18.7 ms)
 ✓ tests/access.test.tsx › a capability refusal (ERR_ACCESS_DENIED) reaches query.error, and does not retry forever (34ms)
 ✓ tests/access.test.tsx › persistence: a query restored from Storage after reopening with the same storage option (13ms)

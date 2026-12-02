@@ -1,4 +1,4 @@
-$ (cd /Users/hmziq/fo/nsh-starter/packages/remote-screen) /Users/hmziq/.nsh/bin/nsh test
+$ (cd ~/fo/nsh-starter/packages/remote-screen) ~/.nsh/bin/nsh test
 warn the status bar is not granted: add `"statusBar": true` to capabilities in nsh.json
 ✗ App.test.tsx › the dashboard loads its metrics over the stubbed API (29ms)
     building App.tsx failed

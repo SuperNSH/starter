@@ -1,4 +1,4 @@
-$ /Users/hmziq/.nsh/bin/nsh test App.test.tsx
+$ ~/.nsh/bin/nsh test App.test.tsx
 ✓ built the Rust crate nsh-starter (279ms)
 ✓ built the headless runner of nsh-starter (5.0s, 1 warning: -v shows it)
 warn the status bar is not granted: add `"statusBar": true` to capabilities in nsh.json

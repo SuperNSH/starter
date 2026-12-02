@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-form/examples/demo
+$ cd ~/fo/nsh-form/examples/demo
 $ nsh check App.tsx
 # 2026-11-17 00:24:24 nsh=nsh 0.5.1 (224d9a7)
 App.tsx(10,27): error TS2558: Expected 12 type arguments, but got 1.

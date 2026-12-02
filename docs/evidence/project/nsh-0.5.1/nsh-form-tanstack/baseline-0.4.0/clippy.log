@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/.worktrees/nsh-form-tanstack
+$ cd ~/fo/.worktrees/nsh-form-tanstack
 $ cargo clippy --all-targets -- -D warnings
 # 2026-11-17 03:04:51 nsh=nsh 0.5.1 (224d9a7)
    Compiling proc-macro2 v1.0.107
@@ -330,6 +330,6 @@ $ cargo clippy --all-targets -- -D warnings
     Checking nsh-base v0.4.0
     Checking nsh-engine v0.4.0
     Checking nsh-testing v0.4.0
-    Checking nsh-form v0.1.0 (/Users/hmziq/fo/.worktrees/nsh-form-tanstack/crates/nsh-form)
+    Checking nsh-form v0.1.0 (~/fo/.worktrees/nsh-form-tanstack/crates/nsh-form)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 34.83s
 # exit 0 (390s)

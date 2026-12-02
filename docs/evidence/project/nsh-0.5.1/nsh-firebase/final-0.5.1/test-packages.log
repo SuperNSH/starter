@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-firebase
+$ cd ~/fo/nsh-firebase
 $ bash scripts/test-packages.sh
 # 2026-11-17 04:12:39 nsh=nsh 0.5.1 (224d9a7)
 == gate: tests/core-app.tsx tests/core.test.tsx

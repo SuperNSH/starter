@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-firebase
+$ cd ~/fo/nsh-firebase
 $ cargo clippy --all-targets -- -D warnings
 # 2026-11-17 00:22:02 nsh=nsh 0.5.1 (224d9a7)
     Blocking waiting for file lock on package cache
@@ -268,7 +268,7 @@ $ cargo clippy --all-targets -- -D warnings
     Checking wnaf v0.14.1
    Compiling toml_parser v1.1.5+spec-1.1.0
     Checking event-listener-strategy v0.5.4
-    Checking nsh-firebase-core v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-core)
+    Checking nsh-firebase-core v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-core)
     Checking spki v0.8.1
     Checking sec1 v0.8.1
    Compiling relative-path v2.0.3
@@ -367,10 +367,10 @@ $ cargo clippy --all-targets -- -D warnings
     Checking unicode-id v0.3.7
     Checking str_indices v0.4.4
     Checking parking_lot v0.12.5
-    Checking nsh-firebase-auth v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-auth)
-    Checking nsh-firebase-storage v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-storage)
+    Checking nsh-firebase-auth v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-auth)
+    Checking nsh-firebase-storage v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-storage)
     Checking tendril v0.4.3
-    Checking nsh-firebase-analytics v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-analytics)
+    Checking nsh-firebase-analytics v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-analytics)
     Checking nsh-js v0.5.0
     Checking hashbrown v0.15.5
     Checking onig v6.5.3
@@ -382,28 +382,28 @@ $ cargo clippy --all-targets -- -D warnings
     Checking ropey v1.6.1
     Checking string_cache v0.8.9
     Checking markdown v1.0.0
-    Checking nsh-firebase-perf v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-perf)
-    Checking nsh-firebase-messaging v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-messaging)
+    Checking nsh-firebase-perf v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-perf)
+    Checking nsh-firebase-messaging v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-messaging)
     Checking freeoxide-gpui-form-core v0.11.0
     Checking nsh-engine v0.5.0
     Checking gpui-query v0.3.1
     Checking imara-diff v0.2.0
-    Checking nsh-firebase-functions v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-functions)
-    Checking nsh-firebase-installations v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-installations)
+    Checking nsh-firebase-functions v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-functions)
+    Checking nsh-firebase-installations v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-installations)
     Checking syntect v5.3.0
-    Checking nsh-firebase-firestore v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-firestore)
-    Checking nsh-firebase-crashlytics v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-crashlytics)
-    Checking nsh-firebase-app-check v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-app-check)
+    Checking nsh-firebase-firestore v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-firestore)
+    Checking nsh-firebase-crashlytics v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-crashlytics)
+    Checking nsh-firebase-app-check v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-app-check)
    Compiling markup5ever v0.12.1
-    Checking nsh-firebase-remote-config v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-remote-config)
+    Checking nsh-firebase-remote-config v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-remote-config)
     Checking nsh-testing v0.5.0
-    Checking nsh-firebase-database v0.1.0 (/Users/hmziq/fo/nsh-firebase/crates/nsh-firebase-database)
-    Checking nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+    Checking nsh-firebase-database v0.1.0 (~/fo/nsh-firebase/crates/nsh-firebase-database)
+    Checking nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Checking two-face v0.4.5
     Checking xml5ever v0.18.1
     Checking markup5ever_rcdom v0.3.0
     Checking nsh-base v0.5.0
-    Checking nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
-    Checking demo-rs v0.1.0 (/Users/hmziq/fo/nsh-firebase/examples/demo-rs)
+    Checking nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
+    Checking demo-rs v0.1.0 (~/fo/nsh-firebase/examples/demo-rs)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 6m 04s
 # exit 0 (365s)

@@ -1,4 +1,4 @@
-$ cargo test --no-fail-fast (nsh=/Users/hmziq/.local/bin/nsh nsh 0.5.0 (f4d68f7))
+$ cargo test --no-fail-fast (nsh=~/.local/bin/nsh nsh 0.5.0 (f4d68f7))
    Compiling const-oid v0.10.3
    Compiling syn v2.0.119
    Compiling syn v3.0.10
@@ -174,15 +174,15 @@ $ cargo test --no-fail-fast (nsh=/Users/hmziq/.local/bin/nsh nsh 0.5.0 (f4d68f7)
    Compiling quickjs-jit v0.14.2
    Compiling nsh-package v0.5.0
    Compiling nsh-base v0.5.0
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
    Compiling quickjs-jit-stdlib v0.14.2
    Compiling nsh-js v0.5.0
-   Compiling nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
+   Compiling nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
    Compiling nsh-engine v0.5.0
    Compiling nsh-platform-apple v0.5.0
    Compiling nsh-testing v0.5.0
    Compiling nsh-platform-macos v0.5.0
-   Compiling nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+   Compiling nsh-starter v0.1.0 (~/fo/nsh-starter)
 warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default

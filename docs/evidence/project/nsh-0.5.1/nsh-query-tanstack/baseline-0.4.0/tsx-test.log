@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/.worktrees/nsh-query-tanstack/packages/nsh-query
+$ cd ~/fo/.worktrees/nsh-query-tanstack/packages/nsh-query
 $ /opt/homebrew/bin/nsh test
 # 2026-11-17 03:04:47 nsh=nsh 0.5.1 (224d9a7)
 ✓ bundled App.tsx (278333 B in 13.6 ms)

@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/.worktrees/nsh-form-tanstack
+$ cd ~/fo/.worktrees/nsh-form-tanstack
 $ cargo clippy --all-targets --all-features -- -D warnings
 # 2026-11-17 03:11:21 nsh=nsh 0.5.1 (224d9a7)
    Compiling memchr v2.8.3
@@ -32,7 +32,7 @@ $ cargo clippy --all-targets --all-features -- -D warnings
    Compiling phonenumber v0.3.10+9.0.33
     Checking freeoxide-gpui-form-core v0.11.0
    Compiling quickjs-jit-sys v0.14.1
-    Checking nsh-form v0.1.0 (/Users/hmziq/fo/.worktrees/nsh-form-tanstack/crates/nsh-form)
+    Checking nsh-form v0.1.0 (~/fo/.worktrees/nsh-form-tanstack/crates/nsh-form)
     Checking quickjs-jit-core v0.14.1
    Compiling quickjs-jit-macro v0.14.1
     Checking quickjs-jit v0.14.1

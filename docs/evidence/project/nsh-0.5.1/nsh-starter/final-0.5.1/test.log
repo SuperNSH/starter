@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-starter
+$ cd ~/fo/nsh-starter
 $ cargo test --no-fail-fast
 # 2026-11-17 06:00:30 nsh=nsh 0.5.1 (224d9a7)
     Blocking waiting for file lock on package cache
@@ -29,13 +29,13 @@ $ cargo test --no-fail-fast
    Compiling nsh-js v0.5.1
    Compiling nsh-package v0.5.1
    Compiling nsh-base v0.5.1
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
    Compiling nsh-engine v0.5.1
    Compiling nsh-platform-apple v0.5.1
    Compiling nsh-testing v0.5.1
-   Compiling nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
+   Compiling nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
    Compiling nsh-platform-macos v0.5.1
-   Compiling nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+   Compiling nsh-starter v0.1.0 (~/fo/nsh-starter)
 warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default

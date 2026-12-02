@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-http
+$ cd ~/fo/nsh-http
 $ cargo test --manifest-path examples/demo-rs/Cargo.toml --no-fail-fast -- --include-ignored
 # 2026-11-17 06:52:37 nsh=nsh 0.5.1 (224d9a7)
    Compiling ring v0.17.14
@@ -29,12 +29,12 @@ $ cargo test --manifest-path examples/demo-rs/Cargo.toml --no-fail-fast -- --inc
    Compiling nsh-js v0.5.1
    Compiling nsh-package v0.5.1
    Compiling nsh-base v0.5.1
-   Compiling nsh-http v0.1.0 (/Users/hmziq/fo/nsh-http/crates/nsh-http)
+   Compiling nsh-http v0.1.0 (~/fo/nsh-http/crates/nsh-http)
    Compiling nsh-engine v0.5.1
    Compiling nsh-platform-apple v0.5.1
    Compiling nsh-testing v0.5.1
    Compiling nsh-platform-macos v0.5.1
-   Compiling nsh-app-demo-rs v0.1.0 (/Users/hmziq/fo/nsh-http/examples/demo-rs)
+   Compiling nsh-app-demo-rs v0.1.0 (~/fo/nsh-http/examples/demo-rs)
 warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
   |
   = note: `#[warn(linker_messages)]` on by default

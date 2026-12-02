@@ -36,7 +36,7 @@ $ cargo test --all-features --no-fail-fast
    Compiling nsh-base v0.5.0
    Compiling quickjs-jit-core v0.14.2
    Compiling quickjs-jit-macro v0.14.2
-   Compiling nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
+   Compiling nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
    Compiling quickjs-jit v0.14.2
    Compiling quickjs-jit-stdlib v0.14.2
    Compiling nsh-js v0.5.0

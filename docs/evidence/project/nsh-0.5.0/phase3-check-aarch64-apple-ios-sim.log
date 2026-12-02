@@ -219,13 +219,13 @@ warning: (arm64) deps/libversion_check-5136faba293a8a1a.rlib(version_check-5136f
     Checking tokio-tungstenite v0.28.0
     Checking nsh-core v0.5.0
     Checking nsh-engine v0.5.0
-    Checking nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+    Checking nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Checking onig v6.5.3
     Checking syntect v5.3.0
     Checking two-face v0.4.5
     Checking nsh-base v0.5.0
     Checking nsh-platform-ios v0.5.0
-    Checking nsh-form v0.1.0 (/Users/hmziq/fo/nsh-form/crates/nsh-form)
-    Checking nsh-starter v0.1.0 (/Users/hmziq/fo/nsh-starter)
+    Checking nsh-form v0.1.0 (~/fo/nsh-form/crates/nsh-form)
+    Checking nsh-starter v0.1.0 (~/fo/nsh-starter)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 10m 21s
 [exit 0]

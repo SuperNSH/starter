@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-query
+$ cd ~/fo/nsh-query
 $ cargo test
 # 2026-11-17 03:04:40 nsh=nsh 0.5.1 (224d9a7)
    Compiling ring v0.17.14
@@ -23,7 +23,7 @@ $ cargo test
    Compiling quickjs-jit-stdlib v0.14.2
    Compiling nsh-js v0.5.1
    Compiling nsh-package v0.5.1
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
    Compiling nsh-engine v0.5.1
    Compiling nsh-testing v0.5.1
     Finished `test` profile [unoptimized + debuginfo] target(s) in 28.66s

@@ -1,6 +1,6 @@
 $ cargo test --all-features --no-fail-fast
    Compiling gpui-query-http v0.1.0
-   Compiling nsh-query v0.1.0 (/Users/hmziq/fo/nsh-query/crates/nsh-query)
+   Compiling nsh-query v0.1.0 (~/fo/nsh-query/crates/nsh-query)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 01s
      Running unittests src/lib.rs (target/debug/deps/nsh_query-515abad5fc681398)
 

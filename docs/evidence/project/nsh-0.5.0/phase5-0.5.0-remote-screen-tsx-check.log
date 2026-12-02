@@ -1,4 +1,4 @@
-$ (cd /Users/hmziq/fo/nsh-starter/packages/remote-screen) /Users/hmziq/.nsh/bin/nsh check
+$ (cd ~/fo/nsh-starter/packages/remote-screen) ~/.nsh/bin/nsh check
 src/Dashboard.tsx(2,23): error TS2305: Module '"nsh-query"' has no exported member 'noRetries'.
 src/Dashboard.tsx(9,5): error TS2769: No overload matches this call.
   The last overload gave the following error.

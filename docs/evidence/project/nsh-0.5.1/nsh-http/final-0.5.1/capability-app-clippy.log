@@ -1,4 +1,4 @@
-$ cd /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app
+$ cd ~/fo/nsh-http/crates/nsh-http/tests/capability-app
 $ cargo clippy --all-targets -- -D warnings
 # 2026-11-17 06:53:33 nsh=nsh 0.5.1 (224d9a7)
    Compiling ring v0.17.14
@@ -19,9 +19,9 @@ $ cargo clippy --all-targets -- -D warnings
     Checking nsh-core v0.5.1
     Checking nsh-engine v0.5.1
     Checking nsh-base v0.5.1
-    Checking nsh-http v0.1.0 (/Users/hmziq/fo/nsh-http/crates/nsh-http)
+    Checking nsh-http v0.1.0 (~/fo/nsh-http/crates/nsh-http)
     Checking nsh-platform-macos v0.5.1
-    Checking nsh-app-capability v0.1.0 (/Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app)
+    Checking nsh-app-capability v0.1.0 (~/fo/nsh-http/crates/nsh-http/tests/capability-app)
 error: using `clone` on type `Signal<Vec<String>>` which implements the `Copy` trait
   --> src/lib.rs:90:21
    |

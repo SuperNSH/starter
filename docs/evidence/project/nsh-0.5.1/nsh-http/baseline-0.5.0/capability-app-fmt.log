@@ -1,7 +1,7 @@
-$ cd /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app
+$ cd ~/fo/nsh-http/crates/nsh-http/tests/capability-app
 $ cargo fmt --all -- --check
 # 2026-11-17 00:17:39 nsh=nsh 0.5.1 (224d9a7)
-Diff in /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs:3:
+Diff in ~/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs:3:
  //! `lines`; the TSX test reads them. Port comes from ECHO_PORT, else the echo
  //! server's `.runtime.json`.
  
@@ -11,7 +11,7 @@ Diff in /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs
  use nsh_http::{CallOptions, HttpClient};
  
  #[native_module("capability-app/native")]
-Diff in /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs:60:
+Diff in ~/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs:60:
      let undeclared = format!("http://localhost:{port}/health");
      match fetch(HttpRequest::get(undeclared.clone())).await {
          Ok(response) => {
@@ -27,7 +27,7 @@ Diff in /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs
          }
          Err(message) => note(&lines, format!("D2 undeclared-host: Err {message}")).await,
      }
-Diff in /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs:68:
+Diff in ~/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs:68:
      // D3: the redirect hop — /redirect/refused answers 302 to
      // http://refused.invalid/next, a host no test app declares. The engine
      // re-checks every hop where it enforces grants.
@@ -46,7 +46,7 @@ Diff in /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs
          }
          Err(error) => match error {
              nsh_http::Error::RefusedByCapability { message } => {
-Diff in /Users/hmziq/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs:92:
+Diff in ~/fo/nsh-http/crates/nsh-http/tests/capability-app/src/lib.rs:92:
          .flex_1()
          .bg(move || theme().background)
          .text_color(move || theme().foreground)
