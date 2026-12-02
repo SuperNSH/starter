@@ -152,7 +152,7 @@ fn page_header(route: Route) -> impl IntoElement {
             ))
         })
         .child(
-            text(route.title())
+            text(move || route.title())
                 .flex_1()
                 .px_1()
                 .text_size(px(13.0))

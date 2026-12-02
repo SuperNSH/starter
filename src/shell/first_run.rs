@@ -53,45 +53,48 @@ pub fn first_run_page(on_complete: impl Fn() + 'static) -> NavPage {
             Err(err) => errors::report_error(err),
         }
     };
-    nav_page().title("Welcome").header(header("Welcome")).child(
-        scroll().flex_1().child(
-            view()
-                .flex_1()
-                .p_safe_area()
-                .p_6()
-                .justify_center()
-                .gap_6()
-                .child(
-                    view()
-                        .gap_2()
-                        .child(
-                            text("Welcome to nsh-starter")
-                                .text_xl()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_color(move || theme().foreground),
-                        )
-                        .child(
-                            text(
-                                "A starting point for a real app: navigation, forms, data, \
-                                     and the platform underneath. You can change everything.",
+    nav_page()
+        .title(rust_i18n::t!("shell.first_run.title").to_string())
+        .header(header(rust_i18n::t!("shell.first_run.title").to_string()))
+        .child(
+            scroll().flex_1().child(
+                view()
+                    .flex_1()
+                    .p_safe_area()
+                    .p_6()
+                    .justify_center()
+                    .gap_6()
+                    .child(
+                        view()
+                            .gap_2()
+                            .child(
+                                text("Welcome to nsh-starter")
+                                    .text_xl()
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_color(move || theme().foreground),
                             )
-                            .text_sm()
-                            .text_color(move || theme().muted_foreground),
-                        ),
-                )
-                .child(
-                    view()
-                        .gap_2()
-                        .child(
-                            text("What should we call you?")
+                            .child(
+                                text(
+                                    "A starting point for a real app: navigation, forms, data, \
+                                     and the platform underneath. You can change everything.",
+                                )
                                 .text_sm()
-                                .text_color(move || theme().foreground),
-                        )
-                        .child(name_field(name)),
-                )
-                .child(crate::ui::button::button("Get started", get_started)),
-        ),
-    )
+                                .text_color(move || theme().muted_foreground),
+                            ),
+                    )
+                    .child(
+                        view()
+                            .gap_2()
+                            .child(
+                                text("What should we call you?")
+                                    .text_sm()
+                                    .text_color(move || theme().foreground),
+                            )
+                            .child(name_field(name)),
+                    )
+                    .child(crate::ui::button::button("Get started", get_started)),
+            ),
+        )
 }
 
 /// The display-name field over `ui`'s frame; the flow's own bits are the
@@ -104,7 +107,7 @@ fn name_field(name: Signal<String>) -> Input {
 
 /// The page's header on platforms without a system one (desktops and the
 /// web); iOS and Android draw theirs from the page's title.
-fn header(title: &'static str) -> impl IntoElement {
+fn header(title: String) -> impl IntoElement {
     view()
         .h(px(52.0))
         .flex_row()

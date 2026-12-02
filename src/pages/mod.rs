@@ -25,6 +25,7 @@ use std::sync::LazyLock;
 
 use crate::routes::{Page, Route};
 use crate::showcase;
+use crate::store::locale;
 use crate::store::nav;
 
 impl Route {
@@ -45,9 +46,11 @@ impl Route {
     /// The screen's title, with the id when the route carries one
     /// ("Data item 3").
     pub fn title(self) -> String {
+        let page = self.page();
+        let title = locale::page_title(page.key, page.title);
         match self.id() {
-            Some(id) => format!("{} {id}", self.page().title),
-            None => self.page().title.to_owned(),
+            Some(id) => format!("{title} {id}"),
+            None => title.to_owned(),
         }
     }
 }

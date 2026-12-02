@@ -57,6 +57,31 @@ pub fn text(key: &'static str) -> impl Fn() -> String {
     }
 }
 
+/// A screen's title in the app language: the string under
+/// `<page_key>.page_title`, or `fallback` when no language has one. Each
+/// language's title is made once and kept. Tracked.
+pub fn page_title(page_key: &str, fallback: &'static str) -> &'static str {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, PoisonError};
+
+    static KEPT: Mutex<Option<HashMap<(String, String), &'static str>>> = Mutex::new(None);
+    app_locale();
+    let key = format!("{page_key}.page_title");
+    let code = rust_i18n::locale().to_string();
+    let mut kept = KEPT.lock().unwrap_or_else(PoisonError::into_inner);
+    *kept
+        .get_or_insert_with(HashMap::new)
+        .entry((code, key.clone()))
+        .or_insert_with(|| {
+            let found = t!(key.as_str()).to_string();
+            if found.ends_with(&key) {
+                fallback
+            } else {
+                Box::leak(found.into_boxed_str())
+            }
+        })
+}
+
 /// The strings under `keys`, as the `'static` list a control with fixed
 /// labels takes (`ui::tabs::tab_bar`). Tracked: called inside `dynamic`,
 /// it rebuilds the control in a new language. Each language's list is

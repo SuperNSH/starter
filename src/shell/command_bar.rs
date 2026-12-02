@@ -11,6 +11,7 @@ use rust_i18n::t;
 use crate::native::command_bar::BRIDGE;
 use crate::pages;
 use crate::shell::{commands as shell_commands, palette};
+use crate::store::locale;
 
 /// The command bar replaces the in-app palette here.
 pub fn available() -> bool {
@@ -47,7 +48,7 @@ fn commands() -> Vec<Command> {
         .map(|route| route.page())
         .map(|page| Command {
             id: page.key.to_owned(),
-            title: page.title.to_owned(),
+            title: locale::page_title(page.key, page.title).to_owned(),
             group: go_to.clone(),
             symbol: page.symbol,
             shortcut: String::new(),

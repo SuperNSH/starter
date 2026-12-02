@@ -65,7 +65,7 @@ fn section_label(key: &'static str) -> impl IntoElement {
 fn tile(route: Route) -> AnyElement {
     let page = route.page();
     nav_tile(
-        page.title,
+        locale::page_title(page.key, page.title),
         page.summary,
         &format!("page-{}", page.key),
         move || nav::open(route),

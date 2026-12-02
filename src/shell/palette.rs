@@ -64,7 +64,13 @@ pub fn items() -> (Vec<CommandItem>, HashMap<String, String>) {
     let mut items: Vec<CommandItem> = pages::sidebar()
         .iter()
         .filter(|route| **route != Route::Home)
-        .map(|route| CommandItem::new(route.page().key, route.page().title).group(go_to.clone()))
+        .map(|route| {
+            CommandItem::new(
+                route.page().key,
+                locale::page_title(route.page().key, route.page().title),
+            )
+            .group(go_to.clone())
+        })
         .collect();
     let mut notes = HashMap::new();
     for command in commands::actions() {

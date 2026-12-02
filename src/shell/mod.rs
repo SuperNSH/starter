@@ -117,11 +117,14 @@ fn phone_shell() -> AnyElement {
                 .left_0()
                 .right_0()
                 .bottom_0()
-                .style_when(move || nav::current().parent().is_some(), |s| {
-                    s.opacity(0.0)
-                        .translate_y(relative(1.0))
-                        .pointer_events(nsh_core::PointerEvents::None)
-                })
+                .style_when(
+                    move || nav::current().parent().is_some(),
+                    |s| {
+                        s.opacity(0.0)
+                            .translate_y(relative(1.0))
+                            .pointer_events(nsh_core::PointerEvents::None)
+                    },
+                )
                 .child(
                     when(
                         || os() == nsh_core::platform::Os::Android,
@@ -130,7 +133,7 @@ fn phone_shell() -> AnyElement {
                                 tabs.iter()
                                     .map(|route| route.page())
                                     .map(|page| ThemedTab {
-                                        label: page.title,
+                                        label: locale::page_title(page.key, page.title),
                                         svg: page.icon,
                                         test_id: format!("tab-{}", page.key),
                                     })
@@ -146,7 +149,12 @@ fn phone_shell() -> AnyElement {
                             tabs.iter()
                                 .map(|route| route.page())
                                 // The symbol is an SF Symbol: iOS's bar only.
-                                .map(|page| tab_item(page.title, ios.then_some(page.symbol)))
+                                .map(|page| {
+                                    tab_item(
+                                        locale::page_title(page.key, page.title),
+                                        ios.then_some(page.symbol),
+                                    )
+                                })
                                 .collect::<Vec<_>>(),
                             selected,
                         )
@@ -313,7 +321,7 @@ fn sidebar_row(route: Route) -> AnyElement {
     };
     nsh_base::button()
         .on_press(move || nav::open(route))
-        .accessibility_label(page.title)
+        .accessibility_label(locale::page_title(page.key, page.title))
         .selected(selected)
         .w_full()
         .h(px(30.0))
@@ -347,7 +355,7 @@ fn sidebar_row(route: Route) -> AnyElement {
                 .child(when(
                     || !chrome::sidebar_rail(),
                     move || {
-                        text(page.title)
+                        text(move || locale::page_title(page.key, page.title).to_string())
                             .flex_1()
                             .text_size(px(13.0))
                             .font_weight(FontWeight::MEDIUM)

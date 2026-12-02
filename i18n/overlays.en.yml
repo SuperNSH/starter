@@ -386,3 +386,7 @@ remote_screen.embed.calls: "The package calls its host over host.call: it declar
 remote_screen.embed.denied: "ERR_ACCESS_DENIED - the name is not in capabilities.host."
 remote_screen.embed.host_error: "ERR_NSH_HOST_ERROR - the host has no handler for the name, or its handler threw."
 remote_screen.embed.unavailable: "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM - nothing embeds the app."
+floating.page_title: "Floating UI"
+overlays.page_title: "Overlays"
+query_lab.page_title: "Query lab"
+remote_screen.page_title: "Remote screen"

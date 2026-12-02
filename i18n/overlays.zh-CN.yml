@@ -386,3 +386,7 @@ remote_screen.embed.calls: "这个包通过 host.call 调用宿主：它声明�
 remote_screen.embed.denied: "ERR_ACCESS_DENIED - 该名称不在 capabilities.host 中。"
 remote_screen.embed.host_error: "ERR_NSH_HOST_ERROR - 宿主没有该名称的处理程序，或处理程序抛出了异常。"
 remote_screen.embed.unavailable: "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM - 没有宿主嵌入这个应用。"
+floating.page_title: "浮动界面"
+overlays.page_title: "浮层"
+query_lab.page_title: "查询实验室"
+remote_screen.page_title: "远程屏幕"
