@@ -148,12 +148,9 @@ pub(crate) fn board(stage: Stage, frames: Memo<Frame>) -> impl IntoElement {
         })
         .on_wheel(move |e: &WheelEvent| {
             let p = at(e.position);
-            let zoom_key = e.modifiers.ctrl || e.modifiers.cmd;
-            match e.delta {
-                // A mouse wheel's notches zoom, a notch a tenth.
-                WheelDelta::Lines(d) => stage.zoom_at(p, 1.1_f32.powf(-d.y)),
-                WheelDelta::Points(d) if zoom_key => stage.zoom_at(p, (-d.y.0 * 0.01).exp()),
-                WheelDelta::Points(d) => stage.pan_by((-d.x.0, -d.y.0)),
+            match wheel(e.delta, e.modifiers.ctrl || e.modifiers.cmd) {
+                Wheel::Zoom(factor) => stage.zoom_at(p, factor),
+                Wheel::Pan(by) => stage.pan_by(by),
             }
         })
         .on_pinch(move |e: &PinchEvent| stage.zoom_at(at(e.position), 1.0 + e.delta.0))
@@ -174,4 +171,36 @@ pub(crate) fn board(stage: Stage, frames: Memo<Frame>) -> impl IntoElement {
                 wave.set(1.0);
             });
         })
+}
+
+/// What a wheel turn does to the camera.
+#[derive(Debug, PartialEq)]
+enum Wheel {
+    Zoom(f32),
+    Pan((f32, f32)),
+}
+
+/// Points a mouse wheel's notch pans by.
+const LINE: f32 = 40.0;
+
+/// Ctrl or ⌘ zooms (a notch a tenth); otherwise the wheel pans, as the hint says.
+fn wheel(delta: WheelDelta, zoom_key: bool) -> Wheel {
+    match delta {
+        WheelDelta::Lines(d) if zoom_key => Wheel::Zoom(1.1_f32.powf(-d.y)),
+        WheelDelta::Lines(d) => Wheel::Pan((-d.x * LINE, -d.y * LINE)),
+        WheelDelta::Points(d) if zoom_key => Wheel::Zoom((-d.y.0 * 0.01).exp()),
+        WheelDelta::Points(d) => Wheel::Pan((-d.x.0, -d.y.0)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_mouse_wheel_pans_unless_a_zoom_key_is_held() {
+        let notch = WheelDelta::Lines(point(0.0, 1.0));
+        assert_eq!(wheel(notch, false), Wheel::Pan((-0.0, -LINE)));
+        assert!(matches!(wheel(notch, true), Wheel::Zoom(f) if f < 1.0));
+    }
 }
