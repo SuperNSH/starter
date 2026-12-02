@@ -115,6 +115,10 @@ All notable changes to this project are documented here. The format follows
 - Back no longer pops a stack in an unselected tab.
 - An unknown or misspelled capability in `nsh.json` is a build warning, not an error.
 
+## [1.0.0] - 2026-12-02
+
+NSH 0.8.0
+
 ## [0.1.0] - 2026-11-07
 
 ### Added
