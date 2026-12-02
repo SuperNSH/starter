@@ -1,6 +1,6 @@
 # Architecture
 
-nsh-starter is a [Native Shell](https://nsh.dev) (NSH) 0.7.1 application boilerplate. One Rust crate at the repo root is the app; `packages/remote-screen` is a TypeScript (TSX) feature delivered as a signed package. There is no server: `src/services/fake_api.rs` is the backend, with latency and failure switches, so the data screens run offline.
+nsh-starter is a [Native Shell](https://nsh.dev) (NSH) 0.8.0 application boilerplate. One Rust crate at the repo root is the app; `packages/remote-screen` is a TypeScript (TSX) feature delivered as a signed package. There is no server: `src/services/fake_api.rs` is the backend, with latency and failure switches, so the data screens run offline.
 
 `AGENTS.md` is the map and the rules. This file explains how the parts work together.
 
@@ -84,12 +84,12 @@ Each seam is a trait with a local implementation, so the real library replaces i
 | `services/analytics.rs`: event sink | an in-memory sink |
 | `services/monitoring.rs`: error and breadcrumb sink | an in-memory sink; `report_error` feeds it |
 
-The Sign in page calls the auth seam through `store::session`; nothing calls the HTTP or analytics seams yet: they are the places a real app plugs in. `services/logging.rs` keeps a bounded in-memory ring; `init_file` adds a log file, and the app does not call it (add the call to `startup.rs` to turn it on).
+The Sign in page calls the auth seam through `store::session`; nothing calls the HTTP or analytics seams yet: they are the places a real app plugs in. `services/logging.rs` keeps a bounded in-memory ring. File logging is on from launch: `App`'s window content calls `services::logging::init_file` first (`src/lib.rs:80-81`), before the crash hook and `startup::install()`, so a panic after that point leaves a line in `<data dir>/logs/app.log` (`logging::default_dir`, `src/services/logging.rs:155`; `app.log` at `:148`).
 
 ## What is built but not switched on
 
 - **The first-run flow** (`shell/first_run.rs`): the welcome page and its storage flag work and are tested (`tests/first_run.rs`), but `App` does not gate on it. `startup.rs` and `App` are where the gate goes.
-- **File logging**, and the HTTP and analytics seams.
+- **The HTTP and analytics seams**: no caller yet (`services/http.rs`, `services/analytics.rs`).
 
 ## i18n
 
@@ -105,7 +105,7 @@ The Sign in page calls the auth seam through `store::session`; nothing calls the
 4. **Deliver** — the app verifies with `nsh verify` semantics against its trusted root and loads the package on demand. Bytecode loads only from the app bundle, the APK or a verified package. `nsh revoke` signs a revocation list; the app shows the revocation path.
 5. **Fail closed** — host calls reject with `ERR_ACCESS_DENIED` when the capability is undeclared, `ERR_NSH_HOST_ERROR` when unhandled or thrown, and `ERR_FEATURE_UNAVAILABLE_ON_PLATFORM` with no host.
 
-Capability keys declared in `nsh.json` come from the real 0.7.1 set (`KNOWN_CAPABILITIES` in `src/services/capabilities.rs`: sixteen keys, the 0.5.0 thirteen plus `application`, `homeDir` and `share`) — kept tight. Since 0.5.0 a typo is only a warning from `nsh build` (the key is not granted), so read the build output.
+Capability keys declared in `nsh.json` come from NSH's set: `KNOWN_CAPABILITIES` in `src/services/capabilities.rs` lists the sixteen keys of `KNOWN` in `nsh-core-0.8.0/src/access.rs` (same names, same order) — kept tight. Since 0.5.0 a typo is only a warning from `nsh build` (the key is not granted), so read the build output.
 
 ## Testing
 
