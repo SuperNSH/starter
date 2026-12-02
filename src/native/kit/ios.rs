@@ -22,6 +22,7 @@ use super::{KINDS, Kind, Props};
 /// `UIControlEventValueChanged`, `UIControlEventEditingChanged`.
 const VALUE_CHANGED: usize = 1 << 12;
 const EDITING_CHANGED: usize = 1 << 17;
+const EDITING_DID_END_ON_EXIT: usize = 1 << 19;
 /// `UIControlEventPrimaryActionTriggered`.
 const PRIMARY_ACTION: usize = 1 << 13;
 
@@ -86,6 +87,12 @@ define_class!(
             };
             ivars.context.emit("change", data);
         }
+
+        #[unsafe(method(finish:))]
+        fn finish(&self, sender: &AnyObject) {
+            // SAFETY: UIResponder's documented method on the field.
+            let _: bool = unsafe { msg_send![sender, resignFirstResponder] };
+        }
     }
 );
 
@@ -149,9 +156,24 @@ impl Control {
         }
         self.built = self.props.items.clone();
         self.built_selected = self.props.selected;
+        let enabled: Vec<bool> = self
+            .props
+            .items
+            .iter()
+            .map(|item| !item.trim().is_empty())
+            .collect();
         // SAFETY: the caller's promise; UIAction, UIMenu and NSArray's
         // documented factories (iOS 14 and later).
         unsafe {
+            if !enabled.iter().any(|on| *on) {
+                let none: Option<&AnyObject> = None;
+                let view: &AnyObject = &self.view;
+                let _: () = msg_send![view, setMenu: none];
+                let _: () = msg_send![view, setEnabled: false];
+                return;
+            }
+            let view: &AnyObject = &self.view;
+            let _: () = msg_send![view, setEnabled: true];
             let mut actions: Vec<Retained<AnyObject>> = Vec::new();
             for (at, item) in self.props.items.iter().enumerate() {
                 let context = self.context.clone();
@@ -166,8 +188,15 @@ impl Control {
                     identifier: none,
                     handler: &*handler
                 ];
+                if !enabled[at] {
+                    // UIMenuElementAttributesDisabled.
+                    let _: () = msg_send![&*action, setAttributes: 1_usize];
+                }
                 // UIMenuElementStateOn.
-                if at as isize == self.props.selected.max(0) {
+                if enabled[at]
+                    && self.props.selected >= 0
+                    && at == self.props.selected as usize
+                {
                     let _: () = msg_send![&*action, setState: 1_isize];
                 }
                 actions.push(action);
@@ -179,7 +208,6 @@ impl Control {
                 count: ptrs.len()
             ];
             let menu: Retained<AnyObject> = msg_send![class(c"UIMenu"), menuWithChildren: &*list];
-            let view: &AnyObject = &self.view;
             let _: () = msg_send![view, setMenu: &*menu];
         }
     }
@@ -440,6 +468,17 @@ fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeComponent> {
         if kind == Kind::Text {
             // UITextBorderStyleRoundedRect.
             let _: () = msg_send![v, setBorderStyle: 3_isize];
+        }
+        if matches!(kind, Kind::Text | Kind::Search) {
+            // UIReturnKeyDone, UIReturnKeySearch.
+            let key: isize = if kind == Kind::Search { 6 } else { 9 };
+            let _: () = msg_send![v, setReturnKeyType: key];
+            let _: () = msg_send![
+                v,
+                addTarget: &*target,
+                action: sel!(finish:),
+                forControlEvents: EDITING_DID_END_ON_EXIT
+            ];
         }
         let events = match kind {
             Kind::GlassButton => PRIMARY_ACTION,
