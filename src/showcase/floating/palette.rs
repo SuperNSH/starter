@@ -11,8 +11,9 @@ use nsh_core::{
 
 use super::bodies::palette_body;
 use super::geometry::{self, Dock, Pos};
-use super::state::{PaletteId, TITLE_BAR};
+use super::state::{PaletteId, TITLE_BAR, fill, tr};
 use super::view::Floating;
+use crate::store::locale;
 use crate::ui::button::icon_svg_button;
 use crate::ui::controls::switch_row_with;
 use crate::ui::icons::lucide;
@@ -106,7 +107,7 @@ fn handle(f: Floating, id: PaletteId) -> impl IntoElement {
         .on_responder_release(move |_: &ResponderEvent| settle())
         .on_responder_terminate(move |_: &ResponderEvent| settle())
         .child(
-            text(id.title())
+            text(locale::text(id.title_key()))
                 .text_sm()
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(move || theme().foreground),
@@ -197,7 +198,8 @@ pub(crate) fn popped_window(f: Floating, id: PaletteId) -> impl IntoElement {
     desktop_window()
         .id(format!("floating-{}", id.slug()))
         .kind(WindowKind::Panel)
-        .title(id.title().to_owned())
+        // The system draws the title once, in the language at opening.
+        .title(tr(id.title_key()))
         .default_size(size(px(body.w + 24.0), px(body.h + 24.0)))
         .attributes(attributes)
         .open(move || f.is_popped(id))
@@ -221,36 +223,37 @@ pub(crate) fn popped_window(f: Floating, id: PaletteId) -> impl IntoElement {
 /// app's windows, applied live to the open ones.
 pub(crate) fn window_switches(f: Floating) -> impl IntoElement {
     let state = move || {
-        let through = if f.click_through.get() {
-            "presses pass through"
+        let through = tr(if f.click_through.get() {
+            "floating.windows.through"
         } else {
-            "take presses"
-        };
-        let level = if f.on_top.get() {
-            "above every app"
+            "floating.windows.take"
+        });
+        let level = tr(if f.on_top.get() {
+            "floating.windows.every_app"
         } else {
-            "above this app"
-        };
-        format!("Popped-out windows: {through}, {level}")
+            "floating.windows.this_app"
+        });
+        fill(
+            "floating.windows.state",
+            &[("through", &through), ("level", &level)],
+        )
     };
     view()
         .flex_col()
         .gap_2()
         .max_w(px(480.0))
         .child(switch_row_with(
-            "Click-through",
+            locale::text("floating.windows.click_through"),
             move || f.click_through.get(),
             move |on| f.click_through.set(on),
             "Click-through",
         ))
         .child(switch_row_with(
-            "Always on top",
+            locale::text("floating.windows.on_top"),
             move || f.on_top.get(),
             move |on| f.on_top.set(on),
             "Always on top",
         ))
         .child(view().test_id("floating-windows").child(muted(state)))
-        .child(muted(
-            "A click-through window cannot be pressed, so switch it back here to use its palette again.",
-        ))
+        .child(muted(locale::text("floating.windows.note")))
 }

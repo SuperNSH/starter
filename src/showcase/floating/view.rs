@@ -11,7 +11,10 @@ use super::bodies::palette_body;
 use super::geometry::{self, Extent};
 use super::paint::paint_canvas;
 use super::palette::{floating_palette, popped_window, window_switches};
-use super::state::{LAYERS, Layout, Paint, PaletteId, SWATCHES, load_layout, save_layout};
+use super::state::{
+    LAYER_KEYS, Layout, Paint, PaletteId, SWATCH_KEYS, fill, load_layout, save_layout, tr,
+};
+use crate::store::locale;
 use crate::ui;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with, choice_button};
 
@@ -113,7 +116,7 @@ fn toolbar(f: Floating) -> impl IntoElement {
         .gap_2()
         .children(PaletteId::ALL.map(|id| {
             choice_button(
-                id.title(),
+                locale::text(id.title_key()),
                 toolbar_name(id),
                 move || !compact() && f.layout.with(|l| l.get(id).open),
                 false,
@@ -122,7 +125,7 @@ fn toolbar(f: Floating) -> impl IntoElement {
         }))
         .child(view().flex_1())
         .child(button_with(
-            "Reset layout",
+            locale::text("floating.reset"),
             ButtonVariant::Ghost,
             ButtonSize::Small,
             false,
@@ -140,22 +143,25 @@ fn position_line(f: Floating, id: PaletteId) -> impl IntoElement {
         let area = f.area.get();
         let p = f.layout.with(|l| l.get(id));
         let state = if f.is_popped(id) {
-            "in its own window".to_owned()
+            tr("floating.pos.popped")
         } else if !p.open {
-            "closed".to_owned()
+            tr("floating.pos.closed")
         } else {
             let at = p.at(area);
             let dock = p.dock.describe();
-            let mut line = format!("at {:.0}, {:.0}", at.x, at.y);
+            let (x, y) = (format!("{:.0}", at.x), format!("{:.0}", at.y));
+            let mut line = fill("floating.pos.at", &[("x", &x), ("y", &y)]);
             if !dock.is_empty() {
-                line.push_str(&format!(" · docked {dock}"));
+                // `describe` reads "top left"; each reading has its own key.
+                let dock = tr(&format!("floating.dock.{}", dock.replace(' ', "_")));
+                line.push_str(&fill("floating.pos.docked", &[("dock", &dock)]));
             }
             if p.collapsed {
-                line.push_str(" · collapsed");
+                line.push_str(&tr("floating.pos.collapsed"));
             }
             line
         };
-        format!("{}: {state}", id.title())
+        format!("{}: {state}", tr(id.title_key()))
     })
     .text_xs()
     .tabular_nums()
@@ -194,7 +200,7 @@ fn hud(f: Floating) -> impl IntoElement {
             .text_color(move || theme().background),
         )
         .child(
-            text(move || format!("{} repaints/s", rate.get()))
+            text(move || fill("floating.repaints", &[("n", &rate.get())]))
                 .text_xs()
                 .tabular_nums()
                 .test_id("floating-rate")
@@ -262,9 +268,9 @@ fn palette_sheet(f: Floating) -> impl IntoElement {
                         .flex_row()
                         .items_center()
                         .justify_between()
-                        .child(ui::text::section_title(id.title()))
+                        .child(ui::text::section_title(locale::text(id.title_key())))
                         .child(button_with(
-                            "Done",
+                            locale::text("floating.done"),
                             ButtonVariant::Primary,
                             ButtonSize::Small,
                             false,
@@ -281,15 +287,18 @@ fn palette_sheet(f: Floating) -> impl IntoElement {
 fn paint_line(f: Floating) -> impl IntoElement {
     text(move || {
         f.paint.with(|p| {
-            let mut line = format!(
-                "{} · {} · on {} · {} marks",
-                p.tool.name(),
-                SWATCHES[p.swatch],
-                LAYERS[p.layer],
-                p.marks.len()
+            let mut line = fill(
+                "floating.paint.line",
+                &[
+                    ("tool", &tr(p.tool.key())),
+                    ("swatch", &tr(SWATCH_KEYS[p.swatch])),
+                    ("layer", &tr(LAYER_KEYS[p.layer])),
+                    ("n", &p.marks.len()),
+                ],
             );
             if let Some(last) = p.marks.last() {
-                line.push_str(&format!(" · last in {}", SWATCHES[last.swatch]));
+                let swatch = tr(SWATCH_KEYS[last.swatch]);
+                line.push_str(&fill("floating.paint.last", &[("swatch", &swatch)]));
             }
             line
         })
@@ -314,8 +323,11 @@ pub fn floating_page() -> impl IntoElement {
         on_top: signal(false),
     };
     let front = move || {
-        f.layout
-            .with(|l| l.order.last().map_or("", |id| id.title()))
+        f.layout.with(|l| {
+            l.order
+                .last()
+                .map_or(String::new(), |id| tr(id.title_key()))
+        })
     };
     view()
         .flex_1()
@@ -324,39 +336,35 @@ pub fn floating_page() -> impl IntoElement {
             ui::layout::page_scroll(0.0).child(
                 ui::layout::page_body()
                     .child(ui::text::page_intro(
-                        "Floating UI",
-                        "Tool palettes that float, dock and remember where they were.",
+                        locale::text("floating.title"),
+                        locale::text("floating.intro"),
                     ))
                     .child(ui::layout::section(
-                        "Workspace",
+                        locale::text("floating.workspace"),
                         view()
                             .flex_col()
                             .gap_3()
-                            .child(ui::text::muted(
-                                "Drag a palette by its title; drop it near an edge to dock it. Pick a tool, a color and a layer, then draw.",
-                            ))
+                            .child(ui::text::muted(locale::text("floating.workspace_note")))
                             .child(toolbar(f))
                             .child(workspace(f))
                             .child(paint_line(f)),
                     ))
                     .child(ui::layout::section(
-                        "Palettes",
+                        locale::text("floating.palettes"),
                         view()
                             .flex_col()
                             .gap_1()
                             .children(PaletteId::ALL.map(|id| position_line(f, id)))
                             .child(
-                                text(move || format!("Front: {}", front()))
+                                text(move || fill("floating.front", &[("v", &front())]))
                                     .text_xs()
                                     .test_id("floating-front")
                                     .text_color(move || theme().muted_foreground),
                             )
-                            .child(ui::text::muted(
-                                "Positions are saved, so the palettes are where you left them next time. On a desktop, Pop out opens a palette in a window of its own that floats above the app.",
-                            )),
+                            .child(ui::text::muted(locale::text("floating.palettes_note"))),
                     ))
                     .child(when(is_desktop(), move || {
-                        ui::layout::section("Popped-out windows", window_switches(f))
+                        ui::layout::section(locale::text("floating.windows"), window_switches(f))
                     })),
             ),
         )
