@@ -1,25 +1,18 @@
 //! Desktop chrome: the hidden system title bar, the sidebar's open state
-//! and the application menu (`nsh/desktop`'s `Window` and `Menu`). Everything here no-ops off the
-//! desktops, so it is installed unconditionally. One owner per keystroke:
-//! the shortcuts are keymap bindings (`startup::install`); the menu items
-//! show them and carry no `shortcut` of their own.
+//! and the application menu's installation (`nsh/desktop`'s `Window` and
+//! `Menu`; the menu itself is `menus`). Everything here no-ops off the
+//! desktops, so it is installed unconditionally.
 
 use nsh_core::{
-    desktop::{MenuRole, TitleBarStyle},
+    desktop::TitleBarStyle,
     element::desktop::{
-        MenuItem, current_window, on_reopen, quit, set_application_menu,
-        title_bar as title_bar_insets,
+        current_window, on_reopen, quit, set_application_menu, title_bar as title_bar_insets,
     },
     prelude::*,
 };
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
-use rust_i18n::t;
-
-use crate::pages;
-use crate::routes::Route;
-use crate::shell::palette;
-use crate::store::{appearance, nav, undo};
+use crate::shell::menus;
+use crate::store::nav;
 use crate::ui::desktop::set_title_bar;
 
 /// The unified toolbar's height, as macOS draws one: the window controls
@@ -77,10 +70,11 @@ pub fn install() {
         let window = window.clone();
         cleanup(move || set_title_bar(&window, TitleBarStyle::Default, None));
     });
+    // Tracked: the check marks and the dimmed tools follow what they read,
+    // and a route change takes the menu back from a page that replaced it.
     effect(move || {
-        // Read so the menu (its appearance item's check mark) follows.
-        let dark = dark();
-        set_application_menu(Some(menus(dark)));
+        nav::current();
+        set_application_menu(Some(menus::menus()));
     });
 }
 
@@ -97,47 +91,4 @@ pub fn show_on_reopen() {
         window.show();
         window.focus();
     });
-}
-
-/// The application menu: the shell's commands, every route, the window.
-fn menus(is_dark: bool) -> Vec<MenuItem> {
-    let go = |route: Route| MenuItem::new(route.title()).on_select(move || nav::open(route));
-    vec![
-        MenuItem::submenu(
-            t!("app.name"),
-            [
-                MenuItem::role(MenuRole::About),
-                MenuItem::separator(),
-                MenuItem::new(format!("Command Palette  {}", key_label("mod+k")))
-                    .on_select(palette::toggle),
-                MenuItem::new(format!("Undo  {}", key_label("mod+z"))).on_select(undo::undo),
-                MenuItem::new(format!("Redo  {}", key_label("mod+shift+z"))).on_select(undo::redo),
-                MenuItem::separator(),
-                MenuItem::new("Toggle Appearance")
-                    .checked(is_dark)
-                    .on_select(appearance::toggle),
-                MenuItem::separator(),
-                MenuItem::role(MenuRole::Quit),
-            ],
-        ),
-        MenuItem::submenu(
-            "View",
-            [
-                MenuItem::new(format!("Toggle Sidebar  {}", key_label(sidebar_key())))
-                    .on_select(toggle_sidebar),
-            ],
-        ),
-        MenuItem::submenu(
-            "Go",
-            pages::sidebar().iter().copied().map(go).collect::<Vec<_>>(),
-        ),
-        MenuItem::submenu(
-            "Window",
-            [
-                MenuItem::role(MenuRole::Minimize),
-                MenuItem::role(MenuRole::Zoom),
-                MenuItem::role(MenuRole::ToggleFullScreen),
-            ],
-        ),
-    ]
 }

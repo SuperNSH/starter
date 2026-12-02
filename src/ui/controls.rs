@@ -264,13 +264,23 @@ pub fn radio_group_control(
 
 /// A slider with its track, range, filled indicator and thumb styled.
 pub fn slider(value: Signal<f64>, min: f64, max: f64) -> impl IntoElement {
+    slider_named("Value", value, min, max)
+}
+
+/// [`slider`], heard by screen readers as `name` (what it sets: "Volume").
+pub fn slider_named(
+    name: &'static str,
+    value: Signal<f64>,
+    min: f64,
+    max: f64,
+) -> impl IntoElement {
     base_slider()
         .value(move || Some(SliderValue::Single(value.get())))
         .on_change(move |next: &SliderValue| value.set(next.start()))
         .min(min)
         .max(max)
         .step(1.0)
-        .accessibility_label("Value")
+        .accessibility_label(name)
         .rounded_full()
         .focus(|s| {
             s.outline(px(2.0))
@@ -292,7 +302,8 @@ pub fn slider(value: Signal<f64>, min: f64, max: f64) -> impl IntoElement {
         })
 }
 
-/// A determinate progress bar with its track and fill styled.
+/// A determinate progress bar with its track and fill styled; `value` is a
+/// percentage, 0 to 100.
 pub fn progress(value: impl IntoReactive<f32>) -> impl IntoElement {
     base_progress()
         .value(value)

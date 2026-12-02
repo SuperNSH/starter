@@ -1,6 +1,8 @@
 //! The shell's headless tests: the deep-link table, the back order and
 //! the palette on a manual clock, undo and redo, the two layouts and the
-//! lifecycle watch. Pure tables first, then the real engine.
+//! lifecycle watch, then the status bar, the palette's commands, Cmd+1..9,
+//! the application menu and the account menu. Pure tables first, then the
+//! real engine.
 //!
 //! Seen-to-fail record: every test below was seen failing once by
 //! breaking the code on purpose, then restored. Breaks, one row per test
@@ -26,15 +28,27 @@
 //! | `smoke/pages.test.tsx` | `nav.rs`: `open` never applied the pages |
 //! | `a_link_of_the_claimed_scheme_opens_its_page` | `deep_link.rs`: `listen` never called `open` |
 //! | `the_sidebar_key_parses_on_every_os` | `chrome.rs`: the non-Apple arm returned `"ctrl+mod+s"` |
+//! | `the_status_bar_follows_tasks_inbox_network_errors_and_the_session` | `status.rs`: `running_tasks` counted done tasks too |
+//! | `the_palette_lists_and_runs_the_shell_commands` | `commands.rs`: Copy diagnostics built the text but set no clipboard |
+//! | `desktop_commands_are_offered_where_they_work` | `commands.rs`: `desktop_os` answered `false` |
+//! | `mod_and_a_digit_open_the_first_sidebar_pages` | `menus.rs`: `numbered_pages` skipped the first page |
+//! | `the_application_menu_has_edit_language_theme_tools_and_diagnostics` | `menus.rs`: the Edit menu lost Cut |
+//! | `the_account_menu_signs_in_and_out` | `account.rs`: a signed-in session drew the signed-out menu |
+//! | `the_palette_lists_and_runs_the_shell_commands` (phone width) | `palette.rs`: the card took `min_w(560)` again |
+//! | `leaving_a_page_that_replaced_the_menu_brings_the_shell_menu_back` | `chrome.rs`: the menu effect read no route |
+//! | `a_panicking_page_shows_the_boundary_and_tries_again` | `boundary.rs`: Try again never called `reset` |
 
+use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use nsh_core::{
+    desktop::{DesktopCommand, MenuItem},
     geometry::{Points, Size},
-    platform::Lifecycle,
+    platform::{Lifecycle, Network, NetworkKind, Os},
     time::Clock,
 };
 use nsh_engine::{EngineConfig, Root};
+use nsh_secure_storage::MemoryBackend;
 use nsh_starter::routes::Route;
 use nsh_starter::shell::back::{BackStep, back_step};
 use nsh_starter::store::{
@@ -48,6 +62,7 @@ use nsh_testing::Headless;
 fn phone() -> Headless {
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
     Headless::start(config).unwrap()
 }
 
@@ -56,6 +71,7 @@ fn desktop() -> Headless {
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.viewport = Size::new(Points(1280.0), Points(800.0));
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
     Headless::start(config).unwrap()
 }
 
@@ -290,8 +306,310 @@ fn a_link_of_the_claimed_scheme_opens_its_page() {
     // nsh's generated code claims `nsh.json`'s schemes; a test says so itself.
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>().url_schemes(["nsh-starter"]));
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
     let mut app = Headless::start(config).unwrap();
     app.wait_for("text:Home").unwrap();
     app.open_with_url("nsh-starter://settings").unwrap();
     app.wait_for("id:settings-name").unwrap();
+}
+
+/// A desktop-width Linux app: open folders and restart are its to offer,
+/// and it sets the application menu.
+fn linux() -> Headless {
+    let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
+    config.viewport = Size::new(Points(1280.0), Points(800.0));
+    config.environment.os = Os::Linux;
+    config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
+    Headless::start(config).unwrap()
+}
+
+/// Runs the palette's row named `name`.
+fn run_command(app: &mut Headless, name: &str) {
+    app.press_key("mod+k").unwrap();
+    app.wait_for("text:Go to").unwrap();
+    app.press(&format!("role:option[{name}]")).unwrap();
+    app.wait_for_gone("text:Go to", Duration::from_secs(5))
+        .unwrap();
+}
+
+/// A sign-in keeps its token in memory, never in the machine's keychain.
+/// Every app these tests start takes it first: a session restore read the
+/// real Credential Manager from parallel test threads, and the Windows run
+/// crashed (access violation) while each test alone passed.
+fn memory_secrets() {
+    nsh_starter::services::secrets::use_backend_for_process(Arc::new(MemoryBackend::new()));
+}
+
+#[test]
+fn the_status_bar_follows_tasks_inbox_network_errors_and_the_session() {
+    memory_secrets();
+    let mut app = desktop();
+    for idle in ["Tasks: 0", "Unread: 0", "Online", "Signed out"] {
+        app.wait_for(&format!("text:{idle}")).unwrap();
+    }
+
+    // A task from the palette counts while it runs, then leaves.
+    run_command(&mut app, "Start sample task");
+    app.wait_for("id:status-tasks >> text:Tasks: 1").unwrap();
+    app.run_for(Duration::from_secs(6)).unwrap();
+    app.wait_for("id:status-tasks >> text:Tasks: 0").unwrap();
+
+    // The link drops.
+    app.set_environment("the network goes", |environment| {
+        environment.window = Size::new(Points(1280.0), Points(800.0));
+        environment.network = Network::new(NetworkKind::None);
+    })
+    .unwrap();
+    app.wait_for("id:status-network >> text:Offline").unwrap();
+
+    // A notification the headless system cannot show: unread, and kept in
+    // the app only.
+    app.press("id:nav-platform").unwrap();
+    app.press("id:platform-notifications-send").unwrap();
+    app.wait_for("id:status-unread >> text:Unread: 1").unwrap();
+    app.wait_for("id:status-degraded >> text:Notifications in app only")
+        .unwrap();
+
+    // The newest error, read out as it arrives.
+    app.press("id:nav-errors").unwrap();
+    app.press("Network error").unwrap();
+    app.wait_for("id:status-error >> text:/^Error: Could not reach the server/")
+        .unwrap();
+
+    // Signed in from the palette's Sign in.
+    run_command(&mut app, "Sign in");
+    app.type_text("id:sign_in-email", "ada@example.com")
+        .unwrap();
+    app.type_text("id:sign_in-password", "hunter22").unwrap();
+    app.press("role:button[Sign in]").unwrap();
+    app.wait_for("id:status-session >> text:Signed in: ada")
+        .unwrap();
+}
+
+#[test]
+fn the_palette_lists_and_runs_the_shell_commands() {
+    let mut app = phone();
+    app.wait_for("text:Home").unwrap();
+    app.press_key("mod+k").unwrap();
+    app.wait_for("text:Go to").unwrap();
+    // A phone opens no folders and restarts nothing; the rows say why.
+    assert!(app.screen().count("text:Desktop apps only") >= Ok(3));
+    assert_eq!(
+        app.screen().enabled("role:option[Restart the app]"),
+        Ok(false)
+    );
+    assert!(app.shows("Five one-second ticks in the background"));
+    // The card fits the phone with a gutter, not the desktop's 560 pt.
+    let card = app.screen().layout("id:palette-card").unwrap().unwrap();
+    assert!(card.bounds.size.width.0 < 560.0, "{:?}", card.bounds);
+    assert!(card.bounds.origin.x.0 >= 16.0, "{:?}", card.bounds);
+    app.back().unwrap();
+    app.wait_for_gone("text:Go to", Duration::from_secs(5))
+        .unwrap();
+
+    run_command(&mut app, "Copy diagnostics");
+    let copied = app.screen().clipboard().unwrap_or_default().to_owned();
+    assert!(copied.starts_with("app: nsh-starter"), "copied: {copied}");
+    assert!(copied.contains("tasks running: 0"), "copied: {copied}");
+
+    run_command(&mut app, "Start the tour");
+    app.wait_for("text:Take the tour").unwrap();
+
+    run_command(&mut app, "Gruvbox");
+    run_command(&mut app, "Dark appearance");
+    app.press_key("mod+k").unwrap();
+    app.wait_for("text:✓ Gruvbox").unwrap();
+    app.wait_for("text:✓ Dark appearance").unwrap();
+    assert!(app.shows("Light appearance"));
+}
+
+#[test]
+fn desktop_commands_are_offered_where_they_work() {
+    let mut app = linux();
+    app.wait_for("text:Home").unwrap();
+    app.press_key("mod+k").unwrap();
+    app.wait_for("text:Go to").unwrap();
+    assert_eq!(
+        app.screen().enabled("role:option[Restart the app]"),
+        Ok(true)
+    );
+    // A headless run has no data directory: nothing to open.
+    assert!(app.shows("This platform keeps no files for the app"));
+    assert_eq!(
+        app.screen().enabled("role:option[Open config folder]"),
+        Ok(false)
+    );
+}
+
+#[test]
+fn mod_and_a_digit_open_the_first_sidebar_pages() {
+    let pages = nsh_starter::pages::sidebar();
+    let mut app = desktop();
+    app.wait_for("id:status-route >> text:Home").unwrap();
+    app.press_key("mod+3").unwrap();
+    app.wait_for(&format!("id:status-route >> text:{}", pages[2].title()))
+        .unwrap();
+    app.press_key("mod+1").unwrap();
+    app.wait_for("id:status-route >> text:Home").unwrap();
+}
+
+/// The application menu the app set last.
+fn app_menu(app: &Headless) -> Vec<MenuItem> {
+    app.screen()
+        .commands()
+        .iter()
+        .rev()
+        .find_map(|(_, command)| match command {
+            nsh_core::Command::Desktop(desktop) => match &**desktop {
+                DesktopCommand::SetMenu(Some(items)) => Some(items.to_vec()),
+                _ => None,
+            },
+            _ => None,
+        })
+        .expect("the app set a menu")
+}
+
+/// The submenu labelled `label` among `items`.
+fn submenu<'a>(items: &'a [MenuItem], label: &str) -> &'a [MenuItem] {
+    items
+        .iter()
+        .find_map(|item| match item {
+            MenuItem::Submenu {
+                label: l, items, ..
+            } if l == label => Some(items.as_slice()),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("no {label} menu"))
+}
+
+/// The actions of `items`: label (else the role's), check mark, enabled.
+fn actions(items: &[MenuItem]) -> Vec<(String, Option<bool>, bool)> {
+    items
+        .iter()
+        .filter_map(|item| match item {
+            MenuItem::Action(a) => Some((
+                a.role
+                    .map_or_else(|| a.label.clone(), |r| r.label().to_owned()),
+                a.checked,
+                a.enabled,
+            )),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn the_application_menu_has_edit_language_theme_tools_and_diagnostics() {
+    let mut app = linux();
+    app.wait_for("text:Home").unwrap();
+    let menu = app_menu(&app);
+
+    let edit: Vec<String> = actions(submenu(&menu, "Edit"))
+        .into_iter()
+        .map(|(label, ..)| label)
+        .collect();
+    assert_eq!(edit, ["Undo", "Redo", "Cut", "Copy", "Paste", "Select All"]);
+
+    let view = submenu(&menu, "View");
+    let languages = actions(submenu(view, "Language"));
+    assert!(languages.contains(&("English".into(), Some(true), true)));
+    assert!(languages.contains(&("中文".into(), Some(false), true)));
+    let themes = actions(submenu(view, "Theme"));
+    assert_eq!(themes.len(), nsh_starter::store::appearance::PALETTES.len());
+    assert_eq!(themes[0], ("Default".into(), Some(true), true));
+
+    let tools = actions(submenu(&menu, "Tools"));
+    assert!(tools.contains(&("Start sample task".into(), None, true)));
+    assert!(tools.contains(&("Restart the app".into(), None, true)));
+    assert!(tools.contains(&("Sign out".into(), None, false)));
+
+    let window = actions(submenu(&menu, "Window"));
+    assert!(window.iter().any(|(label, ..)| label == "Diagnostics"));
+    let go = actions(submenu(&menu, "Go"));
+    assert!(go[0].0.starts_with("Home"), "{go:?}");
+    assert!(
+        go[0].0.ends_with('1'),
+        "the first page shows its key: {go:?}"
+    );
+
+    // A check mark follows the choice.
+    run_command(&mut app, "Gruvbox");
+    let themes = actions(submenu(submenu(&app_menu(&app), "View"), "Theme"));
+    assert!(themes.contains(&("Gruvbox".into(), Some(true), true)));
+    assert!(themes.contains(&("Default".into(), Some(false), true)));
+}
+
+#[test]
+fn the_account_menu_signs_in_and_out() {
+    memory_secrets();
+    let mut app = desktop();
+    app.wait_for("id:account-menu").unwrap();
+    app.press("label:Account").unwrap();
+    app.press("role:menuitem[Sign in]").unwrap();
+    app.type_text("id:sign_in-email", "ada@example.com")
+        .unwrap();
+    app.type_text("id:sign_in-password", "hunter22").unwrap();
+    app.press("role:button[Sign in]").unwrap();
+
+    // Signed in: the initial, then who it is, Settings and Sign out.
+    app.wait_for("label:ada").unwrap();
+    app.press("label:ada").unwrap();
+    app.wait_for("text:ada@example.com").unwrap();
+    app.wait_for("role:menuitem[Settings]").unwrap();
+    app.press("role:menuitem[Sign out]").unwrap();
+    app.wait_for("label:Account").unwrap();
+    app.wait_for("id:status-session >> text:Signed out")
+        .unwrap();
+}
+
+#[test]
+fn leaving_a_page_that_replaced_the_menu_brings_the_shell_menu_back() {
+    let mut app = linux();
+    app.wait_for("text:Home").unwrap();
+    // The platform page's window card sets a File and Help menu of its own.
+    app.press("id:nav-platform").unwrap();
+    app.wait_for("id:status-route >> text:Platform").unwrap();
+    let has = |menu: &[MenuItem], label: &str| {
+        menu.iter()
+            .any(|item| matches!(item, MenuItem::Submenu { label: l, .. } if l == label))
+    };
+    assert!(has(&app_menu(&app), "File"), "the page's menu is up");
+    app.press("id:nav-settings").unwrap();
+    app.wait_for("id:status-route >> text:Settings").unwrap();
+    let menu = app_menu(&app);
+    assert!(has(&menu, "Tools") && !has(&menu, "File"));
+}
+
+/// Whether the guarded content of [`Guarded`] panics.
+static BROKEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// A page body that panics while [`BROKEN`] holds, in the shell's boundary.
+#[nsh_core::prelude::component]
+fn Guarded() -> impl nsh_core::prelude::IntoElement {
+    use nsh_core::prelude::*;
+    view()
+        .flex_1()
+        .child(nsh_starter::shell::boundary::page_boundary(|| {
+            assert!(
+                !BROKEN.load(std::sync::atomic::Ordering::SeqCst),
+                "the page read a missing field"
+            );
+            text("The page drew").into_element()
+        }))
+}
+
+#[test]
+fn a_panicking_page_shows_the_boundary_and_tries_again() {
+    let mut config = EngineConfig::new(Root::of::<Guarded>());
+    config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
+    memory_secrets();
+    let mut app = Headless::start(config).unwrap();
+    app.wait_for("id:page-failed >> text:This page failed")
+        .unwrap();
+    app.wait_for("text:/the page read a missing field/")
+        .unwrap();
+    BROKEN.store(false, std::sync::atomic::Ordering::SeqCst);
+    app.press("role:button[Try again]").unwrap();
+    app.wait_for("text:The page drew").unwrap();
 }

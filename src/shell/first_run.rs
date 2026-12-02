@@ -10,13 +10,13 @@ use nsh_core::storage::Storage;
 use crate::store::event_bus;
 
 use crate::error::AppError;
-use crate::store::config::{self, AppConfig};
+use crate::store::config;
 use crate::store::errors;
 
 /// The storage key marking the flow as completed.
-pub const FIRST_RUN_KEY: &str = "app.first_run_done";
+pub use crate::store::config::FIRST_RUN_KEY;
 
-/// Whether the flow has completed ever (the shell checks this before
+/// Whether the flow has completed ever (a root checks this before
 /// showing the page; the read is synchronous and cheap).
 pub fn is_done() -> bool {
     Storage::get_item(FIRST_RUN_KEY).is_some()
@@ -40,7 +40,8 @@ pub fn first_run_page(on_complete: impl Fn() + 'static) -> Screen {
         // Persist synchronously: Storage is in memory on the engine
         // thread, and the flow must not half-finish.
         let outcome = (|| -> Result<(), AppError> {
-            let mut app_config = AppConfig::new();
+            // The stored config, so what was set before the flow survives it.
+            let mut app_config = config::load();
             if !display_name.is_empty() {
                 app_config.display_name = display_name;
             }

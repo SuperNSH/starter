@@ -6,17 +6,30 @@
 //! May import: `store`, `services`, `ui`, `native`, `routes`, `error`.
 //! Never `shell`, `pages`, or another section's folder.
 
+pub mod ai_chat;
+pub mod analytics;
+pub mod audio;
 pub mod canvas;
 pub mod data;
+pub mod errors;
+pub mod floating;
 pub mod forms;
 pub mod gallery;
+pub mod image_editor;
+pub mod infinite_canvas;
 pub mod lists;
 pub mod motion;
+pub mod multiuser;
+pub mod music;
 pub mod native_vs_app;
 pub mod overlays;
 pub mod platform;
+pub mod query_lab;
 pub mod remote_screen;
 mod routes;
+pub mod shaders;
+pub mod system;
+pub mod tutorial;
 
 pub use routes::Route;
 
@@ -41,6 +54,19 @@ impl Route {
             Route::Platform => &platform::PAGE,
             Route::PlatformDevice => &platform::DEVICE,
             Route::RemoteScreen => &remote_screen::PAGE,
+            Route::InfiniteCanvas => &infinite_canvas::PAGE,
+            Route::Multiuser => &multiuser::PAGE,
+            Route::Shaders => &shaders::PAGE,
+            Route::ImageEditor => &image_editor::PAGE,
+            Route::Analytics => &analytics::PAGE,
+            Route::Music => &music::PAGE,
+            Route::Audio => &audio::PAGE,
+            Route::AiChat => &ai_chat::PAGE,
+            Route::Tutorial => &tutorial::PAGE,
+            Route::Errors => &errors::PAGE,
+            Route::QueryLab => &query_lab::PAGE,
+            Route::System => &system::PAGE,
+            Route::Floating => &floating::PAGE,
         }
     }
 }
@@ -54,11 +80,24 @@ pub const SIDEBAR: &[Route] = &[
     Route::DataDevtools,
     Route::Lists,
     Route::Canvas,
+    Route::InfiniteCanvas,
+    Route::Multiuser,
+    Route::Shaders,
+    Route::ImageEditor,
     Route::Motion,
     Route::Overlays,
     Route::Platform,
     Route::PlatformDevice,
     Route::RemoteScreen,
+    Route::Analytics,
+    Route::Music,
+    Route::Audio,
+    Route::AiChat,
+    Route::Tutorial,
+    Route::Errors,
+    Route::QueryLab,
+    Route::System,
+    Route::Floating,
 ];
 
 /// The demo screens on the phone's tab bar, after Home and before the

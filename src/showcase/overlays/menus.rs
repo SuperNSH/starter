@@ -101,18 +101,18 @@ fn reason_note(open: bool, reason: OpenChangeReason) -> String {
 pub(crate) fn popover_section() -> impl IntoElement {
     #[derive(Clone, PartialEq)]
     struct Person {
-        name: &'static str,
+        name: String,
         role: &'static str,
     }
     let open = signal(false);
     let invite = signal(String::new());
     let people = signal(vec![
         Person {
-            name: "Floyd Wang",
+            name: "Floyd Wang".to_owned(),
             role: "Owner",
         },
         Person {
-            name: "Mira Chen",
+            name: "Mira Chen".to_owned(),
             role: "Can edit",
         },
     ]);
@@ -181,10 +181,15 @@ pub(crate) fn popover_section() -> impl IntoElement {
                                 .child(
                                     overlay_button("Invite", ButtonVariant::Outline, move || {
                                         if invite.with(|v| v.contains('@')) {
-                                            let email = invite.get_untracked();
+                                            let email = invite.get_untracked().trim().to_owned();
+                                            // The list is keyed by name: one row per address.
+                                            if people.with(|p| p.iter().any(|x| x.name == email)) {
+                                                status.set(format!("{email} is already invited"));
+                                                return;
+                                            }
                                             people.update(|p| {
                                                 p.push(Person {
-                                                    name: "New person",
+                                                    name: email.clone(),
                                                     role: "Can view",
                                                 })
                                             });
@@ -197,7 +202,7 @@ pub(crate) fn popover_section() -> impl IntoElement {
                         )
                         .child(each(
                             people,
-                            |person: &Person| person.name.to_owned(),
+                            |person: &Person| person.name.clone(),
                             |person, _| {
                                 view()
                                     .flex_row()
@@ -206,7 +211,7 @@ pub(crate) fn popover_section() -> impl IntoElement {
                                     .px_2()
                                     .py_1()
                                     .child(
-                                        text(move || person.get().name.to_owned())
+                                        text(move || person.get().name)
                                             .text_sm()
                                             .text_color(move || theme().popover_foreground),
                                     )

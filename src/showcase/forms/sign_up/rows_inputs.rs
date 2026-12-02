@@ -66,8 +66,6 @@ pub(super) fn switch_row(newsletter: Field<SignUp, bool>) -> View {
 }
 
 pub(super) fn color_row(favorite_color: Field<SignUp, String>) -> View {
-    // Swatch presets are the picker's data, not the app's look.
-    const SWATCHES: [&str; 5] = ["#0ea5e9", "#22c55e", "#eab308", "#ef4444", "#a855f7"];
     field_row(
         "Favorite color",
         view()
@@ -98,16 +96,20 @@ pub(super) fn color_row(favorite_color: Field<SignUp, String>) -> View {
                             .accessibility_label("Hue")
                             .track_class("h-3 rounded-full")
                             .thumb_class("size-5 rounded-full border-2 border-ring"),
-                    ),
+                    )
+                    // Inside the picker, so a press picks the swatch's color;
+                    // the presets are the theme's chart colors.
+                    .child(view().flex_row().gap_2().children((1..=5).map(|n| {
+                        color_swatch()
+                            .color(move || Some(chart(n)))
+                            .accessibility_label(format!("Swatch {n}"))
+                            .selected_style(|s| {
+                                s.border_2().border_color(move || theme().foreground)
+                            })
+                            .size(px(28.0))
+                            .rounded_full()
+                    }))),
             )
-            .child(view().flex_row().gap_2().children(SWATCHES.map(|hex| {
-                color_swatch()
-                    .color(Hsla::parse_hex(hex).ok())
-                    .accessibility_label(hex)
-                    .selected_style(|s| s.border_2().border_color(move || theme().foreground))
-                    .size(px(28.0))
-                    .rounded_full()
-            })))
             .child(hint_line(move || favorite_color.value().into())),
         move || favorite_color.error(),
     )
@@ -263,4 +265,10 @@ pub(super) fn terms_row(terms: Field<SignUp, bool>) -> View {
                 .child(text("I accept the terms").text_size(px(15.0))),
         )
         .child(error_line(move || terms.error()))
+}
+
+/// The theme's chart color `n` (1 to 5), in the appearance now.
+fn chart(n: usize) -> Hsla {
+    let t = theme();
+    color([t.chart_1, t.chart_2, t.chart_3, t.chart_4, t.chart_5][n - 1])
 }

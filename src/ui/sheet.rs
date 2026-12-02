@@ -20,10 +20,14 @@ pub fn sheet_of(
         })
         .side(side)
         .popup_style(move |s| {
-            let mut s = s
-                .w(px(320.0))
-                .max_w(px(320.0))
-                .h_full()
+            // A side panel is 320 wide and full height; a top or bottom
+            // sheet spans the width and hugs its content.
+            let mut s = if matches!(side, Placement::Left | Placement::Right) {
+                s.w(px(320.0)).max_w(px(320.0)).h_full()
+            } else {
+                s.w_full().max_h(relative(0.9))
+            };
+            s = s
                 .bg(move || theme().card)
                 .text_color(move || theme().card_foreground)
                 .shadow_lg();
@@ -46,11 +50,14 @@ pub fn sheet_of(
         .backdrop_style(|s| s.bg(crate::ui::tokens::backdrop()))
         .child(
             view()
-                .size_full()
-                .p_safe_area()
+                .w_full()
                 .flex_col()
                 .gap_3()
-                .p_4()
+                // The inset plus 16 on every edge: a later `p_4` would drop the inset.
+                .pt_safe_area_plus(px(16.0))
+                .pr_safe_area_plus(px(16.0))
+                .pb_safe_area_plus(px(16.0))
+                .pl_safe_area_plus(px(16.0))
                 .child(content()),
         )
 }

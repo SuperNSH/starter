@@ -14,14 +14,14 @@ src/
   pages/        the app's screens, one folder each (home, items, sign_in, settings, diagnostics); mod.rs is the table of all screens
   showcase/     the demo screens, built like pages/; a new app leaves this folder behind
   shell/        the frame around the screens: sidebar, tabs, headers, palette, back, links, error banner
-  store/        what the app remembers: navigation, config, locale, appearance, session, tasks, events, errors
-  services/     what the app talks to: the fake API, auth, HTTP, analytics, monitoring, the log, nsh.json
+  store/        what the app remembers: navigation, config, locale, appearance and palettes, session, tasks, events, errors, the inbox
+  services/     what the app talks to: the fake API, auth, secrets, the microphone, HTTP, analytics, monitoring, the log, nsh.json
   ui/           the component library: one control per file, styled from the theme
   native/       platform code (UIKit, AppKit); the only folder that may use unsafe
 tests/          <screen>.rs for every screen folder, shell.rs, architecture.rs; TSX suites in smoke/, vision/, trace/
 docs/recipes/   step lists for the common changes
 i18n/  themes/  assets/  packages/remote-screen/  scripts/
-vendor/         nsh-query and nsh-form 0.1.0 on NSH 0.7.1, until their 0.7 releases
+vendor/         nsh-query, nsh-form, nsh-secure-storage and nsh-microphone 0.1.0 on NSH 0.7.1, until their 0.7 releases
 ```
 
 Read in this order: `src/lib.rs`, `src/routes.rs`, `src/pages/mod.rs`, then the folder of the screen you are changing. [docs/architecture.md](docs/architecture.md) explains how the pieces work together.
@@ -69,7 +69,7 @@ The shell knows no screen by name. Its sidebar row, tab, header, card on Home an
 7. **Every language file has every key.**
 8. **This map names everything directly under `src/`.**
 
-Also, from the brief: no raw hex, `rgb(` or `hsl(` outside `themes/theme.json`; comments are one or two lines and state a non-obvious constraint; dead code is deleted.
+Also, from the brief: no raw hex, `rgb(` or `hsl(` outside `themes/theme.json` (checked too); comments are one or two lines and state a non-obvious constraint; dead code is deleted.
 
 ## Commands
 

@@ -17,11 +17,13 @@
 //! | `a_taken_answer_shows_while_the_field_keeps_focus` | the shared mutation above, and on its own: the hint fell back to "Available" instead of the mirrored answer |
 //! | `submitting_focuses_the_first_invalid_field` | the submit button's `on_press` did nothing |
 //! | `a_server_error_lands_on_its_field_and_clears_on_edit` | the rejected code returned `SubmitError::form`, not `::field` |
-//! | `submitting_creates_the_account` | `fake_server` always returned `Err` |
+//! | `submitting_creates_the_account` | `fake_server` always returned `Err`; the draft left after success |
+//! | `a_reverted_edit_rewrites_the_draft` | the autosave skipped a clean form |
 //! | `the_draft_autosaves_and_restores` | three, one per assertion: the draft restore skipped (fresh-app email empty); `from_draft` misread the stored date format, so the restored trigger stayed empty while the stored JSON still held `2026-10-14`; `password` kept in the draft (exclusion assertion) |
 //! | `the_seeded_draft_restores_the_pickers` | `from_draft` left both pickers empty (the seeded restore was skipped) |
 //! | `the_dirty_guard_blocks_back_until_discarded` | `pop_on_back(true)` constant |
 //! | `settings_loads_saves_and_guards` | the settings `form.load` skipped |
+//! | `a_failed_settings_save_does_not_say_saved` | Saved read the attempt count |
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
@@ -312,15 +314,45 @@ fn a_server_error_lands_on_its_field_and_clears_on_edit() {
 
 #[test]
 fn submitting_creates_the_account() {
-    let mut app = start(seeded_storage(&[]));
+    let storage = seeded_storage(&[]);
+    let mut app = start(storage.clone());
     fill_valid(&mut app, "123456");
+    assert!(storage.entries().contains_key(DRAFT_KEY));
     app.press("text:Create account").unwrap();
     app.run_for(SERVER_ANSWER).unwrap();
     app.wait_for("Account created for ada@example.com").unwrap();
+    // The account is made: its draft goes.
+    assert!(
+        !storage.entries().contains_key(DRAFT_KEY),
+        "the draft outlived the account it made"
+    );
+}
+
+#[test]
+fn a_reverted_edit_rewrites_the_draft() {
+    let storage = seeded_storage(&[]);
+    let mut app = start(storage.clone());
+    app.type_text("id:signup-email", "ada@example.com").unwrap();
+    app.wait_until("the draft reached storage", Duration::from_secs(2), |_| {
+        storage.entries().contains_key(DRAFT_KEY)
+    })
+    .unwrap();
+    app.clear("id:signup-email").unwrap();
+    app.wait_until("the reverted draft went", Duration::from_secs(2), |_| {
+        !storage.entries().contains_key(DRAFT_KEY)
+    })
+    .unwrap();
 }
 
 /// A draft with the date and time filled, for the picker round-trip.
 const SEEDED_DRAFT: &str = r#"{"email":"","username":"","phone":"","referral":"","birth_date":"2011-11-11","meeting_time":"09:30","region":null,"interests":[],"plan":null,"terms":false,"newsletter":false,"age":21.0,"favorite_color":"","budget":null,"bio":""}"#;
+
+#[test]
+fn a_swatch_picks_its_color() {
+    let mut app = start(seeded_storage(&[]));
+    app.press("label:Swatch 1").unwrap();
+    app.wait_for("text:/^#[0-9a-fA-F]{6}/").unwrap();
+}
 
 #[test]
 fn the_draft_autosaves_and_restores() {
@@ -401,6 +433,18 @@ fn the_dirty_guard_blocks_back_until_discarded() {
         app.shows("Nothing here yet"),
         "back did not reach the page below the feature"
     );
+}
+
+#[test]
+fn a_failed_settings_save_does_not_say_saved() {
+    let saved = r#"{"display_name":"","start_page":"feed","editor_style":"markdown","notifications":true,"weekly_digest":false,"font_scale":1.0}"#;
+    let mut app = start(seeded_storage(&[(SETTINGS_KEY, saved)]));
+    app.press("text:App settings").unwrap();
+    app.wait_for("Save settings").unwrap();
+    app.press("text:Save settings").unwrap();
+    app.run_for(SERVER_ANSWER).unwrap();
+    app.wait_for("Enter a display name").unwrap();
+    assert!(!app.shows("Saved"), "a refused save reads as saved");
 }
 
 #[test]

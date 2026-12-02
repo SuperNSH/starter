@@ -8,7 +8,7 @@ The app is Rust-first: one crate at the repo root is the UI, and `packages/remot
 
 | Page | Area | What it shows |
 |---|---|---|
-| Home | shell | lifecycle state machine, typed routes with deep links, `nav_stack`, sidebar on desktop / tabs on mobile, command palette, keyboard shortcuts, undo and redo, status bar |
+| Home | shell | lifecycle state machine, typed routes with deep links, single-instance forwarding, a tray icon and Alt+Space on Windows and Linux, 24 switchable palettes, `nav_stack`, sidebar on desktop / tabs on mobile, command palette, keyboard shortcuts, undo and redo, status bar |
 | UI gallery | ui | one themed wrapper per `nsh_base` component in use, in light and dark, with states, focus rings and press feedback |
 | Forms | forms | a full sign-up (async username check with debounce, date, time, select, combobox, OTP, slider, color picker, rich editor, server errors, draft autosave, dirty guard) and a settings form loaded with `form.load` |
 | Data, data item, query devtools | data | `virtual_list` on `use_infinite_query`, pull to refresh, optimistic like with rollback, invalidation, stale-while-revalidate, retry, offline banner, skeletons, and a devtools page listing cache entries |
@@ -16,8 +16,21 @@ The app is Rust-first: one crate at the repo root is the UI, and `packages/remot
 | Canvas | canvas | a drawing app with responder input and undo, animated canvas, `Plot` charts, a WGSL `shader`, SVG, images with placeholders, video, `web_view` |
 | Motion | motion | transitions, layout animations, springs, swipe rows, drag and drop, pinch and rotate, a scroll-linked header, reduced-motion paths |
 | Overlays | overlays | `Dialog`, `AlertDialog`, `Sheet`, `Popover`, `Menu`, `ContextMenu`, `HoverCard`, `Tooltip`, toasts, `DockArea`, resizable panels, `Editor`, `DiffView`, `TextView` |
-| Platform, device | platform | safe areas, keyboard, clipboard, picker, speech, file dialogs, `nsh/mobile` `TabBar`, `nsh/desktop` window and menus, i18n (en, zh-CN) and accessibility |
+| Platform, device | platform | safe areas, keyboard, clipboard, picker, speech, file dialogs, notifications with a toast fallback and an inbox, `nsh/mobile` `TabBar`, `nsh/desktop` window and menus, i18n (en, zh-CN) and accessibility |
 | Remote screen | remote-screen | the signed TSX package: generated keys, `nsh publish`, `nsh verify`, loading on demand, revocation |
+| Infinite canvas | infinite_canvas | 1k / 5k / 20k procedural notes on one canvas: pan, wheel and pinch zoom, a spatial index for culling, three levels of detail, a minimap, selection, editing, fly-to, a perf HUD |
+| Multiuser canvas | multiuser | a shared whiteboard on last-writer-wins registers with Lamport stamps and tombstones, three demo peers with live cursors and presence, a network simulator (latency, loss, offline replay), a conflict demo, the op log |
+| Shaders | shaders | four WGSL programs (plasma, Mandelbrot/Julia explorer, touch ripple, raymarched SDF) with speed and parameters, and a CPU 3D model viewer (OBJ parser, orbit camera, flat shading) |
+| Image editor | image_editor | an RGBA document with brush, eraser, line, shapes, flood fill, crop, rotate, flip, adjustments with before/after, snapshot history, PNG open and export |
+| Analytics | analytics | KPI cards with sparklines, range / region / channel / search filters, area, bar and donut `Plot` charts, a sortable paged table, a detail sheet, loading / empty / error previews, CSV export |
+| Music | music | albums with generated covers, a reorderable playlist, an up-next queue, a now-playing bar with seek, shuffle, repeat and volume, on a simulated engine |
+| Audio | audio | a min/max/RMS waveform with zoom and region selection, a scrubbable transport, a level meter with peak hold, gain, and an FFT spectrum |
+| AI chat | ai_chat | conversations, a streaming reply on a `virtual_list` that follows the end, stop, regenerate, copy, a model picker, suggested prompts and markdown replies |
+| Tutorial | tutorial | a spotlight tour: measured targets, a dimmed backdrop with a ring, a callout with steps and keys, announcements, "don't show again" saved in the config |
+| Error playground | errors | every error surface: the app banner, toasts, field errors, a panic caught by `catch_error`, retry with backoff, timeouts, offline, a structured `AppError` with its cause chain, the error log |
+| Query lab | query_lab | each `nsh-query` feature with knobs: stale time, retries, polling, dependent, paginated and infinite queries, optimistic mutations with rollback, prefetch, cancellation, a cache inspector |
+| System widgets | system | battery, volume, brightness and radio controls with their capability state, and a widget board: clocks, live metrics, a catalog, a menu bar chart preview |
+| Floating UI | floating | tool palettes that drag, snap, dock, collapse and stack, remember where they were, and drive a mini paint canvas |
 | Diagnostics | foundation | capability registry, event bus, background tasks, typed config with schema migrations, file logging, first-run state, the central error surface |
 
 ## Prerequisites
@@ -60,7 +73,7 @@ just check         # rustfmt + clippy -D warnings
 just test          # cargo test
 nsh check          # TSX type check (runs cargo check first)
 nsh test           # cargo test, then the headless TSX tests
-just run-macos     # AppKit dev host, hot reload
+just run-macos     # AppKit dev host, rebuilds and restarts on change
 just run-ios       # iOS simulator
 just run-android   # first device adb lists
 just run-web       # the browser

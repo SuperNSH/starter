@@ -137,36 +137,47 @@ pub fn log_error(message: &str) {
     write(Level::Error, message);
 }
 
-/// Starts appending to `<dir>/app.log` (creating `dir`). Without this the
+/// Starts appending to `<dir>/app.log`, creating `dir`. Without this the
 /// ring alone feeds readers, which is what tests want.
 pub fn init_file(dir: PathBuf) {
+    if let Err(error) = std::fs::create_dir_all(&dir) {
+        eprintln!("log folder {} unusable ({error})", dir.display());
+        return;
+    }
     if let Ok(mut log) = LOG.lock() {
         log.file = Some(dir.join("app.log"));
     }
 }
 
-/// Where the app's data lives, the way the engine resolves it (Application
-/// Support on Apple platforms, `%APPDATA%` on Windows, `$XDG_DATA_HOME` or
-/// `~/.local/share` elsewhere), under the app id. `None` where there is no
-/// home directory (Android keeps its files directory private to the
-/// platform). The shell passes this to [`init_file`] at startup.
+/// The log's folder: `logs` under the app's data directory, as the engine
+/// resolves it on every platform (no `HOME` needed). `None` where the host
+/// keeps no files for the app (the web, a test without a data folder).
 pub fn default_dir() -> Option<PathBuf> {
-    let home = std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .filter(|home| !home.as_os_str().is_empty())?;
-    let base = match std::env::consts::OS {
-        "macos" | "ios" => home.join("Library/Application Support"),
-        "windows" => std::env::var_os("APPDATA").map(PathBuf::from)?,
-        _ => std::env::var_os("XDG_DATA_HOME")
-            .map(PathBuf::from)
-            .filter(|dir| !dir.as_os_str().is_empty())
-            .unwrap_or_else(|| home.join(".local/share")),
-    };
-    // The app id comes from the manifest, so the log's home can never
-    // drift from `nsh.json`.
-    let (_, app_id, _) = crate::services::manifest::info();
-    Some(base.join(app_id.as_ref()).join("logs"))
+    nsh_core::prelude::data_dir().map(|dir| dir.join("logs"))
 }
+
+/// Writes a line from the panic hook: never waits for the log's lock (the
+/// panicking thread may hold it) and reads no engine clock.
+///
+/// Another thread may hold the lock for a moment, so it tries a few times,
+/// 1 ms apart, before giving the line up (the panicking thread itself may
+/// be the holder, and then waiting would never end).
+pub fn write_from_panic(message: &str, at_ms: f64) {
+    for _ in 0..PANIC_LOCK_TRIES {
+        if let Ok(mut log) = LOG.try_lock() {
+            log.push(LogLine {
+                level: Level::Error,
+                message: message.to_owned(),
+                at_ms,
+            });
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+}
+
+/// How many times the panic hook tries the log's lock.
+const PANIC_LOCK_TRIES: u32 = 50;
 
 /// The last `lines` log lines, oldest first.
 pub fn log_tail(lines: usize) -> Vec<LogLine> {
@@ -188,6 +199,22 @@ pub fn clear_log() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Break seen: `init_file` skipped `create_dir_all` — failed on `is_file`.
+    #[test]
+    fn init_file_creates_its_folder() {
+        let dir = std::env::temp_dir()
+            .join(format!("nsh-starter-logdir-{}", std::process::id()))
+            .join("nested");
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+        init_file(dir.clone());
+        write_from_panic("panic on t: boom", 0.0);
+        assert!(dir.join("app.log").is_file());
+        if let Ok(mut log) = LOG.lock() {
+            log.file = None;
+        }
+        std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+    }
 
     // Break seen: `truncate_to_bound` early-returned `Ok(())` — failed on the bound assertion.
     #[test]

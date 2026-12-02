@@ -1,6 +1,7 @@
 //! The analytics seam: one small trait with an in-memory sink, so the real
-//! telemetry library (and the config's telemetry gate) lands in one file.
-//! The local sink records everything and sends nothing anywhere.
+//! analytics library lands in one file. [`track`] passes the telemetry gate
+//! first (`services::telemetry`): Off records nothing, Local keeps the
+//! event in this sink, Remote also batches it to the collector.
 
 use std::sync::{Arc, Mutex};
 
@@ -72,9 +73,10 @@ pub fn sink() -> Arc<dyn Analytics> {
     SINK.clone()
 }
 
-/// Tracks on the shared sink: the one-liner feature code calls. The
-/// config's `telemetry_enabled` gate belongs to the real sink, which is
-/// the one file this seam swaps.
+/// Tracks through the telemetry gate onto the shared sink: the one-liner
+/// feature code calls.
 pub fn track(event: &str, properties: Value) {
-    sink().track(event, properties);
+    if crate::services::telemetry::admit("INFO", event, properties.clone()) {
+        sink().track(event, properties);
+    }
 }

@@ -3,7 +3,7 @@
 //! never rewrite it. One finger pans (or drags a node in world space);
 //! a pinch scales the board natively (`pinch_value` + `bind_scale`) and
 //! folds into the camera on `on_pinch_end` — `GestureEvent` carries no
-//! centroid on 0.6.0 (`element/events.rs`), so the pinch anchors at the view's center. The
+//! centroid on 0.7.1 (`element/events.rs`), so the pinch anchors at the view's center. The
 //! board's own hit test runs in world space, at any zoom.
 
 use nsh_base::theme;
@@ -168,6 +168,16 @@ fn draw(
 }
 
 /// The infinite board section.
+/// Zooms by `factor` within the limits; the view's center keeps its world
+/// point, so pan scales by the zoom actually applied, not the one asked for.
+fn zoom_about_center(zoom: Signal<f32>, pan: Signal<(f32, f32)>, factor: f32) {
+    let old = zoom.get_untracked();
+    let new = (old * factor).clamp(ZOOM_MIN, ZOOM_MAX);
+    let ratio = new / old;
+    zoom.set(new);
+    pan.update(|p| *p = (p.0 * ratio, p.1 * ratio));
+}
+
 #[component]
 pub(crate) fn WorldBoard() -> impl IntoElement {
     let pan = signal((0.0_f32, 0.0_f32));
@@ -206,11 +216,7 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
         }
         None => "selected: none".to_owned(),
     });
-    let zoom_by = move |factor: f32| {
-        zoom.update(|z| *z = (*z * factor).clamp(ZOOM_MIN, ZOOM_MAX));
-        // The view's center keeps its world point: pan scales with zoom.
-        pan.update(|p| *p = (p.0 * factor, p.1 * factor));
-    };
+    let zoom_by = move |factor: f32| zoom_about_center(zoom, pan, factor);
     let board = canvas(move || {
         nodes.with(|placed| draw(size.get(), pan.get(), zoom.get(), placed, selected.get()))
     })
@@ -268,8 +274,7 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
         pinching.set(false);
         spawn(async move {
             let w = wave.value().await.max(0.05);
-            zoom.update(|z| *z = (*z * w).clamp(ZOOM_MIN, ZOOM_MAX));
-            pan.update(|p| *p = (p.0 * w, p.1 * w));
+            zoom_about_center(zoom, pan, w);
             wave.set(1.0);
         });
     })

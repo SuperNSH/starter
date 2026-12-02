@@ -178,6 +178,27 @@ fn the_sheet_opens_as_a_bottom_sheet_on_phone_width() {
 }
 
 #[test]
+fn an_invite_adds_the_address_once() {
+    let mut app = desktop(900.0);
+    reveal(&mut app, "id:share-trigger");
+    app.press("id:share-trigger").unwrap();
+    app.wait_for("text:Share “Q3 roadmap”").unwrap();
+    for _ in 0..2 {
+        app.type_text("id:invite-field", "ada@example.com").unwrap();
+        app.press("role:button[Invite]").unwrap();
+    }
+    app.wait_for("text:ada@example.com is already invited")
+        .unwrap();
+    // The field keeps the refused address; the people list has it once.
+    assert_eq!(
+        app.screen().input_text("id:invite-field"),
+        Ok(Some("ada@example.com"))
+    );
+    app.clear("id:invite-field").unwrap();
+    assert_eq!(app.screen().count("text:/^ada@example.com$/"), Ok(1));
+}
+
+#[test]
 fn the_popover_closes_on_a_press_outside() {
     let mut app = desktop(900.0);
     reveal(&mut app, "id:share-trigger");

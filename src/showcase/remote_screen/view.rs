@@ -32,8 +32,8 @@ fn page_title() -> impl IntoElement {
 fn status_section(state: Signal<Option<DeliveryState>>, revoked: Signal<bool>) -> impl IntoElement {
     let delivery_status = move || match (state.get(), revoked.get()) {
         (None, _) => "Not built",
-        (_, true) => "Revoked",
-        (Some(_), false) => "Verified",
+        (Some(s), true) if s.revocation.package_revoked => "Revoked",
+        (Some(_), _) => "Verified",
     };
     view()
         .flex_row()
@@ -45,13 +45,15 @@ fn status_section(state: Signal<Option<DeliveryState>>, revoked: Signal<bool>) -
                 .text_color(move || theme().muted_foreground),
         )
         .child(
-            text(delivery_status)
-                .text_sm()
-                .text_color(move || match delivery_status() {
-                    "Revoked" => theme().destructive,
-                    "Not built" => theme().muted_foreground,
-                    _ => theme().foreground,
-                }),
+            view().test_id("remote-screen-status").child(
+                text(delivery_status)
+                    .text_sm()
+                    .text_color(move || match delivery_status() {
+                        "Revoked" => theme().destructive,
+                        "Not built" => theme().muted_foreground,
+                        _ => theme().foreground,
+                    }),
+            ),
         )
 }
 
@@ -130,8 +132,12 @@ fn fact_row(label: &'static str, value: String) -> impl IntoElement {
         )
 }
 
+/// The digest's ends; a short or non-ASCII record is shown whole.
 fn short_sha(sha: &str) -> String {
-    format!("{}…{}", &sha[..12], &sha[sha.len() - 6..])
+    match (sha.get(..12), sha.get(sha.len().saturating_sub(6)..)) {
+        (Some(head), Some(tail)) if sha.len() > 18 => format!("{head}…{tail}"),
+        _ => sha.to_owned(),
+    }
 }
 
 /// What a host does when it fetches and applies the newest revocation list,
@@ -151,7 +157,10 @@ fn revoke_section(revoked: Signal<bool>, state: Signal<Option<DeliveryState>>) -
         .self_start())
         .child(
             text(move || {
-                if revoked.get() {
+                let listed = state.get().is_some_and(|s| s.revocation.package_revoked);
+                if revoked.get() && !listed {
+                    "The list does not name this build, so it stays verified."
+                } else if revoked.get() {
                     "This build is refused from now on: verification names the check, and the running app stays as it was. Lists are numbered, so an old list cannot be replayed to undo this."
                 } else {
                     "Applying the list is what a host does before opening a package, having fetched it separately from the app."

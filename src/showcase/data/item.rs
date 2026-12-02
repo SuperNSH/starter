@@ -136,6 +136,8 @@ pub fn post_detail(id: u64, with_back: bool) -> impl IntoElement {
     let form = use_form(CommentDraft::default());
     let body = field!(form, body).rule(rules::required("Write a comment first"));
     let comments = computed(move || comments_query.data().unwrap_or_default());
+    // Empty only once an answer says so, not while loading or after an error.
+    let none = computed(move || comments_query.data().is_some_and(|c| c.is_empty()));
     let like_post = move || {
         let liked = post_query.data().map(|post| post.liked).unwrap_or(false);
         like.mutate(LikeInput {
@@ -152,7 +154,7 @@ pub fn post_detail(id: u64, with_back: bool) -> impl IntoElement {
                     .p_4()
                     .gap_4()
                     .child(post_card(id, post_query, like_post))
-                    .child(comments_section(comments))
+                    .child(comments_section(comments, none))
                     .child(comment_form(form, body, add_comment)),
             ),
     );
@@ -321,7 +323,7 @@ fn post_card(
 }
 
 /// The comments of the post, oldest first.
-fn comments_section(comments: Memo<Vec<Comment>>) -> impl IntoElement {
+fn comments_section(comments: Memo<Vec<Comment>>, none: Memo<bool>) -> impl IntoElement {
     view()
         .gap_2()
         .child(
@@ -355,7 +357,7 @@ fn comments_section(comments: Memo<Vec<Comment>>) -> impl IntoElement {
             },
         ))
         .child(when(
-            move || comments.with(Vec::is_empty),
+            move || none.get(),
             || {
                 text("No comments yet")
                     .text_xs()

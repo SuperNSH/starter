@@ -87,22 +87,24 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
     // The email the fake server accepted, for the success banner.
     let created = signal(None::<String>);
 
-    // Draft autosave: an actual edit lands in `Storage` as it happens, and
-    // a clean form (fresh page, Discard) writes nothing.
+    // Draft autosave: every edit lands in `Storage`, a revert included; an
+    // empty form (fresh page, Discard) leaves no draft behind.
+    let empty = serde_json::to_string(&SignUpDraft::of(&SignUp::default())).ok();
     effect(move || {
-        if !form.is_dirty() {
-            return;
-        }
         let draft = SignUpDraft::of(&form.values());
-        if let Ok(json) = serde_json::to_string(&draft) {
-            let _ = Storage::set_item(DRAFT_KEY, json);
+        match serde_json::to_string(&draft) {
+            Ok(json) if Some(&json) == empty.as_ref() => Storage::remove_item(DRAFT_KEY),
+            Ok(json) => {
+                let _ = Storage::set_item(DRAFT_KEY, json);
+            }
+            Err(_) => {}
         }
     });
 
     // A failed submit scrolls the first failing row's label into view.
     let reveal = RowReveal::provide(form, SCROLL_TOP_INSET);
 
-    let submit = move || form.submit(move |values: SignUp| fake_server(values, created));
+    let submit = move || form.submit(move |values: SignUp| create_account(values, created));
 
     // The bio editor reads its first document once, before the body ends.
     let bio_api = component_ref::<RichEditor>();

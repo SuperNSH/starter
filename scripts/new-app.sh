@@ -38,10 +38,14 @@ done)
 
 cd "$dest"
 
-# 2. Drop the demo screens and everything only they used.
+# 2. Drop the demo screens and everything only they used. Each screen
+#    folder under src/showcase has its tests/<folder>.rs.
+for dir in src/showcase/*/; do
+    rm -f "tests/$(basename "$dir").rs"
+done
 rm -rf src/showcase packages assets/canvas tests/vision tests/trace docs/evidence \
     docs/upstream-drafts .zcode .github tools
-rm -f nsh.lock tests/{canvas,data,forms,gallery,lists,motion,native_vs_app,overlays,platform,remote_screen,showcase}.rs \
+rm -f nsh.lock tests/showcase.rs \
     tests/smoke/controls.test.tsx \
     docs/STATUS.md docs/PROMPT.md docs/coverage.md docs/gpui-starter-parity.md \
     docs/nsh-0.5.0-migration.md docs/upstream-issues.md CHANGELOG.md \
@@ -108,7 +112,6 @@ edit("tests/home.rs", [("text", "Everything the boilerplate demonstrates, one pa
 edit("tests/smoke/app.test.tsx", [("text", "Everything the boilerplate demonstrates, one page each.", "Every page of the app.")])
 edit("tests/smoke/pages.test.tsx", [
     ("re", r"^  \{ id: \"page-(?!settings|diagnostics|items|sign_in)[a-z_]+\", marker: [^\n]*\n", ""),
-    ("text", ", \"page-data_item\"]", "]"),
 ])
 edit("justfile", [
     ("re", r"^# TSX package gate in packages/remote-screen.*?nsh test\n\n", ""),

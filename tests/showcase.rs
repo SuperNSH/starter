@@ -47,6 +47,20 @@ fn undo_and_redo_retrace_navigation() {
         |screen| screen.count("text:Data item 3") >= Ok(1),
     )
     .unwrap();
+
+    // Cmd+Y redoes too, as on Windows and Linux.
+    app.press_key("mod+z").unwrap();
+    app.wait_until("undo again", Duration::from_secs(5), |screen| {
+        screen.count("text:Data item 3") == Ok(0)
+    })
+    .unwrap();
+    app.press_key("mod+y").unwrap();
+    app.wait_until(
+        "Cmd+Y pushed the detail again",
+        Duration::from_secs(5),
+        |screen| screen.count("text:Data item 3") >= Ok(1),
+    )
+    .unwrap();
 }
 
 #[test]

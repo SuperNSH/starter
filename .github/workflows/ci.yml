@@ -20,7 +20,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
-  LINUX_PACKAGES: dbus dbus-user-session libgtk-4-dev libwebkitgtk-6.0-dev clang llvm
+  LINUX_PACKAGES: dbus dbus-user-session libgtk-4-dev libwebkitgtk-6.0-dev libasound2-dev clang llvm
 
 jobs:
   format:
@@ -92,9 +92,17 @@ jobs:
           irm https://nsh.dev/install.ps1 | iex
           "$env:LOCALAPPDATA\nsh\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
       - name: Clippy (the just check gate)
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test (the just test gate)
-        run: cargo test --no-fail-fast
+        run: cargo test --locked --no-fail-fast
+      # The relay is a workspace of its own, so the root's test run does not reach it.
+      - name: Relay (tools/collab-server)
+        shell: bash
+        run: |
+          cd tools/collab-server
+          cargo fmt -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
       # A new app made from the starter, without the demo screens, must pass the same gate.
       - name: New app gate (scripts/new-app.sh)
         shell: bash
@@ -143,7 +151,7 @@ jobs:
           echo "AR_aarch64_linux_android=$bin/llvm-ar" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
       # The binary's main is desktop-only (compile_error! elsewhere), so the library is what crosses.
-      - run: cargo clippy --lib --target ${{ matrix.target }} -- -D warnings
+      - run: cargo clippy --locked --lib --target ${{ matrix.target }} -- -D warnings
 
   typescript:
     runs-on: ubuntu-latest
@@ -182,6 +190,8 @@ jobs:
           ln -s "$parent/nsh-query/packages/nsh-query" packages/remote-screen/node_modules/nsh-query
           ln -s "$parent/nsh-form/packages/nsh-form" packages/remote-screen/node_modules/nsh-form
       - name: Root app, check and build without warnings, then test
+        # `shell: bash` runs with pipefail, so `nsh build | tee` fails when nsh build does.
+        shell: bash
         # tests/vision/ is not in this headless gate: its tests drive screenshots that need a real
         # target (`nsh test tests/vision/<file> --target macos`) and a model to review them. Headless
         # runs fail there by design, so only tests/smoke/app.test.tsx and tests/smoke/pages.test.tsx run; each run also does cargo test.
@@ -193,6 +203,7 @@ jobs:
           nsh test tests/smoke/pages.test.tsx
       - name: packages/remote-screen, check and build without warnings, then test
         working-directory: packages/remote-screen
+        shell: bash
         run: |
           nsh check
           nsh build 2>&1 | tee build.log

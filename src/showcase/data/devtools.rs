@@ -196,7 +196,7 @@ fn entry_row(info: ReadSignal<QueryInfo>) -> impl IntoElement {
                 .child(
                     text(move || info.with(|info| info.status).to_owned())
                         .text_xs()
-                        .text_color(move || match info.with_untracked(|info| info.status) {
+                        .text_color(move || match info.with(|info| info.status) {
                             "loaded" => theme().foreground,
                             "loading" => theme().muted_foreground,
                             _ => theme().destructive,
