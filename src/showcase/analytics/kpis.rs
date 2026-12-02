@@ -20,18 +20,24 @@ fn grid_cell() -> View {
 /// The arrow and the signed change, colored by its direction.
 fn delta_row(kpi: Memo<Option<Kpi>>) -> impl IntoElement {
     let delta = move || kpi.with(|k| k.as_ref().and_then(|k| k.delta));
-    let rising = move || delta().is_some_and(|d| d >= 0.0);
+    let points = move || kpi.with(|k| k.as_ref().is_some_and(|k| k.points));
+    let lower_is_better = move || kpi.with(|k| k.as_ref().is_some_and(|k| k.lower_is_better));
+    let label = move |d: f64| {
+        if points() {
+            model::points_label(d)
+        } else {
+            model::delta_label(d)
+        }
+    };
+    // The arrow follows the label, so a change that rounds to zero is no decline.
+    let rising = move || delta().is_some_and(|d| !label(d).starts_with('−'));
     view()
         .flex_row()
         .items_center()
         .gap_1()
         .child(
             text(move || match delta() {
-                Some(d) => format!(
-                    "{} {}",
-                    if d >= 0.0 { "▲" } else { "▼" },
-                    model::delta_label(d)
-                ),
+                Some(d) => format!("{} {}", if rising() { "▲" } else { "▼" }, label(d)),
                 None => "No prior data".to_owned(),
             })
             .text_xs()
@@ -39,7 +45,7 @@ fn delta_row(kpi: Memo<Option<Kpi>>) -> impl IntoElement {
             .tabular_nums()
             .text_color(move || match delta() {
                 None => theme().muted_foreground,
-                Some(_) if rising() => ui::tokens::up(),
+                Some(_) if rising() != lower_is_better() => ui::tokens::up(),
                 Some(_) => ui::tokens::down(),
             }),
         )

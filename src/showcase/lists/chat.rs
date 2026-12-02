@@ -142,14 +142,15 @@ pub fn ChatDemo() -> impl IntoElement {
             return;
         }
         draft.set(String::new());
-        // A sent message is in the window at once: above whatever leads,
-        // and the start loader's ceiling moves with it.
+        // A sent message is in the window at once, with every newer one the
+        // window had not loaded yet under it, so no gap opens below it.
         let id = received.with(|last| {
             *last += 1;
             *last
         });
-        newer_until.with(|until| *until = id);
+        let held = newer_until.with(|until| std::mem::replace(until, id));
         messages.update(|m| {
+            m.splice(0..0, ((held + 1)..id).rev().map(history));
             m.insert(
                 0,
                 Message {

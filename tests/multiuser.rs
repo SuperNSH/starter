@@ -146,13 +146,8 @@ fn the_pen_and_connector_make_ops_and_delete_leaves_a_tombstone() -> Result<(), 
 fn the_demo_peers_draw_on_the_clock_and_their_ops_reach_the_log() -> Result<(), String> {
     let mut app = app();
     app.run_for(Duration::from_secs(12))?;
-    let log = app.screen().texts().join("\n");
-    assert!(
-        ["Ada ", "Ben ", "Cy "]
-            .iter()
-            .any(|p| log.contains(p) && log.contains(" a ")),
-        "a peer's op is in the log:\n{log}"
-    );
+    // A row of the op log itself, not the presence bar's names.
+    app.wait_for("id:mu-log >> text:/^(Ada|Ben|Cy) /")?;
     app.wait_for("text:/^(Ada|Ben|Cy) · active$/")?;
     // Ops keep merging into every replica, so they all hold the board.
     app.press("role:switch[Demo peers live]")?;
@@ -373,7 +368,11 @@ fn a_host_missing_from_the_capabilities_is_refused() -> Result<(), String> {
     app.wait_for("id:mu-board")?;
     app.press("role:switch[Live mode]")?;
     app.press("label:Connect to server")?;
-    app.wait_for("text:/^Cannot connect: ws:.* is not granted: add its host to capabilities.network.hosts in nsh.json$/")?;
+    let refused = "text:/^Cannot connect: ws:.* is not granted: add its host to capabilities.network.hosts in nsh.json$/";
+    app.wait_for(refused)?;
+    // The reason stays after the next ticks.
+    app.run_for(Duration::from_secs(1))?;
+    assert!(app.screen().matches(refused)?);
     Ok(())
 }
 

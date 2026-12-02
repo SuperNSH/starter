@@ -53,3 +53,14 @@ fn both_sides_share_one_value() {
     app.press("role:switch[Wi-Fi] >> nth=0").unwrap();
     app.wait_for("text:on: true").unwrap();
 }
+
+#[test]
+fn the_pickers_start_on_the_engines_today() {
+    // The manual clock sits at the epoch, so "today" is its first day.
+    let app = start();
+    let dates = app
+        .screen()
+        .count(r"text:/^date: Some\(1970-01-01/")
+        .unwrap();
+    assert_eq!(dates, 2, "{:?}", app.screen().texts());
+}

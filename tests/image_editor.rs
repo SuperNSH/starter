@@ -132,6 +132,22 @@ fn a_crop_waits_for_apply_then_shrinks_the_document() -> Result<(), String> {
 }
 
 #[test]
+fn a_pending_crop_does_not_survive_a_new_image() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:/^240 × 160 px/")?;
+    app.press("text:Rotate right")?;
+    app.wait_for("text:/^160 × 240 px/")?;
+    app.press("id:editor-tools >> text:Crop")?;
+    // From the center down past row 160, which the new image will not have.
+    stroke(&mut app, 60.0, 400.0)?;
+    app.wait_for("text:/^Crop to \\d+ × \\d+$/")?;
+    app.press("text:New image")?;
+    app.wait_for("text:/^240 × 160 px/")?;
+    assert!(!app.screen().enabled("text:Apply crop")?);
+    Ok(())
+}
+
+#[test]
 fn going_back_in_the_history_list_keeps_the_later_steps() -> Result<(), String> {
     let mut app = app();
     app.wait_for("text:/^240 × 160 px/")?;

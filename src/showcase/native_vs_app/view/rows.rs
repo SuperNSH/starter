@@ -318,13 +318,11 @@ pub(super) fn stepper_row() -> impl IntoElement {
     )
 }
 
-/// Today in UTC: a picker with no date shows AppKit's reference date
-/// (1 January 2001), so both sides start on a real one.
+/// Today in UTC on the engine's clock (`SystemTime::now` panics on the
+/// web): a picker with no date shows AppKit's 1 January 2001 otherwise.
 pub(super) fn today() -> Option<Date> {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .ok()?;
-    chrono::DateTime::from_timestamp(now.as_secs() as i64, 0).map(|d| Date::from(d.date_naive()))
+    let secs = (nsh_core::time::unix_ms() / 1000.0) as i64;
+    chrono::DateTime::from_timestamp(secs, 0).map(|d| Date::from(d.date_naive()))
 }
 
 pub(super) fn date_row() -> impl IntoElement {

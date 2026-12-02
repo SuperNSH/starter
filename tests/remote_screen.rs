@@ -268,16 +268,41 @@ fn the_status_page_reports_the_delivery_and_its_revocation_flips() {
     std::fs::write(&path, FIXTURE).unwrap();
     let _restore = RestoreRecord { path, previous };
 
+    let mut app = status_page();
+    app.wait_for("id:remote-screen-status >> text:Verified")
+        .unwrap();
+    app.wait_for("text:/build 7/").unwrap();
+    app.press("text:Apply revocation list").unwrap();
+    app.wait_for("id:remote-screen-status >> text:Revoked")
+        .unwrap();
+    app.wait_for("text:/refused from now on/").unwrap();
+
+    // A list that does not name the build leaves it verified, and a short
+    // digest is shown whole rather than sliced.
+    let unlisted = FIXTURE
+        .replace("\"package_revoked\": true", "\"package_revoked\": false")
+        .replace(
+            "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "abc123",
+        );
+    std::fs::write(nsh_starter::showcase::remote_screen::state_path(), unlisted).unwrap();
+    let mut app = status_page();
+    app.wait_for("text:abc123").unwrap();
+    app.press("text:Apply revocation list").unwrap();
+    app.wait_for("text:/does not name this build/").unwrap();
+    assert!(
+        app.screen()
+            .matches("id:remote-screen-status >> text:Verified")
+            .unwrap()
+    );
+}
+
+fn status_page() -> Headless {
     let config = EngineConfig {
         clock: Clock::manual(SystemTime::UNIX_EPOCH + Duration::from_secs(1_760_000_000)),
         ..EngineConfig::new(Root::of::<RemoteScreenHost>())
     };
-    let mut app = Headless::start(config).unwrap();
-    app.wait_for("text:Verified").unwrap();
-    app.wait_for("text:/build 7/").unwrap();
-    app.press("text:Apply revocation list").unwrap();
-    app.wait_for("text:Revoked").unwrap();
-    app.wait_for("text:/refused from now on/").unwrap();
+    Headless::start(config).unwrap()
 }
 
 /// A root around the page, the way the shell mounts it.

@@ -179,12 +179,22 @@ fn the_dialog_card_confirms_the_deletion() -> Result<(), String> {
     let mut app = start();
     app.wait_for("text:Overlays")?;
     flick(&mut app, 2400.0)?;
+    assert!(!app.screen().enabled("role:button[Delete draft…]")?);
     app.press("role:button[Open dialog]")?;
     app.wait_for("text:Delete the draft?")?;
     app.press("role:button[Delete]")?;
     app.wait_for_gone("text:Delete the draft?", Duration::from_secs(1))?;
     // The confirm enabled the destructive action of the overlays section.
-    app.wait_for("text:Delete draft…")?;
+    assert!(app.screen().enabled("role:button[Delete draft…]")?);
+    Ok(())
+}
+
+#[test]
+fn the_primary_button_counts_its_presses() -> Result<(), String> {
+    let mut app = start();
+    app.wait_for("text:Primary pressed 0 times")?;
+    app.press("role:button[Primary]")?;
+    app.wait_for("text:Primary pressed 1 times")?;
     Ok(())
 }
 
@@ -430,5 +440,17 @@ fn the_breadcrumb_walks_back_up_the_path() -> Result<(), String> {
     app.press("id:layout-breadcrumb >> label:Home")?;
     app.wait_for("text:At Home")?;
     app.wait_for("id:layout-grid >> text:$48.2k")?;
+    Ok(())
+}
+
+#[test]
+fn the_multiline_field_keeps_its_four_line_floor() -> Result<(), String> {
+    let mut app = start();
+    app.wait_for("text:A few lines about you")?;
+    let field = app
+        .screen()
+        .layout("text:A few lines about you")?
+        .ok_or("the bio field shows")?;
+    assert!(field.bounds.size.height.0 >= 96.0, "{:?}", field.bounds);
     Ok(())
 }

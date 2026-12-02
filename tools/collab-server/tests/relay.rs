@@ -71,6 +71,9 @@ async fn a_late_joiner_catches_up_and_a_replay_is_logged_once() {
     for clock in 1..=3 {
         send(&mut a, json!({"type": "op", "op": {"clock": clock}})).await;
     }
+    // Ops no app writes are dropped, not logged for every later joiner.
+    send(&mut a, json!({"type": "op", "op": {}})).await;
+    send(&mut a, json!({"type": "op", "op": 5})).await;
     // The same op again, as an offline queue's replay sends it.
     send(&mut a, json!({"type": "op", "op": {"clock": 3}})).await;
     // A message after them, so the ops are logged before the late join.

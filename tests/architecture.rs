@@ -440,6 +440,65 @@ fn the_map_names_every_folder() {
     );
 }
 
+/// The raw colors a line writes: `#` and 3, 6 or 8 hex digits, or a CSS
+/// `rgb(`, `rgba(`, `hsl(` or `hsla(` opened in a string.
+fn raw_colors(line: &str) -> Vec<String> {
+    let bytes = line.as_bytes();
+    let mut found = Vec::new();
+    for (at, _) in line.match_indices('#') {
+        let digits = bytes[at + 1..]
+            .iter()
+            .take_while(|b| b.is_ascii_hexdigit())
+            .count();
+        let ends = bytes
+            .get(at + 1 + digits)
+            .is_none_or(|b| !b.is_ascii_alphanumeric() && *b != b'_');
+        if matches!(digits, 3 | 6 | 8) && ends {
+            found.push(line[at..at + 1 + digits].to_owned());
+        }
+    }
+    for css in ["rgb(", "rgba(", "hsl(", "hsla("] {
+        for (at, _) in line.match_indices(css) {
+            // In a string, or a CSS value (`color: rgb(`); not a path (`Src::rgba(`).
+            let before = &line[..at];
+            if before.ends_with('"') || before.ends_with(": ") {
+                found.push(css.to_owned());
+            }
+        }
+    }
+    found
+}
+
+#[test]
+fn colors_come_from_the_theme() {
+    let mut problems = Vec::new();
+    for file in rust_files("src") {
+        let text = read(&file);
+        // A file's tests may quote a theme's values back.
+        let body = text.split("#[cfg(test)]").next().unwrap_or_default();
+        for (at, line) in code(body).lines().enumerate() {
+            for color in raw_colors(line) {
+                problems.push(format!("{}:{}: `{color}`", rel(&file), at + 1));
+            }
+        }
+    }
+    report(
+        "no raw hex, rgb( or hsl( outside themes/theme.json",
+        "read the color from the theme (`theme().<token>`, `color(theme().<token>)` for a resolved one), or add a token to themes/theme.json.",
+        problems,
+    );
+}
+
+#[test]
+fn the_color_reader_finds_raw_colors_only() {
+    assert_eq!(raw_colors(r##"fill="#2e1040" x"##), ["#2e1040"]);
+    assert_eq!(raw_colors(r#"let c = "rgb(1, 2, 3)";"#), ["rgb("]);
+    assert!(
+        raw_colors(r##"#[derive(Debug)] ("#1042", "Ada") hsl_rgb(1.0) ImageSrc::rgba(w)"##)
+            .is_empty()
+    );
+}
+
 #[test]
 fn the_path_reader_reads_grouped_imports() {
     let found = crate_paths(

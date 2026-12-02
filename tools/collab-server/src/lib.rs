@@ -195,6 +195,11 @@ fn handle(room: &mut Room, me: u64, msg: FromClient) {
             room.broadcast(me, &ToClient::Joined { peer: &peer });
         }
         FromClient::Op { op } => {
+            // Every op the app writes is a non-empty object; anything else
+            // would sit in the log that each later joiner must decode.
+            if !op.as_object().is_some_and(|o| !o.is_empty()) {
+                return;
+            }
             let Some(from) = room.members[&me].peer.as_ref().map(|p| p.id.clone()) else {
                 return;
             };

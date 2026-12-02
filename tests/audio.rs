@@ -251,6 +251,12 @@ fn the_live_meter_moves_on_the_clock_and_holds_when_stopped() -> Result<(), Stri
     app.wait_for(&format!("text:{frozen}"))?;
     app.press("role:button[Start input]")?;
     app.wait_for("role:button[Stop input]")?;
+    // Started again, the levels move on.
+    app.run_for(Duration::from_secs(1))?;
+    assert!(
+        !app.screen().shows(&frozen),
+        "the levels stayed at {frozen}"
+    );
     Ok(())
 }
 
@@ -288,19 +294,130 @@ fn the_spectrum_finds_the_tone_in_bars_and_line() -> Result<(), String> {
     Ok(())
 }
 
+/// The fake recorder, with a permission check the test can hold open so a
+/// start stays in flight.
+#[derive(Clone)]
+struct HeldMic {
+    fake: nsh_microphone::FakeBackend,
+    gate: Arc<std::sync::Mutex<(bool, Option<std::task::Waker>)>>,
+}
+
+impl HeldMic {
+    fn hold(&self, on: bool) {
+        let mut gate = self.gate.lock().unwrap();
+        gate.0 = on;
+        if !on && let Some(waker) = gate.1.take() {
+            waker.wake();
+        }
+    }
+}
+
+impl nsh_microphone::Backend for HeldMic {
+    fn check_permissions(
+        &self,
+    ) -> nsh_microphone::BackendFuture<
+        '_,
+        Result<nsh_microphone::PermissionState, nsh_microphone::RecorderError>,
+    > {
+        let gate = self.gate.clone();
+        Box::pin(async move {
+            std::future::poll_fn(|cx| {
+                let mut gate = gate.lock().unwrap();
+                if gate.0 {
+                    gate.1 = Some(cx.waker().clone());
+                    std::task::Poll::Pending
+                } else {
+                    std::task::Poll::Ready(())
+                }
+            })
+            .await;
+            self.fake.check_permissions().await
+        })
+    }
+    fn request_permissions(
+        &self,
+    ) -> nsh_microphone::BackendFuture<
+        '_,
+        Result<nsh_microphone::PermissionState, nsh_microphone::RecorderError>,
+    > {
+        self.fake.request_permissions()
+    }
+    fn list_input_devices(
+        &self,
+    ) -> nsh_microphone::BackendFuture<
+        '_,
+        Result<Vec<nsh_microphone::InputDevice>, nsh_microphone::RecorderError>,
+    > {
+        self.fake.list_input_devices()
+    }
+    fn is_encoder_supported(
+        &self,
+        encoder: nsh_microphone::Encoder,
+    ) -> nsh_microphone::BackendFuture<'_, Result<bool, nsh_microphone::RecorderError>> {
+        self.fake.is_encoder_supported(encoder)
+    }
+    fn start(
+        &self,
+        config: &nsh_microphone::RecordConfig,
+        sink: nsh_microphone::ChunkSink,
+    ) -> Result<(), nsh_microphone::RecorderError> {
+        self.fake.start(config, sink)
+    }
+    fn pause(&self) -> Result<(), nsh_microphone::RecorderError> {
+        self.fake.pause()
+    }
+    fn resume(&self) -> Result<(), nsh_microphone::RecorderError> {
+        self.fake.resume()
+    }
+    fn amplitude(
+        &self,
+    ) -> nsh_microphone::BackendFuture<
+        '_,
+        Result<nsh_microphone::Amplitude, nsh_microphone::RecorderError>,
+    > {
+        self.fake.amplitude()
+    }
+    fn stop(
+        &self,
+    ) -> nsh_microphone::BackendFuture<
+        '_,
+        Result<nsh_microphone::StoppedRecording, nsh_microphone::RecorderError>,
+    > {
+        self.fake.stop()
+    }
+    fn cancel(
+        &self,
+    ) -> nsh_microphone::BackendFuture<'_, Result<(), nsh_microphone::RecorderError>> {
+        self.fake.cancel()
+    }
+    fn dispose(
+        &self,
+    ) -> nsh_microphone::BackendFuture<'_, Result<(), nsh_microphone::RecorderError>> {
+        self.fake.dispose()
+    }
+}
+
 /// The microphone source on a fake recorder: chunks it delivers reach the
-/// meter (a full-scale chunk lights the clip latch), and a refused
-/// permission says so. One test, as the fake is the process's one recorder.
+/// meter (a full-scale chunk lights the clip latch), Stop input ends the
+/// recording, a start left behind mid-permission does not keep recording,
+/// and a refused permission says so. One test, as the fake is the
+/// process's one recorder.
 ///
 /// Seen to fail: `mic::sink` dropping every chunk failed at the clip latch;
-/// `start_mic` ignoring the start's error failed at the refusal.
+/// `start_mic` ignoring the start's error failed at the refusal; Stop input
+/// only pausing the meter, and a pending start not cancelled on a switch,
+/// each failed at its `fake.recording()` check.
 #[test]
 fn the_microphone_feeds_the_meter_and_reports_a_refusal() -> Result<(), String> {
     use nsh_microphone::{AudioChunk, ErrorKind, FakeBackend, PermissionState, Recorder};
 
     let fake = FakeBackend::new();
+    let mic = HeldMic {
+        fake: fake.clone(),
+        gate: Arc::default(),
+    };
     nsh_starter::services::microphone::use_recorder_for_process(Recorder::with_backend(
-        fake.clone(),
+        mic.clone(),
     ));
     let mut app = app();
     app.press("text:Microphone")?;
@@ -314,8 +431,25 @@ fn the_microphone_feeds_the_meter_and_reports_a_refusal() -> Result<(), String> 
     app.run_for(Duration::from_millis(200))?;
     app.wait_for("text:Clipped")?;
 
+    // Stop input ends the recording; Start input records again.
+    app.press("text:Stop input")?;
+    app.run_for(Duration::from_millis(100))?;
+    assert!(!fake.recording());
+    app.press("text:Start input")?;
+    app.wait_for("text:Recording from the microphone")?;
+    assert!(fake.recording());
+
     // Back to the voice: the recording ends.
     app.press("text:Voice")?;
+    app.run_for(Duration::from_millis(100))?;
+    assert!(!fake.recording());
+
+    // A switch away while the permission is pending: the late start ends.
+    mic.hold(true);
+    app.press("text:Microphone")?;
+    app.wait_for("text:Asking for the microphone…")?;
+    app.press("text:Voice")?;
+    mic.hold(false);
     app.run_for(Duration::from_millis(100))?;
     assert!(!fake.recording());
 

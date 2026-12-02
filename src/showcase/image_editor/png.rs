@@ -73,8 +73,9 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Image> {
     if !matches!(hd.depth, 1 | 2 | 4 | 8 | 16) || (hd.depth < 8 && channels != 1) {
         return Err("an unsupported PNG bit depth");
     }
-    let raw = inflate::zlib(&idat)?;
     let stride = (hd.w as usize * bits).div_ceil(8);
+    // Each row is its filter byte and `stride` bytes: no more is needed.
+    let raw = inflate::zlib(&idat, (stride + 1) * hd.h as usize)?;
     let bpp = bits.div_ceil(8);
     let rows = unfilter(&raw, stride, bpp, hd.h as usize)?;
     let mut img = Image::filled(hd.w, hd.h, [0; 4]);
@@ -101,12 +102,23 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Image> {
                 8 => v as u8,
                 d => (v * 255 / ((1 << d) - 1)) as u8,
             };
+            // tRNS names one gray or RGB sample value that is transparent.
+            let keyed = |n: usize| {
+                alpha.len() >= n * 2
+                    && (0..n)
+                        .all(|c| sample(c) == u16::from_be_bytes([alpha[c * 2], alpha[c * 2 + 1]]))
+            };
             let px = match hd.color {
                 0 => {
                     let g = scale(sample(0));
-                    [g, g, g, 255]
+                    [g, g, g, if keyed(1) { 0 } else { 255 }]
                 }
-                2 => [scale(sample(0)), scale(sample(1)), scale(sample(2)), 255],
+                2 => [
+                    scale(sample(0)),
+                    scale(sample(1)),
+                    scale(sample(2)),
+                    if keyed(3) { 0 } else { 255 },
+                ],
                 3 => {
                     let i = sample(0) as usize;
                     let rgb = palette
@@ -282,6 +294,26 @@ mod tests {
         assert_eq!(paeth(10, 20, 10), 20);
         assert_eq!(paeth(20, 10, 10), 20);
         assert_eq!(paeth(5, 5, 5), 5);
+    }
+
+    #[test]
+    fn a_gray_png_keys_its_trns_sample_out() {
+        let mut bytes = SIGNATURE.to_vec();
+        chunk(
+            &mut bytes,
+            b"IHDR",
+            &[0, 0, 0, 2, 0, 0, 0, 1, 8, 0, 0, 0, 0],
+        );
+        chunk(&mut bytes, b"tRNS", &[0, 5]);
+        // A stored zlib block: the row's filter byte, then gray 5 and 9.
+        let idat = [
+            0x78, 0x01, 0x01, 0x03, 0x00, 0xfc, 0xff, 0, 5, 9, 0, 0, 0, 0,
+        ];
+        chunk(&mut bytes, b"IDAT", &idat);
+        chunk(&mut bytes, b"IEND", &[]);
+        let img = decode(&bytes).expect("decodes");
+        assert_eq!(img.get(0, 0), [5, 5, 5, 0]);
+        assert_eq!(img.get(1, 0), [9, 9, 9, 255]);
     }
 
     #[test]

@@ -69,7 +69,7 @@ The shell knows no screen by name. Its sidebar row, tab, header, card on Home an
 7. **Every language file has every key.**
 8. **This map names everything directly under `src/`.**
 
-Also, from the brief: no raw hex, `rgb(` or `hsl(` outside `themes/theme.json`; comments are one or two lines and state a non-obvious constraint; dead code is deleted.
+Also, from the brief: no raw hex, `rgb(` or `hsl(` outside `themes/theme.json` (checked too); comments are one or two lines and state a non-obvious constraint; dead code is deleted.
 
 ## Commands
 

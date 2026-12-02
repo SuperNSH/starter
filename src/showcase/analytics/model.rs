@@ -4,7 +4,7 @@
 
 use chrono::{Days, NaiveDate};
 
-pub use super::format::{cents, delta_label, money, nice_ceiling, thousands};
+pub use super::format::{cents, delta_label, money, nice_ceiling, points_label, thousands};
 
 /// The regions an order ships to, in the order the page lists them.
 pub const REGIONS: [&str; 4] = ["North America", "Europe", "Asia Pacific", "Latin America"];
@@ -149,14 +149,6 @@ impl Range {
             Range::D90 => 90,
         }
     }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Range::D7 => "7d",
-            Range::D30 => "30d",
-            Range::D90 => "90d",
-        }
-    }
 }
 
 /// What the page shows: a range, an optional region and channel, a search.
@@ -228,8 +220,13 @@ pub struct Kpi {
     pub key: &'static str,
     pub label: &'static str,
     pub value: String,
-    /// The change from the range before, in percent; `None` without a base.
+    /// The change from the range before: in percent, or in percentage
+    /// points for a rate; `None` without a base.
     pub delta: Option<f64>,
+    /// The delta is in percentage points (the figure is itself a rate).
+    pub points: bool,
+    /// A rise is bad news (the refund rate).
+    pub lower_is_better: bool,
     /// The figure per day across the range, oldest first.
     pub spark: Vec<f64>,
 }
@@ -268,7 +265,12 @@ pub fn kpis(orders: &[Order], filter: &Filter) -> Vec<Kpi> {
                     1 => thousands(now as u64),
                     _ => format!("{now:.1}%"),
                 },
-                delta: (before > 0.0).then(|| (now - before) / before * 100.0),
+                delta: match kind {
+                    3 => (before > 0.0).then_some(now - before),
+                    _ => (before > 0.0).then(|| (now - before) / before * 100.0),
+                },
+                points: kind == 3,
+                lower_is_better: kind == 3,
                 spark,
             }
         })
@@ -396,6 +398,20 @@ pub fn csv(rows: &[&Order]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_refund_rate_changes_in_points_and_falling_is_good() {
+        let k = &kpis(&fixture(), &Filter::default())[3];
+        assert!(k.points && k.lower_is_better);
+        let (now, before) = {
+            let f = Filter::default();
+            let o = fixture();
+            (figure(3, &f.current(&o)), figure(3, &f.previous(&o)))
+        };
+        assert_eq!(k.delta, Some(now - before));
+        let revenue = &kpis(&fixture(), &Filter::default())[0];
+        assert!(!revenue.points && !revenue.lower_is_better);
+    }
 
     #[test]
     fn the_fixture_is_the_same_every_time() {

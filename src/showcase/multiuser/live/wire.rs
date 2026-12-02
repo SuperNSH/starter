@@ -30,6 +30,7 @@ pub enum FromServer {
     /// The answer to a join: who is here and the room's whole op log.
     Welcome {
         peers: Vec<Peer>,
+        #[serde(deserialize_with = "good_ops")]
         ops: Vec<Op>,
     },
     Joined {
@@ -47,6 +48,16 @@ pub enum FromServer {
     Left {
         id: String,
     },
+}
+
+/// The log's ops one at a time: one this app cannot read is skipped, so it
+/// cannot keep every later joiner out of the room.
+fn good_ops<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Op>, D::Error> {
+    let raw = Vec::<serde_json::Value>::deserialize(d)?;
+    Ok(raw
+        .into_iter()
+        .filter_map(|op| serde_json::from_value(op).ok())
+        .collect())
 }
 
 pub fn encode(msg: &ToServer) -> String {
@@ -106,5 +117,23 @@ mod tests {
             Some(FromServer::Left { id: "a".into() })
         );
         assert_eq!(decode(r#"{"type":"later_feature"}"#), None);
+    }
+
+    #[test]
+    fn a_bad_op_in_the_log_is_skipped_not_fatal() {
+        let mut replica = Replica::new(2);
+        let op = replica.local(
+            None,
+            Change::Create(Shape::new(Kind::Stroke, (0.0, 0.0), (1.0, 1.0), 0)),
+        );
+        let good = serde_json::to_value(&op).expect("an op serializes");
+        let welcome = serde_json::json!({"type": "welcome", "peers": [], "ops": [{}, good, 5]});
+        assert_eq!(
+            decode(&welcome.to_string()),
+            Some(FromServer::Welcome {
+                peers: vec![],
+                ops: vec![op]
+            })
+        );
     }
 }

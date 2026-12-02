@@ -50,6 +50,7 @@ pub(crate) struct Stage {
     /// The selection box being dragged out, in screen points.
     pub band: Signal<Option<Rect>>,
     pub tool: Signal<Tool>,
+    /// The timing line; on by default only in debug builds, as gpui-starter's.
     pub hud: Signal<bool>,
     flight: Signal<Option<Flight>>,
     rng: Stored<Rng>,
@@ -73,7 +74,7 @@ impl Stage {
             selection: signal(Vec::new()),
             band: signal(None),
             tool: signal(Tool::Pan),
-            hud: signal(true),
+            hud: signal(cfg!(debug_assertions)),
             flight: signal(None),
             rng: stored(Rng::new(7)),
             cluster: stored(0),
@@ -183,11 +184,9 @@ impl Stage {
             if !add {
                 sel.clear();
             }
-            for id in found {
-                if !sel.contains(&id) {
-                    sel.push(id);
-                }
-            }
+            // A set, so a band over the whole field stays linear.
+            let mut had: std::collections::HashSet<u32> = sel.iter().copied().collect();
+            sel.extend(found.into_iter().filter(|id| had.insert(*id)));
         });
     }
 
@@ -255,15 +254,16 @@ impl Stage {
     /// Flies to the next cluster, framed.
     pub(crate) fn next_cluster(&self) {
         let v = self.view.get_untracked();
+        // The next cluster with a live note, from where the last one left off.
         let rect = self.board.with_untracked(|b| {
             let n = b.clusters.len();
-            (n > 0).then(|| {
+            (0..n).find_map(|_| {
                 let at = self.cluster.with(|c| {
                     let at = *c % n;
                     *c = at + 1;
                     at
                 });
-                b.clusters[at]
+                b.cluster_bounds(at)
             })
         });
         if let Some(r) = rect {

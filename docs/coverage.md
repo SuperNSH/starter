@@ -1,10 +1,10 @@
 # Coverage
 
-Every `nsh_core` and `nsh_base` element export on NSH 0.4.0 (e626a8d), and where this app uses it. The app now builds on 0.6.0 (5541637); the exports 0.5.0 added are listed apart, under "New in 0.5.0, not yet used", and those 0.6.0 added under "New in 0.6.0, not yet used". The list comes from the generated declarations in `.nsh/types/nsh/` (regenerate them with `nsh check` at the repo root if `.nsh/` is missing) cross-checked against the 0.4.0 crate sources. The "Used in" column is a grep over `src/` and `packages/remote-screen/`; rows marked *planned* name the page an area is building — the audit pass replaces those with real paths, and anything still unused gets a reason.
+Every `nsh_core` and `nsh_base` element export on NSH 0.4.0 (e626a8d), and where this app uses it. The app now builds on NSH 0.7.1; the exports 0.5.0 and 0.6.0 added are listed apart below, and nothing here lists what 0.7 added. The list comes from the generated declarations in `.nsh/types/nsh/` (regenerate them with `nsh check` at the repo root if `.nsh/` is missing) cross-checked against the 0.4.0 crate sources. The "Used in" column is a grep over `src/` and `packages/remote-screen/` for the Rust factory (`snake_case(`) or the TSX tag.
 
 The Rust constructors are what screens call (`use nsh_core::prelude::*`; `nsh_base` exports the same components as lowercase factory functions — `button()`, `tree()`, `virtual_list()` — next to their PascalCase types); the TSX names are the `nsh` package's exports, which mirror the same crates. The tables use the export names from the generated declarations; both surfaces are listed because the app ships both (Rust root plus the TSX remote-screen package).
 
-Status at this audit (mid-build snapshot): the shell routing, the data feed, the lists screens and the remote-screen package have landed while other areas are still in flight — rows below name real paths where the grep found them, and *planned* where their area has not landed yet. The final audit pass re-runs the greps and leaves nothing marked planned.
+Status: a mid-build snapshot, partly refreshed. Rows marked *real* name files the grep found on the last refresh (December 2026, three per row at most). Rows still marked *planned* were not re-audited: their names are too common for a grep to settle (rich-editor commands, the Plot family, capability modules) or nothing in the app uses them yet.
 
 ## nsh_core elements
 
@@ -12,15 +12,15 @@ Status at this audit (mid-build snapshot): the shell routing, the data feed, the
 |---|---|---|---|
 | `view()` | `<View>` | everywhere (every screen); TSX: the remote-screen package | The base layout element. |
 | `text()` | `<Text>` | everywhere; TSX: the remote-screen package | The only way to render a string. |
-| `image()` | `<Image>` | planned: canvas (image loading with placeholders and blur) | `Image` also carries module members (cache/size helpers: `image_size`, `prefetch_image`). |
-| `canvas()` | `<Canvas>` | planned: canvas (drawing app, animated canvas) | Painter runs when signals it reads change. |
-| `svg()` | — (Rust only) | planned: canvas (SVG) | |
-| `video()` | `<Video>` | planned: canvas (video) | `Video` is a component with a `VideoRef`. |
-| `web_view()`, `web_view_html()` | `<WebView>` | planned: canvas (`web_view` with messaging) | Needs the `webview` capability. |
-| `scroll()` | `<Scroll>` | TSX: the remote-screen package's root; planned: lists, overlays | |
-| `overlay()` | `<Overlay>` | planned: overlays | |
+| `image()` | `<Image>` | real: `src/showcase/canvas/media.rs`, `src/showcase/gallery/view/media.rs`, `src/showcase/image_editor/stage.rs` and more | `Image` also carries module members (cache/size helpers: `image_size`, `prefetch_image`). |
+| `canvas()` | `<Canvas>` | real: `src/showcase/audio/view/clip.rs`, `src/showcase/audio/view/live.rs`, `src/showcase/canvas/bezier.rs` and more | Painter runs when signals it reads change. |
+| `svg()` | — (Rust only) | real: `src/ui/button.rs`, `src/ui/tab_bar.rs`, `src/showcase/canvas/svg.rs` and more | |
+| `video()` | `<Video>` | real: `src/showcase/canvas/media.rs` | `Video` is a component with a `VideoRef`. |
+| `web_view()`, `web_view_html()` | `<WebView>` | real: `src/showcase/canvas/web.rs` | Needs the `webview` capability. |
+| `scroll()` | `<Scroll>` | real: `src/ui/layout.rs`, `src/ui/scrollbar.rs`, `src/showcase/ai_chat/render.rs` and more | |
+| `overlay()` | `<Overlay>` | real: `src/showcase/image_editor/stage.rs`, `src/showcase/overlays/toasts.rs`, `src/showcase/tutorial/overlay.rs` and more | |
 | `virtual_list()` | `<List>` | real: `src/showcase/data/feed.rs` (feed rows), `src/showcase/lists/orders.rs` (infinite orders) | TSX `List` recycles rows; keep per-item state in the data. |
-| `shader()` | `<Shader>` | planned: canvas (WGSL `shader`) | Reading `nsh.time` animates it. |
+| `shader()` | `<Shader>` | real: `src/showcase/canvas/shader.rs`, `src/showcase/shaders/lab.rs` | Reading `nsh.time` animates it. |
 | `shader_effect()` | `<ShaderEffect>` | planned: canvas (animated canvas) | Draws children through a WGSL `shade`. |
 | `shader_transition()` | `<ShaderTransition>` | planned: motion (transition demo) | |
 | `screen_effect()` | `<ScreenEffect>` | planned: platform (device page) | Blur/material behind children. |
@@ -53,57 +53,57 @@ Grouped rows name every export of a family; parts with nothing to say of their o
 
 | Export(s) | Used in |
 |---|---|
-| `Accordion`, `AccordionHeader`, `AccordionItem`, `AccordionPanel`, `AccordionTrigger` | planned: ui gallery |
-| `AlertDialog` | planned: overlays |
-| `Avatar`, `AvatarGroup` | planned: data (feed authors) |
+| `Accordion`, `AccordionHeader`, `AccordionItem`, `AccordionPanel`, `AccordionTrigger` | real: `src/ui/collapse.rs` |
+| `AlertDialog` | real: `src/ui/dialog.rs`, `src/showcase/overlays/dialog_section.rs`, `src/native/kit/surfaces.rs` |
+| `Avatar`, `AvatarGroup` | real: `src/ui/avatar.rs`, `src/showcase/multiuser/view/panels.rs`, `src/showcase/overlays/hovering.rs` |
 | `Button` | real: the `button()` factory in `src/showcase/data/feed.rs`, `src/showcase/lists/`, `src/shell/back.rs`; TSX: the remote-screen package wraps `nsh/base`'s `Button` in its own `ui.tsx` |
-| `Calendar` | real: the lists page's calendar demo (`src/showcase/lists/`); planned: forms (date) |
+| `Calendar` | real: `src/ui/pickers.rs`, `src/showcase/lists/calendar_view.rs` |
 | `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselNext`, `CarouselPagination`, `CarouselPaginationItem`, `CarouselPrevious` | real: the lists page's carousel demo (`src/showcase/lists/`) |
-| `Checkbox` | planned: forms (sign-up), ui gallery |
-| `Collapsible` | planned: overlays, data devtools |
-| `ColorArea`, `ColorEyeDropper`, `ColorField`, `ColorPicker`, `ColorSlider`, `ColorSwatch` | planned: forms (color picker). `ColorEyeDropper`: reason at audit if it stays off non-desktop targets. |
-| `Combobox` | planned: forms (sign-up) |
+| `Checkbox` | real: `src/ui/controls.rs`, `src/showcase/forms/sign_up/rows_inputs.rs` |
+| `Collapsible` | real: `src/ui/collapse.rs` |
+| `ColorArea`, `ColorEyeDropper`, `ColorField`, `ColorPicker`, `ColorSlider`, `ColorSwatch` | real: `src/ui/color.rs`, `src/showcase/canvas/sketch.rs`, `src/showcase/forms/sign_up/rows_inputs.rs` |
+| `Combobox` | real: `src/ui/select.rs`, `src/showcase/forms/sign_up/rows_pickers.rs` |
 | `Command` | planned: shell (command palette) |
-| `ContextMenu` | planned: overlays |
+| `ContextMenu` | real: `src/ui/popups.rs`, `src/showcase/overlays/menus.rs`, `src/showcase/platform/desktop_card.rs` |
 | `DataTable` | real: the quotes table (`src/showcase/lists/quotes.rs`) |
-| `DatePicker` | planned: forms (sign-up) |
-| `Dialog` | real: the `dialog()` factory in `src/shell/back.rs` (the back-guard confirm); planned: more surfaces in overlays |
-| `DiffView` | planned: overlays |
-| `DockArea` | planned: overlays (desktop) |
-| `Editor` | planned: overlays (desktop) |
-| `HoverCard` | planned: overlays |
-| `Input` | TSX: the remote-screen package's register form (`nsh/base` `Input`); planned: forms, ui gallery |
+| `DatePicker` | real: `src/ui/pickers.rs` |
+| `Dialog` | real: `src/ui/dialog.rs`, `src/showcase/overlays/dialog_section.rs`, `src/shell/back.rs` and more |
+| `DiffView` | real: `src/ui/editor.rs`, `src/showcase/overlays/code_sections.rs` |
+| `DockArea` | real: `src/ui/dock.rs`, `src/showcase/overlays/dock_section.rs` |
+| `Editor` | real: `src/ui/editor.rs`, `src/showcase/infinite_canvas/view.rs`, `src/showcase/overlays/code_sections.rs` |
+| `HoverCard` | real: `src/ui/popups.rs`, `src/showcase/overlays/hovering.rs` |
+| `Input` | real: `src/ui/field.rs`, `src/ui/form.rs`, `src/showcase/ai_chat/composer.rs` and more |
 | `Link` | planned: data (detail), platform |
-| `Menu`, `MenuItem`, `MenuSeparator`, `Submenu` | planned: overlays; shell desktop menus |
-| `NavStack`, `NavPage` (+ `createNavStack`) | planned: shell (every page mounts through them) |
-| `NumberInput` | planned: forms (number input) |
-| `OtpInput` | planned: forms (OTP) |
-| `Pagination` | planned: lists |
-| `Popover` | planned: overlays |
-| `Progress` | planned: data (skeletons/loading), foundation (tasks) |
-| `Radio`, `RadioGroup` | planned: forms (sign-up) |
-| `ResizablePanel`, `ResizablePanelGroup` | planned: overlays (desktop) |
-| `RichEditor` | planned: forms (the rich editor screen) |
+| `Menu`, `MenuItem`, `MenuSeparator`, `Submenu` | real: `src/ui/desktop.rs`, `src/ui/popups.rs`, `src/showcase/overlays/menus.rs` and more |
+| `NavStack`, `NavPage` (+ `createNavStack`) | real: `src/showcase/forms/settings.rs`, `src/showcase/forms/sign_up/mod.rs`, `src/showcase/forms/sign_up/screen.rs` and more |
+| `NumberInput` | real: `src/ui/number.rs`, `src/showcase/forms/settings.rs`, `src/showcase/forms/sign_up/rows_inputs.rs` |
+| `OtpInput` | real: `src/ui/number.rs`, `src/showcase/forms/sign_up/rows_inputs.rs` |
+| `Pagination` | real: `src/ui/pagination.rs` |
+| `Popover` | real: `src/ui/popups.rs`, `src/showcase/overlays/menus.rs` |
+| `Progress` | real: `src/ui/controls.rs`, `src/showcase/gallery/view/inputs.rs`, `src/showcase/gallery/view/loading.rs` and more |
+| `Radio`, `RadioGroup` | real: `src/ui/controls.rs`, `src/showcase/forms/settings.rs`, `src/showcase/forms/sign_up/rows_pickers.rs` |
+| `ResizablePanel`, `ResizablePanelGroup` | real: `src/ui/resizable.rs`, `src/showcase/overlays/panels.rs` |
+| `RichEditor` | real: `src/ui/editor.rs`, `src/showcase/forms/sign_up/rows_inputs.rs`, `src/showcase/forms/sign_up/screen.rs` |
 | Rich editor session, schema and extension builders: `createRichEditor`, `defineSchema`, `starterSchema`, `defineExtension`, `richExtension` | planned: forms — the session the screen drives and the schema it edits with |
 | Rich editor types: `RichEditorPlugin`, `RichEditorSession`, `RichImage`, `RichLink`, `RichSchema`, `RichTable`, `RichTableCell`, `RichTableHeader`, `RichTableRow`, `RichTextStyle` | planned: forms — the types the screen's session and schema are built from |
 | Kits: `StarterKit`, `RichExtension`, `TableKit` | planned: forms — the kits the editor screen composes |
 | StarterKit extension components: `Blockquote`, `Bold`, `BulletList`, `Code`, `CodeBlock`, `Document`, `HardBreak`, `Heading`, `Highlight`, `History`, `HorizontalRule`, `Italic`, `ListKeymap`, `OrderedList`, `Paragraph`, `Strike`, `Subscript`, `Superscript`, `TaskItem`, `TaskList`, `TextAlign`, `TrailingNode`, `Typography`, `Underline` | planned: forms — the marks, nodes and behaviors StarterKit brings; any the screen never exercises gets a reason at the final audit |
 | Rich editor commands: `addColumnAfter`, `addColumnBefore`, `addRowAfter`, `addRowBefore`, `chain`, `characterCount`, `clearNodes`, `command`, `cut`, `deleteColumn`, `deleteCurrentNode`, `deleteNode`, `deleteRange`, `deleteRow`, `deleteTable`, `exitSuggestion`, `extendMarkRange`, `first`, `fixTables`, `focus`, `goToNextCell`, `goToPreviousCell`, `insertContent`, `insertContentAt`, `insertMention`, `insertTable`, `insertText`, `joinItemBackward`, `joinItemForward`, `lift`, `liftListItem`, `mergeCells`, `mergeOrSplit`, `moveTableColumn`, `moveTableRow`, `redo`, `replaceSuggestion`, `resetAttributes`, `scrollIntoView`, `selectAll`, `setBlockType`, `setCellAttribute`, `setCellSelection`, `setCharacterLimit`, `setColumnWidth`, `setLink`, `setMark`, `setMeta`, `setNode`, `setNodeAttribute`, `setNodeSelection`, `setRowHeight`, `setTextSelection`, `sinkListItem`, `splitCell`, `splitListItem`, `toggleHeaderCell`, `toggleHeaderColumn`, `toggleHeaderRow`, `toggleLink`, `toggleList`, `toggleMark`, `toggleNode`, `toggleWrap`, `undo`, `unsetAllMarks`, `unsetLink`, `unsetMark`, `updateAttributes`, `wrapIn`, `wrapInList` | planned: forms — the editor screen exercises these through its session; any command the screen never touches is listed here with a reason at the final audit |
 | Rich editor plugins and input rules: `baseKeymap`, `history`, `inputRules`, `keymap`, `link`, `markRule`, `markdown`, `markdownRules`, `starterKeymap`, `starterKit`, `suggestion`, `textRule`, `textblockRule`, `typographyRules`, `wrappingRule`, `withMention` | planned: forms — the plugin set the editor screen composes; unused plugins get a reason at the final audit |
-| `Scrollbar` | planned: lists, overlays (desktop) |
+| `Scrollbar` | real: `src/ui/scrollbar.rs`, `src/showcase/gallery/view/surfaces.rs` |
 | `Select` | planned: forms (sign-up) |
-| `Sheet` | planned: overlays |
-| `Slider` | planned: forms (sign-up) |
-| `Switch` | planned: forms, settings |
+| `Sheet` | real: `src/ui/sheet.rs`, `src/showcase/floating/view.rs`, `src/showcase/overlays/sheet_section.rs` |
+| `Slider` | real: `src/ui/controls.rs`, `src/showcase/audio/view/parts.rs`, `src/showcase/forms/settings.rs` and more |
+| `Switch` | real: `src/ui/controls.rs`, `src/showcase/analytics/view.rs`, `src/showcase/data/devtools.rs` and more |
 | `Tab`, `Tabs` | planned: ui gallery, platform |
-| `Table`, `TableBody`, `TableCaption`, `TableCell`, `TableFooter`, `TableHead`, `TableHeader`, `TableRow` | planned: lists |
-| `TextView` | planned: overlays |
-| `TimeField` | planned: forms (sign-up) |
-| `Toast`, `ToastStack` | planned: foundation (central error surface), overlays |
+| `Table`, `TableBody`, `TableCaption`, `TableCell`, `TableFooter`, `TableHead`, `TableHeader`, `TableRow` | real: `src/ui/table.rs`, `src/showcase/lists/orders.rs` |
+| `TextView` | real: `src/ui/editor.rs`, `src/showcase/overlays/code_sections.rs` |
+| `TimeField` | real: `src/ui/pickers.rs`, `src/showcase/forms/sign_up/rows_pickers.rs` |
+| `Toast`, `ToastStack` | real: `src/ui/toast.rs`, `src/showcase/overlays/toasts.rs` |
 | `ToastManager` | planned: foundation — the headless toast store (auto-hide, limits, swipe-away) the stack renders from |
 | `Toggle`, `ToggleGroup` | planned: ui gallery |
-| `Toolbar`, `ToolbarGroup`, `ToolbarSeparator` | planned: canvas (drawing tools) |
-| `Tooltip` | planned: overlays, shell (desktop) |
+| `Toolbar`, `ToolbarGroup`, `ToolbarSeparator` | real: `src/ui/tabs.rs`, `src/showcase/floating/view.rs`, `src/showcase/image_editor/toolbar.rs` and more |
+| `Tooltip` | real: `src/ui/popups.rs`, `src/showcase/gallery/view/surfaces.rs`, `src/showcase/overlays/hovering.rs` and more |
 | `Tree` | real: the workspace tree demo (`src/showcase/lists/tree.rs`) |
 | Plot family: `Arc`, `Area`, `Bar`, `Cell`, `Dot`, `Grid`, `Line`, `Pie`, `Plot`, `PlotAppearScope`, `PlotAxis`, `PlotLabel`, `RadialGrid`, `RadialLine`, `Rule`, `Sankey`, `Treemap` | planned: canvas (Plot charts). Any chart type with no screen gets its reason at audit. |
 

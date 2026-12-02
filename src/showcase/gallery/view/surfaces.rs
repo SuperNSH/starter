@@ -10,7 +10,6 @@ pub(super) fn overlays_section(
     open_full_dialog: Signal<bool>,
     deletable: Signal<bool>,
 ) -> impl IntoElement {
-    let menu_open = signal(false);
     let popover_open = signal(false);
     let show_hidden = signal(true);
     layout::section(
@@ -127,14 +126,6 @@ pub(super) fn overlays_section(
                             .w(px(200.0))
                             .child(text::body("Ada Lovelace"))
                             .child(text::muted("Writes the first programs.")),
-                    ))
-                    .child(button::button_with(
-                        "Command palette",
-                        button::ButtonVariant::Secondary,
-                        button::ButtonSize::Medium,
-                        false,
-                        None,
-                        move || menu_open.set(true),
                     )),
             )
             // Commands on the object under the pointer or finger: right

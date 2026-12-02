@@ -13,8 +13,9 @@ use super::{heading, note};
 /// How many cards the grid holds.
 const CARDS: usize = 2000;
 
-/// The far row the jump button goes to.
-const FAR: u32 = 1500;
+/// The item index of card 1500, where the jump button goes; cards count
+/// from 1 and `scroll_to_index` takes the item, not its row.
+const FAR: u32 = 1499;
 
 /// A card's height in points; four heights so the rows differ.
 fn card_height(id: usize) -> f32 {

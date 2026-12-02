@@ -75,7 +75,6 @@ pub struct LogEntry {
 /// The conflict demo: two peers' concurrent writes to one note's text.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Conflict {
-    pub obj: ObjId,
     pub writes: [(PeerId, Stamp, String); 2],
     stamps: Vec<Stamp>,
 }
@@ -387,7 +386,6 @@ impl Session {
             self.broadcast(op);
         }
         self.conflict = Some(Conflict {
-            obj: id,
             writes: [
                 (ada as PeerId, a.stamp, "Ship Friday".into()),
                 (ben as PeerId, b.stamp, "Ship Monday".into()),
