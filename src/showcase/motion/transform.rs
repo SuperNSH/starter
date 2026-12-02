@@ -60,7 +60,9 @@ pub(crate) fn pinch_rotate() -> impl IntoElement {
                             })
                             .on_pinch_end(move |e: &GestureEvent| pinched.set(e.value))
                             .on_rotation_end(move |e: &GestureEvent<Radians>| {
-                                turned.set(e.value.0.to_degrees().round())
+                                // NSH 0.7.1's iOS, macOS and Android hosts send
+                                // degrees, though the event's type says radians.
+                                turned.set(e.value.0.round())
                             })
                             .bind_translate_x(&x)
                             .bind_translate_y(&y)
