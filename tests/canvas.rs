@@ -163,6 +163,25 @@ fn the_world_board_pans_zooms_and_selects_a_node_at_zoom() -> Result<(), String>
     Ok(())
 }
 
+#[test]
+fn zooming_past_the_limit_keeps_the_center_on_its_world_point() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:/^world 100% · pan 0, 0$/")?;
+    app.drag(
+        "id:world-board",
+        point(px(60.0), px(0.0)),
+        DragOptions::default(),
+    )?;
+    app.wait_for("text:/^center -60, 0 /")?;
+    // Seven presses pass the 400% ceiling: the clamped steps move no pan.
+    for _ in 0..7 {
+        app.press("text:Zoom in")?;
+    }
+    app.wait_for("text:/^world 400% /")?;
+    app.wait_for("text:/^center -60, 0 /")?;
+    Ok(())
+}
+
 /// The peers caption's tick, if it is on screen. It looks at the peers
 /// caption alone: the particle field's readout carries a tick too.
 fn peer_tick_of(app: &mut Headless) -> Option<u32> {
