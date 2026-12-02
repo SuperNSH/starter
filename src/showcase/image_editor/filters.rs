@@ -3,6 +3,7 @@
 //! document as it was until the adjustments are applied.
 
 use super::doc::{Image, Rect};
+use super::widgets::tr;
 
 /// Every adjustment at once; the default changes nothing.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
@@ -29,32 +30,32 @@ impl Adjust {
     /// The adjustments that are on, for the history and the readout.
     pub fn summary(&self) -> String {
         let mut on = Vec::new();
-        let signed = |name: &str, v: i32| format!("{name} {v:+}");
+        let signed = |key: &str, v: i32| format!("{} {v:+}", tr(key));
         if self.brightness != 0 {
-            on.push(signed("brightness", self.brightness));
+            on.push(signed("image_editor.adjust.brightness", self.brightness));
         }
         if self.contrast != 0 {
-            on.push(signed("contrast", self.contrast));
+            on.push(signed("image_editor.adjust.contrast", self.contrast));
         }
         if self.saturation != 0 {
-            on.push(signed("saturation", self.saturation));
+            on.push(signed("image_editor.adjust.saturation", self.saturation));
         }
         if self.blur != 0 {
-            on.push(format!("blur {}", self.blur));
+            on.push(format!("{} {}", tr("image_editor.adjust.blur"), self.blur));
         }
-        for (flag, name) in [
-            (self.grayscale, "grayscale"),
-            (self.sepia, "sepia"),
-            (self.invert, "invert"),
+        for (flag, key) in [
+            (self.grayscale, "image_editor.adjust.grayscale"),
+            (self.sepia, "image_editor.adjust.sepia"),
+            (self.invert, "image_editor.adjust.invert"),
         ] {
             if flag {
-                on.push(name.to_owned());
+                on.push(tr(key));
             }
         }
         if on.is_empty() {
-            "none".to_owned()
+            tr("image_editor.adjust.none")
         } else {
-            on.join(", ")
+            on.join(&tr("image_editor.adjust.separator"))
         }
     }
 }

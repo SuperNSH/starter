@@ -6,6 +6,7 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::{panels, stage::stage, state::Editor, toolbar};
+use crate::store::locale;
 use crate::ui;
 
 /// The page.
@@ -15,8 +16,8 @@ pub fn image_editor_page() -> impl IntoElement {
         ui::layout::page_scroll(0.0).child(
             ui::layout::page_body()
                 .child(ui::text::page_intro(
-                    "Image editor",
-                    "Brush, shapes, crop, rotate and filters with undo.",
+                    locale::text("image_editor.title"),
+                    locale::text("image_editor.summary"),
                 ))
                 .child(
                     view()
