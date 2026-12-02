@@ -117,6 +117,9 @@ pub(super) fn status(session: Signal<Session>) -> impl IntoElement {
         .gap_1()
         .child(readout("mu-status", move || line.get()))
         .child(readout("mu-selection", move || selection.get()))
+        .child(readout("mu-notice", move || {
+            session.with(|s| s.notice.clone().unwrap_or_default())
+        }))
 }
 
 /// The selected object's editor: a note's text, the color, delete.

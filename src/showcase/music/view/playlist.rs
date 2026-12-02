@@ -96,8 +96,9 @@ fn playlist_row(music: Music, entry: Entry, index: ReadSignal<usize>) -> impl In
                 .on_pan_start(move |_: &PanEvent| dragging.set(true))
                 .on_pan_end(move |e: &PanEvent| {
                     dragging.set(false);
+                    // A drag the system cancelled moves nothing.
                     let steps = (e.translation.y.0 / ROW).round() as i32;
-                    if steps != 0 {
+                    if steps != 0 && !e.cancelled {
                         animate_layout(LayoutAnimation::SPRING);
                         music.move_entry(entry.id, steps);
                     }

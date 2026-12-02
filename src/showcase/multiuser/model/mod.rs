@@ -3,6 +3,7 @@
 //! peer, deletes are tombstones, and every replica that has applied the
 //! same set of ops holds the same board, whatever order they came in.
 
+use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -123,7 +124,14 @@ pub enum Outcome {
     Superseded(Stamp),
     /// This replica had it already (a retransmit): ignored.
     Duplicate,
+    /// Its clock is past [`CLOCK_LIMIT`]: merging it would leave this
+    /// replica no stamps to count up to.
+    Refused,
 }
+
+/// The highest Lamport clock a replica merges: 2^53, the largest integer
+/// the web build's JSON numbers hold exactly.
+pub const CLOCK_LIMIT: u64 = 1 << 53;
 
 /// A last-writer-wins register.
 #[derive(Clone, PartialEq, Debug, Default)]
@@ -177,6 +185,17 @@ pub struct Item {
     pub ends: Option<(ObjId, ObjId)>,
 }
 
+/// A replica's digest, kept until an op changes the board: the page reads
+/// it for every replica on every tick. It never makes two replicas differ.
+#[derive(Clone, Debug, Default)]
+struct DigestCache(Cell<Option<u64>>);
+
+impl PartialEq for DigestCache {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
 /// One peer's copy of the board.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Replica {
@@ -186,6 +205,7 @@ pub struct Replica {
     clock: u64,
     objects: BTreeMap<ObjId, Object>,
     seen: BTreeSet<Stamp>,
+    digest: DigestCache,
 }
 
 impl Replica {
@@ -196,6 +216,7 @@ impl Replica {
             clock: 0,
             objects: BTreeMap::new(),
             seen: BTreeSet::new(),
+            digest: DigestCache::default(),
         }
     }
 
@@ -220,10 +241,14 @@ impl Replica {
     /// Merges `op`: commutative, associative and idempotent, so any order
     /// of delivery (with repeats) converges.
     pub fn apply(&mut self, op: &Op) -> Outcome {
+        if op.stamp.clock > CLOCK_LIMIT {
+            return Outcome::Refused;
+        }
         if !self.seen.insert(op.stamp) {
             return Outcome::Duplicate;
         }
         self.clock = self.clock.max(op.stamp.clock);
+        self.digest.0.set(None);
         let object = self.objects.entry(op.obj).or_default();
         let at = op.stamp;
         match &op.change {
@@ -267,6 +292,19 @@ impl Replica {
             Change::Set(Field::Deleted(_)) => Field::Deleted(object?.deleted.value),
         };
         Some(Change::Set(field))
+    }
+
+    /// The stamp of the write `change` would overwrite on `obj` (a create's
+    /// is the deleted flag's).
+    pub fn holder(&self, obj: ObjId, change: &Change) -> Option<Stamp> {
+        let o = self.objects.get(&obj)?;
+        Some(match change {
+            Change::Create(_) | Change::Set(Field::Deleted(_)) => o.deleted.stamp,
+            Change::Set(Field::Pos(..)) => o.pos.stamp,
+            Change::Set(Field::Size(..)) => o.size.stamp,
+            Change::Set(Field::Text(_)) => o.text.stamp,
+            Change::Set(Field::Color(_)) => o.color.stamp,
+        })
     }
 
     /// The object `id` if it exists and is not deleted; a connector also
@@ -328,6 +366,15 @@ impl Replica {
     /// A fingerprint of the resolved board, registers and tombstones
     /// included: two replicas agree exactly when their digests match.
     pub fn digest(&self) -> u64 {
+        if let Some(d) = self.digest.0.get() {
+            return d;
+        }
+        let d = self.compute_digest();
+        self.digest.0.set(Some(d));
+        d
+    }
+
+    fn compute_digest(&self) -> u64 {
         let mut h = DefaultHasher::new();
         for (id, o) in &self.objects {
             id.hash(&mut h);

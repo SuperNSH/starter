@@ -176,6 +176,23 @@ fn adjustments_preview_compare_and_bake() -> Result<(), String> {
 }
 
 #[test]
+fn undo_and_redo_bring_the_adjustment_controls_with_the_document() -> Result<(), String> {
+    let mut app = app();
+    app.wait_for("text:Showing after · none")?;
+    app.press("label:Grayscale")?;
+    app.press("text:Apply adjustments")?;
+    app.wait_for("id:editor-history >> text:Adjust: grayscale")?;
+    app.wait_for("text:Showing after · none")?;
+    app.press("text:Undo")?;
+    app.wait_for("text:Showing after · grayscale")?;
+    app.wait_for("id:editor-status >> text:Undo · Generated image")?;
+    app.press("text:Redo")?;
+    app.wait_for("text:Showing after · none")?;
+    app.wait_for("id:editor-status >> text:Redo · Adjust: grayscale")?;
+    Ok(())
+}
+
+#[test]
 fn a_slider_drag_sets_an_adjustment() -> Result<(), String> {
     let mut app = app();
     app.wait_for("text:Brightness 0")?;

@@ -41,19 +41,42 @@ fn delimited<'a>(s: &'a str, open: &str, close: &str) -> Option<(&'a str, &'a st
     (end > 0).then(|| (&body[..end], &body[end + close.len()..]))
 }
 
+/// Emphasis between `mark`s at the start of `s`, as CommonMark flanks it:
+/// no space inside either mark, and `_` never inside a word (`snake_case`).
+fn emphasis<'a>(s: &'a str, mark: &str, prev: Option<char>) -> Option<(&'a str, &'a str)> {
+    let word = |c: Option<char>| c.is_some_and(char::is_alphanumeric);
+    let underscore = mark.starts_with('_');
+    if underscore && word(prev) {
+        return None;
+    }
+    let body = s.strip_prefix(mark)?;
+    if body.starts_with(char::is_whitespace) {
+        return None;
+    }
+    body.match_indices(mark).find_map(|(end, _)| {
+        let inner = &body[..end];
+        let rest = &body[end + mark.len()..];
+        let closes = !inner.is_empty()
+            && !inner.ends_with(char::is_whitespace)
+            && !(underscore && word(rest.chars().next()));
+        closes.then_some((inner, rest))
+    })
+}
+
 /// The inline runs of one line.
 pub fn inlines(line: &str) -> Vec<Inline> {
     let mut out = Vec::new();
     let mut plain = String::new();
     let mut rest = line;
+    let mut prev = None;
     while let Some(c) = rest.chars().next() {
         let found = match c {
             '*' if rest.starts_with("**") => {
-                delimited(rest, "**", "**").map(|(t, r)| (Inline::Strong(t.into()), r))
+                emphasis(rest, "**", prev).map(|(t, r)| (Inline::Strong(t.into()), r))
             }
             '*' | '_' => {
                 let mark = &rest[..1];
-                delimited(rest, mark, mark).map(|(t, r)| (Inline::Em(t.into()), r))
+                emphasis(rest, mark, prev).map(|(t, r)| (Inline::Em(t.into()), r))
             }
             '`' => delimited(rest, "`", "`").map(|(t, r)| (Inline::Code(t.into()), r)),
             '[' => delimited(rest, "[", "](").and_then(|(text, after)| {
@@ -75,8 +98,10 @@ pub fn inlines(line: &str) -> Vec<Inline> {
                 }
                 out.push(inline);
                 rest = after;
+                prev = line[..line.len() - rest.len()].chars().next_back();
             }
             None => {
+                prev = Some(c);
                 plain.push(c);
                 rest = &rest[c.len_utf8()..];
             }
@@ -224,6 +249,18 @@ mod tests {
             ]
         );
         assert_eq!(inlines("2 * 3 = 6"), vec![text("2 * 3 = 6")]);
+    }
+
+    #[test]
+    fn emphasis_needs_flanking_marks() {
+        assert_eq!(inlines("snake_case_name"), vec![text("snake_case_name")]);
+        assert_eq!(inlines("2 * 3 * 4"), vec![text("2 * 3 * 4")]);
+        assert_eq!(inlines("a ** b ** c"), vec![text("a ** b ** c")]);
+        assert_eq!(
+            inlines("an _em_ word"),
+            vec![text("an "), Inline::Em("em".into()), text(" word")]
+        );
+        assert_eq!(inlines("*a * b*"), vec![Inline::Em("a * b".into())]);
     }
 
     #[test]

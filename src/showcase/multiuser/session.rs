@@ -18,6 +18,9 @@ pub const NAMES: [&str; 4] = ["You", "Ada", "Ben", "Cy"];
 /// How long a peer counts as active after it last did something.
 const ACTIVE_FOR_MS: u64 = 5_000;
 
+/// Undo reaches back this many local ops.
+const UNDO_CAP: usize = 200;
+
 /// The op log keeps this many entries.
 const LOG_CAP: usize = 400;
 
@@ -95,7 +98,10 @@ pub struct Session {
     pub bots: Vec<Bot>,
     pub live: bool,
     pub log: Vec<LogEntry>,
-    undo: Vec<(ObjId, Change)>,
+    /// Each local op's object, its inverse, and the value it wrote.
+    undo: Vec<(ObjId, Change, Field)>,
+    /// Why the last undo did nothing, until the next edit.
+    pub notice: Option<String>,
     pub conflict: Option<Conflict>,
     /// Each peer's cursor as the local user last heard of it.
     pub cursors: Vec<Option<(f32, f32)>>,
@@ -127,6 +133,7 @@ impl Session {
             live: true,
             log: Vec::new(),
             undo: Vec::new(),
+            notice: None,
             conflict: None,
             cursors: vec![None; peers as usize],
             last_active: vec![None; peers as usize],
@@ -222,21 +229,39 @@ impl Session {
             None => Some(Change::Set(Field::Deleted(true))),
             Some(o) => self.me().inverse(o, &change),
         };
+        let wrote = match &change {
+            Change::Create(_) => Field::Deleted(false),
+            Change::Set(field) => field.clone(),
+        };
         let op = self.replicas[ME as usize].local(obj, change);
         if let Some(inverse) = inverse {
-            self.undo.push((op.obj, inverse));
+            self.undo.push((op.obj, inverse, wrote));
+            if self.undo.len() > UNDO_CAP {
+                self.undo.remove(0);
+            }
         }
+        self.notice = None;
         self.publish(&op);
         op.obj
     }
 
     /// Undo of the last local op: its inverse as a new op, so the peers
-    /// undo it too and a later remote write still wins.
+    /// undo it too; skipped when someone has written that field since.
     pub fn undo(&mut self) {
-        if let Some((obj, change)) = self.undo.pop() {
-            let op = self.replicas[ME as usize].local(Some(obj), change);
-            self.publish(&op);
+        let Some((obj, change, wrote)) = self.undo.pop() else {
+            return;
+        };
+        // Still current: the field holds what this op wrote, written here.
+        let ours = |h: Stamp| h.peer == ME && h.site == self.site;
+        let wrote = Change::Set(wrote);
+        let current = self.me().inverse(obj, &wrote).as_ref() == Some(&wrote);
+        if !current || !self.me().holder(obj, &change).is_some_and(ours) {
+            self.notice = Some("Not undone: someone changed it since".to_owned());
+            return;
         }
+        self.notice = None;
+        let op = self.replicas[ME as usize].local(Some(obj), change);
+        self.publish(&op);
     }
 
     fn publish(&mut self, op: &Op) {
@@ -260,7 +285,7 @@ impl Session {
     /// passed on to the demo peers' replicas.
     pub(super) fn receive_remote(&mut self, op: &Op, who: String, tint: u8) {
         let outcome = self.replicas[ME as usize].apply(op);
-        if outcome == Outcome::Duplicate {
+        if matches!(outcome, Outcome::Duplicate | Outcome::Refused) {
             return;
         }
         self.history.push(op.clone());
@@ -347,10 +372,9 @@ impl Session {
                     self.last_active[packet.from as usize] = Some(self.now);
                     let what = describe(self.me(), &op);
                     self.record(&op, what, outcome);
+                    // The demo peers are this window's: their ops never
+                    // reach the live room.
                     self.forget_if_deleted(&op, outcome);
-                    if outcome != Outcome::Duplicate {
-                        self.share(&op);
-                    }
                 }
             }
             Payload::Cursor(x, y) => {

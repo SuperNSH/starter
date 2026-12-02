@@ -22,6 +22,8 @@ struct Room {
 pub struct Hub {
     rooms: HashMap<String, Room>,
     down: HashSet<String>,
+    /// Rooms whose server stopped answering without closing anything.
+    silent: HashSet<String>,
     next: u64,
 }
 
@@ -68,6 +70,7 @@ impl Room {
                     self.broadcast(me, &relayed);
                 }
             }
+            Some("ping") => push(&self.members[&me].0, json!({"type": "pong"})),
             Some("cursor") if from.is_some() => {
                 let relayed = json!({"type": "cursor", "from": from, "x": msg["x"], "y": msg["y"]});
                 self.broadcast(me, &relayed);
@@ -96,6 +99,9 @@ impl Link for Socket {
     fn send(&mut self, text: String) {
         let msg: Value = serde_json::from_str(&text).expect("the app sends JSON");
         let mut hub = self.hub.lock().unwrap();
+        if hub.silent.contains(&self.room) {
+            return;
+        }
         if let Some(room) = hub.rooms.get_mut(&self.room)
             && room.members.contains_key(&self.id)
         {
@@ -111,6 +117,9 @@ impl Link for Socket {
 impl Drop for Socket {
     fn drop(&mut self) {
         let mut hub = self.hub.lock().unwrap();
+        if hub.silent.contains(&self.room) {
+            return;
+        }
         if let Some(room) = hub.rooms.get_mut(&self.room) {
             room.leave(self.id);
         }
@@ -128,7 +137,7 @@ impl Connector for Relay {
             let mut events = inbox.lock().unwrap();
             events.push_back(WebSocketEvent::Error("connection refused".into()));
             events.push_back(closed());
-        } else {
+        } else if !hub.silent.contains(&room) {
             inbox.lock().unwrap().push_back(WebSocketEvent::Open {
                 protocol: String::new(),
             });
@@ -169,5 +178,17 @@ pub fn set_down(room: &str, down: bool) {
         }
     } else {
         hub.down.remove(room);
+    }
+}
+
+/// Makes `room`'s server stop answering (sockets stay open, nothing
+/// arrives) or answer again.
+pub fn set_silent(room: &str, silent: bool) {
+    let hub = hub();
+    let mut hub = hub.lock().unwrap();
+    if silent {
+        hub.silent.insert(room.to_owned());
+    } else {
+        hub.silent.remove(room);
     }
 }

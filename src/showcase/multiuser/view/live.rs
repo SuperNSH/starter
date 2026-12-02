@@ -20,6 +20,7 @@ fn status_line(s: &Session) -> String {
         Status::Off => {
             "Not connected. Start the server with `just collab-server`, then connect.".into()
         }
+        Status::Offline => "Working offline · edits wait for the room".into(),
         Status::Connecting => format!("Connecting to {}…", link.url.trim()),
         Status::Joining => "Joining the room…".into(),
         Status::Connected => match link.remotes.len() {
@@ -164,7 +165,7 @@ pub(super) fn panel(session: Signal<Session>) -> View {
                     }))
                     .child(roster(session))
                     .child(text::muted(
-                        "Open this page in a second app window on the same room: edits and cursors cross live. The demo peers keep running locally; switch them off under Network.",
+                        "Open this page in a second app window on the same room: edits and cursors cross live. The demo peers keep running in this window only: their edits never reach the room. Switch them off under Network.",
                     ))
                     .into_element()
             },

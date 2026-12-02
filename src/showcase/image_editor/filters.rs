@@ -2,7 +2,7 @@
 //! build an [`Adjust`], and [`apply`] returns a new image, leaving the
 //! document as it was until the adjustments are applied.
 
-use super::doc::Image;
+use super::doc::{Image, Rect};
 
 /// Every adjustment at once; the default changes nothing.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
@@ -108,6 +108,26 @@ pub(crate) fn apply(img: &Image, a: &Adjust) -> Image {
     out
 }
 
+/// Writes `src` adjusted into `out` inside `r` only (same sizes): a stroke
+/// costs its own box plus the blur's reach, not a pass over every pixel.
+pub(crate) fn apply_region(src: &Image, a: &Adjust, out: &mut Image, r: Rect) {
+    let (x0, y0) = (r.x.saturating_sub(a.blur), r.y.saturating_sub(a.blur));
+    let x1 = (r.x + r.w + a.blur).min(src.w);
+    let y1 = (r.y + r.h + a.blur).min(src.h);
+    let around = Rect {
+        x: x0,
+        y: y0,
+        w: x1 - x0,
+        h: y1 - y0,
+    };
+    let part = apply(&src.crop(around), a);
+    for y in r.y..r.y + r.h {
+        for x in r.x..r.x + r.w {
+            out.set(x as i32, y as i32, part.get(x - x0, y - y0));
+        }
+    }
+}
+
 /// A separable box blur of `radius`, edges clamped. Colors are weighted by
 /// alpha, so a transparent pixel's color does not bleed into its neighbors.
 fn box_blur(img: &Image, radius: u32) -> Image {
@@ -150,6 +170,36 @@ mod tests {
 
     fn after(c: [u8; 4], a: Adjust) -> [u8; 4] {
         apply(&one(c), &a).get(0, 0)
+    }
+
+    #[test]
+    fn a_region_matches_the_whole_pass_inside_it() {
+        let src = Image::sample(40, 30);
+        let a = Adjust {
+            blur: 3,
+            contrast: 30,
+            ..Adjust::default()
+        };
+        let whole = apply(&src, &a);
+        let mut out = src.clone();
+        let r = Rect {
+            x: 2,
+            y: 5,
+            w: 20,
+            h: 12,
+        };
+        apply_region(&src, &a, &mut out, r);
+        for y in 0..src.h {
+            for x in 0..src.w {
+                let inside = (r.x..r.x + r.w).contains(&x) && (r.y..r.y + r.h).contains(&y);
+                let want = if inside {
+                    whole.get(x, y)
+                } else {
+                    src.get(x, y)
+                };
+                assert_eq!(out.get(x, y), want, "{x},{y}");
+            }
+        }
     }
 
     #[test]

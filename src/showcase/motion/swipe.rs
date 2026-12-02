@@ -16,6 +16,28 @@ const FLING_AWAY: f32 = -180.0;
 /// A projection past half the open width snaps open.
 const OPEN_HALF: f32 = -48.0;
 
+/// Where a released row settles.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Settle {
+    Dismiss,
+    Open,
+    Recover,
+}
+
+/// Where a pan that ends with `projected` settles; a pan the system
+/// cancelled always recovers, whatever its fling.
+fn settling(projected: f32, cancelled: bool) -> Settle {
+    if cancelled {
+        Settle::Recover
+    } else if projected < FLING_AWAY {
+        Settle::Dismiss
+    } else if projected < OPEN_HALF {
+        Settle::Open
+    } else {
+        Settle::Recover
+    }
+}
+
 /// A row of the list.
 #[derive(Debug, Clone, PartialEq)]
 struct Task {
@@ -58,11 +80,11 @@ fn row(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<String>>) -> impl In
                 velocity: Some(e.velocity_x),
                 ..Spring::default()
             };
-            if projected < FLING_AWAY {
-                dismiss(task.clone(), rows, log);
-                return;
-            }
-            let to = if projected < OPEN_HALF { -OPEN } else { 0.0 };
+            let to = match settling(projected, e.cancelled) {
+                Settle::Dismiss => return dismiss(task.clone(), rows, log),
+                Settle::Open => -OPEN,
+                Settle::Recover => 0.0,
+            };
             note(
                 log,
                 if to == 0.0 {
@@ -196,5 +218,19 @@ fn log_line(log: Signal<Vec<String>>) -> String {
         "Nothing swiped yet".to_owned()
     } else {
         log.get().join(" · ")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cancelled_pan_recovers_whatever_its_fling() {
+        assert_eq!(settling(-400.0, false), Settle::Dismiss);
+        assert_eq!(settling(-60.0, false), Settle::Open);
+        assert_eq!(settling(-10.0, false), Settle::Recover);
+        assert_eq!(settling(-400.0, true), Settle::Recover);
+        assert_eq!(settling(-60.0, true), Settle::Recover);
     }
 }

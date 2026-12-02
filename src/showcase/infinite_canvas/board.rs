@@ -60,7 +60,7 @@ pub(crate) fn board(stage: Stage, frames: Memo<Frame>) -> impl IntoElement {
         .iter()
         .filter_map(|k| Keystroke::parse_with(k, apple).ok())
         .collect();
-    canvas(move || frames.with(|f| f.painter.clone()))
+    canvas(move || frames.with(|f| f.painter.take().unwrap_or_default()))
         .test_id("ic-board")
         .label("Note board")
         .flex_1()

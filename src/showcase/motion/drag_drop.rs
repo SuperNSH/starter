@@ -52,7 +52,7 @@ fn handle(
             .on_pan_start(move |_: &PanEvent| dragging.set(Some(slot)))
             .on_pan_end(move |e: &PanEvent| {
                 dragging.set(None);
-                let steps = (e.translation.y.0 / ROW).round();
+                let steps = rows_moved(e.translation.y.0, e.cancelled);
                 if steps != 0.0
                     && let Some(to) = move_within(order.get_untracked(), slot, steps as i32)
                 {
@@ -117,4 +117,21 @@ pub(crate) fn drop_reorder() -> impl IntoElement {
                 "pan_values(None, Some(&y)) + on_pan_end",
             )),
     )
+}
+
+/// The rows a drag of `dy` moves its row by; none when the system
+/// cancelled the drag.
+fn rows_moved(dy: f32, cancelled: bool) -> f32 {
+    if cancelled { 0.0 } else { (dy / ROW).round() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cancelled_drag_moves_no_row() {
+        assert_eq!(rows_moved(ROW * 2.2, false), 2.0);
+        assert_eq!(rows_moved(ROW * 2.2, true), 0.0);
+    }
 }

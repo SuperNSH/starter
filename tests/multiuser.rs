@@ -89,6 +89,11 @@ fn the_move_tool_moves_by_world_units_and_undo_moves_back() -> Result<(), String
     drag_board(&mut app, 40.0, 0.0)?;
     app.wait_for("text:selected: rect at -10, -40")?;
     app.wait_for("text:You moved a rect")?;
+    drag_board(&mut app, 40.0, 0.0)?;
+    app.wait_for("text:selected: rect at 40, -40")?;
+    // Two undos in a row: the second still finds its own write current.
+    app.press("label:Undo")?;
+    app.wait_for("text:selected: rect at -10, -40")?;
     app.press("label:Undo")?;
     app.wait_for("text:selected: rect at -60, -40")?;
     Ok(())
@@ -412,5 +417,89 @@ fn real_server_carries_an_op_between_two_engines() -> Result<(), String> {
     ana.press("label:Note tool")?;
     drag_board(&mut ana, 0.0, 0.0)?;
     settle(&mut ana, &mut bo, "Ana added a note “New note”")?;
+    Ok(())
+}
+
+#[test]
+fn work_offline_closes_the_live_socket_until_it_is_off() -> Result<(), String> {
+    let mut ana = joined("away", "Ana")?;
+    let mut bo = joined("away", "Bo")?;
+    both_run(&mut ana, &mut bo, 200)?;
+    ana.press("role:switch[Work offline]")?;
+    both_run(&mut ana, &mut bo, 200)?;
+    ana.wait_for("text:Working offline · edits wait for the room")?;
+    bo.wait_for("text:Connected · nobody else in the room yet")?;
+    ana.press("label:Note tool")?;
+    drag_board(&mut ana, 0.0, 0.0)?;
+    both_run(&mut ana, &mut bo, 300)?;
+    ana.wait_for("text:/^1 queued · 0 sent · /")?;
+    assert!(bo.screen().matches("text:/^4 objects/")?);
+    ana.press("role:switch[Work offline]")?;
+    both_run(&mut ana, &mut bo, 300)?;
+    ana.wait_for("text:/^Connected · /")?;
+    bo.wait_for("text:/^5 objects/")?;
+    Ok(())
+}
+
+/// Runs the clock a tick at a time until `sel` shows, for at most `max`.
+fn ticks_until(app: &mut Headless, sel: &str, max: Duration) -> Result<(), String> {
+    for _ in 0..max.as_millis() / 100 {
+        if app.screen().matches(sel)? {
+            return Ok(());
+        }
+        app.run_for(Duration::from_millis(100))?;
+    }
+    app.wait_for(sel)
+}
+
+#[test]
+fn a_silent_server_is_dropped_and_a_stuck_join_times_out() -> Result<(), String> {
+    let mut ana = joined("silent", "Ana")?;
+    // A quiet but healthy room stays up: its pings get answers.
+    for _ in 0..150 {
+        ana.run_for(Duration::from_millis(100))?;
+        assert!(ana.screen().matches("text:/^Connected · /")?);
+    }
+    relay::set_silent("silent", true);
+    let dropped = "text:/\\(attempt 1\\) · no answer from the server$/";
+    ticks_until(&mut ana, dropped, Duration::from_secs(11))?;
+    let stuck = "text:/\\(attempt 2\\) · timed out joining the room$/";
+    ticks_until(&mut ana, stuck, Duration::from_secs(6))?;
+    relay::set_silent("silent", false);
+    ana.run_for(Duration::from_secs(2))?;
+    ana.wait_for("text:/^Connected · /")?;
+    Ok(())
+}
+
+#[test]
+fn undo_leaves_a_newer_remote_edit_alone() -> Result<(), String> {
+    let mut ana = joined("undo", "Ana")?;
+    let mut bo = joined("undo", "Bo")?;
+    ana.press("label:Rect tool")?;
+    drag_board(&mut ana, 0.0, 0.0)?;
+    ana.press("label:Move tool")?;
+    drag_board(&mut ana, 40.0, 0.0)?;
+    ana.wait_for("text:selected: rect at -10, -40")?;
+    both_run(&mut ana, &mut bo, 300)?;
+    bo.press("label:Move tool")?;
+    drag_board(&mut bo, 40.0, 0.0)?;
+    both_run(&mut ana, &mut bo, 300)?;
+    ana.wait_for("text:selected: rect at 40, -40")?;
+    ana.press("label:Undo")?;
+    ana.wait_for("text:Not undone: someone changed it since")?;
+    ana.run_for(Duration::from_millis(300))?;
+    assert!(ana.screen().shows("selected: rect at 40, -40"));
+    Ok(())
+}
+
+#[test]
+fn the_demo_peers_edits_stay_on_this_board() -> Result<(), String> {
+    let mut ana = joined("bots", "Ana")?;
+    ana.press("role:switch[Demo peers live]")?;
+    ana.run_for(Duration::from_secs(12))?;
+    ana.wait_for("id:mu-log >> text:/^(Ada|Ben|Cy) /")?;
+    ana.wait_for("text:0 queued · 0 sent · 0 received · 0 replayed")?;
+    let mut bo = joined("bots", "Bo")?;
+    bo.wait_for("text:/^4 objects/")?;
     Ok(())
 }

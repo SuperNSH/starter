@@ -234,7 +234,25 @@ pub(crate) fn ShapeEditing() -> impl IntoElement {
         .h(px(height))
         .test_id("shape-edit")
         .label("Shape editor")
-        .claim_touches(TouchClaim::on_start())
+        // A shape or a handle takes the finger; elsewhere the page scrolls
+        // and a tap deselects.
+        .claim_touches(TouchClaim::on_start().ask(move |r: &ClaimRequest| {
+            let at = (r.event.location.x.0, r.event.location.y.0);
+            let all = shapes.get_untracked();
+            let on_handle = selected
+                .get_untracked()
+                .and_then(|i| all.get(i))
+                .is_some_and(|s| handle_at(at, s).is_some());
+            if on_handle || shape_at(at, &all).is_some() {
+                r.claim();
+            }
+        }))
+        .on_press(move |e: &PressEvent| {
+            let at = (e.position.x.0, e.position.y.0);
+            if shapes.with_untracked(|all| shape_at(at, all)).is_none() {
+                selected.set(None);
+            }
+        })
         .keep_touches(true)
         .on_responder_grant(move |e: &ResponderEvent| {
             let at = (e.location.x.0, e.location.y.0);

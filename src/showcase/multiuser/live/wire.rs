@@ -18,9 +18,18 @@ pub struct Peer {
 #[derive(Clone, PartialEq, Debug, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ToServer<'a> {
-    Join { peer: &'a Peer },
-    Op { op: &'a Op },
-    Cursor { x: f32, y: f32 },
+    Join {
+        peer: &'a Peer,
+    },
+    Op {
+        op: &'a Op,
+    },
+    Cursor {
+        x: f32,
+        y: f32,
+    },
+    /// Asks for a pong, so a half-open socket is noticed.
+    Ping,
 }
 
 /// What the server sends. Anything it adds later is skipped, not fatal.
@@ -48,6 +57,7 @@ pub enum FromServer {
     Left {
         id: String,
     },
+    Pong,
 }
 
 /// The log's ops one at a time: one this app cannot read is skipped, so it

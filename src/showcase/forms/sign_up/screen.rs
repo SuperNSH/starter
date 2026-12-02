@@ -104,8 +104,6 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
     // A failed submit scrolls the first failing row's label into view.
     let reveal = RowReveal::provide(form, SCROLL_TOP_INSET);
 
-    let submit = move || form.submit(move |values: SignUp| create_account(values, created));
-
     // The bio editor reads its first document once, before the body ends.
     let bio_api = component_ref::<RichEditor>();
     let initial_bio = serde_json::from_str::<Value>(&bio.value_untracked()).ok();
@@ -122,8 +120,9 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
                     .auto_capitalize(AutoCapitalize::None)
                     .auto_correct(false)
                     .auto_fill(AutoFill::Email)
-                    .return_key_type(ReturnKeyType::Done)
-                    .on_submit(move |_: &str| submit())
+                    // Return moves on; only the button submits the form.
+                    .return_key_type(ReturnKeyType::Next)
+                    .on_submit(move |_: &str| password.focus())
                     .test_id("signup-email"),
             ),
             text_field_row(
@@ -133,8 +132,8 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
                     .placeholder("At least 8 characters")
                     .masked(true)
                     .auto_fill(AutoFill::NewPassword)
-                    .return_key_type(ReturnKeyType::Done)
-                    .on_submit(move |_: &str| submit())
+                    .return_key_type(ReturnKeyType::Next)
+                    .on_submit(move |_: &str| confirm_password.focus())
                     .test_id("signup-password"),
             ),
             text_field_row(
@@ -144,8 +143,8 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
                     .placeholder("Type the password again")
                     .masked(true)
                     .auto_fill(AutoFill::NewPassword)
-                    .return_key_type(ReturnKeyType::Done)
-                    .on_submit(move |_: &str| submit())
+                    .return_key_type(ReturnKeyType::Next)
+                    .on_submit(move |_: &str| username.focus())
                     .test_id("signup-confirm"),
             ),
             username_row(
@@ -157,7 +156,6 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> Screen {
                     .auto_correct(false)
                     .auto_fill(AutoFill::Username)
                     .return_key_type(ReturnKeyType::Done)
-                    .on_submit(move |_: &str| submit())
                     .test_id("signup-username"),
             ),
             phone_row(phone),

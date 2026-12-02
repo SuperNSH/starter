@@ -116,7 +116,13 @@ pub(crate) fn BezierEditor() -> impl IntoElement {
         .h(px(height))
         .test_id("bezier")
         .label("Bézier editor")
-        .claim_touches(TouchClaim::on_start())
+        // Only a handle takes the finger: elsewhere the page scrolls.
+        .claim_touches(TouchClaim::on_start().ask(move |r: &ClaimRequest| {
+            let at = (r.event.location.x.0, r.event.location.y.0);
+            if points.with_untracked(|p| handle_at(at, p)).is_some() {
+                r.claim();
+            }
+        }))
         .keep_touches(true)
         .on_responder_grant(move |e: &ResponderEvent| {
             let at = (e.location.x.0, e.location.y.0);

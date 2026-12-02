@@ -25,6 +25,13 @@ pub const DEFAULT_URL: &str = "ws://127.0.0.1:8787/room/demo";
 const FIRST_BACKOFF_MS: u64 = 500;
 const MAX_BACKOFF_MS: u64 = 8_000;
 
+/// A socket that has not joined this long after opening is given up.
+const JOIN_TIMEOUT_MS: u64 = 5_000;
+/// A quiet room is pinged after this long, and dropped as half-open when
+/// nothing at all arrives for [`SILENT_MS`].
+const PING_AFTER_MS: u64 = 4_000;
+const SILENT_MS: u64 = 10_000;
+
 /// How long a remote person counts as active after they last did something.
 const ACTIVE_FOR_MS: u64 = 5_000;
 
@@ -33,6 +40,8 @@ const ACTIVE_FOR_MS: u64 = 5_000;
 pub enum Status {
     /// Not asked to connect.
     Off,
+    /// Asked to connect, but the page works offline.
+    Offline,
     /// A socket is opening.
     Connecting,
     /// The socket is open and the join is on its way.
@@ -73,6 +82,10 @@ pub struct LinkState {
     pub replayed: u32,
     failures: u32,
     cursor_sent: Option<(f32, f32)>,
+    /// When the socket opened and when it last carried anything.
+    opened_at: u64,
+    heard_at: u64,
+    pinged: bool,
 }
 
 impl LinkState {
@@ -89,6 +102,9 @@ impl LinkState {
             replayed: 0,
             failures: 0,
             cursor_sent: None,
+            opened_at: 0,
+            heard_at: 0,
+            pinged: false,
         }
     }
 
@@ -135,8 +151,16 @@ impl Live {
             }
             return;
         }
+        // Work offline holds the socket closed too; edits queue meanwhile.
+        if s.net.offline() {
+            if self.link.take().is_some() || s.link.status != Status::Offline {
+                s.link.status = Status::Offline;
+                s.link.remotes.clear();
+            }
+            return;
+        }
         let due = match &s.link.status {
-            Status::Off => true,
+            Status::Off | Status::Offline => true,
             Status::Waiting { at, .. } => s.now >= *at,
             _ => false,
         };
@@ -148,6 +172,8 @@ impl Live {
         };
         let mut ended = None;
         for event in link.poll() {
+            s.link.heard_at = s.now;
+            s.link.pinged = false;
             match &event {
                 WebSocketEvent::Open { .. } => {
                     s.link.status = Status::Joining;
@@ -169,6 +195,15 @@ impl Live {
                     }
                 }
             }
+        }
+        let quiet = s.now.saturating_sub(s.link.heard_at);
+        if ended.is_none() && !s.link.connected() && s.now - s.link.opened_at >= JOIN_TIMEOUT_MS {
+            ended = Some("timed out joining the room".to_owned());
+        } else if ended.is_none() && s.link.connected() && quiet >= SILENT_MS {
+            ended = Some("no answer from the server".to_owned());
+        } else if s.link.connected() && quiet >= PING_AFTER_MS && !s.link.pinged {
+            s.link.pinged = true;
+            link.send(wire::encode(&ToServer::Ping));
         }
         if let Some(why) = ended {
             self.link = None;
@@ -202,6 +237,7 @@ impl Live {
             Ok(link) => {
                 self.link = Some(link);
                 s.link.status = Status::Connecting;
+                (s.link.opened_at, s.link.heard_at) = (s.now, s.now);
             }
             Err(why) => {
                 s.link.wanted = false;
@@ -289,6 +325,7 @@ impl Session {
                 self.link.remotes.retain(|r| r.peer.id != id);
                 Vec::new()
             }
+            FromServer::Pong => Vec::new(),
         }
     }
 
