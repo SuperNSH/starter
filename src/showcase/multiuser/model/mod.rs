@@ -3,6 +3,7 @@
 //! peer, deletes are tombstones, and every replica that has applied the
 //! same set of ops holds the same board, whatever order they came in.
 
+use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -184,6 +185,17 @@ pub struct Item {
     pub ends: Option<(ObjId, ObjId)>,
 }
 
+/// A replica's digest, kept until an op changes the board: the page reads
+/// it for every replica on every tick. It never makes two replicas differ.
+#[derive(Clone, Debug, Default)]
+struct DigestCache(Cell<Option<u64>>);
+
+impl PartialEq for DigestCache {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
 /// One peer's copy of the board.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Replica {
@@ -193,6 +205,7 @@ pub struct Replica {
     clock: u64,
     objects: BTreeMap<ObjId, Object>,
     seen: BTreeSet<Stamp>,
+    digest: DigestCache,
 }
 
 impl Replica {
@@ -203,6 +216,7 @@ impl Replica {
             clock: 0,
             objects: BTreeMap::new(),
             seen: BTreeSet::new(),
+            digest: DigestCache::default(),
         }
     }
 
@@ -234,6 +248,7 @@ impl Replica {
             return Outcome::Duplicate;
         }
         self.clock = self.clock.max(op.stamp.clock);
+        self.digest.0.set(None);
         let object = self.objects.entry(op.obj).or_default();
         let at = op.stamp;
         match &op.change {
@@ -351,6 +366,15 @@ impl Replica {
     /// A fingerprint of the resolved board, registers and tombstones
     /// included: two replicas agree exactly when their digests match.
     pub fn digest(&self) -> u64 {
+        if let Some(d) = self.digest.0.get() {
+            return d;
+        }
+        let d = self.compute_digest();
+        self.digest.0.set(Some(d));
+        d
+    }
+
+    fn compute_digest(&self) -> u64 {
         let mut h = DefaultHasher::new();
         for (id, o) in &self.objects {
             id.hash(&mut h);

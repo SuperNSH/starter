@@ -183,3 +183,17 @@ fn a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting() {
     let mine = a.local(None, note(1.0));
     assert_eq!(mine.stamp.clock, 1);
 }
+
+#[test]
+fn the_kept_digest_follows_every_merge() {
+    let mut a = Replica::new(0);
+    let mut b = Replica::new(1);
+    let empty = a.digest();
+    let op = b.local(None, note(0.0));
+    a.apply(&op);
+    assert_ne!(a.digest(), empty);
+    assert_eq!(a.digest(), b.digest());
+    let moved = b.local(Some(op.obj), set(Field::Pos(5.0, 5.0)));
+    a.apply(&moved);
+    assert_eq!(a.digest(), b.digest());
+}
