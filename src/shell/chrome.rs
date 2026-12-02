@@ -12,7 +12,7 @@ use nsh_core::{
 };
 
 use crate::shell::menus;
-use crate::store::nav;
+use crate::store::{config, nav};
 use crate::ui::desktop::set_title_bar;
 
 /// The unified toolbar's height, as macOS draws one: the window controls
@@ -52,6 +52,28 @@ pub fn sidebar_open() -> bool {
 /// Shows or hides the sidebar.
 pub fn toggle_sidebar() {
     global::<SidebarOpen>().update(|open| open.0 = !open.0);
+}
+
+#[derive(Clone, Copy, PartialEq, Default)]
+pub struct SidebarRail(pub bool);
+
+pub fn sidebar_rail() -> bool {
+    global::<SidebarRail>().get().0
+}
+
+pub fn toggle_rail() {
+    let rail = global::<SidebarRail>();
+    rail.update(|rail| rail.0 = !rail.0);
+    let collapsed = rail.get_untracked().0;
+    let mut stored = config::load();
+    if stored.sidebar_collapsed != collapsed {
+        stored.sidebar_collapsed = collapsed;
+        let _ = config::save(&stored);
+    }
+}
+
+pub fn restore_rail() {
+    global::<SidebarRail>().set(SidebarRail(config::peek().sidebar_collapsed));
 }
 
 /// The window controls' lane on the toolbar's leading edge, for a toolbar

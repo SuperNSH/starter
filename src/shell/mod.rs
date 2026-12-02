@@ -30,7 +30,7 @@ use nsh_core::{element::ImageSrc, prelude::*};
 use crate::{
     pages,
     routes::Route,
-    store::nav,
+    store::{locale, nav},
     ui::{
         button::icon_svg_button,
         icons,
@@ -38,6 +38,8 @@ use crate::{
         toast,
     },
 };
+
+const RAIL_WIDTH: f32 = 52.0;
 
 /// The width the desktop shell needs: the sidebar and the pane beside it.
 /// Desktops take it from 700 pt, other platforms from 900 pt (a wide
@@ -197,7 +199,13 @@ fn pushed() -> AnyElement {
 /// selected.
 fn sidebar() -> impl IntoElement {
     view()
-        .w(px(232.0))
+        .w(move || {
+            if chrome::sidebar_rail() {
+                px(RAIL_WIDTH)
+            } else {
+                px(232.0)
+            }
+        })
         .flex_col()
         .bg(move || theme().card)
         .border_r_1()
@@ -210,10 +218,9 @@ fn sidebar() -> impl IntoElement {
                 .justify_end()
                 .px_3()
                 .window_drag(true)
-                .child(icon_svg_button(
-                    icons::SIDEBAR,
-                    "Hide sidebar",
-                    chrome::toggle_sidebar,
+                .child(when(
+                    || !chrome::sidebar_rail(),
+                    || icon_svg_button(icons::SIDEBAR, "Hide sidebar", chrome::toggle_sidebar),
                 )),
         )
         .child(
@@ -222,18 +229,71 @@ fn sidebar() -> impl IntoElement {
                     .px_2()
                     .pb_4()
                     .gap(px(1.0))
-                    .child(
-                        text("Pages")
-                            .text_size(px(11.0))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(move || theme().muted_foreground)
-                            .px_2()
-                            .pt_1()
-                            .pb_1(),
-                    )
+                    .child(when(
+                        || !chrome::sidebar_rail(),
+                        || {
+                            text("Pages")
+                                .text_size(px(11.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(move || theme().muted_foreground)
+                                .px_2()
+                                .pt_1()
+                                .pb_1()
+                        },
+                    ))
                     .children(pages::sidebar().iter().copied().map(sidebar_row)),
             ),
         )
+        .child(
+            view()
+                .p_2()
+                .border_t_1()
+                .border_color(move || theme().border)
+                .child(rail_toggle()),
+        )
+}
+
+fn rail_toggle() -> AnyElement {
+    dynamic(|| {
+        let collapsed = chrome::sidebar_rail();
+        let label = locale::text(if collapsed {
+            "shell.sidebar.expand"
+        } else {
+            "shell.sidebar.collapse"
+        })();
+        nsh_base::button()
+            .on_press(chrome::toggle_rail)
+            .accessibility_label(label.clone())
+            .test_id("sidebar-rail-toggle")
+            .w_full()
+            .h(px(30.0))
+            .px_2()
+            .flex_row()
+            .items_center()
+            .justify_center()
+            .gap_2()
+            .rounded(px(6.0))
+            .hover(|s| s.bg(move || theme().accent.opacity(0.5)))
+            .focus(|s| {
+                s.outline(px(2.0))
+                    .outline_offset(px(-2.0))
+                    .outline_color(move || theme().ring)
+            })
+            .child(
+                svg(ImageSrc::svg_markup(icons::SIDEBAR))
+                    .size(px(16.0))
+                    .text_color(move || theme().muted_foreground),
+            )
+            .children((!collapsed).then(|| {
+                text(label)
+                    .flex_1()
+                    .text_size(px(13.0))
+                    .number_of_lines(1)
+                    .text_color(move || theme().muted_foreground)
+            }))
+            .into_element()
+    })
+    .into_element()
 }
 
 /// A sidebar row: the route's icon and label, the selected fill while its
@@ -260,6 +320,7 @@ fn sidebar_row(route: Route) -> AnyElement {
         .flex_row()
         .items_center()
         .gap_2()
+        .style_when(chrome::sidebar_rail, |s| s.justify_center())
         .rounded(px(6.0))
         .transition_colors()
         .hover(|s| s.bg(move || theme().accent.opacity(0.5)))
@@ -281,14 +342,18 @@ fn sidebar_row(route: Route) -> AnyElement {
                         .size(px(16.0))
                         .text_color(tint),
                 )
-                .child(
-                    text(page.title)
-                        .flex_1()
-                        .text_size(px(13.0))
-                        .font_weight(FontWeight::MEDIUM)
-                        .number_of_lines(1)
-                        .text_color(move || theme().foreground),
-                ),
+                .style_when(chrome::sidebar_rail, |s| s.justify_center())
+                .child(when(
+                    || !chrome::sidebar_rail(),
+                    move || {
+                        text(page.title)
+                            .flex_1()
+                            .text_size(px(13.0))
+                            .font_weight(FontWeight::MEDIUM)
+                            .number_of_lines(1)
+                            .text_color(move || theme().foreground)
+                    },
+                )),
         )
         .into_element()
 }

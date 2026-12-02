@@ -69,6 +69,7 @@ pub struct AppConfig {
     /// empty follows the app's default.
     pub locale: String,
     pub last_route: String,
+    pub sidebar_collapsed: bool,
 }
 
 impl Default for AppConfig {
@@ -93,6 +94,7 @@ impl AppConfig {
             connectivity_probe_url: String::new(),
             locale: String::new(),
             last_route: String::new(),
+            sidebar_collapsed: false,
         }
     }
 }

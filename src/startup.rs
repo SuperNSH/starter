@@ -28,6 +28,8 @@ pub fn install() {
     // 2. The back order: modals first, then pushed pages, then the exit ask.
     back::install();
 
+    chrome::restore_rail();
+
     // 3. The window comes back when the Dock asks for it.
     chrome::show_on_reopen();
 
