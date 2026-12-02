@@ -19,6 +19,8 @@ use nsh_testing::Headless;
 
 const ISSUER: &str = "https://id.example.com";
 
+static TURN: Mutex<()> = Mutex::new(());
+
 /// A fake OIDC issuer: discovery, token, user info and revoke endpoints.
 #[derive(Default)]
 struct FakeIssuer {
@@ -139,6 +141,7 @@ fn sign_in(app: &mut Headless, email: &str, password: &str) {
 
 #[test]
 fn a_bad_email_shows_its_field_error_and_signs_no_one_in() {
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let mut app = app();
     open_sign_in(&mut app);
     // Rules stay quiet until the first submit.
@@ -157,6 +160,7 @@ fn a_bad_email_shows_its_field_error_and_signs_no_one_in() {
 
 #[test]
 fn a_new_account_signs_up_then_signs_in_and_a_wrong_password_is_refused() {
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let mut app = app();
     open_sign_in(&mut app);
     app.press("role:button[Create an account]").unwrap();
@@ -193,6 +197,7 @@ fn a_new_account_signs_up_then_signs_in_and_a_wrong_password_is_refused() {
 
 #[test]
 fn an_email_that_has_an_account_cannot_sign_up_again() {
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let mut app = app();
     open_sign_in(&mut app);
     app.press("role:button[Create an account]").unwrap();
@@ -209,6 +214,7 @@ fn an_email_that_has_an_account_cannot_sign_up_again() {
 
 #[test]
 fn an_unconfigured_provider_says_so_and_cannot_be_pressed() {
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let mut app = app();
     open_sign_in(&mut app);
     app.wait_for("id:sign_in-provider-google").unwrap();
@@ -238,6 +244,7 @@ fn start_oidc(app: &mut Headless) -> String {
 
 #[test]
 fn the_oidc_flow_signs_in_with_pkce_and_revokes_on_sign_out() {
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let mut app = app();
     open_sign_in(&mut app);
     let authorize = start_oidc(&mut app);
@@ -292,6 +299,7 @@ fn the_oidc_flow_signs_in_with_pkce_and_revokes_on_sign_out() {
 
 #[test]
 fn a_callback_with_another_state_is_refused() {
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let mut app = app();
     open_sign_in(&mut app);
     start_oidc(&mut app);
@@ -305,6 +313,7 @@ fn a_callback_with_another_state_is_refused() {
 
 #[test]
 fn settings_shows_the_provider_expiry_and_token_store_and_signs_out() {
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let mut app = app();
     open_sign_in(&mut app);
     sign_in(&mut app, "ada@example.com", "hunter22");
