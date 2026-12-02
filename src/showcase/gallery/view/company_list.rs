@@ -4,6 +4,9 @@
 
 use std::time::Duration;
 
+use crate::store::locale::text as tr;
+
+use super::basics::filled;
 use super::*;
 
 const PREFIXES: [&str; 12] = [
@@ -74,6 +77,16 @@ pub(super) fn rows(query: &str, loaded: usize) -> Vec<Row> {
     out
 }
 
+/// The key of an industry's name to read.
+fn industry_name(industry: &str) -> &'static str {
+    match industry {
+        "Energy" => "gallery.company_list.energy",
+        "Finance" => "gallery.company_list.finance",
+        "Healthcare" => "gallery.company_list.healthcare",
+        _ => "gallery.company_list.software",
+    }
+}
+
 fn row_view(row: Row) -> AnyElement {
     match row {
         Row::Header(industry, count) => view()
@@ -81,7 +94,9 @@ fn row_view(row: Row) -> AnyElement {
             .px_3()
             .py_1p5()
             .bg(move || theme().muted)
-            .child(text::label(format!("{industry} · {count}")))
+            .child(text::label(move || {
+                format!("{} · {count}", tr(industry_name(industry))())
+            }))
             .into_element(),
         Row::Company { name, change } => view()
             .flex_row()
@@ -132,22 +147,29 @@ pub(super) fn company_list_section() -> impl IntoElement {
         })
     };
     layout::section(
-        "Sectioned list",
+        tr("gallery.company_list.title"),
         view()
             .flex_col()
             .gap_2()
-            .child(field::text_field(query, "Search companies").test_id("company-search"))
+            .child(
+                field::text_field(query, tr("gallery.company_list.search")())
+                    .placeholder(tr("gallery.company_list.search"))
+                    .test_id("company-search"),
+            )
             .child(text::muted(move || {
-                format!(
-                    "{} shown · {} of {TOTAL} loaded{}",
-                    companies(),
-                    loaded.get(),
-                    if loading.get() {
-                        " · loading more…"
-                    } else {
-                        ""
-                    }
-                )
+                let counts = filled(
+                    "gallery.company_list.counts",
+                    &[
+                        ("shown", companies().to_string()),
+                        ("loaded", loaded.get().to_string()),
+                        ("total", TOTAL.to_string()),
+                    ],
+                );
+                if loading.get() {
+                    format!("{counts}{}", tr("gallery.company_list.loading_more")())
+                } else {
+                    counts
+                }
             }))
             .child(
                 view()
@@ -186,16 +208,16 @@ pub(super) fn company_list_section() -> impl IntoElement {
                             view().items_center().py_3().child(
                                 when(
                                     move || loaded.get() >= TOTAL,
-                                    || text::muted("Every company is loaded"),
+                                    || text::muted(tr("gallery.company_list.all_loaded")),
                                 )
                                 .otherwise(move || {
                                     button::button_with(
                                         move || {
-                                            if loading.get() {
-                                                "Loading…"
+                                            tr(if loading.get() {
+                                                "gallery.company_list.loading"
                                             } else {
-                                                "Load more"
-                                            }
+                                                "gallery.company_list.load_more"
+                                            })()
                                         },
                                         button::ButtonVariant::Ghost,
                                         button::ButtonSize::Small,

@@ -3,6 +3,9 @@
 
 use nsh_base::{Editor, EditorApi, EditorSelection, editor};
 
+use crate::store::locale::text as tr;
+
+use super::basics::{filled, per_language};
 use super::*;
 
 const LINES: u32 = 10_000;
@@ -47,13 +50,12 @@ pub(super) fn code_editor_section() -> impl IntoElement {
             }
             note.set(None);
         }
-        None => note.set(Some(format!(
-            "No line {} in 1 to {LINES}",
-            entry.get_untracked().trim()
-        ))),
+        // The entry that names no line: the note reads it in the current
+        // language.
+        None => note.set(Some(entry.get_untracked().trim().to_owned())),
     };
     layout::section(
-        "Code editor",
+        tr("gallery.code_editor.title"),
         view()
             .flex_col()
             .gap_3()
@@ -64,12 +66,14 @@ pub(super) fn code_editor_section() -> impl IntoElement {
                     .items_center()
                     .gap_2()
                     .child(
-                        view()
-                            .w(px(140.0))
-                            .child(field::numeric_field(entry, "Line").test_id("editor-line")),
+                        view().w(px(140.0)).child(
+                            field::numeric_field(entry, tr("gallery.code_editor.line")())
+                                .placeholder(tr("gallery.code_editor.line"))
+                                .test_id("editor-line"),
+                        ),
                     )
                     .child(button::button_with(
-                        "Go to line",
+                        tr("gallery.code_editor.go_to_line"),
                         button::ButtonVariant::Outline,
                         button::ButtonSize::Small,
                         false,
@@ -77,7 +81,9 @@ pub(super) fn code_editor_section() -> impl IntoElement {
                         go,
                     ))
                     .child(view().flex_1())
-                    .child(controls::switch_row("Soft wrap", wrap)),
+                    .child(per_language(move || {
+                        controls::switch_row(tr("gallery.code_editor.soft_wrap")(), wrap)
+                    })),
             )
             .child(
                 view().h(px(320.0)).child(
@@ -107,8 +113,18 @@ pub(super) fn code_editor_section() -> impl IntoElement {
                 let (line, column) = caret.get();
                 let lines = value.with(|v| v.lines().count());
                 match note.get() {
-                    Some(note) => note,
-                    None => format!("Ln {}, Col {} · {lines} lines", line + 1, column + 1),
+                    Some(entry) => filled(
+                        "gallery.code_editor.no_line",
+                        &[("entry", entry), ("count", LINES.to_string())],
+                    ),
+                    None => filled(
+                        "gallery.code_editor.caret",
+                        &[
+                            ("line", (line + 1).to_string()),
+                            ("column", (column + 1).to_string()),
+                            ("lines", lines.to_string()),
+                        ],
+                    ),
                 }
             })),
     )
