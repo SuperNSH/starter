@@ -38,13 +38,25 @@ pub fn cents(cents: u64) -> String {
     format!("${}.{:02}", thousands(cents / 100), cents % 100)
 }
 
-/// A change in percent with its sign: `+4.2%`.
+/// A change in percent with its sign: `+4.2%`; one that rounds to zero
+/// reads `+0.0%`, never a decline.
 pub fn delta_label(delta: f64) -> String {
-    format!(
-        "{}{:.1}%",
-        if delta >= 0.0 { "+" } else { "−" },
-        delta.abs()
-    )
+    signed(delta, "%")
+}
+
+/// A change of a rate in percentage points: `+1.2 pp`.
+pub fn points_label(delta: f64) -> String {
+    signed(delta, " pp")
+}
+
+fn signed(delta: f64, unit: &str) -> String {
+    let digits = format!("{:.1}", delta.abs());
+    let sign = if delta < 0.0 && digits != "0.0" {
+        "−"
+    } else {
+        "+"
+    };
+    format!("{sign}{digits}{unit}")
 }
 
 #[cfg(test)]
@@ -58,6 +70,8 @@ mod tests {
         assert_eq!(cents(123_450), "$1,234.50");
         assert_eq!(delta_label(-3.25), "−3.2%");
         assert_eq!(delta_label(4.0), "+4.0%");
+        assert_eq!(delta_label(-0.04), "+0.0%");
+        assert_eq!(points_label(-1.25), "−1.2 pp");
         assert_eq!(nice_ceiling(3_400.0), 5_000.0);
         assert_eq!(nice_ceiling(1_000.0), 1_000.0);
         assert_eq!(nice_ceiling(0.0), 1.0);
