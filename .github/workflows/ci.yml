@@ -116,6 +116,14 @@ jobs:
         run: |
           scripts/new-app.sh "$RUNNER_TEMP/acme-notes" acme-notes com.acme.notes
           cd "$RUNNER_TEMP/acme-notes"
+          if grep -ri showcase src tests; then
+            echo "the new app still refers to the showcase"
+            exit 1
+          fi
+          if grep -q tungstenite Cargo.toml; then
+            echo "the new app still depends on tungstenite"
+            exit 1
+          fi
           cargo fmt --all -- --check
           cargo clippy --all-targets -- -D warnings
           cargo test --no-fail-fast

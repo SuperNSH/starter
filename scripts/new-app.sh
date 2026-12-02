@@ -41,14 +41,13 @@ cd "$dest"
 # 2. Drop the demo screens and everything only they used. Each screen
 #    folder under src/showcase has its tests/<folder>.rs.
 for dir in src/showcase/*/; do
-    rm -f "tests/$(basename "$dir").rs"
+    rm -rf "tests/$(basename "$dir").rs" "tests/$(basename "$dir")"
 done
-rm -rf src/showcase packages assets/canvas tests/vision tests/trace docs/evidence \
+rm -rf src/showcase packages assets/canvas tests/vision tests/trace tests/fixtures docs/evidence \
     docs/upstream-drafts .zcode .github tools
 # The showcase's language pairs and every language test (each opens a showcase screen);
 # i18n/pages.*.yml stays: Home and Diagnostics read it.
 rm -f i18n/{canvas,errors,gallery-1,gallery-2,overlays,system}.{en,zh-CN}.yml tests/i18n_*.rs
-rm -rf tests/gallery tests/multiuser
 rm -f nsh.lock tests/showcase.rs tests/shell_showcase.rs \
     tests/smoke/controls.test.tsx \
     docs/STATUS.md docs/PROMPT.md docs/coverage.md docs/gpui-starter-parity.md \
@@ -58,7 +57,7 @@ rm -f nsh.lock tests/showcase.rs tests/shell_showcase.rs \
 # 3. Unhook them from the files that named them. Each edit must find its
 #    text: the script stops if the starter drifted from what it expects.
 python3 -I - <<'PY'
-import re, sys
+import os, re, sys
 
 # UTF-8 and LF whatever the machine's defaults (Windows has others).
 def read(path):
@@ -111,18 +110,48 @@ edit("i18n/pages.zh-CN.yml", [("text", 'home.intro: "模板演示的所有内容
 edit("tests/architecture.rs", [
     ("text", "    (\"src/routes.rs\", &[\"showcase\"]),\n", "    (\"src/routes.rs\", &[]),\n"),
     ("text", "    for group in [\"pages\", \"showcase\"] {", "    for group in [\"pages\"] {"),
-    ("text", "    let demo_sections = sections(\"showcase\");\n", "    let demo_sections: Vec<String> = Vec::new();\n"),
+    ("text", "    let demo_sections = sections(\"showcase\");\n", ""),
+    ("re", r"    \(\n        \"src/showcase/\",\n.*?\n    \),\n", ""),
+    ("text", "(`pages`, `showcase`)", "(`pages`)"),
+    ("re", r"                // The one junction: the page table lists the showcase's screens\..*?\} else if top == \"showcase\".*?\n            \} else if ", "                why = Some(format!(\"names `{top}`, which this folder may not import\"));\n            } else if "),
+    ("text", " The showcase is exempt: it demonstrates the base components themselves.", ""),
+])
+edit("src/native/mod.rs", [("text", "`pages`, `showcase` or\n//! `shell`.", "`pages` or\n//! `shell`.")])
+edit("src/store/mod.rs", [("text", "`pages`,\n//! `showcase` or `shell`.", "`pages`\n//! or `shell`.")])
+edit("src/pages/mod.rs", [
+    ("re", r"            // `Showcase\(DataDevtools\)`.*?trim_end_matches\('\)'\);\n", "            let name = format!(\"{route:?}\");\n"),
 ])
 edit("tests/home.rs", [("text", "Everything the boilerplate demonstrates, one page each.", "Every page of the app.")])
 edit("tests/smoke/app.test.tsx", [("text", "Everything the boilerplate demonstrates, one page each.", "Every page of the app.")])
-edit("tests/smoke/pages.test.tsx", [
-    ("re", r"^  \{ id: \"page-(?!settings|diagnostics|items|sign_in)[a-z_]+\", marker: [^\n]*\n", ""),
-])
+keep = {"items", "items_detail", "sign_in", "settings", "diagnostics"}
+lines = read("tests/smoke/pages.test.tsx").split("\n")
+seen = set()
+kept = []
+for line in lines:
+    found = re.match(r'  \{ id: "page-([a-z_]+)", marker: ', line)
+    if found and found.group(1) not in keep:
+        continue
+    if found:
+        seen.add(found.group(1))
+    kept.append(line)
+if seen != keep:
+    sys.exit(f"new-app: tests/smoke/pages.test.tsx lost its own pages: {sorted(keep - seen)}")
+write("tests/smoke/pages.test.tsx", "\n".join(kept))
 edit("justfile", [
     ("re", r"^# TSX package gate in packages/remote-screen.*?nsh test\n\n", ""),
     ("text", "    just test-tsx\n", ""),
     ("re", r"^# Make a new app from this starter.*?\n\n", ""),
 ])
+uses = False
+for top in ("src", "tests"):
+    for folder, _, names in os.walk(top):
+        for file in names:
+            if file.endswith(".rs") and "tungstenite" in read(os.path.join(folder, file)):
+                uses = True
+if not uses:
+    edit("Cargo.toml", [
+        ("re", r"^\[target\.'cfg\(not\(target_arch = \"wasm32\"\)\)'\.dependencies\]\ntungstenite = [^\n]*\n\n", ""),
+    ])
 for path in ("i18n/en.yml", "i18n/zh-CN.yml"):
     lines = [line for line in read(path).split("\n") if not line.startswith("platform.")]
     write(path, "\n".join(lines))
