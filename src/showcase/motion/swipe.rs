@@ -5,9 +5,10 @@
 use nsh_base::theme;
 use nsh_core::{element::LayoutAnimation, prelude::*};
 
+use crate::store::locale;
 use crate::ui;
 
-use super::{api_line, section, status_line};
+use super::{Said, api_line, section, status_line};
 
 /// Where the row springs open to: the Delete underlay's width.
 const OPEN: f32 = 96.0;
@@ -68,7 +69,7 @@ const TASKS: [Task; 4] = [
 /// One row: the front card pans; what it projects to decides open,
 /// recovery or dismissal. Its title is its test id, so a step finds one
 /// row.
-fn row(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<String>>) -> impl IntoElement {
+fn row(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<Said>>) -> impl IntoElement {
     let x = animated_value(0.0);
     let title = task.title;
     let on_pan_end = {
@@ -85,14 +86,12 @@ fn row(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<String>>) -> impl In
                 Settle::Open => -OPEN,
                 Settle::Recover => 0.0,
             };
-            note(
-                log,
-                if to == 0.0 {
-                    format!("{} recovered", task.title)
-                } else {
-                    format!("{} opened", task.title)
-                },
-            );
+            let said = if to == 0.0 {
+                "motion.swipe.recovered"
+            } else {
+                "motion.swipe.opened"
+            };
+            note(log, Said::new(said).with("title", task.title));
             x.spring(to, settle);
         }
     };
@@ -114,7 +113,7 @@ fn row(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<String>>) -> impl In
                 .label(format!("Delete {title}"))
                 .active(|s| s.opacity(0.7))
                 .child(
-                    text("Delete")
+                    text(locale::text("motion.swipe.delete"))
                         .text_size(px(13.0))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(crate::ui::tokens::destructive_foreground()),
@@ -151,7 +150,7 @@ fn row(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<String>>) -> impl In
 }
 
 /// Adds `entry` to the log, latest first, at most three kept.
-fn note(log: Signal<Vec<String>>, entry: String) {
+fn note(log: Signal<Vec<Said>>, entry: Said) {
     log.update(|log| {
         log.insert(0, entry);
         log.truncate(3);
@@ -159,20 +158,20 @@ fn note(log: Signal<Vec<String>>, entry: String) {
 }
 
 /// Takes the row out of the data; the removal animates as a layout change.
-fn dismiss(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<String>>) {
+fn dismiss(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<Said>>) {
     animate_layout(LayoutAnimation::EASE_IN_EASE_OUT);
     rows.update(|rows| rows.retain(|t| t.id != task.id));
-    log.update(|log| {
-        log.insert(0, format!("{} dismissed", task.title));
-        log.truncate(3);
-    });
+    note(
+        log,
+        Said::new("motion.swipe.dismissed").with("title", task.title),
+    );
 }
 
 pub(crate) fn swipe_rows() -> impl IntoElement {
-    let (rows, log) = (signal(TASKS.to_vec()), signal(Vec::<String>::new()));
+    let (rows, log) = (signal(TASKS.to_vec()), signal(Vec::<Said>::new()));
     section(
-        "Swipe to dismiss",
-        "The pan writes the value natively; its end projects to a snap point",
+        "motion.swipe.title",
+        "motion.swipe.subtitle",
         view()
             .flex_col()
             .gap(px(10.0))
@@ -189,7 +188,7 @@ pub(crate) fn swipe_rows() -> impl IntoElement {
                 move || rows.with(|r| r.len() < TASKS.len()),
                 move || {
                     ui::button::button_with(
-                        "Restore rows",
+                        locale::text("motion.swipe.restore"),
                         ui::button::ButtonVariant::Secondary,
                         ui::button::ButtonSize::Medium,
                         false,
@@ -206,18 +205,18 @@ pub(crate) fn swipe_rows() -> impl IntoElement {
             ))
             .child(status_line("swipe-log", move || log_line(log)))
             .child(api_line(
-                "Only x is bound, so vertical drags scroll",
+                "motion.swipe.api",
                 "pan_values(Some(&x), None) + on_pan_end",
             )),
     )
 }
 
-/// The log, latest first, on one line.
-fn log_line(log: Signal<Vec<String>>) -> String {
+/// The log, latest first, on one line, in the app's language.
+fn log_line(log: Signal<Vec<Said>>) -> String {
     if log.with(Vec::is_empty) {
-        "Nothing swiped yet".to_owned()
+        locale::text("motion.swipe.nothing")()
     } else {
-        log.get().join(" · ")
+        log.with(|log| log.iter().map(Said::text).collect::<Vec<_>>().join(" · "))
     }
 }
 

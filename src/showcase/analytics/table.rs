@@ -4,19 +4,24 @@
 
 use nsh_base::{button, theme};
 use nsh_core::{keymap::When, prelude::*};
+// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
+use rust_i18n::t;
 
 use super::model::{self, Order, SortKey, Status};
 use super::state::{Density, PAGE_SIZE, Workspace, order};
+use crate::store::locale;
 use crate::ui::{self, button::ButtonSize, button::ButtonVariant, layout::BadgeTone};
 
 /// Below this width the table drops its secondary columns.
 const WIDE: f32 = 640.0;
 
-/// A column: its sort key, title, width (`None` grows) and whether it
-/// shows on narrow widths.
+/// A column: its sort key, title (English, for its sort button's
+/// accessible name), the title's translation key, width (`None` grows)
+/// and whether it shows on narrow widths.
 struct Column {
     key: SortKey,
     title: &'static str,
+    label: &'static str,
     width: Option<f32>,
     narrow: bool,
     numeric: bool,
@@ -26,6 +31,7 @@ const COLUMNS: [Column; 7] = [
     Column {
         key: SortKey::Order,
         title: "Order",
+        label: "analytics.column.order",
         width: Some(76.0),
         narrow: true,
         numeric: false,
@@ -33,6 +39,7 @@ const COLUMNS: [Column; 7] = [
     Column {
         key: SortKey::Date,
         title: "Date",
+        label: "analytics.column.date",
         width: Some(72.0),
         narrow: false,
         numeric: false,
@@ -40,6 +47,7 @@ const COLUMNS: [Column; 7] = [
     Column {
         key: SortKey::Customer,
         title: "Customer",
+        label: "analytics.column.customer",
         width: None,
         narrow: true,
         numeric: false,
@@ -47,6 +55,7 @@ const COLUMNS: [Column; 7] = [
     Column {
         key: SortKey::Region,
         title: "Region",
+        label: "analytics.column.region",
         width: Some(120.0),
         narrow: false,
         numeric: false,
@@ -54,6 +63,7 @@ const COLUMNS: [Column; 7] = [
     Column {
         key: SortKey::Channel,
         title: "Channel",
+        label: "analytics.column.channel",
         width: Some(80.0),
         narrow: false,
         numeric: false,
@@ -61,6 +71,7 @@ const COLUMNS: [Column; 7] = [
     Column {
         key: SortKey::Amount,
         title: "Amount",
+        label: "analytics.column.amount",
         width: Some(100.0),
         narrow: true,
         numeric: true,
@@ -68,6 +79,7 @@ const COLUMNS: [Column; 7] = [
     Column {
         key: SortKey::Status,
         title: "Status",
+        label: "analytics.column.status",
         width: Some(92.0),
         narrow: false,
         numeric: false,
@@ -97,8 +109,17 @@ fn value(order: &Order, key: SortKey) -> String {
         SortKey::Region => order.region_name().to_owned(),
         SortKey::Channel => order.channel_name().to_owned(),
         SortKey::Amount => model::cents(order.cents),
-        SortKey::Status => order.status.label().to_owned(),
+        SortKey::Status => status_label(order.status),
     }
+}
+
+/// A status in words, translated (the CSV keeps `Status::label`).
+fn status_label(status: Status) -> String {
+    locale::text(match status {
+        Status::Paid => "analytics.status.paid",
+        Status::Pending => "analytics.status.pending",
+        Status::Refunded => "analytics.status.refunded",
+    })()
 }
 
 /// A status as a badge: the tone carries meaning, the word says it too.
@@ -108,7 +129,7 @@ pub fn status_badge(status: Status) -> impl IntoElement {
         Status::Pending => BadgeTone::Warning,
         Status::Refunded => BadgeTone::Danger,
     };
-    ui::layout::badge(status.label(), tone)
+    ui::layout::badge(move || status_label(status), tone)
 }
 
 /// A header cell: a button that sorts by its column.
@@ -129,7 +150,7 @@ fn header_cell(ws: Workspace, column: &'static Column) -> impl IntoElement {
             .hover(|s| s.opacity(0.8))
             .focus(|s| s.outline(px(2.0)).outline_color(move || theme().ring))
             .child(
-                text(move || format!("{}{}", column.title, arrow()))
+                text(move || format!("{}{}", locale::text(column.label)(), arrow()))
                     .text_xs()
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(move || {
@@ -189,7 +210,7 @@ fn row(ws: Workspace, id: u32, wide: Signal<bool>) -> impl IntoElement {
                     }
                     frame
                         .child(
-                            text(value(order, column.key))
+                            text(move || value(order, column.key))
                                 .text_size(move || match ws.density.get() {
                                     Density::Compact => px(12.0),
                                     Density::Comfortable => px(14.0),
@@ -221,10 +242,14 @@ fn pager(ws: Workspace) -> impl IntoElement {
                 let total = ws.rows.with(|r| r.len());
                 let start = (ws.page.get() * PAGE_SIZE + 1).min(total);
                 let end = ((ws.page.get() + 1) * PAGE_SIZE).min(total);
-                format!(
-                    "Showing {start}–{end} of {}",
-                    model::thousands(total as u64)
+                locale::app_locale();
+                t!(
+                    "analytics.table.showing",
+                    start = start,
+                    end = end,
+                    total = model::thousands(total as u64)
                 )
+                .to_string()
             })
             .text_xs()
             .tabular_nums()
@@ -236,7 +261,7 @@ fn pager(ws: Workspace) -> impl IntoElement {
                 .items_center()
                 .gap_2()
                 .child(ui::button::button_with(
-                    "Previous",
+                    locale::text("analytics.table.previous"),
                     ButtonVariant::Outline,
                     ButtonSize::Small,
                     first,
@@ -244,13 +269,17 @@ fn pager(ws: Workspace) -> impl IntoElement {
                     move || ws.page.update(|p| *p = p.saturating_sub(1)),
                 ))
                 .child(
-                    text(move || format!("Page {} of {}", ws.page.get() + 1, ws.pages()))
-                        .text_xs()
-                        .tabular_nums()
-                        .text_color(move || theme().muted_foreground),
+                    text(move || {
+                        let (page, pages) = (ws.page.get() + 1, ws.pages());
+                        locale::app_locale();
+                        t!("analytics.table.page", page = page, pages = pages).to_string()
+                    })
+                    .text_xs()
+                    .tabular_nums()
+                    .text_color(move || theme().muted_foreground),
                 )
                 .child(ui::button::button_with(
-                    "Next",
+                    locale::text("analytics.table.next"),
                     ButtonVariant::Outline,
                     ButtonSize::Small,
                     last,
@@ -302,18 +331,22 @@ fn bind_keys(ws: Workspace, focused: Signal<bool>) {
     });
 }
 
-/// The Compact / Comfortable switch of the rows' height.
+/// The Compact / Comfortable switch of the rows' height, rebuilt in a new
+/// language.
 fn density_switch(ws: Workspace) -> impl IntoElement {
-    ui::tabs::tab_bar(
-        move || {
-            Density::ALL
-                .iter()
-                .position(|d| *d == ws.density.get())
-                .unwrap_or(1)
-        },
-        &["Compact", "Comfortable"],
-        move |at| ws.density.set(Density::ALL[at]),
-    )
+    dynamic(move || {
+        ui::tabs::tab_bar(
+            move || {
+                Density::ALL
+                    .iter()
+                    .position(|d| *d == ws.density.get())
+                    .unwrap_or(1)
+            },
+            locale::static_labels(&["analytics.table.compact", "analytics.table.comfortable"]),
+            move |at| ws.density.set(Density::ALL[at]),
+        )
+        .into_element()
+    })
 }
 
 /// The table card.
@@ -339,7 +372,9 @@ pub fn orders_table(ws: Workspace) -> impl IntoElement {
                 .items_center()
                 .justify_between()
                 .pb_2()
-                .child(ui::text::section_title("Orders"))
+                .child(ui::text::section_title(locale::text(
+                    "analytics.table.title",
+                )))
                 .child(
                     view()
                         .flex_row()
@@ -347,9 +382,10 @@ pub fn orders_table(ws: Workspace) -> impl IntoElement {
                         .gap_3()
                         .child(
                             text(move || {
-                                ws.copied
-                                    .get()
-                                    .map(|n| format!("Copied {n} rows as CSV"))
+                                let copied = ws.copied.get();
+                                locale::app_locale();
+                                copied
+                                    .map(|n| t!("analytics.table.copied", n = n).to_string())
                                     .unwrap_or_default()
                             })
                             .text_xs()

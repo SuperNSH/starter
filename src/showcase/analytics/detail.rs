@@ -7,16 +7,19 @@ use nsh_core::{
     element::{RowAccessor, Rows},
     prelude::*,
 };
+// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
+use rust_i18n::t;
 
 use super::model::{self, Order};
 use super::state::{Workspace, order, orders};
 use super::table::status_badge;
+use crate::store::locale;
 use crate::ui::{self, button::ButtonSize, button::ButtonVariant};
 
 /// How many of the customer's orders the chart shows.
 const HISTORY: usize = 12;
 
-/// One label and value line of the description list.
+/// One label (a translation key) and value line of the description list.
 fn field(label: &'static str, value: String) -> impl IntoElement {
     view()
         .flex_row()
@@ -25,7 +28,7 @@ fn field(label: &'static str, value: String) -> impl IntoElement {
         .py_2()
         .border_b_1()
         .border_color(move || theme().border)
-        .child(ui::text::muted(label))
+        .child(ui::text::muted(locale::text(label)))
         .child(ui::text::body(value))
 }
 
@@ -54,7 +57,7 @@ fn slots(count: usize) -> Scale {
 }
 
 /// The bars of the customer's history; the order itself in the primary tint.
-fn history_chart(order: &Order) -> impl IntoElement {
+fn history_chart(order: &'static Order) -> impl IntoElement {
     let past = history(order);
     let amount = |o: &Order| o.cents as f64 / 100.0;
     // Two stacked series share each slot: the order itself, and the rest.
@@ -70,10 +73,15 @@ fn history_chart(order: &Order) -> impl IntoElement {
     let count = past.len();
     view()
         .gap_2()
-        .child(ui::text::label(format!(
-            "{}: last {count} orders",
-            order.customer
-        )))
+        .child(ui::text::label(move || {
+            locale::app_locale();
+            t!(
+                "analytics.detail.history",
+                customer = order.customer,
+                count = count
+            )
+            .to_string()
+        }))
         .child(
             plot()
                 .data(Rows::from_columns(
@@ -116,7 +124,7 @@ pub fn detail(ws: Workspace) -> impl IntoElement {
 /// One order's fields, history and the close button.
 fn order_detail(ws: Workspace, selected: Option<u32>) -> AnyElement {
     let Some(order) = selected.and_then(order) else {
-        return ui::text::muted("No order selected").into_element();
+        return ui::text::muted(locale::text("analytics.detail.none")).into_element();
     };
     view()
         .gap_4()
@@ -125,20 +133,35 @@ fn order_detail(ws: Workspace, selected: Option<u32>) -> AnyElement {
                 .flex_row()
                 .items_center()
                 .justify_between()
-                .child(ui::text::title(format!("Order #{}", order.id)))
+                .child(ui::text::title(move || {
+                    locale::app_locale();
+                    t!("analytics.detail.title", id = order.id).to_string()
+                }))
                 .child(status_badge(order.status)),
         )
         .child(
             view()
-                .child(field("Customer", order.customer.to_owned()))
-                .child(field("Date", order.date().format("%b %-d, %Y").to_string()))
-                .child(field("Region", order.region_name().to_owned()))
-                .child(field("Channel", order.channel_name().to_owned()))
-                .child(field("Amount", model::cents(order.cents))),
+                .child(field(
+                    "analytics.column.customer",
+                    order.customer.to_owned(),
+                ))
+                .child(field(
+                    "analytics.column.date",
+                    order.date().format("%b %-d, %Y").to_string(),
+                ))
+                .child(field(
+                    "analytics.column.region",
+                    order.region_name().to_owned(),
+                ))
+                .child(field(
+                    "analytics.column.channel",
+                    order.channel_name().to_owned(),
+                ))
+                .child(field("analytics.column.amount", model::cents(order.cents))),
         )
         .child(history_chart(order))
         .child(ui::button::button_with(
-            "Close",
+            locale::text("analytics.detail.close"),
             ButtonVariant::Outline,
             ButtonSize::Medium,
             false,

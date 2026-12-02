@@ -10,14 +10,17 @@ use nsh_core::{
     picker::{FilePickRequest, PickedFile, PickedStatus},
     prelude::*,
 };
+// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
+use rust_i18n::t;
 
 use super::draw;
 use super::parts::{field_row, panel, readout, small_button, value_slider};
-use crate::showcase::audio::decode::decode;
+use crate::showcase::audio::decode::{DecodeError, decode};
 use crate::showcase::audio::dsp::pyramid::Pyramid;
 use crate::showcase::audio::source::voice_clip;
 use crate::showcase::audio::speaker::{self, RATE, SECONDS, Track};
 use crate::showcase::audio::transport::{Transport, format_seconds};
+use crate::store::locale;
 use crate::ui;
 
 /// Samples per level-0 bucket of the pyramid.
@@ -38,7 +41,51 @@ struct Clip {
     pyr: Rc<Pyramid>,
     rate: u32,
     track: Track,
-    about: String,
+    about: About,
+}
+
+/// Where the clip came from, or why an opened file is not one: kept as
+/// facts, so the line redraws in a new language.
+#[derive(Clone, PartialEq)]
+enum About {
+    Bundled,
+    Opened {
+        name: String,
+        rate: u32,
+        channels: usize,
+    },
+    TooLarge(String),
+    Failed(String, DecodeError),
+}
+
+impl About {
+    /// The line in the app's language. Tracked.
+    fn text(&self) -> String {
+        locale::app_locale();
+        match self {
+            About::Bundled => t!("audio.clip.bundled", rate = RATE).to_string(),
+            About::Opened {
+                name,
+                rate,
+                channels,
+            } => {
+                let channels = match channels {
+                    1 => t!("audio.clip.mono").to_string(),
+                    n => t!("audio.clip.mixed", n = n).to_string(),
+                };
+                format!("{name} · {rate} Hz · {channels}")
+            }
+            About::TooLarge(name) => t!(
+                "audio.clip.too_large",
+                name = name,
+                mb = MAX_FILE / 1024 / 1024
+            )
+            .to_string(),
+            About::Failed(name, why) => {
+                t!("audio.clip.failed", name = name, why = why.text()).to_string()
+            }
+        }
+    }
 }
 
 /// Two clips are the same when they draw the same pyramid and say the same.
@@ -54,27 +101,19 @@ impl Clip {
             pyr: Rc::new(Pyramid::new(voice_clip(RATE, SECONDS), BUCKET)),
             rate: RATE,
             track: Track::Bundled,
-            about: format!("Bundled voice clip · {RATE} Hz · mono"),
+            about: About::Bundled,
         }
     }
 
     /// The picked file decoded, or why it is not a clip.
-    fn opened(file: PickedFile, id: u32) -> Result<(Clip, f64), String> {
+    fn opened(file: PickedFile, id: u32) -> Result<(Clip, f64), About> {
         if file.status == PickedStatus::TooLarge {
-            return Err(format!(
-                "{} did not open: larger than {} MB",
-                file.name,
-                MAX_FILE / 1024 / 1024
-            ));
+            return Err(About::TooLarge(file.name));
         }
         let name = file.name.clone();
         let decoded = decode(&name, file.data.bytes().to_vec())
-            .map_err(|e| format!("{name} did not open: {e}"))?;
+            .map_err(|e| About::Failed(name.clone(), e))?;
         let seconds = decoded.seconds();
-        let channels = match decoded.channels {
-            1 => "mono".to_owned(),
-            n => format!("{n} channels mixed to mono"),
-        };
         let samples: Rc<[f32]> = decoded.samples.into();
         let clip = Clip {
             pyr: Rc::new(Pyramid::new(samples.to_vec(), BUCKET)),
@@ -84,7 +123,11 @@ impl Clip {
                 samples,
                 rate: decoded.rate,
             },
-            about: format!("{name} · {} Hz · {channels}", decoded.rate),
+            about: About::Opened {
+                name,
+                rate: decoded.rate,
+                channels: decoded.channels,
+            },
         };
         Ok((clip, seconds))
     }
@@ -192,8 +235,8 @@ pub fn ClipPlayer() -> impl IntoElement {
         }
     };
     panel(
-        "Clip player",
-        "A synthetic voice clip, or an audio file you open, through the speakers: zoom, scroll, select a region, loop it, scrub the playhead",
+        "audio.clip.title",
+        "audio.clip.subtitle",
         view()
             .flex_col()
             .gap_3()
@@ -203,10 +246,13 @@ pub fn ClipPlayer() -> impl IntoElement {
                     .flex_wrap()
                     .items_center()
                     .gap_2()
-                    .child(small_button("Open audio…", "Open audio file", false, open))
-                    .child(readout("audio-file", move || {
-                        clip.with(|c| c.about.clone())
-                    })),
+                    .child(small_button(
+                        locale::text("audio.clip.open"),
+                        "Open audio file",
+                        false,
+                        open,
+                    ))
+                    .child(readout("audio-file", move || clip.with(|c| c.about.text()))),
             )
             .child(wave)
             .child(overview)
@@ -218,11 +264,11 @@ pub fn ClipPlayer() -> impl IntoElement {
                     .gap_2()
                     .child(ui::button::button_with(
                         move || {
-                            if t.with(|t| t.playing) {
-                                "Pause"
+                            locale::text(if t.with(|t| t.playing) {
+                                "audio.clip.pause"
                             } else {
-                                "Play"
-                            }
+                                "audio.clip.play"
+                            })()
                         },
                         ui::button::ButtonVariant::Primary,
                         ui::button::ButtonSize::Small,
@@ -230,18 +276,21 @@ pub fn ClipPlayer() -> impl IntoElement {
                         None,
                         move || t.update(Transport::toggle),
                     ))
-                    .child(small_button("Stop", "Stop", false, move || {
-                        t.update(Transport::stop)
-                    }))
+                    .child(small_button(
+                        locale::text("audio.clip.stop"),
+                        "Stop",
+                        false,
+                        move || t.update(Transport::stop),
+                    ))
                     .child(ui::button::choice_button(
-                        "Loop",
+                        locale::text("audio.clip.loop"),
                         "Loop selection",
                         move || t.with(|t| t.looping),
                         move || !has_selection(),
                         move || t.update(|t| t.set_looping(!t.looping)),
                     ))
                     .child(small_button(
-                        "Clear selection",
+                        locale::text("audio.clip.clear_selection"),
                         "Clear selection",
                         move || !has_selection(),
                         move || t.update(Transport::clear_selection),
@@ -262,18 +311,21 @@ pub fn ClipPlayer() -> impl IntoElement {
                     .child(small_button("+", "Zoom in", false, move || {
                         t.update(|t| t.zoom_by(2.0, anchor(t)))
                     }))
-                    .child(small_button("Fit", "Zoom to fit", false, move || {
-                        t.update(Transport::fit)
-                    }))
                     .child(small_button(
-                        "Zoom to selection",
+                        locale::text("audio.clip.fit"),
+                        "Zoom to fit",
+                        false,
+                        move || t.update(Transport::fit),
+                    ))
+                    .child(small_button(
+                        locale::text("audio.clip.zoom_selection"),
                         "Zoom to selection",
                         move || !has_selection(),
                         move || t.update(Transport::zoom_to_selection),
                     )),
             )
             .child(field_row(
-                "Scroll",
+                "audio.clip.scroll",
                 value_slider(
                     "Scroll",
                     (0.0, 0.0),
@@ -284,34 +336,37 @@ pub fn ClipPlayer() -> impl IntoElement {
                 ),
             ))
             .child(readout("audio-position", move || {
-                t.with(|t| {
-                    format!(
-                        "{} of {}",
-                        format_seconds(t.position),
-                        format_seconds(t.duration)
-                    )
-                })
+                let (at, of) = t.with(|t| (format_seconds(t.position), format_seconds(t.duration)));
+                locale::app_locale();
+                t!("audio.clip.position", at = at, of = of).to_string()
             }))
             .child(readout("audio-selection", move || {
+                locale::app_locale();
                 t.with(|t| match t.selection {
-                    Some((a, b)) => format!(
-                        "{} {} – {} · {}",
-                        if t.looping { "Looping" } else { "Selected" },
-                        format_seconds(a),
-                        format_seconds(b),
-                        format_seconds(b - a)
-                    ),
-                    None => String::from("No selection"),
+                    Some((a, b)) => t!(
+                        if t.looping {
+                            "audio.clip.looping"
+                        } else {
+                            "audio.clip.selected"
+                        },
+                        from = format_seconds(a),
+                        to = format_seconds(b),
+                        length = format_seconds(b - a)
+                    )
+                    .to_string(),
+                    None => t!("audio.clip.no_selection").to_string(),
                 })
             }))
             .child(readout("audio-zoom", move || {
+                locale::app_locale();
                 t.with(|t| {
-                    format!(
-                        "Zoom {}× · {} shown from {}",
-                        t.zoom,
-                        format_seconds(t.visible()),
-                        format_seconds(t.view_start)
+                    t!(
+                        "audio.clip.zoom",
+                        zoom = t.zoom,
+                        shown = format_seconds(t.visible()),
+                        from = format_seconds(t.view_start)
                     )
+                    .to_string()
                 })
             })),
     )

@@ -7,7 +7,7 @@ use nsh_core::prelude::*;
 
 use crate::ui;
 
-use super::{api_line, section, status_line};
+use super::{Said, api_line, section, status_line, tab_bar};
 
 /// The track the knob travels: its travel is the width less the knob.
 const TRACK: f32 = 240.0;
@@ -26,14 +26,18 @@ const fn spring(k: f32, c: f32) -> Spring {
 
 /// The spring presets, stiffness and damping by index.
 const SPRING_SETTINGS: [(f32, f32); 3] = [(120.0, 14.0), (180.0, 8.0), (400.0, 30.0)];
-const SPRING_LABELS: &[&str] = &["Gentle", "Wobbly", "Stiff"];
+const SPRING_LABELS: &[&str] = &[
+    "motion.springs.gentle",
+    "motion.springs.wobbly",
+    "motion.springs.stiff",
+];
 
 /// The tween durations, in milliseconds, by index.
 const TWEEN_SETTINGS: [f32; 2] = [250.0, 700.0];
 const TWEEN_LABELS: &[&str] = &["250 ms", "700 ms"];
 
-/// The drivers, by index: 0 springs, 1 tweens.
-const KIND_LABELS: &[&str] = &["Spring", "Tween"];
+/// The drivers, by index: 0 springs, 1 tweens (translation keys).
+const KIND_LABELS: &[&str] = &["motion.springs.spring", "motion.springs.tween"];
 
 /// The knob: a spring or a tween with the picked settings carries it
 /// between the track's ends; reduced motion sets it at once.
@@ -46,7 +50,7 @@ pub(crate) fn spring_tween(calm: Signal<bool>) -> impl IntoElement {
     );
     // What happened last, from the animation's own end: the settled
     // position is read on the UI thread, where the value moved.
-    let status = signal(String::from("Idle at 0"));
+    let status = signal(Said::new("motion.springs.idle"));
     let x = animated_value(0.0);
     // The run going on: a report of a replaced run must not overwrite the
     // newer one's.
@@ -59,7 +63,7 @@ pub(crate) fn spring_tween(calm: Signal<bool>) -> impl IntoElement {
         // Springs for instant states is the whole reduced-motion contract.
         if calm.get_untracked() || reduce_motion() {
             x.set(to);
-            status.set(format!("Instant {}", to.round()));
+            status.set(Said::new("motion.status.instant").with("to", to.round()));
             return;
         }
         let end = if kind.get_untracked() == 1 {
@@ -79,16 +83,17 @@ pub(crate) fn spring_tween(calm: Signal<bool>) -> impl IntoElement {
                 return;
             }
             let value = read.value().await;
-            status.set(format!(
-                "Rest {} · {}",
-                value.round(),
-                if finished { "finished" } else { "interrupted" }
-            ));
+            let said = if finished {
+                "motion.springs.rest_finished"
+            } else {
+                "motion.springs.rest_interrupted"
+            };
+            status.set(Said::new(said).with("at", value.round()));
         });
     };
     section(
-        "Spring and tween",
-        "One value drives the knob; the UI thread does every frame",
+        "motion.springs.title",
+        "motion.springs.subtitle",
         view()
             .flex_col()
             .gap(px(12.0))
@@ -109,7 +114,7 @@ pub(crate) fn spring_tween(calm: Signal<bool>) -> impl IntoElement {
                             .bind_translate_x(&x.mul((TRACK - KNOB) / TRACK)),
                     ),
             )
-            .child(ui::tabs::tab_bar(
+            .child(tab_bar(
                 move || preset.get(),
                 SPRING_LABELS,
                 move |at: usize| preset.set(at),
@@ -119,24 +124,21 @@ pub(crate) fn spring_tween(calm: Signal<bool>) -> impl IntoElement {
                 TWEEN_LABELS,
                 move |at: usize| tween.set(at),
             ))
-            .child(ui::tabs::tab_bar(
+            .child(tab_bar(
                 move || kind.get(),
                 KIND_LABELS,
                 move |at: usize| kind.set(at),
             ))
             .child(ui::button::button(
                 move || {
-                    if at_start.get() {
-                        "Play to 240"
-                    } else {
-                        "Play to 0"
-                    }
+                    let to = if at_start.get() { 240 } else { 0 };
+                    Said::new("motion.springs.play").with("to", to).text()
                 },
                 go,
             ))
-            .child(status_line("spring-status", move || status.get()))
+            .child(status_line("spring-status", move || status.get().text()))
             .child(api_line(
-                "A value, its end heard",
+                "motion.springs.api",
                 "AnimatedValue::spring / timing",
             )),
     )

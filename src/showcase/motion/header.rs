@@ -5,7 +5,8 @@
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
-use super::{api_line, section, status_line};
+use super::{Said, api_line, section, status_line};
+use crate::store::locale;
 
 /// The header's height, and the clamp's range.
 const HEADER: f32 = 52.0;
@@ -22,7 +23,7 @@ fn row(n: u32) -> impl IntoElement {
         .border_1()
         .border_color(move || theme().border)
         .child(
-            text(format!("Row {n}"))
+            text(move || Said::new("motion.header.row").with("n", n).text())
                 .flex_1()
                 .text_size(px(14.0))
                 .text_color(move || theme().card_foreground),
@@ -34,11 +35,11 @@ pub(crate) fn collapsing_header() -> impl IntoElement {
     let offset = animated_value(0.0);
     let shown = offset.diff_clamp(0.0, HEADER);
     // Where the scroll view last came to rest, from its own event.
-    let rest = signal(String::from("At rest at 0"));
+    let rest = signal(Said::new("motion.header.rest").with("at", 0));
     let rows = (1..=24u32).map(row).collect::<Vec<_>>();
     section(
-        "Scroll-linked header",
-        "diff_clamp of the scroll offset hides and returns the header",
+        "motion.header.title",
+        "motion.header.subtitle",
         view()
             .flex_col()
             .gap(px(12.0))
@@ -56,7 +57,9 @@ pub(crate) fn collapsing_header() -> impl IntoElement {
                             .test_id("header-scroll")
                             .scroll_value(&offset)
                             .on_scroll_end(move |at: &Point<Points>| {
-                                rest.set(format!("At rest at {}", at.y.0.round()));
+                                rest.set(
+                                    Said::new("motion.header.rest").with("at", at.y.0.round()),
+                                );
                             })
                             .child(
                                 view()
@@ -82,16 +85,16 @@ pub(crate) fn collapsing_header() -> impl IntoElement {
                             .bind_translate_y(&shown.mul(-1.0))
                             .bind_opacity(&shown.interpolate(&[0.0, HEADER], &[1.0, 0.0]))
                             .child(
-                                text("Now playing")
+                                text(locale::text("motion.header.now_playing"))
                                     .text_size(px(15.0))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(move || theme().secondary_foreground),
                             ),
                     ),
             )
-            .child(status_line("header-rest", move || rest.get()))
+            .child(status_line("header-rest", move || rest.get().text()))
             .child(api_line(
-                "Follows the scroll both ways",
+                "motion.header.api",
                 "scroll_value + diff_clamp(0, 52)",
             )),
     )

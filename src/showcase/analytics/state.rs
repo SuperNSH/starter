@@ -234,7 +234,7 @@ impl Workspace {
             .with_untracked(|f| model::csv(&model::sorted(orders(), f, sort)));
         drop(set_clipboard(text));
         self.copied.set(Some(rows));
-        crate::ui::toast::notify(format!("Copied {rows} rows as CSV"));
+        crate::ui::toast::notify(rust_i18n::t!("analytics.table.copied", n = rows).to_string());
     }
 }
 

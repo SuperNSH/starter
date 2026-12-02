@@ -9,6 +9,7 @@ use nsh_base::theme;
 use nsh_core::element::{AccessibilityRole, SharedString};
 use nsh_core::prelude::*;
 
+use crate::store::locale;
 use crate::ui::button::{ButtonElement, ButtonSize, ButtonVariant, button_with};
 
 /// The page's body without its `nav_page`, for a stack that frames its
@@ -17,8 +18,8 @@ pub fn diagnostics_page() -> impl IntoElement {
     crate::ui::layout::page_scroll(0.0).child(
         crate::ui::layout::page_body()
             .child(crate::ui::text::page_intro(
-                "Diagnostics",
-                "Config, capabilities, tasks, events and the log.",
+                locale::text("diagnostics.title"),
+                locale::text("diagnostics.summary"),
             ))
             .child(health::actions_card())
             .child(cards::app_card())
@@ -35,9 +36,9 @@ pub fn diagnostics_page() -> impl IntoElement {
     )
 }
 
-/// One titled section of the page.
-fn section(title: &'static str) -> impl IntoElement {
-    text(title)
+/// One titled section of the page, its title the translation under `key`.
+fn section(key: &'static str) -> impl IntoElement {
+    text(locale::text(key))
         .role(AccessibilityRole::Header)
         .text_xs()
         .font_weight(FontWeight::SEMIBOLD)
@@ -50,18 +51,16 @@ fn card(children: impl IntoIterator<Item = impl IntoElement>) -> impl IntoElemen
     crate::ui::layout::card().children(children)
 }
 
-/// A label-on-the-left, value-on-the-right row.
-fn row(
-    label: impl Into<SharedString>,
-    value: impl Fn() -> SharedString + 'static,
-) -> impl IntoElement {
+/// A label-on-the-left, value-on-the-right row; the label is the
+/// translation under `key`.
+fn row(key: &'static str, value: impl Fn() -> SharedString + 'static) -> impl IntoElement {
     view()
         .w_full()
         .flex_row()
         .items_start()
         .gap_3()
         .child(
-            text(label.into())
+            text(locale::text(key))
                 .w(px(120.0))
                 .flex_shrink_0()
                 .text_sm()
@@ -82,14 +81,21 @@ fn actions(buttons: impl IntoIterator<Item = ButtonElement>) -> impl IntoElement
 }
 
 /// The page's quiet action button (`ui`'s outline, small): `name` pins the
-/// accessible name so tests can tell "Cancel" from "Cancel all".
-fn action(label: &'static str, on_press: impl Fn() + 'static) -> ButtonElement {
+/// accessible name, English in every language, so tests can tell "Cancel"
+/// from "Cancel all"; the label shows the translation under `key`.
+fn action(name: &'static str, key: &'static str, on_press: impl Fn() + 'static) -> ButtonElement {
     button_with(
-        label,
+        locale::text(key),
         ButtonVariant::Outline,
         ButtonSize::Small,
         false,
-        Some(label),
+        Some(name),
         on_press,
     )
+}
+
+/// The translation under `key`, looked up now: for a value built inside a
+/// binding, which runs again when the language changes.
+fn tr(key: &'static str) -> String {
+    locale::text(key)()
 }

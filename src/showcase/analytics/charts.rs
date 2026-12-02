@@ -11,9 +11,12 @@ use nsh_core::{
     geometry::Radians,
     prelude::*,
 };
+// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
+use rust_i18n::t;
 
 use super::model::{self, CHANNELS, Order, REGIONS};
 use super::state::{Workspace, orders};
+use crate::store::locale;
 use crate::ui;
 
 /// The chart tokens, by series position.
@@ -36,7 +39,8 @@ const SLICE_CLASSES: [&str; 5] = [
     "fill-chart-5",
 ];
 
-/// A chart's card: a title, a figure under it and the chart.
+/// A chart's card: a title (a translation key), a figure under it and
+/// the chart.
 fn chart_card(
     title: &'static str,
     figure: impl Fn() -> String + 'static,
@@ -50,13 +54,16 @@ fn chart_card(
         .child(
             ui::layout::card()
                 .child(
-                    view().gap_1().child(ui::text::muted(title)).child(
-                        text(figure)
-                            .text_lg()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .tabular_nums()
-                            .text_color(move || theme().card_foreground),
-                    ),
+                    view()
+                        .gap_1()
+                        .child(ui::text::muted(locale::text(title)))
+                        .child(
+                            text(figure)
+                                .text_lg()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .tabular_nums()
+                                .text_color(move || theme().card_foreground),
+                        ),
                 )
                 .child(chart),
         )
@@ -121,7 +128,7 @@ fn revenue_chart(ws: Workspace) -> impl IntoElement {
     });
     let total = move || model::money(series.with(|s| s.iter().sum()));
     chart_card(
-        "Revenue",
+        "analytics.chart.revenue",
         total,
         420.0,
         view()
@@ -177,16 +184,18 @@ fn channel_scale() -> Scale {
     Scale::Band(band)
 }
 
-/// The caption naming the channel with the most paid revenue, if any.
+/// The caption naming the channel with the most paid revenue, if any,
+/// in the app's language.
 fn top_channel(split: &[f64]) -> String {
+    locale::app_locale();
     let best = split
         .iter()
         .enumerate()
         .filter(|(_, v)| **v > 0.0)
         .max_by(|a, b| a.1.total_cmp(b.1));
     match best {
-        Some((at, _)) => format!("Top: {}", CHANNELS[at]),
-        None => "No paid revenue".to_owned(),
+        Some((at, _)) => t!("analytics.chart.top", name = CHANNELS[at]).to_string(),
+        None => t!("analytics.chart.no_paid").to_string(),
     }
 }
 
@@ -200,7 +209,7 @@ fn channel_chart(ws: Workspace) -> impl IntoElement {
         computed(move || Rows::from_columns(CHANNELS.len(), [("revenue".into(), split.get())]));
     let top = move || split.with(|s| top_channel(s));
     chart_card(
-        "By channel",
+        "analytics.chart.by_channel",
         top,
         260.0,
         plot()
@@ -250,12 +259,11 @@ fn region_chart(ws: Workspace) -> impl IntoElement {
         })
     };
     chart_card(
-        "By region",
+        "analytics.chart.by_region",
         move || {
-            format!(
-                "{} regions",
-                split.with(|s| s.iter().filter(|v| **v > 0.0).count())
-            )
+            let count = split.with(|s| s.iter().filter(|v| **v > 0.0).count());
+            locale::app_locale();
+            t!("analytics.chart.regions", count = count).to_string()
         },
         260.0,
         view()
