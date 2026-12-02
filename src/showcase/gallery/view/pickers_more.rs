@@ -104,11 +104,12 @@ pub(super) fn pickers_more_section() -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use super::limited;
+    use nsh_core::prelude::SharedString;
 
     #[test]
     fn choices_past_the_limit_are_dropped() {
-        let picked = ["a", "b", "c", "d"].map(Into::into);
-        assert_eq!(limited(&picked, 3), ["a", "b", "c"].map(Into::into));
-        assert_eq!(limited(&picked[..2], 3), ["a", "b"].map(Into::into));
+        let picked = ["a", "b", "c", "d"].map(SharedString::from);
+        assert_eq!(limited(&picked, 3), ["a", "b", "c"].map(SharedString::from));
+        assert_eq!(limited(&picked[..2], 3), ["a", "b"].map(SharedString::from));
     }
 }

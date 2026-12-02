@@ -69,6 +69,9 @@ const HEART: &str = lucide!(
     r#"<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>"#
 );
 
+/// A color as a plain function, so a table can hold several.
+type Tint = fn() -> AdaptiveColor;
+
 fn icon(markup: &'static str, size: f32, color: fn() -> AdaptiveColor) -> impl IntoElement {
     svg(ImageSrc::svg_markup(markup))
         .size(px(size))
@@ -132,7 +135,7 @@ pub(super) fn icons_labels_section() -> impl IntoElement {
     let liked = signal(false);
     let query = signal("doc".to_owned());
     let masked = signal(true);
-    let colors: [(&str, fn() -> AdaptiveColor); 4] = [
+    let colors: [(&str, Tint); 4] = [
         ("Muted", || theme().muted_foreground),
         ("Primary", || theme().primary),
         ("Danger", || theme().destructive),

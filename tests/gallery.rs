@@ -83,7 +83,7 @@ fn the_native_controls_fall_back_to_the_apps_own() -> Result<(), String> {
     app.wait_for("text:Native presses: 2")?;
     app.wait_for("text:Airplane mode off · range Week")?;
     app.press("role:switch[Airplane mode]")?;
-    app.press("role:button[Month]")?;
+    app.press("id:gallery-section-native-controls >> role:button[Month]")?;
     app.wait_for("text:Airplane mode on · range Month")?;
     Ok(())
 }

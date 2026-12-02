@@ -39,12 +39,13 @@ impl Tone {
 /// A shortcut as the platform writes it: `cmd-shift-p` is ⌘⇧P on Apple
 /// platforms and Ctrl+Shift+P elsewhere.
 pub(super) fn kbd_label(keys: &str, apple: bool) -> String {
-    let parts: Vec<&str> = if keys.ends_with("--") {
-        let mut head: Vec<&str> = keys[..keys.len() - 2].split('-').collect();
-        head.push("-");
-        head
-    } else {
-        keys.split('-').collect()
+    let parts: Vec<&str> = match keys.strip_suffix("--") {
+        Some(head) => {
+            let mut head: Vec<&str> = head.split('-').collect();
+            head.push("-");
+            head
+        }
+        None => keys.split('-').collect(),
     };
     let named = parts.iter().map(|part| {
         let lower = part.to_lowercase();

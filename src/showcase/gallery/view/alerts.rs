@@ -118,7 +118,7 @@ pub(super) fn alerts_section() -> impl IntoElement {
             button::ButtonSize::Small,
             false,
             None,
-            move || run(),
+            run,
         )
     };
     layout::section(

@@ -93,7 +93,7 @@ pub(super) fn stepper(step: Signal<usize>, vertical: bool) -> impl IntoElement {
     let last = STEPS.len() - 1;
     let steps = if vertical {
         let mut column = view().flex_col();
-        for at in 0..STEPS.len() {
+        for (at, (_, description)) in STEPS.iter().enumerate() {
             if at > 0 {
                 column = column.child(line(at - 1, step, true));
             }
@@ -106,7 +106,7 @@ pub(super) fn stepper(step: Signal<usize>, vertical: bool) -> impl IntoElement {
                     .child(
                         view()
                             .child(title(at, step))
-                            .child(text::muted(STEPS[at].1)),
+                            .child(text::muted(*description)),
                     ),
             );
         }
