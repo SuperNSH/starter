@@ -123,9 +123,9 @@ fn complete(id: u64) {
     record(id, TaskState::Done, name);
 }
 
-/// Spawns `future` as a tracked task named `name`. Call it where an owner
-/// lives (a handler, an effect, the root): like every NSH task, it ends
-/// with that owner too, so app-wide tasks belong to the root's context.
+/// Spawns `future` as a tracked task named `name`. It runs detached from
+/// the owner that started it, so leaving a screen does not strand its
+/// record at Running; it ends by itself, by [`cancel`], or with the engine.
 /// The future's output is `()` on purpose: a task reports through signals
 /// and the bus, not through a value nobody awaits.
 pub fn spawn_task(
@@ -155,12 +155,14 @@ pub fn spawn_task(
     event_bus::publish(event_bus::TOPIC_TASK, format!("running {name}"));
     crate::services::logging::log_info(&format!("task {} {name} started", handle.id));
 
-    let spawned = spawn({
-        let id = handle.id;
-        async move {
-            future.await;
-            complete(id);
-        }
+    let spawned = Owner::detached().run(|| {
+        spawn({
+            let id = handle.id;
+            async move {
+                future.await;
+                complete(id);
+            }
+        })
     });
     LIVE.with(|live| live.borrow_mut().push((handle.id, spawned)));
     handle

@@ -17,12 +17,31 @@ pub fn app_locale() -> String {
     global::<AppLocale>().get().0
 }
 
-/// Switches the UI language: `rust-i18n`'s global locale and the signal the
-/// string bindings read move together.
+/// Switches the UI language and saves the choice: `rust-i18n`'s global
+/// locale and the signal the string bindings read move together.
 pub fn set_app_locale(code: impl Into<String>) {
     let code = code.into();
-    rust_i18n::set_locale(&code);
-    global::<AppLocale>().set(AppLocale(code));
+    apply(&code);
+    let mut app_config = super::config::load();
+    if app_config.locale != code {
+        app_config.locale = code;
+        if let Err(error) = super::config::save(&app_config) {
+            super::errors::report_error(error);
+        }
+    }
+}
+
+fn apply(code: &str) {
+    rust_i18n::set_locale(code);
+    global::<AppLocale>().set(AppLocale(code.to_owned()));
+}
+
+/// Applies the saved language, once at launch.
+pub fn restore() {
+    let saved = super::config::peek().locale;
+    if CHOICES.iter().any(|(code, _)| *code == saved) {
+        apply(&saved);
+    }
 }
 
 /// The locales the app offers, with their names as read in that language

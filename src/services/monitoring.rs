@@ -1,6 +1,6 @@
 //! The monitoring seam: one small trait with an in-memory sink, so the
-//! real error-tracking library lands in one file. The local sink records
-//! errors and breadcrumbs and sends nothing anywhere.
+//! real error-tracking library lands in one file. [`record_error`] and
+//! [`breadcrumb`] pass the telemetry gate first (`services::telemetry`).
 
 use std::sync::{Arc, Mutex};
 
@@ -103,8 +103,25 @@ pub fn sink() -> Arc<dyn Monitoring> {
     SINK.clone()
 }
 
-/// Drops a breadcrumb on the shared sink: the one-liner feature code
-/// calls.
+/// Drops a breadcrumb through the telemetry gate on the shared sink: the
+/// one-liner feature code calls.
 pub fn breadcrumb(message: &str) {
-    sink().breadcrumb(message);
+    if crate::services::telemetry::admit(
+        "INFO",
+        message,
+        serde_json::json!({ "kind": "breadcrumb" }),
+    ) {
+        sink().breadcrumb(message);
+    }
+}
+
+/// Records a raised error through the telemetry gate on the shared sink.
+pub fn record_error(error: &AppError) {
+    let attributes = serde_json::json!({
+        "code": error.code.to_string(),
+        "detail": error.detail.as_ref().map(ToString::to_string),
+    });
+    if crate::services::telemetry::admit("ERROR", &error.message, attributes) {
+        sink().record_error(error);
+    }
 }

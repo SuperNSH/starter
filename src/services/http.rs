@@ -3,7 +3,7 @@
 
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use nsh_core::element::{HttpRequest, HttpResponse};
 
@@ -49,10 +49,19 @@ impl HttpService for NshHttp {
     }
 }
 
+/// A client every engine in this process uses instead of [`NshHttp`]:
+/// tests set a scripted one so no test reaches the network.
+static PROCESS_CLIENT: OnceLock<Arc<dyn HttpService>> = OnceLock::new();
+
+/// Routes every request of this process to `client` (first call wins).
+pub fn use_client_for_process(client: Arc<dyn HttpService>) {
+    let _ = PROCESS_CLIENT.set(client);
+}
+
 /// The app's shared client. Swapping the implementation means editing this
 /// file's `CLIENT` line; call sites never change.
 pub fn client() -> Arc<dyn HttpService> {
     static CLIENT: std::sync::LazyLock<Arc<dyn HttpService>> =
         std::sync::LazyLock::new(|| Arc::new(NshHttp));
-    CLIENT.clone()
+    PROCESS_CLIENT.get().unwrap_or(&CLIENT).clone()
 }

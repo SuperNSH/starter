@@ -25,7 +25,7 @@ fn queue() -> Signal<ErrorQueue> {
 pub fn report_error(error: impl Into<AppError>) {
     let error = error.into();
     crate::services::logging::log_error(&format!("{error}"));
-    crate::services::monitoring::sink().record_error(&error);
+    crate::services::monitoring::record_error(&error);
     event_bus::publish(
         event_bus::TOPIC_APP_ERROR,
         format!("{} ({})", error.message, error.code),

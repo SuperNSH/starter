@@ -4,11 +4,12 @@ use nsh_core::prelude::*;
 
 use crate::routes::Route;
 use crate::services::auth::{ProviderId, oauth};
+use crate::services::telemetry::TelemetryMode;
 use crate::services::{secrets, time};
-use crate::store::{appearance, config, errors, locale, nav, session};
+use crate::store::{appearance, config, errors, locale, nav, session, telemetry};
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with, choice_button},
-    controls, field, layout, select, text,
+    field, layout, select, text,
 };
 
 /// The settings page.
@@ -222,28 +223,51 @@ fn palette_picker() -> impl IntoElement {
         .child(select::select_field("Palette", items, picked, "Default"))
 }
 
-/// Whether analytics and monitoring may send, saved as it flips.
+/// What telemetry the user consents to (off until they choose), saved as
+/// it changes, with what each choice means.
 fn telemetry_card() -> impl IntoElement {
-    let stored = config::load().telemetry_enabled;
-    let enabled = signal(stored);
-    effect(move || {
-        let on = enabled.get();
-        untracked(|| {
-            let mut app_config = config::load();
-            if app_config.telemetry_enabled != on {
-                app_config.telemetry_enabled = on;
-                if let Err(error) = config::save(&app_config) {
-                    errors::report_error(error);
-                }
-            }
-        });
-    });
     card("settings.telemetry.title")
-        .child(controls::switch_row_with(
-            locale::text("settings.telemetry.label"),
-            enabled,
-            move |next| enabled.set(next),
-            "Telemetry",
-        ))
-        .child(text::muted(locale::text("settings.telemetry.note")))
+        .child(text::muted(locale::text("settings.telemetry.label")))
+        .child(
+            view()
+                .flex_row()
+                .flex_wrap()
+                .gap_2()
+                .test_id("settings-telemetry")
+                .children(TelemetryMode::ALL.map(|mode| {
+                    let (label, name, _) = mode_strings(mode);
+                    choice_button(
+                        locale::text(label),
+                        name,
+                        move || telemetry::mode() == mode,
+                        false,
+                        move || telemetry::set_mode(mode),
+                    )
+                })),
+        )
+        .child(text::muted(move || {
+            locale::text(mode_strings(telemetry::mode()).2)()
+        }))
+}
+
+/// A mode's label key, its accessible name (the same in every language,
+/// for tests) and the key of the line explaining it.
+fn mode_strings(mode: TelemetryMode) -> (&'static str, &'static str, &'static str) {
+    match mode {
+        TelemetryMode::Off => (
+            "settings.telemetry.off",
+            "Telemetry off",
+            "settings.telemetry.off_note",
+        ),
+        TelemetryMode::Local => (
+            "settings.telemetry.local",
+            "Telemetry local",
+            "settings.telemetry.local_note",
+        ),
+        TelemetryMode::Remote => (
+            "settings.telemetry.remote",
+            "Telemetry remote",
+            "settings.telemetry.remote_note",
+        ),
+    }
 }

@@ -13,6 +13,7 @@ use super::{
     FeedEdits, LikeInput, apply_like, feed_edits, feed_key, open_post, record_query, revert_like,
 };
 use crate::services::fake_api::{self, ApiError, Post, PostPage};
+use crate::store::connectivity;
 
 /// The like write of the feed: optimistic through the feed edits, rolled
 /// back if the fake API rejects it.
@@ -173,7 +174,8 @@ fn error_state(error: String, on_retry: impl Fn() + 'static) -> impl IntoElement
         ))
 }
 
-/// The banner shown while the offline switch is on.
+/// The banner shown while the offline switch is on, or the device is
+/// actually offline (`store::connectivity`).
 fn offline_banner() -> impl IntoElement {
     view()
         .flex_row()
@@ -183,9 +185,15 @@ fn offline_banner() -> impl IntoElement {
         .py_2()
         .bg(move || theme().muted)
         .child(
-            text("Offline — requests fail until you turn the switch back")
-                .text_xs()
-                .text_color(move || theme().foreground),
+            text(|| {
+                if connectivity::online() {
+                    "Offline — requests fail until you turn the switch back"
+                } else {
+                    "Offline — the device has no network connection"
+                }
+            })
+            .text_xs()
+            .text_color(move || theme().foreground),
         )
 }
 
@@ -261,7 +269,10 @@ pub fn feed_page() -> impl IntoElement {
     // screen is set up, and a list mounted after the first page came too late.
     let status = view()
         .gap_3()
-        .child(when(move || api.with(|api| api.offline), offline_banner))
+        .child(when(
+            move || api.with(|api| api.offline) || !connectivity::online(),
+            offline_banner,
+        ))
         .child(when(
             move || !loaded() && !failed(),
             move || skeletons().into_element(),

@@ -67,5 +67,7 @@ pub fn watch() {
     effect(move || {
         let event = AppEvent::of(lifecycle());
         phase().update(|phase| *phase = transition(*phase, event));
+        // A crash report names the phase; its hook cannot read signals.
+        crate::services::crash_report::set_phase(phase().get_untracked().name());
     });
 }
