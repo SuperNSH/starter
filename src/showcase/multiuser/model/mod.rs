@@ -123,7 +123,14 @@ pub enum Outcome {
     Superseded(Stamp),
     /// This replica had it already (a retransmit): ignored.
     Duplicate,
+    /// Its clock is past [`CLOCK_LIMIT`]: merging it would leave this
+    /// replica no stamps to count up to.
+    Refused,
 }
+
+/// The highest Lamport clock a replica merges: 2^53, the largest integer
+/// the web build's JSON numbers hold exactly.
+pub const CLOCK_LIMIT: u64 = 1 << 53;
 
 /// A last-writer-wins register.
 #[derive(Clone, PartialEq, Debug, Default)]
@@ -220,6 +227,9 @@ impl Replica {
     /// Merges `op`: commutative, associative and idempotent, so any order
     /// of delivery (with repeats) converges.
     pub fn apply(&mut self, op: &Op) -> Outcome {
+        if op.stamp.clock > CLOCK_LIMIT {
+            return Outcome::Refused;
+        }
         if !self.seen.insert(op.stamp) {
             return Outcome::Duplicate;
         }

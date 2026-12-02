@@ -285,7 +285,7 @@ impl Session {
     /// passed on to the demo peers' replicas.
     pub(super) fn receive_remote(&mut self, op: &Op, who: String, tint: u8) {
         let outcome = self.replicas[ME as usize].apply(op);
-        if outcome == Outcome::Duplicate {
+        if matches!(outcome, Outcome::Duplicate | Outcome::Refused) {
             return;
         }
         self.history.push(op.clone());

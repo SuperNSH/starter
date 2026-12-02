@@ -13,6 +13,7 @@ fn outcome_label(outcome: Outcome) -> String {
         Outcome::Applied => "applied".to_owned(),
         Outcome::Superseded(by) => format!("lost to {}", by.label()),
         Outcome::Duplicate => "duplicate ignored".to_owned(),
+        Outcome::Refused => "refused: clock out of range".to_owned(),
     }
 }
 
