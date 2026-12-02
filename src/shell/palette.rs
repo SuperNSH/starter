@@ -7,13 +7,18 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use nsh_base::{CommandEntry, CommandItem, command, dialog, theme};
+use nsh_base::{Command, CommandApi, CommandEntry, CommandItem, command, dialog, theme};
 use nsh_core::{element::AnyElement, prelude::*};
 
 // nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
-use crate::{pages, routes::Route, shell::commands, store::nav};
+use crate::{
+    pages,
+    routes::Route,
+    shell::commands,
+    store::{locale, nav},
+};
 
 /// The palette is up.
 #[derive(Default, Clone, PartialEq)]
@@ -129,7 +134,12 @@ pub fn palette_dialog() -> AnyElement {
 fn list() -> impl IntoElement {
     let (items, notes) = untracked(items);
     let notes = Rc::new(notes);
+    let api = component_ref::<Command>();
+    let typed = signal(0u32);
     command()
+        .component_ref(&api)
+        .on_query_change(move |_: &SharedString| typed.update(|n| *n += 1))
+        .footer(footer(api, typed))
         .items(items)
         .searchable(true)
         .filterable(true)
@@ -189,4 +199,31 @@ fn list() -> impl IntoElement {
                 }))
         })
         .on_select(move |id: &SharedString| dispatch(id))
+}
+
+fn footer(api: ComponentRef<Command>, typed: Signal<u32>) -> impl IntoElement {
+    view()
+        .flex_row()
+        .items_center()
+        .justify_between()
+        .px_3()
+        .py_1p5()
+        .border_t_1()
+        .border_color(move || theme().border)
+        .child(
+            text(move || {
+                typed.get();
+                locale::app_locale();
+                let count = api.api::<CommandApi>().map_or(0, |api| api.matched_count());
+                t!("shell.palette.count", count = count).to_string()
+            })
+            .test_id("palette-count")
+            .text_xs()
+            .text_color(move || theme().muted_foreground),
+        )
+        .child(
+            text(locale::text("shell.palette.hints"))
+                .text_xs()
+                .text_color(move || theme().muted_foreground),
+        )
 }
