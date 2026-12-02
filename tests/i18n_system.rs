@@ -2,12 +2,12 @@
 //! starts headless, switches to zh-CN, shows its translated strings, and
 //! reads English again after switching back.
 //!
-//! Seen to fail: dropping `forms.sign_up.account` from
-//! `i18n/system.zh-CN.yml` failed at the Chinese section title.
+//! Seen to fail: dropping `system.bluetooth.ask` from
+//! `i18n/system.zh-CN.yml` failed at the Chinese button label.
 
 use std::time::{Duration, SystemTime};
 
-use nsh_core::prelude::*;
+use nsh_core::{Size, prelude::*};
 use nsh_engine::{Clock, EngineConfig, Root};
 use nsh_starter::store::locale::set_app_locale;
 use nsh_testing::{Headless, MemoryStorage};
@@ -55,8 +55,18 @@ fn DataRoot() -> impl IntoElement {
         .child(nsh_starter::showcase::data::data_devtools_page())
 }
 
+#[component]
+fn SystemRoot() -> impl IntoElement {
+    view()
+        .flex_1()
+        .child(switches())
+        .child(nsh_starter::showcase::system::system_page())
+}
+
 fn start(root: Root) -> Headless {
     let config = EngineConfig {
+        // Tall, so the system page's sections all lay out at once.
+        viewport: Size::new(px(1024.0), px(3600.0)),
         clock: Clock::manual(SystemTime::UNIX_EPOCH + Duration::from_secs(1_793_188_800)),
         storage: Some(MemoryStorage::new([])),
         ..EngineConfig::new(root)
@@ -116,5 +126,20 @@ fn the_screens_read_in_chinese_and_back_in_english() -> Result<(), String> {
         &["Fake API", "Query cache", "Latency", "Never"],
     )?;
     drop(data);
+
+    // Never the machine's own volume, brightness or radios.
+    nsh_starter::services::system::use_simulated_for_process();
+    let mut system = start(Root::of::<SystemRoot>());
+    reads(
+        &mut system,
+        "zh",
+        &["控制", "小组件", "需要授权", "显示蓝牙"],
+    )?;
+    reads(
+        &mut system,
+        "en",
+        &["Controls", "Widgets", "Needs access", "Show Bluetooth"],
+    )?;
+    drop(system);
     Ok(())
 }

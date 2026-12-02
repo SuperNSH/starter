@@ -10,9 +10,10 @@ use nsh_core::{
     prelude::*,
 };
 
-use super::controls::capability_badge;
+use super::controls::{capability_badge, words};
 use super::metrics::Metrics;
 use super::view::System;
+use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::popups::popover_of;
 
@@ -67,7 +68,7 @@ fn chart_row(
                 .flex_row()
                 .justify_between()
                 .child(
-                    text(title)
+                    text(move || words(title))
                         .text_xs()
                         .text_color(move || theme().muted_foreground),
                 )
@@ -94,7 +95,7 @@ fn panel(sys: System) -> impl IntoElement {
                 .items_center()
                 .justify_between()
                 .child(
-                    text("System load")
+                    text(locale::text("system.menubar.title"))
                         .text_sm()
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(move || theme().foreground),
@@ -114,7 +115,7 @@ fn panel(sys: System) -> impl IntoElement {
             mini_chart(sys, |m| m.cpu.clone(), || theme().chart_1, "CPU load"),
         ))
         .child(chart_row(
-            "Memory",
+            "system.widget.memory",
             move || format!("{:.0}%", sys.metrics.with(|m| m.memory_now())),
             "system-menubar-memory",
             mini_chart(
@@ -125,7 +126,7 @@ fn panel(sys: System) -> impl IntoElement {
             ),
         ))
         .child(
-            text(sys.metrics.with_untracked(|m| m.note()))
+            text(move || words(sys.metrics.with_untracked(|m| m.note())))
                 .text_xs()
                 .text_color(move || theme().muted_foreground),
         )
@@ -150,11 +151,18 @@ pub(crate) fn menubar_preview(sys: System) -> impl IntoElement {
         .min_h(px(32.0))
         .rounded(move || theme().radius)
         .bg(move || theme().muted)
-        .children(["File", "Edit", "View"].map(|title| {
-            text(title)
-                .text_xs()
-                .text_color(move || theme().muted_foreground)
-        }))
+        .children(
+            [
+                "system.menubar.file",
+                "system.menubar.edit",
+                "system.menubar.view",
+            ]
+            .map(|title| {
+                text(locale::text(title))
+                    .text_xs()
+                    .text_color(move || theme().muted_foreground)
+            }),
+        )
         .child(view().flex_1())
         .child(popover_of(trigger, panel(sys), |_| {}))
 }

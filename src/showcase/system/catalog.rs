@@ -43,6 +43,20 @@ impl WidgetKind {
         }
     }
 
+    /// The key of the title the board shows (`title` is what screen
+    /// readers hear).
+    pub(crate) fn title_key(self) -> &'static str {
+        match self {
+            WidgetKind::Clock => "system.widget.clock",
+            WidgetKind::Battery => "system.widget.battery",
+            WidgetKind::Cpu => "system.widget.cpu",
+            WidgetKind::Memory => "system.widget.memory",
+            WidgetKind::Network => "system.widget.network",
+            WidgetKind::Weather => "system.widget.weather",
+            WidgetKind::Calendar => "system.widget.calendar",
+        }
+    }
+
     pub(crate) fn slug(self) -> &'static str {
         match self {
             WidgetKind::Clock => "clock",

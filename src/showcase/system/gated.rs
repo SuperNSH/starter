@@ -10,6 +10,7 @@ use nsh_core::storage::Storage;
 use super::controls::{note, on_off, row};
 use super::source::{Capability, Control, Device, SystemOp, SystemSource};
 use super::view::System;
+use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::controls::switch_row_with;
 
@@ -46,32 +47,40 @@ impl Gated {
 /// A gated row's words and control.
 #[derive(Clone, Copy)]
 struct Spec {
+    /// The key of the row's title; `name` is what screen readers hear.
     title: &'static str,
+    name: &'static str,
     id: &'static str,
     control: Control,
-    /// The go-ahead button's label, and what pressing it does.
+    /// The key of the go-ahead button's label (`ask_name` is its name for
+    /// screen readers), and what pressing it does.
     ask: &'static str,
+    ask_name: &'static str,
     why_ask: &'static str,
     /// What the row says once it reads the system.
     read_only: &'static str,
 }
 
 const BLUETOOTH: Spec = Spec {
-    title: "Bluetooth",
+    title: "system.bluetooth.title",
+    name: "Bluetooth",
     id: "system-bluetooth",
     control: Control::Bluetooth,
-    ask: "Show Bluetooth",
-    why_ask: "The system asks for Bluetooth access on the first read; nothing is read before you press.",
-    read_only: "Switched in Control Center; apps can only read the radio.",
+    ask: "system.bluetooth.ask",
+    ask_name: "Show Bluetooth",
+    why_ask: "system.bluetooth.why_ask",
+    read_only: "system.bluetooth.read_only",
 };
 
 const FOCUS: Spec = Spec {
-    title: "Do not disturb",
+    title: "system.dnd.title",
+    name: "Do not disturb",
     id: "system-dnd",
     control: Control::DoNotDisturb,
-    ask: "Allow Focus status",
-    why_ask: "The system asks once; the row then follows your Focus, read every second.",
-    read_only: "Read from the Focus status; turned on in Control Center, not by apps.",
+    ask: "system.dnd.ask",
+    ask_name: "Allow Focus status",
+    why_ask: "system.dnd.why_ask",
+    read_only: "system.dnd.read_only",
 };
 
 impl Spec {
@@ -98,20 +107,20 @@ impl Spec {
                 .items_start()
                 .gap_2()
                 .child(button_with(
-                    self.ask,
+                    locale::text(self.ask),
                     ButtonVariant::Outline,
                     ButtonSize::Small,
                     false,
-                    Some(self.ask),
+                    Some(self.ask_name),
                     move || sys.allow(self.control),
                 ))
                 .child(note(self.why_ask))
                 .into_element(),
             Capability::Simulated => switch_row_with(
-                self.title,
+                locale::text(self.title),
                 move || self.on(sys),
                 move |on| sys.apply(self.op(on)),
-                self.title,
+                self.name,
             )
             .into_element(),
             _ => note(self.read_only).into_element(),
@@ -122,7 +131,7 @@ impl Spec {
             self.id,
             move || {
                 if capability == Capability::Ask {
-                    "Not read".to_owned()
+                    locale::text("system.not_read")()
                 } else {
                     on_off(self.on(sys))
                 }
@@ -134,9 +143,9 @@ impl Spec {
 
 fn device_line(device: &Device) -> impl IntoElement + use<> {
     let state = if device.connected {
-        "Connected"
+        "system.bluetooth.connected"
     } else {
-        "Not connected"
+        "system.bluetooth.not_connected"
     };
     view()
         .flex_row()

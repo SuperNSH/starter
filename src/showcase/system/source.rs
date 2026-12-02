@@ -3,6 +3,8 @@
 //! machine's own come through `native::system` ([`super::platform`]);
 //! [`Simulated`] stands in where a platform reports nothing, and in tests.
 
+use rust_i18n::t;
+
 /// A control on the panel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Control {
@@ -30,12 +32,13 @@ pub(crate) enum Capability {
 }
 
 impl Capability {
+    /// The key of the badge's word.
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Capability::Supported => "Supported",
-            Capability::Simulated => "Simulated",
-            Capability::Unavailable(_) => "Unavailable",
-            Capability::Ask => "Needs access",
+            Capability::Supported => "system.capability.supported",
+            Capability::Simulated => "system.capability.simulated",
+            Capability::Unavailable(_) => "system.capability.unavailable",
+            Capability::Ask => "system.capability.ask",
         }
     }
 }
@@ -136,14 +139,12 @@ impl SystemSource for Simulated {
     }
 
     fn note(&self) -> &'static str {
-        "No platform source here, so these run on a simulated one behind the same interface. Appearance and reduced motion are real."
+        "system.source.simulated_note"
     }
 
     fn capability(&self, control: Control) -> Capability {
         match control {
-            Control::LowPower => {
-                Capability::Unavailable("No system API reports power mode, and it has no stand-in")
-            }
+            Control::LowPower => Capability::Unavailable("system.source.no_power_mode"),
             Control::Bluetooth if !self.bluetooth_allowed => Capability::Ask,
             Control::DoNotDisturb if !self.dnd_allowed => Capability::Ask,
             _ => Capability::Simulated,
@@ -178,14 +179,14 @@ impl SystemSource for Simulated {
             if v.is_finite() {
                 Ok(v.clamp(0.0, 100.0))
             } else {
-                Err(format!("{v} is not a level"))
+                Err(t!("system.source.not_a_level", v = v).to_string())
             }
         };
         let asked = |allowed: bool| {
             if allowed {
                 Ok(())
             } else {
-                Err("Allow access first".to_owned())
+                Err(t!("system.source.allow_first").to_string())
             }
         };
         match op {
@@ -226,8 +227,8 @@ impl SystemSource for Simulated {
 pub(crate) fn battery_line(state: &SystemState) -> String {
     let level = state.battery.round();
     match (state.charging, level >= 100.0) {
-        (true, true) => format!("{level}% · Full"),
-        (true, false) => format!("{level}% · Charging"),
+        (true, true) => format!("{level}% · {}", t!("system.source.full")),
+        (true, false) => format!("{level}% · {}", t!("system.source.charging")),
         (false, _) => format!("{level}%"),
     }
 }
@@ -235,7 +236,7 @@ pub(crate) fn battery_line(state: &SystemState) -> String {
 /// The volume's words: the level, or Muted.
 pub(crate) fn volume_line(state: &SystemState) -> String {
     if state.muted || state.volume <= 0.0 {
-        "Muted".to_owned()
+        t!("system.source.muted").to_string()
     } else {
         format!("{}%", state.volume.round())
     }
