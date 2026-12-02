@@ -24,6 +24,26 @@ pub fn use_backend_for_process(backend: Arc<dyn Backend>) {
     let _ = PROCESS_BACKEND.set(backend);
 }
 
+/// Where secrets live here, as a key the pages translate
+/// (`settings.account.store.<key>`).
+pub fn store_name() -> &'static str {
+    if PROCESS_BACKEND.get().is_some() {
+        "memory"
+    } else if cfg!(any(target_os = "macos", target_os = "ios")) {
+        "keychain"
+    } else if cfg!(target_os = "android") {
+        "keystore"
+    } else if cfg!(target_arch = "wasm32") {
+        "browser"
+    } else if cfg!(target_os = "windows") {
+        "credential_manager"
+    } else if cfg!(target_os = "linux") {
+        "secret_service"
+    } else {
+        "none"
+    }
+}
+
 fn store() -> SecureStorage {
     STORE.with(|store| {
         *store.get_or_init(|| match PROCESS_BACKEND.get() {

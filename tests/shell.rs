@@ -374,9 +374,9 @@ fn the_status_bar_follows_tasks_inbox_network_errors_and_the_session() {
     run_command(&mut app, "Sign in");
     app.type_text("id:sign_in-email", "ada@example.com")
         .unwrap();
-    app.type_text("id:sign_in-password", "secret").unwrap();
+    app.type_text("id:sign_in-password", "hunter22").unwrap();
     app.press("role:button[Sign in]").unwrap();
-    app.wait_for("id:status-session >> text:Signed in: Mock User")
+    app.wait_for("id:status-session >> text:Signed in: ada")
         .unwrap();
 }
 
@@ -542,12 +542,12 @@ fn the_account_menu_signs_in_and_out() {
     app.press("role:menuitem[Sign in]").unwrap();
     app.type_text("id:sign_in-email", "ada@example.com")
         .unwrap();
-    app.type_text("id:sign_in-password", "secret").unwrap();
+    app.type_text("id:sign_in-password", "hunter22").unwrap();
     app.press("role:button[Sign in]").unwrap();
 
     // Signed in: the initial, then who it is, Settings and Sign out.
-    app.wait_for("label:Mock User").unwrap();
-    app.press("label:Mock User").unwrap();
+    app.wait_for("label:ada").unwrap();
+    app.press("label:ada").unwrap();
     app.wait_for("text:ada@example.com").unwrap();
     app.wait_for("role:menuitem[Settings]").unwrap();
     app.press("role:menuitem[Sign out]").unwrap();

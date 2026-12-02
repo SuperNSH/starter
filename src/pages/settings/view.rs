@@ -3,6 +3,8 @@
 use nsh_core::prelude::*;
 
 use crate::routes::Route;
+use crate::services::auth::{ProviderId, oauth};
+use crate::services::{secrets, time};
 use crate::store::{appearance, config, errors, locale, nav, session};
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with, choice_button},
@@ -31,8 +33,8 @@ fn card(title: &'static str) -> View {
     layout::card().child(text::section_title(locale::text(title)))
 }
 
-/// Who is signed in: Sign in opens its page; signed in, the name and
-/// Sign out.
+/// Who is signed in: Sign in opens its page; signed in, the name, the
+/// provider, when the access token ends, where tokens are kept, and Sign out.
 fn account_card() -> impl IntoElement {
     card("settings.account.title").child(
         when(
@@ -40,10 +42,26 @@ fn account_card() -> impl IntoElement {
             || {
                 view()
                     .gap_2()
+                    .test_id("settings-account")
                     .child(text::body(move || {
                         session::user()
                             .map(|user| user.display_name)
                             .unwrap_or_default()
+                    }))
+                    .child(account_row("settings.account.provider", || {
+                        session::account()
+                            .map(|account| provider_name(account.provider))
+                            .unwrap_or_default()
+                    }))
+                    .child(account_row(
+                        "settings.account.expires",
+                        || match session::account().and_then(|account| account.expires_at) {
+                            Some(at) => format!("{} UTC", time::format_time(at as f64 * 1000.0)),
+                            None => locale::text("settings.account.expires_none")(),
+                        },
+                    ))
+                    .child(account_row("settings.account.store", || {
+                        locale::text(store_key(secrets::store_name()))()
                     }))
                     .child(view().flex_row().child(button_with(
                         locale::text("settings.account.sign_out"),
@@ -71,6 +89,32 @@ fn account_card() -> impl IntoElement {
                 .into_element()
         }),
     )
+}
+
+/// A label and its live value, on one line.
+fn account_row(label: &'static str, value: impl Fn() -> String + 'static) -> impl IntoElement {
+    text::muted(move || format!("{}: {}", locale::text(label)(), value()))
+}
+
+/// What a provider is called to a person.
+fn provider_name(id: ProviderId) -> String {
+    match id {
+        ProviderId::Email => locale::text("settings.account.provider.email")(),
+        social => oauth::label(social).to_string(),
+    }
+}
+
+/// The translation key of a secret store's name.
+fn store_key(name: &str) -> &'static str {
+    match name {
+        "keychain" => "settings.account.store.keychain",
+        "keystore" => "settings.account.store.keystore",
+        "browser" => "settings.account.store.browser",
+        "credential_manager" => "settings.account.store.credential_manager",
+        "secret_service" => "settings.account.store.secret_service",
+        "memory" => "settings.account.store.memory",
+        _ => "settings.account.store.none",
+    }
 }
 
 /// The name the app calls the user, saved on the button.

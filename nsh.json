@@ -16,7 +16,18 @@
     "speech": true,
     "notifications": true,
     "audio": true,
-    "network": { "hosts": ["127.0.0.1", "localhost"] },
+    "network": {
+      "hosts": [
+        "127.0.0.1",
+        "localhost",
+        "accounts.google.com",
+        "oauth2.googleapis.com",
+        "openidconnect.googleapis.com",
+        "github.com",
+        "api.github.com"
+      ]
+    },
+    "openUrl": { "schemes": ["https"] },
     "webview": { "hosts": [] }
   },
   "schemes": ["nsh-starter"],
