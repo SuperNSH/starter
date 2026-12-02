@@ -69,8 +69,7 @@ pub fn page_title(page_key: &str, fallback: &'static str) -> &'static str {
     let key = format!("{page_key}.page_title");
     let code = rust_i18n::locale().to_string();
     let mut kept = KEPT.lock().unwrap_or_else(PoisonError::into_inner);
-    *kept
-        .get_or_insert_with(HashMap::new)
+    kept.get_or_insert_with(HashMap::new)
         .entry((code, key.clone()))
         .or_insert_with(|| {
             let found = t!(key.as_str()).to_string();
