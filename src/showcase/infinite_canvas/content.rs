@@ -108,6 +108,16 @@ pub(crate) struct Board {
     pub edges: Vec<(u32, u32)>,
     pub clusters: Vec<std::ops::Range<u32>>,
     pub index: GridIndex,
+    /// Changes whenever a note is added, moved or deleted, and not on a
+    /// rename: what the whole-field views (the minimap) recompute on.
+    pub layout: u64,
+}
+
+/// The next [`Board::layout`] stamp; unique in the process, so a new board
+/// never repeats an old one's.
+fn next_layout() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
 impl Board {
@@ -188,6 +198,7 @@ impl Board {
         self.index.insert(id, &note.rect());
         self.notes.push(Some(note));
         self.live += 1;
+        self.layout = next_layout();
         id
     }
 
@@ -252,6 +263,7 @@ impl Board {
         let new = note.rect();
         self.index.remove(id, &old);
         self.index.insert(id, &new);
+        self.layout = next_layout();
     }
 
     pub(crate) fn rename(&mut self, id: u32, title: &str) {
@@ -266,6 +278,7 @@ impl Board {
             if let Some(note) = self.notes.get_mut(id as usize).and_then(Option::take) {
                 self.index.remove(id, &note.rect());
                 self.live -= 1;
+                self.layout = next_layout();
             }
         }
         let gone: std::collections::HashSet<u32> = ids.iter().copied().collect();
@@ -290,6 +303,17 @@ pub(crate) fn thousands(n: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_rename_keeps_the_layout_stamp_and_a_move_changes_it() {
+        let mut board = Board::generate(1_000);
+        let before = board.layout;
+        board.rename(3, "Renamed");
+        assert_eq!(board.layout, before);
+        board.translate(3, (10.0, 0.0));
+        assert_ne!(board.layout, before);
+        assert_ne!(Board::generate(1_000).layout, board.layout);
+    }
 
     #[test]
     fn a_size_gives_that_many_notes_the_same_every_time() {
