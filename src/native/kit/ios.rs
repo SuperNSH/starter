@@ -193,10 +193,7 @@ impl Control {
                     let _: () = msg_send![&*action, setAttributes: 1_usize];
                 }
                 // UIMenuElementStateOn.
-                if enabled[at]
-                    && self.props.selected >= 0
-                    && at == self.props.selected as usize
-                {
+                if enabled[at] && self.props.selected >= 0 && at == self.props.selected as usize {
                     let _: () = msg_send![&*action, setState: 1_isize];
                 }
                 actions.push(action);
