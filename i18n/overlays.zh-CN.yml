@@ -381,7 +381,7 @@ remote_screen.revoke.not_listed: "列表中没有这个构建，因此它仍然�
 remote_screen.revoke.refused: "从现在起拒绝这个构建：验证结果会指明未通过的检查，正在运行的应用保持不变。列表带有编号，旧列表无法被重放来撤销此操作。"
 remote_screen.revoke.note: "宿主在打开包之前会先应用该列表，而列表是与应用分开获取的。"
 remote_screen.embed.title: "加载这个包"
-remote_screen.embed.body: "NSH 0.7.1 在独立的界面中运行已验证的包：nsh_engine::load_package 依据 TrustStore 进行验证，再把包交给 App::Js。本应用唯一的界面运行它的 Rust 根组件，而且没有元素能在页面树中嵌入第二个引擎，所以显示这个包需要一个嵌入宿主：iOS 上的 NshAppView.loadPackage、Android 上的 NshView.runPackage，或 Rust 宿主中的 AppView::load(App::Js(bundle))。tests/remote_screen.rs 会把发布的包加载到本 crate 的无头引擎中，确保混合路径始终可用。"
+remote_screen.embed.body: "NSH 0.8.0 在独立的界面中运行已验证的包：nsh_engine::load_package 依据 TrustStore 进行验证，再把包交给 App::Js。本应用唯一的界面运行它的 Rust 根组件，而且没有元素能在页面树中嵌入第二个引擎，所以显示这个包需要一个嵌入宿主：iOS 上的 NshAppView.loadPackage、Android 上的 NshView.runPackage，或 Rust 宿主中的 AppView::load(App::Js(bundle))。tests/remote_screen.rs 会把发布的包加载到本 crate 的无头引擎中，确保混合路径始终可用。"
 remote_screen.embed.calls: "这个包通过 host.call 调用宿主：它声明了 capabilities.host \"remote.*\" 并调用 remote.ping。调用失败时会以下列错误拒绝："
 remote_screen.embed.denied: "ERR_ACCESS_DENIED - 该名称不在 capabilities.host 中。"
 remote_screen.embed.host_error: "ERR_NSH_HOST_ERROR - 宿主没有该名称的处理程序，或处理程序抛出了异常。"

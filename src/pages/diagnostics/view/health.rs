@@ -111,7 +111,7 @@ pub(super) fn paths_card() -> impl IntoElement {
         .into_element(),
         row("diagnostics.folders.crashes", move || shown_path(&crashes)).into_element(),
         row("diagnostics.folders.logs", move || shown_path(&logs)).into_element(),
-        // NSH 0.7.1 names no cache folder to the app.
+        // NSH 0.8.0 names no cache folder to the app.
         row("diagnostics.folders.cache", || {
             tr("diagnostics.folders.cache_engine").into()
         })
