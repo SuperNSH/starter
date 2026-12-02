@@ -2,9 +2,11 @@
 //! index comes back through `onChange` and drives the caption and the
 //! pagination dots.
 
+use crate::store::locale;
 use crate::ui::carousel::carousel_of;
 use nsh_base::theme;
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::{heading, note};
 
@@ -46,13 +48,21 @@ fn cover(at: usize) -> impl IntoElement {
 #[component]
 pub fn CarouselDemo() -> impl IntoElement {
     let index = signal(0_u32);
-    let caption = move || format!("Slide {} of {}", index.get() + 1, SLIDES.len());
+    let caption = move || {
+        locale::app_locale();
+        t!(
+            "lists.carousel.caption",
+            n = index.get() + 1,
+            total = SLIDES.len()
+        )
+        .to_string()
+    };
     let pages: Vec<_> = (0..SLIDES.len()).map(cover).collect();
     view()
         .flex_1()
         .gap_3()
         .pb_4()
-        .child(heading("Carousel").child(note("Swipe the covers, or use the arrows")))
+        .child(heading("lists.carousel.title").child(note("lists.carousel.note")))
         .child(carousel_of("Featured", pages, index))
         .child(
             text(caption)

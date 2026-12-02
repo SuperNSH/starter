@@ -39,6 +39,14 @@ fn FormsRoot() -> impl IntoElement {
         .child(nsh_starter::showcase::forms::forms_page())
 }
 
+#[component]
+fn ListsRoot() -> impl IntoElement {
+    view()
+        .flex_1()
+        .child(switches())
+        .child(nsh_starter::showcase::lists::lists_page())
+}
+
 fn start(root: Root) -> Headless {
     let config = EngineConfig {
         clock: Clock::manual(SystemTime::UNIX_EPOCH + Duration::from_secs(1_793_188_800)),
@@ -74,5 +82,22 @@ fn the_screens_read_in_chinese_and_back_in_english() -> Result<(), String> {
         &["Account", "Profile", "Create account", "I accept the terms"],
     )?;
     drop(forms);
+
+    let mut lists = start(Root::of::<ListsRoot>());
+    reads(&mut lists, "zh", &["最近订单", "通讯录", "待处理"])?;
+    lists.press("id:lists-tab-calendar")?;
+    reads(
+        &mut lists,
+        "zh",
+        &["2026年11月", "已选择 2026-11-12。周末不可选。"],
+    )?;
+    reads(
+        &mut lists,
+        "en",
+        &["November 2026", "Selected 2026-11-12. Weekends are off."],
+    )?;
+    lists.press("id:lists-tab-orders")?;
+    reads(&mut lists, "en", &["Recent orders", "Directory", "Pending"])?;
+    drop(lists);
     Ok(())
 }

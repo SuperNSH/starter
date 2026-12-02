@@ -4,8 +4,10 @@
 
 use nsh_base::{TreeEntry, TreeItem, theme, tree};
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::{heading, note};
+use crate::store::locale;
 
 /// A file of the workspace, named by its last path part.
 fn file(path: &str) -> TreeItem {
@@ -76,15 +78,18 @@ pub fn TreeDemo() -> impl IntoElement {
     let items = workspace();
     let expanded = signal(vec![SharedString::from("src")]);
     let selected = signal(None::<SharedString>);
-    let status = move || match selected.get() {
-        Some(id) => format!("Selected {id}"),
-        None => "Nothing selected".to_owned(),
+    let status = move || {
+        locale::app_locale();
+        match selected.get() {
+            Some(id) => t!("lists.tree.selected", id = id).to_string(),
+            None => t!("lists.tree.nothing").to_string(),
+        }
     };
     view()
         .flex_1()
         .gap_2()
         .pb_4()
-        .child(heading("Tree").child(note("Items that hold items; expansion is the app's state")))
+        .child(heading("lists.tree.title").child(note("lists.tree.note")))
         .child(
             tree()
                 .items(items)

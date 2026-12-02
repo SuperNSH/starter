@@ -11,8 +11,10 @@ use nsh_base::{
     DataTableSortDirection,
 };
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::heading;
+use crate::store::locale;
 
 /// How many rows the table holds.
 const ROWS: usize = 3000;
@@ -102,26 +104,75 @@ fn table_rows(sort: Option<&DataTableSort>) -> DataTableRows {
 
 /// What the note under the heading says about the sort.
 fn sort_note(sort: Option<&DataTableSort>) -> String {
+    locale::app_locale();
     match sort {
-        None => format!("{ROWS} rows, in table order. Titles sort."),
+        None => t!("lists.quotes.unsorted", rows = ROWS).to_string(),
         Some(sort) => {
             let by = match sort.key.as_ref() {
-                "name" => "name",
-                "price" => "price",
-                "change" => "change",
-                _ => "column",
+                "name" => "lists.quotes.by_name",
+                "price" => "lists.quotes.by_price",
+                "change" => "lists.quotes.by_change",
+                _ => "lists.quotes.by_column",
             };
             let direction = match sort.direction {
-                DataTableSortDirection::Ascending => "ascending",
-                DataTableSortDirection::Descending => "descending",
+                DataTableSortDirection::Ascending => "lists.quotes.ascending",
+                DataTableSortDirection::Descending => "lists.quotes.descending",
             };
-            format!("{ROWS} rows, sorted by {by} {direction}.")
+            t!(
+                "lists.quotes.sorted",
+                rows = ROWS,
+                by = t!(by),
+                direction = t!(direction)
+            )
+            .to_string()
         }
     }
 }
 
-/// A column by `key`, on the ui table's column with an alignment, a
-/// width and a fixed flag the shared helper does not take yet.
+/// The table's columns, titled in the language now.
+fn columns() -> Vec<DataTableColumn> {
+    vec![
+        column(
+            "symbol",
+            "lists.quotes.symbol",
+            100.0,
+            DataTableAlign::Start,
+            false,
+        ),
+        column(
+            "name",
+            "lists.quotes.name",
+            200.0,
+            DataTableAlign::Start,
+            true,
+        ),
+        column(
+            "price",
+            "lists.quotes.price",
+            100.0,
+            DataTableAlign::End,
+            true,
+        ),
+        column(
+            "change",
+            "lists.quotes.change",
+            100.0,
+            DataTableAlign::End,
+            true,
+        ),
+        column(
+            "open",
+            "lists.quotes.open",
+            80.0,
+            DataTableAlign::Center,
+            false,
+        ),
+    ]
+}
+
+/// A column by `key`, titled by the string under `title`, on the ui
+/// table's column with an alignment, a width and a fixed flag the shared
+/// helper does not take yet.
 fn column(
     key: &'static str,
     title: &'static str,
@@ -129,7 +180,8 @@ fn column(
     align: DataTableAlign,
     sortable: bool,
 ) -> DataTableColumn {
-    let mut column = ui_column(key, title, width);
+    let mut column = ui_column(key, "", width);
+    column.title = Some(locale::text(title)().into());
     column.align = align;
     column.sortable = sortable;
     column.fixed = (key == "symbol").into();
@@ -154,26 +206,23 @@ pub fn QuotesDemo() -> impl IntoElement {
         .flex_1()
         .gap_2()
         .pb_4()
-        .child(heading("Quotes").child(muted(move || -> SharedString {
-            sort_note(sort.get().as_ref()).into()
-        })))
         .child(
-            data_table_of(
-                vec![
-                    column("symbol", "Symbol", 100.0, DataTableAlign::Start, false),
-                    column("name", "Name", 200.0, DataTableAlign::Start, true),
-                    column("price", "Price", 100.0, DataTableAlign::End, true),
-                    column("change", "Change", 100.0, DataTableAlign::End, true),
-                    column("open", "Open", 80.0, DataTableAlign::Center, false),
-                ],
-                initial,
-            )
-            .data(move || rows.get())
-            .accessibility_label("Quotes")
-            .sort(move || sort.get())
-            .selection(move || selection.get())
-            .on_sort_change(on_sort)
-            .on_selection_change(move |picked: &Option<DataTableSelection>| selection.set(*picked))
-            .flex_1(),
+            heading("lists.quotes.title").child(muted(move || -> SharedString {
+                sort_note(sort.get().as_ref()).into()
+            })),
+        )
+        .child(
+            data_table_of(columns(), initial)
+                // The titles follow the language.
+                .columns(columns)
+                .data(move || rows.get())
+                .accessibility_label("Quotes")
+                .sort(move || sort.get())
+                .selection(move || selection.get())
+                .on_sort_change(on_sort)
+                .on_selection_change(move |picked: &Option<DataTableSelection>| {
+                    selection.set(*picked)
+                })
+                .flex_1(),
         )
 }
