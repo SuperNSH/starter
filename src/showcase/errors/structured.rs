@@ -71,7 +71,7 @@ pub fn structured(log: Log) -> impl IntoElement {
 }
 
 /// One error of the chain, indented by its depth.
-fn link(depth: usize, error: AppError) -> impl IntoElement {
+pub(super) fn link(depth: usize, error: AppError) -> impl IntoElement {
     view()
         .pl(px(depth as f32 * 16.0))
         .gap_0p5()
