@@ -7,6 +7,7 @@ use nsh_core::prelude::*;
 
 use super::state::{Tour, TourOptOut};
 use super::tour::{Rect, STEPS, bands, cutout, place_card};
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     controls::checkbox_row,
@@ -32,7 +33,7 @@ fn spotlight(tour: Tour) -> impl IntoElement {
     on_key("right", move |_| tour.next());
     on_key("enter", move |_| tour.next());
     on_key("left", move |_| tour.back());
-    on_key("escape", move |_| tour.close("Tour closed"));
+    on_key("escape", move |_| tour.close("tutorial.announce.closed"));
     let card_h = signal(180.0_f32);
     // Before the first measurement the hole is empty: the page is dimmed
     // whole and the card waits at the bottom.
@@ -137,32 +138,39 @@ fn callout(tour: Tour) -> impl IntoElement {
                 .items_center()
                 .justify_between()
                 .child(
-                    text(move || progress().map(|p| p.label()).unwrap_or_default())
-                        .text_xs()
-                        .accessibility_live_region(|| nsh_core::LiveRegion::Polite)
-                        .text_color(move || theme().muted_foreground),
+                    text(move || {
+                        locale::app_locale();
+                        progress().map(|p| p.label()).unwrap_or_default()
+                    })
+                    .text_xs()
+                    .accessibility_live_region(|| nsh_core::LiveRegion::Polite)
+                    .text_color(move || theme().muted_foreground),
                 )
                 .child(dots(tour)),
         )
-        .child(text::section_title(move || step().title))
-        .child(text::body(move || step().body))
-        .child(checkbox_row("Don't show again", opted_out))
+        .child(text::section_title(move || locale::text(step().title)()))
+        .child(text::body(move || locale::text(step().body)()))
+        // The row's label is its screen-reader name too: set as it mounts.
+        .child(checkbox_row(
+            locale::text("tutorial.dont_show")(),
+            opted_out,
+        ))
         .child(
             view()
                 .flex_row()
                 .items_center()
                 .gap_2()
                 .child(button_with(
-                    "Skip",
+                    locale::text("tutorial.skip"),
                     ButtonVariant::Ghost,
                     ButtonSize::Small,
                     false,
                     Some("Skip the tour"),
-                    move || tour.close("Tour skipped"),
+                    move || tour.close("tutorial.announce.skipped"),
                 ))
                 .child(view().flex_1())
                 .child(button_with(
-                    "Back",
+                    locale::text("tutorial.back"),
                     ButtonVariant::Outline,
                     ButtonSize::Small,
                     first,
@@ -170,7 +178,13 @@ fn callout(tour: Tour) -> impl IntoElement {
                     move || tour.back(),
                 ))
                 .child(button_with(
-                    move || SharedString::from(if last() { "Finish" } else { "Next" }),
+                    move || {
+                        SharedString::from(locale::text(if last() {
+                            "tutorial.finish"
+                        } else {
+                            "tutorial.next"
+                        })())
+                    },
                     ButtonVariant::Primary,
                     ButtonSize::Small,
                     false,

@@ -7,6 +7,7 @@ use nsh_core::prelude::*;
 use super::dashboard::dashboard;
 use super::overlay::overlay;
 use super::state::Tour;
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     layout, text,
@@ -38,11 +39,11 @@ pub fn tutorial_page() -> impl IntoElement {
                 .child(
                     layout::page_body()
                         .child(text::page_intro(
-                            "Tutorial",
-                            "A guided tour that spotlights controls one step at a time.",
+                            locale::text("tutorial.title"),
+                            locale::text("tutorial.summary"),
                         ))
                         .child(view().flex_row().child(button_with(
-                            "Take the tour",
+                            locale::text("tutorial.take"),
                             ButtonVariant::Primary,
                             ButtonSize::Medium,
                             false,
