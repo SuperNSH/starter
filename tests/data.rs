@@ -251,3 +251,29 @@ fn the_devtools_list_the_keys_the_feature_loaded() {
     // The cached post's data is readable through the query client.
     app.wait_for("text:/rev 1, 3 likes/").unwrap();
 }
+
+#[component]
+fn FeedOnly() -> impl IntoElement {
+    data_page()
+}
+
+/// The Data feed's offline banner also shows when the device is offline.
+///
+/// Break seen: the banner's `when` read only the manual switch — the test
+/// failed at `wait_for` of the no-network line.
+#[test]
+fn the_feed_banner_shows_when_the_device_is_offline() {
+    let mut app = Headless::start(EngineConfig {
+        clock: Clock::manual(SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000)),
+        ..EngineConfig::new(Root::of::<FeedOnly>())
+    })
+    .unwrap();
+    app.wait_for("label:Post 1, Shipping a Rust shell").unwrap();
+    assert_eq!(app.screen().count("text:/^Offline/"), Ok(0));
+    app.set_environment("offline", |env| {
+        env.network = nsh_core::platform::Network::new(nsh_core::platform::NetworkKind::None);
+    })
+    .unwrap();
+    app.wait_for("text:Offline — the device has no network connection")
+        .unwrap();
+}

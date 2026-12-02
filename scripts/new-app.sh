@@ -112,7 +112,6 @@ edit("tests/home.rs", [("text", "Everything the boilerplate demonstrates, one pa
 edit("tests/smoke/app.test.tsx", [("text", "Everything the boilerplate demonstrates, one page each.", "Every page of the app.")])
 edit("tests/smoke/pages.test.tsx", [
     ("re", r"^  \{ id: \"page-(?!settings|diagnostics|items|sign_in)[a-z_]+\", marker: [^\n]*\n", ""),
-    ("text", ", \"page-data_item\"]", "]"),
 ])
 edit("justfile", [
     ("re", r"^# TSX package gate in packages/remote-screen.*?nsh test\n\n", ""),
