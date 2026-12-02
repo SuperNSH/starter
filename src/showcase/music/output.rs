@@ -12,7 +12,7 @@ use std::{
     time::Duration,
 };
 
-use nsh_core::audio::{AudioEvent, PlayerSettings};
+use nsh_core::audio::{AudioError, AudioEvent, PlayerSettings};
 use nsh_core::prelude::*;
 
 use super::model::{AlbumId, TrackId, library};
@@ -67,8 +67,10 @@ struct Speaker {
     player: Option<AudioPlayer>,
     /// The event task's, woken when a new player replaces the old.
     waker: Option<Waker>,
-    /// It failed, or nothing plays sound here: the clock runs alone.
+    /// Nothing plays sound here: the clock runs alone.
     off: bool,
+    /// The album whose loop failed to play; another album tries again.
+    failed: Option<AlbumId>,
     album: Option<AlbumId>,
     applied: Want,
     /// A seek not reported yet: reports from before it are stale.
@@ -108,6 +110,10 @@ impl Speaker {
         };
         let (album, rate) = (library().album_of(track), track_rate(track));
         let fresh = self.album != Some(album) || self.player.is_none();
+        if fresh && self.failed == Some(album) {
+            self.applied = want;
+            return;
+        }
         if fresh && !want.playing {
             // Nothing opens until something plays.
             self.player = None;
@@ -155,7 +161,11 @@ impl Speaker {
         match event {
             AudioEvent::Failed { error, message } => {
                 log::warn!("music plays silently: {message} ({})", error.as_str());
-                self.off = true;
+                if error == AudioError::Unavailable {
+                    self.off = true;
+                } else {
+                    self.failed = self.album;
+                }
                 self.player = None;
                 None
             }

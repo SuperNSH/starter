@@ -318,6 +318,49 @@ fn the_bar_follows_where_the_speaker_is() -> Result<(), String> {
     Ok(())
 }
 
+/// A speaker that cannot decode the first album but plays the rest.
+#[derive(Default)]
+struct BadFirstAlbum {
+    opened: std::sync::Mutex<Vec<String>>,
+}
+
+impl AudioBackend for BadFirstAlbum {
+    fn available(&self) -> bool {
+        true
+    }
+
+    fn command(&self, command: AudioCommand, events: &AudioSink) {
+        if let AudioCommand::Open { src, .. } = command {
+            let bad = src.ends_with("album-1.wav");
+            self.opened.lock().unwrap().push(src);
+            if bad {
+                events.send(AudioEvent::Failed {
+                    error: AudioError::Decode,
+                    message: "bad file".into(),
+                });
+            }
+        }
+    }
+}
+
+#[test]
+fn one_album_failing_leaves_the_next_audible() -> Result<(), String> {
+    let speaker = Arc::new(BadFirstAlbum::default());
+    let mut app = start_with(1024.0, Some(speaker.clone()));
+    play_intro(&mut app)?;
+    app.run_for(Duration::from_millis(100))?;
+    app.press("text:All albums")?;
+    app.press("label:Cold Weather Songs by Northbound")?;
+    app.press("label:Play Intro")?;
+    app.run_for(Duration::from_millis(100))?;
+    let opened = speaker.opened.lock().unwrap().clone();
+    assert!(
+        opened.iter().any(|src| src.ends_with("album-3.wav")),
+        "the next album never reached the speaker: {opened:?}"
+    );
+    Ok(())
+}
+
 #[test]
 fn without_sound_the_clock_still_plays_the_album() -> Result<(), String> {
     let mut app = start_with(1024.0, Some(Arc::new(NoSpeaker)));
