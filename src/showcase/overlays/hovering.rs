@@ -2,7 +2,10 @@
 //! and keyboard focus) and `Tooltip` (a hint on hover, or when the app
 //! opens it on touch screens).
 
-use super::{ButtonVariant, caption, overlay_button, popup_surface, status_line};
+use super::{
+    ButtonVariant, Said, caption, overlay_button, popup_surface, said_line, status_line, tr,
+};
+use crate::store::locale;
 use nsh_base::{HoverCardEvent, OpenChangeReason, TooltipEvent, hover_card, theme, tooltip};
 use nsh_core::prelude::*;
 
@@ -50,7 +53,7 @@ fn avatar(initials: &'static str, size: f32) -> impl IntoElement {
 pub(crate) fn hover_card_section() -> impl IntoElement {
     let open = signal(false);
     let following = signal(false);
-    let status = signal("Closed".to_owned());
+    let status = signal(Said::of("overlays.status.closed"));
     view()
         .flex_col()
         .gap_3()
@@ -63,21 +66,24 @@ pub(crate) fn hover_card_section() -> impl IntoElement {
                     hover_card()
                         .open(move || Some(open.get()))
                         .on_open_change({
-                                                        move |e: &HoverCardEvent| {
+                            move |e: &HoverCardEvent| {
                                 if let HoverCardEvent::OpenChange(next, reason) = e {
                                     // Controlled: the card follows the
                                     // pointer's and focus's requests.
                                     open.set(*next);
                                     let why = match reason {
-                                        OpenChangeReason::Hover => "hover",
-                                        OpenChangeReason::Focus => "focus",
-                                        OpenChangeReason::TriggerPress => "tap",
-                                        _ => "dismiss",
+                                        OpenChangeReason::Hover => "overlays.reason.hover",
+                                        OpenChangeReason::Focus => "overlays.reason.focus",
+                                        OpenChangeReason::TriggerPress => "overlays.reason.tap",
+                                        _ => "overlays.reason.dismiss",
                                     };
-                                    status.set(format!(
-                                        "{} ({})",
-                                        if *next { "opened" } else { "closed" },
-                                        why
+                                    status.set(Said::keyed(
+                                        if *next {
+                                            "overlays.popup.opened"
+                                        } else {
+                                            "overlays.popup.closed"
+                                        },
+                                        why,
                                     ));
                                 }
                             }
@@ -122,7 +128,7 @@ pub(crate) fn hover_card_section() -> impl IntoElement {
                                                         }),
                                                 )
                                                 .child(
-                                                    text("Design lead · Platform")
+                                                    text(locale::text("overlays.hover.role"))
                                                         .text_xs()
                                                         .text_color(move || {
                                                             theme().muted_foreground
@@ -131,32 +137,30 @@ pub(crate) fn hover_card_section() -> impl IntoElement {
                                         ),
                                 )
                                 .child(
-                                    text("Shapes the components teams build on. Ask about motion and type.")
+                                    text(locale::text("overlays.hover.bio"))
                                         .text_sm()
                                         .text_color(move || theme().popover_foreground),
                                 )
-                                .child(
-                                    overlay_button("Follow", ButtonVariant::Primary, move || {
-                                        following.set(!following.get_untracked())
-                                    })                                    ,
-                                ),
+                                .child(overlay_button(
+                                    locale::text("overlays.hover.follow"),
+                                    ButtonVariant::Primary,
+                                    move || following.set(!following.get_untracked()),
+                                )),
                         ),
                 )
                 .child(
-                    text("mentioned you in Q3 roadmap")
+                    text(locale::text("overlays.hover.mentioned"))
                         .text_sm()
                         .text_color(move || theme().muted_foreground),
                 ),
         )
-        .child(caption(
-            "Opens on a short hover or keyboard focus; moving onto the card keeps it open.",
-        ))
-        .child(status_line({ let s = status; move || s.get() }))
+        .child(caption(locale::text("overlays.hover.note")))
+        .child(said_line(status))
         .child(status_line(move || {
             if following.get() {
-                "Following Mira Chen".to_owned()
+                tr("overlays.hover.following")
             } else {
-                "Not following".to_owned()
+                tr("overlays.hover.not_following")
             }
         }))
 }
@@ -166,7 +170,7 @@ pub(crate) fn hover_card_section() -> impl IntoElement {
 /// is controlled and follows both.
 pub(crate) fn tooltip_section() -> impl IntoElement {
     let shown = signal(false);
-    let status = signal("Hint hidden".to_owned());
+    let status = signal(Said::of("overlays.tooltip.hidden"));
     view()
         .flex_col()
         .gap_3()
@@ -199,17 +203,17 @@ pub(crate) fn tooltip_section() -> impl IntoElement {
                                             // the toggle button drives the
                                             // same value on touch screens.
                                             shown.set(*next);
-                                            status.set(if *next {
-                                                "Hint shown".to_owned()
+                                            status.set(Said::of(if *next {
+                                                "overlays.tooltip.shown"
                                             } else {
-                                                "Hint hidden".to_owned()
-                                            });
+                                                "overlays.tooltip.hidden"
+                                            }));
                                         }
                                     }
                                 })
                                 .starting_style(|s| s.opacity(0.0))
                                 .child(
-                                    text("Saves the draft (⌘S)")
+                                    text(locale::text("overlays.tooltip.hint"))
                                         .text_xs()
                                         .px_2()
                                         .py_1()
@@ -222,30 +226,29 @@ pub(crate) fn tooltip_section() -> impl IntoElement {
                                 ),
                         )
                         .child(
-                            text("Save")
+                            text(locale::text("overlays.save"))
                                 .text_sm()
                                 .font_weight(FontWeight::MEDIUM)
                                 .text_color(move || theme().primary_foreground),
                         ),
                 )
-                .child(overlay_button("Toggle hint", ButtonVariant::Outline, {
-                    move || {
-                        // The app-driven open is the touch path; it
-                        // reports like the pointer path does.
-                        shown.set(!shown.get_untracked());
-                        status.set(if shown.get_untracked() {
-                            "Hint shown".to_owned()
-                        } else {
-                            "Hint hidden".to_owned()
-                        });
-                    }
-                })),
+                .child(overlay_button(
+                    locale::text("overlays.tooltip.toggle"),
+                    ButtonVariant::Outline,
+                    {
+                        move || {
+                            // The app-driven open is the touch path; it
+                            // reports like the pointer path does.
+                            shown.set(!shown.get_untracked());
+                            status.set(Said::of(if shown.get_untracked() {
+                                "overlays.tooltip.shown"
+                            } else {
+                                "overlays.tooltip.hidden"
+                            }));
+                        }
+                    },
+                )),
         )
-        .child(caption(
-            "Hover the Save button for the hint; touch screens show it only when the app opens it.",
-        ))
-        .child(status_line({
-            let s = status;
-            move || s.get()
-        }))
+        .child(caption(locale::text("overlays.tooltip.note")))
+        .child(said_line(status))
 }

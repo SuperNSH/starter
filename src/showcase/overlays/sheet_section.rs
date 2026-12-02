@@ -1,7 +1,8 @@
 //! The `Sheet` section: notification settings in a panel at an edge — a
 //! bottom sheet at phone width, a side panel at desktop width.
 
-use super::{ButtonVariant, caption, overlay_button, overlay_switch, scrim, status_line};
+use super::{ButtonVariant, Said, caption, overlay_button, overlay_switch, said_line, scrim};
+use crate::store::locale;
 use nsh_base::{OpenChangeReason, SheetEvent, sheet, theme};
 use nsh_core::prelude::*;
 
@@ -40,16 +41,16 @@ fn detent_height(detent: Signal<u8>) -> Points {
     }
 }
 
-/// A close reason's name for the status line.
+/// A close reason's name for the status line, as a string key.
 fn reason_name(reason: OpenChangeReason) -> &'static str {
     match reason {
-        OpenChangeReason::TriggerPress => "trigger",
-        OpenChangeReason::PressOutside => "press outside",
-        OpenChangeReason::BackdropPress => "scrim",
-        OpenChangeReason::Swipe => "swipe",
-        OpenChangeReason::Cancel => "Escape",
-        OpenChangeReason::Select => "choice",
-        _ => "other",
+        OpenChangeReason::TriggerPress => "overlays.reason.trigger",
+        OpenChangeReason::PressOutside => "overlays.reason.press_outside",
+        OpenChangeReason::BackdropPress => "overlays.reason.scrim",
+        OpenChangeReason::Swipe => "overlays.reason.swipe",
+        OpenChangeReason::Cancel => "overlays.reason.escape",
+        OpenChangeReason::Select => "overlays.reason.choice",
+        _ => "overlays.reason.other",
     }
 }
 
@@ -61,7 +62,7 @@ pub(crate) fn sheet_section() -> impl IntoElement {
     let detent = signal(1_u8);
     let push = signal(true);
     let mentions = signal(false);
-    let status = signal("Closed".to_owned());
+    let status = signal(Said::of("overlays.status.closed"));
     view()
         .flex_col()
         .gap_3()
@@ -71,8 +72,10 @@ pub(crate) fn sheet_section() -> impl IntoElement {
                 .flex_wrap()
                 .items_center()
                 .gap_2()
-                .child(
-                    overlay_button("Notification settings…", ButtonVariant::Outline, move || {
+                .child(overlay_button(
+                    locale::text("overlays.sheet.open"),
+                    ButtonVariant::Outline,
+                    move || {
                         // The side is decided at open time from the window:
                         // bottom on a phone, a side panel at desktop width.
                         let next = if window().width.0 >= 600.0 {
@@ -81,38 +84,43 @@ pub(crate) fn sheet_section() -> impl IntoElement {
                             Placement::Bottom
                         };
                         side.set(next);
-                        status.set(format!("Opened as a {} panel", side_name(next)));
+                        status.set(Said::keyed("overlays.sheet.opened_as", side_name(next)));
                         open.set(true);
-                    })                    ,
-                )
-                .child(overlay_button("Short", ButtonVariant::Ghost, move || detent.set(0)))
-                .child(overlay_button("Half", ButtonVariant::Ghost, move || detent.set(1)))
-                .child(overlay_button("Tall", ButtonVariant::Ghost, move || detent.set(2))),
+                    },
+                ))
+                .child(overlay_button(
+                    locale::text("overlays.sheet.short"),
+                    ButtonVariant::Ghost,
+                    move || detent.set(0),
+                ))
+                .child(overlay_button(
+                    locale::text("overlays.sheet.half"),
+                    ButtonVariant::Ghost,
+                    move || detent.set(1),
+                ))
+                .child(overlay_button(
+                    locale::text("overlays.sheet.tall"),
+                    ButtonVariant::Ghost,
+                    move || detent.set(2),
+                )),
         )
-        .child(overlay_switch("Push notifications", push))
-        .child(overlay_switch("Mentions only", mentions))
-        .child(caption(
-            "A side panel at desktop width, a bottom sheet with three detents and swipe-to-close on the phone; the tall detent reveals rows the shorter ones hide.",
-        ))
-        .child(caption(move || format!("Detent step {} of 0–2", detent.get())))
-        .child(status_line({ let s = status; move || s.get() }))
-        .child(sheet_host(
-            open,
-            side,
-            detent,
-            push,
-            mentions,
-            status,
-        ))
+        .child(overlay_switch("overlays.sheet.push", push))
+        .child(overlay_switch("overlays.sheet.mentions", mentions))
+        .child(caption(locale::text("overlays.sheet.note")))
+        .child(caption(move || {
+            Said::with("overlays.sheet.detent_of", detent.get().to_string()).read()
+        }))
+        .child(said_line(status))
+        .child(sheet_host(open, side, detent, push, mentions, status))
 }
 
-/// A side's name for the status line.
+/// A side's name for the status line, as a string key.
 fn side_name(side: Placement) -> &'static str {
     match side {
-        Placement::Bottom => "bottom",
-        Placement::Top => "top",
-        Placement::Left => "left",
-        Placement::Right => "right",
+        Placement::Bottom => "overlays.side.bottom",
+        Placement::Top => "overlays.side.top",
+        Placement::Left => "overlays.side.left",
+        Placement::Right => "overlays.side.right",
     }
 }
 
@@ -123,7 +131,7 @@ fn sheet_host(
     detent: Signal<u8>,
     push: Signal<bool>,
     mentions: Signal<bool>,
-    status: Signal<String>,
+    status: Signal<Said>,
 ) -> impl IntoElement {
     when(open, move || {
         let side = side.get();
@@ -139,7 +147,10 @@ fn sheet_host(
             .on_open_change(move |e: &SheetEvent| {
                 if let SheetEvent::OpenChange(false, reason) = e {
                     // Controlled: a close request takes the value down.
-                    status.set(format!("Closed ({})", reason_name(*reason)));
+                    status.set(Said::keyed(
+                        "overlays.sheet.closed_by",
+                        reason_name(*reason),
+                    ));
                     open.set(false);
                 }
             })
@@ -153,27 +164,33 @@ fn sheet_host(
                             .items_center()
                             .justify_between()
                             .child(
-                                text("Notification settings")
+                                text(locale::text("overlays.sheet.heading"))
                                     .text_lg()
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(move || theme().foreground),
                             )
-                            .child(overlay_button("Done", ButtonVariant::Primary, move || {
-                                status.set("Closed (Done)".to_owned());
-                                open.set(false);
-                            })),
+                            .child(overlay_button(
+                                locale::text("overlays.done"),
+                                ButtonVariant::Primary,
+                                move || {
+                                    status.set(Said::of("overlays.sheet.closed_done"));
+                                    open.set(false);
+                                },
+                            )),
                     )
-                    .child(overlay_switch("Push notifications", push))
-                    .child(overlay_switch("Mentions only", mentions))
+                    .child(overlay_switch("overlays.sheet.push", push))
+                    .child(overlay_switch("overlays.sheet.mentions", mentions))
                     .child(
-                        text(move || format!("Detent step {}", detent.get()))
-                            .text_xs()
-                            .text_color(move || theme().muted_foreground),
+                        text(move || {
+                            Said::with("overlays.sheet.detent", detent.get().to_string()).read()
+                        })
+                        .text_xs()
+                        .text_color(move || theme().muted_foreground),
                     )
                     .child(when(
                         move || detent.get() == 2,
                         || {
-                            text("Extra rows fit at the tall detent")
+                            text(locale::text("overlays.sheet.tall_marker"))
                                 .text_xs()
                                 .test_id("sheet-tall-marker")
                                 .text_color(move || theme().muted_foreground)

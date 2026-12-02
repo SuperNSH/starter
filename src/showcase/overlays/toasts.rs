@@ -4,7 +4,8 @@
 
 use std::{rc::Rc, time::Duration};
 
-use super::{ButtonVariant, caption, overlay_button, status_line};
+use super::{ButtonVariant, Said, caption, overlay_button, status_line, tr};
+use crate::store::locale;
 use nsh_base::{
     Anchor, ToastManager, ToastMotion, ToastOptions, ToastStackState, ToastTransitionStatus, theme,
     toast, toast_stack,
@@ -16,11 +17,11 @@ const LIMIT: usize = 3;
 /// How often the lifecycle advances while a toast is mounted.
 const TICK: Duration = Duration::from_millis(50);
 
-/// What a toast says and offers.
+/// What a toast says and offers, as string keys read when it draws.
 #[derive(Clone, PartialEq)]
 struct ToastData {
-    title: String,
-    description: Option<String>,
+    title: &'static str,
+    description: Option<&'static str>,
     /// The label of the button that dismisses it, when it has one.
     action: Option<&'static str>,
 }
@@ -34,24 +35,19 @@ type ToastRow = (u64, ToastData, ToastTransitionStatus);
 pub(crate) fn ToastsArea() -> impl IntoElement {
     let manager = stored(ToastManager::<u64, ToastData>::new(ToastMotion::sonner()));
     let shown = signal(Vec::<ToastRow>::new());
-    let queue_note = signal("Queue: (empty)".to_owned());
+    let queue = signal(Vec::<&'static str>::new());
     let stack_state = ToastStackState::new();
     let sync = move || {
-        let (rows, note) = manager.with(|m| {
+        let (rows, titles) = manager.with(|m| {
             let rows = m
                 .visible(LIMIT)
                 .map(|(id, data, status)| (*id, data.clone(), status))
                 .collect::<Vec<_>>();
-            let titles: Vec<&str> = m.iter().map(|(_, data, _)| data.title.as_str()).collect();
-            let note = if titles.is_empty() {
-                "Queue: (empty)".to_owned()
-            } else {
-                format!("Queue: {}", titles.join(" → "))
-            };
-            (rows, note)
+            let titles: Vec<&'static str> = m.iter().map(|(_, data, _)| data.title).collect();
+            (rows, titles)
         });
         shown.set(rows);
-        queue_note.set(note);
+        queue.set(titles);
     };
     // Advances timeouts and exits while the page lives; paused while the
     // stack is expanded, as the manager expects.
@@ -77,49 +73,59 @@ pub(crate) fn ToastsArea() -> impl IntoElement {
                 .flex_row()
                 .flex_wrap()
                 .gap_2()
-                .child(
-                    overlay_button("Save the draft", ButtonVariant::Primary, move || {
+                .child(overlay_button(
+                    locale::text("overlays.toasts.save"),
+                    ButtonVariant::Primary,
+                    move || {
                         push(
                             ToastData {
-                                title: "Draft saved".to_owned(),
-                                description: Some("Release notes".to_owned()),
+                                title: "overlays.toasts.saved",
+                                description: Some("overlays.toasts.saved_detail"),
                                 action: None,
                             },
                             Some(Duration::from_secs(4)),
                         );
-                    })                    ,
-                )
-                .child(
-                    overlay_button("Sync now", ButtonVariant::Outline, move || {
+                    },
+                ))
+                .child(overlay_button(
+                    locale::text("overlays.toasts.sync"),
+                    ButtonVariant::Outline,
+                    move || {
                         push(
                             ToastData {
-                                title: "Sync failed".to_owned(),
-                                description: Some(
-                                    "Check your connection and try again.".to_owned(),
-                                ),
-                                action: Some("Retry"),
+                                title: "overlays.toasts.sync_failed",
+                                description: Some("overlays.toasts.sync_detail"),
+                                action: Some("overlays.toasts.retry"),
                             },
                             None,
                         );
-                    })                    ,
-                )
-                .child(
-                    overlay_button("Announce", ButtonVariant::Ghost, move || {
+                    },
+                ))
+                .child(overlay_button(
+                    locale::text("overlays.toasts.announce"),
+                    ButtonVariant::Ghost,
+                    move || {
                         push(
                             ToastData {
-                                title: "Invitation sent".to_owned(),
+                                title: "overlays.toasts.sent",
                                 description: None,
                                 action: None,
                             },
                             Some(Duration::from_secs(3)),
                         );
-                    })                    ,
-                ),
+                    },
+                )),
         )
-        .child(caption(
-            "Newest nearest the corner; the queue line reads oldest to newest, each toast with its own timeout — or none, until its action.",
-        ))
-        .child(status_line({ let s = queue_note; move || s.get() }))
+        .child(caption(locale::text("overlays.toasts.note")))
+        .child(status_line(move || {
+            let titles = queue.get();
+            if titles.is_empty() {
+                tr("overlays.toasts.queue_empty")
+            } else {
+                let titles: Vec<String> = titles.into_iter().map(tr).collect();
+                Said::with("overlays.toasts.queue", titles.join(" → ")).read()
+            }
+        }))
         .child(toast_stack_host(
             shown,
             stack_state,
@@ -184,9 +190,9 @@ fn toast_stack_host(
                                 let data = row.get().1;
                                 Some(SharedString::from(match data.description {
                                     Some(description) => {
-                                        format!("{}. {}", data.title, description)
+                                        format!("{}. {}", tr(data.title), tr(description))
                                     }
-                                    None => data.title,
+                                    None => tr(data.title),
                                 }))
                             })
                             .on_dismiss_request(move || for_request(&row.get().0))
@@ -211,24 +217,28 @@ fn toast_stack_host(
                                     .flex_col()
                                     .gap_1()
                                     .child(
-                                        text(move || row.get().1.title.clone())
+                                        text(move || tr(row.get().1.title))
                                             .text_sm()
                                             .font_weight(FontWeight::SEMIBOLD)
                                             .text_color(move || theme().card_foreground),
                                     )
                                     .child(
                                         text(move || {
-                                            row.get().1.description.clone().unwrap_or_default()
+                                            row.get().1.description.map(tr).unwrap_or_default()
                                         })
                                         .text_xs()
                                         .text_color(move || theme().muted_foreground),
                                     ),
                             )
                             .when_some(row.get().1.action, |v, action| {
-                                v.child(overlay_button(action, ButtonVariant::Outline, {
-                                    let for_action = for_action;
-                                    move || for_action(&row.get().0)
-                                }))
+                                v.child(overlay_button(
+                                    locale::text(action),
+                                    ButtonVariant::Outline,
+                                    {
+                                        let for_action = for_action;
+                                        move || for_action(&row.get().0)
+                                    },
+                                ))
                             })
                             .child(
                                 view()

@@ -3,7 +3,8 @@
 //! section's step buttons, the way an assistive technology's increment and
 //! decrement do.
 
-use super::{ButtonVariant, caption, overlay_button, status_line};
+use super::{ButtonVariant, Said, caption, overlay_button, said_line};
+use crate::store::locale;
 use nsh_base::{h_resizable, resizable_panel, theme};
 use nsh_core::prelude::*;
 
@@ -19,13 +20,13 @@ fn lane(title: &'static str, note: &'static str) -> impl IntoElement {
         .bg(move || theme().muted.opacity(0.35))
         .overflow_hidden()
         .child(
-            text(title)
+            text(locale::text(title))
                 .text_sm()
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(move || theme().foreground),
         )
         .child(
-            text(note)
+            text(locale::text(note))
                 .text_xs()
                 .text_color(move || theme().muted_foreground),
         )
@@ -36,7 +37,7 @@ pub(crate) fn panels_section() -> impl IntoElement {
     // The sizes the group reports and the buttons write: one value, so a
     // drag and the keyboard agree.
     let sizes = signal(vec![px(200.0), px(0.0)]);
-    let status = signal("Drag the divider, or step it by 10 pt.".to_owned());
+    let status = signal(Said::of("overlays.panels.start"));
     view()
         .flex_col()
         .gap_3()
@@ -45,26 +46,36 @@ pub(crate) fn panels_section() -> impl IntoElement {
                 .flex_row()
                 .flex_wrap()
                 .gap_2()
-                .child(
-                    overlay_button("Wider", ButtonVariant::Outline, {
-                                                move || {
+                .child(overlay_button(
+                    locale::text("overlays.panels.wider"),
+                    ButtonVariant::Outline,
+                    {
+                        move || {
                             sizes.update(|s| {
                                 s[0] = px((s[0].0 + 40.0).clamp(120.0, 560.0));
                             });
-                            status.set(format!("First panel at {} pt", sizes.get()[0].0 as i32));
+                            status.set(Said::with(
+                                "overlays.panels.first_at",
+                                (sizes.get()[0].0 as i32).to_string(),
+                            ));
                         }
-                    })                    ,
-                )
-                .child(
-                    overlay_button("Narrower", ButtonVariant::Outline, {
-                                                move || {
+                    },
+                ))
+                .child(overlay_button(
+                    locale::text("overlays.panels.narrower"),
+                    ButtonVariant::Outline,
+                    {
+                        move || {
                             sizes.update(|s| {
                                 s[0] = px((s[0].0 - 40.0).clamp(120.0, 560.0));
                             });
-                            status.set(format!("First panel at {} pt", sizes.get()[0].0 as i32));
+                            status.set(Said::with(
+                                "overlays.panels.first_at",
+                                (sizes.get()[0].0 as i32).to_string(),
+                            ));
                         }
-                    })                    ,
-                ),
+                    },
+                )),
         )
         .child(
             h_resizable()
@@ -84,7 +95,7 @@ pub(crate) fn panels_section() -> impl IntoElement {
                         .opacity(0.5)
                 })
                 .on_resize({
-                                                            move |next: &Vec<Points>| {
+                    move |next: &Vec<Points>| {
                         if let Some(first) = next.first() {
                             sizes.update(|s| s[0] = *first);
                         }
@@ -92,7 +103,7 @@ pub(crate) fn panels_section() -> impl IntoElement {
                             .iter()
                             .map(|size| format!("{}", size.0 as i32))
                             .collect();
-                        status.set(format!("Resized to [{}] pt", widths.join(", ")));
+                        status.set(Said::with("overlays.panels.resized", widths.join(", ")));
                     }
                 })
                 .child(
@@ -100,15 +111,16 @@ pub(crate) fn panels_section() -> impl IntoElement {
                         .size(move || Some(sizes.get()[0]))
                         .min_size(px(120.0))
                         .max_size(px(560.0))
-                        .child(lane("Explorer", "The files of the workspace.")),
+                        .child(lane(
+                            "overlays.panels.explorer",
+                            "overlays.panels.explorer_note",
+                        )),
                 )
-                .child(
-                    resizable_panel()
-                        .child(lane("Viewer", "Takes the rest of the row.")),
-                ),
+                .child(resizable_panel().child(lane(
+                    "overlays.panels.viewer",
+                    "overlays.panels.viewer_note",
+                ))),
         )
-        .child(caption(
-            "Handles are adjustable for screen readers: one increment or decrement moves a panel 10 points.",
-        ))
-        .child(status_line({ let s = status; move || s.get() }))
+        .child(caption(locale::text("overlays.panels.note")))
+        .child(said_line(status))
 }

@@ -2,8 +2,10 @@
 //! app styles, and the system's alerts answering a real destructive flow.
 
 use super::{
-    ButtonVariant, caption, overlay_button, overlay_switch, scrim, status_line, text_field,
+    ButtonVariant, Said, caption, overlay_button, overlay_switch, said_line, scrim, status_line,
+    text_field, tr,
 };
+use crate::store::locale;
 use nsh_base::{alert_dialog, dialog, theme};
 use nsh_core::prelude::*;
 
@@ -53,12 +55,12 @@ pub(crate) fn dialog_section() -> impl IntoElement {
     let escape_closes = signal(true);
     let name = signal("release-notes.md".to_owned());
     let draft = signal(String::new());
-    let status = signal("Closed".to_owned());
-    let focus_note = signal("Focus: page".to_owned());
+    let status = signal(Said::of("overlays.status.closed"));
+    let focus_note = signal(Said::of("overlays.dialog.focus_page"));
     let trigger_ref = element_ref();
     // Focus watches live while the page does, on whatever carries the ref.
-    trigger_ref.on_focus_in(move || focus_note.set("Focus: rename trigger".to_owned()));
-    trigger_ref.on_focus_out(move || focus_note.set("Focus: elsewhere".to_owned()));
+    trigger_ref.on_focus_in(move || focus_note.set(Said::of("overlays.dialog.focus_trigger")));
+    trigger_ref.on_focus_out(move || focus_note.set(Said::of("overlays.dialog.focus_elsewhere")));
     let open_dialog = move || {
         draft.set(name.get_untracked());
         open.set(true);
@@ -78,10 +80,14 @@ pub(crate) fn dialog_section() -> impl IntoElement {
                 .gap_3()
                 .flex_wrap()
                 .child(
-                    overlay_button("Rename file…", ButtonVariant::Outline, move || {
-                        status.set("Opened".to_owned());
-                        open_dialog();
-                    })
+                    overlay_button(
+                        locale::text("overlays.dialog.open"),
+                        ButtonVariant::Outline,
+                        move || {
+                            status.set(Said::of("overlays.status.opened"));
+                            open_dialog();
+                        },
+                    )
                     .element_ref(&trigger_ref),
                 )
                 .child(
@@ -91,16 +97,17 @@ pub(crate) fn dialog_section() -> impl IntoElement {
                         .text_color(move || theme().muted_foreground),
                 ),
         )
-        .child(overlay_switch("Escape closes", escape_closes))
-        .child(caption(
-            "Escape, the back button and the scrim close it (when allowed); the dialog takes the focus while it is up.",
+        .child(overlay_switch(
+            "overlays.dialog.escape_closes",
+            escape_closes,
         ))
-        .child(status_line({ let s = status; move || s.get() }))
-        .child(status_line({ let s = focus_note; move || s.get() }))
+        .child(caption(locale::text("overlays.dialog.note")))
+        .child(said_line(status))
+        .child(said_line(focus_note))
         .child(when(open, move || {
-                        let save = move || {
+            let save = move || {
                 name.set(draft.get_untracked());
-                status.set(format!("Renamed to {}", draft.get_untracked()));
+                status.set(Said::with("overlays.dialog.renamed", draft.get_untracked()));
                 close();
             };
             dialog()
@@ -111,15 +118,15 @@ pub(crate) fn dialog_section() -> impl IntoElement {
                 .on_cancel(move || {
                     // Every attempt is reported; the flag decides.
                     if escape_closes.get_untracked() {
-                        status.set("Closed with Escape".to_owned());
+                        status.set(Said::of("overlays.dialog.closed_escape"));
                         close();
                     } else {
-                        status.set("Escape ignored (close_on_escape is off)".to_owned());
+                        status.set(Said::of("overlays.dialog.escape_ignored"));
                     }
                 })
                 .child(dialog_backdrop({
-                                        move || {
-                        status.set("Closed with the scrim".to_owned());
+                    move || {
+                        status.set(Said::of("overlays.dialog.closed_scrim"));
                         close();
                     }
                 }))
@@ -128,30 +135,39 @@ pub(crate) fn dialog_section() -> impl IntoElement {
                         .flex_col()
                         .gap_3()
                         .child(
-                            text("Rename file")
+                            text(locale::text("overlays.dialog.heading"))
                                 .text_lg()
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(move || theme().popover_foreground),
                         )
                         .child(
-                            text_field(draft, "File name").test_id("rename-field"),
+                            // The placeholder is fixed at build: the field is
+                            // rebuilt when the language changes.
+                            dynamic(move || {
+                                text_field(draft, tr("overlays.dialog.placeholder"))
+                                    .test_id("rename-field")
+                            }),
                         )
                         .child(
                             view()
                                 .flex_row()
                                 .justify_end()
                                 .gap_2()
-                                .child(
-                                    overlay_button("Cancel", ButtonVariant::Ghost, {
-                                                                                move || {
-                                            status.set("Closed with Cancel".to_owned());
+                                .child(overlay_button(
+                                    locale::text("overlays.cancel"),
+                                    ButtonVariant::Ghost,
+                                    {
+                                        move || {
+                                            status.set(Said::of("overlays.dialog.closed_cancel"));
                                             close();
                                         }
-                                    })                                    ,
-                                )
-                                .child(
-                                    overlay_button("Save", ButtonVariant::Primary, save)                                        ,
-                                ),
+                                    },
+                                ))
+                                .child(overlay_button(
+                                    locale::text("overlays.save"),
+                                    ButtonVariant::Primary,
+                                    save,
+                                )),
                         ),
                 ))
         }))
@@ -161,34 +177,35 @@ pub(crate) fn dialog_section() -> impl IntoElement {
 /// draft is destructive and named, and the answer lands in data.
 pub(crate) fn alert_section() -> impl IntoElement {
     let draft_exists = signal(true);
-    let last_answer = signal("No alert yet".to_owned());
+    let last_answer = signal(Said::of("overlays.alert.none"));
     let ask = move |is_sheet: bool| {
+        // The system draws the alert once: its text is read as it opens.
         let mut options = alert_dialog()
-            .title("Delete “Release notes” draft?")
-            .description("The draft is kept on this device only. This cannot be undone.")
-            .cancel("cancel", "Cancel");
+            .title(tr("overlays.alert.question"))
+            .description(tr("overlays.alert.detail"))
+            .cancel("cancel", tr("overlays.cancel"));
         options = if is_sheet {
             options
-                .action("duplicate", "Duplicate first")
-                .destructive("delete", "Delete draft")
+                .action("duplicate", tr("overlays.alert.duplicate"))
+                .destructive("delete", tr("overlays.alert.delete"))
                 .action_sheet()
         } else {
-            options.destructive("delete", "Delete draft")
+            options.destructive("delete", tr("overlays.alert.delete"))
         };
         spawn(async move {
             match options.show().await {
                 Ok(result) => match result.action.as_deref() {
                     Some("delete") => {
                         draft_exists.set(false);
-                        last_answer.set("Deleted the draft".to_owned());
+                        last_answer.set(Said::of("overlays.alert.deleted"));
                     }
                     Some("duplicate") => {
-                        last_answer.set("Duplicated instead".to_owned());
+                        last_answer.set(Said::of("overlays.alert.duplicated"));
                     }
-                    Some(_) => last_answer.set("Kept the draft".to_owned()),
-                    None => last_answer.set("Dismissed without a choice".to_owned()),
+                    Some(_) => last_answer.set(Said::of("overlays.alert.kept")),
+                    None => last_answer.set(Said::of("overlays.alert.dismissed")),
                 },
-                Err(err) => last_answer.set(format!("Alert failed: {err}")),
+                Err(err) => last_answer.set(Said::with("overlays.alert.failed", err.to_string())),
             }
         });
     };
@@ -201,25 +218,27 @@ pub(crate) fn alert_section() -> impl IntoElement {
                 .flex_wrap()
                 .gap_2()
                 .child(
-                    overlay_button("Delete draft…", ButtonVariant::Destructive, move || {
-                        ask(false)
-                    })
+                    overlay_button(
+                        locale::text("overlays.alert.open"),
+                        ButtonVariant::Destructive,
+                        move || ask(false),
+                    )
                     .disabled_style(|s| s.opacity(0.4))
                     .disabled(move || !draft_exists.get()),
                 )
-                .child(
-                    overlay_button("Share options…", ButtonVariant::Outline, move || ask(true)),
-                ),
+                .child(overlay_button(
+                    locale::text("overlays.alert.share"),
+                    ButtonVariant::Outline,
+                    move || ask(true),
+                )),
         )
-        .child(caption(
-            "The platform draws the alert (an action sheet for Share options); the answer reaches the app's data.",
-        ))
-        .child(status_line({ let s = last_answer; move || s.get() }))
+        .child(caption(locale::text("overlays.alert.note")))
+        .child(said_line(last_answer))
         .child(status_line(move || {
             if draft_exists.get() {
-                "Draft: kept".to_owned()
+                tr("overlays.alert.draft_kept")
             } else {
-                "Draft: deleted".to_owned()
+                tr("overlays.alert.draft_deleted")
             }
         }))
 }
