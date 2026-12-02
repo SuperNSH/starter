@@ -1,0 +1,4 @@
+# NSH's web build takes entropy from the browser through getrandom's custom
+# backend (`nsh-js` provides it); plain cargo builds for wasm select the same.
+[target.wasm32-unknown-unknown]
+rustflags = ["--cfg", 'getrandom_backend="custom"']
