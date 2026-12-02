@@ -473,3 +473,5 @@ mod marks;
 mod navigator;
 #[path = "gallery/reading.rs"]
 mod reading;
+#[path = "gallery/tables.rs"]
+mod tables;

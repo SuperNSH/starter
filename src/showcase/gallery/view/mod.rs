@@ -139,6 +139,16 @@ fn sections(
             stream_section,
         ),
         entry(
+            "Sectioned list",
+            "list section search lazy load more companies sticky",
+            company_list_section,
+        ),
+        entry(
+            "Trees and tables",
+            "tree keyboard table bordered caption footer invoices",
+            tables_more_section,
+        ),
+        entry(
             "Progress and spinners",
             "circular ring spinner loading button progress",
             rings_section,
@@ -264,6 +274,7 @@ pub fn gallery_page() -> impl IntoElement {
 mod basics;
 mod button_groups;
 mod code_editor;
+mod company_list;
 mod focus_trap;
 mod icons_labels;
 mod input_groups;
@@ -281,6 +292,7 @@ mod rings;
 mod stepper;
 mod stream;
 mod surfaces;
+mod tables_more;
 mod text_more;
 mod theme_tokens;
 mod tokens;
@@ -289,6 +301,7 @@ mod toolbar;
 use basics::*;
 use button_groups::*;
 use code_editor::*;
+use company_list::*;
 use focus_trap::*;
 use icons_labels::*;
 use input_groups::*;
@@ -304,6 +317,7 @@ use ratings::*;
 use rings::*;
 use stream::*;
 use surfaces::*;
+use tables_more::*;
 use text_more::*;
 use theme_tokens::*;
 use tokens::*;
