@@ -8,10 +8,11 @@ use nsh_core::prelude::*;
 use nsh_query::{Query, QueryStatus, RetryPolicy, use_query_manual_opts};
 
 use super::api::LabError;
-use super::parts::{self, action, actions, key, lab_card, note, readout, status_badge};
+use super::parts::{self, action, actions, key, lab_card, note, readout, status_badge, tf, tr};
 use crate::services::http;
 
-/// The endpoints the card fetches: its button, the button's name, the URL.
+/// The endpoints the card fetches: its button (a method and a format,
+/// untranslated), the button's name, the URL.
 const ENDPOINTS: [(&str, &str, &str); 3] = [
     ("GET JSON", "Fetch JSON", "https://httpbin.org/json"),
     ("GET UUID", "Fetch a UUID", "https://httpbin.org/uuid"),
@@ -76,8 +77,8 @@ pub fn http_card() -> impl IntoElement {
     );
     lab_card(
         "query_lab-http",
-        "Real HTTP",
-        "A query over the app's HTTP seam to httpbin.org: status, size and the JSON it answered.",
+        "query_lab.http.title",
+        "query_lab.http.note",
     )
     .child(
         view()
@@ -90,10 +91,14 @@ pub fn http_card() -> impl IntoElement {
     .child(readout("query_lab-http-result", move || {
         match (query.data(), query.error()) {
             (_, Some(error)) if query.status() == QueryStatus::Failure => {
-                format!("Failed: {}", error.0)
+                tf!("query_lab.http.failed", error = error.0)
             }
-            (Some(done), _) => format!("HTTP {} · {} bytes", done.status, done.bytes),
-            _ => "Not fetched yet".to_owned(),
+            (Some(done), _) => tf!(
+                "query_lab.http.answer",
+                status = done.status,
+                bytes = done.bytes
+            ),
+            _ => tr("query_lab.http.not_fetched"),
         }
     }))
     .child(

@@ -7,7 +7,10 @@ use nsh_core::prelude::*;
 use nsh_query::{Query, query_client, use_query_with};
 
 use super::api::{self, LabError};
-use super::parts::{self, Clock, action, actions, key, lab_card, note, readout, status_badge};
+use super::parts::{
+    self, Clock, action, actions, key, lab_card, note, readout, status_badge, tf, tr,
+};
+use crate::store::locale;
 use crate::ui;
 
 /// The stale times to pick from, in seconds.
@@ -36,7 +39,11 @@ fn clock_observer(clock: Clock, stale: u64) -> AnyElement {
                     clock.now();
                     let fresh = query.data().is_some() && !query.is_stale();
                     ui::layout::badge(
-                        if fresh { "fresh" } else { "stale" },
+                        locale::text(if fresh {
+                            "query_lab.fresh"
+                        } else {
+                            "query_lab.stale"
+                        }),
                         if fresh {
                             ui::layout::BadgeTone::Success
                         } else {
@@ -47,21 +54,29 @@ fn clock_observer(clock: Clock, stale: u64) -> AnyElement {
         )
         .child(readout("query_lab-clock-read", move || {
             match query.data() {
-                Some((read, _)) => format!("Server read #{read}"),
-                None => "Nothing loaded yet".to_owned(),
+                Some((read, _)) => tf!("query_lab.stale_card.read", n = read),
+                None => tr("query_lab.stale_card.nothing"),
             }
         }))
         .child(note(move || {
-            format!(
-                "Loaded {}",
-                parts::age(clock.now(), query.data_updated_at())
+            tf!(
+                "query_lab.stale_card.loaded",
+                age = parts::age(clock.now(), query.data_updated_at())
             )
         }))
         .child(actions([
-            action("Refetch", "Refetch clock", false, move || query.refetch()),
-            action("Invalidate", "Invalidate clock", false, move || {
-                query_client().invalidate(stale_key(stale))
-            }),
+            action(
+                locale::text("query_lab.refetch"),
+                "Refetch clock",
+                false,
+                move || query.refetch(),
+            ),
+            action(
+                locale::text("query_lab.invalidate"),
+                "Invalidate clock",
+                false,
+                move || query_client().invalidate(stale_key(stale)),
+            ),
         ]))
         .into_element()
 }
@@ -73,8 +88,8 @@ pub fn stale_card(clock: Clock) -> impl IntoElement {
     let server = api::server();
     lab_card(
         "query_lab-stale",
-        "Stale time and refetch",
-        "Fresh data serves a mount from the cache; stale data loads again.",
+        "query_lab.stale_card.title",
+        "query_lab.stale_card.note",
     )
     .child(
         view()
@@ -82,7 +97,7 @@ pub fn stale_card(clock: Clock) -> impl IntoElement {
             .flex_wrap()
             .items_center()
             .gap_2()
-            .child(note(|| "Stale after".to_owned()))
+            .child(note(|| tr("query_lab.stale_card.after")))
             .children(STALE.map(|(secs, label)| {
                 ui::button::choice_button(
                     label,
@@ -94,7 +109,7 @@ pub fn stale_card(clock: Clock) -> impl IntoElement {
             })),
     )
     .child(ui::controls::switch_row_with(
-        "Observer mounted",
+        locale::text("query_lab.stale_card.mounted"),
         move || mounted.get(),
         move |on| mounted.set(on),
         "Observer mounted",
@@ -105,15 +120,14 @@ pub fn stale_card(clock: Clock) -> impl IntoElement {
             if on {
                 clock_observer(clock, secs)
             } else {
-                note(|| "Unmounted: the entry stays cached until its gc time.".to_owned())
-                    .into_element()
+                note(|| tr("query_lab.stale_card.unmounted")).into_element()
             }
         })
     }))
     .child(note(move || {
-        format!(
-            "The server served {} clock reads",
-            server.with(|s| s.snapshots)
+        tf!(
+            "query_lab.stale_card.served",
+            n = server.with(|s| s.snapshots)
         )
     }))
 }
@@ -130,8 +144,12 @@ fn poller(every: Option<u64>) -> AnyElement {
     let query: Query<(u64, f64), LabError> =
         use_query_with(key(["poll"]), options, |_| api::poll());
     readout("query_lab-poll-value", move || match query.data() {
-        Some((n, price)) => format!("Poll #{n}: {price:.2}"),
-        None => "Waiting for the first poll".to_owned(),
+        Some((n, price)) => tf!(
+            "query_lab.polling.value",
+            n = n,
+            price = format!("{price:.2}")
+        ),
+        None => tr("query_lab.polling.waiting"),
     })
     .into_element()
 }
@@ -143,11 +161,11 @@ pub fn polling_card() -> impl IntoElement {
     let server = api::server();
     lab_card(
         "query_lab-polling",
-        "Polling",
-        "A refetch interval while observed; off, the query loads only on mount.",
+        "query_lab.polling.title",
+        "query_lab.polling.note",
     )
     .child(ui::controls::switch_row_with(
-        "Polling",
+        locale::text("query_lab.polling.title"),
         move || on.get(),
         move |next| on.set(next),
         "Polling",
@@ -157,7 +175,7 @@ pub fn polling_card() -> impl IntoElement {
             .flex_row()
             .items_center()
             .gap_2()
-            .child(note(|| "Every".to_owned()))
+            .child(note(|| tr("query_lab.polling.every")))
             .children([(1_u64, "1 s"), (3, "3 s")].map(|(secs, label)| {
                 ui::button::choice_button(
                     label,
@@ -173,6 +191,6 @@ pub fn polling_card() -> impl IntoElement {
         untracked(|| poller(interval))
     }))
     .child(note(move || {
-        format!("The server answered {} polls", server.with(|s| s.polls))
+        tf!("query_lab.polling.answered", n = server.with(|s| s.polls))
     }))
 }

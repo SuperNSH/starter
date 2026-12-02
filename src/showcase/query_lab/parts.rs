@@ -7,7 +7,23 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 use nsh_query::{QueryKey, QueryOptions, QueryStatus, RetryPolicy};
 
+use crate::store::locale;
 use crate::ui::{self, button::ButtonSize, button::ButtonVariant, layout::BadgeTone};
+
+/// `t!` with arguments, tracked so a binding using it redraws when the
+/// language changes: `tf!("query_lab.page", n = 2)`.
+macro_rules! tf {
+    ($key:expr $(, $name:ident = $value:expr)* $(,)?) => {{
+        $crate::store::locale::app_locale();
+        rust_i18n::t!($key $(, $name = $value)*).to_string()
+    }};
+}
+pub(crate) use tf;
+
+/// The string under `key` in the current language. Tracked.
+pub fn tr(key: &'static str) -> String {
+    locale::text(key)()
+}
 
 /// The engine's clock in milliseconds, ticking once a second so ages and
 /// freshness verdicts follow it; the queries' own stamps use the same one.
@@ -37,12 +53,13 @@ fn now_ms() -> u64 {
     nsh_core::time::unix_ms() as u64
 }
 
-/// How long ago `at_ms` was, for reading: `4 s ago`.
+/// How long ago `at_ms` was, for reading: `4 s ago`. Untracked: the line
+/// it goes into reads the language.
 pub fn age(now: u64, at_ms: u64) -> String {
     if at_ms == 0 {
-        return "never".to_owned();
+        return rust_i18n::t!("query_lab.never").to_string();
     }
-    format!("{} s ago", now.saturating_sub(at_ms) / 1000)
+    rust_i18n::t!("query_lab.ago", s = now.saturating_sub(at_ms) / 1000).to_string()
 }
 
 /// A lab key: `lab` and the parts after it.
@@ -58,8 +75,9 @@ pub fn options() -> QueryOptions {
         .retry(RetryPolicy::no_retries())
 }
 
-/// One feature's card: its title, what it shows, then the caller's children.
-/// It shares a wrapping row: about 340 points, growing to fill the row.
+/// One feature's card: its title, what it shows (both string keys), then
+/// the caller's children. It shares a wrapping row: about 340 points,
+/// growing to fill the row.
 pub fn lab_card(id: &'static str, title: &'static str, note: &'static str) -> View {
     ui::layout::card()
         .test_id(id)
@@ -69,8 +87,8 @@ pub fn lab_card(id: &'static str, title: &'static str, note: &'static str) -> Vi
         .child(
             view()
                 .gap_1()
-                .child(ui::text::section_title(title))
-                .child(ui::text::muted(note)),
+                .child(ui::text::section_title(locale::text(title)))
+                .child(ui::text::muted(locale::text(note))),
         )
 }
 
@@ -86,7 +104,7 @@ pub fn actions(items: impl IntoIterator<Item = AnyElement>) -> impl IntoElement 
 
 /// A quiet action button; `name` is what tests and screen readers use.
 pub fn action(
-    label: &'static str,
+    label: impl IntoReactive<SharedString>,
     name: &'static str,
     disabled: impl IntoReactive<bool>,
     run: impl Fn() + 'static,
@@ -130,7 +148,15 @@ pub fn status_badge(status: impl Fn() -> QueryStatus + Copy + 'static) -> impl I
             QueryStatus::Cancelled => BadgeTone::Warning,
             QueryStatus::Idle => BadgeTone::Neutral,
         };
-        ui::layout::badge(status.label(), tone)
+        let key = match status {
+            QueryStatus::Idle => "query_lab.status.idle",
+            QueryStatus::LoadingEmpty => "query_lab.status.loading_empty",
+            QueryStatus::LoadingWithData => "query_lab.status.loading_with_data",
+            QueryStatus::Success => "query_lab.status.success",
+            QueryStatus::Failure => "query_lab.status.failure",
+            QueryStatus::Cancelled => "query_lab.status.cancelled",
+        };
+        ui::layout::badge(locale::text(key), tone)
     })
 }
 
