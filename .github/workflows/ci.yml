@@ -345,7 +345,7 @@ jobs:
         run: |
           abi=""
           [ "${{ matrix.target }}" = android ] && abi="--abi arm64-v8a"
-          nsh package --target ${{ matrix.target }} $abi --app-version 0.1.0 --build ${{ github.run_number }} --out "$RUNNER_TEMP/out"
+          nsh package --target ${{ matrix.target }} $abi --app-version 1.0.0 --build ${{ github.run_number }} --out "$RUNNER_TEMP/out"
       - name: Name the build
         shell: bash
         run: |
