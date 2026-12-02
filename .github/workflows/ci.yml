@@ -211,6 +211,14 @@ jobs:
         # target (`nsh test tests/vision/<file> --target macos`) and a model to review them. Headless
         # runs fail there by design, so only tests/smoke/app.test.tsx and tests/smoke/pages.test.tsx run; each run also does cargo test.
         run: |
+          sidebar="$(sed -n '/^pub const SIDEBAR/,/^];/p' src/showcase/mod.rs | grep -o 'Route::[A-Za-z]*' | sed 's/Route:://; s/\([a-z0-9]\)\([A-Z]\)/\1_\2/g' | tr 'A-Z' 'a-z' | sort)"
+          pages="$(sed -n '/^const PAGES/,/^];/p' tests/smoke/pages.test.tsx | grep -o 'id: "page-[a-z_]*"' | sed 's/id: "page-//; s/"//' | sort)"
+          missing="$(comm -23 <(echo "$sidebar") <(echo "$pages"))"
+          if [ -n "$missing" ]; then
+            echo "PAGES in tests/smoke/pages.test.tsx lacks the sidebar pages:"
+            echo "$missing"
+            exit 1
+          fi
           nsh check
           nsh build 2>&1 | tee build.log
           ! grep -i warn build.log
@@ -224,6 +232,51 @@ jobs:
           nsh build 2>&1 | tee build.log
           ! grep -i warn build.log
           nsh test
+
+  target-smoke:
+    name: smoke (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: web }
+          - { os: macos-latest, target: macos }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch the sibling libraries
+        shell: bash
+        run: tools/ci/fetch-siblings.sh
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target == 'web' && 'wasm32-unknown-unknown' || '' }}
+      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed # v1
+        with:
+          version: v2.0.0
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: smoke-${{ matrix.target }}
+          cache-key-prefix: kache-smoke-${{ matrix.target }}
+          save-cache: ${{ github.ref == 'refs/heads/master' }}
+          pr-comment: false
+      - name: Install the wasm-bindgen CLI that NSH's web runtime needs
+        if: matrix.target == 'web'
+        uses: taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2 # v2.90.2
+        with:
+          tool: wasm-bindgen@0.2.129
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+      - name: Install NSH
+        env:
+          NSH_VERSION: v0.8.0
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Every page opens on the ${{ matrix.target }} target
+        run: nsh test --target ${{ matrix.target }} tests/smoke/pages.test.tsx
 
   demo:
     name: demo (${{ matrix.name }})

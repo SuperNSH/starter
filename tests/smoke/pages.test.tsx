@@ -12,6 +12,7 @@ import type { App } from "nsh/test";
 // (src/pages/mod.rs names the same pages).
 const PAGES: Array<{ id: string; marker: string }> = [
   { id: "page-gallery", marker: "text:Native controls" },
+  { id: "page-native_vs_app", marker: "id:native-scroll" },
   { id: "page-forms", marker: "text:Sign up" },
   { id: "page-data", marker: "text:Shipping a Rust shell" },
   { id: "page-data_item", marker: "text:Add a comment" },
