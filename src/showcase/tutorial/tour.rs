@@ -1,7 +1,10 @@
 //! The tour's content and its pure parts: the steps, the step machine,
 //! and the geometry of the spotlight and the callout.
 
-/// One stop of the tour: the target it spotlights and what it says.
+use rust_i18n::t;
+
+/// One stop of the tour: the target it spotlights and what it says (as
+/// string keys).
 pub struct Step {
     /// The target's index in [`TARGETS`].
     pub target: usize,
@@ -23,33 +26,33 @@ pub const TARGETS: [&str; 6] = [
 pub const STEPS: [Step; 6] = [
     Step {
         target: 0,
-        title: "Search everything",
-        body: "Type a customer, an order or a metric name to jump straight to it.",
+        title: "tutorial.step.search.title",
+        body: "tutorial.step.search.body",
     },
     Step {
         target: 1,
-        title: "Pick a time range",
-        body: "Every number and chart on the page follows the range chosen here.",
+        title: "tutorial.step.range.title",
+        body: "tutorial.step.range.body",
     },
     Step {
         target: 2,
-        title: "Read the headline numbers",
-        body: "Each card shows a total and its change against the previous range.",
+        title: "tutorial.step.metrics.title",
+        body: "tutorial.step.metrics.body",
     },
     Step {
         target: 3,
-        title: "Spot the trend",
-        body: "Bars are days of the range; the tallest one is your best day.",
+        title: "tutorial.step.chart.title",
+        body: "tutorial.step.chart.body",
     },
     Step {
         target: 4,
-        title: "Narrow it down",
-        body: "Filters apply to the whole dashboard; Export saves what you see.",
+        title: "tutorial.step.filters.title",
+        body: "tutorial.step.filters.body",
     },
     Step {
         target: 5,
-        title: "Come back any time",
-        body: "Restart the tour from here whenever you want a refresher.",
+        title: "tutorial.step.restart.title",
+        body: "tutorial.step.restart.body",
     },
 ];
 
@@ -89,9 +92,9 @@ impl Progress {
         }
     }
 
-    /// "Step 2 of 6".
+    /// "Step 2 of 6", in the current language.
     pub fn label(&self) -> String {
-        format!("Step {} of {}", self.at + 1, self.total)
+        t!("tutorial.progress", n = self.at + 1, total = self.total).to_string()
     }
 }
 

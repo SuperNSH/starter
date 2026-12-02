@@ -6,6 +6,7 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::log::Log;
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     layout, text,
@@ -21,10 +22,10 @@ pub fn render_trigger(broken: Signal<bool>) -> impl IntoElement {
                 !broken.get(),
                 "the page's layout read a section that does not exist"
             );
-            "The page renders.".to_owned()
+            locale::text("errors.render.ok")()
         }))
         .child(view().flex_row().child(button_with(
-            "Break the page",
+            locale::text("errors.render.break"),
             ButtonVariant::Danger,
             ButtonSize::Medium,
             false,
@@ -58,14 +59,14 @@ fn error_page(why: String, reload: impl Fn() + 'static) -> impl IntoElement {
             .items_center()
             .gap_3()
             .child(
-                text("This page could not render")
+                text(locale::text("errors.render.failed"))
                     .text_lg()
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(move || theme().destructive),
             )
             .child(text::muted(why))
             .child(button_with(
-                "Reload page",
+                locale::text("errors.render.reload"),
                 ButtonVariant::Primary,
                 ButtonSize::Medium,
                 false,

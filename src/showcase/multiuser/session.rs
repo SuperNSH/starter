@@ -48,19 +48,6 @@ impl Tool {
         Tool::Connect,
         Tool::Delete,
     ];
-
-    pub fn name(self) -> &'static str {
-        match self {
-            Tool::Select => "Select",
-            Tool::Move => "Move",
-            Tool::Note => "Note",
-            Tool::Rect => "Rect",
-            Tool::Ellipse => "Ellipse",
-            Tool::Pen => "Pen",
-            Tool::Connect => "Connect",
-            Tool::Delete => "Delete",
-        }
-    }
 }
 
 /// An op as the local replica merged it, with its author's name and

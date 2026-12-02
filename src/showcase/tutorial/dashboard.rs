@@ -7,9 +7,10 @@ use nsh_core::prelude::*;
 
 use super::state::Tour;
 use super::tour::TARGETS;
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
-    controls::switch_row,
+    controls::switch_row_with,
     field::text_field,
     layout::{card, section},
     table::table_of,
@@ -33,7 +34,7 @@ pub fn dashboard(tour: Tour) -> impl IntoElement {
         .child(target(
             tour,
             0,
-            text_field(query, "Search customers, orders, metrics"),
+            text_field(query, locale::text("tutorial.search")()),
         ))
         .child(target(
             tour,
@@ -48,16 +49,20 @@ pub fn dashboard(tour: Tour) -> impl IntoElement {
                 .flex_wrap()
                 .gap_3()
                 .child(metric(
-                    "Revenue",
+                    "tutorial.metric.revenue",
                     move || format!("${:.1}k", 38.3 * scale()),
                     "+12%",
                 ))
                 .child(metric(
-                    "Active users",
+                    "tutorial.metric.users",
                     move || format!("{}", (1284.0 * scale().sqrt()) as u32),
                     "+4%",
                 ))
-                .child(metric("Churn", move || "2.1%".to_owned(), "-0.3 pt")),
+                .child(metric(
+                    "tutorial.metric.churn",
+                    move || "2.1%".to_owned(),
+                    "-0.3 pt",
+                )),
         ))
         .child(target(tour, 3, chart(move || range.get())))
         .child(target(
@@ -69,18 +74,23 @@ pub fn dashboard(tour: Tour) -> impl IntoElement {
                 .items_center()
                 .justify_between()
                 .gap_3()
-                .child(switch_row("Only active customers", active))
+                .child(switch_row_with(
+                    locale::text("tutorial.only_active"),
+                    active,
+                    move |next| active.set(next),
+                    "Only active customers",
+                ))
                 .child(button_with(
-                    "Export",
+                    locale::text("tutorial.export"),
                     ButtonVariant::Outline,
                     ButtonSize::Medium,
                     false,
                     Some("Export the dashboard"),
-                    || crate::ui::toast::notify("Dashboard exported"),
+                    || crate::ui::toast::notify(locale::text("tutorial.exported")()),
                 )),
         ))
         .child(section(
-            "Recent orders",
+            locale::text("tutorial.orders"),
             // The search and the switch the tour points at narrow these rows.
             dynamic(move || {
                 let rows = matching(&query.get(), active.get());
@@ -96,14 +106,14 @@ pub fn dashboard(tour: Tour) -> impl IntoElement {
                 .items_center()
                 .gap_3()
                 .child(button_with(
-                    "Restart tour",
+                    locale::text("tutorial.restart"),
                     ButtonVariant::Secondary,
                     ButtonSize::Medium,
                     false,
                     None,
                     move || tour.start(),
                 ))
-                .child(text::muted("Shows each part of this page again.")),
+                .child(text::muted(locale::text("tutorial.restart_note"))),
         ))
 }
 
@@ -116,6 +126,7 @@ fn target(tour: Tour, index: usize, child: impl IntoElement) -> impl IntoElement
         .child(child)
 }
 
+/// A headline number; `label` is its string key.
 fn metric(
     label: &'static str,
     value: impl Fn() -> String + 'static,
@@ -125,7 +136,7 @@ fn metric(
         .flex_1()
         .min_w(px(150.0))
         .gap_1()
-        .child(text::muted(label))
+        .child(text::muted(locale::text(label)))
         .child(
             text(value)
                 .text_xl()
@@ -145,7 +156,7 @@ fn chart(range: impl Fn() -> usize + Copy + 'static) -> impl IntoElement {
     let height = 140.0;
     card()
         .gap_3()
-        .child(text::section_title("Daily revenue"))
+        .child(text::section_title(locale::text("tutorial.chart")))
         .child(
             view()
                 .flex_row()

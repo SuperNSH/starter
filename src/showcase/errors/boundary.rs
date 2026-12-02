@@ -7,6 +7,7 @@ use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::log::Log;
+use crate::store::locale;
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     text,
@@ -40,9 +41,9 @@ fn price(fault: Fault) -> String {
 /// The section: the triggers and the guarded widget.
 pub fn boundary(log: Log) -> impl IntoElement {
     let fault = signal(Fault::None);
-    let trigger = move |label: &'static str, kind: Fault| {
+    let trigger = move |key: &'static str, kind: Fault| {
         button_with(
-            label,
+            locale::text(key),
             ButtonVariant::Danger,
             ButtonSize::Medium,
             move || fault.get() != Fault::None,
@@ -57,9 +58,9 @@ pub fn boundary(log: Log) -> impl IntoElement {
                 .flex_row()
                 .flex_wrap()
                 .gap_2()
-                .child(trigger("Crash the widget", Fault::MissingField))
-                .child(trigger("Divide by zero", Fault::DivideByZero))
-                .child(trigger("Index out of bounds", Fault::OutOfBounds)),
+                .child(trigger("errors.boundary.crash", Fault::MissingField))
+                .child(trigger("errors.boundary.divide", Fault::DivideByZero))
+                .child(trigger("errors.boundary.index", Fault::OutOfBounds)),
         )
         .child(catch_error(
             move || widget(fault),
@@ -102,14 +103,14 @@ fn fallback(why: String, reset: impl Fn() + 'static) -> impl IntoElement {
                 .min_w(px(200.0))
                 .gap_0p5()
                 .child(
-                    text("This part of the page failed.")
+                    text(locale::text("errors.boundary.failed"))
                         .text_sm()
                         .text_color(move || theme().destructive),
                 )
                 .child(text::muted(why)),
         )
         .child(button_with(
-            "Reset",
+            locale::text("errors.boundary.reset"),
             ButtonVariant::Outline,
             ButtonSize::Small,
             false,

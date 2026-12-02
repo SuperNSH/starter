@@ -3,9 +3,10 @@
 //! no data folder).
 
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::log::Log;
-use crate::store::crash;
+use crate::store::{crash, locale};
 use crate::ui::{
     button::{ButtonSize, ButtonVariant, button_with},
     text,
@@ -18,17 +19,18 @@ pub fn crash(log: Log) -> impl IntoElement {
     view()
         .gap_3()
         .child(text::muted(move || {
+            locale::app_locale();
             if cfg!(target_arch = "wasm32") {
-                "Not on the web: no threads and no data folder.".to_owned()
+                t!("errors.crash.web").to_string()
             } else {
                 match state.with(|s| s.reports.len()) {
-                    0 => "No crash reports on this device.".to_owned(),
-                    n => format!("{n} crash reports on this device (see Diagnostics)."),
+                    0 => t!("errors.crash.none").to_string(),
+                    n => t!("errors.crash.count", n = n).to_string(),
                 }
             }
         }))
         .child(view().flex_row().child(button_with(
-            "Trigger test panic",
+            locale::text("errors.crash.trigger"),
             ButtonVariant::Outline,
             ButtonSize::Medium,
             cfg!(target_arch = "wasm32"),

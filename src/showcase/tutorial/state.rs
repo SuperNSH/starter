@@ -2,6 +2,7 @@
 //! overlay, and whether the user asked not to see the tour again.
 
 use nsh_core::prelude::*;
+use rust_i18n::t;
 
 use super::tour::{Progress, Rect, STEPS};
 
@@ -58,7 +59,7 @@ impl Tour {
     pub fn next(&self) {
         match self.progress.get_untracked().map(Progress::next) {
             Some(Some(next)) => self.go(next),
-            Some(None) => self.close("Tour finished"),
+            Some(None) => self.close("tutorial.announce.finished"),
             None => {}
         }
     }
@@ -69,12 +70,13 @@ impl Tour {
         }
     }
 
-    /// Closes the tour (Skip, Escape, Finish) and says so.
-    pub fn close(&self, why: &str) {
+    /// Closes the tour (Skip, Escape, Finish) and says so: `why` is the
+    /// announcement's string key.
+    pub fn close(&self, why: &'static str) {
         if self.progress.get_untracked().is_some() {
             self.progress.set(None);
             self.spot.set(None);
-            announce_for_accessibility(why);
+            announce_for_accessibility(t!(why).to_string());
         }
     }
 
@@ -85,8 +87,8 @@ impl Tour {
         announce_for_accessibility(format!(
             "{}. {}: {}",
             progress.label(),
-            step.title,
-            step.body
+            t!(step.title),
+            t!(step.body)
         ));
         // The target comes into view first; its new place is measured
         // after (and again as the scroll moves it).
