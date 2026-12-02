@@ -35,6 +35,58 @@ pub struct Capability {
     pub name: SharedString,
     /// Whether `nsh.json` declares it. A host app may still grant less.
     pub declared: bool,
+    pub supported: bool,
+    pub enabled: bool,
+    pub degraded: bool,
+    pub reason: Option<&'static str>,
+}
+
+fn allowed(name: &str, access: &nsh_core::access::Access) -> Option<bool> {
+    let all = |f: fn(&nsh_core::access::Capabilities) -> bool| {
+        f(&access.declared) && access.granted.as_ref().is_none_or(f)
+    };
+    Some(match name {
+        "windows" => all(|c| c.windows.is_some()),
+        "network" => all(|c| !c.network.hosts.is_empty() || !c.network.http.is_empty() || !c.network.sockets.is_empty()),
+        "webview" => access.allows_webviews(),
+        "statusBar" => access.allows_status_bar(),
+        "clipboard" => access.allows_clipboard(),
+        "picker" => access.allows_picker(),
+        "share" => access.allows_share(),
+        "speech" => access.allows_speech(),
+        "notifications" => access.allows_notifications(),
+        "audio" => access.allows_audio(),
+        "application" => access.allows_application(),
+        "homeDir" => access.allows_home_dir(),
+        "openUrl" => all(|c| c.open_url.is_some()),
+        "process" => all(|c| !c.process.execute.is_empty() || c.process.exit),
+        "host" => all(|c| !c.host.is_empty()),
+        _ => return None,
+    })
+}
+
+fn entry(name: SharedString, known: bool) -> Capability {
+    let declared = declared(&name);
+    let runtime = nsh_core::element::access().and_then(|access| allowed(&name, &access));
+    let enabled = declared && runtime.unwrap_or(true);
+    let degraded = declared && !enabled;
+    let reason = if degraded {
+        Some("diagnostics.capabilities.reason_not_granted")
+    } else if !known {
+        Some("diagnostics.capabilities.reason_unknown")
+    } else if !declared {
+        Some("diagnostics.capabilities.reason_not_declared")
+    } else {
+        None
+    };
+    Capability {
+        name,
+        declared,
+        supported: known,
+        enabled,
+        degraded,
+        reason,
+    }
 }
 
 /// The app's `nsh.json`, read at compile time.
@@ -46,10 +98,7 @@ static MANIFEST: LazyLock<Option<serde_json::Value>> =
 pub fn registry() -> Vec<Capability> {
     let mut registry: Vec<Capability> = KNOWN_CAPABILITIES
         .iter()
-        .map(|name| Capability {
-            name: (*name).into(),
-            declared: declared(name),
-        })
+        .map(|name| entry((*name).into(), true))
         .collect();
     if let Some(extras) = MANIFEST
         .as_ref()
@@ -58,10 +107,7 @@ pub fn registry() -> Vec<Capability> {
     {
         for name in extras.keys() {
             if !KNOWN_CAPABILITIES.contains(&name.as_str()) {
-                registry.push(Capability {
-                    name: name.clone().into(),
-                    declared: true,
-                });
+                registry.push(entry(name.clone().into(), false));
             }
         }
     }

@@ -86,7 +86,17 @@ pub(super) fn capabilities_card() -> impl IntoElement {
         std::iter::once(section("diagnostics.capabilities.title").into_element()).chain(
             caps.into_iter().map(|cap| {
                 let name = cap.name.clone();
-                let declared = cap.declared;
+                let (enabled, degraded, supported) = (cap.enabled, cap.degraded, cap.supported);
+                let state = if degraded {
+                    "diagnostics.capabilities.degraded"
+                } else if enabled {
+                    "diagnostics.capabilities.enabled"
+                } else if !supported {
+                    "diagnostics.capabilities.unsupported"
+                } else {
+                    "diagnostics.capabilities.not_declared"
+                };
+                let reason = cap.reason.map(locale::text);
                 view()
                     .w_full()
                     .flex_row()
@@ -99,21 +109,22 @@ pub(super) fn capabilities_card() -> impl IntoElement {
                             .text_color(move || theme().foreground),
                     )
                     .child(
-                        text(locale::text(if declared {
-                            "diagnostics.capabilities.declared"
-                        } else {
-                            "diagnostics.capabilities.not_declared"
-                        }))
-                        .text_xs()
-                        // Undeclared is the safe default, not a fault:
-                        // only a declared one draws the eye.
-                        .text_color(move || {
-                            if declared {
-                                crate::ui::tokens::success()
-                            } else {
-                                theme().muted_foreground
-                            }
-                        }),
+                        text(move || reason.as_ref().map(|r| r()).unwrap_or_default())
+                            .text_xs()
+                            .text_color(move || theme().muted_foreground),
+                    )
+                    .child(
+                        text(locale::text(state))
+                            .text_xs()
+                            .text_color(move || {
+                                if degraded {
+                                    crate::ui::tokens::warning()
+                                } else if enabled {
+                                    crate::ui::tokens::success()
+                                } else {
+                                    theme().muted_foreground
+                                }
+                            }),
                     )
                     .into_element()
             }),
