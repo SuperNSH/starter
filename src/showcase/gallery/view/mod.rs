@@ -103,6 +103,26 @@ fn sections(
             toolbar_section,
         ),
         entry(
+            "Rating and sliders",
+            "rating stars range slider vertical logarithmic",
+            ratings_section,
+        ),
+        entry(
+            "Input groups and steps",
+            "input group prefix suffix addon stepper wizard steps",
+            input_groups_section,
+        ),
+        entry(
+            "Token input",
+            "token mention command composer reference",
+            tokens_section,
+        ),
+        entry(
+            "More pickers",
+            "combobox limit select group grouped",
+            pickers_more_section,
+        ),
+        entry(
             "Progress and spinners",
             "circular ring spinner loading button progress",
             rings_section,
@@ -228,6 +248,7 @@ pub fn gallery_page() -> impl IntoElement {
 mod basics;
 mod button_groups;
 mod icons_labels;
+mod input_groups;
 mod inputs;
 mod keys_tags;
 mod layout_parts;
@@ -236,14 +257,19 @@ mod markdown_view;
 mod media;
 mod messaging;
 mod navigator;
+mod pickers_more;
+mod ratings;
 mod rings;
+mod stepper;
 mod surfaces;
 mod theme_tokens;
+mod tokens;
 mod toolbar;
 
 use basics::*;
 use button_groups::*;
 use icons_labels::*;
+use input_groups::*;
 use inputs::*;
 use keys_tags::*;
 use layout_parts::*;
@@ -251,7 +277,10 @@ use loading::*;
 use markdown_view::*;
 use media::*;
 use messaging::*;
+use pickers_more::*;
+use ratings::*;
 use rings::*;
 use surfaces::*;
 use theme_tokens::*;
+use tokens::*;
 use toolbar::*;
