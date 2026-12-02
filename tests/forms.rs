@@ -196,6 +196,23 @@ fn errors_wait_for_submit_then_follow_edits() {
 }
 
 #[test]
+fn return_in_a_field_moves_on_instead_of_submitting() {
+    let mut app = start(seeded_storage(&[]));
+    app.type_text("id:signup-email", "not-an-email").unwrap();
+    app.clear_commands();
+    app.submit("id:signup-email").unwrap();
+    assert!(
+        !app.shows("That is not an email"),
+        "Return in the email field submitted the whole form"
+    );
+    assert!(
+        app.screen().sent(&nsh_core::Command::Focus),
+        "Return did not move on to the next field: {:?}",
+        app.screen().commands()
+    );
+}
+
+#[test]
 fn a_failed_submit_scrolls_the_first_failing_row_into_view() {
     let mut app = start(seeded_storage(&[]));
     app.wait_for("id:signup-email").unwrap();
