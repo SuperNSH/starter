@@ -267,9 +267,12 @@ fn the_oidc_flow_signs_in_with_pkce_and_revokes_on_sign_out() {
 
     app.press("role:button[Sign out]").unwrap();
     app.wait_for("id:sign_in-email").unwrap();
+    // The revoke leaves on a worker thread: a loaded CI runner (the
+    // new-app gate builds and tests while other jobs share the machine)
+    // took longer than 5 s, so the bound is generous.
     app.wait_until(
         "the refresh token is revoked",
-        Duration::from_secs(5),
+        Duration::from_secs(30),
         |_| {
             issuer()
                 .requests_to("https://id.example.com/revoke")
