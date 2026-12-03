@@ -1,13 +1,6 @@
 name: Cache cleanup
 
-# A closed pull request's caches (kache's, saved under refs/pull/<n>/merge) can never be read
-# again, but they count against the repository's 10 GB until GitHub evicts them, and eviction
-# starts with the oldest: master's. This deletes them as soon as the pull request closes.
-
 on:
-  # pull_request_target, not pull_request: a fork's pull_request token is read-only and cannot
-  # delete caches. No step checks out or runs the pull request's code; the script comes from
-  # the base branch.
   pull_request_target:
     types: [closed]
   workflow_dispatch:
@@ -35,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           sparse-checkout: tools/ci
           persist-credentials: false

@@ -1,10 +1,5 @@
 name: Release
 
-# A version tag (v1.2.0, equal to nsh.json's "version") builds every package with `nsh package`,
-# writes THIRD_PARTY_NOTICES.md, SHA256SUMS and, when the signing key is set, the signed update
-# manifest, and publishes them as the tag's GitHub Release. docs/releasing.md lists the secrets;
-# every one is optional, and a step whose secret is missing says so in the run's summary.
-
 on:
   push:
     tags: ["v*"]
@@ -39,7 +34,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - id: version
         env:
           RAW: ${{ inputs.version || github.ref_name }}
@@ -49,7 +44,6 @@ jobs:
           case "$version" in *-*) echo "prerelease=true" ;; *) echo "prerelease=false" ;; esac >> "$GITHUB_OUTPUT"
           echo "### Releasing $version" >> "$GITHUB_STEP_SUMMARY"
 
-  # A tag on a commit whose CI failed must not publish; CI runs on master's pushes.
   ci-passed:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -78,17 +72,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
-      - uses: taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2 # v2.90.2
+      - uses: taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2
         with:
           tool: cargo-about@0.9.3
       - run: |
           mkdir -p dist
           scripts/notices.sh dist/THIRD_PARTY_NOTICES.md
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: release-notices
           path: dist/THIRD_PARTY_NOTICES.md
@@ -103,7 +97,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Each desktop packages only on itself, for the runner's processor.
           - { os: macos-latest, target: macos, name: macos-aarch64 }
           - { os: macos-15-intel, target: macos, name: macos-x86_64 }
           - { os: ubuntu-latest, target: linux, name: linux-x86_64, flags: --format appimage }
@@ -111,15 +104,14 @@ jobs:
           - { os: windows-latest, target: windows, name: windows-x86_64 }
           - { os: windows-11-arm, target: windows, name: windows-aarch64 }
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch the sibling libraries
         shell: bash
         run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
-      # Reads the compiler outputs ci.yml's demo job saved on master; a release saves none.
-      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed # v1
+      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed
         with:
           version: v2.0.0
           cache-dir: ${{ runner.temp }}/kache
@@ -136,7 +128,6 @@ jobs:
             "https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-$(uname -m).AppImage"
           chmod +x "$RUNNER_TEMP/bin/appimagetool"
           echo "NSH_APPIMAGETOOL=$RUNNER_TEMP/bin/appimagetool" >> "$GITHUB_ENV"
-      # nsh package compiles <name>-setup.exe with ISCC when Inno Setup 6 is installed.
       - name: Install Inno Setup
         if: runner.os == 'Windows'
         shell: pwsh
@@ -215,7 +206,7 @@ jobs:
           zip="${zips[0]}"
           rm "$zip"
           ditto -c -k --keepParent "$app" "$zip"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: release-desktop-${{ matrix.name }}
           path: dist/*
@@ -226,14 +217,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch the sibling libraries
         run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
           targets: aarch64-linux-android,armv7-linux-androideabi
-      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed # v1
+      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed
         with:
           version: v2.0.0
           cache-dir: ${{ runner.temp }}/kache
@@ -269,7 +260,7 @@ jobs:
           scripts/release-package.sh android dist -- --abi arm64-v8a,armeabi-v7a "${sign[@]}"
           scripts/release-package.sh android dist -- --format aab "${sign[@]}"
           rm -f "$RUNNER_TEMP/release.jks"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: release-android
           path: dist/*
@@ -280,14 +271,14 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch the sibling libraries
         run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
           targets: aarch64-apple-ios,aarch64-apple-ios-sim
-      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed # v1
+      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed
         with:
           version: v2.0.0
           cache-dir: ${{ runner.temp }}/kache
@@ -325,7 +316,7 @@ jobs:
           security list-keychains -d user -s "$keychain" login.keychain-db
           rm "$RUNNER_TEMP/ios.p12"
           scripts/release-package.sh ios dist -- --sign "$IDENTITY" --profile "$RUNNER_TEMP/app.mobileprovision"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: release-ios
           path: dist/*
@@ -336,14 +327,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch the sibling libraries
         run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
           targets: wasm32-unknown-unknown
-      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed # v1
+      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed
         with:
           version: v2.0.0
           cache-dir: ${{ runner.temp }}/kache
@@ -352,7 +343,7 @@ jobs:
           save-cache: false
           pr-comment: false
       - name: Install the wasm-bindgen CLI that NSH's web runtime needs
-        uses: taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2 # v2.90.2
+        uses: taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2
         with:
           tool: wasm-bindgen@0.2.129
       - name: Install Linux packages
@@ -362,7 +353,7 @@ jobs:
           curl -fsSL https://nsh.dev/install.sh | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-notices
           path: ${{ runner.temp }}/notices
@@ -370,7 +361,7 @@ jobs:
         env:
           NOTICES: ${{ runner.temp }}/notices/THIRD_PARTY_NOTICES.md
         run: scripts/release-package.sh web dist
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: release-web
           path: dist/*
@@ -382,8 +373,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: release-desktop-*
           path: dist
@@ -421,7 +412,7 @@ jobs:
           nsh update-manifest --key "$RUNNER_TEMP/updates.secret" --notes "$RUNNER_TEMP/notes.md" --out manifest "${archives[@]}"
           rm "$RUNNER_TEMP/updates.secret"
           ls -la manifest
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: steps.check.outputs.sign == 'true'
         with:
           name: release-manifest
@@ -430,15 +421,14 @@ jobs:
 
   publish:
     needs: [version, ci-passed, notices, desktop, android, ios, web, manifest]
-    # ci-passed is skipped on a manual run; any failure still stops the release.
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: release-*
           path: dist
