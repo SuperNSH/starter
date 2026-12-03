@@ -1,6 +1,6 @@
 //! The clock widget: an analog face drawn on a canvas and the digital time,
 //! both from the app clock's wall time (`nsh_core::time::unix_ms`), so a
-//! manual clock in tests moves them. NSH 0.7.1 gives the zone's name but
+//! manual clock in tests moves them. NSH 0.8.0 gives the zone's name but
 //! not its offset, so the clock shows UTC and says so.
 
 use std::f32::consts::TAU;

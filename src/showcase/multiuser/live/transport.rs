@@ -1,4 +1,4 @@
-//! The Live mode's socket seam. NSH 0.7.1 runs its WebSocket client
+//! The Live mode's socket seam. NSH 0.8.0 runs its WebSocket client
 //! (`nsh-core`'s `websocket` module) for JS apps only; a Rust app gets its
 //! capability check (`Access::allows_websocket`) and event types, so the
 //! default link speaks them over `tungstenite` on a thread of its own, or

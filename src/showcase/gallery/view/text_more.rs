@@ -7,7 +7,7 @@ use super::*;
 /// Each fact's label (a string key) and value.
 const FACTS: [(&str, &str); 6] = [
     ("gallery.text.name", "NSH starter"),
-    ("gallery.text.version", "0.7.1"),
+    ("gallery.text.version", "0.8.0"),
     ("gallery.text.license", "MIT"),
     (
         "gallery.text.platforms",

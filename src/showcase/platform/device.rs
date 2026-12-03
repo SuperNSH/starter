@@ -10,7 +10,7 @@ use nsh_core::{
     prelude::*,
 };
 
-// nsh_core 0.7.1's prelude has a `t!` of its own; the app translates with rust-i18n.
+// nsh_core 0.8.0's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::widgets::{hint, info_row, localized, panel, rule};

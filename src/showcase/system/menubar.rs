@@ -1,6 +1,6 @@
 //! The menu bar charts preview: a strip shaped like the desktop's menu bar
 //! whose status item shows the CPU, and its popover with the CPU and memory
-//! charts. NSH 0.7.1's tray icon takes a menu, not a view, so the charts
+//! charts. NSH 0.8.0's tray icon takes a menu, not a view, so the charts
 //! preview here in the app's own popover.
 
 use nsh_base::plot::{Curve, Scale, area, line, plot};

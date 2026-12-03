@@ -1,4 +1,4 @@
-//! Where the system controls read and write: a [`SystemSource`]. NSH 0.7.1
+//! Where the system controls read and write: a [`SystemSource`]. NSH 0.8.0
 //! exposes no battery, volume, brightness, radio or focus state, so the
 //! machine's own come through `native::system` ([`super::platform`]);
 //! [`Simulated`] stands in where a platform reports nothing, and in tests.
