@@ -1,7 +1,3 @@
-//! The widget board: the widgets in their saved order and sizes, an edit
-//! mode that moves, resizes and removes them, and the catalog that adds
-//! the ones not on the board.
-
 use nsh_base::{button, theme};
 use nsh_core::{element::IntoProp, prelude::*};
 
@@ -14,9 +10,6 @@ use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with, choice_button};
 use rust_i18n::t;
 
-/// A small labelled action, named `name` for screen readers and tests:
-/// built here because `ui::button` names are `&'static str` and these
-/// carry the widget's name.
 fn chip(
     label: &'static str,
     name: String,
@@ -54,7 +47,6 @@ fn chip(
         )
 }
 
-/// A widget's edit controls: move, size and remove.
 fn edit_bar(sys: System, kind: WidgetKind) -> impl IntoElement {
     let title = kind.title();
     view()
@@ -100,7 +92,6 @@ fn edit_bar(sys: System, kind: WidgetKind) -> impl IntoElement {
         ))
 }
 
-/// The widget's own content.
 fn content(
     sys: System,
     kind: WidgetKind,
@@ -117,7 +108,6 @@ fn content(
     }
 }
 
-/// One widget in its frame: S is one column, M two, L the full width.
 fn widget(sys: System, kind: WidgetKind, editing: Signal<bool>) -> impl IntoElement {
     let size = move || sys.board.with(|b| b.size_of(kind));
     view()
@@ -151,7 +141,6 @@ fn widget(sys: System, kind: WidgetKind, editing: Signal<bool>) -> impl IntoElem
         .child(when(editing, move || edit_bar(sys, kind)))
 }
 
-/// The catalog: an Add button per kind not on the board.
 fn catalog(sys: System) -> impl IntoElement {
     view()
         .flex_row()
@@ -188,7 +177,6 @@ fn catalog(sys: System) -> impl IntoElement {
         }))
 }
 
-/// The board, its edit switch and its catalog.
 pub(crate) fn widget_board(sys: System) -> impl IntoElement {
     let editing = signal(false);
     view()

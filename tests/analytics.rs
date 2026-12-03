@@ -1,7 +1,3 @@
-//! The analytics page's tests, on a manual clock: filters, sorting, paging,
-//! the detail sheet, the state previews and the export, through the UI.
-//! Expected figures come from the page's own model over the same fixture.
-
 use std::time::Duration;
 
 use nsh_core::{Size, prelude::*};
@@ -30,7 +26,6 @@ fn app() -> Headless {
     app
 }
 
-/// The ids of the default view's rows, in the table's order.
 fn rows(filter: &Filter, sort: Sort) -> Vec<u32> {
     let orders = model::fixture();
     model::sorted(&orders, filter, sort)
@@ -125,7 +120,6 @@ fn the_pager_moves_through_the_rows() -> Result<(), String> {
     app.wait_for(&format!("text:Page 2 of {pages}"))?;
     app.wait_for(&format!("label:Order {}", ids[8]))?;
     assert_eq!(app.screen().count(&format!("label:Order {}", ids[0]))?, 0);
-    // A new filter starts from the first page again.
     app.press("7d")?;
     app.wait_for("text:/^Page 1 of/")?;
     Ok(())
@@ -228,7 +222,6 @@ fn the_density_switch_changes_the_row_height() -> Result<(), String> {
     Ok(())
 }
 
-/// A desktop window, where the focused table hears its keys.
 fn desktop() -> Headless {
     let mut config = EngineConfig {
         viewport: Size::new(px(1024.0), px(1600.0)),
@@ -250,7 +243,6 @@ fn arrow_keys_move_the_highlight_and_return_opens_it() -> Result<(), String> {
     let sheet = |at: usize| format!("text:Order #{}", ids[at]);
     app.press(&order(0))?;
     app.wait_for(&sheet(0))?;
-    // Escape closes the sheet; the focus goes back to the row it came from.
     app.press_key("escape")?;
     app.wait_for_gone(&sheet(0), Duration::from_secs(2))?;
     assert!(app.screen().selected(&order(0))?);
@@ -262,7 +254,6 @@ fn arrow_keys_move_the_highlight_and_return_opens_it() -> Result<(), String> {
     app.wait_for(&sheet(2))?;
     app.press_key("escape")?;
     app.wait_for_gone(&sheet(2), Duration::from_secs(2))?;
-    // Page Down crosses onto the next page; Escape drops the highlight.
     app.press_key("pagedown")?;
     app.wait_for("text:/^Page 2 of/")?;
     assert!(app.screen().selected(&order(10))?);

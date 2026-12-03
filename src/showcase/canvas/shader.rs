@@ -1,9 +1,3 @@
-//! The `shader` element: an animated WGSL program drawing its box, its
-//! tint uniform bound to the theme, with pause and drift controls. Where
-//! no GPU renderer runs (or the source does not compile), the view shows
-//! its background and children — the graceful fallback the page keeps
-//! styled.
-
 use std::sync::OnceLock;
 
 use nsh_base::theme;
@@ -15,9 +9,6 @@ use nsh_core::{
 use super::{caption, section, tool_button};
 use crate::store::locale;
 
-/// The program: two drifting aurora bands shaded over the box, its clock
-/// (`nsh.time`) running unless paused. `drift` redraws it even when
-/// paused: uniforms still draw a paused shader.
 const AURORA: &str = r#"
 struct Uniforms {
     tint: vec3f,
@@ -38,14 +29,11 @@ fn shade(uv: vec2f) -> vec4f {
 }
 "#;
 
-/// Compiled once; views sharing the source share the program.
 fn program() -> Result<Shader, ShaderError> {
     static PROGRAM: OnceLock<Result<Shader, ShaderError>> = OnceLock::new();
     PROGRAM.get_or_init(|| Shader::compile(AURORA)).clone()
 }
 
-/// The shader section: the aurora with its caption over it, its tint
-/// following the theme's third chart color across appearances.
 #[component]
 pub(crate) fn ShaderDemo() -> impl IntoElement {
     let paused = signal(false);
@@ -68,8 +56,6 @@ pub(crate) fn ShaderDemo() -> impl IntoElement {
                     .text_color(move || theme().foreground.opacity(0.7)),
             )
             .into_element(),
-        // No compiled program: what a platform without the GPU renderer
-        // shows, kept in the same shape.
         Err(_) => view()
             .h(px(170.0))
             .rounded(move || theme().radius)

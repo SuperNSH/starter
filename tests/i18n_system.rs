@@ -1,10 +1,3 @@
-//! The system, forms, lists and data screens in Simplified Chinese: each
-//! starts headless, switches to zh-CN, shows its translated strings, and
-//! reads English again after switching back.
-//!
-//! Seen to fail: dropping `system.bluetooth.ask` from
-//! `i18n/system.zh-CN.yml` failed at the Chinese button label.
-
 use std::time::{Duration, SystemTime};
 
 use nsh_core::{Size, prelude::*};
@@ -12,8 +5,6 @@ use nsh_engine::{Clock, EngineConfig, Root};
 use nsh_starter::store::locale::set_app_locale;
 use nsh_testing::{Headless, MemoryStorage};
 
-/// The two language switches a test presses: the locale signal is set on
-/// the engine's thread, as a real language picker sets it.
 fn switches() -> View {
     view()
         .flex_row()
@@ -65,7 +56,6 @@ fn SystemRoot() -> impl IntoElement {
 
 fn start(root: Root) -> Headless {
     let config = EngineConfig {
-        // Tall, so the system page's sections all lay out at once.
         viewport: Size::new(px(1024.0), px(3600.0)),
         clock: Clock::manual(SystemTime::UNIX_EPOCH + Duration::from_secs(1_793_188_800)),
         storage: Some(MemoryStorage::new([])),
@@ -76,7 +66,6 @@ fn start(root: Root) -> Headless {
     app
 }
 
-/// Switches to `code` (`zh` or `en`), then waits for every text in `texts`.
 fn reads(app: &mut Headless, code: &str, texts: &[&str]) -> Result<(), String> {
     app.press(&format!("id:to-{code}"))?;
     for text in texts {
@@ -85,7 +74,6 @@ fn reads(app: &mut Headless, code: &str, texts: &[&str]) -> Result<(), String> {
     Ok(())
 }
 
-/// One test, in order: `rust-i18n`'s locale is one value for the process.
 #[test]
 fn the_screens_read_in_chinese_and_back_in_english() -> Result<(), String> {
     let mut forms = start(Root::of::<FormsRoot>());
@@ -127,7 +115,6 @@ fn the_screens_read_in_chinese_and_back_in_english() -> Result<(), String> {
     )?;
     drop(data);
 
-    // Never the machine's own volume, brightness or radios.
     nsh_starter::services::system::use_simulated_for_process();
     let mut system = start(Root::of::<SystemRoot>());
     reads(

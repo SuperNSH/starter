@@ -1,7 +1,3 @@
-//! The gallery's Markdown section: an editable source and its preview,
-//! drawn by the small renderer below from `super::super::markdown`'s
-//! blocks, with links that open through the platform.
-
 use super::super::markdown::{Block, Inline, parse};
 use super::*;
 
@@ -23,7 +19,6 @@ Read the [NSH docs](https://nsh.dev) for details.\n\n\
 ---\n\n\
 Thanks to everyone who filed issues.";
 
-/// A paragraph of runs: one text whose children are spans.
 fn runs(inlines: Vec<Inline>, size: fn(Text) -> Text, weight: FontWeight) -> Text {
     size(text(""))
         .font_weight(weight)

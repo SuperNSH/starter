@@ -1,9 +1,3 @@
-//! A small markdown reader for the assistant's replies: headings, bold,
-//! italic, inline code, fenced code blocks and bulleted or numbered
-//! lists. It reads half-written text too: a reply is parsed again on every
-//! token, so an unclosed fence or marker styles what follows it.
-
-/// How a run of inline text is drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Style {
     pub bold: bool,
@@ -11,34 +5,31 @@ pub struct Style {
     pub code: bool,
 }
 
-/// A run of inline text in one style.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Span {
     pub text: String,
     pub style: Style,
 }
 
-/// One block of a reply.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Block {
-    /// `#` to `###`.
-    Heading { level: u8, spans: Vec<Span> },
-    /// Lines joined until a blank line or another block.
+    Heading {
+        level: u8,
+        spans: Vec<Span>,
+    },
     Paragraph(Vec<Span>),
-    /// A fenced block; `closed` is false while its closing fence has not
-    /// arrived yet.
     Code {
         lang: String,
         code: String,
         closed: bool,
     },
-    /// `- ` or `* ` items.
     Bullets(Vec<Vec<Span>>),
-    /// `1. ` items, numbered from `start`.
-    Numbered { start: u32, items: Vec<Vec<Span>> },
+    Numbered {
+        start: u32,
+        items: Vec<Vec<Span>>,
+    },
 }
 
-/// The blocks of `source`, in order.
 pub fn parse(source: &str) -> Vec<Block> {
     let mut blocks = Vec::new();
     let mut paragraph: Vec<&str> = Vec::new();
@@ -121,8 +112,6 @@ fn numbered(line: &str) -> Option<(u32, &str)> {
     Some((line[..digits].parse().ok()?, rest))
 }
 
-/// The styled runs of one line: `` `code` ``, `**bold**`, `*italic*` or
-/// `_italic_`. A lone `*` between spaces stays a character.
 pub fn inline(line: &str) -> Vec<Span> {
     let mut spans: Vec<Span> = Vec::new();
     let mut style = Style::default();
@@ -164,8 +153,6 @@ pub fn inline(line: &str) -> Vec<Span> {
     spans
 }
 
-/// Whether the `*` or `_` at `at` opens (followed by a non-space, after a
-/// non-word character) or closes (after a non-space) an italic run.
 fn marks_italic(chars: &[char], at: usize, open: bool) -> bool {
     let before = at.checked_sub(1).map(|i| chars[i]);
     let after = chars.get(at + 1).copied();
@@ -176,12 +163,10 @@ fn marks_italic(chars: &[char], at: usize, open: bool) -> bool {
     }
 }
 
-/// The text of `spans` without styling.
 pub fn plain(spans: &[Span]) -> String {
     spans.iter().map(|span| span.text.as_str()).collect()
 }
 
-/// The first block of `source` as plain text: a list row's preview.
 pub fn preview(source: &str) -> String {
     match parse(source).into_iter().next() {
         Some(Block::Heading { spans, .. } | Block::Paragraph(spans)) => plain(&spans),

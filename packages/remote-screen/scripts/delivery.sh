@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# The remote screen package's signed delivery: throwaway keys generated into
-# .nsh/keys (git-ignored, never committed), a real publish and verify, then a
-# revocation that `nsh verify` must refuse. Writes the delivery facts the
-# Rust status page reads to .nsh/delivery/state.json and logs everything to
-# docs/evidence/remote-screen/delivery.log.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"

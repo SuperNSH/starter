@@ -1,6 +1,3 @@
-//! Failure handling: a query that retries with exponential backoff against
-//! a server that fails a chosen number of times, and a slow load to cancel.
-
 use std::time::Duration;
 
 use nsh_core::prelude::*;
@@ -11,18 +8,15 @@ use super::parts::{self, action, actions, key, lab_card, note, readout, status_b
 use crate::store::locale;
 use crate::ui;
 
-/// The retry policy the card shows: three retries, 500 ms doubling.
 fn policy() -> RetryPolicy {
     RetryPolicy::new(3)
         .with_delay(500)
         .with_exponential_backoff()
 }
 
-/// The retry card.
 pub fn retry_card() -> impl IntoElement {
     let server = api::server();
     let failures = signal(server.with_untracked(|s| f64::from(s.fail_first)));
-    // The slider and the steppers both write the server's switch.
     effect(move || api::set_fail_first(failures.get() as u32));
     let step = move |by: i32| {
         failures.update(|f| *f = (*f + f64::from(by)).clamp(0.0, 5.0));
@@ -101,7 +95,6 @@ pub fn retry_card() -> impl IntoElement {
     )]))
 }
 
-/// The cancellation card.
 pub fn cancel_card(clock: parts::Clock) -> impl IntoElement {
     let server = api::server();
     let started = signal(0_u64);

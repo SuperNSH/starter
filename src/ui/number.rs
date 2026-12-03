@@ -1,11 +1,6 @@
-//! Numbered and coded entry: the number input with its steppers, and the
-//! one-time code with its cells and caret.
-
 use nsh_base::{number_input, otp_input, theme};
 use nsh_core::prelude::*;
 
-/// A number field with increment and decrement buttons beside it; the
-/// value is `None` while empty.
 pub fn number_field(
     name: &'static str,
     value: Signal<Option<f64>>,
@@ -39,8 +34,6 @@ pub fn number_field(
         .increment_button(text("+").text_sm().text_color(move || theme().foreground))
 }
 
-/// The one-time code: `length` cells grouped by `groups`, its caret
-/// styled; the code is reported as text.
 pub fn otp_field(
     name: &'static str,
     value: Signal<SharedString>,

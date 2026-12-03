@@ -1,7 +1,3 @@
-//! The shader lab: the four demos on one `shader` view, driven by the
-//! app's own clock (so pause, reset and speed are exact) and by sliders,
-//! with the fractal panned by drag and the ripple following the pointer.
-
 use std::time::Duration;
 
 use nsh_base::theme;
@@ -15,7 +11,6 @@ use crate::store::locale;
 use crate::ui;
 use rust_i18n::t;
 
-/// The clock's tick: about 60 a second, on the engine's clock.
 const TICK: Duration = Duration::from_millis(16);
 const SPEEDS: [(f32, &str); 5] = [
     (0.25, "0.25×"),
@@ -26,7 +21,6 @@ const SPEEDS: [(f32, &str); 5] = [
 ];
 const NAMES: [&str; 4] = [DEMOS[0].name, DEMOS[1].name, DEMOS[2].name, DEMOS[3].name];
 
-/// Every value the demos read, as signals of the lab.
 #[derive(Clone, Copy)]
 struct Lab {
     demo: Signal<usize>,
@@ -49,7 +43,6 @@ struct Lab {
 }
 
 impl Lab {
-    /// The demo's two parameters, as its WGSL reads `a` and `b`.
     fn params(&self, demo: usize) -> (f32, f32) {
         match demo {
             0 => (
@@ -68,7 +61,6 @@ impl Lab {
         }
     }
 
-    /// A point of the stage as 0..1 of its box.
     fn uv(&self, at: Point<Points>) -> (f32, f32) {
         let (w, h) = self.size.get_untracked();
         (
@@ -77,8 +69,6 @@ impl Lab {
         )
     }
 
-    /// The pointer went down or moved on the stage: the ripple follows it,
-    /// the fractal pans by the move.
     fn touch(&self, at: Point<Points>, start: bool) {
         let here = (at.x.0, at.y.0);
         match self.demo.get_untracked() {
@@ -88,7 +78,6 @@ impl Lab {
                     self.size.get_untracked().1,
                     self.zoom.get_untracked(),
                 );
-                // The box's height spans 3 / zoom units of the plane.
                 let unit = 3.0 / z / h.max(1.0);
                 self.center.update(|c| {
                     *c = (
@@ -104,8 +93,6 @@ impl Lab {
     }
 }
 
-/// The stage for demo `i`: its compiled program over a muted box, with
-/// its name drawn over it; a source that fails to compile shows why.
 fn stage(lab: Lab, i: usize) -> AnyElement {
     let compiled = match program(i) {
         Ok(compiled) => compiled,
@@ -164,7 +151,6 @@ fn stage(lab: Lab, i: usize) -> AnyElement {
         .into_element()
 }
 
-/// The sliders and switches of demo `i`.
 fn params(lab: Lab, i: usize) -> AnyElement {
     let body = view().gap_3();
     match i {
@@ -237,7 +223,6 @@ fn params(lab: Lab, i: usize) -> AnyElement {
     .into_element()
 }
 
-/// The clock's controls: play or pause, reset, and the speed.
 fn transport(lab: Lab) -> impl IntoElement {
     view()
         .flex_row()
@@ -270,7 +255,6 @@ fn transport(lab: Lab) -> impl IntoElement {
         }))
 }
 
-/// The lab section.
 #[component]
 pub(crate) fn ShaderLab() -> impl IntoElement {
     let lab = Lab {
@@ -292,8 +276,6 @@ pub(crate) fn ShaderLab() -> impl IntoElement {
         size: signal((0.0, 0.0)),
         last: signal((0.0, 0.0)),
     };
-    // The interval lives while playing: pausing disposes it, so a paused
-    // shader is not redrawn (its uniforms stop changing).
     effect(move || {
         if lab.playing.get() {
             set_interval(TICK, move || {

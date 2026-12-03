@@ -1,13 +1,9 @@
-//! The remote_screen page's layout.
-
 use super::delivery::{DeliveryState, read_delivery_state};
 use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
-/// `t!` with arguments, tracked so the line redraws when the language
-/// changes: `tf!("remote_screen.fact.signed", key = id)`.
 macro_rules! tf {
     ($key:expr $(, $name:ident = $value:expr)* $(,)?) => {{
         locale::app_locale();
@@ -15,8 +11,6 @@ macro_rules! tf {
     }};
 }
 
-/// The page the shell mounts. The delivery facts are read once, at build;
-/// another `scripts/delivery.sh` run changes them only on the next visit.
 pub fn remote_screen_page() -> impl IntoElement {
     let state = signal(read_delivery_state());
     let revoked = signal(false);
@@ -40,7 +34,6 @@ fn page_title() -> impl IntoElement {
 }
 
 fn status_section(state: Signal<Option<DeliveryState>>, revoked: Signal<bool>) -> impl IntoElement {
-    // The status as a string key: its text and its color follow it.
     let delivery_status = move || match (state.get(), revoked.get()) {
         (None, _) => "remote_screen.status.not_built",
         (Some(s), true) if s.revocation.package_revoked => "remote_screen.status.revoked",
@@ -141,7 +134,6 @@ fn facts_section(state: Signal<Option<DeliveryState>>) -> impl IntoElement {
         })
 }
 
-/// One fact: its label (a string key) beside its value.
 fn fact_row(label: &'static str, value: impl Fn() -> String + 'static) -> AnyElement {
     view()
         .flex_row()
@@ -162,7 +154,6 @@ fn fact_row(label: &'static str, value: impl Fn() -> String + 'static) -> AnyEle
         .into_element()
 }
 
-/// The digest's ends; a short or non-ASCII record is shown whole.
 fn short_sha(sha: &str) -> String {
     match (sha.get(..12), sha.get(sha.len().saturating_sub(6)..)) {
         (Some(head), Some(tail)) if sha.len() > 18 => format!("{head}…{tail}"),
@@ -170,8 +161,6 @@ fn short_sha(sha: &str) -> String {
     }
 }
 
-/// What a host does when it fetches and applies the newest revocation list,
-/// before it opens a package: the build is refused from then on.
 fn revoke_section(revoked: Signal<bool>, state: Signal<Option<DeliveryState>>) -> impl IntoElement {
     view()
         .gap_2()
@@ -181,7 +170,6 @@ fn revoke_section(revoked: Signal<bool>, state: Signal<Option<DeliveryState>>) -
                 ButtonVariant::Danger,
                 ButtonSize::Medium,
                 move || revoked.get() || state.get().is_none(),
-                // The visible label names it; `name` is for when it would not.
                 None,
                 move || revoked.set(true),
             )
@@ -203,8 +191,6 @@ fn revoke_section(revoked: Signal<bool>, state: Signal<Option<DeliveryState>>) -
         )
 }
 
-/// Why the page documents a host instead of embedding the package itself,
-/// and the error contract of the `host.call` seam the package already uses.
 fn embedding_section() -> impl IntoElement {
     view()
         .gap_2()

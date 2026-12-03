@@ -1,7 +1,3 @@
-//! The open conversation: its messages in a virtual list that stays at
-//! the bottom while a reply streams, or the suggested prompts while it is
-//! empty.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -14,7 +10,6 @@ use crate::ui::{
     text,
 };
 
-/// The prompts an empty conversation offers.
 const SUGGESTIONS: [&str; 4] = [
     "Write a Rust function",
     "Plan my weekend",
@@ -22,7 +17,6 @@ const SUGGESTIONS: [&str; 4] = [
     "Trigger an error",
 ];
 
-/// The messages, or the suggestions while there are none.
 pub fn conversation(chat: Chat) -> impl IntoElement {
     let messages = computed(move || chat.messages());
     let empty = move || messages.with(Vec::is_empty);
@@ -71,8 +65,6 @@ fn message_list(chat: Chat, messages: Memo<Vec<Message>>) -> impl IntoElement {
     )
     .test_id("ai_chat-messages")
     .keys(move || messages.with(|m| m.iter().map(|m| m.id).collect::<Vec<_>>()))
-    // A chat log: it opens at the end and follows the reply as it grows,
-    // unless the user scrolled up to read.
     .alignment(ListAlignment::Bottom)
     .follow_end(px(96.0))
     .estimated_item_size(px(96.0))
@@ -152,7 +144,6 @@ fn assistant(chat: Chat, message: Memo<Option<Message>>, last: Memo<bool>) -> im
         ))
 }
 
-/// The typing indicator: the model has the prompt, no token yet.
 fn typing() -> impl IntoElement {
     view()
         .flex_row()

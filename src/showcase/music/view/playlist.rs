@@ -1,7 +1,3 @@
-//! The playlist: rows dragged by their grip to a new place (the pan is
-//! native; the drop lands in the data), moved by buttons for keyboard
-//! and screen-reader users, and removed.
-
 use nsh_base::{button, theme};
 use nsh_core::{element::LayoutAnimation, prelude::*};
 
@@ -13,7 +9,6 @@ use crate::store::locale;
 use crate::ui;
 use rust_i18n::t;
 
-/// A row's height plus the gap under it: drops are counted in these.
 const ROW: f32 = 56.0;
 
 pub fn playlist_panel(music: Music) -> impl IntoElement {
@@ -106,7 +101,6 @@ fn playlist_row(music: Music, entry: Entry, index: ReadSignal<usize>) -> impl In
                 .on_pan_start(move |_: &PanEvent| dragging.set(true))
                 .on_pan_end(move |e: &PanEvent| {
                     dragging.set(false);
-                    // A drag the system cancelled moves nothing.
                     let steps = (e.translation.y.0 / ROW).round() as i32;
                     if steps != 0 && !e.cancelled {
                         animate_layout(LayoutAnimation::SPRING);

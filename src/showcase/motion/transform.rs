@@ -1,8 +1,3 @@
-//! The transform demo: pan, pinch and rotation recognizers on one card,
-//! all writing their values on the UI thread, with a reset that springs
-//! them home. Pinch and rotation want two fingers, so they are for a
-//! device; the drag and its readout work headless too.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -11,13 +6,11 @@ use crate::ui;
 use super::{Said, api_line, section, status_line};
 use crate::store::locale;
 
-/// The card, square.
 const SIZE: f32 = 160.0;
 
 pub(crate) fn pinch_rotate() -> impl IntoElement {
     let values = [0.0, 0.0, 1.0, 0.0].map(animated_value);
     let [x, y, scale, angle] = values;
-    // The last gesture's amounts, for the readout.
     let (drag, pinched, turned) = (signal(0.0_f32), signal(1.0_f32), signal(0.0_f32));
     let reset = move || {
         let _ = x.spring(0.0, Spring::default());
@@ -61,8 +54,6 @@ pub(crate) fn pinch_rotate() -> impl IntoElement {
                             })
                             .on_pinch_end(move |e: &GestureEvent| pinched.set(e.value))
                             .on_rotation_end(move |e: &GestureEvent<Radians>| {
-                                // NSH 0.8.0's iOS, macOS and Android hosts send
-                                // degrees, though the event's type says radians.
                                 turned.set(e.value.0.round())
                             })
                             .bind_translate_x(&x)

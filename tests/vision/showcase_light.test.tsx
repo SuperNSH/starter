@@ -1,7 +1,3 @@
-// The gpui-starter parity screens in the light appearance on a desktop:
-// each opens from the sidebar, shows its marker and is captured.
-// Run: `nsh test --target macos tests/vision/showcase_light.test.tsx`.
-// Headless runs pass with the captures skipped (they draw nothing).
 import { expect, open, test } from "nsh/test";
 
 const SCREENS: Array<{ key: string; marker: string }> = [
@@ -29,7 +25,6 @@ test("the parity screens open in the light appearance", async () => {
     try {
       await app.screenshot(`docs/evidence/showcase/light/${screen.key}.png`);
     } catch (error) {
-      // Headless draws nothing: captures are for real targets.
       if (!String(error).includes("needs a real platform")) throw error;
     }
   }

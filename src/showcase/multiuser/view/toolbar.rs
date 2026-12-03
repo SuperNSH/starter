@@ -1,6 +1,3 @@
-//! The local user's controls: the tool row with undo and zoom, the
-//! board's status line, and the inspector for the selected object.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -12,7 +9,6 @@ use crate::ui::button::{ButtonSize, ButtonVariant, button_with, choice_button, i
 use crate::ui::{field, layout, text};
 use rust_i18n::t;
 
-/// What screen readers hear for each tool (and what tests press).
 const TOOL_NAMES: [&str; 8] = [
     "Select tool",
     "Move tool",
@@ -32,7 +28,6 @@ fn zoom_by(session: Signal<Session>, factor: f32) {
     session.update(|s| s.zoom = (s.zoom * factor).clamp(ZOOM.0, ZOOM.1));
 }
 
-/// The tool row: the tools, then undo, zoom and the view's reset.
 pub(super) fn tools(session: Signal<Session>) -> impl IntoElement {
     let tool = computed(move || session.with(|s| s.tool));
     let depth = computed(move || session.with(Session::undo_depth));
@@ -87,8 +82,6 @@ fn item_label(i: &Item) -> String {
     }
 }
 
-/// The board's status: how much is on it, the tool, the view, and what is
-/// selected.
 pub(super) fn status(session: Signal<Session>) -> impl IntoElement {
     let line = computed(move || {
         locale::app_locale();
@@ -126,7 +119,6 @@ pub(super) fn status(session: Signal<Session>) -> impl IntoElement {
         .child(readout("mu-selection", move || selection.get()))
         .child(readout("mu-notice", move || {
             let notice = session.with(|s| s.notice.clone()).unwrap_or_default();
-            // The session's one notice, in the app's language.
             if notice == "Not undone: someone changed it since" {
                 locale::text("multiuser.not_undone")()
             } else {
@@ -135,15 +127,12 @@ pub(super) fn status(session: Signal<Session>) -> impl IntoElement {
         }))
 }
 
-/// The selected object's editor: a note's text, the color, delete.
 pub(super) fn inspector(session: Signal<Session>) -> impl IntoElement {
     let selected = computed(move || session.with(|s| s.selected.and_then(|id| s.me().item(id))));
     let selected_id = computed(move || selected.with(|i| i.as_ref().map(|i| i.id)));
     let is_note =
         computed(move || selected.with(|i| i.as_ref().is_some_and(|i| i.kind == Kind::Note)));
     let draft = signal(String::new());
-    // A new selection loads its text; a peer's later edit does not
-    // overwrite what the user is typing.
     effect(move || {
         if selected_id.get().is_some() {
             draft.set(

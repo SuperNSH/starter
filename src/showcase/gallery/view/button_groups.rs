@@ -1,7 +1,3 @@
-//! Buttons that carry more: a split button with its menu, a dropdown
-//! button, and button groups (a row, a column, and a single or multiple
-//! selection).
-
 use nsh_base::{button as base_button, menu};
 
 use crate::store::locale::text as tr;
@@ -9,7 +5,6 @@ use crate::store::locale::text as tr;
 use super::basics::filled;
 use super::*;
 
-/// A joined row or column of buttons in one frame, divided by hairlines.
 fn group_frame(vertical: bool) -> nsh_core::element::View {
     let frame = view()
         .self_start()
@@ -34,7 +29,6 @@ fn hairline(vertical: bool) -> impl IntoElement {
     }
 }
 
-/// One segment of a group: a ghost button, selected while `selected`.
 fn segment(
     label: &'static str,
     selected: impl Fn() -> bool + 'static,
@@ -65,7 +59,6 @@ fn joined<I: IntoElement>(vertical: bool, items: Vec<I>) -> impl IntoElement {
     frame
 }
 
-/// The menu half of a split button: a chevron that opens `items`.
 fn menu_half(
     name: &'static str,
     items: impl IntoIterator<Item = impl IntoElement>,
@@ -115,7 +108,6 @@ const MARKS: [&str; 3] = [
 ];
 
 pub(super) fn button_groups_section() -> impl IntoElement {
-    // The key of what the last press did: read in the current language.
     let last = signal("gallery.button_groups.did_nothing");
     let did = move |what: &'static str| move || last.set(what);
     let align = signal(0_usize);

@@ -1,10 +1,6 @@
-//! The picker card: the system's media picker answers with the picked image
-//! as a local file; its name and type show, nothing uploads.
-
 use nsh_base::theme;
 use nsh_core::{picker::PickRequest, prelude::*};
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::widgets::{action_button, hint, localized, panel};
@@ -12,7 +8,6 @@ use crate::store::locale;
 
 #[component]
 fn PickerCard() -> impl IntoElement {
-    // The first file of the last pick; none when it was cancelled.
     let picked = signal(None::<nsh_core::picker::PickedFile>);
     let owner = Owner::current();
     panel(
@@ -31,8 +26,6 @@ fn PickerCard() -> impl IntoElement {
                 },
             )
             .into_element(),
-            // One binding for both states: the placeholder translates with
-            // the locale, the name arrives when the pick answers.
             text(move || {
                 locale::app_locale();
                 picked
@@ -51,7 +44,6 @@ fn PickerCard() -> impl IntoElement {
     )
 }
 
-/// The picker card, as the platform page places it.
 pub(crate) fn card() -> AnyElement {
     view().child(picker_card()).into_element()
 }

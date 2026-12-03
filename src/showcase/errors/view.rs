@@ -1,6 +1,3 @@
-//! The error playground's layout: one section per surface, each saying in
-//! one line what handles it, then the log of everything raised.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -15,7 +12,6 @@ use super::surfaces::{banner, inline, toasts};
 use crate::store::locale;
 use crate::ui::{layout, text};
 
-/// The page, under the boundary that shows its render-error state.
 pub fn errors_page() -> impl IntoElement {
     let log = Log::new();
     let is_offline = signal(false);
@@ -97,8 +93,6 @@ fn body(log: Log, is_offline: Signal<bool>, broken: Signal<bool>) -> impl IntoEl
     )
 }
 
-/// A section: its title, the one line on what handles it, its card (both
-/// given as string keys).
 fn section(
     title: &'static str,
     handled_by: &'static str,

@@ -1,9 +1,3 @@
-//! The shaders page's tests, on a manual clock. Headless draws no pixels,
-//! so they cover what it can see: each demo's WGSL compiled (its caption
-//! is a child of the compiled shader view), the app's clock runs, pauses
-//! and changes speed, the controls change their readouts, and the model
-//! viewer counts triangles and turns on drag and on its own.
-
 use std::time::Duration;
 
 use nsh_core::{ImageData, Size, picker::PickedFile, prelude::*};
@@ -25,14 +19,12 @@ fn app() -> Headless {
     .expect("the engine starts")
 }
 
-/// The page after its first frame (`start` can return before it).
 fn started() -> Result<Headless, String> {
     let mut app = app();
     app.wait_for("text:Shader lab")?;
     Ok(app)
 }
 
-/// The text of the readout with `prefix`.
 fn line(app: &mut Headless, prefix: &str) -> String {
     app.screen()
         .texts()
@@ -47,7 +39,6 @@ fn every_demo_compiles_and_shows_its_stage() -> Result<(), String> {
     let mut app = started()?;
     for name in ["Plasma", "Fractal", "Ripple", "Raymarch"] {
         app.press(&format!("text:{name}"))?;
-        // The caption mounts only inside a compiled shader view.
         app.wait_for(&format!("text:{name} · WGSL"))?;
         assert!(!app.shows("did not compile"));
     }
@@ -209,7 +200,6 @@ fn an_opened_obj_shows_its_figures_and_a_bad_one_its_error() -> Result<(), Strin
     app.wait_for("text:bounds 3.00 × 2.00 × 1.00")?;
     app.press("text:Open OBJ…")?;
     app.wait_for("text:broken.obj did not parse: line 1: a vertex needs three numbers")?;
-    // A built-in tab brings its model back.
     app.press("text:Cube")?;
     app.wait_for("text:Cube · 8 vertices · 12 triangles")?;
     Ok(())

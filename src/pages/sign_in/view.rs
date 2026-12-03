@@ -1,6 +1,3 @@
-//! The sign-in page's layout: the email form and the provider chooser
-//! while signed out, the account card while signed in.
-
 use nsh_core::prelude::*;
 
 use super::form::{clear, email_form, make_form};
@@ -10,10 +7,7 @@ use crate::store::{locale, session};
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::{layout, text};
 
-/// The sign-in page.
 pub fn sign_in_page() -> impl IntoElement {
-    // Made here, not in the form's branch: a sign-in swaps the branch out
-    // while the submit still runs, and the form's state must outlive that.
     let form = make_form();
     let page = Owner::current();
     layout::page_scroll(0.0).test_id("sign_in-scroll").child(
@@ -46,7 +40,6 @@ pub fn sign_in_page() -> impl IntoElement {
     )
 }
 
-/// What a provider is called to a person.
 fn provider_name(id: ProviderId) -> SharedString {
     match id {
         ProviderId::Email => locale::text("sign_in.provider.email")().into(),
@@ -54,7 +47,6 @@ fn provider_name(id: ProviderId) -> SharedString {
     }
 }
 
-/// The signed-in user, through whom, and the way out.
 fn account_card(sign_out: impl Fn() + 'static) -> impl IntoElement {
     layout::card()
         .test_id("sign_in-account")

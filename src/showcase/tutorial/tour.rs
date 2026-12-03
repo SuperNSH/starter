@@ -1,18 +1,11 @@
-//! The tour's content and its pure parts: the steps, the step machine,
-//! and the geometry of the spotlight and the callout.
-
 use rust_i18n::t;
 
-/// One stop of the tour: the target it spotlights and what it says (as
-/// string keys).
 pub struct Step {
-    /// The target's index in [`TARGETS`].
     pub target: usize,
     pub title: &'static str,
     pub body: &'static str,
 }
 
-/// The demo's targets, by test id, in page order.
 pub const TARGETS: [&str; 6] = [
     "tutorial-search",
     "tutorial-range",
@@ -22,7 +15,6 @@ pub const TARGETS: [&str; 6] = [
     "tutorial-restart",
 ];
 
-/// The tour, in order.
 pub const STEPS: [Step; 6] = [
     Step {
         target: 0,
@@ -56,7 +48,6 @@ pub const STEPS: [Step; 6] = [
     },
 ];
 
-/// Where the tour is: a step index, saturating at both ends.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Progress {
     pub at: usize,
@@ -76,7 +67,6 @@ impl Progress {
         self.at + 1 >= self.total
     }
 
-    /// The next step, `None` past the last (the tour ends).
     pub fn next(self) -> Option<Self> {
         (!self.is_last()).then_some(Self {
             at: self.at + 1,
@@ -84,7 +74,6 @@ impl Progress {
         })
     }
 
-    /// The step before, staying on the first.
     pub fn back(self) -> Self {
         Self {
             at: self.at.saturating_sub(1),
@@ -92,13 +81,11 @@ impl Progress {
         }
     }
 
-    /// "Step 2 of 6", in the current language.
     pub fn label(&self) -> String {
         t!("tutorial.progress", n = self.at + 1, total = self.total).to_string()
     }
 }
 
-/// A rectangle in the overlay's points.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Rect {
     pub x: f32,
@@ -117,8 +104,6 @@ impl Rect {
     }
 }
 
-/// The spotlight's hole: the target grown by `pad`, kept inside the
-/// `w` × `h` overlay.
 pub fn cutout(target: Rect, pad: f32, w: f32, h: f32) -> Rect {
     let x = (target.x - pad).max(0.0);
     let y = (target.y - pad).max(0.0);
@@ -132,8 +117,6 @@ pub fn cutout(target: Rect, pad: f32, w: f32, h: f32) -> Rect {
     }
 }
 
-/// The four dim bands around `hole` that cover the rest of the overlay:
-/// above, below, left of and right of it.
 pub fn bands(hole: Rect, w: f32, h: f32) -> [Rect; 4] {
     [
         Rect {
@@ -163,9 +146,6 @@ pub fn bands(hole: Rect, w: f32, h: f32) -> [Rect; 4] {
     ]
 }
 
-/// The callout's top left: below the hole when it fits, else above it,
-/// else over the bottom of the overlay; centered on the hole and kept
-/// `margin` inside the overlay's sides.
 pub fn place_card(hole: Rect, card_w: f32, card_h: f32, w: f32, h: f32, margin: f32) -> (f32, f32) {
     let gap = 12.0;
     let x = (hole.x + hole.w / 2.0 - card_w / 2.0)

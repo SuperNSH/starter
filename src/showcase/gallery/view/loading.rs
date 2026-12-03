@@ -1,12 +1,7 @@
-//! The gallery's loading states: spinners, a busy button, determinate and
-//! indeterminate progress, skeletons that give way to content, and an
-//! empty state. Everything runs on the app clock.
-
 use std::time::Duration;
 
 use super::*;
 
-/// A spinner `size` points across: a ring with one bright arc, turning.
 pub(super) fn spinner(size: f32) -> impl IntoElement {
     view()
         .size(px(size))
@@ -26,7 +21,6 @@ pub(super) fn spinner(size: f32) -> impl IntoElement {
         )
 }
 
-/// A skeleton bar that pulses, `width` points wide (None: the full row).
 fn pulse(width: Option<f32>, height: f32) -> impl IntoElement {
     let bar = view()
         .h(px(height))
@@ -39,7 +33,6 @@ fn pulse(width: Option<f32>, height: f32) -> impl IntoElement {
     }
 }
 
-/// The profile card's skeleton: the same shape as the card it stands for.
 fn profile_skeleton() -> impl IntoElement {
     layout::card()
         .test_id("loading-skeleton")
@@ -86,7 +79,6 @@ fn profile_card() -> impl IntoElement {
         .child(text::body(locale::text("gallery.loading.profile_bio")))
 }
 
-/// An empty state: what is missing, why, and the one action that fills it.
 fn empty_state(on_create: impl Fn() + 'static) -> impl IntoElement {
     view()
         .w_full()
@@ -129,7 +121,6 @@ pub(super) fn loading_section() -> impl IntoElement {
     let uploading = signal(false);
     let loaded = signal(false);
     let reports = signal(0_u32);
-    // The upload advances on the clock while it runs.
     effect(move || {
         set_interval(Duration::from_millis(200), move || {
             if uploading.get_untracked() {

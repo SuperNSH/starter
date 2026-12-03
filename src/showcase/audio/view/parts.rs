@@ -1,14 +1,9 @@
-//! Pieces the audio views share: the panel, readouts, the slider, a small
-//! button, and the colors a canvas paints with.
-
 use nsh_base::{SliderValue, slider, theme};
 use nsh_core::prelude::*;
 
 use crate::store::locale;
 use crate::ui;
 
-/// The theme's colors for the appearance now; read inside a canvas
-/// binding so a change of appearance repaints.
 #[derive(Clone, Copy)]
 pub struct Colors {
     pub foreground: Hsla,
@@ -37,8 +32,6 @@ impl Colors {
     }
 }
 
-/// A titled section: the ui section header, a line of what it is, and a
-/// card around the body. `title` and `subtitle` are translation keys.
 pub fn panel(
     title: &'static str,
     subtitle: &'static str,
@@ -64,8 +57,6 @@ pub fn panel(
     )
 }
 
-/// A quiet readout bound to its state; the id rides a wrapper, since the
-/// ui text is opaque to `test_id`.
 pub fn readout(id: &'static str, content: impl IntoReactive<SharedString>) -> impl IntoElement {
     view().test_id(id).child(
         text(content.into_reactive())
@@ -75,8 +66,6 @@ pub fn readout(id: &'static str, content: impl IntoReactive<SharedString>) -> im
     )
 }
 
-/// A tab bar over the translations under `keys`, rebuilt in a new language
-/// (`ui::tabs::tab_bar` takes fixed labels).
 pub fn tab_bar(
     selected: impl Fn() -> usize + Copy + 'static,
     keys: &'static [&'static str],
@@ -87,7 +76,6 @@ pub fn tab_bar(
     })
 }
 
-/// A small outline button.
 pub fn small_button(
     label: impl IntoReactive<SharedString>,
     name: &'static str,
@@ -104,8 +92,6 @@ pub fn small_button(
     )
 }
 
-/// The app's slider look over a value read and written through closures;
-/// `step` 0 takes any value.
 pub fn value_slider(
     name: &'static str,
     range: (f64, f64),
@@ -142,8 +128,6 @@ pub fn value_slider(
         })
 }
 
-/// A labelled row: a fixed-width caption (a translation key), then the
-/// control.
 pub fn field_row(label: &'static str, control: impl IntoElement) -> impl IntoElement {
     view()
         .flex_row()

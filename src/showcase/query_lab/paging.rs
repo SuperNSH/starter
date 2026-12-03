@@ -1,7 +1,3 @@
-//! Queries that follow other state: one that waits for another's answer,
-//! a paged list that keeps the last page up while the next loads, and an
-//! infinite list that loads more on request.
-
 use nsh_core::prelude::*;
 use nsh_query::{
     InfiniteQuery, InfiniteQueryOptions, Query, QueryKey, use_infinite_query, use_query_by,
@@ -12,7 +8,6 @@ use super::parts::{self, action, actions, key, lab_card, note, readout, status_b
 use crate::store::locale;
 use crate::ui;
 
-/// The number after `lab`, `<name>` in a key, which the fetchers read.
 fn number(key: &QueryKey) -> u32 {
     key.parts()
         .get(2)
@@ -20,7 +15,6 @@ fn number(key: &QueryKey) -> u32 {
         .unwrap_or(0)
 }
 
-/// The dependent queries' card.
 pub fn dependent_card() -> impl IntoElement {
     let user_id = signal(1_u32);
     let user: Query<User, LabError> = use_query_by(
@@ -30,7 +24,6 @@ pub fn dependent_card() -> impl IntoElement {
     );
     let loaded = move || user.data().map(|u| u.id);
     let projects: Query<Vec<String>, LabError> = use_query_by(
-        // Until A answers, B observes a placeholder key it never loads.
         move || {
             key([
                 "projects",
@@ -92,7 +85,6 @@ pub fn dependent_card() -> impl IntoElement {
     }))
 }
 
-/// The paged list's card.
 pub fn paged_card() -> impl IntoElement {
     let page = signal(1_u32);
     let query: Query<Page, LabError> = use_query_by(
@@ -146,7 +138,6 @@ pub fn paged_card() -> impl IntoElement {
     ]))
 }
 
-/// The infinite list's card.
 pub fn infinite_card() -> impl IntoElement {
     let feed: InfiniteQuery<u32, FeedPage, LabError> = use_infinite_query(
         key(["feed"]),

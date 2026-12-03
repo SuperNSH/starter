@@ -1,36 +1,9 @@
-//! The motion page on a manual clock: springs settle at their target,
-//! swipes recover and dismiss, drops reorder the data, pan activation
-//! gates a horizontal drag, and reduced motion swaps springs for instant
-//! states. Steps settle the native animations themselves; the clock only
-//! moves in `run_for`.
-//!
-//! Seen-to-fail record: every test below was seen to fail once against the
-//! break named here, then the break was restored.
-//!
-//! | test | break |
-//! | --- | --- |
-//! | the_page_shows_every_section | springs.rs section title renamed |
-//! | a_spring_settles_at_its_target_and_stays | spring target halved |
-//! | a_tween_reports_the_same_settled_position | tween target halved |
-//! | a_swipe_recovers_and_a_fling_dismisses_the_row | swipe `note` suppressed |
-//! | restoring_brings_the_dismissed_rows_back | Restore set TASKS[1..] |
-//! | a_drop_moves_the_item_in_the_data | drop's `order.update` suppressed |
-//! | the_layout_section_records_its_new_order | layout `items.update` suppressed |
-//! | a_route_flip_leaves_after_the_exit_and_enters | pane's `route.update` suppressed |
-//! | the_transform_readout_follows_the_drag_and_resets | transform `drag.set` suppressed |
-//! | the_header_demo_scrolls_to_rest_and_back | header `rest.set` suppressed |
-//! | pan_activation_hands_the_scrubber_the_horizontal_drag | `claim_touches` removed |
-//! | reduced_motion_swaps_the_springs_for_instant_states | ambient `reduce_motion()` ignored in springs |
-//! | the_calm_preference_swaps_the_springs_without_the_system_setting | page's `calm` disconnected from springs |
-//! | a_composite_stagger_runs_to_its_end | stagger stopped right after its start |
-
 use std::time::Duration;
 
 use nsh_core::prelude::*;
 use nsh_engine::{Clock, EngineConfig, Environment, Root, Size};
 use nsh_testing::{DragOptions, Headless};
 
-/// The page on its own, so the tests do not depend on the shell's root.
 #[component]
 fn MotionHarness() -> impl IntoElement {
     view()
@@ -50,9 +23,7 @@ fn start_with(environment: Environment) -> Headless {
         ..EngineConfig::new(Root::of::<MotionHarness>())
     })
     .unwrap();
-    // `start` can return before the first frame; wait for the page title.
     app.first_render().unwrap();
-    // The page heading is the phone header's; its summary marks the page.
     app.wait_for("text:Springs, tweens, layout animations and native gestures")
         .unwrap();
     app
@@ -87,11 +58,8 @@ fn a_spring_settles_at_its_target_and_stays() -> Result<(), String> {
     let mut app = start();
     app.press("text:Play to 240")?;
     app.wait_for("text:Rest 240 · finished")?;
-    // No residual motion: whatever the clock runs after, the readout holds.
     app.run_for(Duration::from_secs(2))?;
     assert!(app.shows("Rest 240 · finished"), "{}", on_screen(&app));
-    // The way back settles too, with the settings the chips picked; the
-    // button's label names the target it now plays to.
     app.press("text:Wobbly")?;
     app.press("text:Play to 0")?;
     app.wait_for("text:Rest 0 · finished")?;
@@ -110,12 +78,9 @@ fn a_tween_reports_the_same_settled_position() -> Result<(), String> {
 #[test]
 fn a_swipe_recovers_and_a_fling_dismisses_the_row() -> Result<(), String> {
     let mut app = start();
-    // The headless finger is quick, so its projection carries the fling:
-    // this swipe ends short of every snap line and springs home.
     app.drag("id:Beta", point(px(30.0), px(0.0)), DragOptions::default())?;
     app.wait_for("text:/^Beta recovered/")?;
     assert!(app.shows("Beta"), "{}", on_screen(&app));
-    // A fling projects past the dismiss line: the row leaves the data.
     app.drag(
         "id:Beta",
         point(px(-240.0), px(0.0)),
@@ -123,7 +88,6 @@ fn a_swipe_recovers_and_a_fling_dismisses_the_row() -> Result<(), String> {
     )?;
     app.wait_for("text:/^Beta dismissed/")?;
     app.wait_for_gone("id:Beta", Duration::from_secs(2))?;
-    // The Delete underlay's action dismisses through the same data update.
     app.press("label:Delete Gamma")?;
     app.wait_for("text:/^Gamma dismissed/")?;
     app.wait_for_gone("id:Gamma", Duration::from_secs(2))?;
@@ -148,10 +112,8 @@ fn restoring_brings_the_dismissed_rows_back() -> Result<(), String> {
 fn a_drop_moves_the_item_in_the_data() -> Result<(), String> {
     let mut app = start();
     app.wait_for("text:Order: One · Two · Three · Four")?;
-    // One row down.
     app.drag("id:Two", point(px(0.0), px(64.0)), DragOptions::default())?;
     app.wait_for("text:Order: One · Three · Two · Four")?;
-    // And back up, so the drop works both ways.
     app.drag("id:Two", point(px(0.0), px(-64.0)), DragOptions::default())?;
     app.wait_for("text:Order: One · Two · Three · Four")?;
     Ok(())
@@ -173,7 +135,6 @@ fn a_route_flip_leaves_after_the_exit_and_enters() -> Result<(), String> {
     app.press("label:Route A — alpha")?;
     app.wait_for("text:Route B — beta")?;
     app.wait_for_gone("text:Route A — alpha", Duration::from_secs(2))?;
-    // And back.
     app.press("label:Route B — beta")?;
     app.wait_for("text:Route A — alpha")?;
     Ok(())
@@ -207,9 +168,6 @@ fn the_header_demo_scrolls_to_rest_and_back() -> Result<(), String> {
 fn pan_activation_hands_the_scrubber_the_horizontal_drag() -> Result<(), String> {
     let mut app = start();
     app.wait_for("text:0 grants · idle")?;
-    // A horizontal drag past the active offset claims the touches. Held
-    // mid-drag the pad reports the scrub; the lift ends it, leaving the
-    // playhead where the release put it (a scrubber keeps its position).
     app.drag_and_hold(
         "id:scrub-pad",
         point(px(80.0), px(0.0)),
@@ -218,8 +176,6 @@ fn pan_activation_hands_the_scrubber_the_horizontal_drag() -> Result<(), String>
     app.wait_for("text:/^1 grant · scrubbing at/")?;
     app.drop_held()?;
     app.wait_for("text:/^1 grant · scrubbed to/")?;
-    // A vertical drag passes the fail offset first: the scroll keeps it,
-    // so no second grant and the playhead stays.
     app.drag(
         "id:scrub-pad",
         point(px(0.0), px(60.0)),
@@ -265,7 +221,6 @@ fn reduced_motion_swaps_the_springs_for_instant_states() -> Result<(), String> {
         reduce_motion: true,
         ..Environment::default()
     });
-    // The system setting: the drawer and the knob both go instantly.
     app.press("text:Reveal the drawer")?;
     app.wait_for("text:Instant 0")?;
     app.press("text:Play to 240")?;

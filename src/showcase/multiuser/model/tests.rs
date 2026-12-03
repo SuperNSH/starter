@@ -8,8 +8,6 @@ fn set(field: Field) -> Change {
     Change::Set(field)
 }
 
-/// Ops from `peers` replicas that each act on their own copy, seeing the
-/// others' ops only now and then, so many writes are concurrent.
 fn random_history(rng: &mut Rng, peers: u8, steps: usize) -> Vec<Op> {
     let mut replicas: Vec<Replica> = (0..peers).map(Replica::new).collect();
     let mut all = Vec::new();
@@ -41,7 +39,6 @@ fn random_history(rng: &mut Rng, peers: u8, steps: usize) -> Vec<Op> {
             (_, Some(id)) => replicas[who].local(Some(id), set(Field::Size(60.0, 40.0))),
         };
         all.push(op);
-        // Gossip: one random replica catches up on a random prefix.
         let to = rng.below(peers as u64) as usize;
         let upto = rng.below(all.len() as u64 + 1) as usize;
         for op in &all[..upto] {
@@ -69,7 +66,6 @@ fn random_delivery_orders_converge_on_every_replica() {
         let mut boards = Vec::new();
         for replica in 0..5 {
             let mut order = shuffled(&mut rng, &history);
-            // Retransmits: some ops arrive twice.
             let repeats: Vec<Op> = order.iter().step_by(7).cloned().collect();
             order.extend(repeats);
             let mut r = Replica::new(10 + replica);
@@ -90,7 +86,6 @@ fn concurrent_writes_resolve_by_clock_then_peer() {
     let mut b = Replica::new(2);
     let create = a.local(None, note(0.0));
     b.apply(&create);
-    // Same clock on both sides: the higher peer id wins everywhere.
     let from_a = a.local(Some(create.obj), set(Field::Text("Friday".into())));
     let from_b = b.local(Some(create.obj), set(Field::Text("Monday".into())));
     assert_eq!(from_a.stamp.clock, from_b.stamp.clock);

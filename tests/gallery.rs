@@ -1,6 +1,3 @@
-//! The UI library's headless tests: the gallery renders its sections and
-//! the key wrappers react, on a manual clock, through the UI only.
-
 use std::time::{Duration, SystemTime};
 
 use nsh_core::prelude::*;
@@ -8,7 +5,6 @@ use nsh_engine::{Clock, EngineConfig, Points, Size};
 use nsh_starter::showcase::gallery::gallery_page;
 use nsh_testing::Headless;
 
-/// The gallery as a root: the page the shell mounts, alone in a view.
 #[component]
 fn GalleryRoot() -> impl IntoElement {
     view().flex_1().child(gallery_page())
@@ -22,14 +18,11 @@ fn start() -> Headless {
     .unwrap()
 }
 
-/// Scrolls the gallery down by `points`, as a user flicks, so the next
-/// section's controls are in the viewport (a press hit-tests in the root).
 fn flick(app: &mut Headless, points: f32) -> Result<(), String> {
     use nsh_core::geometry::px;
     app.scroll("id:gallery-scroll", px(points))
 }
 
-/// The gallery as a desktop: pointer idioms get right-click context menus.
 fn start_as_desktop() -> Headless {
     use nsh_core::platform::{Idiom, Os};
     Headless::start(EngineConfig {
@@ -73,8 +66,6 @@ fn the_gallery_sections_render() -> Result<(), String> {
 
 #[test]
 fn the_native_controls_fall_back_to_the_apps_own() -> Result<(), String> {
-    // Headless is an iOS phone on a macOS host: no UIKit, so the section
-    // draws the app's controls and they drive the same state.
     let mut app = start();
     app.wait_for("text:Native presses: 0")?;
     app.press("role:button[Continue]")?;
@@ -131,13 +122,10 @@ fn the_tri_state_checkbox_selects_all_or_none() -> Result<(), String> {
     Ok(())
 }
 
-/// The gallery's inline command palette leaves the focus alone as it
-/// mounts: on a device the focused search field scrolled the page to it.
 #[test]
 fn the_inline_palette_does_not_take_the_focus() -> Result<(), String> {
     let mut app = start();
     app.wait_for("text:Type a command…")?;
-    // A key goes to the focused input, if there is one.
     app.press_key("q")?;
     assert_eq!(
         app.screen().input_text("text:Type a command…"),
@@ -147,8 +135,6 @@ fn the_inline_palette_does_not_take_the_focus() -> Result<(), String> {
     Ok(())
 }
 
-/// The mark shows only while checked: drawn always, it showed as a dim
-/// check in the dark theme's empty box.
 #[test]
 fn a_checkbox_shows_its_mark_only_while_checked() -> Result<(), String> {
     let mut app = start();
@@ -184,7 +170,6 @@ fn the_dialog_card_confirms_the_deletion() -> Result<(), String> {
     app.wait_for("text:Delete the draft?")?;
     app.press("role:button[Delete]")?;
     app.wait_for_gone("text:Delete the draft?", Duration::from_secs(1))?;
-    // The confirm enabled the destructive action of the overlays section.
     assert!(app.screen().enabled("role:button[Delete draft…]")?);
     Ok(())
 }
@@ -206,7 +191,6 @@ fn a_notify_shows_a_toast_that_times_out() -> Result<(), String> {
     app.press("role:button[Notify]")?;
     app.run_for(Duration::from_millis(300))?;
     app.wait_for("text:Copied to the clipboard")?;
-    // The toast lives 5 s on the manual clock; nothing moves but the test.
     app.run_for(Duration::from_secs(6))?;
     app.wait_for_gone("text:Copied to the clipboard", Duration::from_secs(1))?;
     Ok(())
@@ -278,7 +262,6 @@ fn a_nav_row_press_selects_it() -> Result<(), String> {
     app.wait_for("text:Inbox row selected")?;
     app.press("id:nav-reports")?;
     app.wait_for("text:Reports row selected")?;
-    // The two-line record row is pressed by its title.
     app.press("role:button[Quarterly report]")?;
     app.wait_for("text:Record row selected")?;
     Ok(())
@@ -290,13 +273,10 @@ fn the_gallery_renders_at_desktop_width() -> Result<(), String> {
     for section in ["Buttons", "Controls", "Overlays", "Surfaces", "Data views"] {
         app.wait_for(&format!("text:{section}"))?;
     }
-    // The heading is the phone header's large title; the summary is the page's.
     app.wait_for("text:/^Every control of the app's own library/")?;
     Ok(())
 }
 
-/// The gallery on a window tall enough that the later sections are in
-/// view without scrolling, on a manual clock.
 fn start_tall() -> Headless {
     Headless::start(EngineConfig {
         viewport: Size::new(Points(1200.0), Points(16000.0)),
@@ -455,8 +435,6 @@ fn the_multiline_field_keeps_its_four_line_floor() -> Result<(), String> {
     Ok(())
 }
 
-/// Filters the gallery to the sections matching `query`, as a user types
-/// it into the navigator's search: they come up to the top.
 fn find(app: &mut Headless, query: &str) -> Result<(), String> {
     app.wait_for("id:gallery-search")?;
     app.clear("id:gallery-search")?;

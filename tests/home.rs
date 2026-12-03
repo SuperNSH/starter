@@ -1,9 +1,3 @@
-//! Home's tests, through the real app on a manual clock: every page has a
-//! card, a card opens its page, and the rows under the cards work.
-//!
-//! Seen to fail: `home/view.rs` skipping the last page of the list failed
-//! the first test; `nav_tile` ignoring its press failed the second.
-
 use std::time::SystemTime;
 
 use nsh_core::time::Clock;
@@ -32,7 +26,6 @@ fn every_page_has_a_card_on_home() {
         assert_eq!(app.screen().count(&card).unwrap(), 1, "{card}");
         assert!(app.screen().shows(page.summary), "{}", page.summary);
     }
-    // Home has no card for itself.
     assert_eq!(app.screen().count("id:page-home").unwrap(), 0);
 }
 

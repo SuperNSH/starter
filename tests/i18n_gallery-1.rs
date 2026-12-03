@@ -1,9 +1,3 @@
-//! The gallery's first sections in Simplified Chinese and back. One test,
-//! since `rust-i18n`'s locale is one value for the whole process.
-//!
-//! Seen to fail: `gallery.native.presses` dropped from
-//! `i18n/gallery-1.zh-CN.yml` failed at `原生按钮按下次数：0`.
-
 use std::time::SystemTime;
 
 use nsh_core::prelude::*;
@@ -12,7 +6,6 @@ use nsh_starter::showcase::gallery::gallery_page;
 use nsh_starter::store::locale::set_app_locale;
 use nsh_testing::{Headless, MemoryStorage};
 
-/// Two buttons that switch the app's language, above the gallery.
 fn switches() -> impl IntoElement {
     view()
         .flex_row()
@@ -38,7 +31,6 @@ fn GalleryRoot() -> impl IntoElement {
 fn start() -> Headless {
     Headless::start(EngineConfig {
         clock: Clock::manual(SystemTime::UNIX_EPOCH),
-        // The language choice is saved to the config: keep it in memory.
         storage: Some(MemoryStorage::new([])),
         ..EngineConfig::new(Root::of::<GalleryRoot>())
     })

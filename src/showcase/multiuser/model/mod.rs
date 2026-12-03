@@ -1,8 +1,3 @@
-//! The shared board's replicated model: every object is a set of
-//! last-writer-wins registers stamped with a Lamport clock and the writing
-//! peer, deletes are tombstones, and every replica that has applied the
-//! same set of ops holds the same board, whatever order they came in.
-
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -12,12 +7,8 @@ use serde::{Deserialize, Serialize};
 #[cfg(test)]
 mod tests;
 
-/// A replica: 0 is the local user, the rest are the demo peers.
 pub type PeerId = u8;
 
-/// A Lamport stamp; the derived order (clock, then peer, then site) is
-/// the total order every replica resolves concurrent writes by. `site`
-/// tells app instances apart in Live mode, where each has its own peer 0.
 #[derive(
     Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
@@ -28,17 +19,13 @@ pub struct Stamp {
 }
 
 impl Stamp {
-    /// The short form the op log shows: `L12·p2`.
     pub fn label(self) -> String {
         format!("L{}·p{}", self.clock, self.peer)
     }
 }
 
-/// An object's id: the stamp of the op that created it, unique by
-/// construction and the object's paint order.
 pub type ObjId = Stamp;
 
-/// What an object is; fixed when it is created.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
@@ -61,8 +48,6 @@ impl Kind {
     }
 }
 
-/// A new object, as its create op carries it. `points` are a stroke's,
-/// relative to `pos`; `ends` are a connector's two objects.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct Shape {
     pub kind: Kind,
@@ -88,7 +73,6 @@ impl Shape {
     }
 }
 
-/// One register's write.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Field {
@@ -99,7 +83,6 @@ pub enum Field {
     Deleted(bool),
 }
 
-/// What an op does to its object.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Change {
@@ -107,7 +90,6 @@ pub enum Change {
     Set(Field),
 }
 
-/// An op: what one peer did, as every replica receives it.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct Op {
     pub stamp: Stamp,
@@ -115,25 +97,16 @@ pub struct Op {
     pub change: Change,
 }
 
-/// What applying an op did.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Outcome {
-    /// It is now the register's value.
     Applied,
-    /// A later write already holds the register: the op loses to it.
     Superseded(Stamp),
-    /// This replica had it already (a retransmit): ignored.
     Duplicate,
-    /// Its clock is past [`CLOCK_LIMIT`]: merging it would leave this
-    /// replica no stamps to count up to.
     Refused,
 }
 
-/// The highest Lamport clock a replica merges: 2^53, the largest integer
-/// the web build's JSON numbers hold exactly.
 pub const CLOCK_LIMIT: u64 = 1 << 53;
 
-/// A last-writer-wins register.
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct Lww<T> {
     pub value: T,
@@ -152,7 +125,6 @@ impl<T> Lww<T> {
     }
 }
 
-/// What a create fixes for the object's life.
 #[derive(Clone, PartialEq, Debug)]
 struct Fixed {
     kind: Kind,
@@ -160,8 +132,6 @@ struct Fixed {
     ends: Option<(ObjId, ObjId)>,
 }
 
-/// An object as a replica holds it: a write may arrive before its create,
-/// so the registers exist on their own.
 #[derive(Clone, PartialEq, Debug, Default)]
 struct Object {
     fixed: Option<Fixed>,
@@ -172,7 +142,6 @@ struct Object {
     deleted: Lww<bool>,
 }
 
-/// An object resolved for drawing and comparing.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Item {
     pub id: ObjId,
@@ -185,8 +154,6 @@ pub struct Item {
     pub ends: Option<(ObjId, ObjId)>,
 }
 
-/// A replica's digest, kept until an op changes the board: the page reads
-/// it for every replica on every tick. It never makes two replicas differ.
 #[derive(Clone, Debug, Default)]
 struct DigestCache(Cell<Option<u64>>);
 
@@ -196,11 +163,9 @@ impl PartialEq for DigestCache {
     }
 }
 
-/// One peer's copy of the board.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Replica {
     pub peer: PeerId,
-    /// The app instance this replica's ops are stamped with.
     pub site: u32,
     clock: u64,
     objects: BTreeMap<ObjId, Object>,
@@ -220,8 +185,6 @@ impl Replica {
         }
     }
 
-    /// A local op: the next stamp, applied here first. `obj` is `None` for
-    /// a create, whose id is its own stamp.
     pub fn local(&mut self, obj: Option<ObjId>, change: Change) -> Op {
         self.clock += 1;
         let stamp = Stamp {
@@ -238,8 +201,6 @@ impl Replica {
         op
     }
 
-    /// Merges `op`: commutative, associative and idempotent, so any order
-    /// of delivery (with repeats) converges.
     pub fn apply(&mut self, op: &Op) -> Outcome {
         if op.stamp.clock > CLOCK_LIMIT {
             return Outcome::Refused;
@@ -273,8 +234,6 @@ impl Replica {
         }
     }
 
-    /// The change that puts back what `change` is about to overwrite on
-    /// `obj`: the undo of a local op, taken before it is applied.
     pub fn inverse(&self, obj: ObjId, change: &Change) -> Option<Change> {
         let object = self.objects.get(&obj);
         let field = match change {
@@ -294,8 +253,6 @@ impl Replica {
         Some(Change::Set(field))
     }
 
-    /// The stamp of the write `change` would overwrite on `obj` (a create's
-    /// is the deleted flag's).
     pub fn holder(&self, obj: ObjId, change: &Change) -> Option<Stamp> {
         let o = self.objects.get(&obj)?;
         Some(match change {
@@ -307,8 +264,6 @@ impl Replica {
         })
     }
 
-    /// The object `id` if it exists and is not deleted; a connector also
-    /// needs both of its ends.
     pub fn item(&self, id: ObjId) -> Option<Item> {
         let object = self.objects.get(&id)?;
         let fixed = object.fixed.as_ref()?;
@@ -338,7 +293,6 @@ impl Replica {
             .filter(|o| o.fixed.is_some() && !o.deleted.value)
     }
 
-    /// The visible objects, in paint order.
     pub fn items(&self) -> Vec<Item> {
         self.objects
             .keys()
@@ -346,25 +300,20 @@ impl Replica {
             .collect()
     }
 
-    /// The kind of `id` as far as this replica knows it.
     pub fn kind_of(&self, id: ObjId) -> Option<Kind> {
         self.objects
             .get(&id)
             .and_then(|o| o.fixed.as_ref().map(|f| f.kind))
     }
 
-    /// Whether this replica has merged the op stamped `stamp`.
     pub fn has(&self, stamp: Stamp) -> bool {
         self.seen.contains(&stamp)
     }
 
-    /// How many ops this replica has merged.
     pub fn ops_seen(&self) -> usize {
         self.seen.len()
     }
 
-    /// A fingerprint of the resolved board, registers and tombstones
-    /// included: two replicas agree exactly when their digests match.
     pub fn digest(&self) -> u64 {
         if let Some(d) = self.digest.0.get() {
             return d;
@@ -398,8 +347,6 @@ impl Replica {
     }
 }
 
-/// A small deterministic generator (xorshift64*), so the demo peers and
-/// the network behave the same on every run and in every test.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Rng(u64);
 
@@ -417,12 +364,10 @@ impl Rng {
         x.wrapping_mul(0x2545_F491_4F6C_DD1D)
     }
 
-    /// A number in `0..n` (0 when `n` is 0).
     pub fn below(&mut self, n: u64) -> u64 {
         if n == 0 { 0 } else { self.next_u64() % n }
     }
 
-    /// A number in `lo..hi`.
     pub fn range(&mut self, lo: f32, hi: f32) -> f32 {
         let unit = (self.next_u64() >> 40) as f32 / (1u64 << 24) as f32;
         lo + (hi - lo) * unit

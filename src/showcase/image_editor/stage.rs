@@ -1,7 +1,3 @@
-//! The stage: the document as an `image` of its pixel buffer, zoomed and
-//! panned, with a canvas over it that takes the pointer and previews what
-//! a drag will draw (a shape, the crop rectangle).
-
 use std::{cell::Cell, rc::Rc, time::Duration};
 
 use nsh_base::theme;
@@ -17,10 +13,8 @@ use super::{
     state::{Editor, Tool, swatch_color},
 };
 
-/// How long the controls rest before the stage adjusts every pixel.
 const SETTLE: Duration = Duration::from_millis(120);
 
-/// The stage's height: a phone keeps room for the controls below it.
 fn stage_height() -> f32 {
     if is_desktop() { 440.0 } else { 320.0 }
 }
@@ -29,8 +23,6 @@ fn rect(x: f32, y: f32, w: f32, h: f32) -> Bounds<Points> {
     Bounds::new(point(px(x), px(y)), size(px(w), px(h)))
 }
 
-/// What the overlay draws: the document's frame, the shape a drag spans,
-/// and the crop rectangle with the outside dimmed.
 fn overlay(ed: Editor) -> Painter {
     let (z, pan, (sw, sh)) = (ed.zoom.get(), ed.pan.get(), ed.stage.get());
     let doc = ed.history.with(|h| h.current());
@@ -68,7 +60,6 @@ fn overlay(ed: Editor) -> Painter {
         };
         p = p.stroke();
     }
-    // The crop: the drag while it runs, the rectangle waiting for Apply.
     let span = match (tool, ed.drag.get(), ed.crop.get()) {
         (Tool::Crop, Some(d), _) => Some((d.start, d.now)),
         (_, _, Some(r)) => Some((
@@ -103,10 +94,7 @@ fn overlay(ed: Editor) -> Painter {
     p
 }
 
-/// The stage: a fixed-height box clipping the zoomed document.
 pub(crate) fn stage(ed: Editor) -> impl IntoElement {
-    // A slider drag moves the controls many times a second; the stage
-    // adjusts every pixel only once they rest for SETTLE.
     let pending = Rc::new(Cell::new(0u64));
     effect(move || {
         let a = ed.adjust();
@@ -123,8 +111,6 @@ pub(crate) fn stage(ed: Editor) -> impl IntoElement {
             }
         });
     });
-    // A whole redraw per step, settled change or Before; strokes patch
-    // their own box (`Editor::moved`).
     effect(move || {
         ed.history.with(|_| ());
         let _ = (ed.settled.get(), ed.before.get());
@@ -150,7 +136,6 @@ pub(crate) fn stage(ed: Editor) -> impl IntoElement {
         .bottom_0()
         .test_id("editor-canvas")
         .label("Image document")
-        // The page must not scroll while a tool drags.
         .claim_touches(TouchClaim::on_start())
         .keep_touches(true)
         .on_responder_grant(move |e: &ResponderEvent| ed.press((e.location.x.0, e.location.y.0)))

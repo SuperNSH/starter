@@ -1,7 +1,3 @@
-//! The gallery grid: two thousand cards in three columns that recycle, a
-//! header of the viewable rows, jumps to far rows, and stars that stay
-//! with their card because the card is where the state lives.
-
 use std::collections::HashSet;
 
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
@@ -13,20 +9,14 @@ use rust_i18n::t;
 use super::{heading, note};
 use crate::store::locale;
 
-/// How many cards the grid holds.
 const CARDS: usize = 2000;
 
-/// The item index of card 1500, where the jump button goes; cards count
-/// from 1 and `scroll_to_index` takes the item, not its row.
 const FAR: u32 = 1499;
 
-/// A card's height in points; four heights so the rows differ.
 fn card_height(id: usize) -> f32 {
     84.0 + (id % 4) as f32 * 22.0
 }
 
-/// A card: its number, a meter of it through the set, and its star. Every
-/// value is a binding, so the cell follows the card it is handed.
 fn card(at: Position, starred: Signal<HashSet<usize>>) -> impl IntoElement {
     let id = move || at.index();
     let n = move || at.index() + 1;
@@ -54,7 +44,6 @@ fn card(at: Position, starred: Signal<HashSet<usize>>) -> impl IntoElement {
                 .child(
                     button()
                         .accessibility_label(move || Some(format!("Star {}", n()).into()))
-                        // A toggled star reads as selected.
                         .selected(is_starred)
                         .hit_slop(8.0)
                         .on_press(move |_: &()| {
@@ -92,8 +81,6 @@ fn card(at: Position, starred: Signal<HashSet<usize>>) -> impl IntoElement {
         )
 }
 
-/// The grid's header: the viewable range and the jumps, outside the
-/// recycling.
 fn grid_header(
     visible: Signal<Option<(usize, usize)>>,
     starred: Signal<HashSet<usize>>,
@@ -112,7 +99,6 @@ fn grid_header(
                     text(move || {
                         locale::app_locale();
                         match visible.get() {
-                            // The report counts items from 0; cards count from 1.
                             Some((first, last)) => {
                                 t!("lists.grid.cards", first = first + 1, last = last + 1)
                                     .to_string()
@@ -163,13 +149,9 @@ fn grid_header(
         )
 }
 
-/// The Grid demo: columns, viewability, jumps, and per-card state.
 #[component]
 pub fn GridDemo() -> impl IntoElement {
-    // Per-card state, keyed by id: a signal made in a row would travel
-    // with the cell to the next card.
     let starred = signal(HashSet::<usize>::new());
-    // The first and last viewable cards (0-based), of the last report.
     let visible = signal(None::<(usize, usize)>);
     let list = element_ref();
     let header = grid_header(visible, starred, list);

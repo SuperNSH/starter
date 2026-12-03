@@ -1,10 +1,3 @@
-//! The real speaker under the engine: an `AudioPlayer` of the current
-//! album's loop, at the current track's rate, kept in step with the
-//! [`Player`] signal. The engine's clock stays the timeline (tracks are
-//! minutes long, the loops 8 seconds), and the speaker's reported position
-//! corrects it. Where nothing plays sound, the player fails at once and
-//! the clock alone runs, as it does in tests with a silent backend.
-
 use std::{
     cell::RefCell,
     rc::Rc,
@@ -18,29 +11,21 @@ use nsh_core::prelude::*;
 use super::model::{AlbumId, TrackId, library};
 use super::player::Player;
 
-/// Every album loop's length (`synth.rs` writes them).
 pub const LOOP_MS: u64 = 8_000;
 
-/// The speeds a track plays its album's loop at, by track number: each
-/// track of an album keeps its melody and gets its own tempo.
 const TRACK_RATES: [f32; 8] = [1.0, 0.9, 1.1, 0.95, 1.05, 0.85, 1.15, 0.92];
 
-/// The bundled file of an album's loop, as the player loads it.
 pub fn source(album: AlbumId) -> String {
     format!("music/album-{album}.wav")
 }
 
-/// The rate a track plays its album's loop at.
 pub fn track_rate(track: TrackId) -> f32 {
     let number = library().track(track).map_or(1, |t| t.number);
     TRACK_RATES[(number as usize - 1) % TRACK_RATES.len()]
 }
 
-/// How far the speaker may drift from the clock before the clock follows
-/// it: more than a tick, so one late report does not move the bar.
 const TOLERANCE_MS: i64 = 300;
 
-/// What the engine asks of the speaker.
 #[derive(Clone, Copy, PartialEq, Default)]
 struct Want {
     track: Option<TrackId>,
@@ -65,32 +50,24 @@ impl Want {
 #[derive(Default)]
 struct Speaker {
     player: Option<AudioPlayer>,
-    /// The event task's, woken when a new player replaces the old.
     waker: Option<Waker>,
-    /// Nothing plays sound here: the clock runs alone.
     off: bool,
-    /// The album whose loop failed to play; another album tries again.
     failed: Option<AlbumId>,
     album: Option<AlbumId>,
     applied: Want,
-    /// A seek not reported yet: reports from before it are stale.
     seeking: Option<u64>,
-    /// A position came since the last play, so a pause is the platform's.
     heard: bool,
 }
 
-/// What an event asks of the engine, done once the speaker is released.
 enum Follow {
     Drift(u64),
     Pause,
 }
 
-/// Where in its album's loop a track `ms` in plays.
 pub fn loop_position(ms: u64, rate: f32) -> u64 {
     (ms as f64 * f64::from(rate)).round() as u64 % LOOP_MS
 }
 
-/// How far ahead `heard` is of `expected` on a loop, the short way round.
 pub fn loop_drift(heard: u64, expected: u64) -> i64 {
     let (len, d) = (LOOP_MS as i64, heard as i64 - expected as i64);
     (d + len / 2).rem_euclid(len) - len / 2
@@ -115,7 +92,6 @@ impl Speaker {
             return;
         }
         if fresh && !want.playing {
-            // Nothing opens until something plays.
             self.player = None;
             self.album = None;
             self.applied = want;
@@ -186,8 +162,6 @@ impl Speaker {
     }
 }
 
-/// Plays `player`'s current track through the speakers for as long as
-/// the calling component lives.
 pub fn attach(player: Signal<Player>) {
     let speaker = Rc::new(RefCell::new(Speaker::default()));
     effect({
@@ -214,7 +188,6 @@ pub fn attach(player: Signal<Player>) {
                 }
             })
             .await;
-            // Released before the engine moves: its effect borrows it.
             let follow = events.borrow_mut().on_event(event);
             match follow {
                 Some(Follow::Drift(heard)) => player.update(|p| {

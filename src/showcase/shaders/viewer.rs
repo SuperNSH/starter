@@ -1,8 +1,3 @@
-//! The model viewer: a built-in OBJ, or one opened from a file, parsed in
-//! Rust and drawn on a canvas by the CPU pipeline in `render.rs`, orbited
-//! by drag, zoomed by the distance slider, the wheel or a pinch, solid or wireframe, optionally
-//! turning on its own, with its mesh's figures and the redraw rate.
-
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -27,7 +22,6 @@ use super::{
 use crate::ui;
 
 const NAMES: [&str; 3] = [MODELS[0].0, MODELS[1].0, MODELS[2].0];
-/// Radians of turn per point dragged, and per second turning on its own.
 const DRAG_TURN: f32 = 0.01;
 const SPIN: f32 = 0.6;
 const MIN_DISTANCE: f64 = 2.0;
@@ -41,11 +35,8 @@ const START: Camera = Camera {
     distance: 4.0,
 };
 
-/// The largest OBJ the viewer opens.
 const MAX_FILE: u64 = 8 * 1024 * 1024;
 
-/// What the viewer shows: a built-in model, or an opened file's text (or
-/// why it could not be read).
 #[derive(Clone, PartialEq)]
 enum Source {
     Builtin(usize),
@@ -68,7 +59,6 @@ impl Source {
     }
 }
 
-/// A picked file as a source: its text, or why it is not one.
 fn opened(file: PickedFile) -> Source {
     let text = if file.status == PickedStatus::TooLarge {
         Err(format!("larger than {} MB", MAX_FILE / 1024 / 1024))
@@ -78,7 +68,6 @@ fn opened(file: PickedFile) -> Source {
     Source::File(file.name, text)
 }
 
-/// The mesh's figures: its counts and its extent.
 fn describe(name: &str, mesh: &Result<Mesh, String>) -> (String, String) {
     match mesh {
         Ok(m) => {
@@ -106,8 +95,6 @@ fn height() -> f32 {
     if is_desktop() { 340.0 } else { 280.0 }
 }
 
-/// The faces in paint order: solid ones filled and lit with the first
-/// chart color, a wireframe as edges (the hidden ones fainter).
 fn draw(faces: &[Face], wireframe: bool) -> Painter {
     let base = color(theme().chart_1);
     let edge = color(theme().foreground);
@@ -128,15 +115,12 @@ fn draw(faces: &[Face], wireframe: bool) -> Painter {
                 l: (base.l * (0.35 + 0.75 * f.light)).min(0.95),
                 ..base
             };
-            // A hairline in the face's own color closes the seams between
-            // neighbors that antialiasing leaves.
             p.fill_color(lit).fill().stroke_color(lit).stroke()
         };
     }
     p
 }
 
-/// The viewer section.
 #[component]
 pub(crate) fn ModelViewer() -> impl IntoElement {
     let source = signal(Source::Builtin(0));
@@ -148,7 +132,6 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
     let size = signal((0.0_f32, 0.0_f32));
     let last = signal((0.0_f32, 0.0_f32));
     let mesh = computed(move || source.with(Source::mesh));
-    // Painted frames, counted outside the reactive graph and read each second.
     let painted = Rc::new(Cell::new(0_u32));
     let fps = signal(0_u32);
     {
@@ -251,7 +234,6 @@ pub(crate) fn ModelViewer() -> impl IntoElement {
                     .items_center()
                     .gap_2()
                     .child(ui::tabs::tab_bar(
-                        // An opened file selects no built-in tab.
                         move || match source.get() {
                             Source::Builtin(at) => at,
                             Source::File(..) => usize::MAX,

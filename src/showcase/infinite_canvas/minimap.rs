@@ -1,7 +1,3 @@
-//! The minimap: the field's density binned over its bounds, the live
-//! viewport rectangle on top, and a press or drag on it that moves the
-//! camera there.
-
 use nsh_base::theme;
 use nsh_core::{Bounds, prelude::*};
 
@@ -10,13 +6,10 @@ use super::draw::Palette;
 use super::state::Stage;
 use super::viewport::{Camera, Rect};
 
-/// The density grid's columns and rows.
 const COLS: usize = 48;
 const ROWS: usize = 32;
-/// The inset of the map inside its frame, in points.
 const INSET: f32 = 6.0;
 
-/// Note counts per bin over `world`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub(crate) struct Density {
     world: Rect,
@@ -41,7 +34,6 @@ impl Density {
     }
 }
 
-/// How the map places the world in its frame: uniform scale, centered.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Projection {
     world: Rect,
@@ -79,8 +71,6 @@ impl Projection {
     }
 }
 
-/// The map's world: the field and the view, so the view rectangle stays
-/// on the map however far the camera wanders.
 fn projection(d: &Density, cam: Camera, view: (f32, f32), frame: (f32, f32)) -> Projection {
     let seen = cam.visible(view);
     let world = if d.counts.is_empty() {
@@ -127,15 +117,12 @@ fn paint(d: &Density, cam: Camera, view: (f32, f32), frame: (f32, f32)) -> Paint
         .stroke()
 }
 
-/// The minimap, `frame` points large.
 pub(crate) fn minimap(stage: Stage, frame: (f32, f32)) -> impl IntoElement {
-    // Every note is read, so a rename (which moves nothing) must not rerun it.
     let layout = computed(move || stage.board.with(|b| b.layout));
     let density = computed(move || {
         layout.get();
         stage.board.with_untracked(Density::of)
     });
-    // The camera centers on the world point under `m`, at its zoom.
     let jump = move |m: (f32, f32)| {
         let (cam, view) = (stage.camera.get_untracked(), stage.view.get_untracked());
         let proj = density.with_untracked(|d| projection(d, cam, view, frame));
@@ -158,7 +145,6 @@ pub(crate) fn minimap(stage: Stage, frame: (f32, f32)) -> impl IntoElement {
         .on_responder_move(move |e: &ResponderEvent| jump((e.location.x.0, e.location.y.0)))
 }
 
-/// A frame size by width class: phones get a smaller map.
 pub(crate) fn frame_for(width: f32) -> (f32, f32) {
     if width < 600.0 {
         (132.0, 88.0)

@@ -1,16 +1,9 @@
-//! The demo peers: each moves its cursor toward what it is about to do,
-//! then edits its own replica and sends the op through the network, like
-//! a remote collaborator would. Now and then one goes idle for a while.
-
 use super::model::{Change, Field, Item, Kind, ObjId, PeerId, Shape};
 use super::net::{ME, Payload};
 use super::session::Session;
 
-/// Where the peers work: half the board's width and height, in world
-/// points around the origin.
 pub const AREA: (f32, f32) = (300.0, 190.0);
 
-/// A peer stops adding once its board holds this many objects.
 const CROWDED: usize = 16;
 
 const WORDS: [&str; 10] = [
@@ -26,7 +19,6 @@ const WORDS: [&str; 10] = [
     "Hiring",
 ];
 
-/// What a peer is about to do, once its cursor gets there.
 #[derive(Clone, PartialEq, Debug)]
 enum Plan {
     Create(Kind, (f32, f32)),
@@ -107,8 +99,6 @@ impl Session {
         }
     }
 
-    /// The next thing peer `id` does, from what its own replica shows, and
-    /// where its cursor goes for it.
     fn choose(&mut self, id: PeerId) -> Option<(Plan, (f32, f32))> {
         let items: Vec<Item> = self.replicas[id as usize]
             .items()

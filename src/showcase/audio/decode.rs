@@ -1,8 +1,3 @@
-//! Opened audio files: WAV, FLAC, MP3 and Ogg Vorbis decoded by
-//! `symphonia` (pure Rust, so the same on every target) into mono samples
-//! the pyramid draws, and mono samples back into WAV pieces the speaker
-//! loads.
-
 use std::io::Cursor;
 
 use rust_i18n::t;
@@ -17,10 +12,8 @@ use symphonia::core::{
     probe::Hint,
 };
 
-/// The longest file decoded: the waveform keeps every sample in memory.
 pub const MAX_SECONDS: u32 = 600;
 
-/// A decoded file, mixed down to one channel.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Decoded {
     pub rate: u32,
@@ -34,26 +27,17 @@ impl Decoded {
     }
 }
 
-/// Why a file did not decode.
 #[derive(Clone, Debug, PartialEq)]
 pub enum DecodeError {
-    /// No reader took it.
     NotAudio,
-    /// It holds no audio track.
     NoTrack,
-    /// Its codec has no decoder here (the decoder's words).
     Codec(String),
-    /// Decoding failed part way (the decoder's words).
     Stopped(String),
-    /// It runs past [`MAX_SECONDS`].
     TooLong,
-    /// It decoded to nothing.
     Empty,
 }
 
 impl DecodeError {
-    /// The reason in the app's language; the decoder's own words stay as
-    /// it gives them. Tracked.
     pub fn text(&self) -> String {
         crate::store::locale::app_locale();
         match self {
@@ -67,7 +51,6 @@ impl DecodeError {
     }
 }
 
-/// Decodes `bytes`, its format told by its content and `name`'s extension.
 pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, DecodeError> {
     let mut hint = Hint::new();
     if let Some((_, ext)) = name.rsplit_once('.') {
@@ -96,7 +79,6 @@ pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, DecodeError> {
     loop {
         let packet = match format.next_packet() {
             Ok(packet) => packet,
-            // The stream's end reads as an unexpected end of its bytes.
             Err(Error::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => break,
             Err(Error::ResetRequired) => break,
             Err(e) => return Err(DecodeError::Stopped(e.to_string())),
@@ -106,7 +88,6 @@ pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, DecodeError> {
         }
         let buffer = match decoder.decode(&packet) {
             Ok(buffer) => buffer,
-            // A damaged packet is skipped, as players do.
             Err(Error::DecodeError(_)) => continue,
             Err(e) => return Err(DecodeError::Stopped(e.to_string())),
         };
@@ -135,7 +116,6 @@ pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, DecodeError> {
     })
 }
 
-/// `samples` (-1..1) as a mono 16-bit PCM WAV file at `rate`.
 pub fn wav(samples: &[f32], rate: u32) -> Vec<u8> {
     let data = (samples.len() * 2) as u32;
     let mut out = Vec::with_capacity(44 + data as usize);
@@ -166,7 +146,6 @@ pub fn wav(samples: &[f32], rate: u32) -> Vec<u8> {
 mod tests {
     use super::*;
 
-    /// A stereo 16-bit WAV: the left channel `left`, the right silent.
     fn stereo(left: &[f32], rate: u32) -> Vec<u8> {
         let mono = wav(left, rate);
         let mut out = mono[..44].to_vec();

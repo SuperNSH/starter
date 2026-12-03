@@ -1,8 +1,4 @@
-//! The Updates card: the version that runs, and the update's every phase
-//! from `store::update` with the one action that phase allows.
-
 use nsh_core::prelude::*;
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::store::locale;
@@ -12,7 +8,6 @@ use crate::ui::{
     controls, layout, text,
 };
 
-/// Which body a phase shows: the body is made again only when this changes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Shown {
     NotConfigured,
@@ -42,12 +37,10 @@ fn shown(phase: &UpdatePhase) -> Shown {
     }
 }
 
-/// `bytes` in megabytes, as the download's progress says it.
 fn megabytes(bytes: u64) -> String {
     format!("{:.1} MB", bytes as f64 / 1_000_000.0)
 }
 
-/// What the status line says now, translated.
 fn status() -> String {
     locale::app_locale();
     match update::phase() {
@@ -83,7 +76,6 @@ fn status() -> String {
     }
 }
 
-/// The download's share, 0 to 100.
 fn downloaded() -> f32 {
     match update::phase() {
         UpdatePhase::Downloading {
@@ -108,7 +100,6 @@ fn action(key: &'static str, id: &'static str, on_press: fn()) -> View {
         )))
 }
 
-/// The body under the status line for `shown`.
 fn body(shown: Shown) -> AnyElement {
     match shown {
         Shown::NotConfigured => text::muted(locale::text("settings.updates.how")).into_element(),
@@ -155,7 +146,6 @@ fn body(shown: Shown) -> AnyElement {
     }
 }
 
-/// The Updates card.
 pub fn updates_card() -> impl IntoElement {
     let now = computed(|| shown(&update::phase()));
     let version = update::current_version();

@@ -1,16 +1,4 @@
 #!/usr/bin/env node
-// Turn the static site `nsh package --target web` wrote into an offline-capable PWA, in place:
-//   node scripts/web-pwa.mjs <site dir>        e.g. .nsh/out/nsh-starter
-//   FAST=1 node scripts/web-pwa.mjs <dir>      quicker compression levels, for PR builds
-// 1. Completes NSH's manifest.webmanifest (description, orientation, the icons' purpose).
-// 2. Writes sw.js, a service worker that precaches the app shell, and sw-register.js, which the
-//    page loads. Every file but index.html and the manifest carries a content digest in its name,
-//    so those are served cache-first and the rest network-first; a new deploy changes index.html,
-//    hence the build version in sw.js, hence the worker, which drops the old caches.
-// 3. Precompresses to .gz and .br siblings, for servers that serve them (nginx gzip_static and
-//    brotli_static, Caddy's precompressed, most CDNs): the files this script wrote or changed,
-//    whose siblings from nsh would be stale, and any text or wasm file nsh left without them.
-// Zero dependencies: Node 18 or later. Re-running on the same directory is a no-op.
 import { createHash } from "node:crypto";
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -26,11 +14,8 @@ if (!site) {
   process.exit(2);
 }
 const FAST = process.env.FAST === "1";
-// Audio and video are cached the first time they play; everything else (the fonts the page
-// fetches before the worker controls it included) is precached, so a second visit works offline.
 const LAZY = /^assets\/.*\.(mp4|webm|mov|wav|mp3|ogg|oga|m4a|flac)$/i;
 const COMPRESSIBLE = /\.(js|mjs|wasm|html|css|json|webmanifest|svg|txt|map|ttf|otf|bin)$/;
-// Smaller files gain nothing a server's own compression would not.
 const MIN_COMPRESS = 1024;
 const GENERATED = new Set(["sw.js", "sw-register.js"]);
 
@@ -61,7 +46,6 @@ function worker(version, cacheName, shell) {
 const VERSION = ${JSON.stringify(version)};
 const CACHE = ${JSON.stringify(cacheName)} + "-" + VERSION;
 const SHELL = ${JSON.stringify(shell, null, 2)};
-// Only index.html and the manifest change in place; every other file has a digest in its name.
 const MUTABLE = new Set(["", "index.html", "manifest.webmanifest"]);
 
 const scope = new URL(self.registration.scope);
@@ -102,7 +86,6 @@ async function cacheFirst(request) {
   const hit = await cache.match(request);
   if (hit) return hit;
   const response = await fetch(request);
-  // 206 (a Range answer for audio and video) cannot be cached.
   if (response.status === 200) await cache.put(request, response.clone());
   return response;
 }
@@ -173,7 +156,6 @@ async function main() {
 
   const all = (await files(site)).filter((f) => !GENERATED.has(f));
   const shell = ["./", ...all.filter((f) => !LAZY.test(f))];
-  // index.html names every digested file, so its bytes (with the manifest's) identify the build.
   const version = createHash("sha256")
     .update(html)
     .update(await readFile(path.join(site, "manifest.webmanifest")))

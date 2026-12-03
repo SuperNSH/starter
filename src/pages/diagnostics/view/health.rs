@@ -1,9 +1,5 @@
-//! The page's top actions, where the app keeps its files, connectivity, and
-//! the platform's answers (notifications, the secret store, undo).
-
 use nsh_core::element::SharedString;
 use nsh_core::prelude::*;
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::{action, actions, card, row, section, tr};
@@ -12,9 +8,7 @@ use crate::store::connectivity::{self, Probe};
 use crate::store::hotkey::{self, HotkeyStatus};
 use crate::store::{config, crash, errors, locale, undo};
 
-/// Copy all, the logs folder, first run, a test panic, the latest error.
 pub(super) fn actions_card() -> impl IntoElement {
-    // The note's translation key, so it redraws in a new language.
     let note = signal(None::<&'static str>);
     let mut buttons = vec![
         action(
@@ -73,7 +67,6 @@ pub(super) fn actions_card() -> impl IntoElement {
     ])
 }
 
-/// A path as the bug report quotes it, or why there is none.
 fn shown(path: Option<std::path::PathBuf>) -> SharedString {
     path.map_or_else(
         || "None on this platform".into(),
@@ -81,7 +74,6 @@ fn shown(path: Option<std::path::PathBuf>) -> SharedString {
     )
 }
 
-/// A path as a row shows it, or why there is none, translated.
 fn shown_path(path: &Option<String>) -> SharedString {
     match path {
         Some(path) => path.clone().into(),
@@ -89,7 +81,6 @@ fn shown_path(path: &Option<String>) -> SharedString {
     }
 }
 
-/// Where the app keeps its data, config, crash reports and log.
 pub(super) fn paths_card() -> impl IntoElement {
     let text_of = |path: Option<std::path::PathBuf>| path.map(|p| p.display().to_string());
     let data = text_of(data_dir());
@@ -111,7 +102,6 @@ pub(super) fn paths_card() -> impl IntoElement {
         .into_element(),
         row("diagnostics.folders.crashes", move || shown_path(&crashes)).into_element(),
         row("diagnostics.folders.logs", move || shown_path(&logs)).into_element(),
-        // NSH 0.8.0 names no cache folder to the app.
         row("diagnostics.folders.cache", || {
             tr("diagnostics.folders.cache_engine").into()
         })
@@ -119,7 +109,6 @@ pub(super) fn paths_card() -> impl IntoElement {
     ])
 }
 
-/// The probe's state in words, translated, as the card shows it.
 fn probe_label(probe: &Probe) -> String {
     locale::app_locale();
     match probe {
@@ -133,7 +122,6 @@ fn probe_label(probe: &Probe) -> String {
     }
 }
 
-/// The probe's state in words, in English, as the bug report quotes it.
 fn probe_text(probe: &Probe) -> String {
     match probe {
         Probe::NotChecked => "Not checked".into(),
@@ -144,7 +132,6 @@ fn probe_text(probe: &Probe) -> String {
     }
 }
 
-/// The platform's network report, the probe, and the check.
 pub(super) fn connectivity_card() -> impl IntoElement {
     card([
         section("diagnostics.connectivity.title").into_element(),
@@ -182,9 +169,7 @@ pub(super) fn connectivity_card() -> impl IntoElement {
     ])
 }
 
-/// Notification permission, the secret store, and the undo history.
 pub(super) fn platform_card() -> impl IntoElement {
-    // The platform's answer as it names it; none yet while asking.
     let permission = signal(None::<SharedString>);
     spawn(async move {
         let answer = notification_permission().await;
@@ -271,7 +256,6 @@ pub(super) fn platform_card() -> impl IntoElement {
     ])
 }
 
-/// The secure store's check, as the card shows it.
 #[derive(Clone, PartialEq)]
 enum Secure {
     NotChecked,
@@ -280,7 +264,6 @@ enum Secure {
     Unavailable(String),
 }
 
-/// Everything a bug report wants, as plain text ("Copy all diagnostics").
 pub(super) fn summary() -> String {
     let (name, id, version) = manifest::info();
     let app_config = config::load();

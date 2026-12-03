@@ -1,6 +1,3 @@
-//! The code editor on a large text: ten thousand lines, soft wrap on or
-//! off, the caret's line and column, and Go to line.
-
 use nsh_base::{Editor, EditorApi, EditorSelection, editor};
 
 use crate::store::locale::text as tr;
@@ -10,7 +7,6 @@ use super::*;
 
 const LINES: u32 = 10_000;
 
-/// A Rust-looking text of `lines` lines, the same every time.
 pub(super) fn large_text(lines: u32) -> String {
     let mut out = String::with_capacity(lines as usize * 40);
     for n in 1..=lines {
@@ -29,8 +25,6 @@ pub(super) fn large_text(lines: u32) -> String {
     out
 }
 
-/// The line a "go to line" entry names, from 1, as the editor's index
-/// from 0: `None` for anything but a line of a text of `count` lines.
 pub(super) fn target_line(entry: &str, count: u32) -> Option<u32> {
     let line: u32 = entry.trim().parse().ok()?;
     (1..=count).contains(&line).then(|| line - 1)
@@ -50,8 +44,6 @@ pub(super) fn code_editor_section() -> impl IntoElement {
             }
             note.set(None);
         }
-        // The entry that names no line: the note reads it in the current
-        // language.
         None => note.set(Some(entry.get_untracked().trim().to_owned())),
     };
     layout::section(

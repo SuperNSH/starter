@@ -1,13 +1,8 @@
-//! Surfaces and small marks: the card, the section, the badge, the
-//! skeleton, the divider. Screens compose these instead of drawing boxes.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use crate::ui::text;
 
-/// A card: the app's raised content surface, with its foreground set so
-/// children inherit readable text.
 pub fn card() -> nsh_core::element::View {
     view()
         .w_full()
@@ -21,8 +16,6 @@ pub fn card() -> nsh_core::element::View {
         .text_color(move || theme().card_foreground)
 }
 
-/// A section of a page: a title, then the children, separated from the
-/// next section by space alone (no nested cards).
 pub fn section(
     title: impl IntoReactive<SharedString>,
     content: impl IntoElement,
@@ -34,25 +27,17 @@ pub fn section(
         .child(content)
 }
 
-/// A short status or count, tinted by its tone; keep most badges neutral.
 #[derive(Clone, Copy, PartialEq, Default)]
 pub enum BadgeTone {
-    /// No meaning: the muted surface.
     #[default]
     Neutral,
-    /// The primary action's color.
     Primary,
-    /// Success.
     Success,
-    /// Warning.
     Warning,
-    /// Information.
     Info,
-    /// Danger and errors.
     Danger,
 }
 
-/// A tone's color as a plain function, so a match can hand it around.
 type ToneColor = fn() -> AdaptiveColor;
 
 fn neutral_bg() -> AdaptiveColor {
@@ -75,7 +60,6 @@ fn danger_bg() -> AdaptiveColor {
     theme().destructive
 }
 
-/// A badge: text on a tinted pill, one row high.
 pub fn badge(label: impl IntoReactive<SharedString>, tone: BadgeTone) -> impl IntoElement {
     let (bg, fg): (ToneColor, ToneColor) = match tone {
         BadgeTone::Neutral => (neutral_bg, neutral_fg),
@@ -105,8 +89,6 @@ pub fn badge(label: impl IntoReactive<SharedString>, tone: BadgeTone) -> impl In
         )
 }
 
-/// The static placeholder box for content that is loading: draw it in
-/// the known shape of what will replace it, muted so it reads as a gap.
 pub fn skeleton() -> impl IntoElement {
     view()
         .w_full()
@@ -115,8 +97,6 @@ pub fn skeleton() -> impl IntoElement {
         .bg(move || theme().muted)
 }
 
-/// A skeleton of another height, in points (a physical stand-in, not
-/// rhythm): match the row it replaces.
 pub fn skeleton_of(height: f32) -> impl IntoElement {
     view()
         .w_full()
@@ -125,14 +105,10 @@ pub fn skeleton_of(height: f32) -> impl IntoElement {
         .bg(move || theme().muted)
 }
 
-/// A hairline between two regions: the boundary owner draws it.
 pub fn divider() -> impl IntoElement {
     view().w_full().h(px(1.0)).bg(move || theme().border)
 }
 
-/// A page's content column, the gallery's frame shared by every page: 16pt
-/// around, 24pt between sections, room under the last one. Put it inside the
-/// page's scroll ([`page_scroll`]) and give it `text::page_intro` first.
 pub fn page_body() -> nsh_core::element::View {
     view()
         .w_full()
@@ -144,8 +120,6 @@ pub fn page_body() -> nsh_core::element::View {
         .text_color(move || theme().foreground)
 }
 
-/// The space above a page's content: none under iOS's large title, which
-/// brings its own.
 pub fn page_top() -> f32 {
     if os() == nsh_core::platform::Os::Ios && !is_desktop() {
         0.0
@@ -154,9 +128,6 @@ pub fn page_top() -> f32 {
     }
 }
 
-/// The height the phone tab bar floats over at the bottom of a page, above
-/// the safe area: iOS's Liquid Glass bar and Android's themed one. Zero on
-/// the desktops and the web, which show no tab bar.
 pub fn tab_bar_room() -> f32 {
     use nsh_core::platform::Os;
     if is_desktop() {
@@ -169,10 +140,6 @@ pub fn tab_bar_room() -> f32 {
     }
 }
 
-/// A page's scroll (`top` extra points above its content). The content
-/// passes under the phone's bars; its own [`page_bottom`] padding lets it
-/// rest clear of them. It bounces on phones only: on a desktop the bounce
-/// pulls the page far off its header.
 pub fn page_scroll(top: f32) -> nsh_core::element::Scroll {
     scroll()
         .flex_1()
@@ -183,15 +150,10 @@ pub fn page_scroll(top: f32) -> nsh_core::element::Scroll {
         .bounces(page_bounces())
 }
 
-/// The padding under a page's last row: `gap` points, over the floating
-/// tab bar. Padding, not an inset: a page whose content changes while it
-/// rests in the inset jumps back by it. Tracked.
 pub fn page_bottom(gap: f32) -> nsh_core::Points {
     px(gap + bottom_room())
 }
 
-/// The bars at a page's bottom that its scroll must add room for. UIKit
-/// adds the home indicator's itself.
 fn bottom_room() -> f32 {
     use nsh_core::platform::Os;
     if os() == Os::Ios {
@@ -201,13 +163,10 @@ fn bottom_room() -> f32 {
     }
 }
 
-/// Whether a page's own scroll bounces at its ends (see [`page_scroll`]).
 pub fn page_bounces() -> bool {
     !is_desktop()
 }
 
-/// The bottom room as a content inset, for a page that is one virtual list
-/// (its rows take no padding under them).
 pub fn list_insets() -> impl Fn() -> nsh_core::EdgeInsets + 'static {
     || nsh_core::EdgeInsets {
         bottom: px(bottom_room()),

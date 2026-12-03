@@ -1,12 +1,3 @@
-//! Canvas and graphics: the drawing app on `canvas` with responder input
-//! and undo, a signal-driven frame loop, `Plot` charts, `shader` with
-//! WGSL, SVG, images with placeholder and blur-up, video and `web_view`
-//! with messaging, plus the shape editor, the bézier editor, the node
-//! graph, the particle field, the text and image specimens, and the shared
-//! board with demo peers. One file per section; `view.rs` lays them out.
-//!
-//! Test: `tests/canvas.rs`.
-
 mod bezier;
 mod canvas_image;
 mod canvas_text;
@@ -31,7 +22,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "canvas",
     title: "Canvas",

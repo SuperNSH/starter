@@ -1,8 +1,3 @@
-//! Native vs app: each control as `ui` draws it and as the system does
-//! (`native`), bound to one signal.
-//!
-//! Test: `tests/native_vs_app.rs`.
-
 mod view;
 
 pub use view::native_vs_app_page;
@@ -12,7 +7,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "native_vs_app",
     title: "Native vs app",

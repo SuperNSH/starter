@@ -1,8 +1,3 @@
-//! The two rows a system prompt gates: Bluetooth (IOBluetooth asks on the
-//! first read) and do not disturb (the Focus status asks for access). Each
-//! offers a button and reads nothing before it is pressed; the Bluetooth
-//! choice is saved in `Storage` so the next visit reads at once.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 use nsh_core::storage::Storage;
@@ -16,17 +11,14 @@ use crate::ui::controls::switch_row_with;
 
 const BLUETOOTH_KEY: &str = "system.bluetooth";
 
-/// Whether the user chose to show Bluetooth on an earlier visit.
 pub(super) fn bluetooth_remembered() -> bool {
     Storage::get_item(BLUETOOTH_KEY).is_some_and(|v| v == "shown")
 }
 
-/// Saves the choice; a store that refuses keeps it for this visit only.
 pub(super) fn remember_bluetooth() {
     let _ = Storage::set_item(BLUETOOTH_KEY, "shown".to_owned());
 }
 
-/// The gated rows' capabilities and the paired devices.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Gated {
     pub bluetooth: Capability,
@@ -44,20 +36,15 @@ impl Gated {
     }
 }
 
-/// A gated row's words and control.
 #[derive(Clone, Copy)]
 struct Spec {
-    /// The key of the row's title; `name` is what screen readers hear.
     title: &'static str,
     name: &'static str,
     id: &'static str,
     control: Control,
-    /// The key of the go-ahead button's label (`ask_name` is its name for
-    /// screen readers), and what pressing it does.
     ask: &'static str,
     ask_name: &'static str,
     why_ask: &'static str,
-    /// What the row says once it reads the system.
     read_only: &'static str,
 }
 
@@ -98,8 +85,6 @@ impl Spec {
         }
     }
 
-    /// The row, by capability: the go-ahead button, a stand-in switch, or
-    /// the read-only note.
     fn row(self, sys: System, capability: Capability) -> impl IntoElement {
         let body = match capability {
             Capability::Ask => view()
@@ -173,8 +158,6 @@ fn paired_list(devices: &[Device]) -> AnyElement {
         .into_element()
 }
 
-/// The Bluetooth row and the paired devices under it, rebuilt when its
-/// capability or the devices change.
 pub(super) fn bluetooth_row(sys: System) -> impl IntoElement {
     dynamic(move || {
         let gated = sys.gated.get();
@@ -186,7 +169,6 @@ pub(super) fn bluetooth_row(sys: System) -> impl IntoElement {
     })
 }
 
-/// The do not disturb row: the Focus status, once access is allowed.
 pub(super) fn focus_row(sys: System) -> impl IntoElement {
     dynamic(move || FOCUS.row(sys, sys.gated.with(|g| g.dnd)))
 }

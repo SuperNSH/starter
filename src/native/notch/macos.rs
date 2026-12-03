@@ -1,6 +1,3 @@
-//! The floater on AppKit: the controller (hover, the one-second tick),
-//! the panel and its labels, and the bridge component.
-
 use std::{
     cell::{OnceCell, RefCell},
     ffi::{CStr, CString},
@@ -26,7 +23,6 @@ use super::{
     geometry::{Frame, Screen, cpu_percent, frames},
 };
 
-/// A `CGColorRef`, typed so the message's encoding checks out.
 #[repr(transparent)]
 #[derive(Clone, Copy)]
 struct CgColor(*const std::ffi::c_void);
@@ -40,7 +36,6 @@ struct Labels {
     clock: Retained<AnyObject>,
     battery: Retained<AnyObject>,
     cpu: Retained<AnyObject>,
-    /// The clock in the folded pill, on a Mac with no notch.
     mini: Retained<AnyObject>,
 }
 
@@ -58,7 +53,6 @@ struct State {
 
 define_class!(
     // SAFETY: NSObject has no subclassing requirements; the controller
-    // only receives its tracking area's events and its timer.
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
     #[name = "NshStarterNotch"]
@@ -106,7 +100,6 @@ fn class(name: &CStr) -> &'static AnyClass {
 fn ns_string(text: &str) -> Retained<AnyObject> {
     let text = CString::new(text.replace('\0', "")).unwrap_or_default();
     // SAFETY: NSString's documented factory, with a NUL-terminated
-    // UTF-8 buffer that outlives the call.
     unsafe { msg_send![class(c"NSString"), stringWithUTF8String: text.as_ptr()] }
 }
 
@@ -123,10 +116,8 @@ fn frame(r: NSRect) -> Frame {
     }
 }
 
-/// The screen with the notch, else the menu bar's, with its geometry.
 fn screen() -> Option<Screen> {
     // SAFETY: NSScreen's documented API (`safeAreaInsets` and the
-    // auxiliary areas are macOS 12; asked only where answered).
     unsafe {
         let screens: Retained<AnyObject> = msg_send![class(c"NSScreen"), screens];
         let count: usize = msg_send![&*screens, count];
@@ -171,13 +162,8 @@ fn screen() -> Option<Screen> {
     }
 }
 
-/// A label for the dark strip.
-///
-/// # Safety
-/// On the main thread.
 unsafe fn label(size: f64, weight: f64, secondary: bool) -> Retained<AnyObject> {
     // SAFETY: the caller's promise; NSTextField, NSFont and NSColor's
-    // documented factories.
     unsafe {
         let label: Retained<AnyObject> =
             msg_send![class(c"NSTextField"), labelWithString: &*ns_string("")];
@@ -198,13 +184,11 @@ unsafe fn label(size: f64, weight: f64, secondary: bool) -> Retained<AnyObject> 
     }
 }
 
-// The CPU's tick counters (`host_statistics`, HOST_CPU_LOAD_INFO).
 unsafe extern "C" {
     fn mach_host_self() -> u32;
     fn host_statistics(host: u32, flavor: i32, info: *mut u32, count: *mut u32) -> i32;
 }
 
-/// `(busy, total)` ticks since boot over every core.
 pub(crate) fn cpu_ticks() -> Option<(u64, u64)> {
     thread_local! {
         static HOST: u32 = unsafe { mach_host_self() };
@@ -212,7 +196,6 @@ pub(crate) fn cpu_ticks() -> Option<(u64, u64)> {
     let mut ticks = [0_u32; 4];
     let mut count = 4_u32;
     // SAFETY: Mach's documented call; HOST_CPU_LOAD_INFO (3) fills four
-    // counters: user, system, idle, nice.
     let status =
         HOST.with(|host| unsafe { host_statistics(*host, 3, ticks.as_mut_ptr(), &mut count) });
     if status != 0 {
@@ -246,8 +229,6 @@ impl Controller {
             state.is_open = false;
         }
         // SAFETY: NSWindow and NSTimer's documented API, on the main
-        // thread; the timer retains this controller, which lives for the
-        // app.
         unsafe {
             let _: () = msg_send![&*panel, setFrame: rect(folded), display: true];
             let _: () = msg_send![&*panel, orderFrontRegardless];
@@ -274,7 +255,6 @@ impl Controller {
             (state.timer.take(), state.panel.clone())
         };
         // SAFETY: NSTimer's `invalidate` and NSWindow's `orderOut:`; no
-        // borrow is held, as ordering out may deliver `mouseExited:`.
         unsafe {
             if let Some(timer) = timer {
                 let _: () = msg_send![&*timer, invalidate];
@@ -286,16 +266,12 @@ impl Controller {
         }
     }
 
-    /// The panel, made on first use: borderless and non-activating, over
-    /// the menu bar on every Space, dark, tracking the pointer.
     fn panel(&self) -> Retained<AnyObject> {
         if let Some(panel) = &self.ivars().borrow().panel {
             return panel.clone();
         }
         // SAFETY: NSPanel, NSView, CALayer, NSAppearance and
-        // NSTrackingArea's documented API, on the main thread.
         let (panel, labels) = unsafe {
-            // NSWindowStyleMaskBorderless | NonactivatingPanel; buffered.
             let panel: Retained<AnyObject> = msg_send![
                 msg_send![class(c"NSPanel"), alloc],
                 initWithContentRect: rect(Frame { x: 0.0, y: 0.0, w: 200.0, h: 32.0 }),
@@ -309,9 +285,7 @@ impl Controller {
             let _: () = msg_send![&*panel, setHasShadow: false];
             let _: () = msg_send![&*panel, setHidesOnDeactivate: false];
             let _: () = msg_send![&*panel, setReleasedWhenClosed: false];
-            // Above NSMainMenuWindowLevel (24), so it sits over the menu bar.
             let _: () = msg_send![&*panel, setLevel: 25_isize];
-            // CanJoinAllSpaces | Stationary | IgnoresCycle | FullScreenAuxiliary.
             let _: () = msg_send![
                 &*panel,
                 setCollectionBehavior: 1_usize | (1 << 4) | (1 << 6) | (1 << 8)
@@ -329,12 +303,10 @@ impl Controller {
             ];
             let _: () = msg_send![&*root, setWantsLayer: true];
             let layer: Retained<AnyObject> = msg_send![&*root, layer];
-            // The notch's own black, so the folded floater disappears into it.
             let black: Retained<AnyObject> = msg_send![class(c"NSColor"), blackColor];
             let cg: CgColor = msg_send![&*black, CGColor];
             let _: () = msg_send![&*layer, setBackgroundColor: cg];
             let _: () = msg_send![&*layer, setCornerRadius: 14.0_f64];
-            // kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner: the bottom ones.
             let _: () = msg_send![&*layer, setMaskedCorners: 3_usize];
             let _: () = msg_send![&*panel, setContentView: &*root];
             let labels = Labels {
@@ -346,7 +318,6 @@ impl Controller {
             for l in [&labels.clock, &labels.battery, &labels.cpu, &labels.mini] {
                 let _: () = msg_send![&*root, addSubview: &**l];
             }
-            // MouseEnteredAndExited | ActiveAlways | InVisibleRect.
             let none: Option<&AnyObject> = None;
             let area: Retained<AnyObject> = msg_send![
                 msg_send![class(c"NSTrackingArea"), alloc],
@@ -382,7 +353,6 @@ impl Controller {
         self.refresh();
     }
 
-    /// The labels' text and places for the time, battery and CPU now.
     fn refresh(&self) {
         let now = cpu_ticks();
         let mut state = self.ivars().borrow_mut();
@@ -405,7 +375,6 @@ impl Controller {
         let cpu = cpu.map_or("CPU –".to_owned(), |c| format!("CPU {c:.0}%"));
         let shown = state.is_open;
         let mini = !shown && !state.has_notch;
-        // The strip's content sits under the notch, in its lowest 86 points.
         let w = open.w;
         let place = |l: &AnyObject, text: &str, f: Frame, visible: bool| {
             // SAFETY: NSTextField's setters, on the main thread.
@@ -418,7 +387,6 @@ impl Controller {
         // SAFETY: NSDate and NSDateFormatter's documented factories.
         let time: Retained<AnyObject> = unsafe {
             let date: Retained<AnyObject> = msg_send![class(c"NSDate"), date];
-            // NSDateFormatterNoStyle (0) for the date, ShortStyle (1) for the time.
             msg_send![
                 class(c"NSDateFormatter"),
                 localizedStringFromDate: &*date,
@@ -449,7 +417,6 @@ impl Controller {
     }
 }
 
-/// The bridge: an empty view on the page that switched the floater.
 struct Bridge {
     view: Retained<NSView>,
 }
@@ -478,7 +445,6 @@ fn make(_context: ComponentContext) -> Box<dyn NativeComponent> {
     Box::new(Bridge { view })
 }
 
-/// Registers the bridge.
 pub fn register(components: &Components) {
     components.register(BRIDGE, Rc::new(make));
 }

@@ -1,7 +1,3 @@
-//! A render error: the whole page sits under one boundary, so a panic in
-//! any of its bindings swaps the page for a render-error state that says
-//! what failed and reloads the page; the error log outlives it.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -12,8 +8,6 @@ use crate::ui::{
     layout, text,
 };
 
-/// The section: its trigger, and the line whose binding panics once
-/// `broken` is set.
 pub fn render_trigger(broken: Signal<bool>) -> impl IntoElement {
     view()
         .gap_3()
@@ -34,7 +28,6 @@ pub fn render_trigger(broken: Signal<bool>) -> impl IntoElement {
         )))
 }
 
-/// `page` under the boundary; `broken` is cleared when the page reloads.
 pub fn guarded(
     log: Log,
     broken: Signal<bool>,
@@ -49,7 +42,6 @@ pub fn guarded(
     })
 }
 
-/// The render-error state: what failed, and Reload.
 fn error_page(why: String, reload: impl Fn() + 'static) -> impl IntoElement {
     view().flex_1().items_center().justify_center().p_8().child(
         layout::card()

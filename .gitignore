@@ -13,7 +13,6 @@ GoogleService-Info.plist
 !**/fixtures/google-services.json
 !**/fixtures/GoogleService-Info.plist
 
-# workflow drafts are machine-owned run artifacts
 .zcode/workflow-drafts/
 
 **/.claude/worktrees/

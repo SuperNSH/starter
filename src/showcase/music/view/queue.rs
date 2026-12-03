@@ -1,6 +1,3 @@
-//! Up next: the queue the user built (played first, removable), then
-//! what the album or playlist plays after it.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -13,7 +10,6 @@ use crate::store::locale;
 use crate::ui;
 use rust_i18n::t;
 
-/// How many of the context's next tracks the panel lists.
 const UPCOMING: usize = 5;
 
 pub fn queue_panel(music: Music) -> impl IntoElement {
@@ -99,7 +95,6 @@ fn queued_row(music: Music, q: Queued) -> impl IntoElement {
         ))
 }
 
-/// A track's cover, title and artist on one compact line.
 fn track_line(track: TrackId) -> impl IntoElement {
     let album = library().album_of(track);
     view()

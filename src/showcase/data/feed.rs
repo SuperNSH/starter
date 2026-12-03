@@ -1,7 +1,3 @@
-//! The feed: a virtualized infinite list of posts with pull to refresh,
-//! optimistic likes, skeletons and an error state with a Retry button, on
-//! the local fake API.
-
 use nsh_base::{button, theme};
 use nsh_core::prelude::*;
 use nsh_query::{
@@ -16,13 +12,10 @@ use crate::services::fake_api::{self, ApiError, Post, PostPage};
 use crate::store::{connectivity, locale};
 use rust_i18n::t;
 
-/// The like write of the feed: optimistic through the feed edits, rolled
-/// back if the fake API rejects it.
 fn feed_like(rows: Memo<Vec<Post>>) -> Mutation<LikeInput, Post, ApiError> {
     use_mutation_with::<LikeInput, Post, ApiError, _, _>(
         MutationOptions::new()
             .on_mutate(move |input: &LikeInput| {
-                // Read untracked: the like is computed from the row as shown.
                 if let Some(post) = rows
                     .get_untracked()
                     .iter()
@@ -46,8 +39,6 @@ fn feed_like(rows: Memo<Vec<Post>>) -> Mutation<LikeInput, Post, ApiError> {
     )
 }
 
-/// One feed row: the post card with its like button. `post` is a memo, so a
-/// recycled cell follows the row it now shows.
 fn post_row(post: Memo<Post>, like: Mutation<LikeInput, Post, ApiError>) -> impl IntoElement {
     let heart = move || {
         let (liked, likes) = post.with(|post| (post.liked, post.likes));
@@ -58,7 +49,6 @@ fn post_row(post: Memo<Post>, like: Mutation<LikeInput, Post, ApiError>) -> impl
         .gap_3()
         .p_4()
         .label(move || {
-            // Tracked: a recycled cell must re-read the row it now shows.
             SharedString::from(post.with(|post| format!("Post {}, {}", post.id, post.title)))
         })
         .rounded(move || theme().radius)
@@ -130,7 +120,6 @@ fn post_row(post: Memo<Post>, like: Mutation<LikeInput, Post, ApiError>) -> impl
         )
 }
 
-/// Placeholder rows shown while the first page loads.
 fn skeletons() -> impl IntoElement {
     view()
         .flex_1()
@@ -147,7 +136,6 @@ fn skeletons() -> impl IntoElement {
         }))
 }
 
-/// The error state: what failed and a way back.
 fn error_state(error: String, on_retry: impl Fn() + 'static) -> impl IntoElement {
     view()
         .flex_1()
@@ -176,8 +164,6 @@ fn error_state(error: String, on_retry: impl Fn() + 'static) -> impl IntoElement
         ))
 }
 
-/// The banner shown while the offline switch is on, or the device is
-/// actually offline (`store::connectivity`).
 fn offline_banner() -> impl IntoElement {
     view()
         .flex_row()
@@ -199,8 +185,6 @@ fn offline_banner() -> impl IntoElement {
         )
 }
 
-/// The feed page: the detail the feed presents over itself is `data_page`'s,
-/// in `mod.rs`.
 pub fn feed_page() -> impl IntoElement {
     let posts = use_infinite_query::<u64, PostPage, ApiError, _, _>(
         feed_key(),
@@ -228,8 +212,6 @@ pub fn feed_page() -> impl IntoElement {
         },
     );
     let edits = feed_edits();
-    // The rows the list shows: the loaded pages with the edits merged over
-    // them, so an optimistic like shows before and after its write.
     let rows = computed(move || {
         let edits = edits.get();
         posts
@@ -250,15 +232,9 @@ pub fn feed_page() -> impl IntoElement {
     });
     let like = feed_like(rows);
     let refreshing = signal(false);
-    // When the data last landed as the pull began: the spinner waits for newer.
     let refreshed_from = stored(0_u64);
-    // Reloads go through this tick: the infinite query's fetch task belongs
-    // to whoever pressed, and the Retry control's branch unmounts the moment
-    // the reset flips the status, so it must not own the load.
     let reloads = signal(0_u32);
     let api = fake_api::fake_api();
-    // Zero pages with a failure is the error state; zero pages otherwise is
-    // the skeletons; pages mean the rows.
     let loaded = move || posts.page_count() > 0;
     let failed = move || posts.page_count() == 0 && posts.status() == QueryStatus::Failure;
     let error_text = move || {
@@ -267,10 +243,6 @@ pub fn feed_page() -> impl IntoElement {
             .map(|error| error.to_string())
             .unwrap_or_else(|| locale::text("data.request_failed")())
     };
-    // The banner, the skeletons and the error ride in the list's header, so
-    // the list is mounted from the first frame: the iOS header only slides
-    // its glass and edge blur over a scroll view that is there when the
-    // screen is set up, and a list mounted after the first page came too late.
     let status = view()
         .gap_3()
         .child(when(
@@ -302,7 +274,6 @@ pub fn feed_page() -> impl IntoElement {
     .test_id("feed-list")
     .refreshing(refreshing)
     .on_refresh(move |_: &()| {
-        // The pages about to arrive carry the server truth; drop the edits.
         edits.set(FeedEdits::default());
         let at = untracked(|| posts.data_updated_at());
         refreshed_from.with(|from| *from = at);
@@ -333,9 +304,6 @@ pub fn feed_page() -> impl IntoElement {
             )),
     )
     .flex_1();
-    // The reload runs here, under the page. Two effects: the reload's own
-    // run must not track the status it resets, or it would refetch itself.
-    // A reload asked for from outside the feed (the header's button).
     let seen = untracked(super::reloads_asked);
     effect(move || {
         if super::reloads_asked() != seen {
@@ -348,7 +316,6 @@ pub fn feed_page() -> impl IntoElement {
             posts.refetch();
         }
     });
-    // The spinner goes down when the run's first page lands or the run fails.
     effect(move || {
         let landed = posts.data_updated_at() != refreshed_from.with(|from| *from);
         let settled = landed || posts.status() == QueryStatus::Failure;

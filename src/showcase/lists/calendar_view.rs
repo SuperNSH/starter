@@ -1,7 +1,3 @@
-//! The schedule: a `Calendar` whose value the app owns, weekends off, and
-//! every item drawn by `renderItem` (weekday names, month names, chevrons)
-//! where the bare component would show numbers.
-
 use chrono::NaiveDate;
 use nsh_base::{CalendarEntry, CalendarItemKind, CalendarValue, Date, Matcher, calendar, theme};
 use nsh_core::prelude::*;
@@ -10,21 +6,15 @@ use rust_i18n::t;
 use super::{heading, note};
 use crate::store::locale;
 
-/// The `n`th (from 0) of a comma-separated list under `key`, in the
-/// language now.
 fn nth_of(key: &'static str, n: usize) -> String {
     let names = locale::text(key)();
     names.split(',').nth(n).unwrap_or("?").trim().to_owned()
 }
 
-/// The day the schedule opens on: a Thursday, so the weekend matcher does
-/// not disable it.
 fn opening_day() -> NaiveDate {
     NaiveDate::from_ymd_opt(2026, 11, 12).unwrap()
 }
 
-/// One item's content: what it is, from `entry`, never its state. Month and
-/// weekday names follow the language.
 fn calendar_item(entry: CalendarEntry) -> impl IntoElement {
     let today = entry.today;
     let outside = entry.outside;
@@ -56,7 +46,6 @@ fn calendar_item(entry: CalendarEntry) -> impl IntoElement {
         .style_when(move || outside, |s| s.opacity(0.4))
 }
 
-/// The line under the calendar, of the value the app holds.
 fn schedule_note(value: Signal<Date>) -> impl IntoElement {
     let line = move || {
         locale::app_locale();
@@ -78,7 +67,6 @@ fn schedule_note(value: Signal<Date>) -> impl IntoElement {
         .text_color(move || theme().muted_foreground)
 }
 
-/// The Calendar demo: a controlled date, weekends disabled.
 #[component]
 pub fn CalendarDemo() -> impl IntoElement {
     let value = signal(Date::from(opening_day()));

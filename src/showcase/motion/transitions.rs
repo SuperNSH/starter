@@ -1,22 +1,14 @@
-//! The transitions demo: two local "routes"; leaving plays the exit motion
-//! and waits for it, the entering route plays its entrance where it
-//! mounts. Motions follow the system's reduced-motion setting on their own.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::{api_line, section};
 use crate::store::locale;
 
-/// One route's titles: its name (a demo name, also its accessible name)
-/// and the translation key of what a tap does.
 const ROUTES: [(&str, &str); 2] = [
     ("Route A — alpha", "motion.transitions.leave_left"),
     ("Route B — beta", "motion.transitions.leave_right"),
 ];
 
-/// One route's pane. It owns its motion, plays its exit when pressed, and
-/// only then flips the route, so the view leaves after its exit finishes.
 fn pane(index: usize, route: Signal<usize>) -> impl IntoElement {
     let (title, hint) = ROUTES[index];
     let forward = index == 0;
@@ -61,8 +53,6 @@ fn pane(index: usize, route: Signal<usize>) -> impl IntoElement {
         )
 }
 
-/// A local two-route flip: the exit is awaited, the entrance plays on
-/// mount.
 pub(crate) fn route_flip() -> impl IntoElement {
     let route = signal(0_usize);
     section(

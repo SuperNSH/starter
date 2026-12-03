@@ -1,7 +1,3 @@
-//! The UI gallery: every control of `ui`, with its states.
-//!
-//! Test: `tests/gallery.rs`.
-
 mod markdown;
 mod view;
 
@@ -12,7 +8,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, HeaderAction, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "gallery",
     title: "UI gallery",

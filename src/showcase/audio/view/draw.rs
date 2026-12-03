@@ -1,6 +1,3 @@
-//! The audio page's painters: the clip's waveform and overview, the
-//! level meter, the rolling input waveform and the spectrum.
-
 use std::collections::VecDeque;
 
 use nsh_core::{
@@ -15,11 +12,8 @@ use crate::showcase::audio::dsp::pyramid::Pyramid;
 use crate::showcase::audio::live::Live;
 use crate::showcase::audio::transport::Transport;
 
-/// Points per drawn waveform column.
 const COLUMN_W: f32 = 2.0;
 
-/// The grid step for `span` seconds: the finest that keeps about ten
-/// lines on screen.
 fn grid_step(span: f64) -> f64 {
     [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0]
         .into_iter()
@@ -27,8 +21,6 @@ fn grid_step(span: f64) -> f64 {
         .unwrap_or(10.0)
 }
 
-/// Columns of `from..to` seconds as envelope and RMS bars, played ones
-/// (before `played_to` seconds) in the primary color.
 fn columns(
     mut p: Painter,
     pyr: &Pyramid,
@@ -60,8 +52,6 @@ fn columns(
     p
 }
 
-/// The main waveform: grid and times, selection or loop, the columns,
-/// and the playhead.
 pub fn waveform(pyr: &Pyramid, rate: f64, t: &Transport, w: f32, h: f32) -> Painter {
     let c = Colors::now();
     let mut p = Painter::new();
@@ -105,8 +95,6 @@ pub fn waveform(pyr: &Pyramid, rate: f64, t: &Transport, w: f32, h: f32) -> Pain
     p
 }
 
-/// The whole clip, small: the window the waveform shows, the selection
-/// and the playhead.
 pub fn overview(pyr: &Pyramid, rate: f64, t: &Transport, w: f32, h: f32) -> Painter {
     let c = Colors::now();
     if w <= 0.0 {
@@ -138,13 +126,10 @@ pub fn overview(pyr: &Pyramid, rate: f64, t: &Transport, w: f32, h: f32) -> Pain
         .fill_rect(x_of(t.position) - 1.0, 0.0, 2.0, h)
 }
 
-/// The fraction of the meter a level fills.
 fn meter_x(db: f32, w: f32) -> f32 {
     ((db - SILENCE_DB) / -SILENCE_DB).clamp(0.0, 1.0) * w
 }
 
-/// The meter: zones under the level (green, amber past -18, red past
-/// -6 dBFS), the RMS solid, the peak lighter, the held peak a line.
 pub fn meter(live: &Live, w: f32, h: f32) -> Painter {
     let c = Colors::now();
     let m = live.meter;
@@ -171,7 +156,6 @@ pub fn meter(live: &Live, w: f32, h: f32) -> Painter {
         .fill_rect((held - 2.0).max(0.0), 0.0, 2.0, h)
 }
 
-/// The last seconds of input, newest at the right.
 pub fn rolling(cols: &VecDeque<(f32, f32)>, capacity: usize, w: f32, h: f32) -> Painter {
     let c = Colors::now();
     let mid = h / 2.0;
@@ -189,8 +173,6 @@ pub fn rolling(cols: &VecDeque<(f32, f32)>, capacity: usize, w: f32, h: f32) -> 
     p
 }
 
-/// The spectrum as bars or as a line over a filled area, with frequency
-/// marks along the bottom.
 pub fn spectrum(bands: &[f32], line: bool, marks: &[(usize, &str)], w: f32, h: f32) -> Painter {
     let c = Colors::now();
     let n = bands.len().max(1) as f32;

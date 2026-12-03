@@ -1,8 +1,3 @@
-//! The clock widget: an analog face drawn on a canvas and the digital time,
-//! both from the app clock's wall time (`nsh_core::time::unix_ms`), so a
-//! manual clock in tests moves them. NSH 0.8.0 gives the zone's name but
-//! not its offset, so the clock shows UTC and says so.
-
 use std::f32::consts::TAU;
 
 use nsh_base::theme;
@@ -10,20 +5,16 @@ use nsh_core::{Bounds, Points, canvas::LineCap, prelude::*};
 
 use super::catalog::WidgetSize;
 
-/// Hours, minutes and seconds of the day at `unix_ms`, in UTC.
 pub(crate) fn hms(unix_ms: f64) -> (u32, u32, u32) {
     let seconds = (unix_ms / 1000.0).floor().rem_euclid(86_400.0) as u32;
     (seconds / 3600, seconds / 60 % 60, seconds % 60)
 }
 
-/// The digital time, "HH:MM:SS".
 pub(crate) fn digital(unix_ms: f64) -> String {
     let (h, m, s) = hms(unix_ms);
     format!("{h:02}:{m:02}:{s:02}")
 }
 
-/// The hands' angles in radians, clockwise from twelve: hour, minute,
-/// second. The hour and minute hands sweep between their marks.
 pub(crate) fn hand_angles(unix_ms: f64) -> (f32, f32, f32) {
     let (h, m, s) = hms(unix_ms);
     let seconds = s as f32;
@@ -36,9 +27,7 @@ pub(crate) fn hand_angles(unix_ms: f64) -> (f32, f32, f32) {
     )
 }
 
-/// A hand from the center at `angle` (clockwise from twelve), `length` long.
 fn hand(p: Painter, c: (f32, f32), angle: f32, length: f32, width: f32, ink: Hsla) -> Painter {
-    // Canvas angles start at three o'clock: twelve is a quarter turn back.
     let a = angle - TAU / 4.0;
     p.stroke_color(ink)
         .line_width(width)
@@ -49,7 +38,6 @@ fn hand(p: Painter, c: (f32, f32), angle: f32, length: f32, width: f32, ink: Hsl
         .stroke()
 }
 
-/// The face at `unix_ms`, centered in `side` points.
 fn face(side: f32, unix_ms: f64) -> Painter {
     let t = theme();
     let (fg, muted, accent, border) = (
@@ -91,7 +79,6 @@ fn face(side: f32, unix_ms: f64) -> Painter {
         .fill()
 }
 
-/// The clock widget: the face, and at M and L the digital time beside it.
 pub(crate) fn clock_widget(
     now_ms: Signal<f64>,
     size: impl Fn() -> WidgetSize + Copy + 'static,
@@ -152,8 +139,6 @@ mod tests {
     fn the_hands_point_where_a_clock_does() {
         let (h, m, s) = hand_angles(0.0);
         assert_eq!((h, m, s), (0.0, 0.0, 0.0));
-        // 03:00:30: the hour hand a quarter round and a little, the
-        // second hand at six.
         let (h, m, s) = hand_angles(10_830_000.0);
         assert!((s - TAU / 2.0).abs() < 1e-5);
         assert!((m - TAU * 0.5 / 60.0).abs() < 1e-5);

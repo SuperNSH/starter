@@ -1,17 +1,6 @@
-//! Text fields: the app's input wrapper, with the frame, focus ring,
-//! caret and placeholder colors, plus the labeled field layout.
-//!
-//! Two consumption paths: the `*_field` wrappers own a plain
-//! `Signal<String>`; a form field from `nsh-form` binds over the `*_frame`
-//! constructors instead — `form_field.bind(ui::field::text_field_frame("Email"))`
-//! — and the `BindField` supplies the value, the edits and the blur while
-//! the frame supplies the look.
-
 use nsh_base::{input, theme};
 use nsh_core::prelude::*;
 
-/// One field of a form: its label above, the control, then the hint or
-/// validation message under it.
 pub fn field(
     label: impl IntoReactive<SharedString>,
     control: impl IntoElement,
@@ -23,14 +12,10 @@ pub fn field(
         .child(control)
 }
 
-/// The input frame: min height by target type, the input border, the
-/// focus ring, the caret and placeholder from the theme.
 fn frame(input: Input) -> Input {
     framed(input, 0.0)
 }
 
-/// The frame with a height floor of at least `floor`: one bound `min_h`,
-/// as a later static one would not replace the bound one.
 fn framed(input: Input, floor: f32) -> Input {
     let touch = !is_desktop();
     input
@@ -54,7 +39,6 @@ fn framed(input: Input, floor: f32) -> Input {
         .caret_color(move || color(theme().foreground))
 }
 
-/// A single-line field bound to `value`; typing writes the signal.
 pub fn text_field(value: Signal<String>, placeholder: impl Into<String>) -> Input {
     frame(
         input()
@@ -64,7 +48,6 @@ pub fn text_field(value: Signal<String>, placeholder: impl Into<String>) -> Inpu
     )
 }
 
-/// A password field: masked, no autocapitalization or correction.
 pub fn password_field(value: Signal<String>, placeholder: impl Into<String>) -> Input {
     frame(
         input()
@@ -77,7 +60,6 @@ pub fn password_field(value: Signal<String>, placeholder: impl Into<String>) -> 
     )
 }
 
-/// A multi-line field: it grows with its content from a 4-line floor.
 pub fn multiline_field(value: Signal<String>, placeholder: impl Into<String>) -> Input {
     framed(
         input()
@@ -90,10 +72,8 @@ pub fn multiline_field(value: Signal<String>, placeholder: impl Into<String>) ->
     )
 }
 
-/// Four lines of 14pt text: the floor a note needs to read as one.
 const MULTILINE_FLOOR: f32 = 96.0;
 
-/// A numeric field: the digits keyboard, values kept as text.
 pub fn numeric_field(value: Signal<String>, placeholder: impl Into<String>) -> Input {
     frame(
         input()
@@ -104,14 +84,10 @@ pub fn numeric_field(value: Signal<String>, placeholder: impl Into<String>) -> I
     )
 }
 
-/// The text field's frame without value wiring, for `nsh-form`: bind a
-/// `BindField` over it and it supplies the value, the edits and the blur.
 pub fn text_field_frame(placeholder: impl Into<String>) -> Input {
     frame(input().placeholder(placeholder.into()))
 }
 
-/// The masked frame for a password `BindField`: bind over it as over
-/// [`text_field_frame`]; masking is not `bind`'s to set.
 pub fn password_field_frame(placeholder: impl Into<String>) -> Input {
     frame(
         input()
@@ -122,8 +98,6 @@ pub fn password_field_frame(placeholder: impl Into<String>) -> Input {
     )
 }
 
-/// The multi-line frame, four lines tall at the floor: bind a
-/// `BindField` over it as over [`text_field_frame`].
 pub fn multiline_field_frame(placeholder: impl Into<String>) -> Input {
     framed(
         input()

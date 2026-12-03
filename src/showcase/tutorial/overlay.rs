@@ -1,7 +1,3 @@
-//! The spotlight: the dimmed backdrop with a hole and a ring around the
-//! current target, and the callout card beside it. Mounted only while the
-//! tour runs, with its keys (arrows, Return, Escape).
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -15,13 +11,10 @@ use crate::ui::{
     tokens::backdrop,
 };
 
-/// The room left around the target inside the ring.
 const PAD: f32 = 8.0;
-/// The callout's widest, and its distance from the overlay's sides.
 const CARD_W: f32 = 340.0;
 const MARGIN: f32 = 16.0;
 
-/// The overlay over the page while the tour runs.
 pub fn overlay(tour: Tour) -> impl IntoElement {
     when(
         move || tour.progress.get().is_some(),
@@ -35,8 +28,6 @@ fn spotlight(tour: Tour) -> impl IntoElement {
     on_key("left", move |_| tour.back());
     on_key("escape", move |_| tour.close("tutorial.announce.closed"));
     let card_h = signal(180.0_f32);
-    // Before the first measurement the hole is empty: the page is dimmed
-    // whole and the card waits at the bottom.
     let hole = computed(move || {
         let (w, h) = tour.size.get();
         tour.spot.get().map_or(
@@ -78,7 +69,6 @@ fn spotlight(tour: Tour) -> impl IntoElement {
         )
 }
 
-/// One dim band; it takes presses so the page under it stays still.
 fn band(rect: impl Fn() -> Rect + Copy + 'static) -> impl IntoElement {
     view()
         .absolute()
@@ -150,7 +140,6 @@ fn callout(tour: Tour) -> impl IntoElement {
         )
         .child(text::section_title(move || locale::text(step().title)()))
         .child(text::body(move || locale::text(step().body)()))
-        // The row's label is its screen-reader name too: set as it mounts.
         .child(checkbox_row(
             locale::text("tutorial.dont_show")(),
             opted_out,
@@ -194,7 +183,6 @@ fn callout(tour: Tour) -> impl IntoElement {
         )
 }
 
-/// One dot per step, the current one filled.
 fn dots(tour: Tour) -> impl IntoElement {
     view()
         .flex_row()

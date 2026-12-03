@@ -1,8 +1,3 @@
-//! The app's appearance: light or dark, and the color palette. NSH's own
-//! `dark()` is the reactive read and follows the system; this is the one
-//! place that overrides it. A palette is a theme file laid over
-//! `themes/theme.json` and set while the app runs (`set_tokens`).
-
 use nsh_core::prelude::*;
 use serde_json::Value;
 
@@ -10,7 +5,6 @@ use super::config;
 use super::undo::{self, Change};
 use crate::services::analytics;
 
-/// Flips the appearance between light and dark, as an undoable step.
 pub fn toggle() {
     let was_dark = untracked(dark);
     undo::record("Theme change", Change::Dark(was_dark));
@@ -21,8 +15,6 @@ pub fn toggle() {
     );
 }
 
-/// Draws the app dark or light and saves the choice (undo's way back;
-/// records nothing).
 pub fn set_dark(on: bool) {
     set_color_scheme(if on {
         Appearance::Dark
@@ -39,8 +31,6 @@ pub fn set_dark(on: bool) {
     }
 }
 
-/// One palette the app offers: its stored key, its name, and its theme file
-/// (`None`: the app's own theme alone).
 pub struct Palette {
     pub key: &'static str,
     pub name: &'static str,
@@ -49,9 +39,7 @@ pub struct Palette {
 
 macro_rules! palettes {
     ($( $key:literal => $name:literal ),* $(,)?) => {
-        /// Every palette, the app's own first. The files come from
-        /// gpui-starter's themes through `tools/themes/convert.py`.
-        pub const PALETTES: &[Palette] = &[
+                        pub const PALETTES: &[Palette] = &[
             Palette { key: "default", name: "Default", file: None },
             $( Palette {
                 key: $key,
@@ -88,10 +76,8 @@ palettes! {
     "twilight" => "Twilight",
 }
 
-/// The app's own theme file, the base every palette is laid over.
 const BASE: &str = include_str!("../../themes/theme.json");
 
-/// The palette the app is drawn with, by key.
 #[derive(Clone, PartialEq)]
 struct CurrentPalette(&'static str);
 
@@ -101,17 +87,14 @@ impl Default for CurrentPalette {
     }
 }
 
-/// The key of the palette the app is drawn with. Tracked.
 pub fn palette() -> &'static str {
     global::<CurrentPalette>().get().0
 }
 
-/// The palette under `key`, if the app offers one.
 pub fn palette_of(key: &str) -> Option<&'static Palette> {
     PALETTES.iter().find(|p| p.key == key)
 }
 
-/// Whether the palette has a light and a dark side, or only one.
 pub fn modes(palette: &Palette) -> (bool, bool) {
     match palette.file {
         None => (true, true),
@@ -123,8 +106,6 @@ pub fn modes(palette: &Palette) -> (bool, bool) {
     }
 }
 
-/// The theme file the palette draws with: `BASE` with its sections laid
-/// over, key by key, so the app's own tokens (`success`, `up`, fonts) stay.
 pub fn theme_json(palette: &Palette) -> String {
     let mut base: Value = serde_json::from_str(BASE).expect("themes/theme.json is JSON");
     if let Some(file) = palette.file {
@@ -145,9 +126,6 @@ fn merge(into: &mut Value, over: &Value) {
     }
 }
 
-/// Draws the app with the palette under `key` and saves the choice, as an
-/// undoable step. A palette with one side only switches the appearance to
-/// that side.
 pub fn set_palette(key: &str) {
     let Some(palette) = palette_of(key) else {
         return;
@@ -163,8 +141,6 @@ pub fn set_palette(key: &str) {
     apply_key(palette.key);
 }
 
-/// Draws and saves the palette under `key` (undo's way back; records
-/// nothing).
 pub fn apply_key(key: &str) {
     let Some(palette) = palette_of(key) else {
         return;
@@ -179,7 +155,6 @@ pub fn apply_key(key: &str) {
     }
 }
 
-/// Applies the saved light or dark choice and palette, once at launch.
 pub fn restore() {
     let stored = config::peek();
     match stored.theme.as_str() {
@@ -228,7 +203,6 @@ mod tests {
         let gruvbox = palette_of("gruvbox").unwrap();
         let merged: Value = serde_json::from_str(&theme_json(gruvbox)).unwrap();
         assert_eq!(merged["cssVars"]["light"]["background"], "#fbf1c7");
-        // The base's own font stays: a palette sets colors only.
         assert!(merged["cssVars"]["theme"]["font-sans"].is_string());
     }
 }

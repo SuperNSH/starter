@@ -1,18 +1,11 @@
-//! The simulated model: canned replies chosen by keywords, cut into
-//! tokens and paced on the app clock. Deterministic, so tests and
-//! screenshots see the same reply every time.
-
 use std::time::Duration;
 
-/// A model the picker offers: how fast it streams.
 pub struct Model {
     pub id: &'static str,
     pub title: &'static str,
-    /// The time between two tokens.
     pub step: Duration,
 }
 
-/// The models, fastest first; the first is the default.
 pub const MODELS: [Model; 3] = [
     Model {
         id: "swift",
@@ -31,11 +24,8 @@ pub const MODELS: [Model; 3] = [
     },
 ];
 
-/// How long the model "thinks" before its first token: the typing
-/// indicator's time.
 pub const THINKING: Duration = Duration::from_millis(600);
 
-/// The model of `id`, or the default one.
 pub fn model(id: Option<&str>) -> &'static Model {
     MODELS
         .iter()
@@ -43,8 +33,6 @@ pub fn model(id: Option<&str>) -> &'static Model {
         .unwrap_or(&MODELS[0])
 }
 
-/// What the model answers: the text, and the token after which the
-/// simulated connection drops (`None`: it completes).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Reply {
     pub text: &'static str,
@@ -81,8 +69,6 @@ const FALLBACK: [&str; 2] = [
     "Still simulated here. Each reply is picked by keywords in your message and streamed at the pace of the model you picked.",
 ];
 
-/// The reply to `prompt`; `attempt` counts regenerations and retries, so
-/// each one gives another variant, and a retried failure succeeds.
 pub fn reply_for(prompt: &str, attempt: u32) -> Reply {
     let prompt = prompt.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|word| prompt.contains(word));
@@ -112,8 +98,6 @@ pub fn reply_for(prompt: &str, attempt: u32) -> Reply {
     }
 }
 
-/// `text` as the model streams it: a word with the space after it, or a
-/// line break, per token. Joined, the tokens are `text` again.
 pub fn tokens(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;

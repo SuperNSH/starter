@@ -1,11 +1,3 @@
-//! The data section: an infinite feed, a post's own screen and the query
-//! devtools, all on `nsh-query`, backed by the local fake API
-//! (`services::fake_api`).
-//!
-//! Screens: `Route::Data` (`feed.rs`), `Route::DataItem` (`item.rs`) and
-//! `Route::DataDevtools` (`devtools.rs`).
-//! Test: `tests/data.rs`.
-
 mod devtools;
 mod feed;
 mod item;
@@ -22,7 +14,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, HeaderAction, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "data",
     title: "Data",
@@ -41,7 +32,6 @@ pub const PAGE: Page = Page {
     content: Content::Plain(|| data_page().into_element()),
 };
 
-/// The post screen's record (`Route::DataItem`).
 pub const ITEM: Page = Page {
     key: "data_item",
     title: "Data item",
@@ -55,7 +45,6 @@ pub const ITEM: Page = Page {
     content: Content::WithId(|id| data_item_page(id).into_element()),
 };
 
-/// The devtools screen's record (`Route::DataDevtools`).
 pub const DEVTOOLS: Page = Page {
     key: "data_devtools",
     title: "Query devtools",

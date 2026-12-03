@@ -1,8 +1,3 @@
-//! The music page's tests, on a manual clock: the engine moves only when
-//! a test runs the clock, so track ends, repeat and pause are exact. The
-//! test engine's fake speaker records what the page asks of the real
-//! player; a silent backend shows the clock alone still plays.
-
 use std::{sync::Arc, time::Duration};
 
 use nsh_core::{
@@ -23,7 +18,6 @@ fn start(width: f32) -> Headless {
     start_with(width, None)
 }
 
-/// A machine with no sound: every player fails as it opens.
 struct NoSpeaker;
 
 impl AudioBackend for NoSpeaker {
@@ -58,14 +52,12 @@ fn app() -> Headless {
     start(1024.0)
 }
 
-/// Opens the first album and plays its 30-second intro.
 fn play_intro(app: &mut Headless) -> Result<(), String> {
     app.press("label:Harbor Lights by The Low Tides")?;
     app.press("label:Play Intro")?;
     app.wait_for("label:Pause")
 }
 
-/// The texts' order on screen, to compare where two titles sit.
 fn position_of(app: &mut Headless, text: &str) -> usize {
     app.screen()
         .texts()
@@ -140,7 +132,6 @@ fn the_queue_plays_before_the_album_continues() -> Result<(), String> {
     let mut app = app();
     play_intro(&mut app)?;
     app.wait_for("text:Queue empty")?;
-    // Track 4 to the end of the queue, then track 5 in front of it.
     let fourth = "Neon Corridor";
     let fifth = "Silver Tide";
     app.press(&format!("label:Add to queue {fourth}"))?;
@@ -168,7 +159,6 @@ fn a_dragged_playlist_row_lands_in_its_new_place() -> Result<(), String> {
     )?;
     app.run_for(Duration::from_secs(1))?;
     assert!(position_of(&mut app, "Winter Distance") < position_of(&mut app, "Salt Weather"));
-    // The buttons do the same for keyboard users, and back.
     app.press("label:Move up Salt Weather")?;
     app.run_for(Duration::from_secs(1))?;
     assert!(position_of(&mut app, "Salt Weather") < position_of(&mut app, "Winter Distance"));
@@ -196,7 +186,6 @@ fn shuffle_repeat_and_like_toggle_their_state() -> Result<(), String> {
     play_intro(&mut app)?;
     app.press("label:Shuffle off")?;
     app.wait_for("label:Shuffle on")?;
-    // Shuffle keeps the playing track and reorders what follows.
     app.wait_for("id:music-bar >> text:Intro")?;
     app.press("label:Like")?;
     app.wait_for("label:Unlike")?;
@@ -239,7 +228,6 @@ fn a_phone_width_keeps_the_bar_and_leaves_volume_to_the_device() -> Result<(), S
     Ok(())
 }
 
-/// What the page asked of the fake speaker, as `command src` lines.
 fn calls(app: &Headless) -> Vec<String> {
     app.audio_calls()
         .iter()
@@ -262,8 +250,6 @@ fn a_track_plays_its_albums_loop_through_the_speaker() -> Result<(), String> {
             "resume asset:/music/album-1.wav"
         ]
     );
-    // Paused, so the drag's clock does not carry on past the end. A seek
-    // to the intro's end, 30 s in, lands 6 s into the 8 s loop.
     app.press("label:Pause")?;
     app.drag(
         "label:Seek",
@@ -279,14 +265,12 @@ fn a_track_plays_its_albums_loop_through_the_speaker() -> Result<(), String> {
         calls(&app).last().map(String::as_str),
         Some("resume asset:/music/album-1.wav")
     );
-    // The next track plays the same loop at its own rate.
     app.press("label:Next")?;
     app.wait_for("id:music-bar >> text:Salt Weather")?;
     let tail = calls(&app);
     assert!(tail.contains(&"set 0.8".to_owned()), "{tail:?}");
     let set = app.audio_calls().into_iter().rfind(|c| c.command == "set");
     assert_eq!(set.and_then(|c| c.rate), Some(0.9));
-    // Another album opens its own loop; the volume follows the bar.
     app.press("text:All albums")?;
     app.press("label:Cold Weather Songs by Northbound")?;
     app.press("label:Play Intro")?;
@@ -311,14 +295,12 @@ fn the_bar_follows_where_the_speaker_is() -> Result<(), String> {
     play_intro(&mut app)?;
     app.run_for(Duration::from_secs(5))?;
     app.wait_for("id:music-elapsed >> text:0:05")?;
-    // The speaker reports its loop back at the start: 8 s, not 5.
     app.end_audio()?;
     app.run_for(Duration::from_millis(10))?;
     app.wait_for("id:music-elapsed >> text:0:08")?;
     Ok(())
 }
 
-/// A speaker that cannot decode the first album but plays the rest.
 #[derive(Default)]
 struct BadFirstAlbum {
     opened: std::sync::Mutex<Vec<String>>,

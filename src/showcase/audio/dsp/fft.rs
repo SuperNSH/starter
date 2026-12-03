@@ -1,17 +1,11 @@
-//! A small in-place radix-2 FFT, and the spectrum the page draws from it:
-//! Hann-windowed magnitudes folded into log-spaced bands in decibels.
-
 use std::f32::consts::PI;
 
-/// The FFT of `re` + i`im`, in place (iterative Cooley-Tukey). The length
-/// must be a power of two.
 pub fn fft(re: &mut [f32], im: &mut [f32]) {
     let n = re.len();
     assert!(
         n.is_power_of_two() && im.len() == n,
         "a power-of-two length"
     );
-    // Bit-reversal permutation.
     let mut j = 0;
     for i in 1..n {
         let mut bit = n >> 1;
@@ -48,8 +42,6 @@ pub fn fft(re: &mut [f32], im: &mut [f32]) {
     }
 }
 
-/// The magnitudes of bins `0..n/2` of `samples` under a Hann window,
-/// scaled so a full-scale sine on a bin reads 1.0.
 pub fn magnitudes(samples: &[f32]) -> Vec<f32> {
     let n = samples.len();
     let window: Vec<f32> = (0..n)
@@ -64,11 +56,8 @@ pub fn magnitudes(samples: &[f32]) -> Vec<f32> {
         .collect()
 }
 
-/// The lowest level a band shows, in dBFS; quieter reads as empty.
 pub const FLOOR_DB: f32 = -80.0;
 
-/// `count` bands spaced evenly in log frequency from `low` to `high` Hz,
-/// each the loudest bin in it, as 0..1 of the range [`FLOOR_DB`]..0 dB.
 pub fn bands(mags: &[f32], sample_rate: f32, count: usize, low: f32, high: f32) -> Vec<f32> {
     let bin_hz = sample_rate / (mags.len() * 2) as f32;
     let ratio = (high / low).powf(1.0 / count as f32);
@@ -135,7 +124,6 @@ mod tests {
             .collect();
         let b = bands(&magnitudes(&tone), rate, 24, 60.0, 8000.0);
         let top = (0..b.len()).max_by(|&x, &y| b[x].total_cmp(&b[y])).unwrap();
-        // 1 kHz sits where log(1000/60)/log(8000/60) puts it.
         let expected = ((1000.0_f32 / 60.0).ln() / (8000.0_f32 / 60.0).ln() * 24.0) as usize;
         assert!(top.abs_diff(expected) <= 1, "{top} vs {expected}");
         assert!(b[top] > 0.95);

@@ -1,16 +1,9 @@
-//! The command palette: a searchable command list in a dialog, opened with
-//! Cmd/Ctrl+K. Destinations first (the palette highlights its first row),
-//! then the shell's commands (`commands`), each row with its subtitle or,
-//! when it cannot run now, why. One owner per keystroke: the entries show
-//! keymap bindings without binding them again.
-
 use std::collections::HashMap;
 use std::rc::Rc;
 
 use nsh_base::{Command, CommandApi, CommandEntry, CommandItem, command, dialog, theme};
 use nsh_core::{element::AnyElement, prelude::*};
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::{
@@ -20,7 +13,6 @@ use crate::{
     store::{locale, nav},
 };
 
-/// The palette is up.
 #[derive(Default, Clone, PartialEq)]
 pub struct Open(pub bool);
 
@@ -28,9 +20,7 @@ fn open_state() -> Signal<Open> {
     global::<Open>()
 }
 
-/// Shows or hides the palette (the shortcut, the header's button).
 pub fn toggle() {
-    // macOS: the command bar, a window of its own (`command_bar`).
     if crate::shell::command_bar::available() {
         crate::shell::command_bar::open();
         return;
@@ -42,8 +32,6 @@ fn close() {
     open_state().set(Open(false));
 }
 
-/// Runs the command `id` names and closes the palette. A destination's id
-/// is its page's key; the rest are `commands::run`'s.
 pub(crate) fn dispatch(id: &str) {
     if let Some(route) = pages::sidebar()
         .iter()
@@ -57,8 +45,6 @@ pub(crate) fn dispatch(id: &str) {
     close();
 }
 
-/// Every command the palette lists, with the line under each row: its
-/// subtitle, or why it cannot run now.
 pub fn items() -> (Vec<CommandItem>, HashMap<String, String>) {
     let go_to = t!("shell.palette.go_to").to_string();
     let mut items: Vec<CommandItem> = pages::sidebar()
@@ -90,16 +76,11 @@ pub fn items() -> (Vec<CommandItem>, HashMap<String, String>) {
     (items, notes)
 }
 
-/// The palette over everything, while it is open. Escape and back close it
-/// as the modal's own (the list owns the query's Escape); either way the
-/// dialog reports `on_cancel`.
 pub fn palette_dialog() -> AnyElement {
     let open = open_state();
     when(
         move || open.with(|open| open.0),
         || {
-            // Wrapper gap: ui::dialog_of lays out a full page, so a
-            // floating card over a scrim keeps nsh_base::dialog here.
             dialog()
                 .close_on_escape(false)
                 .on_cancel(close)
@@ -112,7 +93,6 @@ pub fn palette_dialog() -> AnyElement {
                     view()
                         .w_full()
                         .test_id("palette-card")
-                        // Fits a phone: the dialog keeps a gutter either side.
                         .max_w(px(560.0))
                         .max_h(px(420.0))
                         .flex_col()
@@ -120,9 +100,6 @@ pub fn palette_dialog() -> AnyElement {
                         .rounded_lg()
                         .border_1()
                         .border_color(move || theme().border.opacity(0.5))
-                        // Liquid Glass where the system has it (iOS 26);
-                        // elsewhere a heavy blur of the page behind a
-                        // translucent fill (Windows, Linux, Android, web).
                         .glass_effect(nsh_core::GlassEffect::Clear)
                         .backdrop_blur(px(40.0))
                         .bg(move || theme().popover.opacity(0.6))
@@ -135,8 +112,6 @@ pub fn palette_dialog() -> AnyElement {
     .into_element()
 }
 
-/// The searchable list: `ui::command`'s look, with a second line per row
-/// for the note `items` gives it.
 fn list() -> impl IntoElement {
     let (items, notes) = untracked(items);
     let notes = Rc::new(notes);

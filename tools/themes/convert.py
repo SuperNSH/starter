@@ -14,7 +14,6 @@ def hexa(c):
     return c.lower()
 
 def solid(c):
-    # Drop alpha: shadcn surfaces are opaque.
     return c[:7] if c and len(c) == 9 else c
 
 def tokens(colors):
@@ -67,7 +66,6 @@ def tokens(colors):
 
 def main(src, dst):
     os.makedirs(dst, exist_ok=True)
-    # Two families are the two modes of one high-contrast theme.
     pairs = {"high-contrast-light.json": "high-contrast", "high-contrast-dark.json": "high-contrast"}
     families = {}
     for name in sorted(os.listdir(src)):
@@ -78,7 +76,6 @@ def main(src, dst):
         entry = families.setdefault(slug, {})
         for variant in fam["themes"]:
             mode = variant["mode"]
-            # The first variant of a mode wins (Catppuccin Frappe over Mocha is fine either way).
             entry.setdefault(mode, tokens(variant["colors"]))
     for slug, modes in families.items():
         doc = {"cssVars": {m: modes[m] for m in ("light", "dark") if m in modes}}

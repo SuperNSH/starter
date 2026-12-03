@@ -1,11 +1,7 @@
-//! The live input: a source picker, the level meter with peak hold and a
-//! clip latch, the gain, the rolling waveform and the spectrum.
-
 use std::time::Duration;
 
 use nsh_base::theme;
 use nsh_core::{Bounds, Points, prelude::*};
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::draw;
@@ -18,7 +14,6 @@ use crate::store::locale;
 use crate::ui;
 
 const TICK: Duration = Duration::from_millis(50);
-/// The source tabs' and spectrum views' translation keys.
 const SOURCES: &[&str] = &[
     "audio.live.voice",
     "audio.live.tone",
@@ -26,19 +21,15 @@ const SOURCES: &[&str] = &[
 ];
 const VIEWS: &[&str] = &["audio.live.bars", "audio.live.line"];
 
-/// What the microphone is doing, as the status line says it.
 #[derive(Clone, PartialEq)]
 enum MicStatus {
-    /// Not the source: no line.
     Off,
     Asking,
     Recording,
-    /// Why not, in the platform's words.
     Unavailable(String),
 }
 
 impl MicStatus {
-    /// The line in the app's language. Tracked.
     fn text(&self) -> String {
         locale::app_locale();
         match self {
@@ -50,7 +41,6 @@ impl MicStatus {
     }
 }
 
-/// Frequency marks under the spectrum: the band each falls in.
 fn marks() -> Vec<(usize, &'static str)> {
     [(100.0, "100 Hz"), (1_000.0, "1 kHz"), (5_000.0, "5 kHz")]
         .into_iter()
@@ -74,8 +64,6 @@ fn db(value: f32) -> String {
     }
 }
 
-/// The live state: the source is not `Clone`, so it is stored, and a
-/// frame counter tells the bindings that read it to read again.
 #[derive(Clone, Copy)]
 struct State {
     live: Stored<Live>,
@@ -83,7 +71,6 @@ struct State {
 }
 
 impl State {
-    /// A tracked read: the binding runs again on the next change.
     fn read<R>(&self, f: impl FnOnce(&Live) -> R) -> R {
         self.frame.get();
         self.live.with(|l| f(l))
@@ -95,15 +82,12 @@ impl State {
     }
 }
 
-/// Makes the microphone the source and starts recording into it; the
-/// status says whether it records or why it cannot.
 fn start_mic(s: State, status: Signal<MicStatus>, owner: Owner, mine: Mine) {
     let buffer = mic::Buffer::default();
     s.change(|l| l.set_input(Box::new(mic::MicSource::new(buffer.clone()))));
     status.set(MicStatus::Asking);
     let ticket = mine.ticket.get() + 1;
     mine.ticket.set(ticket);
-    // Detached so it outlives an unmount mid-start and can end what it began.
     Owner::detached().run(|| {
         spawn(async move {
             let recorder = microphone::recorder();
@@ -126,8 +110,6 @@ fn start_mic(s: State, status: Signal<MicStatus>, owner: Owner, mine: Mine) {
     });
 }
 
-/// This section's claim on the process's one recorder: `ticket` names the
-/// start it still wants, `recording` says that start succeeded.
 #[derive(Default)]
 struct Claim {
     ticket: std::cell::Cell<u64>,
@@ -136,14 +118,11 @@ struct Claim {
 
 type Mine = std::rc::Rc<Claim>;
 
-/// Ends a recording this section started and clears its status.
 fn stop_mic(status: Signal<MicStatus>, mine: &Mine) {
     cancel_recording(mine);
     status.set(MicStatus::Off);
 }
 
-/// Ends the section's recording, or the start in flight, touching no
-/// signal: the unmount runs it.
 fn cancel_recording(mine: &Mine) {
     mine.ticket.set(mine.ticket.get() + 1);
     if mine.recording.replace(false) {
@@ -174,8 +153,6 @@ pub fn LiveInput() -> impl IntoElement {
     let (source, mode) = (signal(0_usize), signal(0_usize));
     let mic_status = signal(MicStatus::Off);
     let owner = Owner::current();
-    // The handler must be `Copy`, so it reaches the flag through a store;
-    // the cleanup keeps its own handle, as the store is gone by then.
     let on_unmount = Mine::default();
     let mine = stored(on_unmount.clone());
     cleanup(move || cancel_recording(&on_unmount));

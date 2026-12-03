@@ -1,45 +1,29 @@
-//! The analytics seam: one small trait with an in-memory sink, so the real
-//! analytics library lands in one file. [`track`] passes the telemetry gate
-//! first (`services::telemetry`): Off records nothing, Local keeps the
-//! event in this sink, Remote also batches it to the collector.
-
 use std::sync::{Arc, Mutex};
 
 use serde_json::Value;
 
 use crate::services::time;
 
-/// One tracked event, as the sink keeps it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AnalyticsEvent {
-    /// The event's name: `"sign_in"`, `"like_toggled"`.
     pub name: String,
-    /// Its properties, a JSON object (empty when the event carries none).
     pub properties: Value,
-    /// When it was tracked (`services::time::now_ms`).
     pub at_ms: f64,
 }
 
-/// Where tracked events go.
 pub trait Analytics: Send + Sync {
-    /// Tracks one event. Never fails and never blocks the caller: losing
-    /// telemetry is fine, losing a tap is not.
     fn track(&self, event: &str, properties: Value);
 
-    /// The events tracked so far, oldest first.
     fn events(&self) -> Vec<AnalyticsEvent>;
 
-    /// Forgets every event (a test's reset, a screen's "clear").
     fn clear(&self);
 }
 
-/// The in-memory sink: bounded, thread-safe, entirely local.
 #[derive(Debug, Default)]
 pub struct MemoryAnalytics {
     events: Mutex<Vec<AnalyticsEvent>>,
 }
 
-/// The most events the sink keeps; older ones drop from the front.
 const MEMORY_MAX: usize = 500;
 
 impl Analytics for MemoryAnalytics {
@@ -65,16 +49,12 @@ impl Analytics for MemoryAnalytics {
     }
 }
 
-/// The app's shared sink. Swapping the implementation means editing
-/// this file's `SINK` line; call sites never change.
 pub fn sink() -> Arc<dyn Analytics> {
     static SINK: std::sync::LazyLock<Arc<dyn Analytics>> =
         std::sync::LazyLock::new(|| Arc::new(MemoryAnalytics::default()));
     SINK.clone()
 }
 
-/// Tracks through the telemetry gate onto the shared sink: the one-liner
-/// feature code calls.
 pub fn track(event: &str, properties: Value) {
     if crate::services::telemetry::admit("INFO", event, properties.clone()) {
         sink().track(event, properties);

@@ -1,12 +1,9 @@
-// Behavior tests for the remote screen package: stubbed API routes and a
-// manual clock, so nothing here reaches a network or waits on real time.
 import { expect, open, test } from "nsh/test";
 
 const API = "https://dashboard.example.com";
 
 type Metric = { id: string; label: string; value: string };
 
-/** A dashboard a test can grow: `POST /screens` registers a name, `GET /metrics` reports it. */
 function dashboardApi() {
   const screens = ["Lobby board"];
   return {

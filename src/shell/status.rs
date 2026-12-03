@@ -1,13 +1,6 @@
-//! The status bar at the bottom of the desktop shell: the app and the route
-//! on top, then running tasks, unread notifications, connectivity, who is
-//! signed in, what runs degraded, the lifecycle phase and the latest error.
-//! Narrow windows keep the counts, the link and the error. Phones leave the
-//! room to the tab bar.
-
 use nsh_base::theme;
 use nsh_core::{LiveRegion, prelude::*};
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::store::{
@@ -17,14 +10,10 @@ use crate::store::{
     tasks::{self, TaskState},
 };
 
-/// The bar's height above the safe area: a line of small text, its pads
-/// and its border.
 pub const HEIGHT: f32 = 25.0;
 
-/// Below this window width the bar shows its compact set.
 const WIDE: f32 = 1000.0;
 
-/// How many tracked tasks are running. Tracked.
 pub fn running_tasks() -> usize {
     tasks::tasks().with(|log| {
         log.0
@@ -34,8 +23,6 @@ pub fn running_tasks() -> usize {
     })
 }
 
-/// What runs below what the app asks for, if anything: a refused global
-/// shortcut, or a notification the system did not show. Tracked.
 pub fn degraded_note() -> Option<String> {
     locale::app_locale();
     let (key, status) = hotkey::status();
@@ -48,7 +35,6 @@ pub fn degraded_note() -> Option<String> {
     in_app_only.then(|| t!("shell.status.degraded_notifications").to_string())
 }
 
-/// The newest error's line, empty while there is none. Tracked.
 fn error_line() -> String {
     locale::app_locale();
     errors::errors().with(|queue| {
@@ -58,7 +44,6 @@ fn error_line() -> String {
     })
 }
 
-/// One small muted segment of the bar.
 fn segment(id: &str, value: impl Fn() -> String + 'static) -> impl IntoElement {
     view().test_id(id).child(
         text(value)
@@ -69,8 +54,6 @@ fn segment(id: &str, value: impl Fn() -> String + 'static) -> impl IntoElement {
 }
 
 pub fn status_bar() -> impl IntoElement {
-    // macOS: the window's title bar material behind the row, as AppKit's
-    // own bars; elsewhere the card fill.
     let material = crate::native::kit::native_material("titlebar");
     let native = material.is_some();
     let wide = move || window().width >= px(WIDE);
@@ -81,9 +64,6 @@ pub fn status_bar() -> impl IntoElement {
         .gap_3()
         .px_3()
         .py_1()
-        // A plus, not a bare inset: where the inset is 0 (desktops, the
-        // web) a bare one replaces the row's own 4-point bottom pad and
-        // the label sat cropped at the viewport edge.
         .pb_safe_area_plus(px(4.0))
         .border_t_1()
         .border_color(move || theme().border)
@@ -114,8 +94,6 @@ pub fn status_bar() -> impl IntoElement {
             };
             t!(key).to_string()
         }))
-        // The error takes the free room; it is the one part read out as it
-        // changes.
         .child(
             view().flex_1().test_id("status-error").child(
                 text(error_line)

@@ -1,6 +1,3 @@
-//! The signed package's delivery facts, read from the git-ignored record
-//! `packages/remote-screen/scripts/delivery.sh` writes after each run.
-
 use serde::Deserialize;
 use std::path::PathBuf;
 
@@ -38,13 +35,11 @@ pub struct RevocationFacts {
     pub verify_error: String,
 }
 
-/// Where `scripts/delivery.sh` writes its record; git-ignored like the keys.
 pub fn state_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("packages/remote-screen/.nsh/delivery/state.json")
 }
 
-/// The record on disk, or `None` before `delivery.sh` first ran here.
 pub fn read_delivery_state() -> Option<DeliveryState> {
     let raw = std::fs::read_to_string(state_path()).ok()?;
     serde_json::from_str(&raw).ok()

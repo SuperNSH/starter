@@ -1,21 +1,12 @@
-//! The note field: a seeded, deterministic generator of clustered notes
-//! and their connectors, and the board that keeps them with the spatial
-//! index in step through moves, adds and deletes.
-
 use super::index::GridIndex;
 use super::viewport::Rect;
 
-/// The field sizes the toolbar offers.
 pub(crate) const SIZES: [usize; 3] = [1_000, 5_000, 20_000];
 
-/// The seed every field grows from, so a size always gives the same field.
 const SEED: u64 = 0x5EED_CA11;
 
-/// Cluster centers sit on a grid this far apart; the world origin falls
-/// in the gap between four of them.
 const SPACING: f32 = 1_820.0;
 
-/// SplitMix64: small, fast and deterministic on every target.
 #[derive(Debug, Clone)]
 pub(crate) struct Rng(u64);
 
@@ -32,12 +23,10 @@ impl Rng {
         z ^ (z >> 31)
     }
 
-    /// A float in `lo..hi`.
     pub(crate) fn range(&mut self, lo: f32, hi: f32) -> f32 {
         lo + (self.next_u64() >> 40) as f32 / (1u64 << 24) as f32 * (hi - lo)
     }
 
-    /// An index below `n`.
     pub(crate) fn below(&mut self, n: usize) -> usize {
         (self.next_u64() % n.max(1) as u64) as usize
     }
@@ -80,7 +69,6 @@ const LINES: [&str; 12] = [
     "Follow up with support",
 ];
 
-/// One note, in world units. `tint` picks one of the five chart tokens.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Note {
     pub x: f32,
@@ -98,9 +86,6 @@ impl Note {
     }
 }
 
-/// The board: notes by id (a deleted note leaves `None`, so ids and the
-/// drawing order stay put), connectors by id pair, each cluster's id range
-/// and the index over the live notes.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Board {
     notes: Vec<Option<Note>>,
@@ -108,20 +93,15 @@ pub(crate) struct Board {
     pub edges: Vec<(u32, u32)>,
     pub clusters: Vec<std::ops::Range<u32>>,
     pub index: GridIndex,
-    /// Changes whenever a note is added, moved or deleted, and not on a
-    /// rename: what the whole-field views (the minimap) recompute on.
     pub layout: u64,
 }
 
-/// The next [`Board::layout`] stamp; unique in the process, so a new board
-/// never repeats an old one's.
 fn next_layout() -> u64 {
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
     NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
 impl Board {
-    /// The field of `count` notes, the same for the same count.
     pub(crate) fn generate(count: usize) -> Board {
         let mut rng = Rng::new(SEED ^ count as u64);
         let clusters = count.div_ceil(48).max(1);
@@ -157,7 +137,6 @@ impl Board {
                     y: origin.1 + row * cell_h + rng.range(0.0, 30.0),
                     w: rng.range(140.0, 196.0),
                     h: rng.range(96.0, 144.0),
-                    // Mostly the cluster's own color, some strays.
                     tint: if rng.below(4) == 0 {
                         rng.below(5) as u8
                     } else {
@@ -171,7 +150,6 @@ impl Board {
                     body: LINES[rng.below(LINES.len())],
                 };
                 board.push(note);
-                // About one connector per three notes, within the cluster.
                 if i > 0 && rng.below(3) == 0 {
                     let to = first + rng.below(i) as u32;
                     board.edges.push((to, first + i as u32));
@@ -183,8 +161,6 @@ impl Board {
         board
     }
 
-    /// The bounds of cluster `at`'s live notes, where they are now;
-    /// `None` once all of them are deleted.
     pub(crate) fn cluster_bounds(&self, at: usize) -> Option<Rect> {
         self.clusters
             .get(at)?
@@ -202,7 +178,6 @@ impl Board {
         id
     }
 
-    /// The live notes.
     pub(crate) fn len(&self) -> usize {
         self.live
     }
@@ -211,7 +186,6 @@ impl Board {
         self.notes.get(id as usize)?.as_ref()
     }
 
-    /// The live notes with their ids, in drawing order.
     pub(crate) fn iter(&self) -> impl Iterator<Item = (u32, &Note)> {
         self.notes
             .iter()
@@ -219,26 +193,22 @@ impl Board {
             .filter_map(|(i, n)| n.as_ref().map(|n| (i as u32, n)))
     }
 
-    /// The topmost note under a world point.
     pub(crate) fn hit(&self, p: (f32, f32)) -> Option<u32> {
         self.index.hit(p, |id| self.get(id).map(Note::rect))
     }
 
-    /// The notes a world rectangle touches, in drawing order.
     pub(crate) fn within(&self, r: &Rect) -> Vec<u32> {
         let mut ids = self.index.query(r);
         ids.retain(|&id| self.get(id).is_some_and(|n| n.rect().intersects(r)));
         ids
     }
 
-    /// The world every note covers.
     pub(crate) fn bounds(&self) -> Option<Rect> {
         self.iter()
             .map(|(_, n)| n.rect())
             .reduce(|a, b| a.union(&b))
     }
 
-    /// A new note centered on `at`; its id.
     pub(crate) fn add(&mut self, at: (f32, f32)) -> u32 {
         let id = self.notes.len() as u32;
         self.push(Note {
@@ -252,7 +222,6 @@ impl Board {
         })
     }
 
-    /// Moves note `id` by `d` world units, keeping the index in step.
     pub(crate) fn translate(&mut self, id: u32, d: (f32, f32)) {
         let Some(Some(note)) = self.notes.get_mut(id as usize) else {
             return;
@@ -272,7 +241,6 @@ impl Board {
         }
     }
 
-    /// Deletes the notes and the connectors that touch them.
     pub(crate) fn delete(&mut self, ids: &[u32]) {
         for &id in ids {
             if let Some(note) = self.notes.get_mut(id as usize).and_then(Option::take) {
@@ -287,7 +255,6 @@ impl Board {
     }
 }
 
-/// `n` with thousands separators: 20000 → "20,000".
 pub(crate) fn thousands(n: usize) -> String {
     let digits = n.to_string();
     let mut out = String::new();

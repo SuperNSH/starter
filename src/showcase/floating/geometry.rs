@@ -1,39 +1,29 @@
-//! The palettes' geometry, free of the UI: keeping a panel inside the
-//! workspace, snapping it to an edge it was dropped near, and the stacking
-//! order a press changes.
-
 use serde::{Deserialize, Serialize};
 
-/// A point in the workspace, from its top left, in points.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub(crate) struct Pos {
     pub x: f32,
     pub y: f32,
 }
 
-/// A width and a height, in points.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Extent {
     pub w: f32,
     pub h: f32,
 }
 
-/// The horizontal edge a panel is docked to, if any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum HEdge {
     Left,
     Right,
 }
 
-/// The vertical edge a panel is docked to, if any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum VEdge {
     Top,
     Bottom,
 }
 
-/// The edges a panel holds to: a docked panel follows its edge when the
-/// workspace resizes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Dock {
     pub h: Option<HEdge>,
@@ -41,7 +31,6 @@ pub(crate) struct Dock {
 }
 
 impl Dock {
-    /// The dock's words for a readout: "left", "top right", "" when free.
     pub(crate) fn describe(self) -> String {
         let v = self.v.map(|v| match v {
             VEdge::Top => "top",
@@ -55,14 +44,10 @@ impl Dock {
     }
 }
 
-/// How near an edge a drop must land to snap to it.
 pub(crate) const SNAP_DISTANCE: f32 = 24.0;
 
-/// The gap a docked panel keeps from its edge.
 pub(crate) const DOCK_INSET: f32 = 8.0;
 
-/// `pos` moved so a panel of `size` lies inside `area`; a panel larger than
-/// the area keeps its top left corner in it.
 pub(crate) fn clamp(pos: Pos, size: Extent, area: Extent) -> Pos {
     let max_x = (area.w - size.w).max(0.0);
     let max_y = (area.h - size.h).max(0.0);
@@ -72,8 +57,6 @@ pub(crate) fn clamp(pos: Pos, size: Extent, area: Extent) -> Pos {
     }
 }
 
-/// Where a panel with `dock` and its own `pos` sits in `area`: a docked
-/// axis follows its edge, a free one keeps `pos`, both clamped.
 pub(crate) fn place(pos: Pos, dock: Dock, size: Extent, area: Extent) -> Pos {
     let x = match dock.h {
         Some(HEdge::Left) => DOCK_INSET,
@@ -88,8 +71,6 @@ pub(crate) fn place(pos: Pos, dock: Dock, size: Extent, area: Extent) -> Pos {
     clamp(Pos { x, y }, size, area)
 }
 
-/// A drop at `pos`: the edges within [`SNAP_DISTANCE`] dock it, each axis
-/// on its own; the result is where it rests and what it holds to.
 pub(crate) fn snap(pos: Pos, size: Extent, area: Extent) -> (Pos, Dock) {
     let pos = clamp(pos, size, area);
     let right_gap = area.w - size.w - pos.x;
@@ -112,8 +93,6 @@ pub(crate) fn snap(pos: Pos, size: Extent, area: Extent) -> (Pos, Dock) {
     (place(pos, dock, size, area), dock)
 }
 
-/// Moves `id` to the top of the stack (the end of `order`), adding it if
-/// it was missing; answers whether the order changed.
 pub(crate) fn bring_to_front<T: PartialEq + Copy>(order: &mut Vec<T>, id: T) -> bool {
     if order.last() == Some(&id) {
         return false;
@@ -123,7 +102,6 @@ pub(crate) fn bring_to_front<T: PartialEq + Copy>(order: &mut Vec<T>, id: T) -> 
     true
 }
 
-/// `id`'s stacking level: its place in `order`, above the canvas (0).
 pub(crate) fn z_of<T: PartialEq>(order: &[T], id: &T) -> i32 {
     order
         .iter()

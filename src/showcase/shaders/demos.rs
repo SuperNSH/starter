@@ -1,12 +1,7 @@
-//! The four WGSL demos. Each is one `shade(uv)` over the same uniform
-//! block: the app's clock (`time`, so pause and speed are the app's), two
-//! theme tints, two parameters, a view center and zoom, and the pointer.
-
 use std::sync::OnceLock;
 
 use nsh_core::shader::{Shader, ShaderError};
 
-/// Prepends the shared uniform block to a demo's body.
 macro_rules! with_uniforms {
     ($body:literal) => {
         concat!(
@@ -30,8 +25,6 @@ fn aspect() -> f32 {
     };
 }
 
-/// Layered sine waves through a cosine palette; `a` is the scale, `b`
-/// the swirl around the center.
 const PLASMA: &str = with_uniforms!(
     r#"
 fn shade(uv: vec2f) -> vec4f {
@@ -46,8 +39,6 @@ fn shade(uv: vec2f) -> vec4f {
 "#
 );
 
-/// The Mandelbrot set, or (`b` = 1) a Julia set whose constant circles
-/// with time; `a` is the iteration limit, `center` and `zoom` the view.
 const FRACTAL: &str = with_uniforms!(
     r#"
 fn shade(uv: vec2f) -> vec4f {
@@ -76,8 +67,6 @@ fn shade(uv: vec2f) -> vec4f {
 "#
 );
 
-/// Rings spreading from the pointer over a grid; `a` is the amplitude,
-/// `b` the ring frequency.
 const RIPPLE: &str = with_uniforms!(
     r#"
 fn shade(uv: vec2f) -> vec4f {
@@ -93,8 +82,6 @@ fn shade(uv: vec2f) -> vec4f {
 "#
 );
 
-/// A sphere melting into a box over a floor, sphere-traced; `a` is the
-/// smooth union's blend, `b` the light's angle in radians.
 const RAYMARCH: &str = with_uniforms!(
     r#"
 fn sd_box(p: vec3f, b: vec3f) -> f32 {
@@ -159,7 +146,6 @@ fn shade(uv: vec2f) -> vec4f {
 "#
 );
 
-/// A demo: its tab name, the key of what it shows, and its source.
 pub(crate) struct Demo {
     pub name: &'static str,
     pub about: &'static str,
@@ -189,7 +175,6 @@ pub(crate) const DEMOS: [Demo; 4] = [
     },
 ];
 
-/// Demo `i`'s program, compiled once; views showing it share it.
 pub(crate) fn program(i: usize) -> Result<Shader, ShaderError> {
     static PROGRAMS: [OnceLock<Result<Shader, ShaderError>>; 4] = [const { OnceLock::new() }; 4];
     PROGRAMS[i]
@@ -214,7 +199,6 @@ mod tests {
                 "{}",
                 demo.name
             );
-            // The app's clock drives them, not the platform's.
             assert!(!shader.animated(), "{} reads nsh.time", demo.name);
         }
     }

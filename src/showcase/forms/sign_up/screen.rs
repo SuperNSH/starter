@@ -1,12 +1,7 @@
-//! The sign-up screen: the form's fields in order, its draft autosave and
-//! its header.
-
 use super::*;
 
 pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
     let form = submit_first_form(SignUp::default());
-    // The draft restores before anything reads the form; `load` makes the
-    // restored values the baseline too, so a restored draft is not dirty.
     if let Some(draft) = Storage::get_item(DRAFT_KEY)
         .and_then(|json| serde_json::from_str::<SignUpDraft>(&json).ok())
     {
@@ -78,10 +73,7 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
         (!terms).then(|| locale::text("forms.sign_up.terms_required")())
     });
 
-    // What the fake code check said about the code as it was completed.
     let code_check = signal("");
-    // What the availability check answered for the name as it stands —
-    // raw, unlike the field's error, which waits for the first submit.
     let username_answer = signal("");
     let username_seen = stored(0_u64);
     effect(move || {
@@ -90,7 +82,6 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
             *seen += 1;
             *seen
         });
-        // A new edit clears the last answer and drops an older one's write.
         username_answer.set("");
         if name.chars().count() < 3 {
             return;
@@ -107,11 +98,8 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
             }
         });
     });
-    // The email the fake server accepted, for the success banner.
     let created = signal(None::<String>);
 
-    // Draft autosave: every edit lands in `Storage`, a revert included; an
-    // empty form (fresh page, Discard) leaves no draft behind.
     let empty = serde_json::to_string(&SignUpDraft::of(&SignUp::default())).ok();
     effect(move || {
         let draft = SignUpDraft::of(&form.values());
@@ -124,10 +112,8 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
         }
     });
 
-    // A failed submit scrolls the first failing row's label into view.
     let reveal = RowReveal::provide(form, SCROLL_TOP_INSET);
 
-    // The bio editor reads its first document once, before the body ends.
     let bio_api = component_ref::<RichEditor>();
     let initial_bio = serde_json::from_str::<Value>(&bio.value_untracked()).ok();
 
@@ -143,7 +129,6 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
                     .auto_capitalize(AutoCapitalize::None)
                     .auto_correct(false)
                     .auto_fill(AutoFill::Email)
-                    // Return moves on; only the button submits the form.
                     .return_key_type(ReturnKeyType::Next)
                     .on_submit(move |_: &str| password.focus())
                     .test_id("signup-email"),
@@ -273,10 +258,7 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
     sign_up_nav(form)
         .child(
             reveal
-                // The focused field's label keeps clear of the page header when
-                // the reveal scrolls it to the top.
                 .scroll(crate::ui::layout::page_scroll(SCROLL_TOP_INSET))
-                // nav_page paints the platform's color; the page takes the theme's.
                 .bg(move || theme().background)
                 .keyboard_dismiss_mode(KeyboardDismissMode::OnDrag)
                 .keyboard_taps(KeyboardTaps::Handled)
@@ -296,19 +278,15 @@ pub(super) fn sign_up_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
                     ),
                 ),
         )
-        // The same soft header and tab-bar edges as the shell's pages.
         .child(crate::native::soft_edges::page_edges())
 }
 
-/// The screen's page furniture: title, drawn header, the dirty guard.
 pub(super) fn sign_up_nav(form: Form<SignUp>) -> NavPage {
     crate::ui::nav::themed_header(nav_page())
         .title(locale::text("forms.sign_up.title"))
         .header(page_header("forms.sign_up.title", None::<fn()>))
         .pop_on_back(move || !form.is_dirty())
         .on_back_press(move || {
-            // Discard clears the draft; the next back goes through, the
-            // form now clean.
             if form.is_dirty() {
                 confirm_discard(form);
             }

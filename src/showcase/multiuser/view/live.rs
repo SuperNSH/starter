@@ -1,7 +1,3 @@
-//! The Live panel: the switch into Live mode, the server address and the
-//! name this instance joins with, Connect and Disconnect, the link's
-//! status and counters, and who else is in the room.
-
 use nsh_base::theme;
 use nsh_core::element::View;
 use nsh_core::prelude::*;
@@ -15,8 +11,6 @@ use crate::ui::layout::card;
 use crate::ui::{controls, field, text};
 use rust_i18n::t;
 
-/// What the status line says about `s`'s link; the reasons a connection
-/// failed stay as the transport gives them.
 fn status_line(s: &Session) -> String {
     locale::app_locale();
     let link = &s.link;
@@ -41,7 +35,6 @@ fn status_line(s: &Session) -> String {
     .to_string()
 }
 
-/// The room's other people: name, activity and where they point.
 fn roster(session: Signal<Session>) -> impl IntoElement {
     let rows = computed(move || {
         locale::app_locale();

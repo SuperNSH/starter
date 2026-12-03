@@ -8,7 +8,6 @@ import { Button, TextField } from "./ui";
 const nameRule = ({ value }: { value: string }) =>
   required("Name the screen")({ value }) ?? minLength(3, "Use at least 3 characters")({ value });
 
-/** Registers a screen by name; a success invalidates the dashboard, so its next load includes it. */
 export function RegisterForm() {
   const queryClient = useQueryClient();
   const register = createMutation<{ id: string }, Error, string>(() => ({
@@ -18,7 +17,6 @@ export function RegisterForm() {
   const form = createForm(() => ({
     defaultValues: { name: "" },
     validators: {
-      // TanStack Form's server-error path: what this returns lands on the field or the form.
       onSubmitAsync: async ({ value }) => {
         try {
           await register.mutateAsync(value.name);
@@ -31,7 +29,6 @@ export function RegisterForm() {
     },
   }));
   const submitting = form.useStore((state) => state.isSubmitting);
-  // The form-level half of `onSubmitAsync`'s answer; TanStack stores the `form` string here.
   const formError = form.useStore((state) => state.errors.find((error) => typeof error === "string"));
   return (
     <View class="gap-3">

@@ -1,33 +1,22 @@
-//! The OTLP/HTTP JSON encoding of telemetry records: one `resourceLogs`
-//! document per batch, as an OpenTelemetry Collector's `/v1/logs` takes it.
-
 use serde_json::{Value, json};
 
-/// One record waiting for export.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Record {
-    /// `INFO` for events and breadcrumbs, `ERROR` for errors.
     pub severity: &'static str,
-    /// The event's name or the error's message.
     pub body: String,
-    /// Flat attributes, a JSON object.
     pub attributes: Value,
-    /// When it happened, in Unix milliseconds on the engine's clock.
     pub at_ms: f64,
 }
 
-/// The collector's logs path under `endpoint` (`http://host:4318`).
 pub fn logs_url(endpoint: &str) -> String {
     format!("{}/v1/logs", endpoint.trim_end_matches('/'))
 }
 
-/// `records` as one OTLP `ExportLogsServiceRequest`, in the JSON mapping.
 pub fn encode(records: &[Record], service: &str, version: &str) -> String {
     let logs: Vec<Value> = records
         .iter()
         .map(|record| {
             json!({
-                // OTLP's JSON mapping carries 64-bit integers as strings.
                 "timeUnixNano": format!("{}", (record.at_ms.max(0.0) as u64) * 1_000_000),
                 "severityText": record.severity,
                 "severityNumber": if record.severity == "ERROR" { 17 } else { 9 },
@@ -48,7 +37,6 @@ pub fn encode(records: &[Record], service: &str, version: &str) -> String {
     .to_string()
 }
 
-/// A JSON object's fields as OTLP key-values; non-strings keep their JSON text.
 fn attributes(object: &Value) -> Vec<Value> {
     object
         .as_object()
@@ -70,7 +58,6 @@ fn attributes(object: &Value) -> Vec<Value> {
 mod tests {
     use super::*;
 
-    // Break seen: `encode` wrote `timeUnixNano` in milliseconds — failed on the nanosecond string.
     #[test]
     fn encodes_a_batch_as_otlp_logs() {
         let record = Record {

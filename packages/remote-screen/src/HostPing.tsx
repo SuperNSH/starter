@@ -1,8 +1,6 @@
 import { Text, View, host, signal } from "nsh";
 import { Button } from "./ui";
 
-// One host round trip: `remote.ping` must stay in `nsh.json` `capabilities.host`,
-// or the call rejects with ERR_ACCESS_DENIED before reaching the host.
 export function HostPing() {
   const available = host.available();
   const result = signal<string | null>(null);

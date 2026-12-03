@@ -1,6 +1,3 @@
-//! The music page's layout: the library and the side panels scroll; the
-//! now-playing bar stays under them.
-
 mod bar;
 mod library;
 mod parts;
@@ -14,8 +11,6 @@ use super::state::Music;
 use crate::store::locale;
 use crate::ui;
 
-/// The page: a component, so the engine's clock is owned by it and stops
-/// when the page leaves.
 #[component]
 fn MusicScreen() -> impl IntoElement {
     let music = Music::new();
@@ -63,7 +58,6 @@ fn MusicScreen() -> impl IntoElement {
         .child(bar::now_playing_bar(music))
 }
 
-/// The page.
 pub fn music_page() -> impl IntoElement {
     music_screen()
 }

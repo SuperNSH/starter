@@ -1,7 +1,3 @@
-//! The board's canvas and the local user's gestures: a press picks or
-//! starts something under the finger, a move previews it, and the release
-//! turns it into one op (a drag is one move, not one op per frame).
-
 use nsh_base::theme;
 use nsh_core::{Bounds, Points, prelude::*};
 
@@ -9,10 +5,8 @@ use super::super::model::{Change, Field, Item, Kind, ObjId, Shape};
 use super::super::session::{Session, Tool};
 use super::draw::{Camera, draw};
 
-/// A press that moves less than this is a tap.
 const TAP_SLOP: f32 = 4.0;
 
-/// A gesture in progress, in world points.
 #[derive(Clone, PartialEq, Debug)]
 pub(crate) struct Gesture {
     pub tool: Tool,
@@ -22,12 +16,10 @@ pub(crate) struct Gesture {
     pub hit: Option<ObjId>,
     pub points: Vec<(f32, f32)>,
     pub moved: bool,
-    /// Screen point and camera at the press, for panning.
     screen: (f32, f32),
     camera: (f32, f32),
 }
 
-/// The topmost object under a world point.
 fn hit(items: &[Item], at: (f32, f32)) -> Option<ObjId> {
     let inside = |i: &Item, pad: f32| {
         at.0 >= i.pos.0 - pad
@@ -50,8 +42,6 @@ fn hit(items: &[Item], at: (f32, f32)) -> Option<ObjId> {
     })
 }
 
-/// A new shape from a drag (or a tap, at the default size) between `a`
-/// and `b`.
 fn shape_between(kind: Kind, a: (f32, f32), b: (f32, f32), moved: bool) -> Shape {
     let (w, h) = if moved {
         ((a.0 - b.0).abs().max(16.0), (a.1 - b.1).abs().max(16.0))
@@ -71,7 +61,6 @@ fn shape_between(kind: Kind, a: (f32, f32), b: (f32, f32), moved: bool) -> Shape
     shape
 }
 
-/// A stroke from the pen's world points: placed at their box's corner.
 fn stroke_of(points: &[(f32, f32)]) -> Shape {
     let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
     for &(x, y) in points {
@@ -82,7 +71,6 @@ fn stroke_of(points: &[(f32, f32)]) -> Shape {
     shape
 }
 
-/// The release: what the gesture amounts to, as ops on the session.
 fn finish(s: &mut Session, g: &Gesture) {
     let items = s.me().items();
     let item = |id: ObjId| items.iter().find(|i| i.id == id);
@@ -129,9 +117,6 @@ fn finish(s: &mut Session, g: &Gesture) {
     }
 }
 
-/// The board canvas. Its gesture is the view's; everything else is the
-/// session's. `pointer` follows the local cursor in world points, for Live
-/// mode to send (nothing tracks it, so a move redraws nothing).
 pub(super) fn board(
     session: Signal<Session>,
     pointer: Signal<Option<(f32, f32)>>,

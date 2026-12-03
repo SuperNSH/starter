@@ -1,14 +1,6 @@
-// The canvas page's vision pass: opens the app's root, pushes the Canvas
-// page from the shell's home, drives each section to a state worth
-// looking at, and screenshots it. Screenshots need a real target
-// (`nsh test vision/canvas.test.tsx --target macos`); a headless run
-// draws nothing, so they are skipped there and the state assertions still
-// run. The manual clock moves the frame loop and the shader without real
-// time.
 import { open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
-// Headless has no drawing: a screenshot there would fail the whole test.
 async function capture(app: App, path: string) {
   try {
     await app.screenshot(path);
@@ -17,10 +9,7 @@ async function capture(app: App, path: string) {
   }
 }
 
-// The app at the Canvas page, reached the way a user reaches it.
 async function canvasApp(): Promise<App> {
-  // Explicit: a target run otherwise follows the machine's appearance,
-  // and the captures are named for light.
   const app = await open("../..", { clock: {}, colorScheme: "light" });
   await app.press("text:Canvas");
   await app.waitFor("text:Sketch");
@@ -34,12 +23,9 @@ test("the canvas page shows every section", async () => {
   await app.waitFor("text:/^batch #7 ·/");
   await app.waitFor("text:Aurora — WGSL over this box");
   await app.waitFor("text:Post to the page");
-  // The ports: the editor, the board with its peers, the specimens.
   await app.waitFor("text:selected bounds: none");
   await app.waitFor("text:/demo peers orbit the board/");
   await app.waitFor("text:/128 × 64 drawn at 1×/");
-  // Let the manual clock run the shader and the sweep for a moment so the
-  // capture shows them mid-animation.
   await app.clock!.runFor(1200);
   await capture(app, "docs/evidence/canvas/page-light.png");
 });
@@ -109,8 +95,6 @@ test("the web view exchange is recorded both ways", async () => {
 test("the shape editor selects, moves and resizes", async () => {
   const app = await canvasApp();
   await app.waitFor("text:selected bounds: none");
-  // Same dance as the headless test: interior drags move, then the east
-  // handle is parked on the center and the last drag resizes.
   await app.drag("id:shape-edit", { x: 40, y: 0 });
   await app.waitFor("text:selected bounds: 54, 90 · 150 × 84");
   await app.drag("id:shape-edit", { x: 0, y: 18 });
@@ -154,8 +138,6 @@ test("the particle field advances on the clock", async () => {
   await app.press("id:particles-reset >> text:Reset");
   await app.waitFor("text:48 dots · tick 0");
   await app.clock!.runFor(1000);
-  // The tick moved off zero on the manual clock; the pause-hold is the
-  // headless test's pin, this one is about the look.
   await app.waitFor("text:/^48 dots · tick /");
   await capture(app, "docs/evidence/canvas/particles.png");
 });

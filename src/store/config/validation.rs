@@ -1,15 +1,10 @@
-//! Non-fatal checks on a loaded config: the app runs with what it read,
-//! and Diagnostics lists what looks wrong.
-
 use crate::services::telemetry::TelemetryMode;
 use crate::store::appearance;
 
 use super::AppConfig;
 
-/// The longest display name the app expects, in characters.
 pub const NAME_MAX: usize = 64;
 
-/// How much a lint matters.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Severity {
     Info,
@@ -18,7 +13,6 @@ pub enum Severity {
 }
 
 impl Severity {
-    /// Its name, as Diagnostics shows it.
     pub fn as_str(self) -> &'static str {
         match self {
             Severity::Info => "info",
@@ -28,7 +22,6 @@ impl Severity {
     }
 }
 
-/// One finding about one field.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lint {
     pub field: &'static str,
@@ -44,7 +37,6 @@ fn lint(field: &'static str, severity: Severity, message: impl Into<String>) -> 
     }
 }
 
-/// Everything that looks wrong in `config`, in field order.
 pub fn validate(config: &AppConfig) -> Vec<Lint> {
     let mut out = Vec::new();
     let name = config.display_name.trim();
@@ -116,7 +108,6 @@ mod tests {
         validate(config).iter().map(|lint| lint.field).collect()
     }
 
-    // Break seen: the palette check removed — failed on the "palette" field.
     #[test]
     fn flags_unknown_keys_and_bad_values() {
         let mut config = AppConfig::new();
@@ -133,7 +124,6 @@ mod tests {
         assert_eq!(validate(&config)[2].severity, Severity::Error);
     }
 
-    // Break seen: `NAME_MAX` compared with `<` — failed on the oversized name.
     #[test]
     fn flags_empty_and_oversized_names() {
         let mut config = AppConfig::new();

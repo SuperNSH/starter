@@ -1,7 +1,3 @@
-//! Native vs app: each control twice, the app's own beside the system's
-//! (`native::controls`, `native::kit`), bound to one signal, so a change on
-//! either side shows on both and a screen can pick per control.
-
 use nsh_base::{Date, theme};
 use nsh_core::{
     element::{ImageAsset, asset},
@@ -21,8 +17,6 @@ use crate::ui::{
     color, controls, dialog, field, layout, number, pickers, select, sheet, tabs, text, toast,
 };
 
-/// Glass needs something behind it to read as glass: the canvas page's
-/// photo.
 const BACKDROP: ImageAsset = asset!("canvas/photo.png");
 const BAR_SYMBOLS: &[&str] = &["bold", "italic", "underline", "link"];
 const BAR_LABELS: &[&str] = &["Bold", "Italic", "Underline", "Link"];
@@ -36,7 +30,6 @@ const PANE_BODIES: &[&str] = &[
     "Logging, caches and developer switches.",
 ];
 
-/// The Native vs app page.
 pub fn native_vs_app_page() -> impl IntoElement {
     let open_dialog = signal(false);
     let open_sheet = signal(false);
@@ -111,7 +104,6 @@ pub fn native_vs_app_page() -> impl IntoElement {
         .child(toast::toast_host())
 }
 
-/// The string key of the line on who draws the right column here.
 fn platform_note() -> &'static str {
     if on_macos() {
         "native_vs_app.platform.macos"
@@ -122,8 +114,6 @@ fn platform_note() -> &'static str {
     }
 }
 
-/// One control, compared: a title, a line on when to use which (both
-/// string keys), the two columns, and the shared value.
 fn compare(
     title: &'static str,
     advice: &'static str,
@@ -170,7 +160,6 @@ fn compare(
         .child(text::code(move || SharedString::from(readout())))
 }
 
-/// The photo with `controls` floating over it.
 fn over_photo(controls: impl IntoElement) -> impl IntoElement {
     view()
         .w_full()

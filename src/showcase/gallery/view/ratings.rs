@@ -1,6 +1,3 @@
-//! Rating and sliders: a star rating (default, disabled, colored), a
-//! range slider with two thumbs, a vertical slider and a logarithmic one.
-
 use nsh_base::{SliderScale, SliderValue, slider as base_slider};
 use nsh_core::geometry::Axis;
 
@@ -8,8 +5,6 @@ use super::*;
 
 const STAR: &str = "★";
 
-/// `count` stars, the first `value` lit; pressing star n sets n, pressing
-/// the lit last star again clears it.
 fn rating(
     name: &'static str,
     value: Signal<u32>,
@@ -44,7 +39,6 @@ fn rating(
         }))
 }
 
-/// A slider's parts styled as the app's: a rail, its range and thumbs.
 fn styled(slider: nsh_base::SliderElement, vertical: bool) -> nsh_base::SliderElement {
     slider
         .rounded_full()

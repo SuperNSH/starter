@@ -1,10 +1,3 @@
-//! Image editor: an RGBA document held in Rust, painted with brush,
-//! eraser, shapes and fill, cropped, turned and flipped, adjusted with
-//! live filters, undone through a bounded history, opened from and
-//! exported to PNG; JPEGs open too.
-//!
-//! Test: `tests/image_editor.rs`.
-
 mod doc;
 mod filters;
 mod history;
@@ -26,7 +19,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "image_editor",
     title: "Image editor",

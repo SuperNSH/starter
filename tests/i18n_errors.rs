@@ -1,10 +1,3 @@
-//! The errors group's screens in Simplified Chinese and back: errors,
-//! multiuser, native_vs_app and tutorial. One test, since `rust-i18n`'s
-//! locale is one value for the whole process.
-//!
-//! Seen to fail: the errors screen's `errors.retry.load` dropped from
-//! `i18n/errors.zh-CN.yml` failed at `加载报表`.
-
 use std::time::SystemTime;
 
 use nsh_core::{Size, prelude::*};
@@ -12,7 +5,6 @@ use nsh_engine::{Clock, EngineConfig, Root};
 use nsh_starter::store::locale::set_app_locale;
 use nsh_testing::{Headless, MemoryStorage};
 
-/// Two buttons that switch the app's language, beside the page under test.
 fn switches() -> impl IntoElement {
     view()
         .flex_row()
@@ -66,14 +58,12 @@ fn start(root: Root, height: f32) -> Headless {
     Headless::start(EngineConfig {
         viewport: Size::new(px(1024.0), px(height)),
         clock: Clock::manual(SystemTime::UNIX_EPOCH),
-        // The language choice is saved to the config: keep it in memory.
         storage: Some(MemoryStorage::new([])),
         ..EngineConfig::new(root)
     })
     .expect("the engine starts")
 }
 
-/// Switches to Chinese, waits for `zh`, back to English, waits for `en`.
 fn round_trip(app: &mut Headless, zh: &[&str], en: &[&str]) -> Result<(), String> {
     for line in en {
         app.wait_for(&format!("text:{line}"))?;
@@ -131,7 +121,6 @@ fn the_screens_switch_to_chinese_and_back() -> Result<(), String> {
     )?;
     drop(multiuser);
 
-    // The tour starts on the page's first layout: its callout is up.
     let mut tutorial = start(Root::of::<TutorialRoot>(), 800.0);
     round_trip(
         &mut tutorial,

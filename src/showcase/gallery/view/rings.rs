@@ -1,18 +1,11 @@
-//! Circular progress and spinner variants: a ring whose arc follows a
-//! value, a button that carries one, and spinners in several colors,
-//! sizes, an icon and other motions.
-
 use std::time::Duration;
 
 use nsh_core::element::ImageSrc;
 
 use super::*;
 
-/// The arc of a ring `pct` percent around, from the top, as SVG stroked
-/// in `currentColor` so the caller's text color tints it.
 pub(super) fn arc_markup(pct: f32) -> String {
     let pct = pct.clamp(0.0, 100.0);
-    // The circle's circumference at r=10 is 2π·10.
     let length = std::f32::consts::TAU * 10.0;
     let shown = length * pct / 100.0;
     format!(
@@ -22,7 +15,6 @@ pub(super) fn arc_markup(pct: f32) -> String {
 
 const TRACK: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="3"/></svg>"#;
 
-/// A circular progress ring `size` points across, at `value` percent.
 pub(super) fn ring(
     value: impl Fn() -> f32 + Copy + 'static,
     size: f32,

@@ -1,7 +1,3 @@
-//! The workspace's own state: the filters, the table's sort and page, the
-//! order the sheet shows and the forced state preview, as one `Copy` handle
-//! the page's parts share.
-
 use std::sync::OnceLock;
 use std::time::Duration;
 
@@ -9,21 +5,17 @@ use nsh_core::prelude::*;
 
 use super::model::{self, Filter, Kpi, Order, Range, Sort};
 
-/// Rows per table page.
 pub const PAGE_SIZE: usize = 8;
 
-/// The fixture, made once per process: it never changes.
 pub fn orders() -> &'static [Order] {
     static ORDERS: OnceLock<Vec<Order>> = OnceLock::new();
     ORDERS.get_or_init(model::fixture)
 }
 
-/// The order with `id`.
 pub fn order(id: u32) -> Option<&'static Order> {
     orders().iter().find(|o| o.id == id)
 }
 
-/// What the page shows instead of data, forced from the preview switches.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Preview {
     #[default]
@@ -33,7 +25,6 @@ pub enum Preview {
     Error,
 }
 
-/// How tall the table's rows are.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Density {
     Compact,
@@ -44,7 +35,6 @@ pub enum Density {
 impl Density {
     pub const ALL: [Density; 2] = [Density::Compact, Density::Comfortable];
 
-    /// A row's least height, in points.
     pub fn row_height(self) -> f32 {
         match self {
             Density::Compact => 32.0,
@@ -53,8 +43,6 @@ impl Density {
     }
 }
 
-/// The row a keyboard step lands on: `delta` rows from `cursor` (from the
-/// first row when nothing is highlighted), kept inside `len` rows.
 pub fn stepped(cursor: Option<usize>, delta: isize, len: usize) -> Option<usize> {
     let last = len.checked_sub(1)?;
     Some(match cursor {
@@ -64,41 +52,31 @@ pub fn stepped(cursor: Option<usize>, delta: isize, len: usize) -> Option<usize>
     })
 }
 
-/// The workspace's signals and the figures derived from them.
 #[derive(Clone, Copy)]
 pub struct Workspace {
     pub range: Signal<Range>,
-    /// A [`model::REGIONS`] index as text, `all`, or nothing picked.
     pub region: Signal<Option<SharedString>>,
-    /// A [`model::CHANNELS`] index as text, `all`, or nothing picked.
     pub channel: Signal<Option<SharedString>>,
     pub search: Signal<String>,
     pub sort: Signal<Sort>,
-    /// The table's page, from 0.
     pub page: Signal<usize>,
     pub selected: Signal<Option<u32>>,
     pub density: Signal<Density>,
-    /// The keyboard's highlighted row, as an index into [`Self::rows`].
     pub cursor: Signal<Option<usize>>,
     pub sheet_open: Signal<bool>,
     pub preview: Signal<Preview>,
-    /// How many rows the last export copied.
     pub copied: Signal<Option<usize>>,
-    /// The page's owner: a reload outlives the error card that asked for it.
     owner: Owner,
     pub filter: Memo<Filter>,
     pub kpis: Memo<Vec<Kpi>>,
-    /// The ids of the filtered, sorted rows.
     pub rows: Memo<Vec<u32>>,
 }
 
-/// A select's value as an index; `all` and nothing picked are no filter.
 fn index_of(value: Option<SharedString>) -> Option<usize> {
     value.and_then(|v| v.parse().ok())
 }
 
 impl Workspace {
-    /// The workspace's state, owned by the caller.
     pub fn new() -> Self {
         let range = signal(Range::default());
         let region = signal(None::<SharedString>);
@@ -123,7 +101,6 @@ impl Workspace {
                     .collect()
             })
         });
-        // A new filter or order starts the table from its first page.
         effect(move || {
             filter.with(|_| ());
             sort.with(|_| ());
@@ -150,7 +127,6 @@ impl Workspace {
         }
     }
 
-    /// What the page shows: a forced preview, or empty when nothing matches.
     pub fn shown(&self) -> Preview {
         match self.preview.get() {
             Preview::Live if self.rows.with(|r| r.is_empty()) => Preview::Empty,
@@ -158,19 +134,16 @@ impl Workspace {
         }
     }
 
-    /// How many pages the rows fill (at least one).
     pub fn pages(&self) -> usize {
         self.rows.with(|r| r.len().div_ceil(PAGE_SIZE)).max(1)
     }
 
-    /// The ids on the current page.
     pub fn page_rows(&self) -> Vec<u32> {
         let at = self.page.get() * PAGE_SIZE;
         self.rows
             .with(|r| r.iter().skip(at).take(PAGE_SIZE).copied().collect())
     }
 
-    /// Opens the detail sheet on `id`, which the highlight follows.
     pub fn open(&self, id: u32) {
         let at = self
             .rows
@@ -180,7 +153,6 @@ impl Workspace {
         self.sheet_open.set(true);
     }
 
-    /// Moves the highlight `delta` rows, turning the page to follow it.
     pub fn step(&self, delta: isize) {
         let len = self.rows.with_untracked(|r| r.len());
         let Some(at) = stepped(self.cursor.get_untracked(), delta, len) else {
@@ -190,20 +162,17 @@ impl Workspace {
         self.page.set(at / PAGE_SIZE);
     }
 
-    /// The highlighted order's id, if a row is highlighted.
     pub fn highlighted(&self) -> Option<u32> {
         let at = self.cursor.get()?;
         self.rows.with(|r| r.get(at).copied())
     }
 
-    /// Opens the highlighted row's sheet.
     pub fn open_highlighted(&self) {
         if let Some(id) = untracked(|| self.highlighted()) {
             self.open(id);
         }
     }
 
-    /// Back to every order of the range.
     pub fn clear_filters(&self) {
         self.region.set(None);
         self.channel.set(None);
@@ -211,7 +180,6 @@ impl Workspace {
         self.preview.set(Preview::Live);
     }
 
-    /// A reload after a failure: loading for a moment, then the data.
     pub fn retry(&self) {
         let preview = self.preview;
         preview.set(Preview::Loading);
@@ -223,7 +191,6 @@ impl Workspace {
         });
     }
 
-    /// Copies the filtered rows as CSV to the clipboard.
     pub fn export(&self) {
         let sort = self.sort.get_untracked();
         let rows = self

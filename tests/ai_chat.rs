@@ -1,6 +1,3 @@
-//! The ai chat page's tests, on a manual clock: replies stream from the
-//! simulated model only as the test moves the clock.
-
 use std::time::Duration;
 
 use nsh_core::{Size, prelude::*};
@@ -28,7 +25,6 @@ fn app() -> Headless {
     app_of(1024.0)
 }
 
-/// Whether any text on screen contains `part` (spans join into lines).
 fn shows_part(app: &Headless, part: &str) -> bool {
     app.screen().texts().iter().any(|t| t.contains(part))
 }
@@ -48,14 +44,12 @@ fn a_sent_message_streams_to_completion_on_the_clock() -> Result<(), String> {
     app.wait_for("text:Plan my weekend")?;
     app.wait_for("text:Thinking…")?;
     app.wait_for("label:Stop the reply")?;
-    // A few tokens in: part of the reply, not the end of it.
     app.run_for(Duration::from_millis(900))?;
     assert!(shows_part(&app, "A weekend plan"));
     assert!(!shows_part(&app, "on the way"));
     app.run_for(Duration::from_secs(5))?;
     wait_part(&mut app, "on the way")?;
     app.wait_for("text:Regenerate")?;
-    // The first prompt names the conversation.
     assert_eq!(app.screen().count("text:Plan my weekend")?, 3);
     Ok(())
 }
@@ -100,7 +94,6 @@ fn a_code_reply_renders_a_code_block_and_copies_it() -> Result<(), String> {
     app.wait_for("id:ai_chat-code-block")?;
     app.wait_for("text:rust")?;
     wait_part(&mut app, "input.chars().rev().collect()")?;
-    // The heading and the list are drawn, without their markers.
     assert!(shows_part(&app, "Reversing a string in Rust"));
     assert!(!shows_part(&app, "## "));
     assert!(!shows_part(&app, "```"));
@@ -169,7 +162,6 @@ fn a_conversation_is_renamed_and_deleted() -> Result<(), String> {
     app.clear("id:ai_chat-rename")?;
     app.type_text("id:ai_chat-rename", "Greetings")?;
     app.press("label:Save the name")?;
-    // The header and the list row both carry the new name.
     app.wait_until("renamed", Duration::from_secs(2), |screen| {
         screen.count("text:Greetings") == Ok(2)
     })?;

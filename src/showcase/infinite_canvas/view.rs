@@ -1,6 +1,3 @@
-//! The infinite canvas page's layout: a slim toolbar over the board, with
-//! the perf HUD, the selection editor and the minimap floating on it.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -30,7 +27,6 @@ const TRASH: &str = lucide!(
     r#"<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>"#
 );
 
-/// A small quiet text action for the toolbar.
 fn text_action(
     label: impl IntoReactive<SharedString>,
     on_press: impl Fn() + 'static,
@@ -45,8 +41,6 @@ fn text_action(
     )
 }
 
-/// The toolbar: field size, camera, tool, edit and explore groups. It
-/// scrolls sideways where a phone is too narrow for it.
 fn toolbar(stage: Stage) -> impl IntoElement {
     let camera = ui::tabs::toolbar_group_of([
         icon_svg_button(MINUS, "Zoom out", move || stage.zoom_by(1.0 / ZOOM_STEP)).into_element(),
@@ -113,7 +107,6 @@ fn toolbar(stage: Stage) -> impl IntoElement {
         .child(view().flex_row().px_3().py_1p5().child(bar))
 }
 
-/// The selection editor: the count, and the title of a single note.
 fn editor(stage: Stage) -> impl IntoElement {
     let one = move || match stage.selection.with(|s| s.len()) {
         1 => stage.selection.with(|s| s.first().copied()),
@@ -179,7 +172,6 @@ fn editor(stage: Stage) -> impl IntoElement {
         ))
 }
 
-/// The hint the empty selection leaves room for, on pointer devices.
 fn hint() -> impl IntoElement {
     view()
         .px_3()
@@ -191,14 +183,12 @@ fn hint() -> impl IntoElement {
         .child(ui::text::muted(locale::text("infinite_canvas.hint")))
 }
 
-/// The page.
 pub fn infinite_canvas_page() -> impl IntoElement {
     let stage = Stage::new();
     let frames = frames(stage);
     let stats = computed(move || frames.with(|f| f.stats));
     let wide = computed(move || stage.view.get().0 >= 600.0);
     let nothing_selected = move || stage.selection.with(Vec::is_empty);
-    // Overlays sit 12 points in; the editor leaves the minimap its corner.
     let editor_width = move || {
         let map = frame_for(stage.view.get().0).0;
         px((stage.view.get().0 - map - 36.0).clamp(160.0, 340.0))

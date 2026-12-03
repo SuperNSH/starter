@@ -1,13 +1,7 @@
-//! The rasterizers the tools paint with, straight into the document's
-//! pixels: round stamps along a segment (brush, eraser, line), rectangle
-//! and ellipse outlines, and a tolerance flood fill.
-
 use super::doc::Image;
 
-/// A point in document pixels.
 pub(crate) type Pt = (f32, f32);
 
-/// A filled disc of `radius` at `c`.
 pub(crate) fn stamp(img: &mut Image, c: Pt, radius: f32, color: [u8; 4]) {
     let r = radius.max(0.5);
     let (x0, x1) = ((c.0 - r).floor() as i32, (c.0 + r).ceil() as i32);
@@ -22,8 +16,6 @@ pub(crate) fn stamp(img: &mut Image, c: Pt, radius: f32, color: [u8; 4]) {
     }
 }
 
-/// A round-capped stroke from `a` to `b`, `width` pixels wide: stamps
-/// close enough together that no gap shows between them.
 pub(crate) fn segment(img: &mut Image, a: Pt, b: Pt, width: f32, color: [u8; 4]) {
     let r = width / 2.0;
     let len = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
@@ -39,7 +31,6 @@ pub(crate) fn segment(img: &mut Image, a: Pt, b: Pt, width: f32, color: [u8; 4])
     }
 }
 
-/// The outline of the rectangle two corners span.
 pub(crate) fn rect_outline(img: &mut Image, a: Pt, b: Pt, width: f32, color: [u8; 4]) {
     let corners = [a, (b.0, a.1), b, (a.0, b.1)];
     for i in 0..4 {
@@ -47,11 +38,9 @@ pub(crate) fn rect_outline(img: &mut Image, a: Pt, b: Pt, width: f32, color: [u8
     }
 }
 
-/// The outline of the ellipse inscribed in the rectangle two corners span.
 pub(crate) fn ellipse_outline(img: &mut Image, a: Pt, b: Pt, width: f32, color: [u8; 4]) {
     let (cx, cy) = ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0);
     let (rx, ry) = ((b.0 - a.0).abs() / 2.0, (b.1 - a.1).abs() / 2.0);
-    // One segment per few pixels of perimeter keeps the curve smooth.
     let n = ((rx + ry) * std::f32::consts::PI / 3.0).ceil().max(12.0) as u32;
     let at = |i: u32| {
         let t = i as f32 / n as f32 * std::f32::consts::TAU;
@@ -62,9 +51,6 @@ pub(crate) fn ellipse_outline(img: &mut Image, a: Pt, b: Pt, width: f32, color: 
     }
 }
 
-/// Fills the region of pixels connected to `seed` (four ways) whose color
-/// is within `tolerance` (summed over the channels) of the seed's; returns
-/// how many pixels changed.
 pub(crate) fn flood_fill(img: &mut Image, seed: Pt, color: [u8; 4], tolerance: u32) -> usize {
     let (sx, sy) = (seed.0.floor() as i32, seed.1.floor() as i32);
     if sx < 0 || sy < 0 || sx as u32 >= img.w || sy as u32 >= img.h {
@@ -125,7 +111,6 @@ mod tests {
         stamp(&mut img, (10.0, 10.0), 3.0, INK);
         assert_eq!(img.get(10, 10), INK);
         assert_eq!(img.get(0, 0), PAPER);
-        // Roughly πr²: a disc, not its bounding square.
         let n = inked(&img);
         assert!((24..=36).contains(&n), "{n} pixels");
     }
@@ -165,7 +150,6 @@ mod tests {
         assert!(n > 0);
         assert_eq!(img.get(10, 10), red);
         assert_eq!(img.get(1, 1), PAPER);
-        // Filling with the color already there changes nothing.
         assert_eq!(flood_fill(&mut img, (10.0, 10.0), red, 0), 0);
         assert_eq!(flood_fill(&mut img, (-1.0, 3.0), red, 0), 0);
     }

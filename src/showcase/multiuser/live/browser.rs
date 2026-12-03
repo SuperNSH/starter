@@ -1,6 +1,3 @@
-//! The web build's link: the browser's own WebSocket. Its callbacks queue
-//! events that the page drains on its tick, as the native thread's do.
-
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
@@ -17,7 +14,6 @@ type Events = Rc<RefCell<VecDeque<WebSocketEvent>>>;
 struct BrowserLink {
     socket: WebSocket,
     events: Events,
-    // Kept alive while the socket may call them.
     _on_open: Closure<dyn FnMut(Event)>,
     _on_message: Closure<dyn FnMut(MessageEvent)>,
     _on_error: Closure<dyn FnMut(Event)>,
@@ -25,7 +21,6 @@ struct BrowserLink {
 }
 
 impl Link for BrowserLink {
-    /// The page sends only after the open event; the browser throws before.
     fn send(&mut self, text: String) {
         if let Err(e) = self.socket.send_with_str(&text) {
             self.events
@@ -66,7 +61,6 @@ pub(super) fn connect(url: &str) -> Result<Box<dyn Link>, String> {
     });
     let queue = events.clone();
     let on_message = Closure::<dyn FnMut(MessageEvent)>::new(move |e: MessageEvent| {
-        // Binary frames carry nothing this app reads.
         if let Some(text) = e.data().as_string() {
             let data = WebSocketData::Text(text);
             queue.borrow_mut().push_back(WebSocketEvent::Message(data));
@@ -74,7 +68,6 @@ pub(super) fn connect(url: &str) -> Result<Box<dyn Link>, String> {
     });
     let queue = events.clone();
     let on_error = Closure::<dyn FnMut(Event)>::new(move |_| {
-        // The browser hides why a socket failed; its close event follows.
         let why = "the connection failed".to_owned();
         queue.borrow_mut().push_back(WebSocketEvent::Error(why));
     });

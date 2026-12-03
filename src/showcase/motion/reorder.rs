@@ -1,7 +1,3 @@
-//! The layout animation demo: reorder in one commit, with
-//! `animate_layout` called right before the change, so the frames it moves
-//! animate natively.
-
 use std::rc::Rc;
 
 use nsh_base::theme;
@@ -15,10 +11,8 @@ use crate::ui;
 use super::{Said, api_line, section, status_line, tab_bar};
 use crate::store::locale;
 
-/// The tiles: a fixed palette keeps each id's color stable while it moves.
 const TILES: [u32; 5] = [1, 2, 3, 4, 5];
 
-/// The reorder layouts to pick from, and their tab labels.
 const PRESETS: [LayoutAnimation; 3] = [
     LayoutAnimation::all(LayoutTransition::new(
         LayoutCurve::FittedSpring { damping_ratio: 0.7 },
@@ -33,7 +27,6 @@ const PRESET_LABELS: &[&str] = &[
     "motion.layout.linear",
 ];
 
-/// The tile color, stable per id.
 fn tile_color(id: u32) -> AdaptiveColor {
     match id {
         1 => theme().chart_1,
@@ -44,7 +37,6 @@ fn tile_color(id: u32) -> AdaptiveColor {
     }
 }
 
-/// The order as the data holds it, so a test can read what a shuffle did.
 fn order_line(items: &[u32]) -> String {
     items
         .iter()
@@ -53,7 +45,6 @@ fn order_line(items: &[u32]) -> String {
         .join(" · ")
 }
 
-/// A tile of the row: its place is whatever the list gives it.
 fn tile(id: u32) -> impl IntoElement {
     view()
         .key(id.to_string())
@@ -73,14 +64,11 @@ fn tile(id: u32) -> impl IntoElement {
 pub(crate) fn layout_reorder() -> impl IntoElement {
     let (items, preset) = (signal(TILES.to_vec()), signal(0_usize));
     let status = signal(Said::new("motion.status.idle"));
-    // `what` is the status's key, naming what the press did.
     let reorder = Rc::new(move |reorder: fn(&mut Vec<u32>), what: &'static str| {
-        // The animation is set before the change, for the commit it makes.
         animate_layout(PRESETS[preset.get_untracked()]);
         items.update(reorder);
         status.set(Said::new(what).with("order", order_line(&items.get_untracked())));
     });
-    // `name` is the button's accessible name; `label` its label's key.
     let press = move |name: &'static str,
                       label: &'static str,
                       variant: ui::button::ButtonVariant,
@@ -136,8 +124,6 @@ pub(crate) fn layout_reorder() -> impl IntoElement {
     )
 }
 
-/// A Fisher-Yates pass with a fixed stride: a deterministic shuffle, so
-/// tests and screenshots can chase it.
 fn shuffle(items: &mut [u32]) {
     for i in (1..items.len()).rev() {
         items.swap(i, (i * 7 + 3) % (i + 1));

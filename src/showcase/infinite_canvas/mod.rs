@@ -1,12 +1,3 @@
-//! Infinite canvas: a pannable, zoomable field of up to 20,000 generated
-//! notes. The camera lives in signals; the scene is culled through a grid
-//! index and drawn at a level of detail picked by the zoom, under a perf
-//! HUD and over a minimap. `content.rs` grows the field, `index.rs` finds
-//! notes in space, `viewport.rs` is the camera math, `draw.rs` paints,
-//! `board.rs` takes the input, `state.rs` holds the signals and actions.
-//!
-//! Test: `tests/infinite_canvas.rs`.
-
 mod board;
 mod content;
 mod draw;
@@ -24,7 +15,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "infinite_canvas",
     title: "Infinite canvas",

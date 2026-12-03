@@ -1,19 +1,13 @@
-//! The file-dialogs card: the system's open and save dialogs on the
-//! desktops. iOS, Android and the web have none; the request answers with an
-//! error there, which the card shows rather than hiding.
-
 use nsh_core::{
     file_dialog::{OpenDialog, SaveDialog},
     prelude::*,
 };
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::widgets::{hint, localized, panel, quiet_button};
 use crate::store::locale;
 
-/// Shows one dialog outcome: the path, cancelled, or the failure.
 fn set_answer(answer: Signal<String>, outcome: Result<Option<String>, String>) {
     answer.set(match outcome {
         Ok(Some(shown)) => shown,
@@ -22,10 +16,8 @@ fn set_answer(answer: Signal<String>, outcome: Result<Option<String>, String>) {
     });
 }
 
-/// The desktop card: open file, open folder and save, with the last answer.
 #[component]
 fn FilesCard() -> impl IntoElement {
-    // What the last dialog answered, as the card shows it.
     let answer = signal(String::new());
     let owner = Owner::current();
     panel(
@@ -115,8 +107,6 @@ fn FilesCard() -> impl IntoElement {
     )
 }
 
-/// What the platform pages show for files: the dialogs on a desktop, the
-/// boundary note elsewhere (decided once; a platform never changes mid-run).
 pub(crate) fn card() -> AnyElement {
     when(is_desktop(), || view().child(files_card()).into_element())
         .otherwise(|| {

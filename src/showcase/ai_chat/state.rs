@@ -1,48 +1,33 @@
-//! The chat's state: the conversations, the one reply being streamed, the
-//! draft and the model. Every change goes through [`Chat`]'s methods.
-
 use nsh_core::prelude::*;
 
 use super::model::{self, THINKING};
 
-/// Who wrote a message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
     User,
     Assistant,
 }
 
-/// Where an assistant message is in its life.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
-    /// Finished (every user message is).
     Done,
-    /// Asked, no token yet: the typing indicator.
     Thinking,
-    /// Tokens arriving.
     Streaming,
-    /// Stopped by the user.
     Stopped,
-    /// The simulated connection dropped.
     Failed,
 }
 
-/// One message of a conversation.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Message {
     pub id: u64,
     pub role: Role,
     pub text: String,
-    /// When it was sent or began, in Unix milliseconds of the app clock.
     pub at_ms: f64,
     pub status: Status,
-    /// The model that wrote it (assistant messages).
     pub model: &'static str,
-    /// Which answer this is to its prompt (regenerations count up).
     pub attempt: u32,
 }
 
-/// A conversation: its title and messages, oldest first.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Conversation {
     pub id: u64,
@@ -50,27 +35,21 @@ pub struct Conversation {
     pub messages: Vec<Message>,
 }
 
-/// The title a conversation has until its first message names it.
 pub const UNTITLED: &str = "New chat";
 
-/// The chat's state, a `Copy` handle over the page's signals.
 #[derive(Clone, Copy)]
 pub struct Chat {
     pub conversations: Signal<Vec<Conversation>>,
     pub current: Signal<u64>,
     pub draft: Signal<String>,
     pub model: Signal<Option<SharedString>>,
-    /// The assistant message being produced, while one is.
     pub busy: Signal<Option<u64>>,
     next_id: Stored<u64>,
     task: Stored<Option<Spawned<()>>>,
-    /// The page's owner: a reply streams under it, so it outlives the
-    /// list cell whose button asked for it.
     owner: Stored<Owner>,
 }
 
 impl Chat {
-    /// A chat with two conversations to switch between, the first open.
     pub fn new() -> Self {
         let chat = Self {
             conversations: signal(Vec::new()),
@@ -118,7 +97,6 @@ impl Chat {
         })
     }
 
-    /// The open conversation's messages (tracked).
     pub fn messages(&self) -> Vec<Message> {
         let current = self.current.get();
         self.conversations.with(|all| {
@@ -129,7 +107,6 @@ impl Chat {
         })
     }
 
-    /// The open conversation's title (tracked).
     pub fn title(&self) -> String {
         let current = self.current.get();
         self.conversations.with(|all| {
@@ -159,7 +136,6 @@ impl Chat {
         });
     }
 
-    /// Sends the draft, when there is one and no reply is under way.
     pub fn send(&self) {
         let prompt = self.draft.get_untracked().trim().to_owned();
         if prompt.is_empty() || self.busy.get_untracked().is_some() {
@@ -169,7 +145,6 @@ impl Chat {
         self.ask(prompt);
     }
 
-    /// Sends `prompt` as the user's message and asks for a reply.
     pub fn ask(&self, prompt: String) {
         if self.busy.get_untracked().is_some() {
             return;
@@ -188,8 +163,6 @@ impl Chat {
         self.stream(reply_id, prompt, 0);
     }
 
-    /// Answers the last prompt again in place of the last reply: the
-    /// Regenerate and Retry actions.
     pub fn regenerate(&self) {
         if self.busy.get_untracked().is_some() {
             return;
@@ -225,7 +198,6 @@ impl Chat {
         }
     }
 
-    /// Streams the reply to `prompt` into message `id`, on the app clock.
     fn stream(&self, id: u64, prompt: String, attempt: u32) {
         let chat = *self;
         self.busy.set(Some(id));
@@ -256,7 +228,6 @@ impl Chat {
         self.busy.set(None);
     }
 
-    /// Halts the reply under way where it is.
     pub fn stop(&self) {
         if let Some(task) = self.task.with(Option::take) {
             task.cancel();
@@ -267,7 +238,6 @@ impl Chat {
         }
     }
 
-    /// Opens conversation `id`; a reply under way elsewhere stops.
     pub fn open(&self, id: u64) {
         if self.current.get_untracked() != id {
             self.stop();
@@ -275,8 +245,6 @@ impl Chat {
         }
     }
 
-    /// Starts an empty conversation and opens it, or opens the empty one
-    /// that already exists.
     pub fn new_conversation(&self) {
         let empty = self
             .conversations
@@ -298,7 +266,6 @@ impl Chat {
         self.open(id);
     }
 
-    /// Renames the open conversation; a blank name keeps the old one.
     pub fn rename(&self, title: &str) {
         let title = title.trim();
         if !title.is_empty() {
@@ -306,8 +273,6 @@ impl Chat {
         }
     }
 
-    /// Deletes the open conversation and opens the next one (a fresh one
-    /// when it was the last).
     pub fn delete_current(&self) {
         self.stop();
         let current = self.current.get_untracked();
@@ -335,8 +300,6 @@ fn message(id: u64, role: Role, text: &str, status: Status, attempt: u32) -> Mes
     }
 }
 
-/// A conversation's title from its first prompt: its first line, cut at a
-/// word near 32 characters.
 pub fn title_of(prompt: &str) -> String {
     let line = prompt.lines().next().unwrap_or_default().trim();
     if line.chars().count() <= 32 {
@@ -347,7 +310,6 @@ pub fn title_of(prompt: &str) -> String {
     format!("{}…", cut.trim_end())
 }
 
-/// `at_ms` as the 24-hour time of day (UTC, the app clock's zone here).
 pub fn clock_time(at_ms: f64) -> String {
     let minutes = (at_ms / 60_000.0).floor() as i64;
     format!(

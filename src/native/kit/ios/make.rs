@@ -1,30 +1,22 @@
-//! Building each UIKit control: the view for a kind, wired to its
-//! target.
-
 use super::*;
 
 pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeComponent> {
     let mtm = MainThreadMarker::new().expect("components are made on the main thread");
     let target = Target::new(mtm, kind, context.clone());
     // SAFETY: each control's documented initializer, then UIControl's
-    // target-action registration.
     let view: Retained<UIView> = unsafe {
         let view: Retained<UIView> = match kind {
             Kind::Popup => {
-                // UIButtonTypeSystem.
                 let b: Retained<UIView> = msg_send![class(c"UIButton"), buttonWithType: 1_isize];
                 let _: () = msg_send![&*b, setShowsMenuAsPrimaryAction: true];
                 let _: () = msg_send![&*b, setChangesSelectionAsPrimaryAction: true];
                 b
             }
             Kind::Progress => {
-                // UIProgressViewStyleDefault.
                 msg_send![msg_send![class(c"UIProgressView"), alloc], initWithProgressViewStyle: 0_isize]
             }
             Kind::GlassButton => msg_send![class(c"UIButton"), buttonWithType: 1_isize],
             Kind::GlassBar => {
-                // UIGlassEffectStyleRegular; iOS before 26 gets the
-                // system material.
                 let effect: Retained<AnyObject> = match AnyClass::get(c"UIGlassEffect") {
                     Some(glass) => msg_send![glass, effectWithStyle: 0_isize],
                     None => msg_send![class(c"UIBlurEffect"), effectWithStyle: 8_isize],
@@ -38,8 +30,6 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
                 let _: () = msg_send![&*bar, setClipsToBounds: true];
                 let stack: Retained<AnyObject> =
                     msg_send![msg_send![class(c"UIStackView"), alloc], init];
-                // UIStackViewDistributionFillEqually; flexible width
-                // and height.
                 let _: () = msg_send![&*stack, setDistribution: 1_isize];
                 let _: () = msg_send![&*stack, setAutoresizingMask: 2_usize | 16_usize];
                 let content: Retained<AnyObject> = msg_send![&*bar, contentView];
@@ -47,7 +37,6 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
                 bar
             }
             Kind::Spinner => {
-                // UIActivityIndicatorViewStyleMedium.
                 let s: Retained<UIView> = msg_send![
                     msg_send![class(c"UIActivityIndicatorView"), alloc],
                     initWithActivityIndicatorStyle: 100_isize
@@ -63,7 +52,6 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
                     Kind::Color => c"UIColorWell",
                     Kind::Text => c"UITextField",
                     Kind::Search => c"UISearchTextField",
-                    // Checkbox, radio and tabs: never asked for here.
                     _ => c"UIView",
                 };
                 msg_send![msg_send![class(name), alloc], init]
@@ -71,15 +59,12 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
         };
         let v: &AnyObject = &view;
         if kind == Kind::Date {
-            // UIDatePickerModeDate.
             let _: () = msg_send![v, setDatePickerMode: 1_isize];
         }
         if kind == Kind::Text {
-            // UITextBorderStyleRoundedRect.
             let _: () = msg_send![v, setBorderStyle: 3_isize];
         }
         if matches!(kind, Kind::Text | Kind::Search) {
-            // UIReturnKeyDone, UIReturnKeySearch.
             let key: isize = if kind == Kind::Search { 6 } else { 9 };
             let _: () = msg_send![v, setReturnKeyType: key];
             let _: () = msg_send![

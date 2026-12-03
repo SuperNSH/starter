@@ -1,17 +1,11 @@
-//! More pickers: a combobox that takes at most three choices, and a
-//! select whose items sit under group headers.
-
 use super::*;
 
 const LIMIT: usize = 3;
 
-/// `next` held to the first `limit` choices, keeping the earlier ones.
 pub(super) fn limited(next: &[SharedString], limit: usize) -> Vec<SharedString> {
     next.iter().take(limit).cloned().collect()
 }
 
-/// A combobox of several choices that keeps at most [`LIMIT`]: a choice
-/// past it is dropped as the change comes in.
 fn limited_combobox(value: Signal<Vec<SharedString>>) -> impl IntoElement {
     nsh_base::combobox()
         .items(vec![

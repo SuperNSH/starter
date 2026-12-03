@@ -1,6 +1,3 @@
-//! Descriptions and markers, the focus trap, the large-text editor and
-//! streaming markdown.
-
 use super::*;
 
 fn bounds(app: &Headless, selector: &str) -> Result<nsh_core::Bounds<nsh_core::Points>, String> {
@@ -19,7 +16,6 @@ fn the_description_list_stacks_and_the_marker_retries() -> Result<(), String> {
     let across = bounds(&app, "id:fact-0")?;
     app.press("role:switch[Stacked]")?;
     let stacked = bounds(&app, "id:fact-0")?;
-    // Stacked, the value sits under its label, at the row's start.
     assert!(
         stacked.origin.x.0 < across.origin.x.0,
         "{stacked:?} {across:?}"
@@ -69,7 +65,6 @@ fn the_focus_trap_keeps_tab_inside_while_it_is_on() -> Result<(), String> {
     app.press_key("tab")?;
     app.press_key("tab")?;
     app.press_key("tab")?;
-    // Past the last stop it wraps to the first, never outside.
     app.wait_for("text:Trapped on Trap button 1")?;
     app.press_key("shift+tab")?;
     app.wait_for("text:Trapped on Trap button 3")?;
@@ -107,7 +102,6 @@ fn the_markdown_streams_on_the_clock_fading_the_block_being_written() -> Result<
         .iter()
         .any(|t| t.starts_with("Streaming… "));
     assert!(streaming, "the stream is under way");
-    // Only the block being written is faded.
     let opacity = |app: &Headless, at: usize| {
         app.screen()
             .view_style(&format!("id:stream-block-{at}"))

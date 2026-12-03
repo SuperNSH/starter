@@ -1,7 +1,3 @@
-//! `collab-server [port]`: the relay on 127.0.0.1 (port 8787 unless given
-//! or set in `COLLAB_PORT`). `COLLAB_HOST=0.0.0.0` exposes it to the LAN;
-//! `COLLAB_TOKEN` then makes every client connect with `?token=<it>`.
-
 #[tokio::main]
 async fn main() {
     let port = std::env::args()

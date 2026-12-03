@@ -1,6 +1,3 @@
-//! Rating and sliders, input groups, the stepper, the token input and
-//! the limited and grouped pickers.
-
 use super::*;
 
 #[test]
@@ -11,7 +8,6 @@ fn the_rating_sets_and_clears_and_the_locked_one_holds() -> Result<(), String> {
     app.press("role:button[Rating: 5 of 5]")?;
     app.wait_for("text:Rated 5 of 5")?;
     assert!(app.screen().selected("role:button[Rating: 4 of 5]")?);
-    // Pressing the last lit star again clears the rating.
     app.press("role:button[Rating: 5 of 5]")?;
     app.wait_for("text:Rated 0 of 5")?;
     assert!(!app.screen().enabled("role:button[Locked rating: 1 of 5]")?);
@@ -32,11 +28,9 @@ fn the_range_and_vertical_sliders_follow_drags() -> Result<(), String> {
     };
     drag(&mut app, "Highest price", 1000.0, 0.0)?;
     app.wait_for("text:Price $20 to $100 · released at $20 to $100")?;
-    // The thumbs never cross: the start stops at the end.
     drag(&mut app, "Lowest price", 2000.0, 0.0)?;
     app.wait_for("text:Price $100 to $100 · released at $100 to $100")?;
     app.wait_for("text:Level 40")?;
-    // A vertical slider has its minimum at the bottom.
     drag(&mut app, "Level", 0.0, -1000.0)?;
     app.wait_for("text:Level 100")?;
     Ok(())
@@ -64,10 +58,8 @@ fn the_stepper_walks_forward_and_back_within_its_steps() -> Result<(), String> {
     app.press("role:button[Next]")?;
     app.wait_for("text:Step 4 of 4: Finish")?;
     assert!(!app.screen().enabled("role:button[Next]")?);
-    // Both layouts follow one step: the vertical one goes back.
     app.press("role:button[Back a step]")?;
     app.wait_for("text:Step 3 of 4: Preview")?;
-    // Done steps show a check.
     assert_eq!(app.screen().count("text:✓")?, 4);
     Ok(())
 }

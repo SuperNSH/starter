@@ -1,22 +1,9 @@
-//! More of the platform's own controls, beside `native::controls`'s button,
-//! switch and segmented control: slider, checkbox, radio group, pop-up
-//! button, stepper, progress, spinner, date picker, color well, text and
-//! search fields, and tabs. AppKit draws them on macOS, UIKit on iOS where
-//! it has the control; everywhere else (and for the iOS gaps: checkbox,
-//! radio group, tabs) each function falls back to the app's own control,
-//! bound to the same signal, so a screen can swap one for the other.
-//!
-//! Alerts and action sheets need no component: `nsh_base::alert_dialog`
-//! already shows an `NSAlert` sheet on macOS and a `UIAlertController` on
-//! iOS (see [`native_alert`]).
-
 use nsh_base::{Date, theme};
 use nsh_core::{JsonValue, color::Rgba, element::NativeEvent, prelude::*};
 
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::{controls, field, pickers, select, tabs, text};
 
-/// The components' names among the native components.
 pub const SLIDER: &str = "starter.kit-slider";
 pub const CHECKBOX: &str = "starter.kit-checkbox";
 pub const RADIO: &str = "starter.kit-radio";
@@ -33,12 +20,10 @@ pub const GLASS_BUTTON: &str = "starter.kit-glass-button";
 pub const GLASS_BAR: &str = "starter.kit-glass-bar";
 pub const MATERIAL: &str = "starter.kit-material";
 
-/// AppKit draws these controls here.
 pub fn on_macos() -> bool {
     cfg!(target_os = "macos") && os() == nsh_core::platform::Os::MacOs
 }
 
-/// UIKit draws these controls here.
 pub fn on_ios() -> bool {
     cfg!(target_os = "ios") && os() == nsh_core::platform::Os::Ios
 }
@@ -57,8 +42,6 @@ fn number(value: f64) -> JsonValue {
     serde_json::Number::from_f64(value).map_or(JsonValue::Null, JsonValue::Number)
 }
 
-/// A date at noon UTC, as seconds since 1970: noon keeps the same day in
-/// every time zone the native picker might show it in.
 fn epoch_of(date: Option<Date>) -> JsonValue {
     date.and_then(|d| d.start())
         .and_then(|d| d.and_hms_opt(12, 0, 0))
@@ -69,7 +52,6 @@ fn date_of(epoch: f64) -> Option<Date> {
     chrono::DateTime::from_timestamp(epoch as i64, 0).map(|d| Date::from(d.date_naive()))
 }
 
-/// A system slider from `min` to `max`, writing `value`.
 pub fn native_slider(value: Signal<f64>, min: f64, max: f64) -> AnyElement {
     if !(on_macos() || on_ios()) {
         return view()
@@ -91,7 +73,6 @@ pub fn native_slider(value: Signal<f64>, min: f64, max: f64) -> AnyElement {
         .into_element()
 }
 
-/// A labelled checkbox (AppKit's; iOS has none, so the app's draws there).
 pub fn native_checkbox(label: &'static str, on: Signal<bool>) -> AnyElement {
     if !on_macos() {
         return controls::checkbox_row(label, on).into_element();
@@ -108,8 +89,6 @@ pub fn native_checkbox(label: &'static str, on: Signal<bool>) -> AnyElement {
         .into_element()
 }
 
-/// A radio group over `options` writing the chosen label (AppKit's radio
-/// buttons; iOS has none).
 pub fn native_radio_group(
     options: &'static [&'static str],
     value: Signal<SharedString>,
@@ -140,8 +119,6 @@ pub fn native_radio_group(
         .into_element()
 }
 
-/// A pop-up button over `options`: `NSPopUpButton` on macOS, a `UIButton`
-/// whose menu changes its selection on iOS.
 pub fn native_popup(
     name: &'static str,
     options: &'static [&'static str],
@@ -175,7 +152,6 @@ pub fn native_popup(
         .into_element()
 }
 
-/// A stepper nudging `value` by `step` within `min..=max`.
 pub fn native_stepper(value: Signal<f64>, min: f64, max: f64, step: f64) -> AnyElement {
     if !(on_macos() || on_ios()) {
         let nudge = move |by: f64| value.set((value.get() + by).clamp(min, max));
@@ -215,10 +191,8 @@ pub fn native_stepper(value: Signal<f64>, min: f64, max: f64, step: f64) -> AnyE
         .into_element()
 }
 
-/// A determinate progress bar at `value` (0 to 1).
 pub fn native_progress(value: impl Fn() -> f64 + Copy + 'static) -> AnyElement {
     if !(on_macos() || on_ios()) {
-        // The app's bar runs from 0 to 100.
         return controls::progress(move || (value() * 100.0) as f32).into_element();
     }
     nsh_core::element::native(PROGRESS)
@@ -228,7 +202,6 @@ pub fn native_progress(value: impl Fn() -> f64 + Copy + 'static) -> AnyElement {
         .into_element()
 }
 
-/// The system's activity indicator.
 pub fn native_spinner() -> AnyElement {
     if !(on_macos() || on_ios()) {
         return controls::progress_indeterminate().into_element();
@@ -238,8 +211,6 @@ pub fn native_spinner() -> AnyElement {
         .into_element()
 }
 
-/// A system date picker writing `value`: compact (a field with a stepper
-/// on macOS, a button opening a calendar on iOS), or the full `calendar`.
 pub fn native_date(value: Signal<Option<Date>>, calendar: bool) -> AnyElement {
     if !(on_macos() || on_ios()) {
         return if calendar {
@@ -264,8 +235,6 @@ pub fn native_date(value: Signal<Option<Date>>, calendar: bool) -> AnyElement {
         .into_element()
 }
 
-/// The system color well: `NSColorWell`, `UIColorWell`. Opens the
-/// system's color panel or sheet.
 pub fn native_color_well(value: Signal<Hsla>) -> AnyElement {
     if !(on_macos() || on_ios()) {
         return crate::ui::color::color_picker_of(value, |_| {}).into_element();
@@ -287,8 +256,6 @@ pub fn native_color_well(value: Signal<Hsla>) -> AnyElement {
         .into_element()
 }
 
-/// A system text field (`search`: the search field, with its glass and
-/// clear button) writing `value` as the user types.
 pub fn native_text_field(
     value: Signal<String>,
     placeholder: &'static str,
@@ -312,9 +279,6 @@ pub fn native_text_field(
         .into_element()
 }
 
-/// Tabs over `labels`, each showing its line of `bodies`: on macOS a box
-/// headed by a segmented control, as `NSTabView` draws them; iOS has no tab control inside a page, so its segmented control
-/// heads the body there; elsewhere the app's tab row.
 pub fn native_tabs(
     labels: &'static [&'static str],
     bodies: &'static [&'static str],
@@ -377,11 +341,8 @@ pub use macos::register as register_macos;
 #[cfg(target_os = "ios")]
 pub use ios::register as register_ios;
 
-/// AppKit's controls.
 #[cfg(target_os = "macos")]
 mod macos;
 
-/// UIKit's controls. Checkbox, radio group and tabs have no UIKit control;
-/// the Rust side never asks for them on iOS.
 #[cfg(target_os = "ios")]
 mod ios;

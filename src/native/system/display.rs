@@ -1,8 +1,3 @@
-//! The main display's brightness on Apple silicon, through the private
-//! DisplayServices framework: loaded with `dlopen` at run time (no link
-//! dependency), so a Mac without it reports the reason, not a crash. Not
-//! App Store safe.
-
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::sync::OnceLock;
 
@@ -19,7 +14,6 @@ pub(super) const REFUSED: &str =
 type Get = unsafe extern "C" fn(u32, *mut f32) -> c_int;
 type Set = unsafe extern "C" fn(u32, f32) -> c_int;
 
-/// The two calls, found once.
 #[derive(Clone, Copy)]
 pub(super) struct Calls {
     get: Get,
@@ -36,7 +30,6 @@ unsafe extern "C" {
     fn CGMainDisplayID() -> u32;
 }
 
-/// Finds both calls through `lookup` (dlsym, or a test's stand-in).
 pub(super) fn resolve(lookup: impl Fn(&CStr) -> *mut c_void) -> Result<Calls, &'static str> {
     let get = lookup(c"DisplayServicesGetBrightness");
     let set = lookup(c"DisplayServicesSetBrightness");
@@ -44,7 +37,6 @@ pub(super) fn resolve(lookup: impl Fn(&CStr) -> *mut c_void) -> Result<Calls, &'
         return Err(NO_SYMBOL);
     }
     // SAFETY: both symbols are C functions with these signatures
-    // (`int (CGDirectDisplayID, float *)`, `int (CGDirectDisplayID, float)`).
     Ok(unsafe {
         Calls {
             get: std::mem::transmute::<*mut c_void, Get>(get),
@@ -57,7 +49,6 @@ fn calls() -> Result<Calls, &'static str> {
     static CALLS: OnceLock<Result<Calls, &'static str>> = OnceLock::new();
     *CALLS.get_or_init(|| {
         // SAFETY: dlopen of a system framework; the handle stays open for
-        // the process, so the symbols stay valid.
         let handle = unsafe { dlopen(FRAMEWORK.as_ptr(), RTLD_LAZY) };
         if handle.is_null() {
             return Err(NOT_LOADED);
@@ -68,7 +59,6 @@ fn calls() -> Result<Calls, &'static str> {
 }
 
 impl Calls {
-    /// The display's brightness in percent.
     pub(super) fn read(self, display: u32) -> Result<f32, &'static str> {
         let mut level = 0.0_f32;
         // SAFETY: writes one f32 through the pointer.
@@ -78,7 +68,6 @@ impl Calls {
             .ok_or(REFUSED)
     }
 
-    /// Sets the display's brightness to `percent`, clamped.
     pub(super) fn write(self, display: u32, percent: f32) -> Result<(), String> {
         let level = unit(percent)?;
         // SAFETY: a plain call with a display id and a level from 0 to 1.
@@ -91,7 +80,6 @@ impl Calls {
     }
 }
 
-/// A percentage as DisplayServices' level, 0 to 1; a NaN is refused.
 pub(super) fn unit(percent: f32) -> Result<f32, String> {
     if percent.is_finite() {
         Ok(percent.clamp(0.0, 100.0) / 100.0)
@@ -105,12 +93,10 @@ fn main_display() -> u32 {
     unsafe { CGMainDisplayID() }
 }
 
-/// The main display's brightness in percent, or why not.
 pub(super) fn brightness() -> Result<f32, &'static str> {
     calls()?.read(main_display())
 }
 
-/// Sets the main display's brightness: only on the user's slider.
 pub(super) fn set_brightness(percent: f32) -> Result<(), String> {
     calls()?.write(main_display(), percent)
 }
@@ -121,7 +107,6 @@ mod tests {
 
     use super::*;
 
-    /// The fake display's level, as f32 bits.
     static LEVEL: AtomicU32 = AtomicU32::new(0);
 
     unsafe extern "C" fn get(_: u32, out: *mut f32) -> c_int {

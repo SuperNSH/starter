@@ -1,7 +1,3 @@
-//! A real panic on a background thread: the app's panic hook writes a
-//! crash report and the app keeps running. Not on the web (no threads,
-//! no data folder).
-
 use nsh_core::prelude::*;
 use rust_i18n::t;
 
@@ -12,7 +8,6 @@ use crate::ui::{
     text,
 };
 
-/// The trigger, and how many reports wait on the device.
 pub fn crash(log: Log) -> impl IntoElement {
     crash::refresh();
     let state = crash::crashes();

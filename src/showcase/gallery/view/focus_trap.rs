@@ -1,20 +1,14 @@
-//! A focus trap: while it is on, Tab and Shift+Tab cycle through the
-//! trap area's buttons and never leave it, as a dialog keeps the focus.
-//! Keyboard bindings fire on the desktops only.
-
 use crate::store::locale::text as tr;
 
 use super::basics::{filled, per_language};
 use super::*;
 
-/// The trap's buttons, by the keys of their labels.
 const TRAPPED: [&str; 3] = [
     "gallery.focus_trap.trap_1",
     "gallery.focus_trap.trap_2",
     "gallery.focus_trap.trap_3",
 ];
 
-/// The stop after `at` among `count`, going back with `back`, wrapping.
 pub(super) fn cycle(at: Option<usize>, count: usize, back: bool) -> usize {
     match (at, back) {
         (None, false) => 0,
@@ -24,7 +18,6 @@ pub(super) fn cycle(at: Option<usize>, count: usize, back: bool) -> usize {
     }
 }
 
-/// Binds Tab and Shift+Tab while mounted: the trap's keys.
 fn trap_keys(stops: Vec<ElementRef>, at: Signal<Option<usize>>) -> impl IntoElement {
     let count = stops.len();
     let step = move |back: bool| {
@@ -33,7 +26,6 @@ fn trap_keys(stops: Vec<ElementRef>, at: Signal<Option<usize>>) -> impl IntoElem
         stops[next].focus();
     };
     let forward = step.clone();
-    // In a text field too: a trap that a focused field let go is none.
     let always = || nsh_core::element::KeyOptions {
         when: nsh_core::keymap::When::Always,
         ..Default::default()

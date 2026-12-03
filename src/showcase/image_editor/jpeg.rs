@@ -1,23 +1,16 @@
-//! JPEG in: baseline and progressive files decoded to RGBA by `zune-jpeg`
-//! (pure Rust, so the same path runs on the web and on phones), turned
-//! upright by their EXIF orientation as cameras write it.
-
 use zune_jpeg::JpegDecoder;
 use zune_jpeg::zune_core::{bytestream::ZCursor, colorspace::ColorSpace, options::DecoderOptions};
 
 use super::doc::Image;
 
-/// The most pixels a decoded image may have, as for PNGs.
 const MAX_PIXELS: u64 = 4096 * 4096;
 
 type Result<T> = std::result::Result<T, &'static str>;
 
-/// Whether `bytes` start as a JPEG does (the SOI marker, then another).
 pub(crate) fn sniff(bytes: &[u8]) -> bool {
     bytes.starts_with(&[0xFF, 0xD8, 0xFF])
 }
 
-/// The RGBA image a JPEG's bytes hold, upright.
 pub(crate) fn decode(bytes: &[u8]) -> Result<Image> {
     if !sniff(bytes) {
         return Err("not a JPEG");
@@ -43,7 +36,6 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Image> {
     Ok(upright(Image { w, h, px }, orientation))
 }
 
-/// The EXIF orientation (1–8) in a TIFF block, or 1 when it has none.
 fn orientation(tiff: &[u8]) -> u16 {
     let big = match tiff.get(..2) {
         Some(b"MM") => true,
@@ -82,7 +74,6 @@ fn orientation(tiff: &[u8]) -> u16 {
         .unwrap_or(1)
 }
 
-/// `img` as stored, turned the way its EXIF orientation says to show it.
 fn upright(img: Image, orientation: u16) -> Image {
     match orientation {
         2 => img.flip_h(),
@@ -111,7 +102,6 @@ mod tests {
     fn a_baseline_jpeg_decodes_to_its_pixels() {
         let img = decode(BASELINE).expect("decodes");
         assert_eq!((img.w, img.h), (128, 64));
-        // Pillow's decode of the same file, within the IDCTs' rounding.
         assert!(
             close(img.get(64, 32), [213, 132, 87, 255]),
             "{:?}",
@@ -126,7 +116,6 @@ mod tests {
 
     #[test]
     fn a_progressive_jpeg_decodes_and_turns_upright() {
-        // Stored 128 × 64 with orientation 6: shown a quarter turn right.
         let img = decode(PROGRESSIVE).expect("decodes");
         assert_eq!((img.w, img.h), (64, 128));
         let stored = decode(BASELINE).expect("decodes");
@@ -135,7 +124,6 @@ mod tests {
 
     #[test]
     fn orientation_reads_both_byte_orders_and_defaults_to_upright() {
-        // A TIFF block with one IFD entry: tag 0x0112, SHORT, count 1.
         let entry = |big: bool, value: u16| {
             let fields: [(u32, usize); 7] = [
                 (42, 2),

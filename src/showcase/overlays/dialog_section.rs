@@ -1,6 +1,3 @@
-//! The `Dialog` and `AlertDialog` sections: a rename flow in a dialog the
-//! app styles, and the system's alerts answering a real destructive flow.
-
 use super::{
     ButtonVariant, Said, caption, overlay_button, overlay_switch, said_line, scrim, status_line,
     text_field, tr,
@@ -9,8 +6,6 @@ use crate::store::locale;
 use nsh_base::{alert_dialog, dialog, theme};
 use nsh_core::prelude::*;
 
-/// A dialog card's shared geometry: centered over the scrim, above it,
-/// leaving the corners to the scrim.
 fn dialog_layer(card: impl IntoElement) -> impl IntoElement {
     view()
         .absolute()
@@ -36,7 +31,6 @@ fn dialog_layer(card: impl IntoElement) -> impl IntoElement {
         )
 }
 
-/// The scrim a custom dialog draws itself; pressing it asks to close.
 fn dialog_backdrop(on_press: impl Fn() + 'static) -> impl IntoElement {
     view()
         .absolute()
@@ -47,9 +41,6 @@ fn dialog_backdrop(on_press: impl Fn() + 'static) -> impl IntoElement {
         .on_press(on_press)
 }
 
-/// `Dialog`: a rename flow — a trigger, a focused decision with a field,
-/// `close_on_escape` as the decision it is, and the focus back on the
-/// trigger when it closes.
 pub(crate) fn dialog_section() -> impl IntoElement {
     let open = signal(false);
     let escape_closes = signal(true);
@@ -58,7 +49,6 @@ pub(crate) fn dialog_section() -> impl IntoElement {
     let status = signal(Said::of("overlays.status.closed"));
     let focus_note = signal(Said::of("overlays.dialog.focus_page"));
     let trigger_ref = element_ref();
-    // Focus watches live while the page does, on whatever carries the ref.
     trigger_ref.on_focus_in(move || focus_note.set(Said::of("overlays.dialog.focus_trigger")));
     trigger_ref.on_focus_out(move || focus_note.set(Said::of("overlays.dialog.focus_elsewhere")));
     let open_dialog = move || {
@@ -67,7 +57,6 @@ pub(crate) fn dialog_section() -> impl IntoElement {
     };
     let close = move || {
         open.set(false);
-        // The app restores focus to the trigger, where the task continues.
         trigger_ref.focus();
     };
     view()
@@ -116,7 +105,6 @@ pub(crate) fn dialog_section() -> impl IntoElement {
                 .close_on_backdrop_press(false)
                 .close_on_swipe(false)
                 .on_cancel(move || {
-                    // Every attempt is reported; the flag decides.
                     if escape_closes.get_untracked() {
                         status.set(Said::of("overlays.dialog.closed_escape"));
                         close();
@@ -140,14 +128,10 @@ pub(crate) fn dialog_section() -> impl IntoElement {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(move || theme().popover_foreground),
                         )
-                        .child(
-                            // The placeholder is fixed at build: the field is
-                            // rebuilt when the language changes.
-                            dynamic(move || {
-                                text_field(draft, tr("overlays.dialog.placeholder"))
-                                    .test_id("rename-field")
-                            }),
-                        )
+                        .child(dynamic(move || {
+                            text_field(draft, tr("overlays.dialog.placeholder"))
+                                .test_id("rename-field")
+                        }))
                         .child(
                             view()
                                 .flex_row()
@@ -173,13 +157,10 @@ pub(crate) fn dialog_section() -> impl IntoElement {
         }))
 }
 
-/// `AlertDialog`: the system's alert, from a real flow — deleting a local
-/// draft is destructive and named, and the answer lands in data.
 pub(crate) fn alert_section() -> impl IntoElement {
     let draft_exists = signal(true);
     let last_answer = signal(Said::of("overlays.alert.none"));
     let ask = move |is_sheet: bool| {
-        // The system draws the alert once: its text is read as it opens.
         let mut options = alert_dialog()
             .title(tr("overlays.alert.question"))
             .description(tr("overlays.alert.detail"))

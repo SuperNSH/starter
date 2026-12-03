@@ -1,7 +1,3 @@
-//! The composites demo: steps grouped as sequence, stagger and a counted
-//! loop, plus a keyframe run — all described once and played on the UI
-//! thread, each step starting at the exact end of the one before.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -10,10 +6,8 @@ use crate::ui;
 
 use super::{Said, api_line, section, status_line};
 
-/// The staggered dots and the knob travel this far.
 const TRAVEL: f32 = 36.0;
 
-/// A dot of the stagger, rising into place by `y`.
 fn dot(y: &AnimatedValue, color: AdaptiveColor) -> impl IntoElement {
     view()
         .size(px(20.0))
@@ -22,11 +16,8 @@ fn dot(y: &AnimatedValue, color: AdaptiveColor) -> impl IntoElement {
         .bind_translate_y(y)
 }
 
-/// Calm motion (the page's switch, or the system's reduced motion) puts
-/// every value at its end at once.
 pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
     let status = signal(Said::new("motion.status.idle"));
-    // `said` is the status's key when calm motion skips the run.
     let instant = move |said: &'static str| {
         let on = calm.get_untracked() || reduce_motion();
         if on {
@@ -34,15 +25,11 @@ pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
         }
         on
     };
-    // The status's key for a run's end.
     let ended = |finished: bool, done: &'static str, cut: &'static str| {
         Said::new(if finished { done } else { cut })
     };
-    // The stagger: four dots rise one after another (90 ms apart).
     let ys = [0.0; 4].map(animated_value);
-    // The sequence: a knob jumps, then springs home as the second step.
     let knob = animated_value(0.0);
-    // The keyframes: a badge's opacity pulses down and back, twice.
     let pulse = animated_value(1.0);
     let stagger = Animation::stagger(
         90.0,
@@ -67,7 +54,6 @@ pub(crate) fn composites(calm: Signal<bool>) -> impl IntoElement {
         if instant("motion.composite.stagger_instant") {
             return ys.iter().for_each(|y| y.set(0.0));
         }
-        // Each dot starts away from rest, so the stagger is visible.
         for y in &ys {
             y.set(TRAVEL);
         }

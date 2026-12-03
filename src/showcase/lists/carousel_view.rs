@@ -1,7 +1,3 @@
-//! Featured covers: a `Carousel` of five slides the app controls — the
-//! index comes back through `onChange` and drives the caption and the
-//! pagination dots.
-
 use crate::store::locale;
 use crate::ui::carousel::carousel_of;
 use nsh_base::theme;
@@ -10,7 +6,6 @@ use rust_i18n::t;
 
 use super::{heading, note};
 
-/// The slides: what each cover is.
 const SLIDES: [&str; 5] = [
     "Field notes",
     "Sprint 24",
@@ -19,8 +14,6 @@ const SLIDES: [&str; 5] = [
     "Roadmap",
 ];
 
-/// A slide's cover, tinted from the chart palette (the color is the
-/// slide's data).
 fn cover(at: usize) -> impl IntoElement {
     let tint = move || match at {
         0 => theme().chart_1,
@@ -44,7 +37,6 @@ fn cover(at: usize) -> impl IntoElement {
         )
 }
 
-/// The Carousel demo: swipe the covers, or use the arrows and dots.
 #[component]
 pub fn CarouselDemo() -> impl IntoElement {
     let index = signal(0_u32);

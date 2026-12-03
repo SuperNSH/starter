@@ -1,9 +1,3 @@
-//! The sign-up page: rules, an async username check with debounce, server
-//! errors landing on fields by path, draft autosave to `Storage`, the
-//! dirty guard on `pop_on_back`, the keyboard flow and autofill hints, and
-//! one of every control. Everything a server would do here is fake and
-//! in-process; nothing touches the network.
-
 use std::time::Duration;
 
 use nsh_base::rich_editor::view::{RichEditor, RichEditorApi, RichEditorChange, rich_editor};
@@ -37,28 +31,20 @@ use crate::ui::pickers::styled_date_picker;
 use crate::ui::popups::{popup_backdrop, popup_surface, popup_trigger_frame};
 use crate::ui::text;
 
-/// The page scroll's top content inset, in points.
 const SCROLL_TOP_INSET: f32 = 8.0;
 
-/// The usernames the fake availability check reports as taken.
 const TAKEN_USERNAMES: [&str; 4] = ["ada", "admin", "grace", "lovelace"];
 
-/// The pause after the last keystroke before the check runs.
 const USERNAME_DEBOUNCE: Duration = Duration::from_millis(400);
 
-/// How long the fake availability check thinks.
 const USERNAME_CHECK_LATENCY: Duration = Duration::from_millis(300);
 
-/// How long the fake sign-up server thinks.
 pub(crate) const SERVER_LATENCY: Duration = Duration::from_millis(800);
 
-/// How long the fake code check thinks.
 const CODE_CHECK_LATENCY: Duration = Duration::from_millis(500);
 
-/// The draft's key in `Storage`; a fresh app restores it on mount.
 const DRAFT_KEY: &str = "forms.sign_up.draft";
 
-/// The sign-up's values.
 #[derive(Clone, PartialEq)]
 struct SignUp {
     email: String,
@@ -106,18 +92,13 @@ impl Default for SignUp {
     }
 }
 
-/// The draft as `Storage` keeps it: every non-secret value, the pickers as
-/// ISO text. `password`, `confirm_password` and `verification_code` are
-/// deliberately left out — a template does not save credentials.
 #[derive(Default, Serialize, Deserialize)]
 struct SignUpDraft {
     email: String,
     username: String,
     phone: String,
     referral: String,
-    /// `"YYYY-MM-DD"`, as the date picker's value round-trips.
     birth_date: Option<String>,
-    /// `"HH:MM"`, as the time field's value round-trips.
     meeting_time: Option<String>,
     region: Option<String>,
     interests: Vec<String>,
@@ -188,14 +169,12 @@ impl SignUp {
     }
 }
 
-/// The feature's inner routes; the stack is `sign_up_page`'s.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum FormsRoute {
     SignUp,
     Settings,
 }
 
-/// The feature's stack: the sign-up at the bottom, settings pushed.
 pub(crate) fn sign_up_page() -> impl IntoElement {
     let routes = signal(vec![FormsRoute::SignUp]);
     view()
@@ -219,7 +198,6 @@ pub(crate) fn sign_up_page() -> impl IntoElement {
         )))
 }
 
-/// A bound text field row: the app's look, the field's binding and error.
 fn text_field_row(
     label: &'static str,
     field: Field<SignUp, String>,
@@ -228,8 +206,6 @@ fn text_field_row(
     field_row(label, field.bind(input), move || field.error())
 }
 
-/// The username row. The hint mirrors the live check's answer as the user
-/// types; the field's error waits for a submit like every other rule.
 fn username_row(
     username: Field<SignUp, String>,
     answer: Signal<&'static str>,
@@ -237,14 +213,12 @@ fn username_row(
 ) -> View {
     let hint = move || {
         if username.error().is_some() {
-            // The field's error line says it, in red, below the input.
             SharedString::from("")
         } else if !answer.get().is_empty() {
             locale::text(answer.get())().into()
         } else if username.value().chars().count() < 3 {
             SharedString::from("")
         } else {
-            // The live check is between the debounce and its answer.
             SharedString::from(locale::text("forms.sign_up.checking")())
         }
     };

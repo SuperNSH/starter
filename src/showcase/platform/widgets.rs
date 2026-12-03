@@ -1,17 +1,10 @@
-//! Presentational helpers private to the platform pages. They style `nsh/base`
-//! and core elements with theme tokens only; when `src/ui` grows the matching
-//! wrappers (`Button`, `Card`, `Field`), these hand the job over.
-
 use nsh_base::{button, input, theme};
 use nsh_core::prelude::*;
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::store::locale;
 
-/// `t!` looked up on every run, so a locale switch re-renders it: reading the
-/// locale signal subscribes the binding, and `t!` answers in that language.
 pub(crate) fn localized(key: &'static str) -> impl Fn() -> String {
     move || {
         locale::app_locale();
@@ -19,14 +12,10 @@ pub(crate) fn localized(key: &'static str) -> impl Fn() -> String {
     }
 }
 
-/// A hairline between rows of a card.
 pub(crate) fn rule() -> AnyElement {
     view().h(px(1.0)).bg(move || theme().border).into_element()
 }
 
-/// A section card: a titled surface the platform pages compose. The title is
-/// a header role so screen readers can jump between cards. Named `panel` so
-/// each card file can export its own `card`.
 pub(crate) fn panel(
     title: &'static str,
     content: impl IntoIterator<Item = AnyElement>,
@@ -49,7 +38,6 @@ pub(crate) fn panel(
         .into_element()
 }
 
-/// A label / value row of the device page.
 pub(crate) fn info_row(label: &'static str, value: impl Fn() -> String + 'static) -> AnyElement {
     view()
         .flex_row()
@@ -66,7 +54,6 @@ pub(crate) fn info_row(label: &'static str, value: impl Fn() -> String + 'static
         .into_element()
 }
 
-/// A small line of help under a control.
 pub(crate) fn hint(key: &'static str) -> AnyElement {
     text(localized(key))
         .text_size(px(12.0))
@@ -74,8 +61,6 @@ pub(crate) fn hint(key: &'static str) -> AnyElement {
         .into_element()
 }
 
-/// A filled action button; its label is read live, so it translates. `id`
-/// steadies tests and screen readers against the translating label.
 pub(crate) fn action_button(
     id: &'static str,
     label: impl Fn() -> String + 'static,
@@ -94,7 +79,6 @@ pub(crate) fn action_button(
         .active(|s| s.opacity(0.85))
         .on_press(on_press)
         .child(
-            // The id rides the label: a press at the text hits the button.
             text(label)
                 .test_id(id)
                 .text_sm()
@@ -103,7 +87,6 @@ pub(crate) fn action_button(
         )
 }
 
-/// A quiet action button for secondary commands.
 pub(crate) fn quiet_button(
     id: &'static str,
     label: impl Fn() -> String + 'static,
@@ -132,8 +115,6 @@ pub(crate) fn quiet_button(
         )
 }
 
-/// The one-line text field the platform pages use. `src/ui`'s `Field` wrapper
-/// replaces this; the styling here is the placeholder.
 pub(crate) fn field(
     id: &'static str,
     placeholder: &'static str,

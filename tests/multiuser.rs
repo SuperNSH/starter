@@ -1,7 +1,3 @@
-//! The multiuser canvas page's tests, on a manual clock: the local tools
-//! and undo, the demo peers, the network simulator (latency, loss,
-//! offline), the conflict demo, following a peer and the op log.
-
 use std::time::Duration;
 
 use nsh_core::{Size, prelude::*};
@@ -29,14 +25,12 @@ fn app() -> Headless {
     app
 }
 
-/// The page with the demo peers paused, so only the test edits.
 fn quiet() -> Result<Headless, String> {
     let mut app = app();
     app.press("role:switch[Demo peers live]")?;
     Ok(app)
 }
 
-/// A press on the board's center, moved by `dx, dy`: a tap when small.
 fn drag_board(app: &mut Headless, dx: f32, dy: f32) -> Result<(), String> {
     app.drag("id:mu-board", point(px(dx), px(dy)), DragOptions::default())
 }
@@ -85,13 +79,11 @@ fn the_move_tool_moves_by_world_units_and_undo_moves_back() -> Result<(), String
     drag_board(&mut app, 0.0, 0.0)?;
     app.wait_for("text:selected: rect at -60, -40")?;
     app.press("label:Move tool")?;
-    // 40 screen points at 80 % zoom is 50 world points.
     drag_board(&mut app, 40.0, 0.0)?;
     app.wait_for("text:selected: rect at -10, -40")?;
     app.wait_for("text:You moved a rect")?;
     drag_board(&mut app, 40.0, 0.0)?;
     app.wait_for("text:selected: rect at 40, -40")?;
-    // Two undos in a row: the second still finds its own write current.
     app.press("label:Undo")?;
     app.wait_for("text:selected: rect at -10, -40")?;
     app.press("label:Undo")?;
@@ -127,16 +119,12 @@ fn the_pen_and_connector_make_ops_and_delete_leaves_a_tombstone() -> Result<(), 
     drag_board(&mut app, 60.0, 30.0)?;
     app.wait_for("text:You added a stroke")?;
     app.wait_for("text:/^5 objects/")?;
-    // Join the stroke to a new note above it, dragging from one to the
-    // other.
     app.press("label:Note tool")?;
     drag_board(&mut app, -1.0, -60.0)?;
     app.press("label:Connect tool")?;
     drag_board(&mut app, 0.0, -70.0)?;
     app.wait_for("text:You added a connector")?;
     app.wait_for("text:/^7 objects/")?;
-    // Deleting the stroke hides the connector that needs it: a tombstone,
-    // not a removal, so undo brings both back.
     app.press("label:Delete tool")?;
     drag_board(&mut app, 0.0, 1.0)?;
     app.wait_for("text:You deleted a stroke")?;
@@ -151,10 +139,8 @@ fn the_pen_and_connector_make_ops_and_delete_leaves_a_tombstone() -> Result<(), 
 fn the_demo_peers_draw_on_the_clock_and_their_ops_reach_the_log() -> Result<(), String> {
     let mut app = app();
     app.run_for(Duration::from_secs(12))?;
-    // A row of the op log itself, not the presence bar's names.
     app.wait_for("id:mu-log >> text:/^(Ada|Ben|Cy) /")?;
     app.wait_for("text:/^(Ada|Ben|Cy) · active$/")?;
-    // Ops keep merging into every replica, so they all hold the board.
     app.press("role:switch[Demo peers live]")?;
     app.run_for(Duration::from_secs(2))?;
     app.wait_for("text:All 4 replicas agree")?;
@@ -169,7 +155,6 @@ fn latency_delays_the_peers_copies_until_it_passes() -> Result<(), String> {
     app.press("label:Note tool")?;
     drag_board(&mut app, 0.0, 0.0)?;
     app.wait_for("text:Online · 3 messages in flight")?;
-    // Most of a second later the copies are still on the wire.
     app.run_for(Duration::from_millis(900))?;
     app.wait_for("text:3 of 4 replicas differ from yours · syncing")?;
     app.run_for(Duration::from_millis(1200))?;
@@ -228,7 +213,6 @@ fn the_conflict_demo_resolves_the_same_way_everywhere() -> Result<(), String> {
     } else {
         "Ship Monday"
     };
-    // The local board shows the winner, and both non-text edits.
     app.wait_for(&format!("text:/^selected: note “{winner}” at /"))?;
     app.wait_for("text:Ben recolored a note")?;
     app.wait_for("text:Ada moved a note")?;
@@ -268,13 +252,9 @@ fn the_page_works_at_phone_width() -> Result<(), String> {
     Ok(())
 }
 
-// Live mode, against an in-memory relay that answers as
-// `tools/collab-server` does; each test has a room of its own.
-
 #[path = "multiuser/relay.rs"]
 mod relay;
 
-/// The page, quiet, connected to `room` as `name` through the relay.
 fn joined(room: &str, name: &str) -> Result<Headless, String> {
     relay::hub();
     let mut app = quiet()?;
@@ -291,7 +271,6 @@ fn joined(room: &str, name: &str) -> Result<Headless, String> {
     Ok(app)
 }
 
-/// Lets both engines' ticks run, so each hears what the other sent.
 fn both_run(a: &mut Headless, b: &mut Headless, ms: u64) -> Result<(), String> {
     for _ in 0..ms / 100 {
         a.run_for(Duration::from_millis(100))?;
@@ -312,9 +291,7 @@ fn two_instances_in_one_room_see_each_others_edits_and_cursors() -> Result<(), S
     both_run(&mut ana, &mut bo, 300)?;
     bo.wait_for("text:Ana added a note “New note”")?;
     bo.wait_for("text:/^5 objects/")?;
-    // The press was at the board's center: world 0, 0.
     bo.wait_for("text:Ana · active · pointing at 0, 0")?;
-    // Back the other way: Bo's delete reaches Ana.
     bo.press("label:Delete tool")?;
     drag_board(&mut bo, 0.0, 0.0)?;
     both_run(&mut ana, &mut bo, 300)?;
@@ -347,7 +324,6 @@ fn an_outage_queues_edits_backs_off_and_replays_them() -> Result<(), String> {
     drag_board(&mut ana, 0.0, 0.0)?;
     drag_board(&mut ana, 0.0, 80.0)?;
     ana.wait_for("text:/^2 queued · /")?;
-    // Each failed try waits twice as long as the one before.
     ana.run_for(Duration::from_millis(700))?;
     ana.wait_for("text:/\\(attempt 2\\) · connection refused$/")?;
     relay::set_down("outage", false);
@@ -375,15 +351,11 @@ fn a_host_missing_from_the_capabilities_is_refused() -> Result<(), String> {
     app.press("label:Connect to server")?;
     let refused = "text:/^Cannot connect: ws:.* is not granted: add its host to capabilities.network.hosts in nsh.json$/";
     app.wait_for(refused)?;
-    // The reason stays after the next ticks.
     app.run_for(Duration::from_secs(1))?;
     assert!(app.screen().matches(refused)?);
     Ok(())
 }
 
-/// End to end against a running `tools/collab-server` (no relay override:
-/// run it alone, `COLLAB_URL=ws://127.0.0.1:8787/room/e2e cargo test
-/// --test multiuser real_server -- --ignored`).
 #[test]
 #[ignore = "needs `just collab-server` running"]
 fn real_server_carries_an_op_between_two_engines() -> Result<(), String> {
@@ -398,8 +370,6 @@ fn real_server_carries_an_op_between_two_engines() -> Result<(), String> {
         app.press("label:Connect to server")?;
         Ok(app)
     };
-    // Real sockets answer in real time: tick both engines, then let the
-    // socket threads work, until `done` shows on `b`.
     let settle = |a: &mut Headless, b: &mut Headless, done: &str| -> Result<(), String> {
         for _ in 0..100 {
             a.run_for(Duration::from_millis(100))?;
@@ -441,7 +411,6 @@ fn work_offline_closes_the_live_socket_until_it_is_off() -> Result<(), String> {
     Ok(())
 }
 
-/// Runs the clock a tick at a time until `sel` shows, for at most `max`.
 fn ticks_until(app: &mut Headless, sel: &str, max: Duration) -> Result<(), String> {
     for _ in 0..max.as_millis() / 100 {
         if app.screen().matches(sel)? {
@@ -455,7 +424,6 @@ fn ticks_until(app: &mut Headless, sel: &str, max: Duration) -> Result<(), Strin
 #[test]
 fn a_silent_server_is_dropped_and_a_stuck_join_times_out() -> Result<(), String> {
     let mut ana = joined("silent", "Ana")?;
-    // A quiet but healthy room stays up: its pings get answers.
     for _ in 0..150 {
         ana.run_for(Duration::from_millis(100))?;
         assert!(ana.screen().matches("text:/^Connected · /")?);

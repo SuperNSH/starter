@@ -1,19 +1,4 @@
 #!/usr/bin/env bash
-# Rename the app's name and id everywhere they live:
-#
-#   scripts/rename.sh <new-name> <new-id>      rename this checkout in place
-#   scripts/rename.sh --roundtrip-test [NAME] [ID]
-#       copy the repo (without target/, .nsh/, .git/) to a sibling directory,
-#       rename the copy, run the criterion-1 gate there (fmt, clippy,
-#       cargo test, nsh test), report pass/fail, and always delete the copy.
-#       Exit 0 only on pass. The copy sits beside this repo so the
-#       ../nsh-query and ../nsh-form path dependencies still resolve.
-#
-# Placeholders renamed: nsh.json (name, id), the Cargo package name and the
-# Rust crate ident, the `#[native_module]` specifier prefix, src/main.rs
-# (window title, app id), i18n `app.name`, and every other text file that
-# mentions them (README, docs, tests, packages). Cargo.lock is left to cargo,
-# which rewrites it on the next cargo command.
 set -euo pipefail
 
 die() {
@@ -25,8 +10,6 @@ repo_root() {
     cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd
 }
 
-# The identity lives in the root nsh.json only; a package's own nsh.json keeps
-# its own name.
 old_name() {
     sed -n 's/^[[:space:]]*"name"[[:space:]]*:[[:space:]]*"\(.*\)".*/\1/p' "$1/nsh.json" | head -n 1
 }
@@ -35,8 +18,6 @@ old_id() {
     sed -n 's/^[[:space:]]*"id"[[:space:]]*:[[:space:]]*"\(.*\)".*/\1/p' "$1/nsh.json" | head -n 1
 }
 
-# The roundtrip copy's path, at script scope: the EXIT trap fires after
-# roundtrip() returned, when its locals no longer exist.
 COPY_DIR=""
 
 cleanup() {
@@ -52,20 +33,15 @@ check_name() {
         die "new name '$1' must be kebab-case: lowercase letters, digits, single hyphens (got: $1)"
 }
 
-# No hyphens: Android rejects them in a package id, and CI checks for them.
 check_id() {
     [[ "$1" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]] ||
         die "new id '$1' must be a reverse-DNS id like com.example.app, letters, digits and underscores, no hyphens (got: $1)"
 }
 
-# Escape a string for a BRE replacement pattern (the sed delimiter is /, and
-# names and ids cannot contain /).
 bre_escape() {
     printf '%s' "$1" | sed -e 's/[][\.*/^$]/\\&/g'
 }
 
-# Every candidate text file, never following symlinks (node_modules holds
-# symlinks into sibling repos) and never entering generated or vendored trees.
 candidate_files() {
     local root="$1"
     find "$root" \
@@ -105,13 +81,9 @@ rename_tree() {
         die "no files mention $old_name_v / $old_id_v; refusing to rename nothing"
     fi
 
-    # LC_ALL=C: the patterns are ASCII; the trees they pass through are not
-    # (zh-CN.yml). The id goes first because it embeds the bare name without
-    # separators.
     local f
     while IFS= read -r f; do
         [ -n "$f" ] || continue
-        # With a suffix `-i` means the same to BSD and GNU sed.
         LC_ALL=C sed -i.rename-bak \
             -e "s/$pat_id/$new_id/g" \
             -e "s/$pat_name/$new_name/g" \
@@ -133,7 +105,6 @@ roundtrip() {
     check_name "$new_name"
     check_id "$new_id"
 
-    # A sibling of the repo, so `path = "../nsh-query/..."` keeps resolving.
     COPY_DIR="$(mktemp -d "$(dirname "$root")/rename-roundtrip.XXXXXXXX")"
 
     rsync -a \
@@ -146,8 +117,6 @@ roundtrip() {
     "$COPY_DIR/scripts/rename.sh" "$new_name" "$new_id"
 
     echo "==> Criterion-1 gate in the copy"
-    # `nsh test` re-runs the copy's cargo test before its TSX tests (the
-    # tool's own order); both legs of criterion 1 are still invoked.
     local ok=no
     if (cd "$COPY_DIR" &&
         cargo fmt --all -- --check &&
@@ -177,7 +146,12 @@ main() {
             roundtrip "$@"
             ;;
         -h | --help)
-            sed -n '2,16p' "${BASH_SOURCE[0]}" | sed -e 's/^# \{0,1\}//'
+            cat <<'USAGE'
+scripts/rename.sh <new-name> <new-id>      rename this checkout in place
+scripts/rename.sh --roundtrip-test [NAME] [ID]
+    copy the repo to a sibling directory, rename the copy, run the
+    criterion-1 gate there, report pass/fail, and delete the copy.
+USAGE
             ;;
         '')
             die "usage: scripts/rename.sh <new-name> <new-id> | scripts/rename.sh --roundtrip-test [NAME] [ID]"

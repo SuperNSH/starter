@@ -1,15 +1,6 @@
-//! Navigation controls: the full-width row for lists of destinations (a
-//! sidebar, a settings list), with a trailing slot and a selected state,
-//! the two-line row for a list of records, and the card for a grid of them.
-
 use nsh_base::{ButtonElement, button, theme};
 use nsh_core::prelude::*;
 
-/// A full-width navigation row: `label` leading, `trailing` (a chevron, a
-/// count) at the far edge, selected tinted like [`crate::ui::button::choice_button`].
-/// `test_id` rides the styled inner view — a component element takes no
-/// test id of its own, and an unstyled wrapper view collapses into its
-/// parent — so callers just pass the string.
 pub fn nav_row(
     label: impl Into<SharedString>,
     trailing: Option<View>,
@@ -21,8 +12,6 @@ pub fn nav_row(
     let selected_binding = selected.into_reactive();
     button()
         .on_press(on_press)
-        // The row's name is its label: the trailing glyph stays out of it,
-        // for screen readers and for `label:` selectors alike.
         .accessibility_label(label.clone())
         .selected(selected_binding)
         .w_full()
@@ -66,9 +55,6 @@ pub fn nav_row(
         )
 }
 
-/// A row of a list of records: `title` over one line of `detail`, a
-/// chevron, the whole row the target. Its name is the title; `test_id`
-/// rides the inner view, as [`nav_row`]'s does.
 pub fn list_row(
     title: impl Into<SharedString>,
     detail: impl IntoReactive<SharedString>,
@@ -124,7 +110,6 @@ pub fn list_row(
         )
 }
 
-/// The trailing chevron most destination rows show.
 pub fn chevron() -> View {
     view().child(
         text("›")
@@ -133,9 +118,6 @@ pub fn chevron() -> View {
     )
 }
 
-/// A destination's card: its `title` over one line of `summary`, the whole
-/// card the target. Cards wrap into as many columns as the width holds.
-/// `test_id` rides the inner view, as [`nav_row`]'s does.
 pub fn nav_tile(
     title: &'static str,
     summary: &'static str,
@@ -190,24 +172,9 @@ pub fn nav_tile(
         )
 }
 
-/// A system screen in the app's colors: the screen itself takes the
-/// theme's background, which on iOS shows under the header and the home
-/// indicator (UIKit's system color there, pure black in dark, sat as a band
-/// above and below the page); on Android the native header takes the
-/// theme's colors too, as it otherwise keeps the system appearance when the
-/// app picks its own (iOS follows the app's appearance and keeps its
-/// material).
-///
-/// On iOS the header is the system's large title over the page's scroll:
-/// the content starts at the top of the screen and passes under the bar's
-/// own glass as it scrolls, and the title shrinks into the bar, as in
-/// Apple's apps. A page whose top is not a scroll view turns it off with
-/// `.header_large_title(false)`.
 pub fn themed_header(screen: nsh_core::element::NavPage) -> nsh_core::element::NavPage {
     let screen = screen.bg(move || theme().background);
     if os() == nsh_core::platform::Os::Ios {
-        // A transparent header: the page draws its own fade-in blur under
-        // it (`ui::layout::top_edge_fade`) instead of UIKit's hard band.
         return screen
             .header_large_title(!is_desktop())
             .header_transparent(!is_desktop());

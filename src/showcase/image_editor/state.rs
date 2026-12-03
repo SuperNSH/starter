@@ -1,8 +1,3 @@
-//! The editor's state: the history (which holds the document), the stroke
-//! being drawn, the tool and its settings, the adjustments, and the view
-//! (zoom, pan). One `Editor` of signals is made per page and copied into
-//! every closure that needs it.
-
 use std::sync::Arc;
 
 use nsh_base::theme;
@@ -17,10 +12,8 @@ use super::{
 };
 use rust_i18n::t;
 
-/// The generated picture's size.
 pub(crate) const SAMPLE: (u32, u32) = (240, 160);
 
-/// The longest side an opened image keeps.
 pub(crate) const OPEN_MAX: u32 = 800;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -60,13 +53,11 @@ impl Tool {
         }
     }
 
-    /// Whether a drag spans two corners (previewed, then drawn on release).
     pub fn spans(self) -> bool {
         matches!(self, Tool::Line | Tool::Rect | Tool::Ellipse | Tool::Crop)
     }
 }
 
-/// The swatches' colors, from the theme: the palette follows the app's.
 pub(crate) const SWATCHES: usize = 8;
 
 pub(crate) fn swatch_color(i: usize) -> Hsla {
@@ -89,8 +80,6 @@ fn rgba8(c: Hsla) -> [u8; 4] {
     [c.r, c.g, c.b, c.a].map(|v| (v * 255.0).round().clamp(0.0, 255.0) as u8)
 }
 
-/// A drag in progress: where it began and where it is, in document pixels,
-/// and its last spot on screen (for panning).
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) struct Drag {
     pub start: Pt,
@@ -101,7 +90,6 @@ pub(crate) struct Drag {
 #[derive(Clone, Copy)]
 pub(crate) struct Editor {
     pub history: Signal<History>,
-    /// The document with the stroke being drawn, until it is committed.
     pub working: Signal<Option<Arc<Image>>>,
     pub tool: Signal<Tool>,
     pub swatch: Signal<usize>,
@@ -113,19 +101,14 @@ pub(crate) struct Editor {
     pub grayscale: Signal<bool>,
     pub sepia: Signal<bool>,
     pub invert: Signal<bool>,
-    /// Shows the document without the adjustments.
     pub before: Signal<bool>,
     pub zoom: Signal<f32>,
-    /// Where the document's top left corner sits in the stage, in points.
     pub pan: Signal<Pt>,
     pub stage: Signal<Pt>,
     pub drag: Signal<Option<Drag>>,
-    /// The crop rectangle waiting for Apply.
     pub crop: Signal<Option<Rect>>,
     pub status: Signal<String>,
-    /// The adjustments the stage shows: the controls once they rest.
     pub settled: Signal<Adjust>,
-    /// The pixels the stage shows, patched box by box while a stroke runs.
     pub shown: Signal<Arc<Image>>,
 }
 
@@ -170,7 +153,6 @@ impl Editor {
         }
     }
 
-    /// Sets the sliders and switches to `a`.
     pub fn set_controls(&self, a: Adjust) {
         self.brightness.set(a.brightness as f64);
         self.contrast.set(a.contrast as f64);
@@ -185,24 +167,19 @@ impl Editor {
         self.set_controls(Adjust::default());
     }
 
-    /// The committed document.
     pub fn current(&self) -> Arc<Image> {
         self.history.with(|h| h.current())
     }
 
-    /// The document as drawn: with the stroke in progress.
     pub fn document(&self) -> Arc<Image> {
         self.working.get().unwrap_or_else(|| self.current())
     }
 
-    /// The adjustments to draw with, `None` when the stage shows the
-    /// document as it is.
     fn showing(&self) -> Option<Adjust> {
         let a = self.settled.get_untracked();
         (!self.before.get_untracked() && !a.is_identity()).then_some(a)
     }
 
-    /// Recomputes every shown pixel: once per step or settled change.
     pub fn redraw(&self) {
         let doc = untracked(|| self.document());
         self.shown.set(match self.showing() {
@@ -211,7 +188,6 @@ impl Editor {
         });
     }
 
-    /// Recomputes the shown pixels inside the box a stroke just touched.
     fn redraw_box(&self, from: Pt, to: Pt) {
         let (Some(a), Some(work)) = (self.showing(), self.working.get_untracked()) else {
             return self.redraw();
@@ -241,12 +217,10 @@ impl Editor {
         }
     }
 
-    /// The document with the adjustments baked in: what export writes.
     pub fn baked(&self) -> Image {
         filters::apply(&self.current(), &self.adjust())
     }
 
-    /// The color the tool paints with; the eraser clears to transparent.
     pub fn ink(&self) -> [u8; 4] {
         match self.tool.get_untracked() {
             Tool::Eraser => [0; 4],
@@ -258,14 +232,10 @@ impl Editor {
         self.size.get_untracked() as f32
     }
 
-    /// Records `image` as an edit called `label`, refitting the view when
-    /// the document's size changed.
     pub fn commit(&self, label: &str, image: Image) {
         self.commit_with(label, image, self.adjust());
     }
 
-    /// Records `image` with the controls `after` it; the step before keeps
-    /// the controls as they were, so undo brings them back.
     fn commit_with(&self, label: &str, image: Image, after: Adjust) {
         let before = self.adjust();
         let resized = self.history.with_untracked(|h| {
@@ -285,15 +255,12 @@ impl Editor {
         }
     }
 
-    /// Applies a transform of the whole document as one edit.
     pub fn transform(&self, label: &str, f: impl Fn(&Image) -> Image) {
         let next = f(&self.current());
         self.crop.set(None);
         self.commit(label, next);
     }
 
-    /// Moves through the history, called `verb` in the status line; the
-    /// controls follow the step shown and the view refits on a new size.
     pub fn travel(&self, verb: &str, step: impl FnOnce(&mut History)) {
         batch(|| self.travel_now(verb, step));
     }
@@ -319,7 +286,6 @@ impl Editor {
         }
     }
 
-    /// Bakes the adjustments into the document and resets the sliders.
     pub fn apply_adjust(&self) {
         let a = self.adjust();
         if a.is_identity() {
@@ -334,7 +300,6 @@ impl Editor {
         });
     }
 
-    /// Zooms so the document fits the stage, centered.
     pub fn fit(&self) {
         let (sw, sh) = self.stage.get_untracked();
         if sw <= 0.0 || sh <= 0.0 {
@@ -347,7 +312,6 @@ impl Editor {
         self.pan.set(((sw - w * z) / 2.0, (sh - h * z) / 2.0));
     }
 
-    /// Zooms by `factor` about the stage's center.
     pub fn zoom_by(&self, factor: f32) {
         let z = self.zoom.get_untracked();
         let next = (z * factor).clamp(0.05, 16.0);
@@ -359,13 +323,11 @@ impl Editor {
         self.zoom.set(next);
     }
 
-    /// A stage point in document pixels.
     pub fn doc_point(&self, at: Pt) -> Pt {
         let (p, z) = (self.pan.get_untracked(), self.zoom.get_untracked());
         ((at.0 - p.0) / z, (at.1 - p.1) / z)
     }
 
-    /// A finger or button went down on the stage at `at`.
     pub fn press(&self, at: Pt) {
         let d = self.doc_point(at);
         self.drag.set(Some(Drag {
@@ -391,7 +353,6 @@ impl Editor {
         }
     }
 
-    /// The pointer moved to `at` while down.
     pub fn moved(&self, at: Pt) {
         let Some(drag) = self.drag.get_untracked() else {
             return;
@@ -419,8 +380,6 @@ impl Editor {
         }));
     }
 
-    /// The pointer lifted: strokes and shapes become history steps, a crop
-    /// waits for Apply.
     pub fn release(&self) {
         let Some(drag) = self.drag.get_untracked() else {
             return;

@@ -1,12 +1,9 @@
-//! Keys, tags, circular progress and spinners.
-
 use super::*;
 
 #[test]
 fn keys_read_in_the_platforms_notation_and_tags_show_every_tone() -> Result<(), String> {
     let mut app = start();
     find(&mut app, "kbd")?;
-    // Headless is an iOS phone: Apple's symbols.
     app.wait_for("text:⌘⇧P")?;
     app.wait_for("text:Esc")?;
     for tone in ["Tag", "Secondary", "Danger", "Success", "Warning", "Info"] {

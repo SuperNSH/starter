@@ -1,10 +1,3 @@
-//! App updates: one small seam, [`UpdateService`], over NSH's updater
-//! (`nsh-updater`: signed manifests, verified downloads, replacing the
-//! installed app). The feed is `nsh.json`'s `"updater"` (`url` and
-//! `publicKey`), the block `nsh package` also ships inside the app; none
-//! means "not configured". Desktops only: iOS and Android update through
-//! their stores, the web by reloading. Tests install a [`FakeUpdater`].
-
 mod nsh;
 
 use std::future::Future;
@@ -16,56 +9,38 @@ use nsh_updater::Config;
 
 use crate::error::AppError;
 
-/// A newer version the feed offers.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Release {
     pub version: String,
-    /// What changed, as the manifest says it (Markdown).
     pub notes: Option<String>,
-    /// The archive's size in bytes, when the manifest says it.
     pub size: Option<u64>,
 }
 
-/// Whether this build can update itself.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Support {
-    /// A feed is configured: checks go out.
     Configured,
-    /// `nsh.json` names no feed.
     NotConfigured,
-    /// This platform updates another way: why.
     Unsupported(&'static str),
 }
 
-/// An update step in flight: the engine's futures are neither `Send` nor
-/// nameable.
 pub type UpdateFut<'a, T> = Pin<Box<dyn Future<Output = Result<T, AppError>> + 'a>>;
 
-/// Told the bytes received and the total, when known.
 pub type Progress = Box<dyn Fn(u64, Option<u64>)>;
 
-/// What the app asks of its updater.
 pub trait UpdateService: Send + Sync {
     fn support(&self) -> Support;
-    /// The version that runs now.
     fn current_version(&self) -> String;
-    /// A newer release, if the feed has one for this machine.
     fn check(&self) -> UpdateFut<'_, Option<Release>>;
-    /// Downloads and verifies what the last check found.
     fn download(&self, progress: Progress) -> UpdateFut<'_, ()>;
-    /// Replaces the app with the download and starts it again.
     fn install_and_restart(&self) -> UpdateFut<'_, ()>;
 }
 
 static PROCESS: OnceLock<Arc<dyn UpdateService>> = OnceLock::new();
 
-/// Routes every update of this process to `service` (first call wins):
-/// tests install a [`FakeUpdater`] so none reaches the network.
 pub fn use_for_process(service: Arc<dyn UpdateService>) {
     let _ = PROCESS.set(service);
 }
 
-/// The app's updater: a test's, else NSH's.
 pub fn service() -> Arc<dyn UpdateService> {
     static NSH: std::sync::LazyLock<Arc<dyn UpdateService>> =
         std::sync::LazyLock::new(|| Arc::new(nsh::NshUpdater::new(feed(NSH_JSON))));
@@ -74,8 +49,6 @@ pub fn service() -> Arc<dyn UpdateService> {
 
 const NSH_JSON: &str = include_str!("../../nsh.json");
 
-/// The feed `json` (an `nsh.json`) names in `"updater"`, checked as `nsh
-/// package` checks it: `None` without the block, `Err` for a wrong one.
 fn feed(json: &str) -> Option<Result<Config, String>> {
     let manifest: serde_json::Value = serde_json::from_str(json).ok()?;
     let updater = manifest.get("updater")?;
@@ -105,24 +78,18 @@ fn failed(code: &'static str, message: &'static str, detail: impl ToString) -> A
     AppError::new(code, message).detail(detail.to_string())
 }
 
-/// A scripted updater for tests: what the next check answers, the
-/// download's steps on the engine's clock, and the calls it took.
 #[derive(Debug, Default)]
 pub struct FakeUpdater {
     script: Mutex<Script>,
 }
 
-/// What a [`FakeUpdater`] does and saw.
 #[derive(Clone, Debug)]
 pub struct Script {
     pub support: Support,
     pub current: String,
-    /// The next check's answer; `Err` fails it with that message.
     pub check: Result<Option<Release>, String>,
-    /// Bytes per download step, one step per `step` on the clock.
     pub chunks: Vec<u64>,
     pub step: Duration,
-    /// Fails the download after its steps.
     pub download_error: Option<String>,
     pub checks: u32,
     pub installs: u32,
@@ -144,12 +111,10 @@ impl Default for Script {
 }
 
 impl FakeUpdater {
-    /// Changes the script.
     pub fn script(&self, f: impl FnOnce(&mut Script)) {
         f(&mut self.script.lock().unwrap_or_else(|e| e.into_inner()));
     }
 
-    /// The script and its counts now.
     pub fn now(&self) -> Script {
         self.script
             .lock()

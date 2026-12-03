@@ -1,7 +1,3 @@
-//! The gallery's own strings follow the app language: switched to
-//! Simplified Chinese they redraw in place, and back in English again.
-//! One test: the locale is one value for the whole process.
-
 use std::time::SystemTime;
 
 use nsh_core::prelude::*;
@@ -11,8 +7,6 @@ use nsh_starter::store::locale::set_app_locale;
 use nsh_starter::ui::button;
 use nsh_testing::Headless;
 
-/// The gallery under two buttons that switch the language: a switch runs
-/// on the engine thread, where the strings' signal lives.
 #[component]
 fn GalleryRoot() -> impl IntoElement {
     let switch = |code: &'static str| {
@@ -41,8 +35,6 @@ fn the_gallery_redraws_in_the_chosen_language() -> Result<(), String> {
     app.wait_for("text:Tab: Account")?;
 
     app.press("id:to-zh-CN")?;
-    // A page line, a chip, a template with a value, the toolbar's line and a
-    // wrapper that takes its text once (the palette, made again).
     app.wait_for("text:第 2 页，共 12 页")?;
     app.wait_for("role:button[工具栏]")?;
     app.wait_for("text:标签页：账户")?;

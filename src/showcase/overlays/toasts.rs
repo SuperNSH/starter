@@ -1,7 +1,3 @@
-//! Toasts: a `ToastManager` (ordered storage, timeouts, pause while the
-//! stack is expanded), a `ToastStack` layout and styled `Toast` roots,
-//! triggered by the page's real flows.
-
 use std::{rc::Rc, time::Duration};
 
 use super::{ButtonVariant, Said, caption, overlay_button, status_line, tr};
@@ -12,25 +8,18 @@ use nsh_base::{
 };
 use nsh_core::{prelude::*, time::now};
 
-/// How many toasts show at once.
 const LIMIT: usize = 3;
-/// How often the lifecycle advances while a toast is mounted.
 const TICK: Duration = Duration::from_millis(50);
 
-/// What a toast says and offers, as string keys read when it draws.
 #[derive(Clone, PartialEq)]
 struct ToastData {
     title: &'static str,
     description: Option<&'static str>,
-    /// The label of the button that dismisses it, when it has one.
     action: Option<&'static str>,
 }
 
-/// One mounted toast as the stack shows it.
 type ToastRow = (u64, ToastData, ToastTransitionStatus);
 
-/// The trigger section and the toast host, in one component so both read
-/// the same manager.
 #[component]
 pub(crate) fn ToastsArea() -> impl IntoElement {
     let manager = stored(ToastManager::<u64, ToastData>::new(ToastMotion::sonner()));
@@ -49,8 +38,6 @@ pub(crate) fn ToastsArea() -> impl IntoElement {
         shown.set(rows);
         queue.set(titles);
     };
-    // Advances timeouts and exits while the page lives; paused while the
-    // stack is expanded, as the manager expects.
     set_interval(TICK, move || {
         if manager.with(|m| m.advance(now(), stack_state.is_expanded()).changed) {
             sync();
@@ -136,8 +123,6 @@ pub(crate) fn ToastsArea() -> impl IntoElement {
         ))
 }
 
-/// Where the toasts show: at the bottom edge, inside the safe area, in a
-/// corner on the desktops and centered on a phone.
 fn toast_stack_host(
     shown: Signal<Vec<ToastRow>>,
     stack_state: ToastStackState,
@@ -166,7 +151,6 @@ fn toast_stack_host(
                 .on_cancel({
                     let dismiss = dismiss.clone();
                     move || {
-                        // Escape and back dismiss the newest toast.
                         if let Some(row) = shown
                             .get()
                             .iter()

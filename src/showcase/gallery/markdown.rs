@@ -1,8 +1,3 @@
-//! A small Markdown reader for the gallery's renderer: headings, emphasis,
-//! inline code, links, lists, quotes, fenced code, tables and rules. Flat
-//! inlines (no nesting) keep it short; `text_view` is the full renderer.
-
-/// A run of text and how it is set.
 #[derive(Clone, PartialEq, Debug)]
 pub enum Inline {
     Text(String),
@@ -12,7 +7,6 @@ pub enum Inline {
     Link { text: String, url: String },
 }
 
-/// A block of the document.
 #[derive(Clone, PartialEq, Debug)]
 pub enum Block {
     Heading(u8, Vec<Inline>),
@@ -33,16 +27,12 @@ pub enum Block {
     Rule,
 }
 
-/// The text between `open` at the start of `s` and the next `close`, and
-/// the rest after it.
 fn delimited<'a>(s: &'a str, open: &str, close: &str) -> Option<(&'a str, &'a str)> {
     let body = s.strip_prefix(open)?;
     let end = body.find(close)?;
     (end > 0).then(|| (&body[..end], &body[end + close.len()..]))
 }
 
-/// Emphasis between `mark`s at the start of `s`, as CommonMark flanks it:
-/// no space inside either mark, and `_` never inside a word (`snake_case`).
 fn emphasis<'a>(s: &'a str, mark: &str, prev: Option<char>) -> Option<(&'a str, &'a str)> {
     let word = |c: Option<char>| c.is_some_and(char::is_alphanumeric);
     let underscore = mark.starts_with('_');
@@ -63,7 +53,6 @@ fn emphasis<'a>(s: &'a str, mark: &str, prev: Option<char>) -> Option<(&'a str, 
     })
 }
 
-/// The inline runs of one line.
 pub fn inlines(line: &str) -> Vec<Inline> {
     let mut out = Vec::new();
     let mut plain = String::new();
@@ -113,7 +102,6 @@ pub fn inlines(line: &str) -> Vec<Inline> {
     out
 }
 
-/// A list item's text, and whether the list is numbered.
 fn list_item(line: &str) -> Option<(bool, &str)> {
     for bullet in ["- ", "* ", "+ "] {
         if let Some(item) = line.strip_prefix(bullet) {
@@ -138,7 +126,6 @@ fn is_rule(line: &str) -> bool {
     t.len() >= 3 && (t.chars().all(|c| c == '-') || t.chars().all(|c| c == '*'))
 }
 
-/// The blocks of `source`.
 pub fn parse(source: &str) -> Vec<Block> {
     let lines: Vec<&str> = source.lines().collect();
     let mut blocks = Vec::new();

@@ -1,7 +1,3 @@
-//! macOS 12 and iOS 15: whether a Focus (do not disturb) is on, through
-//! Intents' `INFocusStatusCenter`. Read only; asking for access raises the
-//! system's prompt, so it runs only on the user's press.
-
 #[cfg(target_os = "macos")]
 use nsh_platform_macos::objc2::{rc::Retained, runtime::AnyClass};
 #[cfg(target_os = "ios")]
@@ -11,7 +7,6 @@ use objc2_intents::{INFocusStatusAuthorizationStatus as Status, INFocusStatusCen
 use super::FocusAccess;
 
 fn center() -> Option<Retained<INFocusStatusCenter>> {
-    // Older systems lack the class; asking it would abort.
     AnyClass::get(c"INFocusStatusCenter")?;
     // SAFETY: the shared center, a plain class property.
     Some(unsafe { INFocusStatusCenter::defaultCenter() })
@@ -33,7 +28,6 @@ pub(super) fn access() -> FocusAccess {
 pub(super) fn ask() {
     if let Some(center) = center() {
         // SAFETY: the handler may be nil; the page reads the answer back
-        // from `authorizationStatus` on its next tick.
         unsafe { center.requestAuthorizationWithCompletionHandler(None) };
     }
 }

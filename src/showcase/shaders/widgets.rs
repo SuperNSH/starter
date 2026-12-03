@@ -1,18 +1,12 @@
-//! The page's small controls: a quiet action button, a named slider row
-//! and a section card, composed from the ui library and `nsh_base`.
-
 use nsh_core::prelude::*;
 
 use crate::store::locale;
 use crate::ui;
 
-/// A switch row whose label translates; screen readers hear `name`.
 pub(crate) fn switch(name: &'static str, key: &'static str, on: Signal<bool>) -> impl IntoElement {
     ui::controls::switch_row_with(locale::text(key), on, move |next| on.set(next), name)
 }
 
-/// A small outline action; the label is reactive so toggles can name
-/// their state.
 pub(crate) fn action(
     label: impl IntoReactive<SharedString>,
     disabled: impl IntoReactive<bool>,
@@ -28,8 +22,6 @@ pub(crate) fn action(
     )
 }
 
-/// A row: the name, the value as text, and a slider screen readers hear
-/// by its name (whole steps from `min` to `max`).
 pub(crate) fn slider_row(
     name: &'static str,
     key: &'static str,
@@ -51,7 +43,6 @@ pub(crate) fn slider_row(
         .child(ui::controls::slider_named(name, value, min, max))
 }
 
-/// A section: its title and what it shows over a card holding the demo.
 pub(crate) fn section(
     title: impl IntoReactive<SharedString>,
     about: impl IntoReactive<SharedString>,
@@ -66,7 +57,6 @@ pub(crate) fn section(
     )
 }
 
-/// A quiet readout line a test can find by its id.
 pub(crate) fn readout(
     id: &'static str,
     content: impl IntoReactive<SharedString>,

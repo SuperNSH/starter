@@ -1,7 +1,3 @@
-//! The swipe-to-dismiss rows: a horizontal pan bound to `translate_x`,
-//! its end projected to a snap point — open, recovered, or gone. Only `x`
-//! is bound, so a vertical drag stays with the scroll view around the rows.
-
 use nsh_base::theme;
 use nsh_core::{element::LayoutAnimation, prelude::*};
 
@@ -10,14 +6,10 @@ use crate::ui;
 
 use super::{Said, api_line, section, status_line};
 
-/// Where the row springs open to: the Delete underlay's width.
 const OPEN: f32 = 96.0;
-/// A projection past this far dismisses the row outright.
 const FLING_AWAY: f32 = -180.0;
-/// A projection past half the open width snaps open.
 const OPEN_HALF: f32 = -48.0;
 
-/// Where a released row settles.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Settle {
     Dismiss,
@@ -25,8 +17,6 @@ enum Settle {
     Recover,
 }
 
-/// Where a pan that ends with `projected` settles; a pan the system
-/// cancelled always recovers, whatever its fling.
 fn settling(projected: f32, cancelled: bool) -> Settle {
     if cancelled {
         Settle::Recover
@@ -39,14 +29,12 @@ fn settling(projected: f32, cancelled: bool) -> Settle {
     }
 }
 
-/// A row of the list.
 #[derive(Debug, Clone, PartialEq)]
 struct Task {
     id: u32,
     title: &'static str,
 }
 
-/// The list's rows.
 const TASKS: [Task; 4] = [
     Task {
         id: 1,
@@ -66,16 +54,12 @@ const TASKS: [Task; 4] = [
     },
 ];
 
-/// One row: the front card pans; what it projects to decides open,
-/// recovery or dismissal. Its title is its test id, so a step finds one
-/// row.
 fn row(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<Said>>) -> impl IntoElement {
     let x = animated_value(0.0);
     let title = task.title;
     let on_pan_end = {
         let (task, rows, log) = (task.clone(), rows, log);
         move |e: &PanEvent| {
-            // Project where the fling lands, then settle on a snap point.
             let projected = e.value_x.unwrap_or(0.0) + e.velocity_x * 0.2;
             let settle = Spring {
                 velocity: Some(e.velocity_x),
@@ -149,7 +133,6 @@ fn row(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<Said>>) -> impl Into
         )
 }
 
-/// Adds `entry` to the log, latest first, at most three kept.
 fn note(log: Signal<Vec<Said>>, entry: Said) {
     log.update(|log| {
         log.insert(0, entry);
@@ -157,7 +140,6 @@ fn note(log: Signal<Vec<Said>>, entry: Said) {
     });
 }
 
-/// Takes the row out of the data; the removal animates as a layout change.
 fn dismiss(task: Task, rows: Signal<Vec<Task>>, log: Signal<Vec<Said>>) {
     animate_layout(LayoutAnimation::EASE_IN_EASE_OUT);
     rows.update(|rows| rows.retain(|t| t.id != task.id));
@@ -184,7 +166,6 @@ pub(crate) fn swipe_rows() -> impl IntoElement {
                 },
             ))
             .child(when(
-                // The restore is there while any row is missing.
                 move || rows.with(|r| r.len() < TASKS.len()),
                 move || {
                     ui::button::button_with(
@@ -211,7 +192,6 @@ pub(crate) fn swipe_rows() -> impl IntoElement {
     )
 }
 
-/// The log, latest first, on one line, in the app's language.
 fn log_line(log: Signal<Vec<Said>>) -> String {
     if log.with(Vec::is_empty) {
         locale::text("motion.swipe.nothing")()

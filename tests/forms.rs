@@ -1,30 +1,3 @@
-//! The forms feature's tests: every rule quiet until the first submit,
-//! then following edits, the username check's debounce, server errors on their field,
-//! draft autosave and restore, the dirty guard, the keyboard flow and the
-//! settings form's load and save. Everything runs on a manual clock, with
-//! the fake server's latency moved by `run_for`, and no network.
-//!
-//! Break seen — each test was failed once on purpose with the break named
-//! here, then the code restored:
-//!
-//! | test | break seen |
-//! |---|---|
-//! | `the_birth_date_sheet_spans_the_phone_screen` | `pickers.rs`: `popup_style` kept the 320 pt popup width on touch screens |
-//! | `errors_wait_for_submit_then_follow_edits` | `SubmitRule::check` registered its rule with `.rule` (change and blur too) |
-//! | `a_failed_submit_scrolls_the_first_failing_row_into_view` | `fields.rs`: `RowReveal::provide` registered no `on_submit_invalid` hook |
-//! | `the_username_check_debounces_and_drops_stale_answers` | `USERNAME_DEBOUNCE` raised to 10 s |
-//! | `a_taken_username_reports_after_the_check` | `username_taken` answered false always — a mutation shared with the next test; each was seen failing under it |
-//! | `a_taken_answer_shows_while_the_field_keeps_focus` | the shared mutation above, and on its own: the hint fell back to "Available" instead of the mirrored answer |
-//! | `submitting_focuses_the_first_invalid_field` | the submit button's `on_press` did nothing |
-//! | `a_server_error_lands_on_its_field_and_clears_on_edit` | the rejected code returned `SubmitError::form`, not `::field` |
-//! | `submitting_creates_the_account` | `fake_server` always returned `Err`; the draft left after success |
-//! | `a_reverted_edit_rewrites_the_draft` | the autosave skipped a clean form |
-//! | `the_draft_autosaves_and_restores` | three, one per assertion: the draft restore skipped (fresh-app email empty); `from_draft` misread the stored date format, so the restored trigger stayed empty while the stored JSON still held `2026-10-14`; `password` kept in the draft (exclusion assertion) |
-//! | `the_seeded_draft_restores_the_pickers` | `from_draft` left both pickers empty (the seeded restore was skipped) |
-//! | `the_dirty_guard_blocks_back_until_discarded` | `pop_on_back(true)` constant |
-//! | `settings_loads_saves_and_guards` | the settings `form.load` skipped |
-//! | `a_failed_settings_save_does_not_say_saved` | Saved read the attempt count |
-
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
@@ -34,7 +7,6 @@ use nsh_engine::{Clock, EngineConfig, Root};
 use nsh_starter::showcase::forms::forms_page;
 use nsh_testing::{DialogAnswer, Headless, MemoryStorage};
 
-/// A wall time inside the calendar's range, for the date picker.
 fn now() -> SystemTime {
     SystemTime::UNIX_EPOCH + Duration::from_secs(1_793_188_800)
 }
@@ -44,8 +16,6 @@ const SETTINGS_KEY: &str = "forms.settings";
 const USERNAME_ANSWER: Duration = Duration::from_millis(750);
 const SERVER_ANSWER: Duration = Duration::from_millis(900);
 
-/// What the shell will mount: the feature's page inside a stack, over a
-/// home page, so a back press past the feature pops the outer page.
 #[derive(Debug, Clone, PartialEq)]
 enum Route {
     Home,
@@ -81,13 +51,11 @@ fn start(storage: Arc<MemoryStorage>) -> Headless {
         ..EngineConfig::new(Root::of::<Harness>())
     };
     let mut app = Headless::start(config).unwrap();
-    // `start` can return before the first frame; wait for something first.
     app.first_render().unwrap();
     app.wait_for("Create account").unwrap();
     app
 }
 
-/// A fresh app whose mount batches reach `observe` before the first render.
 fn start_observing(
     storage: Arc<MemoryStorage>,
     observe: impl FnMut(&str, &nsh_core::MountBatch) + Send + 'static,
@@ -112,8 +80,6 @@ fn seeded_storage(entries: &[(&str, &str)]) -> Arc<MemoryStorage> {
     )
 }
 
-/// Fills every required field validly, with `code` as the verification
-/// code, and lets the username check land.
 fn fill_valid(app: &mut Headless, code: &str) {
     app.press("text:Pick a date").unwrap();
     app.press("label:2026-10-14").unwrap();
@@ -127,8 +93,6 @@ fn fill_valid(app: &mut Headless, code: &str) {
     app.press("text:Pro").unwrap();
     app.press("text:I accept the terms").unwrap();
     app.type_text("id:signup-code", code).unwrap();
-    // The one-time code's field holds the focus and the headless driver
-    // keeps delivering presses to it; a normal field takes it back.
     app.clear("id:signup-email").unwrap();
     app.type_text("id:signup-email", "ada@example.com").unwrap();
 }
@@ -137,8 +101,6 @@ fn fill_valid(app: &mut Headless, code: &str) {
 fn the_birth_date_calendar_names_its_weekdays() {
     let mut app = start(seeded_storage(&[]));
     app.press("text:Pick a date").unwrap();
-    // The calendar's weekday cells are numbers (0 is Sunday); they must
-    // read as names, as in the gallery's pickers.
     app.wait_for("text:Mo").unwrap();
     app.wait_for("text:Sa").unwrap();
 }
@@ -148,8 +110,6 @@ fn the_birth_date_sheet_spans_the_phone_screen() {
     let mut app = start(seeded_storage(&[]));
     app.press("text:Pick a date").unwrap();
     app.wait_for("text:Mo").unwrap();
-    // On a phone the calendar is a sheet at the bottom: some view around
-    // the weekday cell is as wide as the screen yet shorter than it.
     let nodes = app.screen().layout_nodes();
     let screen = nodes
         .iter()
@@ -179,7 +139,6 @@ fn the_birth_date_sheet_spans_the_phone_screen() {
 fn errors_wait_for_submit_then_follow_edits() {
     let mut app = start(seeded_storage(&[]));
     app.type_text("id:signup-email", "not-an-email").unwrap();
-    // Leaving the field is not a reason to scold: only a submit is.
     app.type_text("id:signup-password", "correct horse")
         .unwrap();
     assert!(
@@ -188,7 +147,6 @@ fn errors_wait_for_submit_then_follow_edits() {
     );
     app.press("text:Create account").unwrap();
     app.wait_for("That is not an email").unwrap();
-    // After a submit the rule follows each edit.
     app.clear("id:signup-email").unwrap();
     app.type_text("id:signup-email", "ada@example.com").unwrap();
     app.wait_for_gone("That is not an email", Duration::from_secs(1))
@@ -217,8 +175,6 @@ fn a_failed_submit_scrolls_the_first_failing_row_into_view() {
     let mut app = start(seeded_storage(&[]));
     app.wait_for("id:signup-email").unwrap();
     let before = scroll_tos(app.screen());
-    // The empty form fails; the focus reveal alone would leave the
-    // Email label under the header, so the page scrolls the row itself.
     app.press("text:Create account").unwrap();
     app.wait_until(
         "the page scrolled to the failing row",
@@ -228,7 +184,6 @@ fn a_failed_submit_scrolls_the_first_failing_row_into_view() {
     .unwrap();
 }
 
-/// How many `ScrollTo` commands the app has sent so far.
 fn scroll_tos(screen: &nsh_testing::Screen) -> usize {
     screen
         .commands()
@@ -246,7 +201,6 @@ fn the_username_check_debounces_and_drops_stale_answers() {
         !app.shows("That username is taken"),
         "the check answered before its debounce and latency"
     );
-    // A newer edit drops the older answer, which never lands.
     app.clear("id:signup-username").unwrap();
     app.type_text("id:signup-username", "ada2").unwrap();
     app.run_for(USERNAME_ANSWER).unwrap();
@@ -260,14 +214,11 @@ fn a_taken_username_reports_after_the_check() {
     app.type_text("id:signup-username", "grace").unwrap();
     app.wait_for("Checking…").unwrap();
     app.run_for(USERNAME_ANSWER).unwrap();
-    // The live hint answers as the user types; no submit needed.
     app.wait_for("That username is taken").unwrap();
 }
 
 #[test]
 fn submitting_focuses_the_first_invalid_field() {
-    // Inputs are not press targets, so the email input is known by the
-    // mount item its placeholder names, watched from the first render.
     let email: Arc<Mutex<Option<nsh_core::NodeId>>> = Arc::new(Mutex::new(None));
     let seen = email.clone();
     let mut app = start_observing(seeded_storage(&[]), move |_, batch| {
@@ -300,8 +251,6 @@ fn submitting_focuses_the_first_invalid_field() {
 fn a_taken_answer_shows_while_the_field_keeps_focus() {
     let mut app = start(seeded_storage(&[]));
     app.type_text("id:signup-username", "grace").unwrap();
-    // The raw answer lands while the field still holds the focus; the
-    // field's own error waits for blur, the hint must not say Available.
     app.wait_for("That username is taken").unwrap();
     assert!(
         !app.shows("Available"),
@@ -319,7 +268,6 @@ fn a_server_error_lands_on_its_field_and_clears_on_edit() {
     app.run_for(SERVER_ANSWER).unwrap();
     app.wait_for("That code was rejected. Any six digits work except 000000.")
         .unwrap();
-    // Editing the field clears what the server gave it.
     app.clear("id:signup-code").unwrap();
     app.type_text("id:signup-code", "123456").unwrap();
     app.wait_for_gone(
@@ -338,7 +286,6 @@ fn submitting_creates_the_account() {
     app.press("text:Create account").unwrap();
     app.run_for(SERVER_ANSWER).unwrap();
     app.wait_for("Account created for ada@example.com").unwrap();
-    // The account is made: its draft goes.
     assert!(
         !storage.entries().contains_key(DRAFT_KEY),
         "the draft outlived the account it made"
@@ -361,7 +308,6 @@ fn a_reverted_edit_rewrites_the_draft() {
     .unwrap();
 }
 
-/// A draft with the date and time filled, for the picker round-trip.
 const SEEDED_DRAFT: &str = r#"{"email":"","username":"","phone":"","referral":"","birth_date":"2011-11-11","meeting_time":"09:30","region":null,"interests":[],"plan":null,"terms":false,"newsletter":false,"age":21.0,"favorite_color":"","budget":null,"bio":""}"#;
 
 #[test]
@@ -388,7 +334,6 @@ fn the_draft_autosaves_and_restores() {
                 .is_some_and(|json| json.contains("ada@example.com") && json.contains("2026-10-14"))
         })
         .unwrap();
-        // Credentials are not a draft's business.
         let json = storage.entries().get(DRAFT_KEY).cloned().unwrap();
         assert!(
             !json.contains("correct horse"),
@@ -442,7 +387,6 @@ fn the_dirty_guard_blocks_back_until_discarded() {
         "discard left a draft behind: {:?}",
         storage.entries().get(DRAFT_KEY)
     );
-    // Clean now, the same back pops, and the feature's stack empties.
     app.back().unwrap();
     app.wait_for_gone("Create account", Duration::from_secs(2))
         .unwrap();
@@ -485,7 +429,6 @@ fn settings_loads_saves_and_guards() {
         json.contains("Ada Lovelace"),
         "the save did not reach storage: {json}"
     );
-    // Saved, so back pops without asking; then a dirty guard asks.
     app.type_text("id:settings-name", "Ada K").unwrap();
     app.on_dialog(|dialog| {
         assert_eq!(dialog.title.as_deref(), Some("Discard your changes?"));

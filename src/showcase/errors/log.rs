@@ -1,6 +1,3 @@
-//! The playground's error log: every error a section raised, newest
-//! first, with the surface that showed it.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -11,21 +8,17 @@ use crate::ui::{
     text,
 };
 
-/// The most entries kept; older ones drop.
 const KEEP: usize = 50;
 
-/// One raised error.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
     pub id: u64,
     pub at_ms: f64,
     pub code: SharedString,
     pub message: SharedString,
-    /// The surface that handled it: "Banner", "Toast", "Inline"...
     pub surface: &'static str,
 }
 
-/// The log, newest first; a `Copy` handle the sections write through.
 #[derive(Clone, Copy)]
 pub struct Log {
     entries: Signal<Vec<Entry>>,
@@ -40,7 +33,6 @@ impl Log {
         }
     }
 
-    /// Records an error that `surface` handled.
     pub fn record(
         &self,
         code: impl Into<SharedString>,
@@ -69,7 +61,6 @@ impl Log {
     }
 }
 
-/// The log's list and its Clear.
 pub fn log_view(log: Log) -> impl IntoElement {
     let empty = move || log.entries.with(Vec::is_empty);
     view()
@@ -139,7 +130,6 @@ fn row(entry: ReadSignal<Entry>) -> impl IntoElement {
         ))
 }
 
-/// A surface's name as the log's badge shows it, in the app's language.
 fn surface_label(surface: &'static str) -> impl Fn() -> String {
     let key = match surface {
         "Banner" => Some("errors.surface.banner"),

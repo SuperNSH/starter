@@ -8,15 +8,12 @@ use crate::field::{Access, AnyField, Field, Locate, access, access_opt};
 use crate::form::Form;
 use crate::validation::{Event, ValidationCause};
 
-/// The keys of an array's rows, in row order. A key stays with its row through
-/// moves and removals, so a row's field keeps pointing at that row.
 #[derive(Clone, Default)]
 struct Rows {
     keys: Vec<u64>,
     next: u64,
 }
 
-/// Brings the keys to `len` rows, minting keys for new rows and dropping the rest.
 fn sync_keys(rows: &mut Rows, len: usize) {
     while rows.keys.len() < len {
         let fresh = rows.next;
@@ -26,8 +23,6 @@ fn sync_keys(rows: &mut Rows, len: usize) {
     rows.keys.truncate(len);
 }
 
-/// The row count of a list, watched by the array's shape signal. It takes the field's own
-/// type, `Vec<I>`, because the field stores it as a plain function pointer.
 #[allow(clippy::ptr_arg)]
 fn vec_len<I>(items: &Vec<I>) -> usize {
     items.len()
@@ -45,7 +40,6 @@ fn move_index(row: usize, from: usize, to: usize) -> usize {
     }
 }
 
-/// A list field: a `Vec` of rows, with keyed rows and array operations. `Copy`.
 pub struct FieldArray<H: 'static, I: 'static> {
     field: Field<H, Vec<I>>,
     rows: Stored<Rows>,
@@ -67,7 +61,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         }
     }
 
-    /// The number of rows. Tracked.
     pub fn len(&self) -> usize {
         self.field.track_shape();
         let len = self.field.with_value_untracked(|items| items.len());
@@ -75,19 +68,16 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         len
     }
 
-    /// Whether there are no rows. Tracked.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
-    /// The rows' keys, in row order. A key stays with its row through moves and removals. Tracked.
     pub fn keys(&self) -> Vec<u64> {
         let len = self.len();
         self.sync_rows(len);
         self.rows.get().keys
     }
 
-    /// The rows. Tracked.
     pub fn items(&self) -> Vec<I> {
         self.field.value()
     }
@@ -104,14 +94,10 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         })
     }
 
-    /// A field for the whole row at `index`. Its key is fixed when it is made, so it
-    /// still points at its row after a move or a removal. Panics when `index` is out of range.
     pub fn item_field(&self, index: usize) -> Field<H, I> {
         self.row_field(index, None, |item: &I| item, |item: &mut I| item)
     }
 
-    /// A field for one part of the row at `index`, such as its `name`. `name` is the
-    /// path segment the part is named by in the form.
     pub fn field_of<T>(
         &self,
         index: usize,
@@ -164,7 +150,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         self.field.form.register(row_access, locate, None)
     }
 
-    /// Appends a row. The row's fields start untouched.
     pub fn push_value(&self, value: I) {
         let before = self.len();
         self.field.update_value(|items| items.push(value));
@@ -174,7 +159,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         self.changed_at(before);
     }
 
-    /// Inserts a row at `index`, moving the rows from `index` on down by one.
     pub fn insert_value(&self, index: usize, value: I) {
         let len = self.len();
         let index = index.min(len);
@@ -186,7 +170,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         self.changed_at(index);
     }
 
-    /// Replaces the row at `index`. Does nothing when `index` is out of range.
     pub fn replace_value(&self, index: usize, value: I) {
         if index >= self.len() {
             return;
@@ -195,7 +178,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         self.changed_at(index);
     }
 
-    /// Removes the row at `index`. Does nothing when `index` is out of range.
     pub fn remove_value(&self, index: usize) {
         let len = self.len();
         if index >= len {
@@ -216,7 +198,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         self.changed_at(index);
     }
 
-    /// Swaps two rows. Does nothing when either index is out of range.
     pub fn swap_values(&self, a: usize, b: usize) {
         let len = self.len();
         if a >= len || b >= len || a == b {
@@ -237,7 +218,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         self.changed_at(a.min(b));
     }
 
-    /// Moves the row at `from` to `to`, shifting the rows in between. Does nothing when either index is out of range.
     pub fn move_value(&self, from: usize, to: usize) {
         let len = self.len();
         if from >= len || to >= len || from == to {
@@ -256,7 +236,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         self.changed_at(from.min(to));
     }
 
-    /// Removes every row.
     pub fn clear_values(&self) {
         self.remap(|_| None);
         self.rows.with(|rows| rows.keys.clear());
@@ -265,7 +244,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         self.changed_at(0);
     }
 
-    /// Validates the rows from `index` on, for `cause`. Rows that were never touched are skipped.
     pub fn validate_from(&self, index: usize, cause: ValidationCause) {
         let mut rows = self.field.form.rows_from(&self.field.path(), index);
         rows.retain(|row| row.entry().touched);
@@ -279,12 +257,10 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
         self.field.form.remap_rows(&prefix, remap);
     }
 
-    /// Brings the keys' subscribers up to date after the rows were reordered or resized.
     fn reshape(&self) {
         self.field.bump_shape();
     }
 
-    /// Notifies the array of a change that began at row `from`, and revalidates the touched rows from there on.
     fn changed_at(&self, from: usize) {
         let prefix = self.field.path();
         let mut rows: Vec<Rc<dyn AnyField<H>>> = self.field.form.rows_from(&prefix, from);
@@ -294,7 +270,6 @@ impl<H: Clone + PartialEq + 'static, I: Clone + PartialEq + 'static> FieldArray<
 }
 
 impl<H: Clone + PartialEq + 'static> Form<H> {
-    /// Registers a list field. Prefer the [`crate::array_field!`] macro, which writes this call.
     pub fn array_field<I, G, M>(
         &self,
         path: &[&'static str],

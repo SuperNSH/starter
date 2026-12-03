@@ -1,6 +1,3 @@
-//! The OAuth 2 / OIDC wire formats, as pure functions: the discovery
-//! document, the callback URL, token and user-info responses.
-
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use serde::Deserialize;
@@ -9,20 +6,14 @@ use serde_json::Value;
 use super::super::{AuthUser, ProviderId, SecretString, TokenSet};
 use crate::error::AppError;
 
-/// Where a provider's OAuth calls go.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Endpoints {
-    /// The browser's sign-in page.
     pub authorize: String,
-    /// Codes and refresh tokens are traded here.
     pub token: String,
-    /// Says whom an access token belongs to.
     pub userinfo: Option<String>,
-    /// RFC 7009 revocation.
     pub revoke: Option<String>,
 }
 
-/// `issuer`'s discovery document address (OIDC Discovery 4).
 pub fn discovery_url(issuer: &str) -> String {
     format!(
         "{}/.well-known/openid-configuration",
@@ -30,7 +21,6 @@ pub fn discovery_url(issuer: &str) -> String {
     )
 }
 
-/// The endpoints of a discovery document, which must name `issuer`.
 pub fn parse_discovery(body: &[u8], issuer: &str) -> Result<Endpoints, AppError> {
     #[derive(Deserialize)]
     struct Document {
@@ -62,7 +52,6 @@ pub fn parse_discovery(body: &[u8], issuer: &str) -> Result<Endpoints, AppError>
     })
 }
 
-/// A form body (`application/x-www-form-urlencoded`).
 pub fn form(pairs: &[(&str, &str)]) -> Vec<u8> {
     url::form_urlencoded::Serializer::new(String::new())
         .extend_pairs(pairs)
@@ -70,9 +59,6 @@ pub fn form(pairs: &[(&str, &str)]) -> Vec<u8> {
         .into_bytes()
 }
 
-/// The code of the callback `url` for a request with `redirect_uri` and
-/// `state`: `state_mismatch` when its state is not exactly the request's,
-/// `denied` when the provider refused.
 pub fn parse_callback(
     url: &str,
     redirect_uri: &str,
@@ -109,9 +95,6 @@ pub fn parse_callback(
         .ok_or_else(invalid)
 }
 
-/// The tokens of a token-endpoint response (RFC 6749 5.1, 5.2) at `now`.
-/// Some providers (GitHub) answer an error with status 200, so the body
-/// decides.
 pub fn parse_token(body: &[u8], provider: ProviderId, now: i64) -> Result<TokenSet, AppError> {
     #[derive(Deserialize)]
     struct Response {
@@ -146,8 +129,6 @@ pub fn parse_token(body: &[u8], provider: ProviderId, now: i64) -> Result<TokenS
     })
 }
 
-/// The user of a user-info response: OIDC's (`sub`, `email`, `name`) or
-/// GitHub's (`id`, `login`, `email`, `name`).
 pub fn parse_user(body: &[u8]) -> Result<AuthUser, AppError> {
     let json: Value = serde_json::from_slice(body).map_err(|error| {
         AppError::new("userinfo", "The provider's user could not be read").detail(error.to_string())
@@ -155,8 +136,6 @@ pub fn parse_user(body: &[u8]) -> Result<AuthUser, AppError> {
     user_from_claims(&json).ok_or_else(|| AppError::new("userinfo", "The provider named no user"))
 }
 
-/// The user an ID token's claims name. Its signature is not checked: it
-/// came straight from the token endpoint over TLS (OIDC Core 3.1.3.7).
 pub fn parse_id_token(jwt: &str) -> Option<AuthUser> {
     let claims = jwt.split('.').nth(1)?;
     let bytes = URL_SAFE_NO_PAD.decode(claims.trim_end_matches('=')).ok()?;
@@ -188,7 +167,6 @@ mod tests {
 
     const REDIRECT: &str = "nsh-starter://auth/callback";
 
-    // Break seen: comparing only the state's presence accepted any state.
     #[test]
     fn a_callback_with_another_state_is_refused() {
         let state = SecretString::new("expected-state");

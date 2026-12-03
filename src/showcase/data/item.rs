@@ -1,6 +1,3 @@
-//! The post detail: the post, its author, its comments, an optimistic like
-//! with rollback and a comment form on `nsh-form`, on a tracked query key.
-
 use std::time::Duration;
 
 use nsh_base::{button, theme};
@@ -18,14 +15,11 @@ use crate::services::fake_api::{self, ApiError, Comment, Post};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// One comment draft: what the form holds.
 #[derive(Clone, Default, PartialEq)]
 struct CommentDraft {
     body: String,
 }
 
-/// The detail's like write: optimistic through the query's `set_data`, with
-/// `rollback` and a feed edit if the fake API rejects it.
 fn detail_like(
     post_query: Query<Post, ApiError>,
 ) -> nsh_query::Mutation<LikeInput, Post, ApiError> {
@@ -58,13 +52,7 @@ fn detail_like(
     )
 }
 
-/// The detail page's content: the post card, its comments and the comment
-/// form. `with_back` adds the bar the feed's internal presentation closes
-/// the detail with.
 pub fn post_detail(id: u64, with_back: bool) -> impl IntoElement {
-    // The key follows this signal. The page is built with the presented id,
-    // and everything that names a post reads it, so re-keying the page
-    // fetches and invalidates the right post.
     let current = signal(id);
     let post_query = use_query_by::<Post, ApiError, _, _, _>(
         move || post_key(current.get()),
@@ -115,21 +103,17 @@ pub fn post_detail(id: u64, with_back: bool) -> impl IntoElement {
     );
     let like = detail_like(post_query);
     let add_comment = use_mutation_with::<String, Comment, ApiError, _, _>(
-        MutationOptions::new()
-            // The prefix form cannot follow the tracked key, so the success
-            // hook invalidates the presented post's two queries itself.
-            .on_success(move |_comment: &Comment, _body: &String| {
-                let id = current.get_untracked();
-                let client = query_client();
-                client.invalidate(post_key(id));
-                client.invalidate(comments_key(id));
-            }),
+        MutationOptions::new().on_success(move |_comment: &Comment, _body: &String| {
+            let id = current.get_untracked();
+            let client = query_client();
+            client.invalidate(post_key(id));
+            client.invalidate(comments_key(id));
+        }),
         move |body: String, _signal| {
             let id = current.get_untracked();
             async move { fake_api::add_comment(id, body).await }
         },
     );
-    // What the detail loads is server truth for the feed's row too.
     effect(move || {
         if let Some(post) = post_query.data() {
             apply_comment_count(post.id, post.comments);
@@ -141,7 +125,6 @@ pub fn post_detail(id: u64, with_back: bool) -> impl IntoElement {
         required(value, values).map(|_| locale::text("data.comment_required")())
     });
     let comments = computed(move || comments_query.data().unwrap_or_default());
-    // Empty only once an answer says so, not while loading or after an error.
     let none = computed(move || comments_query.data().is_some_and(|c| c.is_empty()));
     let like_post = move || {
         let liked = post_query.data().map(|post| post.liked).unwrap_or(false);
@@ -177,9 +160,6 @@ pub fn post_detail(id: u64, with_back: bool) -> impl IntoElement {
                     .py_2()
                     .gap_1()
                     .child(
-                        // A chevron, not the word "Back": the shell's page
-                        // header has its own Back, and test selectors must
-                        // tell the two apart.
                         button()
                             .accessibility_label("Back to feed")
                             .on_press(move |_: &()| super::close_post())
@@ -203,8 +183,6 @@ pub fn post_detail(id: u64, with_back: bool) -> impl IntoElement {
     }
 }
 
-/// The post card: title, author, body, the like control and how fresh the
-/// answer is.
 fn post_card(
     id: u64,
     post_query: Query<Post, ApiError>,
@@ -331,7 +309,6 @@ fn post_card(
         ))
 }
 
-/// The comments of the post, oldest first.
 fn comments_section(comments: Memo<Vec<Comment>>, none: Memo<bool>) -> impl IntoElement {
     view()
         .gap_2()
@@ -378,8 +355,6 @@ fn comments_section(comments: Memo<Vec<Comment>>, none: Memo<bool>) -> impl Into
         ))
 }
 
-/// The comment form: one body field on `nsh-form`, posted through the
-/// mutation whose success invalidates the detail queries.
 fn comment_form(
     form: nsh_form::Form<CommentDraft>,
     body: nsh_form::Field<CommentDraft, String>,
@@ -426,7 +401,6 @@ fn comment_form(
             crate::ui::button::ButtonVariant::Primary,
             crate::ui::button::ButtonSize::Medium,
             move || form.is_submitting(),
-            // A stable name while the label alternates with "Posting…".
             Some("Post"),
             move || {
                 form.submit(move |values: CommentDraft| async move {

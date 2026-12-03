@@ -1,11 +1,6 @@
-//! The sheet: supplementary work on an edge panel, over a backdrop; on
-//! phones the same structure is the bottom sheet.
-
 use nsh_base::{SheetEvent, sheet, theme};
 use nsh_core::prelude::*;
 
-/// A panel sliding from `side`, shown while `open`; its dismissal (a
-/// backdrop press, Escape, back, a swipe) writes `open` back.
 pub fn sheet_of(
     open: Signal<bool>,
     side: Placement,
@@ -20,8 +15,6 @@ pub fn sheet_of(
         })
         .side(side)
         .popup_style(move |s| {
-            // A side panel is 320 wide and full height; a top or bottom
-            // sheet spans the width and hugs its content.
             let mut s = if matches!(side, Placement::Left | Placement::Right) {
                 s.w(px(320.0)).max_w(px(320.0)).h_full()
             } else {
@@ -31,8 +24,6 @@ pub fn sheet_of(
                 .bg(move || theme().card)
                 .text_color(move || theme().card_foreground)
                 .shadow_lg();
-            // The corners open toward the screen edge the panel slides
-            // from; the radius is a constant of the sheet family.
             if side == Placement::Right {
                 s = s.rounded_l(px(12.0));
             }
@@ -53,7 +44,6 @@ pub fn sheet_of(
                 .w_full()
                 .flex_col()
                 .gap_3()
-                // The inset plus 16 on every edge: a later `p_4` would drop the inset.
                 .pt_safe_area_plus(px(16.0))
                 .pr_safe_area_plus(px(16.0))
                 .pb_safe_area_plus(px(16.0))

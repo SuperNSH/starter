@@ -1,11 +1,3 @@
-//! The board element: the canvas that draws the frame memo, and its input.
-//! A drag on a note moves the selection, on the empty board pans (or, in
-//! Select mode or with Shift, drags out a selection box); a tap selects,
-//! a double tap adds a note. The wheel pans, and zooms about the pointer
-//! for a mouse wheel or with Control / Command; a touchpad pinch zooms
-//! about its position, a touchscreen pinch about the center. Focused, the
-//! board takes its keys.
-
 use std::sync::Arc;
 
 use nsh_base::theme;
@@ -15,8 +7,6 @@ use super::perf::Frame;
 use super::state::{Stage, Tool};
 use super::viewport::Rect;
 
-/// The keys the focused board keeps from the platform (arrows would
-/// otherwise move the focus or scroll).
 const KEYS: [&str; 13] = [
     "plus",
     "minus",
@@ -33,7 +23,6 @@ const KEYS: [&str; 13] = [
     "shift+minus",
 ];
 
-/// What the finger that went down is doing.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Drag {
     Idle,
@@ -46,11 +35,9 @@ fn at(p: Point<Points>) -> (f32, f32) {
     (p.x.0, p.y.0)
 }
 
-/// The board canvas over `frames`, wired to `stage`.
 pub(crate) fn board(stage: Stage, frames: Memo<Frame>) -> impl IntoElement {
     let drag = stored(Drag::Idle);
     let last = stored((0.0_f32, 0.0_f32));
-    // A press after a gesture that already selected or moved is not a tap.
     let pressed_by_gesture = stored(false);
     let pinching = stored(false);
     let wave = animated_value(1.0);
@@ -88,8 +75,6 @@ pub(crate) fn board(stage: Stage, frames: Memo<Frame>) -> impl IntoElement {
             let hit = stage.board.with_untracked(|b| b.hit(w));
             let shift = e.modifiers.shift;
             let next = match hit {
-                // A note already selected keeps the selection for a drag;
-                // a click without a drag then narrows it to that note.
                 Some(id) => {
                     if !stage.selection.with_untracked(|s| s.contains(&id)) {
                         stage.tap(w, shift);
@@ -130,8 +115,6 @@ pub(crate) fn board(stage: Stage, frames: Memo<Frame>) -> impl IntoElement {
             stage.band.set(None);
             drag.replace(Drag::Idle);
         })
-        // Every press starts clean; a gesture between its down and the
-        // press itself marks it as no tap.
         .on_press_down(move |_: &PressEvent| {
             pressed_by_gesture.replace(false);
         })
@@ -154,8 +137,6 @@ pub(crate) fn board(stage: Stage, frames: Memo<Frame>) -> impl IntoElement {
             }
         })
         .on_pinch(move |e: &PinchEvent| stage.zoom_at(at(e.position), 1.0 + e.delta.0))
-        // A touchscreen pinch scales the board natively while the fingers
-        // are down; its end folds the scale into the camera.
         .pinch_value(&wave)
         .bind_scale(&wave)
         .on_pinch_start(move |_: &GestureEvent| {
@@ -173,17 +154,14 @@ pub(crate) fn board(stage: Stage, frames: Memo<Frame>) -> impl IntoElement {
         })
 }
 
-/// What a wheel turn does to the camera.
 #[derive(Debug, PartialEq)]
 enum Wheel {
     Zoom(f32),
     Pan((f32, f32)),
 }
 
-/// Points a mouse wheel's notch pans by.
 const LINE: f32 = 40.0;
 
-/// Ctrl or ⌘ zooms (a notch a tenth); otherwise the wheel pans, as the hint says.
 fn wheel(delta: WheelDelta, zoom_key: bool) -> Wheel {
     match delta {
         WheelDelta::Lines(d) if zoom_key => Wheel::Zoom(1.1_f32.powf(-d.y)),

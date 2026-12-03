@@ -1,11 +1,4 @@
-//! The clip player's state: the playhead, the selection and loop, and the
-//! window of the clip the waveform shows. Plain data; time moves through
-//! [`Transport::advance`], called from the app clock, and
-//! [`Transport::follow`], when the speaker reports where it is.
-
-/// The furthest the waveform zooms in, as a multiple of the whole clip.
 pub const MAX_ZOOM: f64 = 64.0;
-/// A selection shorter than this is a tap, not a region.
 const MIN_SELECTION: f64 = 0.02;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -17,8 +10,6 @@ pub struct Transport {
     pub looping: bool,
     pub zoom: f64,
     pub view_start: f64,
-    /// Counts the playhead's jumps (seek, stop, a loop's wrap), which the
-    /// speaker follows with a seek of its own.
     pub cue: u32,
 }
 
@@ -36,7 +27,6 @@ impl Transport {
         }
     }
 
-    /// The loop's bounds when looping is on.
     fn loop_region(&self) -> Option<(f64, f64)> {
         self.selection.filter(|_| self.looping)
     }
@@ -71,7 +61,6 @@ impl Transport {
         self.cue = self.cue.wrapping_add(1);
     }
 
-    /// The speaker is at `t`: the playhead goes there without a jump.
     pub fn follow(&mut self, t: f64) {
         if self.playing {
             self.position = t.clamp(0.0, self.duration);
@@ -79,7 +68,6 @@ impl Transport {
         }
     }
 
-    /// The speaker played to the clip's end.
     pub fn ended(&mut self) {
         if self.playing && self.loop_region().is_none() {
             self.position = self.duration;
@@ -95,7 +83,6 @@ impl Transport {
         }
     }
 
-    /// Stops and returns to the loop's start, or the clip's.
     pub fn stop(&mut self) {
         self.playing = false;
         self.jump_to(self.loop_region().map_or(0.0, |(a, _)| a));
@@ -106,7 +93,6 @@ impl Transport {
         self.jump_to(t.clamp(0.0, self.duration));
     }
 
-    /// A region between two times, in either order; too short clears it.
     pub fn select(&mut self, a: f64, b: f64) {
         let (a, b) = (a.min(b).max(0.0), a.max(b).min(self.duration));
         if b - a < MIN_SELECTION {
@@ -129,8 +115,6 @@ impl Transport {
         self.duration / self.zoom
     }
 
-    /// Zooms by `factor`, keeping the time at `anchor` where it is on
-    /// screen.
     pub fn zoom_by(&mut self, factor: f64, anchor: f64) {
         let fraction = (anchor - self.view_start) / self.visible();
         self.zoom = (self.zoom * factor).clamp(1.0, MAX_ZOOM);
@@ -153,7 +137,6 @@ impl Transport {
         self.view_start = start.clamp(0.0, (self.duration - self.visible()).max(0.0));
     }
 
-    /// While playing, pages the window on when the playhead leaves it.
     fn follow_view(&mut self) {
         let end = self.view_start + self.visible();
         if self.position < self.view_start || self.position > end {
@@ -161,19 +144,16 @@ impl Transport {
         }
     }
 
-    /// The time under `x` of a waveform `width` wide.
     pub fn time_at(&self, x: f32, width: f32) -> f64 {
         let f = (x / width.max(1.0)).clamp(0.0, 1.0) as f64;
         self.view_start + f * self.visible()
     }
 
-    /// Where `t` falls on a waveform `width` wide (may be off either edge).
     pub fn x_of(&self, t: f64, width: f32) -> f32 {
         ((t - self.view_start) / self.visible()) as f32 * width
     }
 }
 
-/// `s.cc` seconds, or `m:ss.cc` past a minute.
 pub fn format_seconds(t: f64) -> String {
     let cs = (t * 100.0).round() as u64;
     let (m, s, c) = (cs / 6000, cs / 100 % 60, cs % 100);

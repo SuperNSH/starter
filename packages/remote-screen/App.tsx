@@ -1,5 +1,3 @@
-// The remote screen package: a dashboard over `nsh-query` and a small form
-// over `nsh-form`, published as a signed package (scripts/delivery.sh).
 import { Scroll, View, mount } from "nsh";
 import { QueryClient, QueryClientProvider } from "nsh-query";
 import { Dashboard } from "./src/Dashboard";

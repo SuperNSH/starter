@@ -1,11 +1,5 @@
-//! The system's surfaces and buttons on them: glass buttons and bars, the
-//! window's own materials, the toolbar icon button and the alert.
-
 use super::*;
 
-/// A Liquid Glass button: `NSBezelStyleGlass` on macOS 26 and later, the
-/// glass button configuration on iOS 26 and later (`prominent`: tinted
-/// with the accent). Older systems draw their plain bezel.
 pub fn native_glass_button(
     title: &'static str,
     symbol: Option<&'static str>,
@@ -38,10 +32,6 @@ pub fn native_glass_button(
         .into_element()
 }
 
-/// A toolbar icon button: an image-only system button drawing SF Symbol
-/// `symbol` (Liquid Glass on macOS 26 and iOS 26, borderless before),
-/// named `label` for VoiceOver and its tooltip. Elsewhere the app's icon
-/// button drawing `svg`.
 pub fn native_icon_button(
     symbol: &'static str,
     svg: &'static str,
@@ -64,10 +54,6 @@ pub fn native_icon_button(
         .into_element()
 }
 
-/// The system's window material behind a bar (`material`: "titlebar",
-/// "header", "sidebar" or "window"), blending with what is behind the
-/// window as AppKit's own bars do; an absolutely placed layer filling its
-/// parent. `None` where AppKit does not draw it: the bar keeps its fill.
 pub fn native_material(material: &'static str) -> Option<AnyElement> {
     if !on_macos() {
         return None;
@@ -84,9 +70,6 @@ pub fn native_material(material: &'static str) -> Option<AnyElement> {
     )
 }
 
-/// A floating toolbar of SF Symbol buttons on one Liquid Glass pill:
-/// `NSGlassEffectView`, `UIGlassEffect` (`clear`: the clear glass, for
-/// busy backgrounds). Elsewhere the app's ghost buttons, named `labels`.
 pub fn native_glass_bar(
     symbols: &'static [&'static str],
     labels: &'static [&'static str],
@@ -101,8 +84,6 @@ pub fn native_glass_bar(
             .gap_1()
             .p_1()
             .rounded_full()
-            // No system glass control here: NSH's glass (its blur where
-            // the platform has no Liquid Glass) under a translucent fill.
             .glass_effect(nsh_core::GlassEffect::Clear)
             .backdrop_blur(px(30.0))
             .bg(move || theme().card.opacity(0.45))
@@ -137,9 +118,6 @@ pub fn native_glass_bar(
         .into_element()
 }
 
-/// The system's alert (`sheet`: its action sheet on iOS; macOS shows both
-/// as a sheet on the window). `on_choice` gets the chosen action's label,
-/// `None` on cancel.
 pub fn native_alert(
     title: &'static str,
     message: &'static str,

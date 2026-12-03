@@ -1,10 +1,3 @@
-//! The floating ui page's tests, on a manual clock: a drag moves a palette
-//! and an edge drop docks it, collapse / close / reopen, the last press is
-//! on top, the palettes drive the paint canvas, a saved layout comes back,
-//! and at phone width the palettes are bottom sheets. On a desktop a
-//! palette pops out into a window whose click-through and level switch
-//! live.
-
 use std::{sync::Arc, time::Duration};
 
 use nsh_core::{Size, prelude::*};
@@ -52,7 +45,6 @@ fn a_drag_moves_a_palette_and_clamps_it_to_the_workspace() -> Result<(), String>
         DragOptions::default(),
     )?;
     app.wait_for("text:Tools: at 208, 158")?;
-    // Far past the left edge: held at the edge, where the drop docks it.
     app.drag(
         "id:floating-handle-tools",
         point(px(-600.0), px(0.0)),
@@ -66,8 +58,6 @@ fn a_drag_moves_a_palette_and_clamps_it_to_the_workspace() -> Result<(), String>
 fn a_drop_near_the_bottom_edge_snaps_and_docks() -> Result<(), String> {
     let mut app = app();
     app.wait_for("text:Tools: at 8, 8 · docked top left")?;
-    // The workspace is 520 tall and Tools 168: a drop 14 points above the
-    // lowest place is within the snap distance.
     app.drag(
         "id:floating-handle-tools",
         point(px(200.0), px(330.0)),
@@ -91,7 +81,6 @@ fn a_palette_collapses_closes_and_reopens_from_the_toolbar() -> Result<(), Strin
     app.press("label:Toggle Tools")?;
     app.wait_for("text:Tools: at 8, 8 · docked top left")?;
     app.wait_for("id:floating-panel-tools")?;
-    // Reopened, it comes back on top.
     app.wait_for("text:Front: Tools")?;
     Ok(())
 }
@@ -100,14 +89,12 @@ fn a_palette_collapses_closes_and_reopens_from_the_toolbar() -> Result<(), Strin
 fn a_press_brings_a_palette_to_the_front() -> Result<(), String> {
     let mut app = app();
     app.wait_for("text:Front: Layers")?;
-    // A touch on the title bar that barely moves: the grant raises it.
     app.drag(
         "id:floating-handle-tools",
         point(px(2.0), px(0.0)),
         DragOptions::default(),
     )?;
     app.wait_for("text:Front: Tools")?;
-    // A press inside a palette's body counts too.
     app.press("label:Green")?;
     app.wait_for("text:Front: Colors")?;
     Ok(())
@@ -129,9 +116,7 @@ fn the_palettes_choose_what_the_canvas_draws() -> Result<(), String> {
         DragOptions::default(),
     )?;
     app.wait_for("text:Brush · Green · on Details · 1 marks · last in Green")?;
-    // The HUD followed the pointer.
     assert!(!app.shows("x – · y –"));
-    // The eraser over the same spot removes the mark.
     app.press("label:Eraser")?;
     app.drag(
         "id:floating-canvas",
@@ -163,7 +148,6 @@ fn a_saved_layout_is_where_the_palettes_open() -> Result<(), String> {
     let mut app = start(1024.0, Some(storage));
     app.wait_for("text:Tools: at 300, 200 · collapsed")?;
     app.wait_for("text:Front: Tools")?;
-    // The palettes it did not name are repaired from the default.
     app.wait_for("text:/^Colors: at \\d+, 8 · docked top right$/")?;
     Ok(())
 }
@@ -182,9 +166,7 @@ fn at_phone_width_a_palette_opens_as_a_bottom_sheet() -> Result<(), String> {
     Ok(())
 }
 
-/// The page in a macOS desktop's window, where Pop out opens windows.
 fn desktop() -> Headless {
-    // As nsh.json declares: click-through windows need `overlay`.
     let overlay = nsh_engine::parse_capabilities(r#"{"windows":{"overlay":true}}"#);
     let root = windowed_root::<PageRoot>().capabilities(overlay.expect("capabilities"));
     let mut config = EngineConfig::new(root);
@@ -211,7 +193,6 @@ fn a_popped_out_window_switches_click_through_and_level() -> Result<(), String> 
     app.wait_for(
         "id:floating-windows >> text:Popped-out windows: presses pass through, above every app",
     )?;
-    // The window stays open through both changes.
     assert!(app.window_ids()?.contains(&"floating-tools".to_owned()));
     Ok(())
 }

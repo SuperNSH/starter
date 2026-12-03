@@ -1,10 +1,3 @@
-//! The image editor page's tests, on a manual clock: tools leave history
-//! steps that undo and redo, transforms change the document's size, a
-//! crop waits for Apply, adjustments preview and bake, the view zooms, and
-//! PNGs and JPEGs open through the picker and PNGs save through the save
-//! dialog; on a phone's width everything fits.
-//! Headless draws no pixels, so the readouts are what is asserted.
-
 use nsh_core::{ImageData, Size, picker::PickedFile, prelude::*};
 use nsh_engine::{Clock, EngineConfig, Root};
 use nsh_starter::showcase::image_editor::image_editor_page;
@@ -28,7 +21,6 @@ fn start(width: f32) -> Headless {
     .expect("the engine starts")
 }
 
-/// The size and zoom line under the stage.
 fn readout(app: &mut Headless) -> String {
     app.screen()
         .texts()
@@ -88,11 +80,8 @@ fn shapes_and_fill_each_add_a_step() -> Result<(), String> {
         stroke(&mut app, 50.0, 30.0)?;
         app.wait_for(&format!("id:editor-history >> text:{step}"))?;
     }
-    // The shapes start at the center in the first chart color; fill
-    // there with another swatch.
     app.press("label:Chart 3")?;
     app.press("id:editor-tools >> text:Fill")?;
-    // A tap on a canvas is a touch with no press handler: a short drag.
     stroke(&mut app, 1.0, 0.0)?;
     app.wait_for("id:editor-history >> text:Fill")?;
     Ok(())
@@ -122,7 +111,6 @@ fn a_crop_waits_for_apply_then_shrinks_the_document() -> Result<(), String> {
     assert!(!app.screen().enabled("text:Apply crop")?);
     stroke(&mut app, 80.0, 50.0)?;
     app.wait_for("text:/^Crop to \\d+ × \\d+$/")?;
-    // Nothing changes until Apply.
     assert!(readout(&mut app).starts_with("240 × 160 px"));
     app.press("text:Apply crop")?;
     app.wait_for("id:editor-history >> text:Crop")?;
@@ -138,7 +126,6 @@ fn a_pending_crop_does_not_survive_a_new_image() -> Result<(), String> {
     app.press("text:Rotate right")?;
     app.wait_for("text:/^160 × 240 px/")?;
     app.press("id:editor-tools >> text:Crop")?;
-    // From the center down past row 160, which the new image will not have.
     stroke(&mut app, 60.0, 400.0)?;
     app.wait_for("text:/^Crop to \\d+ × \\d+$/")?;
     app.press("text:New image")?;
@@ -288,7 +275,6 @@ fn picked_jpegs_open_baseline_and_progressive_upright() -> Result<(), String> {
     app.press("text:Open image")?;
     app.wait_for("text:Opened photo.jpg · 128 × 64")?;
     app.wait_for("id:editor-history >> text:Open photo.jpg")?;
-    // Stored 128 × 64 with EXIF orientation 6: it opens a quarter turn right.
     app.press("text:Open image")?;
     app.wait_for("text:Opened turned.jpg · 64 × 128")?;
     app.wait_for("text:/^64 × 128 px/")?;
@@ -316,12 +302,10 @@ fn on_a_phone_the_rows_wrap_and_the_stage_fits_the_width() -> Result<(), String>
         .map(|n| format!("{:?} {:?}", n.test_id, n.bounds))
         .collect();
     assert!(wide.is_empty(), "past the right edge: {wide:#?}");
-    // The panels stack under the stage instead of beside it.
     let history = screen
         .layout("id:editor-history")?
         .ok_or("the history is laid out")?;
     assert!(history.bounds.origin.y.0 > stage.bounds.bottom().0);
-    // The document is fitted to the stage it got, not a wider one.
     let line = readout(&mut app);
     let zoom: f32 = line
         .rsplit("zoom ")

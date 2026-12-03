@@ -1,13 +1,8 @@
-//! The system tab bar card: `nsh/mobile`'s `TabBar`, native on iOS and
-//! Android, no room and nothing shown elsewhere — the other platforms use
-//! `nsh/base`'s `Tabs`, which the shell's navigation demonstrates.
-
 use nsh_core::{
     mobile::{TabBarItem, tab_bar},
     prelude::*,
 };
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::widgets::{hint, localized, panel};
@@ -15,7 +10,6 @@ use crate::store::locale;
 
 #[component]
 fn TabBarCard() -> impl IntoElement {
-    // The app owns the selection: the bar reports the choice, the page shows it.
     let selected = signal(0_u32);
     panel(
         "platform.tabbar.title",
@@ -48,7 +42,6 @@ fn TabBarCard() -> impl IntoElement {
     )
 }
 
-/// The tab bar card, as the platform page places it.
 pub(crate) fn card() -> AnyElement {
     view().child(tab_bar_card()).into_element()
 }

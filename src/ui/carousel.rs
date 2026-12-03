@@ -1,13 +1,9 @@
-//! The carousel: sliding pages of content, with previous and next and a
-//! pagination row of dots, all drawn here.
-
 use nsh_base::{
     carousel, carousel_content, carousel_item, carousel_next, carousel_pagination,
     carousel_pagination_item, carousel_previous, theme,
 };
 use nsh_core::prelude::*;
 
-/// A carousel of `pages`, its shown page in `page`.
 pub fn carousel_of(
     name: &'static str,
     pages: Vec<impl IntoElement>,

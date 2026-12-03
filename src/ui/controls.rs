@@ -1,21 +1,14 @@
-//! Selection controls and value controls: switch, checkbox, radio group,
-//! slider, progress. Every part is styled here, or it draws nothing.
-
 use nsh_base::{
     SliderValue, checkbox, progress as base_progress, radio, radio_group, slider as base_slider,
     switch, theme,
 };
 use nsh_core::prelude::*;
 
-/// A labelled switch row: the track and thumb are the app's to draw; the
-/// flip writes `checked`.
 pub fn switch_row(label: impl Into<SharedString>, checked: Signal<bool>) -> impl IntoElement {
     let label: SharedString = label.into();
     switch_row_with(label.clone(), checked, move |next| checked.set(next), label)
 }
 
-/// The switch row with the change taken by `on_change` (an effect, a
-/// form field, an optimistic write) and `name` for screen readers.
 pub fn switch_row_with(
     label: impl IntoReactive<SharedString>,
     checked: impl IntoReactive<bool>,
@@ -41,8 +34,6 @@ pub fn switch_row_with(
                 .h(px(26.0))
                 .p(px(3.0))
                 .rounded_full()
-                // `muted` and `input` vanish on a white card; the off track
-                // needs a real edge against both surfaces.
                 .bg(move || theme().muted_foreground.opacity(0.3))
                 .transition_colors()
                 .checked(|s| s.bg(move || theme().primary))
@@ -62,8 +53,6 @@ pub fn switch_row_with(
         )
 }
 
-/// A labelled checkbox row with its indicator; the label is what screen
-/// readers hear, not the mark next to it.
 pub fn checkbox_row(label: impl Into<SharedString>, checked: Signal<bool>) -> impl IntoElement {
     let label: SharedString = label.into();
     checkbox()
@@ -93,8 +82,6 @@ pub fn checkbox_row(label: impl Into<SharedString>, checked: Signal<bool>) -> im
                         .border_color(move || theme().primary)
                 })
         })
-        // The mark draws whether checked or not: unchecked, it would show
-        // as a dim check on the dark theme's empty box.
         .indicator(
             text(move || if checked.get() { "✓" } else { "" })
                 .text_xs()
@@ -107,7 +94,6 @@ pub fn checkbox_row(label: impl Into<SharedString>, checked: Signal<bool>) -> im
         )
 }
 
-/// A checkbox's three states for a "select all" over a partial selection.
 pub fn checkbox_tri_state(
     label: impl Into<SharedString>,
     selected: Signal<usize>,
@@ -165,7 +151,6 @@ pub fn checkbox_tri_state(
         )
 }
 
-/// A radio choice: pick one of a small, visible set of options.
 pub fn radio_row(
     label: impl IntoReactive<SharedString>,
     checked: Signal<bool>,
@@ -208,7 +193,6 @@ pub fn radio_row(
         )
 }
 
-/// A labelled radio group over `options`; the value is the chosen label.
 pub fn radio_group_control(
     options: &'static [&'static str],
     value: Signal<SharedString>,
@@ -262,12 +246,10 @@ pub fn radio_group_control(
         }))
 }
 
-/// A slider with its track, range, filled indicator and thumb styled.
 pub fn slider(value: Signal<f64>, min: f64, max: f64) -> impl IntoElement {
     slider_named("Value", value, min, max)
 }
 
-/// [`slider`], heard by screen readers as `name` (what it sets: "Volume").
 pub fn slider_named(
     name: &'static str,
     value: Signal<f64>,
@@ -287,8 +269,6 @@ pub fn slider_named(
                 .outline_offset(px(2.0))
                 .outline_color(move || theme().ring)
         })
-        // The track is the hit area around the rail (the indicator); the
-        // range fills the rail up to the thumb, which sits on the rail.
         .track_style(|s| s.h(px(24.0)).justify_center())
         .indicator_style(|s| s.h(px(6.0)).rounded_full().bg(move || theme().muted))
         .range_style(|s| s.rounded_full().bg(move || theme().primary))
@@ -302,8 +282,6 @@ pub fn slider_named(
         })
 }
 
-/// A determinate progress bar with its track and fill styled; `value` is a
-/// percentage, 0 to 100.
 pub fn progress(value: impl IntoReactive<f32>) -> impl IntoElement {
     base_progress()
         .value(value)
@@ -318,7 +296,6 @@ pub fn progress(value: impl IntoReactive<f32>) -> impl IntoElement {
         .indicator_style(|s| s.h_full().rounded_full().bg(move || theme().primary))
 }
 
-/// An indeterminate progress bar, for work whose extent is unknown.
 pub fn progress_indeterminate() -> impl IntoElement {
     base_progress()
         .indeterminate(true)

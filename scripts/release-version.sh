@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Print the version a release builds: the tag (v1.2.3) or the given string, without the v.
-# Fails unless it is X.Y.Z (with an optional -pre suffix) and equal to nsh.json's "version",
-# because every package and update archive is named after nsh.json's.
-#   scripts/release-version.sh v1.2.3      -> 1.2.3
-#   scripts/release-version.sh             -> nsh.json's version
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

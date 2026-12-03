@@ -1,7 +1,3 @@
-//! Tutorial: a guided tour that spotlights controls one step at a time.
-//!
-//! Test: `tests/tutorial.rs`.
-
 mod dashboard;
 mod overlay;
 mod state;
@@ -15,7 +11,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "tutorial",
     title: "Tutorial",

@@ -1,7 +1,3 @@
-//! The board's drawing: the adaptive grid, the connectors and the notes
-//! the index finds in view, at the level of detail the zoom calls for,
-//! then the selection and the box being dragged out.
-
 use nsh_base::theme;
 use nsh_core::{
     Bounds,
@@ -12,8 +8,6 @@ use nsh_core::{
 use super::content::{Board, Note};
 use super::viewport::{Camera, Lod, Rect, grid_step};
 
-/// The colors the board paints with, resolved for the appearance now;
-/// built inside a binding, so a theme or appearance change redraws.
 #[derive(Clone, Copy)]
 pub(crate) struct Palette {
     pub card: Hsla,
@@ -40,7 +34,6 @@ impl Palette {
     }
 }
 
-/// What the camera sees: the screen size, the selection and the box.
 pub(crate) struct View<'a> {
     pub camera: Camera,
     pub size: (f32, f32),
@@ -52,8 +45,6 @@ fn bounds(x: f32, y: f32, w: f32, h: f32) -> Bounds<Points> {
     Bounds::new(point(px(x), px(y)), size(px(w), px(h)))
 }
 
-/// `s` cut to about `max` points at `font_px`, with an ellipsis: an
-/// estimate (0.56 em a glyph), cheap enough for hundreds of cards a frame.
 fn clip(s: &str, max: f32, font_px: f32) -> String {
     let fits = (max / (font_px * 0.56)).floor() as usize;
     if s.chars().count() <= fits {
@@ -64,7 +55,6 @@ fn clip(s: &str, max: f32, font_px: f32) -> String {
     out
 }
 
-/// The grid: minor lines fade in as they open up, every fourth is major.
 fn grid(mut p: Painter, v: &View, c: &Palette) -> Painter {
     let cam = v.camera;
     let step = grid_step(cam.zoom);
@@ -97,7 +87,6 @@ fn grid(mut p: Painter, v: &View, c: &Palette) -> Painter {
     lines(p, true)
 }
 
-/// The connectors whose span crosses the view, as soft curves.
 fn edges(mut p: Painter, board: &Board, v: &View, c: &Palette) -> Painter {
     let cam = v.camera;
     let seen = cam.visible(v.size);
@@ -126,7 +115,6 @@ fn edges(mut p: Painter, board: &Board, v: &View, c: &Palette) -> Painter {
     p.stroke()
 }
 
-/// A full card: shadow, wash, accent bar, title, body and id.
 fn card(mut p: Painter, id: u32, n: &Note, s: Rect, z: f32, c: &Palette) -> Painter {
     let tint = c.tints[n.tint as usize % 5];
     let r = px(10.0 * z);
@@ -161,7 +149,6 @@ fn card(mut p: Painter, id: u32, n: &Note, s: Rect, z: f32, c: &Palette) -> Pain
         .fill_text(&clip(&n.title, room, title_px), s.x + pad, s.y + pad)
         .font(&format!("{body_px:.1}px system-ui"))
         .fill_color(c.muted);
-    // The body wraps by words onto at most two lines.
     let per_line = (room / (body_px * 0.56)).floor().max(1.0) as usize;
     let (mut line, mut row) = (String::new(), 0);
     for word in n.body.split(' ') {
@@ -189,7 +176,6 @@ fn card(mut p: Painter, id: u32, n: &Note, s: Rect, z: f32, c: &Palette) -> Pain
         .fill_text(&format!("#{}", id + 1), s.x + pad, s.bottom() - pad * 0.7)
 }
 
-/// A flat card with its title, for the middle zoom.
 fn flat(mut p: Painter, n: &Note, s: Rect, z: f32, c: &Palette) -> Painter {
     let tint = c.tints[n.tint as usize % 5];
     p = p
@@ -217,7 +203,6 @@ fn flat(mut p: Painter, n: &Note, s: Rect, z: f32, c: &Palette) -> Painter {
         )
 }
 
-/// The scene and how many notes it drew.
 pub(crate) fn scene(board: &Board, v: &View, c: &Palette) -> (Painter, usize) {
     let cam = v.camera;
     let z = cam.zoom;
@@ -232,7 +217,6 @@ pub(crate) fn scene(board: &Board, v: &View, c: &Palette) -> (Painter, usize) {
         Rect::new(x, y, n.w * z, n.h * z)
     };
     match lod {
-        // Marks grouped by tint, so a frame of 20,000 sets five colors.
         Lod::Dots => {
             for tint in 0..5u8 {
                 p = p.fill_color(c.tints[tint as usize].opacity(0.85));

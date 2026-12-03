@@ -1,14 +1,9 @@
-//! Tabs, toggles and the toolbar: the app's segmented selection row, its
-//! on/off buttons, and the bar that groups quiet actions.
-
 use nsh_base::{
     tab, tabs, theme, toggle as base_toggle, toggle_group, toolbar, toolbar_group,
     toolbar_separator,
 };
 use nsh_core::prelude::*;
 
-/// The app's tab row: a segmented control whose indicator the base moves.
-/// The selection is the caller's; panels are shown beside it.
 pub fn tab_bar(
     selected: impl Fn() -> usize + Copy + 'static,
     labels: &'static [&'static str],
@@ -59,7 +54,6 @@ pub fn tab_bar(
         }))
 }
 
-/// An on/off button, alone or in [`toggle_bar`]: bold, a favorite star.
 pub fn toggle(
     label: impl IntoReactive<SharedString>,
     pressed: Signal<bool>,
@@ -87,7 +81,6 @@ pub fn toggle(
         .child(text(label).text_sm().text_color(move || theme().foreground))
 }
 
-/// A toolbar of toggles: one keyboard stop, arrows move between them.
 pub fn toggle_bar(items: impl IntoIterator<Item = impl IntoElement>) -> impl IntoElement {
     toggle_group()
         .flex_row()
@@ -98,12 +91,10 @@ pub fn toggle_bar(items: impl IntoIterator<Item = impl IntoElement>) -> impl Int
         .children(items)
 }
 
-/// The app's toolbar: a quiet row of buttons, toggles and separators.
 pub fn toolbar_bar(items: impl IntoIterator<Item = impl IntoElement>) -> impl IntoElement {
     toolbar().flex_row().items_center().gap_1().children(items)
 }
 
-/// A group inside a toolbar, its items kept together.
 pub fn toolbar_group_of(items: impl IntoIterator<Item = impl IntoElement>) -> impl IntoElement {
     toolbar_group()
         .flex_row()
@@ -112,7 +103,6 @@ pub fn toolbar_group_of(items: impl IntoIterator<Item = impl IntoElement>) -> im
         .children(items)
 }
 
-/// A hairline between toolbar groups.
 pub fn toolbar_divider() -> impl IntoElement {
     toolbar_separator()
         .self_stretch()

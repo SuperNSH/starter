@@ -1,7 +1,3 @@
-//! The palettes' contents: the tools, the swatches and the layers. Each
-//! writes the shared paint state; the same body shows in a floating panel,
-//! a bottom sheet and a popped-out window.
-
 use nsh_base::{button, theme};
 use nsh_core::{element::IntoProp, prelude::*};
 
@@ -11,7 +7,6 @@ use super::view::Floating;
 use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with, choice_button};
 
-/// The body of palette `id`.
 pub(crate) fn palette_body(f: Floating, id: PaletteId) -> AnyElement {
     match id {
         PaletteId::Tools => tools(f).into_element(),
@@ -20,7 +15,6 @@ pub(crate) fn palette_body(f: Floating, id: PaletteId) -> AnyElement {
     }
 }
 
-/// Four tools in a grid, and Clear.
 fn tools(f: Floating) -> impl IntoElement {
     view()
         .flex_col()
@@ -53,14 +47,12 @@ fn tools(f: Floating) -> impl IntoElement {
         )
 }
 
-/// A round swatch; the selected one wears a ring in the foreground.
 fn swatch(f: Floating, index: usize) -> impl IntoElement {
     let selected = move || f.paint.with(|p| p.swatch == index);
     button()
         .selected(Prop::bind(selected).into_prop())
         .accessibility_label(SWATCHES[index])
         .on_press(move |_: &()| f.paint.update(|p| p.swatch = index))
-        // The touch floor on phones; the paint dot stays 18 points inside.
         .size(move || if is_desktop() { px(28.0) } else { px(44.0) })
         .rounded_full()
         .items_center()
@@ -82,7 +74,6 @@ fn swatch(f: Floating, index: usize) -> impl IntoElement {
         )
 }
 
-/// Six swatches and the name of the picked one.
 fn colors(f: Floating) -> impl IntoElement {
     view()
         .flex_col()
@@ -105,8 +96,6 @@ fn colors(f: Floating) -> impl IntoElement {
         )
 }
 
-/// A layer's visibility switch, its name (pressing it makes it the layer
-/// drawn on) and its mark count; the top layer is listed first.
 fn layer_row(f: Floating, layer: usize) -> impl IntoElement {
     let active = move || f.paint.with(|p| p.layer == layer);
     let visible = move || f.paint.with(|p| p.visible[layer]);
@@ -163,7 +152,6 @@ fn layer_row(f: Floating, layer: usize) -> impl IntoElement {
         )
 }
 
-/// The layers, top first, and the one drawn on.
 fn layers(f: Floating) -> impl IntoElement {
     view()
         .flex_col()

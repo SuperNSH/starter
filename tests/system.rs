@@ -1,13 +1,3 @@
-//! The system widgets page's tests, on a manual clock: the panel runs on
-//! the simulated source and says so, the sliders and switches change the
-//! readouts, the battery moves with the clock, the clock ticks on it, the
-//! board adds, removes, moves, resizes and restores its widgets, and the
-//! menu bar item opens its charts. Bluetooth and do not disturb read
-//! nothing until their button is pressed, and the Bluetooth choice is
-//! remembered. The floaters say where they run, and on a desktop the clock
-//! opens and closes a window of its own. The process stays on the simulated
-//! source: no test reads or sets the host's volume, Bluetooth or Focus.
-
 use std::{sync::Arc, time::Duration};
 
 use nsh_core::{Size, prelude::*};
@@ -35,7 +25,6 @@ fn app() -> Headless {
     start(None)
 }
 
-/// Waits until the readout `id` reads `value`.
 fn reads(app: &mut Headless, id: &str, value: &str) -> Result<(), String> {
     app.wait_for(&format!("id:{id} >> text:{value}"))
 }
@@ -44,12 +33,10 @@ fn reads(app: &mut Headless, id: &str, value: &str) -> Result<(), String> {
 fn the_panel_runs_on_the_simulated_source_and_says_so() -> Result<(), String> {
     let mut app = app();
     app.wait_for("text:Battery, volume and brightness controls and desktop-style widgets.")?;
-    // Battery, volume, brightness, Wi-Fi and the source's own badge.
     assert!(app.screen().count("text:Simulated")? >= 5);
     assert_eq!(app.screen().count("text:Needs access")?, 2);
     app.wait_for("text:Unavailable")?;
     app.wait_for("text:No system API reports power mode, and it has no stand-in")?;
-    // Appearance is read from the environment, not simulated.
     reads(&mut app, "system-appearance", "Light")?;
     Ok(())
 }
@@ -121,7 +108,6 @@ fn the_bluetooth_choice_is_remembered() -> Result<(), String> {
     let mut app = start(Some(storage));
     app.wait_for("id:system-bluetooth-devices >> text:Magic Keyboard")?;
     assert_eq!(app.screen().count("label:Show Bluetooth")?, 0);
-    // Focus access is the system's to remember, not the page's.
     app.wait_for("label:Allow Focus status")?;
     Ok(())
 }
@@ -136,7 +122,6 @@ fn the_battery_drains_and_charges_on_the_clock() -> Result<(), String> {
     reads(&mut app, "system-battery", "70% · Charging")?;
     app.run_for(Duration::from_secs(5))?;
     reads(&mut app, "system-battery", "75% · Charging")?;
-    // The ring widget shows the same source.
     app.wait_for("id:system-widget-battery")?;
     assert!(app.shows("75% · Charging"));
     Ok(())
@@ -179,7 +164,6 @@ fn a_widget_moves_and_resizes_in_edit_mode() -> Result<(), String> {
     app.wait_for("text:Order: Battery S, Clock M, CPU S, Memory S, Weather M, Calendar M")?;
     app.press("label:CPU size L")?;
     app.wait_for("text:Order: Battery S, Clock M, CPU L, Memory S, Weather M, Calendar M")?;
-    // The clock at S drops its digital readout.
     app.press("label:Clock size S")?;
     app.wait_for_gone("id:system-clock-digital", Duration::from_secs(1))?;
     Ok(())
@@ -217,10 +201,8 @@ fn the_floaters_say_where_they_run() -> Result<(), String> {
     Ok(())
 }
 
-/// The page in a macOS desktop's window, where windows of its own open.
 fn desktop() -> Headless {
     nsh_starter::services::system::use_simulated_for_process();
-    // As nsh.json declares: click-through windows need `overlay`.
     let overlay = nsh_engine::parse_capabilities(r#"{"windows":{"overlay":true}}"#);
     let root = windowed_root::<PageRoot>().capabilities(overlay.expect("capabilities"));
     let mut config = EngineConfig::new(root);
@@ -250,7 +232,6 @@ fn the_desktop_clock_opens_and_closes_its_own_window() -> Result<(), String> {
     Ok(())
 }
 
-/// The menu bar item's reading: "CPU 32%".
 fn menubar_cpu(app: &Headless) -> Option<String> {
     app.screen()
         .texts()
@@ -259,9 +240,6 @@ fn menubar_cpu(app: &Headless) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// Seen to fail: `Metrics::capability` answering Supported for simulated
-/// samples failed at the CPU badge; `Metrics::tick` adding nothing without
-/// a sampler failed at the moving reading.
 #[test]
 fn the_simulated_metrics_say_so_and_move_on_the_clock() -> Result<(), String> {
     let mut app = app();

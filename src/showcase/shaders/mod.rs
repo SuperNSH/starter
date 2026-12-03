@@ -1,10 +1,3 @@
-//! Shaders: four WGSL programs on the `shader` element (plasma, a
-//! Mandelbrot/Julia explorer, a touch ripple, a raymarched scene) with
-//! the app's clock, speed and sliders, and a 3D model viewer that parses
-//! OBJ and projects, culls, shades and sorts it on the CPU.
-//!
-//! Test: `tests/shaders.rs`.
-
 mod demos;
 mod lab;
 mod obj;
@@ -20,7 +13,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "shaders",
     title: "Shaders",

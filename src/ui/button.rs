@@ -1,41 +1,26 @@
-//! The app's buttons: one styled wrapper over `nsh_base::button`, with
-//! the variants, sizes and the press, hover, focus and disabled states.
-
 pub use nsh_base::ButtonElement;
 use nsh_base::{button as base_button, theme};
 use nsh_core::element::ImageSrc;
 use nsh_core::prelude::*;
 
-/// What a button means. Primary stays scarce: one commitment per area.
 #[derive(Clone, Copy, PartialEq, Default)]
 pub enum ButtonVariant {
-    /// The one emphasized commitment in a decision area.
     #[default]
     Primary,
-    /// A quiet filled action (secondary emphasis).
     Secondary,
-    /// An action that needs a clear boundary with less emphasis.
     Outline,
-    /// Familiar, low-emphasis toolbar and inline actions.
     Ghost,
-    /// Destructive commitment: delete, revoke.
     Danger,
 }
 
-/// How big a button is: typography, padding and hit target move together.
 #[derive(Clone, Copy, PartialEq, Default)]
 pub enum ButtonSize {
-    /// Toolbars and dense rows.
     Small,
-    /// The default.
     #[default]
     Medium,
-    /// Prominent decisions, empty states.
     Large,
 }
 
-/// The touch floor is a physical bound: 44 points on touch screens. The
-/// desktops use the platform's own control heights (AppKit: 22, 28, 34).
 fn min_height(size: ButtonSize) -> impl IntoReactive<Length> + use<> {
     let touch = !is_desktop();
     move || {
@@ -50,7 +35,6 @@ fn min_height(size: ButtonSize) -> impl IntoReactive<Length> + use<> {
     }
 }
 
-/// Desktop controls round less than touch ones, as AppKit's do.
 fn corner() -> impl IntoReactive<Length> + use<> {
     let touch = !is_desktop();
     move || {
@@ -58,7 +42,6 @@ fn corner() -> impl IntoReactive<Length> + use<> {
     }
 }
 
-/// The app's primary action, medium: the default button.
 pub fn button(
     label: impl IntoReactive<SharedString>,
     on_press: impl Fn() + 'static,
@@ -73,9 +56,6 @@ pub fn button(
     )
 }
 
-/// The app's button with every choice open: variant, size, disabled, and
-/// `name` (what screen readers hear when the label alone is not enough;
-/// `None` names it from its label).
 pub fn button_with(
     label: impl IntoReactive<SharedString>,
     variant: ButtonVariant,
@@ -87,7 +67,6 @@ pub fn button_with(
     let small = size == ButtonSize::Small;
     let touch = !is_desktop();
     let disabled = disabled.into_reactive();
-    // The frame is decided once; the variants only add fill and a label.
     let base = move || {
         let named = base_button().on_press(on_press).disabled(disabled);
         let named = match name {
@@ -109,8 +88,6 @@ pub fn button_with(
             .transition_colors()
             .active(move |s| {
                 let s = s.opacity(0.85);
-                // Desktop buttons darken without moving; touch ones give a
-                // small press, unless the user asked for reduced motion.
                 if touch && !reduce_motion() {
                     s.scale(0.98)
                 } else {
@@ -124,7 +101,6 @@ pub fn button_with(
             })
             .disabled_style(|s| s.opacity(0.5))
     };
-    // Variants are decided while building (an argument), not per state.
     match variant {
         ButtonVariant::Primary => base()
             .bg(move || theme().primary)
@@ -135,7 +111,6 @@ pub fn button_with(
             .bg(move || theme().secondary)
             .hover(|s| s.bg(move || theme().accent))
             .child(label_text(label, || theme().secondary_foreground, size)),
-        // The desktop push button: a raised surface with a hairline edge.
         ButtonVariant::Outline => base()
             .border_1()
             .border_color(move || theme().border)
@@ -158,9 +133,6 @@ pub fn button_with(
     }
 }
 
-/// A choice or toggle button: a pressed-in selected state (the accent
-/// fill, the ring border) over the outline button; `name` is what screen
-/// readers hear.
 pub fn choice_button(
     label: impl IntoReactive<SharedString>,
     name: &'static str,
@@ -183,8 +155,6 @@ pub fn choice_button(
     })
 }
 
-/// A compact glyph-only action, for well-known symbols: `name` is what
-/// screen readers hear and tests press.
 pub fn icon_button(
     glyph: &'static str,
     name: &'static str,
@@ -197,8 +167,6 @@ pub fn icon_button(
     )
 }
 
-/// A toolbar action drawn from an SVG icon (stroked in `currentColor`),
-/// muted until hovered, as the desktops' toolbar buttons are.
 pub fn icon_svg_button(
     svg_markup: &'static str,
     name: &'static str,
@@ -244,8 +212,6 @@ fn label_text(
         .text_color(color)
         .font_weight(FontWeight::MEDIUM)
         .number_of_lines(1);
-    // AppKit sets control labels at 13 points (11 small); touch keeps the
-    // type scale.
     match (size, is_desktop()) {
         (ButtonSize::Small, true) => base.text_size(px(12.0)).into_element(),
         (ButtonSize::Medium, true) => base.text_size(px(13.0)).into_element(),

@@ -1,6 +1,3 @@
-//! The gallery's surface sections: overlays, data views, surfaces and
-//! links.
-
 use super::*;
 
 pub(super) fn overlays_section(
@@ -100,8 +97,6 @@ pub(super) fn overlays_section(
                         .into_element(),
                     ),
             )
-            // Triggers hug their labels in one wrapping row; alone in the
-            // column each stretched to the full width.
             .child(
                 view()
                     .flex_row()
@@ -147,8 +142,6 @@ pub(super) fn overlays_section(
                             .child(text::muted(locale::text("gallery.surfaces.ada_note"))),
                     )),
             )
-            // Commands on the object under the pointer or finger: right
-            // click on the desktops, a held finger on touch screens.
             .child(popups::context_menu_of(
                 layout::card().child(text::body(locale::text("gallery.surfaces.context_note"))),
                 [

@@ -1,6 +1,3 @@
-//! One row per control: the app's own on one side, the system's on the
-//! other, bound to one signal.
-
 use super::*;
 
 pub(super) fn glass_row() -> impl IntoElement {
@@ -285,8 +282,6 @@ pub(super) fn slider_row() -> impl IntoElement {
 pub(super) fn stepper_row() -> impl IntoElement {
     let count = signal(Some(2.0_f64));
     let native_count = signal(2.0_f64);
-    // The two controls hold different shapes (the field may be empty); the
-    // guards stop the pair echoing.
     effect(move || {
         if let Some(n) = count.get()
             && n != native_count.get_untracked()
@@ -317,8 +312,6 @@ pub(super) fn stepper_row() -> impl IntoElement {
     )
 }
 
-/// Today in UTC on the engine's clock (`SystemTime::now` panics on the
-/// web): a picker with no date shows AppKit's 1 January 2001 otherwise.
 pub(super) fn today() -> Option<Date> {
     let secs = (nsh_core::time::unix_ms() / 1000.0) as i64;
     chrono::DateTime::from_timestamp(secs, 0).map(|d| Date::from(d.date_naive()))

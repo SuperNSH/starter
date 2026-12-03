@@ -1,13 +1,7 @@
-//! PNG in and out: decoding non-interlaced PNGs of every color type to
-//! RGBA (what a picked file arrives as), and encoding the document as a
-//! PNG of stored (uncompressed) DEFLATE blocks for export.
-
 use super::{doc::Image, inflate};
 
 const SIGNATURE: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a];
 
-/// The most pixels a decoded image may have (the buffer stays in memory
-/// three times over: document, adjusted preview, history).
 const MAX_PIXELS: u64 = 4096 * 4096;
 
 type Result<T> = std::result::Result<T, &'static str>;
@@ -31,7 +25,6 @@ impl Header {
     }
 }
 
-/// The RGBA image a PNG's bytes hold.
 pub(crate) fn decode(bytes: &[u8]) -> Result<Image> {
     if bytes.get(..8) != Some(&SIGNATURE[..]) {
         return Err("not a PNG");
@@ -74,7 +67,6 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Image> {
         return Err("an unsupported PNG bit depth");
     }
     let stride = (hd.w as usize * bits).div_ceil(8);
-    // Each row is its filter byte and `stride` bytes: no more is needed.
     let raw = inflate::zlib(&idat, (stride + 1) * hd.h as usize)?;
     let bpp = bits.div_ceil(8);
     let rows = unfilter(&raw, stride, bpp, hd.h as usize)?;
@@ -96,13 +88,11 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Image> {
                     }
                 }
             };
-            // Samples scaled to 8 bits; palette indexes are not.
             let scale = |v: u16| match hd.depth {
                 16 => (v >> 8) as u8,
                 8 => v as u8,
                 d => (v * 255 / ((1 << d) - 1)) as u8,
             };
-            // tRNS names one gray or RGB sample value that is transparent.
             let keyed = |n: usize| {
                 alpha.len() >= n * 2
                     && (0..n)
@@ -143,7 +133,6 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Image> {
     Ok(img)
 }
 
-/// Undoes the per-row filters: `stride` bytes a row, `bpp` bytes a pixel.
 fn unfilter(raw: &[u8], stride: usize, bpp: usize, h: usize) -> Result<Vec<u8>> {
     if raw.len() < (stride + 1) * h {
         return Err("the PNG's pixels end early");
@@ -218,7 +207,6 @@ fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], body: &[u8]) {
     out.extend_from_slice(&crc32(&[kind, body]).to_be_bytes());
 }
 
-/// The image as an RGBA PNG: rows unfiltered, DEFLATE blocks stored.
 pub(crate) fn encode(img: &Image) -> Vec<u8> {
     let stride = img.w as usize * 4;
     let mut raw = Vec::with_capacity((stride + 1) * img.h as usize);
@@ -258,7 +246,6 @@ mod tests {
 
     #[test]
     fn a_compressed_rgb_png_decodes_to_its_pixels() {
-        // The committed asset, checked against Pillow's decode.
         let img = decode(include_bytes!("../../../assets/canvas/photo.png")).expect("decodes");
         assert_eq!((img.w, img.h), (128, 64));
         assert_eq!(img.get(0, 0), [46, 16, 62, 255]);
@@ -305,7 +292,6 @@ mod tests {
             &[0, 0, 0, 2, 0, 0, 0, 1, 8, 0, 0, 0, 0],
         );
         chunk(&mut bytes, b"tRNS", &[0, 5]);
-        // A stored zlib block: the row's filter byte, then gray 5 and 9.
         let idat = [
             0x78, 0x01, 0x01, 0x03, 0x00, 0xfc, 0xff, 0, 5, 9, 0, 0, 0, 0,
         ];

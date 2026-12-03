@@ -1,7 +1,3 @@
-// The Native vs app page (`src/ui/native_vs_app.rs`) on a real target,
-// both appearances, at the desktop width: AppKit draws the right column
-// on macOS. Run on a real target so the screenshots draw:
-// `nsh test --target macos vision/native_vs_app.test.tsx`.
 import { open, test } from "nsh/test";
 
 const OUT = "docs/evidence/ui/native-vs-app";

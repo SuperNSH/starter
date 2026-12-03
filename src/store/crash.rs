@@ -1,8 +1,3 @@
-//! The crash reports waiting on this device (`services::crash_report`
-//! writes them from its panic hook), and their upload: to the config's
-//! `crash_report_endpoint`, retried with backoff; with no endpoint they
-//! stay local.
-
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -12,45 +7,35 @@ use super::{config, tasks};
 use crate::services::crash_report::{self, CrashReport};
 use crate::services::time;
 
-/// The waits between upload attempts; after the last, the upload stops
-/// until it is asked for again.
 pub const RETRY_DELAYS: [Duration; 3] = [
     Duration::from_secs(1),
     Duration::from_secs(2),
     Duration::from_secs(4),
 ];
 
-/// Where the upload stands.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Upload {
     pub in_progress: bool,
-    /// The attempt running or last run, from 1.
     pub attempt: u32,
-    /// Reports the endpoint accepted since launch.
     pub uploaded: u32,
     pub last_error: Option<String>,
-    /// When the next attempt starts, on the engine's clock.
     pub next_retry_ms: Option<f64>,
 }
 
-/// The reports on disk, newest first, and the upload's state.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Crashes {
     pub reports: Vec<CrashReport>,
     pub upload: Upload,
 }
 
-/// The state. Tracked; [`refresh`] reads the disk.
 pub fn crashes() -> Signal<Crashes> {
     global::<Crashes>()
 }
 
-/// Where reports are written, when the host keeps files for the app.
 pub fn dir() -> Option<PathBuf> {
     data_dir().map(|dir| crash_report::reports_dir(&dir))
 }
 
-/// Re-reads the reports on disk.
 pub fn refresh() {
     let reports = data_dir()
         .map(|dir| crash_report::pending(&dir))
@@ -58,7 +43,6 @@ pub fn refresh() {
     crashes().update(|state| state.reports = reports);
 }
 
-/// Deletes report `id`.
 pub fn delete(id: &str) {
     if let Some(dir) = data_dir()
         && let Err(error) = crash_report::delete(&dir, id)
@@ -68,7 +52,6 @@ pub fn delete(id: &str) {
     refresh();
 }
 
-/// Puts report `id` on the clipboard as JSON.
 pub fn copy(id: &str) {
     let report = crashes()
         .with_untracked(|state| state.reports.iter().find(|report| report.id == id).cloned());
@@ -77,7 +60,6 @@ pub fn copy(id: &str) {
     }
 }
 
-/// Panics on a background thread (the hook writes a report), then lists it.
 pub fn trigger_test_panic() {
     crash_report::trigger_test_panic();
     refresh();
@@ -87,10 +69,6 @@ fn set_upload(change: impl FnOnce(&mut Upload)) {
     crashes().update(|state| change(&mut state.upload));
 }
 
-/// Uploads every waiting report, retrying after [`RETRY_DELAYS`]. Without
-/// an endpoint nothing leaves the device and the state says so.
-/// At launch: sends what earlier runs left, when an endpoint is set. Reads
-/// the config without saving it, so a migration's save waits for a real load.
 pub fn upload_at_launch() {
     let endpoint = config::peek().crash_report_endpoint;
     let waiting = data_dir().is_some_and(|dir| !crash_report::pending(&dir).is_empty());

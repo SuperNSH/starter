@@ -1,7 +1,3 @@
-//! The settings form: loads what was saved with `form.load`, saves back
-//! through `Storage`, and guards going back while it is dirty. The fake
-//! server latency runs on the engine's clock.
-
 use nsh_base::{
     SelectEntry, SelectItem, SliderValue, nav_page, number_input, radio, radio_group, select,
     slider, switch, theme,
@@ -24,10 +20,8 @@ use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::popups::{popup_backdrop, popup_surface, popup_trigger_frame};
 use crate::ui::text;
 
-/// The settings' key in `Storage`.
 const SETTINGS_KEY: &str = "forms.settings";
 
-/// The user-facing settings the form edits; `Storage` keeps it as JSON.
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct Settings {
     display_name: String,
@@ -53,8 +47,6 @@ impl Default for Settings {
 
 pub(crate) fn settings_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
     let form = submit_first_form(Settings::default());
-    // `load` replaces the values and their baseline, so what loaded reads
-    // as clean, not dirty.
     if let Some(saved) = Storage::get_item(SETTINGS_KEY)
         .and_then(|json| serde_json::from_str::<Settings>(&json).ok())
     {
@@ -128,7 +120,6 @@ pub(crate) fn settings_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
         })
         .child(
             crate::ui::layout::page_scroll(8.0)
-                // nav_page paints the platform's color; the page takes the theme's.
                 .bg(move || theme().background)
                 .keyboard_dismiss_mode(KeyboardDismissMode::OnDrag)
                 .child(
@@ -163,11 +154,9 @@ pub(crate) fn settings_screen(routes: Signal<Vec<FormsRoute>>) -> NavPage {
                         ),
                 ),
         )
-        // The same soft header and tab-bar edges as the shell's pages.
         .child(crate::native::soft_edges::page_edges())
 }
 
-/// A bound text field row (settings' fields are its own value type).
 fn text_field_row(
     label: &'static str,
     field: nsh_form::Field<Settings, String>,
@@ -304,7 +293,6 @@ fn font_scale_row(font_scale: nsh_form::Field<Settings, f64>) -> View {
     )
 }
 
-/// A switch row: `label` is what screen readers hear, `key` the shown text.
 fn switch_row(
     notifications: nsh_form::Field<Settings, bool>,
     label: &'static str,
@@ -344,8 +332,6 @@ fn switch_row(
         )
 }
 
-/// A second number field over the same value the slider holds, so a form
-/// can show one value through two controls.
 fn number_row(font_scale: nsh_form::Field<Settings, f64>) -> View {
     let field = font_scale;
     field_row(
@@ -376,7 +362,6 @@ fn number_row(font_scale: nsh_form::Field<Settings, f64>) -> View {
     )
 }
 
-/// Back from the drawn header: ask first while the form is dirty.
 fn go_back(routes: Signal<Vec<FormsRoute>>, form: Form<Settings>) {
     if form.is_dirty() {
         confirm_discard(routes);
@@ -387,7 +372,6 @@ fn go_back(routes: Signal<Vec<FormsRoute>>, form: Form<Settings>) {
     }
 }
 
-/// The confirm the guard raises; discard pops the settings page.
 fn confirm_discard(routes: Signal<Vec<FormsRoute>>) {
     confirm_discard_alert(
         "forms.settings.discard_title",

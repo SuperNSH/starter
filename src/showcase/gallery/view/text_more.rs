@@ -1,10 +1,5 @@
-//! Text for reading: a description list (across or stacked, bordered or
-//! not), conversation markers and highlights, and text clamped to a line
-//! budget with Show more.
-
 use super::*;
 
-/// Each fact's label (a string key) and value.
 const FACTS: [(&str, &str); 6] = [
     ("gallery.text.name", "NSH starter"),
     ("gallery.text.version", "0.8.0"),
@@ -60,8 +55,6 @@ fn description_list(stacked: Signal<bool>, bordered: Signal<bool>) -> impl IntoE
         }))
 }
 
-/// A conversation marker: a line of status between messages, plain,
-/// centered between rules, or in a bordered pill.
 #[derive(Clone, Copy)]
 enum Marker {
     Plain,
@@ -97,7 +90,6 @@ fn marker(kind: Marker, mark: Option<AnyElement>, key: &'static str) -> impl Int
     }
 }
 
-/// A run of text set with the marker pen: a tinted ground behind it.
 fn highlight_run(run: &'static str) -> AnyElement {
     text(locale::text(run))
         .bg(move || crate::ui::tokens::warning().opacity(0.3))

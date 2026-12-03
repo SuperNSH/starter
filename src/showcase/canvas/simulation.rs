@@ -1,9 +1,3 @@
-//! The animated canvas: a frame loop whose state is a signal, so each
-//! frame's content is computed in app code (the tier the animation guide
-//! reserves for simulations — pure motion would use animated values). The
-//! interval follows the engine's clock, so a manual clock in tests
-//! advances it without real time.
-
 use std::time::Duration;
 
 use nsh_base::theme;
@@ -13,13 +7,9 @@ use super::{Palette, caption, section, tool_button};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// The bars of the sweep, and the interval's period (about 30 Hz).
 const BARS: usize = 48;
 const PERIOD: u64 = 33;
 
-/// Bar `i` of `tick`: a height in 0..1 swept by two out-of-phase waves,
-/// so the content changes on every frame and no native transition can
-/// describe it ahead of time.
 fn bar_height(i: usize, tick: u32) -> f32 {
     let t = tick as f32 * 0.09;
     let a = (i as f32 * 0.42 + t).sin();
@@ -27,7 +17,6 @@ fn bar_height(i: usize, tick: u32) -> f32 {
     0.18 + 0.72 * (0.55 * a + 0.45 * b + 1.0) / 2.0
 }
 
-/// The sweep at `tick`: a bar per column, heights from `height`.
 fn draw(width: f32, height: f32, tick: u32) -> Painter {
     let c = Palette::now();
     let step = width / BARS as f32;
@@ -50,15 +39,12 @@ fn draw(width: f32, height: f32, tick: u32) -> Painter {
     p
 }
 
-/// The frame loop: play holds the interval, reset zeroes the tick.
 #[component]
 pub(crate) fn FrameLoop() -> impl IntoElement {
     let tick = signal(0_u32);
     let playing = signal(true);
     let canvas_width = signal(0.0_f32);
     let height = 140.0;
-    // The interval is owned by the effect: toggling play stops and starts
-    // it, and leaving the component disposes both.
     effect(move || {
         if !playing.get() {
             return;
@@ -90,22 +76,17 @@ pub(crate) fn FrameLoop() -> impl IntoElement {
                 view()
                     .flex_row()
                     .gap_2()
-                    .child(
-                        // The id rides a view around the button; tests press
-                        // a scoped selector (`id:sim-toggle >> text:Pause`),
-                        // for the press walks up from the text it matches.
-                        view().test_id("sim-toggle").child(tool_button(
-                            move || {
-                                locale::text(if playing.get() {
-                                    "canvas.action.pause"
-                                } else {
-                                    "canvas.action.play"
-                                })()
-                            },
-                            false,
-                            move || playing.update(|p| *p = !*p),
-                        )),
-                    )
+                    .child(view().test_id("sim-toggle").child(tool_button(
+                        move || {
+                            locale::text(if playing.get() {
+                                "canvas.action.pause"
+                            } else {
+                                "canvas.action.play"
+                            })()
+                        },
+                        false,
+                        move || playing.update(|p| *p = !*p),
+                    )))
                     .child(view().test_id("frame-loop-reset").child(tool_button(
                         locale::text("canvas.action.reset"),
                         false,

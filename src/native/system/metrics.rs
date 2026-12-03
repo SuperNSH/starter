@@ -1,8 +1,3 @@
-//! The machine's CPU load, memory in use and network rates through
-//! `sysinfo`, on macOS, Windows and Linux. A thread of the sampler's own
-//! refreshes them twice a second, so the page's tick only takes what is
-//! waiting and never waits on the system.
-
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 use std::sync::{
     Arc, Mutex,
@@ -11,7 +6,6 @@ use std::sync::{
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 use std::time::{Duration, Instant};
 
-/// One reading: CPU and memory as percentages, the network in KB/s.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Sample {
     pub cpu: f64,
@@ -20,14 +14,12 @@ pub struct Sample {
     pub up: f64,
 }
 
-/// Whether this build reads the machine's metrics.
 pub const SUPPORTED: bool = cfg!(any(
     target_os = "macos",
     target_os = "windows",
     target_os = "linux"
 ));
 
-/// Why this build reads no metrics, where it reads none.
 pub fn why_not() -> &'static str {
     if cfg!(target_arch = "wasm32") {
         "A web page cannot read the machine's CPU, memory or network load"
@@ -38,7 +30,6 @@ pub fn why_not() -> &'static str {
     }
 }
 
-/// The mean of `samples`; `None` for none.
 pub fn average(samples: &[Sample]) -> Option<Sample> {
     if samples.is_empty() {
         return None;
@@ -53,7 +44,6 @@ pub fn average(samples: &[Sample]) -> Option<Sample> {
     })
 }
 
-/// `bytes` moved over `seconds` as KB/s; nothing over no time.
 pub fn rate(bytes: u64, seconds: f64) -> f64 {
     if seconds <= 0.0 {
         0.0
@@ -62,7 +52,6 @@ pub fn rate(bytes: u64, seconds: f64) -> f64 {
     }
 }
 
-/// `used` of `total` as a percentage; 0 when the total is unknown.
 pub fn percent(used: u64, total: u64) -> f64 {
     if total == 0 {
         0.0
@@ -71,29 +60,22 @@ pub fn percent(used: u64, total: u64) -> f64 {
     }
 }
 
-/// The sampling thread's handle: dropping it stops the thread at its next
-/// wake.
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 pub struct Sampler {
     waiting: Arc<Mutex<Vec<Sample>>>,
     stop: Arc<AtomicBool>,
 }
 
-/// Where no metrics are read: never started.
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 pub struct Sampler;
 
-/// Above sysinfo's `MINIMUM_CPU_UPDATE_INTERVAL` (200 ms), so each CPU
-/// reading covers a full interval.
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 const INTERVAL: Duration = Duration::from_millis(500);
 
-/// The samples kept for a tick that is late: a minute's worth.
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 const KEEP: usize = 120;
 
 impl Sampler {
-    /// Starts sampling; `None` where this build reads no metrics.
     pub fn start() -> Option<Sampler> {
         #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
         {
@@ -112,8 +94,6 @@ impl Sampler {
         }
     }
 
-    /// The mean of the samples taken since the last call; `None` when the
-    /// thread has taken none yet.
     pub fn take(&self) -> Option<Sample> {
         #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
         {
@@ -139,7 +119,6 @@ fn sample_until(out: &Mutex<Vec<Sample>>, stop: &AtomicBool) {
     use sysinfo::{Networks, System};
     let mut system = System::new();
     let mut networks = Networks::new_with_refreshed_list();
-    // The first CPU reading after construction is 0: prime it.
     system.refresh_cpu_usage();
     let mut last = Instant::now();
     while !stop.load(Ordering::Relaxed) {

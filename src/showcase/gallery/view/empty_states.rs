@@ -1,13 +1,8 @@
-//! Empty states in several frames: with actions and a link, outlined,
-//! on a muted ground, around an avatar, and a search with no results.
-//! Each says what is missing and offers the one step that fills it.
-
 use crate::store::locale::text as tr;
 
 use super::basics::filled;
 use super::*;
 
-/// The frame of an empty state.
 #[derive(Clone, Copy)]
 enum Frame {
     Plain,
@@ -15,7 +10,6 @@ enum Frame {
     Background,
 }
 
-/// An empty state: `title` and `body` are string keys.
 fn empty(
     frame: Frame,
     mark: AnyElement,
@@ -66,7 +60,6 @@ fn glyph(symbol: &'static str) -> AnyElement {
         .into_element()
 }
 
-/// A small button labelled by the string under `label`.
 fn action(
     label: &'static str,
     variant: button::ButtonVariant,
@@ -84,7 +77,6 @@ fn action(
 }
 
 pub(super) fn empty_states_section() -> impl IntoElement {
-    // The keys of the projects' names.
     let projects = signal(Vec::<&'static str>::new());
     let uploads = signal(0_u32);
     let refreshed = signal(0_u32);

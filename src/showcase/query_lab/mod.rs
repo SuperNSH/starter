@@ -1,9 +1,3 @@
-//! Query lab: every nsh-query feature with knobs (freshness, retries,
-//! polling, dependent, paged and infinite queries, optimistic mutations,
-//! prefetch, cancellation) and a live cache inspector, over a fake server.
-//!
-//! Test: `tests/query_lab.rs`.
-
 mod api;
 mod caching;
 mod http;
@@ -22,7 +16,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "query_lab",
     title: "Query lab",

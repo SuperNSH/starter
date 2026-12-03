@@ -1,12 +1,8 @@
-//! Tab styles and more carousels: underline, pill, outline and segmented
-//! tabs sharing one selection, then a vertical carousel and a looping one.
-
 use nsh_base::{tab, tabs};
 use nsh_core::geometry::Axis;
 
 use super::*;
 
-/// Each tab's name (what screen readers hear) and its text's key.
 const LABELS: [(&str, &str); 4] = [
     ("Account", "gallery.tabs.account"),
     ("Profile", "gallery.tabs.profile"),
@@ -14,7 +10,6 @@ const LABELS: [(&str, &str); 4] = [
     ("Settings", "gallery.layout.crumb.settings"),
 ];
 
-/// The looping carousel's slides, as string keys.
 const PLACES: [&str; 3] = [
     "gallery.tabs.mountains",
     "gallery.tabs.coast",
@@ -92,13 +87,9 @@ fn styled_tabs(style: Style, name: &'static str, selected: Signal<usize>) -> imp
     }))
 }
 
-/// The vertical carousel's height, and its slides': its content is what
-/// the 36 pt control row and the 8 pt gap leave, one slide per view.
 const TALL: f32 = 200.0;
 const SLIDE: f32 = TALL - 44.0;
 
-/// A slide filling the viewport along its carousel's axis: `SLIDE` tall,
-/// or as wide as the carousel was laid out (`wide`).
 fn slide(label: impl Fn() -> String + 'static, wide: Option<Signal<f32>>) -> impl IntoElement {
     let frame = view().flex_1();
     let frame = match wide {

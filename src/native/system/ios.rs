@@ -1,7 +1,3 @@
-//! iOS: `UIDevice`'s battery (with monitoring switched on), `UIScreen`'s
-//! brightness, `AVAudioSession`'s output volume (read only: iOS lets the
-//! user's buttons set it, not apps) and the low power mode.
-
 use objc2::{
     msg_send,
     rc::{Retained, autoreleasepool},
@@ -25,7 +21,6 @@ pub(super) fn read() -> Reading {
         let device = shared(c"UIDevice", sel!(currentDevice));
         let battery = device.and_then(|device| {
             // SAFETY: UIDevice's battery API; monitoring must be on for
-            // the level to be known.
             let (level, state): (f32, isize) = unsafe {
                 let _: () = msg_send![&*device, setBatteryMonitoringEnabled: true];
                 (
@@ -33,10 +28,8 @@ pub(super) fn read() -> Reading {
                     msg_send![&*device, batteryState],
                 )
             };
-            // A level of -1 (the simulator) is unknown.
             (level >= 0.0).then(|| Battery {
                 level: (level * 100.0).clamp(0.0, 100.0),
-                // UIDeviceBatteryStateCharging (2) or Full (3).
                 charging: state >= 2,
             })
         });

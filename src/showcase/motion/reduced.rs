@@ -1,7 +1,3 @@
-//! The reduced-motion demo: a preference that swaps springs for instant
-//! states, honored beside the system's own `reduce_motion()`. Motions
-//! follow the setting on their own; everything else checks it here.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -10,17 +6,13 @@ use crate::ui;
 
 use super::{Said, api_line, section, status_line};
 
-/// Where the drawer rests open and shut (its own width).
 const DRAWER: f32 = 220.0;
 
 pub(crate) fn calm_motion(calm: Signal<bool>) -> impl IntoElement {
-    // The system's setting counts beside the page's own preference.
     let effective = computed(move || calm.get() || reduce_motion());
     let open = signal(false);
     let status = signal(Said::new("motion.status.idle"));
     let drawer = animated_value(DRAWER);
-    // Android lets a natively translated child escape its parent's clip,
-    // so the drawer is hidden outright while it rests shut.
     let shown = signal(false);
     let reveal = move || {
         let to = if open.get_untracked() { DRAWER } else { 0.0 };
@@ -54,8 +46,6 @@ pub(crate) fn calm_motion(calm: Signal<bool>) -> impl IntoElement {
         view()
             .flex_col()
             .gap(px(12.0))
-            // The switch writes the preference; the system setting is read
-            // beside it in `effective`.
             .child(ui::controls::switch_row_with(
                 locale::text("motion.calm.switch"),
                 calm,
@@ -71,8 +61,6 @@ pub(crate) fn calm_motion(calm: Signal<bool>) -> impl IntoElement {
                     .child(
                         view()
                             .absolute()
-                            // Anchored at the right edge: shut, its own width
-                            // moves it fully past the track's clip.
                             .right_0()
                             .top_0()
                             .bottom_0()

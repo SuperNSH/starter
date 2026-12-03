@@ -1,19 +1,12 @@
-//! The spatial index: a uniform grid of buckets over the world, each
-//! holding the ids of the notes whose rectangles touch it. Culling asks it
-//! for the view's rectangle; a tap asks it for the point under the finger.
-
 use std::collections::HashMap;
 
 use super::viewport::Rect;
 
-/// A bucket's side, in world units: a few notes wide, so a query at any
-/// zoom touches few empty buckets and a note sits in one to four.
 pub(crate) const CELL: f32 = 512.0;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct GridIndex {
     buckets: HashMap<(i32, i32), Vec<u32>>,
-    /// The buckets in use, so a query wider than the field clamps to it.
     min: (i32, i32),
     max: (i32, i32),
 }
@@ -22,7 +15,6 @@ fn cell_of(v: f32) -> i32 {
     (v / CELL).floor() as i32
 }
 
-/// The bucket range a rectangle spans.
 fn span(r: &Rect) -> ((i32, i32), (i32, i32)) {
     (
         (cell_of(r.x), cell_of(r.y)),
@@ -45,8 +37,6 @@ impl GridIndex {
         }
     }
 
-    /// Takes `id` out of the buckets `r` (its rectangle when inserted)
-    /// spans.
     pub(crate) fn remove(&mut self, id: u32, r: &Rect) {
         let ((x0, y0), (x1, y1)) = span(r);
         for cx in x0..=x1 {
@@ -58,8 +48,6 @@ impl GridIndex {
         }
     }
 
-    /// The ids in the buckets `r` touches, ascending (the drawing order),
-    /// each once. Candidates: the caller tests the rectangles themselves.
     pub(crate) fn query(&self, r: &Rect) -> Vec<u32> {
         let ((x0, y0), (x1, y1)) = span(r);
         let (x0, y0) = (x0.max(self.min.0), y0.max(self.min.1));
@@ -77,8 +65,6 @@ impl GridIndex {
         out
     }
 
-    /// The topmost (last drawn) of the ids in the point's bucket whose
-    /// rectangle, as `rect_of` gives it, contains the point.
     pub(crate) fn hit(&self, p: (f32, f32), rect_of: impl Fn(u32) -> Option<Rect>) -> Option<u32> {
         let ids = self.buckets.get(&(cell_of(p.0), cell_of(p.1)))?;
         ids.iter()
@@ -97,7 +83,6 @@ mod tests {
         let mut ix = GridIndex::default();
         ix.insert(0, &Rect::new(10.0, 10.0, 100.0, 80.0));
         ix.insert(1, &Rect::new(5000.0, 5000.0, 100.0, 80.0));
-        // Straddles four buckets, and is reported once.
         ix.insert(2, &Rect::new(500.0, 500.0, 40.0, 40.0));
         assert_eq!(ix.query(&Rect::new(0.0, 0.0, 600.0, 600.0)), vec![0, 2]);
         assert_eq!(ix.query(&Rect::new(4900.0, 4900.0, 50.0, 50.0)), vec![1]);

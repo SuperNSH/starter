@@ -1,10 +1,3 @@
-//! Audio: a zoomable waveform over a synthetic clip with a looping
-//! player that plays it through the speakers, and a live input section
-//! with a level meter, gain, a rolling waveform and an FFT spectrum. The
-//! app clock moves both; the speaker's position corrects the playhead.
-//!
-//! Test: `tests/audio.rs`.
-
 mod decode;
 mod dsp;
 mod live;
@@ -21,7 +14,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "audio",
     title: "Audio",

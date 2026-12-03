@@ -1,6 +1,3 @@
-//! The gallery's input sections: fields, controls, selection, navigation
-//! rows and pickers.
-
 use crate::store::locale::text as tr;
 
 use super::basics::{filled, per_language, static_texts};
@@ -168,7 +165,6 @@ pub(super) fn selection_section() -> impl IntoElement {
     )
 }
 
-/// The key of a navigation row's name, by the row it names.
 fn row_name(row: &str) -> &'static str {
     match row {
         "Home" => "gallery.nav_rows.home",
@@ -180,7 +176,6 @@ fn row_name(row: &str) -> &'static str {
 }
 
 pub(super) fn nav_rows_section() -> impl IntoElement {
-    // The row picked, by its English name: the rows compare it.
     let which = signal(SharedString::from("Home"));
     let row = move |name: &'static str,
                     trailing: fn() -> Option<nsh_core::element::View>,
@@ -250,8 +245,6 @@ pub(super) fn pickers_section() -> impl IntoElement {
     let time = signal(SharedString::from("--:--"));
     let count = signal(Some(3.0_f64));
     let code = signal(SharedString::from(""));
-    // The picker starts at the theme primary, resolved for the current
-    // appearance: a picked color is data, not a style.
     let accent = signal(color(theme().primary));
     layout::section(
         tr("gallery.pickers.title"),

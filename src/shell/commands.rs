@@ -1,12 +1,7 @@
-//! The shell's commands beyond the destinations: what the palette, the
-//! macOS command bar and the Tools menu list, each with whether it can run
-//! now and, when not, why. [`run`] carries one out by id.
-
 use std::time::Duration;
 
 use nsh_core::{element::desktop::restart, platform::Os, prelude::*};
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::{
@@ -17,25 +12,16 @@ use crate::{
     store::{appearance, errors, event_bus, hotkey, inbox, locale, nav, session, tasks, undo},
 };
 
-/// The page key of the guided tour, found through the page table so the
-/// shell names no page.
 const TOUR_KEY: &str = "tutorial";
 
-/// One command: what the palette row and the menu item show.
 pub struct Command {
-    /// What [`run`] takes: `action:<name>` or `theme:<palette key>`.
     pub id: String,
     pub title: String,
     pub subtitle: Option<String>,
-    /// The palette section it shows under.
     pub group: String,
-    /// The SF Symbol the macOS command bar shows.
     pub symbol: &'static str,
-    /// The keymap keystroke that runs it too (bound in `startup`).
     pub shortcut: Option<&'static str>,
-    /// Why it cannot run now; `None` when it can.
     pub reason: Option<String>,
-    /// It is the one in effect (the appearance, the theme).
     pub checked: bool,
 }
 
@@ -63,7 +49,6 @@ impl Command {
         self
     }
 
-    /// Disabled with the reason under `key` when `off`.
     fn unless(mut self, off: bool, key: &str) -> Self {
         if off {
             self.reason = Some(t!(key).to_string());
@@ -76,23 +61,19 @@ impl Command {
         self
     }
 
-    /// It can run now.
     pub fn enabled(&self) -> bool {
         self.reason.is_none()
     }
 }
 
-/// The OSes whose apps open folders and restart themselves.
 fn desktop_os() -> bool {
     matches!(os(), Os::MacOs | Os::Windows | Os::Linux)
 }
 
-/// The folder the log file goes to, once one was written.
 fn logs_dir() -> Option<std::path::PathBuf> {
     logging::default_dir().filter(|dir| dir.is_dir())
 }
 
-/// The route of the guided tour, if the app has one.
 fn tour() -> Option<Route> {
     pages::sidebar()
         .iter()
@@ -100,8 +81,6 @@ fn tour() -> Option<Route> {
         .find(|route| route.page().key == TOUR_KEY)
 }
 
-/// The actions, in palette order. Tracked: the session, the appearance,
-/// the palette and the language.
 pub fn actions() -> Vec<Command> {
     locale::app_locale();
     let signed_in = session::user().is_some();
@@ -204,7 +183,6 @@ pub fn actions() -> Vec<Command> {
     list
 }
 
-/// One command per palette, the current one checked. Tracked.
 pub fn themes() -> Vec<Command> {
     let current = appearance::palette();
     appearance::PALETTES
@@ -222,8 +200,6 @@ pub fn themes() -> Vec<Command> {
         .collect()
 }
 
-/// The owner the commands run under: the app's, not the palette's or the
-/// menu's, which go as the command runs and would end its tasks.
 #[derive(Clone, Copy, PartialEq)]
 struct AppOwner(Owner);
 
@@ -233,13 +209,10 @@ impl Default for AppOwner {
     }
 }
 
-/// Takes the current owner (the window's, from `startup`) for [`run`].
 pub fn install() {
     global::<AppOwner>().set(AppOwner(Owner::current()));
 }
 
-/// Carries out the action `id` names; an unknown id, or one that cannot
-/// run now, does nothing.
 pub fn run(id: &str) {
     let owner = global::<AppOwner>().get_untracked().0;
     owner.run(|| run_here(id));
@@ -275,7 +248,6 @@ fn run_here(id: &str) {
     }
 }
 
-/// Five ticks a second apart, so a person can watch the status bar count it.
 fn start_sample_task() {
     tasks::spawn_task("sample", async {
         for _ in 0..5 {
@@ -285,7 +257,6 @@ fn start_sample_task() {
     });
 }
 
-/// Opens `dir` in the file manager; a refusal lands in the error surface.
 fn open_folder(dir: Option<std::path::PathBuf>) {
     let Some(dir) = dir else { return };
     let answer = open_path(dir);
@@ -299,8 +270,6 @@ fn open_folder(dir: Option<std::path::PathBuf>) {
     });
 }
 
-/// What Copy diagnostics puts on the clipboard: the app, the platform and
-/// the state the status bar shows, then the log's tail.
 pub fn diagnostics_text() -> String {
     untracked(|| {
         let (name, id, version) = manifest::info();

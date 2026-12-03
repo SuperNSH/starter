@@ -1,26 +1,14 @@
-//! The pages group in Simplified Chinese and back: Home, Diagnostics and
-//! Analytics redraw in the language Settings picks (`store::locale`), and
-//! the same screens read in English again after the switch back.
-//!
-//! One test: `rust-i18n`'s locale is one value for the whole process.
-//!
-//! Seen to fail: `home.intro` changed in `i18n/pages.zh-CN.yml` — the
-//! test failed waiting for Home's Chinese intro.
-
 use std::time::SystemTime;
 
 use nsh_core::time::Clock;
 use nsh_engine::{EngineConfig, Root};
 use nsh_testing::{Headless, MemoryStorage};
 
-/// Opens `page` from its card on Home and waits for `marker` on it.
 fn open(app: &mut Headless, page: &str, marker: &str) -> Result<(), String> {
     app.press(&format!("id:page-{page}"))?;
     app.wait_for(marker)
 }
 
-/// Picks the language named `choice` on Settings (as the store saves it)
-/// and comes back to Home.
 fn pick_language(app: &mut Headless, choice: &str, done: &str) -> Result<(), String> {
     app.press("id:page-settings")?;
     app.wait_for("id:settings-appearance")?;
@@ -37,7 +25,6 @@ fn the_pages_switch_to_chinese_and_back() -> Result<(), String> {
         ..EngineConfig::new(Root::of::<nsh_starter::App>())
     })
     .map_err(|e| e.to_string())?;
-    // Ids, not texts, until the language is known.
     app.wait_for("id:page-settings")?;
 
     pick_language(&mut app, "中文", "text:语言")?;

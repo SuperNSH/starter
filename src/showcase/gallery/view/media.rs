@@ -1,13 +1,7 @@
-//! The gallery's media parts: avatars at every size with presence, an
-//! avatar group, an image grid in fixed aspect ratios with a selection,
-//! and attachment chips.
-
 use super::*;
 
 const PHOTO: ImageAsset = asset!("canvas/photo.png");
 
-/// The grid's tiles: a name (what screen readers hear), its text's key and
-/// the width-to-height ratio it keeps.
 const TILES: [(&str, &str, f32); 6] = [
     ("Square", "gallery.media.tile.square", 1.0),
     ("Classic 4:3", "gallery.media.tile.classic", 4.0 / 3.0),
@@ -17,14 +11,12 @@ const TILES: [(&str, &str, f32); 6] = [
     ("Photo 3:2", "gallery.media.tile.photo", 1.5),
 ];
 
-/// The attachments: file name, size, kind.
 const FILES: [(&str, &str, &str); 3] = [
     ("roadmap.pdf", "2.4 MB", "PDF"),
     ("hero.png", "860 KB", "PNG"),
     ("notes.md", "4 KB", "MD"),
 ];
 
-/// Presence, as a dot on an avatar's corner.
 #[derive(Clone, Copy, PartialEq)]
 enum Presence {
     Online,

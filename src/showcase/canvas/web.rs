@@ -1,22 +1,13 @@
-//! `web_view`: an inline HTML page with messages both ways — the page
-//! posts with `window.nsh.postMessage`, the app answers through the ref's
-//! `post_message`. The manifest grants `"webview": { "hosts": [] }`, and
-//! inline HTML needs the grant alone (`allows_webviews`, access.rs:1308):
-//! the hosts list only constrains http/https navigations.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::{caption, section, tool_button};
 use crate::store::locale;
 
-/// `color` as CSS's `#rrggbb`, for the page's own stylesheet.
 fn css(color: Hsla) -> String {
     color.alpha(1.0).to_hex().to_ascii_lowercase()
 }
 
-/// The inline page in the app's tokens for the appearance shown; it
-/// reloads when the appearance changes.
 fn page() -> String {
     let t = theme();
     let (inset, text, muted, border) = (
@@ -44,12 +35,9 @@ fn page() -> String {
     )
 }
 
-/// The messaging section: the web view, the last message each way, and
-/// the button that posts to the page.
 #[component]
 pub(crate) fn Messaging() -> impl IntoElement {
     let web = element_ref();
-    // What the page posted last, and how many posts the app sent.
     let message = signal(String::new());
     let sent = signal(0_u32);
     let from_page = move || {

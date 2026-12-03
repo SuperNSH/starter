@@ -1,6 +1,3 @@
-//! An in-memory relay that answers as `tools/collab-server` does, for
-//! `tests/multiuser.rs`'s Live-mode tests: the process's connector.
-
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -14,7 +11,6 @@ type Inbox = Arc<Mutex<VecDeque<WebSocketEvent>>>;
 struct Room {
     log: Vec<Value>,
     seen: HashSet<String>,
-    /// Socket number → its inbox and the peer it joined as.
     members: HashMap<u64, (Inbox, Option<Value>)>,
 }
 
@@ -22,7 +18,6 @@ struct Room {
 pub struct Hub {
     rooms: HashMap<String, Room>,
     down: HashSet<String>,
-    /// Rooms whose server stopped answering without closing anything.
     silent: HashSet<String>,
     next: u64,
 }
@@ -153,7 +148,6 @@ impl Connector for Relay {
     }
 }
 
-/// The process's relay, installed on first use.
 pub fn hub() -> Arc<Mutex<Hub>> {
     static HUB: OnceLock<Arc<Mutex<Hub>>> = OnceLock::new();
     HUB.get_or_init(|| {
@@ -164,7 +158,6 @@ pub fn hub() -> Arc<Mutex<Hub>> {
     .clone()
 }
 
-/// Takes `room`'s server down (every socket in it closes) or back up.
 pub fn set_down(room: &str, down: bool) {
     let hub = hub();
     let mut hub = hub.lock().unwrap();
@@ -181,8 +174,6 @@ pub fn set_down(room: &str, down: bool) {
     }
 }
 
-/// Makes `room`'s server stop answering (sockets stay open, nothing
-/// arrives) or answer again.
 pub fn set_silent(room: &str, silent: bool) {
     let hub = hub();
     let mut hub = hub.lock().unwrap();

@@ -1,6 +1,3 @@
-//! A structured `AppError` rendered whole (its code, message, context
-//! and the chain of causes under it), and a simulated offline state.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 use rust_i18n::t;
@@ -14,8 +11,6 @@ use crate::ui::{
     text,
 };
 
-/// A failure and what caused it (`AppError::caused_by`), as its chain,
-/// outermost first.
 pub fn export_failure() -> Vec<AppError> {
     let error = AppError::new("report.export", "Could not export the November report")
         .detail("while writing report-2026-11.csv")
@@ -27,7 +22,6 @@ pub fn export_failure() -> Vec<AppError> {
     error.chain().cloned().collect()
 }
 
-/// The chain as one line for the banner's detail: `a ← b ← c`.
 pub fn cause_line(chain: &[AppError]) -> String {
     chain
         .iter()
@@ -37,7 +31,6 @@ pub fn cause_line(chain: &[AppError]) -> String {
         .join(" ← ")
 }
 
-/// The chain drawn, and a Raise that sends its head to the banner.
 pub fn structured(log: Log) -> impl IntoElement {
     let chain = export_failure();
     let head = chain[0].clone();
@@ -71,7 +64,6 @@ pub fn structured(log: Log) -> impl IntoElement {
         )))
 }
 
-/// One error of the chain, indented by its depth.
 pub(super) fn link(depth: usize, error: AppError) -> impl IntoElement {
     view()
         .pl(px(depth as f32 * 16.0))
@@ -98,7 +90,6 @@ pub(super) fn link(depth: usize, error: AppError) -> impl IntoElement {
         }))
 }
 
-/// What the last Sync now did.
 #[derive(Clone, PartialEq)]
 enum SyncState {
     Ready,
@@ -106,7 +97,6 @@ enum SyncState {
     Synced(String),
 }
 
-/// The offline switch, and an action that needs the network.
 pub fn offline(offline: Signal<bool>, log: Log) -> impl IntoElement {
     let status = signal(SyncState::Ready);
     let sync = move || {
@@ -157,7 +147,6 @@ pub fn offline(offline: Signal<bool>, log: Log) -> impl IntoElement {
         )
 }
 
-/// The banner at the page's top while offline.
 pub fn offline_banner(offline: Signal<bool>) -> impl IntoElement {
     when(
         move || offline.get(),

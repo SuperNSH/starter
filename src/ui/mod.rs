@@ -1,21 +1,3 @@
-//! The app's UI library: one wrapper per `nsh_base` component in use,
-//! styled with the theme's tokens only, so screens import controls from
-//! `ui` and never from `nsh_base` directly.
-//!
-//! May import: nothing else of the app.
-//!
-//! The rules:
-//! - Screens import controls from this module, never from `nsh/base` or
-//!   `nsh_base`.
-//! - No raw hex, rgb or hsl colors outside `themes/theme.json`; a missing
-//!   color is a new token there, read through [`ui::tokens`].
-//! - Every part of a base component is styled, including pressed, focused
-//!   and disabled states.
-//! - Text containers grow with the user's text size: min-heights and
-//!   padding, never fixed heights.
-//! - Popups paint their own background, border and shadow, and a backdrop
-//!   for phones.
-
 pub mod avatar;
 pub mod button;
 pub mod carousel;

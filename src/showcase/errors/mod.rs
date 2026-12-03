@@ -1,7 +1,3 @@
-//! Error playground: raise every kind of error and watch each surface handle it.
-//!
-//! Test: `tests/errors.rs`.
-
 mod async_ops;
 mod boundary;
 mod crash;
@@ -19,7 +15,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "errors",
     title: "Error playground",

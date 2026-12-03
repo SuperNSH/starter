@@ -1,7 +1,3 @@
-//! The keyboard card: a field near the bottom that stays visible with the
-//! keyboard up (the page pads above it), the keyboard's height live, and a
-//! way to dismiss it.
-
 use nsh_core::prelude::*;
 
 use super::widgets::{action_button, field, hint, info_row, localized, panel};
@@ -35,7 +31,6 @@ fn KeyboardCard() -> impl IntoElement {
     )
 }
 
-/// The keyboard card, as the platform page places it.
 pub(crate) fn card() -> AnyElement {
     view().child(keyboard_card()).into_element()
 }

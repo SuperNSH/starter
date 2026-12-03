@@ -1,19 +1,11 @@
-//! Machine metrics with a rolling history: CPU and memory as percentages,
-//! the network as KB/s down and up. On the desktops the samples are the
-//! machine's (`native::system::metrics`); elsewhere, and in tests, a seeded
-//! generator keeps a run reproducible, and the badge says Simulated.
-
 use super::source::Capability;
 use crate::native::system::metrics::{self as native, Sample, Sampler};
 
-/// The samples each series keeps.
 pub(crate) const HISTORY: usize = 40;
 
-/// The metrics and their recent past, oldest first.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Metrics {
     step: u32,
-    /// Whether the samples are the machine's.
     live: bool,
     pub cpu: Vec<f64>,
     pub memory: Vec<f64>,
@@ -21,7 +13,6 @@ pub(crate) struct Metrics {
     pub up: Vec<f64>,
 }
 
-/// One number in 0..1 for `step` of `series` (mulberry32 of a mix of both).
 fn noise(series: u32, step: u32) -> f64 {
     let mut t = series
         .wrapping_mul(0x9e37_79b9)
@@ -33,7 +24,6 @@ fn noise(series: u32, step: u32) -> f64 {
 }
 
 impl Metrics {
-    /// A full history, as if the page had been watching for a while.
     pub(crate) fn new() -> Self {
         let mut m = Metrics {
             step: 0,
@@ -49,7 +39,6 @@ impl Metrics {
         m
     }
 
-    /// No history yet, filled by the machine's samples ([`Metrics::record`]).
     pub(crate) fn live() -> Self {
         Metrics {
             step: 0,
@@ -61,7 +50,6 @@ impl Metrics {
         }
     }
 
-    /// What the badge of every metric says.
     pub(crate) fn capability(&self) -> Capability {
         if self.live {
             Capability::Supported
@@ -70,8 +58,6 @@ impl Metrics {
         }
     }
 
-    /// Where the samples come from (a key), or why they are simulated (the
-    /// machine's words): show it through `controls::words`.
     pub(crate) fn note(&self) -> &'static str {
         if self.live {
             "system.metrics.live"
@@ -82,7 +68,6 @@ impl Metrics {
         }
     }
 
-    /// One sample per series; the oldest leaves past [`HISTORY`].
     pub(crate) fn record(&mut self, sample: Sample) {
         for (series, value) in [
             (&mut self.cpu, sample.cpu),
@@ -97,8 +82,6 @@ impl Metrics {
         }
     }
 
-    /// One more second: the mean of the machine's samples since the last
-    /// tick, or a simulated one; a live source with nothing new adds none.
     pub(crate) fn tick(&mut self, sampler: Option<&Sampler>) {
         match sampler {
             Some(sampler) => {
@@ -110,12 +93,10 @@ impl Metrics {
         }
     }
 
-    /// One more simulated sample per series.
     pub(crate) fn step(&mut self) {
         self.step = self.step.wrapping_add(1);
         let n = self.step;
         let last = |v: &[f64]| v.last().copied().unwrap_or_default();
-        // CPU wanders with spikes, memory drifts, the network bursts.
         let spike = if noise(9, n) > 0.9 { 35.0 } else { 0.0 };
         let cpu =
             (last(&self.cpu) * 0.6 + (8.0 + 50.0 * noise(1, n)) * 0.4 + spike).clamp(2.0, 99.0);
@@ -148,7 +129,6 @@ impl Metrics {
     }
 }
 
-/// A rate in KB/s as people read it: KB/s under a thousand, MB/s above.
 pub(crate) fn rate(kb_per_second: f64) -> String {
     if kb_per_second >= 1000.0 {
         format!("{:.1} MB/s", kb_per_second / 1000.0)
@@ -205,7 +185,6 @@ mod tests {
         }
         assert_eq!(m.cpu.len(), HISTORY);
         assert_eq!(m.cpu_now(), (HISTORY + 4) as f64);
-        // Rounded to a tenth, as the simulated samples are.
         assert_eq!(m.memory_now(), 50.0);
         assert_eq!(Metrics::new().capability(), Capability::Simulated);
     }

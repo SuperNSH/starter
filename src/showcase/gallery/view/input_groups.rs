@@ -1,13 +1,8 @@
-//! Input groups and a wizard stepper: fields with prefix and suffix
-//! add-ons (text, an icon, a key, a button) and a step indicator that
-//! walks forward and back, laid out across or down.
-
 use crate::store::locale::text as tr;
 
 use super::basics::filled;
 use super::*;
 
-/// A field with `prefix` and `suffix` add-ons in one frame.
 fn input_group(
     prefix: Option<AnyElement>,
     input: Input,

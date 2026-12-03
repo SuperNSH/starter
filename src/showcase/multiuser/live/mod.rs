@@ -1,8 +1,3 @@
-//! Live mode: the local replica also syncs with other app instances
-//! through `tools/collab-server`. The session keeps the link's state as
-//! plain data ([`LinkState`]); [`Live`] holds the socket and is pumped on
-//! the page's tick, so a manual clock drives the backoff in tests.
-
 #[cfg(target_arch = "wasm32")]
 mod browser;
 mod transport;
@@ -18,46 +13,28 @@ use wire::{FromServer, ToServer};
 
 use nsh_core::websocket::WebSocketEvent;
 
-/// Where the server is unless the user types another address.
 pub const DEFAULT_URL: &str = "ws://127.0.0.1:8787/room/demo";
 
-/// The first retry's wait; each failure doubles it, up to [`MAX_BACKOFF_MS`].
 const FIRST_BACKOFF_MS: u64 = 500;
 const MAX_BACKOFF_MS: u64 = 8_000;
 
-/// A socket that has not joined this long after opening is given up.
 const JOIN_TIMEOUT_MS: u64 = 5_000;
-/// A quiet room is pinged after this long, and dropped as half-open when
-/// nothing at all arrives for [`SILENT_MS`].
 const PING_AFTER_MS: u64 = 4_000;
 const SILENT_MS: u64 = 10_000;
 
-/// How long a remote person counts as active after they last did something.
 const ACTIVE_FOR_MS: u64 = 5_000;
 
-/// Where the link stands.
 #[derive(Clone, PartialEq, Debug)]
 pub enum Status {
-    /// Not asked to connect.
     Off,
-    /// Asked to connect, but the page works offline.
     Offline,
-    /// A socket is opening.
     Connecting,
-    /// The socket is open and the join is on its way.
     Joining,
     Connected,
-    /// The last socket ended; the next try is at `at` on the session clock.
-    Waiting {
-        attempt: u32,
-        at: u64,
-        why: String,
-    },
-    /// No retry helps: the capability is missing or the address is unusable.
+    Waiting { attempt: u32, at: u64, why: String },
     Refused(String),
 }
 
-/// Someone else in the room.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Remote {
     pub peer: Peer,
@@ -65,24 +42,19 @@ pub struct Remote {
     pub last_active: Option<u64>,
 }
 
-/// The link as the page shows it.
 #[derive(Clone, PartialEq, Debug)]
 pub struct LinkState {
-    /// The user asked to be connected.
     pub wanted: bool,
     pub url: String,
     pub name: String,
     pub status: Status,
-    /// Local ops not yet handed to an open socket.
     pub queue: Vec<Op>,
     pub remotes: Vec<Remote>,
     pub sent: u32,
     pub received: u32,
-    /// Ops sent on a (re)join because the server's log lacked them.
     pub replayed: u32,
     failures: u32,
     cursor_sent: Option<(f32, f32)>,
-    /// When the socket opened and when it last carried anything.
     opened_at: u64,
     heard_at: u64,
     pinged: bool,
@@ -127,23 +99,18 @@ impl LinkState {
     }
 }
 
-/// The wait before retry `attempt` (1 for the first).
 pub fn backoff_ms(attempt: u32) -> u64 {
     (FIRST_BACKOFF_MS << attempt.saturating_sub(1).min(5)).min(MAX_BACKOFF_MS)
 }
 
-/// The socket, owned by the page; dropping it closes the connection.
 #[derive(Default)]
 pub struct Live {
     link: Option<Box<dyn Link>>,
 }
 
 impl Live {
-    /// One tick: open, read and write the socket as the session asks.
-    /// `pointer` is the local cursor on the board, in world points.
     pub fn pump(&mut self, s: &mut Session, pointer: Option<(f32, f32)>) {
         if !s.link.wanted {
-            // A refusal keeps its reason until the person asks again.
             let refused = matches!(s.link.status, Status::Refused(_));
             if self.link.take().is_some() || (s.link.status != Status::Off && !refused) {
                 s.link.status = Status::Off;
@@ -151,7 +118,6 @@ impl Live {
             }
             return;
         }
-        // Work offline holds the socket closed too; edits queue meanwhile.
         if s.net.offline() {
             if self.link.take().is_some() || s.link.status != Status::Offline {
                 s.link.status = Status::Offline;
@@ -247,7 +213,6 @@ impl Live {
     }
 }
 
-/// How this instance introduces itself.
 fn me(s: &Session) -> Peer {
     Peer {
         id: site_id(s.site),
@@ -261,7 +226,6 @@ pub fn site_id(site: u32) -> String {
 }
 
 impl Session {
-    /// A message from the server; returns what to send back.
     fn hear(&mut self, msg: FromServer) -> Vec<String> {
         let now = self.now;
         let mine = site_id(self.site);
@@ -281,8 +245,6 @@ impl Session {
                     self.link.received += 1;
                     self.merge_remote(op, None);
                 }
-                // The server lacks what was made offline (or before it
-                // started): send it now, the offline queue included.
                 self.link.queue.clear();
                 let missing: Vec<Op> = self
                     .history()
@@ -329,7 +291,6 @@ impl Session {
         }
     }
 
-    /// Who wrote a remote op, as the log names them, and their color.
     fn author(&self, op: &Op, from: Option<&str>) -> (String, u8) {
         use super::session::NAMES;
         let id = from.map_or_else(|| site_id(op.stamp.site), str::to_owned);

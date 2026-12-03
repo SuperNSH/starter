@@ -1,11 +1,6 @@
-//! Modal dialogs: the app's dialog wrapper (a full native layer) and the
-//! system alert for consequential confirmations.
-
 use nsh_base::{alert_dialog, dialog, theme};
 use nsh_core::prelude::*;
 
-/// A native modal over everything, shown while `open` is set: Escape, the
-/// Android back, a backdrop press or a swipe call `on_cancel`.
 pub fn dialog_of(
     open: Signal<bool>,
     on_cancel: impl Fn() + Clone + 'static,
@@ -21,8 +16,6 @@ pub fn dialog_of(
     })
 }
 
-/// A modal that reads as a focused form: a page sheet that leaves the
-/// presenting page visible.
 pub fn dialog_sheet(
     open: Signal<bool>,
     on_cancel: impl Fn() + Clone + 'static,
@@ -39,8 +32,6 @@ pub fn dialog_sheet(
     })
 }
 
-/// A short, focused decision on a surface of the app's own (a card): the
-/// dialog shows it while `open`, and `on_cancel` owns the dismissal.
 pub fn dialog_card(
     open: Signal<bool>,
     title: SharedString,
@@ -80,8 +71,6 @@ pub fn dialog_card(
     })
 }
 
-/// The system's confirmation for a consequential action. `on_answer`
-/// gets whether the user chose the destructive action (id `confirm`).
 pub fn confirm_destructive(
     title: &'static str,
     description: &'static str,

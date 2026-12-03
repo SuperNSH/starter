@@ -1,10 +1,3 @@
-//! A min/max/RMS pyramid over a clip: level 0 summarises fixed buckets
-//! of samples, each level above halves the count. A drawn column reads
-//! the coarsest level that still resolves it, so any zoom costs about one
-//! bucket per column.
-
-/// The summary of a run of samples. Squares are summed (not RMS) so two
-/// summaries merge exactly.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Summary {
     pub min: f32,
@@ -47,7 +40,6 @@ impl Summary {
         self.count == 0
     }
 
-    /// Min, max and RMS of `samples`; empty for none.
     pub fn of(samples: &[f32]) -> Summary {
         let mut s = Summary::EMPTY;
         samples.iter().for_each(|&x| s.add(x));
@@ -57,7 +49,6 @@ impl Summary {
 
 pub struct Pyramid {
     samples: Vec<f32>,
-    /// Samples per bucket at level 0.
     base: usize,
     levels: Vec<Vec<Summary>>,
 }
@@ -85,9 +76,6 @@ impl Pyramid {
         }
     }
 
-    /// The summary of samples `from..to`: whole buckets of the coarsest
-    /// level that has one inside the range, the ragged ends (each shorter
-    /// than a bucket of that level) from finer levels or raw samples.
     pub fn summary(&self, from: usize, to: usize) -> Summary {
         let to = to.min(self.samples.len());
         if from >= to {
@@ -101,8 +89,6 @@ impl Pyramid {
         if first >= last {
             return Summary::of(&self.samples[from..to]);
         }
-        // A bucket two levels up holds whole buckets one level up, so the
-        // first level without one ends the climb.
         let mut level = 0;
         while level + 1 < self.levels.len() && {
             let (a, b) = whole(level + 1);
@@ -120,7 +106,6 @@ impl Pyramid {
         s
     }
 
-    /// `columns` summaries splitting samples `from..to` evenly.
     pub fn columns(&self, from: f64, to: f64, columns: usize) -> Vec<Summary> {
         let step = (to - from) / columns.max(1) as f64;
         (0..columns)

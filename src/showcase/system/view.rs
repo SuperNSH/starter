@@ -1,6 +1,3 @@
-//! The system widgets page: the controls panel, the widget board and the
-//! menu bar preview, all driven by one tick a second on the app clock.
-
 use std::time::Duration;
 
 use nsh_base::theme;
@@ -19,25 +16,18 @@ use crate::native::system::metrics::Sampler;
 use crate::store::locale;
 use crate::ui;
 
-/// The page's shared state: every part takes this handle.
 #[derive(Clone, Copy)]
 pub(crate) struct System {
-    /// The source's values, read back after every change and tick.
     pub state: Signal<SystemState>,
     source: Stored<Box<dyn SystemSource>>,
     pub metrics: Signal<Metrics>,
-    /// The machine's metrics thread; `None` keeps them simulated.
     sampler: Stored<Option<Sampler>>,
-    /// The app clock's wall time, in Unix milliseconds.
     pub now_ms: Signal<f64>,
     pub board: Signal<Board>,
-    /// The rows a system prompt gates, which change once it is answered.
     pub gated: Signal<Gated>,
 }
 
 impl System {
-    /// Asks the source for `op`, then shows what it holds; a refusal is
-    /// reported, and the panel shows the value that stayed.
     pub(crate) fn apply(self, op: SystemOp) {
         if let Err(error) = self.source.with(|s| s.apply(op)) {
             ui::toast::notify(error);
@@ -45,8 +35,6 @@ impl System {
         self.sync();
     }
 
-    /// The user's go-ahead to read `control` (raising the system's prompt);
-    /// the Bluetooth choice is remembered for the next visit.
     pub(crate) fn allow(self, control: Control) {
         self.source.with(|s| s.allow(control));
         if control == Control::Bluetooth {
@@ -55,7 +43,6 @@ impl System {
         self.sync();
     }
 
-    /// Shows what the source holds now.
     fn sync(self) {
         self.state.set(self.source.with(|s| s.read()));
         let gated = self.source.with(|s| Gated::of(&**s));
@@ -80,13 +67,11 @@ impl System {
         self.source.with(|s| s.note())
     }
 
-    /// Changes the board and saves it.
     pub(crate) fn edit_board(self, f: impl FnOnce(&mut Board)) {
         self.board.update(f);
         self.board.with_untracked(save_board);
     }
 
-    /// One second passed on the app clock.
     fn tick(self) {
         self.now_ms.set(nsh_core::time::unix_ms());
         self.source.with(|s| s.tick(1.0));
@@ -96,7 +81,6 @@ impl System {
     }
 }
 
-/// The page.
 pub fn system_page() -> impl IntoElement {
     let mut source: Box<dyn SystemSource> = match Platform::here() {
         Some(platform) => Box::new(platform),
@@ -105,8 +89,6 @@ pub fn system_page() -> impl IntoElement {
     if bluetooth_remembered() {
         source.allow(Control::Bluetooth);
     }
-    // The machine's metrics only where its controls are read too: tests
-    // stay simulated.
     let sampler = (!crate::services::system::simulated_for_process())
         .then(Sampler::start)
         .flatten();
@@ -126,8 +108,6 @@ pub fn system_page() -> impl IntoElement {
         board: signal(load_board()),
         gated: signal(gated),
     };
-    // One tick a second, on the engine's clock: a manual clock in tests
-    // moves it; leaving the page stops it.
     set_interval(Duration::from_secs(1), move || sys.tick());
     view().flex_1().bg(move || theme().background).child(
         ui::layout::page_scroll(0.0).test_id("system-scroll").child(

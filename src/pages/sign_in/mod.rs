@@ -1,11 +1,3 @@
-//! Sign in: an email form (sign in, or create an account on the demo
-//! backend) and a provider chooser (Google, GitHub, OIDC through the
-//! browser, each when configured), over `store::session`. A signed-in user
-//! sees their name, the provider and Sign out. Nothing is gated on it.
-//! Every string is translated (`sign_in.*`).
-//!
-//! Test: `tests/sign_in.rs`.
-
 mod form;
 mod providers;
 mod view;
@@ -17,7 +9,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "sign_in",
     title: "Sign in",

@@ -1,5 +1,3 @@
-//! UIKit's button, switch and segmented control.
-
 use std::{ffi::CString, rc::Rc};
 
 use nsh_core::JsonValue;
@@ -15,13 +13,11 @@ use objc2_ui_kit::UIView;
 
 use super::{BUTTON, Kind, Props, SEGMENTED, SWITCH};
 
-/// `UIControlEventValueChanged` and `UIControlEventPrimaryActionTriggered`.
 const VALUE_CHANGED: usize = 1 << 12;
 const PRIMARY_ACTION: usize = 1 << 13;
 
 define_class!(
     // SAFETY: NSObject has no subclassing requirements; the target only
-    // forwards its controls' actions to the component's context.
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
     #[name = "NshStarterNativeTarget"]
@@ -65,7 +61,6 @@ fn class(name: &std::ffi::CStr) -> &'static AnyClass {
 fn ns_string(text: &str) -> Retained<AnyObject> {
     let text = CString::new(text.replace('\0', "")).unwrap_or_default();
     // SAFETY: NSString's documented factory, with a NUL-terminated
-    // UTF-8 buffer that outlives the call.
     unsafe { msg_send![class(c"NSString"), stringWithUTF8String: text.as_ptr()] }
 }
 
@@ -77,21 +72,16 @@ fn color([r, g, b]: [f64; 3]) -> Retained<AnyObject> {
 struct Control {
     kind: Kind,
     view: Retained<UIView>,
-    // Kept alive while the control targets it (controls do not retain
-    // their targets).
     _target: Retained<Target>,
     context: ComponentContext,
     props: Props,
 }
 
 impl Control {
-    /// Applies the props to the view, then reports its natural size.
     fn apply(&self) {
         let view: &AnyObject = &self.view;
         let props = &self.props;
         // SAFETY: each call below is the documented UIKit API of the
-        // control `kind` made (checked with respondsToSelector where it
-        // is newer than iOS 15).
         unsafe {
             match self.kind {
                 Kind::Button => {
@@ -115,7 +105,6 @@ impl Control {
                         let _: () = msg_send![&*config, setImage: image.as_deref()];
                         let _: () = msg_send![&*config, setImagePadding: 6.0_f64];
                     }
-                    // UIButtonConfigurationCornerStyleCapsule.
                     let _: () = msg_send![&*config, setCornerStyle: 4_isize];
                     let _: () = msg_send![view, setConfiguration: &*config];
                     if let Some(tint) = props.tint {
@@ -186,7 +175,6 @@ fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeComponent> {
         Kind::Segmented => (c"UISegmentedControl", sel!(segmented:), VALUE_CHANGED),
     };
     // SAFETY: the control's designated initializer, then UIControl's
-    // documented target-action registration.
     let control: Retained<UIView> = unsafe {
         let control: Retained<UIView> = msg_send![msg_send![class(name), alloc], init];
         let _: () = msg_send![
@@ -208,7 +196,6 @@ fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeComponent> {
     Box::new(component)
 }
 
-/// Registers the three controls.
 pub fn register(components: &Components) {
     for (name, kind) in [
         (BUTTON, Kind::Button),

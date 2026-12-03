@@ -1,7 +1,3 @@
-//! The first cards: the app, its config and what looks wrong in it, the
-//! capability registry, the background task list, the event bus's recent
-//! traffic and the log tail, with the actions that prove each wiring works.
-
 use std::time::Duration;
 
 use nsh_base::theme;
@@ -16,10 +12,8 @@ use crate::store::event_bus::{self, BusEvent};
 use crate::store::tasks::{self, TaskInfo};
 use crate::store::{errors, locale};
 
-/// How many log lines the page shows.
 const TAIL_LINES: usize = 6;
 
-/// The app card: identity a person can quote in a bug report.
 pub(super) fn app_card() -> impl IntoElement {
     let (name, id, version) = manifest::info();
     card([
@@ -30,8 +24,6 @@ pub(super) fn app_card() -> impl IntoElement {
     ])
 }
 
-/// The config card: what the typed config holds as the page opened, what
-/// looks wrong in it, and whether an unreadable document was set aside.
 pub(super) fn config_card() -> impl IntoElement {
     let app_config = config::load();
     let lints = validation::validate(&app_config);
@@ -79,7 +71,6 @@ pub(super) fn config_card() -> impl IntoElement {
     card(rows)
 }
 
-/// The capabilities card: what `nsh.json` declares.
 pub(super) fn capabilities_card() -> impl IntoElement {
     let caps = capabilities::registry();
     card(
@@ -128,7 +119,6 @@ pub(super) fn capabilities_card() -> impl IntoElement {
     )
 }
 
-/// The tasks card: the live list and the actions that exercise it.
 pub(super) fn tasks_card() -> impl IntoElement {
     let tasks = tasks::tasks();
     card([
@@ -189,7 +179,6 @@ pub(super) fn tasks_card() -> impl IntoElement {
     ])
 }
 
-/// The line under an empty task list, so the section never reads as broken.
 fn empty_tasks_note() -> impl IntoElement {
     let tasks = tasks::tasks();
     when(
@@ -202,7 +191,6 @@ fn empty_tasks_note() -> impl IntoElement {
     )
 }
 
-/// A task's state in words: the store's lower-case name, translated.
 fn state_text(state: tasks::TaskState) -> String {
     tr(match state {
         tasks::TaskState::Running => "diagnostics.tasks.running",
@@ -211,8 +199,6 @@ fn state_text(state: tasks::TaskState) -> String {
     })
 }
 
-/// The sample task the card starts: five ticks a second apart, so a test
-/// can cancel it mid-run and a person can watch it finish.
 fn start_sample_task() {
     tasks::spawn_task("sample", async {
         for _ in 0..5 {
@@ -222,7 +208,6 @@ fn start_sample_task() {
     });
 }
 
-/// The events card: the bus's recent traffic, oldest first.
 pub(super) fn events_card() -> impl IntoElement {
     let events = event_bus::events();
     card([
@@ -275,15 +260,12 @@ pub(super) fn events_card() -> impl IntoElement {
     ])
 }
 
-/// Three events in one batch, so the ordering on screen is checkable.
 fn publish_test_events() {
     for word in ["first", "second", "third"] {
         event_bus::publish("diagnostic.batch", word);
     }
 }
 
-/// Raises a real error through the central surface, so the wiring from
-/// this page to whatever the root mounted is provable in the field.
 fn send_test_error() {
     errors::report_error(
         AppError::new("diagnostic", tr("diagnostics.events.test_error"))
@@ -291,7 +273,6 @@ fn send_test_error() {
     );
 }
 
-/// The note under an empty event list.
 fn empty_events_note() -> impl IntoElement {
     let events = event_bus::events();
     when(
@@ -304,10 +285,7 @@ fn empty_events_note() -> impl IntoElement {
     )
 }
 
-/// The log card: the tail, and clearing it.
 pub(super) fn log_card() -> impl IntoElement {
-    // The tail is a snapshot the card refreshes when it builds and when
-    // its own action runs; live-tailing the file is the log's own job.
     let tail = signal(Vec::<SharedString>::new());
     let refresh = move || {
         tail.set(

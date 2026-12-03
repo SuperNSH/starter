@@ -1,8 +1,3 @@
-//! The demo email-and-password backend: accounts on this device, kept in
-//! the secret store as Argon2id hashes, never as passwords. Tokens are
-//! deterministic (`demo-<kind>.<user>.<expiry>.<mac>`), signed with a key
-//! made on first use, so a relaunch checks them with no session table.
-
 use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock, Mutex};
 
@@ -17,33 +12,22 @@ use super::{AuthFut, AuthProvider, AuthUser, Grant, ProviderId, SecretString, To
 use crate::error::AppError;
 use crate::services::{secrets, validation};
 
-/// The secret store's key for the accounts.
 pub const ACCOUNTS_KEY: &str = "auth.demo";
 
-/// How long an access token lasts.
 pub const ACCESS_TTL_SECS: i64 = 15 * 60;
 
-/// How long a refresh token lasts.
 const REFRESH_TTL_SECS: i64 = 30 * 24 * 60 * 60;
 
-/// The account every fresh install has, so the page can be tried at once.
 pub const DEMO_EMAIL: &str = "ada@example.com";
 const DEMO_PASSWORD: &str = "hunter22";
 
-/// Revoked tokens remembered; older ones have expired by then.
 const MAX_REVOKED: usize = 64;
 
-/// What the secret store keeps under [`ACCOUNTS_KEY`].
 #[derive(Clone, Default, Serialize, Deserialize)]
 struct Accounts {
-    /// The token signing key, base64url.
     key: String,
-    /// Email (lower case) to account.
     users: BTreeMap<String, Account>,
-    /// The macs of revoked tokens.
     revoked: Vec<String>,
-    /// Sessions started: a token's subject is `<user>~<session>`, so a
-    /// sign-in in the second a revoked one began gets other tokens.
     #[serde(default)]
     sessions: u64,
 }
@@ -51,27 +35,20 @@ struct Accounts {
 #[derive(Clone, Serialize, Deserialize)]
 struct Account {
     id: String,
-    /// `v1$<salt>$<hash>`, base64url.
     hash: String,
 }
 
-/// This process's copy of the accounts: written through to the secret
-/// store, and the one every engine reads, so concurrent sign-ups never
-/// overwrite each other.
 static ACCOUNTS: Mutex<Option<Accounts>> = Mutex::new(None);
 
-/// The demo backend.
 #[derive(Debug, Default)]
 pub struct EmailProvider;
 
-/// The shared backend.
 pub fn provider() -> Arc<dyn AuthProvider> {
     static PROVIDER: LazyLock<Arc<dyn AuthProvider>> = LazyLock::new(|| Arc::new(EmailProvider));
     PROVIDER.clone()
 }
 
 fn argon2() -> Argon2<'static> {
-    // 8 MiB, 2 passes: a real hash that stays quick on a phone.
     let params = Params::new(8 * 1024, 2, 1, Some(32)).expect("argon2 parameters in range");
     Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
 }
@@ -119,13 +96,11 @@ fn mac(key: &str, payload: &str) -> String {
     encode(&digest.finalize())
 }
 
-/// A signed token of `kind` for `user`, good until `expires`.
 fn sign(key: &str, kind: &str, user: &str, expires: i64) -> String {
     let payload = format!("demo-{kind}.{user}.{expires}");
     format!("{payload}.{}", mac(key, &payload))
 }
 
-/// The subject (`<user>~<session>`) of a good token of `kind` at `now`.
 fn check(accounts: &Accounts, token: &str, kind: &str, now: i64) -> Option<String> {
     let (payload, signature) = token.rsplit_once('.')?;
     let rest = payload.strip_prefix(&format!("demo-{kind}."))?;
@@ -150,12 +125,10 @@ fn issue(accounts: &Accounts, user: &str, now: i64, refresh: Option<SecretString
     }
 }
 
-/// The user id of a token's subject.
 fn user_of(subject: &str) -> &str {
     subject.split('~').next().unwrap_or(subject)
 }
 
-/// Starts a session of `user`: tokens under a fresh subject.
 async fn begin(user: &str, now: i64) -> Result<TokenSet, AppError> {
     let mut session = 0;
     update(|accounts| {
@@ -175,8 +148,6 @@ fn expired() -> AppError {
     AppError::new("expired", "The session has ended; sign in again")
 }
 
-/// The accounts, read from the secret store on first use (a fresh install
-/// gets a key and the demo account).
 async fn accounts() -> Result<Accounts, AppError> {
     if let Some(accounts) = ACCOUNTS.lock().expect("accounts").clone() {
         return Ok(accounts);
@@ -207,7 +178,6 @@ async fn accounts() -> Result<Accounts, AppError> {
         .clone())
 }
 
-/// Changes the accounts in this process, then writes them through.
 async fn update(change: impl FnOnce(&mut Accounts)) -> Result<(), AppError> {
     accounts().await?;
     let snapshot = {
@@ -267,7 +237,6 @@ impl EmailProvider {
             return Err(AppError::new("invalid", "Enter a password"));
         }
         let accounts = accounts().await?;
-        // An unknown email is refused in the same words as a wrong password.
         match accounts.users.get(&email) {
             Some(account) if verify_password(password, &account.hash) => {
                 begin(&account.id, now).await
@@ -359,8 +328,6 @@ mod tests {
         }
     }
 
-    // Break seen: `verify_password` returning true for any input passed a
-    // wrong password.
     #[test]
     fn a_hash_checks_its_password_only() {
         let stored = hash_password("correct horse").unwrap();
@@ -368,11 +335,9 @@ mod tests {
         assert!(verify_password("correct horse", &stored));
         assert!(!verify_password("wrong horse", &stored));
         assert!(!verify_password("correct horse", "garbage"));
-        // A fresh salt each time: two hashes of one password differ.
         assert_ne!(stored, hash_password("correct horse").unwrap());
     }
 
-    // Break seen: `check` without the mac comparison accepted a forged user.
     #[test]
     fn tokens_are_deterministic_signed_and_expire() {
         let mut accounts = accounts();

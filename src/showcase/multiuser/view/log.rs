@@ -1,6 +1,3 @@
-//! The op log: every op the local replica merged, newest first, with its
-//! stamp and what merging it did. A virtual list in the page's scroll.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -21,7 +18,6 @@ fn outcome_label(outcome: Outcome) -> String {
     .to_string()
 }
 
-/// One row; the cell follows whichever entry it is bound to.
 fn row(entry: Memo<Option<LogEntry>>) -> impl IntoElement {
     let field = move |f: fn(&LogEntry) -> String| {
         move || entry.with(|e| e.as_ref().map(f).unwrap_or_default())

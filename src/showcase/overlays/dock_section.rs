@@ -1,7 +1,3 @@
-//! The `DockArea` section: a small workspace — editor tabs in the center,
-//! files in the left dock and a terminal below — whose tabs drag between
-//! groups and whose docks toggle; the layout lives in the app's data.
-
 use super::{ButtonVariant, Said, caption, overlay_button, status_line, tr};
 use crate::store::locale;
 use nsh_base::dock::{
@@ -12,7 +8,6 @@ use nsh_base::{DockArea, dock_area, theme};
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
-/// The string key of what a panel is called in tabs and the status line.
 fn title(panel: &str) -> &'static str {
     match panel {
         "files" => "overlays.dock.files",
@@ -24,8 +19,6 @@ fn title(panel: &str) -> &'static str {
     }
 }
 
-/// What the dock's status line last heard: nothing yet, a new layout, or
-/// a message.
 #[derive(Clone, PartialEq)]
 enum DockNote {
     None,
@@ -33,8 +26,6 @@ enum DockNote {
     Said(Said),
 }
 
-/// The workspace at first: two editor groups side by side, files on the
-/// left, a terminal below.
 fn initial_layout() -> DockAreaLayout {
     DockAreaLayout::new(
         DockLayout::h_split()
@@ -59,8 +50,6 @@ fn initial_layout() -> DockAreaLayout {
     })
 }
 
-/// A layout as one line: `row(...)` / `column(...)` for splits, `[a, b]`
-/// for tab groups, so tests and people can read the shape.
 fn describe(node: &DockNode) -> String {
     match node {
         DockNode::Tabs { panels, .. } => {
@@ -82,8 +71,6 @@ fn describe(node: &DockNode) -> String {
     }
 }
 
-/// The panel bodies, keyed by their id, so content keeps its state
-/// wherever the panel moves.
 fn panel_content_owned(panel: String) -> impl IntoElement {
     let panel = panel.as_str();
     match panel {
@@ -170,8 +157,6 @@ fn panel_content_owned(panel: String) -> impl IntoElement {
     }
 }
 
-/// `DockArea` with draggable docked panels; the toolbar's buttons drive
-/// the area's own methods, and every edit lands back in `layout`.
 pub(crate) fn dock_section() -> impl IntoElement {
     let layout = signal(initial_layout());
     let status = signal(DockNote::None);
@@ -353,7 +338,6 @@ pub(crate) fn dock_section() -> impl IntoElement {
         }))
 }
 
-/// A dock placement's key.
 fn dock_name(placement: DockPlacement) -> &'static str {
     match placement {
         DockPlacement::Left => "files",

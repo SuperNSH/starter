@@ -1,6 +1,3 @@
-//! One item's screen: its title, author, body and counts, read through its
-//! own query key, with the same loading and error states as the list.
-
 use nsh_core::prelude::*;
 
 use super::queries::use_item;
@@ -11,13 +8,10 @@ use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::layout::{self, BadgeTone};
 use crate::ui::text;
 
-/// The item's screen, as the shell pushes it; `id` comes from the route.
 pub fn item_detail_page(id: u64) -> impl IntoElement {
     item_detail(id, None::<fn()>)
 }
 
-/// The item's content. `on_back` adds the bar the list's own presentation
-/// closes it with (the shell's header has a back button of its own).
 pub(super) fn item_detail(id: u64, on_back: Option<impl Fn() + 'static>) -> impl IntoElement {
     let item = use_item(id);
     let reloads = reload_on_tick(item);
@@ -74,7 +68,6 @@ pub(super) fn item_detail(id: u64, on_back: Option<impl Fn() + 'static>) -> impl
         .child(body)
 }
 
-/// "Likes 12": a translated label and its number.
 fn count(
     number: impl Fn() -> String + 'static,
     unit: &'static str,

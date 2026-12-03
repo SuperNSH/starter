@@ -1,11 +1,7 @@
-//! Keyboard keys and tags: the Kbd mark for shortcuts (default and
-//! outlined) and tags in every tone, outlined, rounded and square.
-
 use crate::store::locale::text as tr;
 
 use super::*;
 
-/// A tone of a tag or an alert: its strong color.
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Tone {
     Default,
@@ -16,7 +12,6 @@ pub(super) enum Tone {
     Info,
 }
 
-/// Each tone and the key of its tag's label.
 pub(super) const TONES: [(Tone, &str); 6] = [
     (Tone::Default, "gallery.keys_tags.tag"),
     (Tone::Secondary, "gallery.keys_tags.secondary"),
@@ -39,8 +34,6 @@ impl Tone {
     }
 }
 
-/// A shortcut as the platform writes it: `cmd-shift-p` is ⌘⇧P on Apple
-/// platforms and Ctrl+Shift+P elsewhere.
 pub(super) fn kbd_label(keys: &str, apple: bool) -> String {
     let parts: Vec<&str> = match keys.strip_suffix("--") {
         Some(head) => {
@@ -76,7 +69,6 @@ pub(super) fn kbd_label(keys: &str, apple: bool) -> String {
     }
 }
 
-/// A key or shortcut in a small keycap; `outlined` draws only its edge.
 pub(super) fn kbd(keys: &'static str, outlined: bool) -> impl IntoElement {
     let apple = matches!(
         os(),
@@ -102,7 +94,6 @@ pub(super) fn kbd(keys: &'static str, outlined: bool) -> impl IntoElement {
     )
 }
 
-/// The corner of a tag.
 #[derive(Clone, Copy)]
 enum Corner {
     Default,
@@ -145,7 +136,6 @@ fn tag_row(title: &'static str, outline: bool, corner: Corner) -> impl IntoEleme
     )
 }
 
-/// A tag in a chart color: tags carry categories, not only states.
 fn color_tag(label: &'static str, color: fn() -> AdaptiveColor) -> impl IntoElement {
     view()
         .self_start()

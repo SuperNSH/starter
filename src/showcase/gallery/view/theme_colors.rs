@@ -1,11 +1,6 @@
-//! A theme color browser: the tokens in a tree by category, filtered by
-//! a search, the chosen one shown large with its value and a copy.
-
 use super::theme_tokens::{TOKENS, group_key, token, value};
 use super::*;
 
-/// The categories and their tokens that match `query` (a category's own
-/// name matching keeps all of it).
 pub(super) fn filtered(query: &str) -> Vec<(&'static str, Vec<&'static str>)> {
     let query = query.trim().to_lowercase();
     TOKENS

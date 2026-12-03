@@ -1,8 +1,3 @@
-//! The audio page's tests, on a manual clock: the clip's playhead and the
-//! live input move only when a test runs the clock; drags select, scrub
-//! and set the gain as a pointer would. The fake speaker records what the
-//! clip player asks of the real one; a silent backend leaves the clock.
-
 use std::{sync::Arc, time::Duration};
 
 use nsh_core::{
@@ -24,7 +19,6 @@ fn app() -> Headless {
     start(None)
 }
 
-/// A machine with no sound: every player fails as it opens.
 struct NoSpeaker;
 
 impl AudioBackend for NoSpeaker {
@@ -59,7 +53,6 @@ fn drag(app: &mut Headless, selector: &str, dx: f32) -> Result<(), String> {
     app.drag(selector, point(px(dx), px(0.0)), DragOptions::default())
 }
 
-/// The seconds a readout starts with, as "1.25 s of 6.00 s" does.
 fn seconds_in(app: &mut Headless, id: &str) -> f64 {
     let shown = app
         .screen()
@@ -114,7 +107,6 @@ fn the_clip_plays_through_the_speaker_and_the_playhead_follows_it() -> Result<()
         calls[3].2.is_some_and(|ms| (3_000..3_100).contains(&ms)),
         "{calls:?}"
     );
-    // The speaker reaching the end stops the playhead there.
     app.press("role:button[Play]")?;
     app.end_audio()?;
     app.run_for(Duration::from_millis(10))?;
@@ -123,7 +115,6 @@ fn the_clip_plays_through_the_speaker_and_the_playhead_follows_it() -> Result<()
     Ok(())
 }
 
-/// A speaker that says it is 2.5 s in as soon as it plays.
 struct AheadSpeaker;
 
 impl AudioBackend for AheadSpeaker {
@@ -252,7 +243,6 @@ fn the_live_meter_moves_on_the_clock_and_holds_when_stopped() -> Result<(), Stri
     app.wait_for(&format!("text:{frozen}"))?;
     app.press("role:button[Start input]")?;
     app.wait_for("role:button[Stop input]")?;
-    // Started again, the levels move on.
     app.run_for(Duration::from_secs(1))?;
     assert!(
         !app.screen().shows(&frozen),
@@ -270,7 +260,6 @@ fn too_much_gain_clips_and_the_latch_resets() -> Result<(), String> {
     app.wait_for("text:+24 dB")?;
     app.run_for(Duration::from_secs(1))?;
     app.wait_for("text:Clipped")?;
-    // The latch stays lit after the gain comes down, until reset.
     drag(&mut app, "label:Input gain", -4000.0)?;
     app.wait_for("text:-24 dB")?;
     app.run_for(Duration::from_secs(1))?;
@@ -295,8 +284,6 @@ fn the_spectrum_finds_the_tone_in_bars_and_line() -> Result<(), String> {
     Ok(())
 }
 
-/// The fake recorder, with a permission check the test can hold open so a
-/// start stays in flight.
 #[derive(Clone)]
 struct HeldMic {
     fake: nsh_microphone::FakeBackend,
@@ -398,16 +385,6 @@ impl nsh_microphone::Backend for HeldMic {
     }
 }
 
-/// The microphone source on a fake recorder: chunks it delivers reach the
-/// meter (a full-scale chunk lights the clip latch), Stop input ends the
-/// recording, a start left behind mid-permission does not keep recording,
-/// and a refused permission says so. One test, as the fake is the
-/// process's one recorder.
-///
-/// Seen to fail: `mic::sink` dropping every chunk failed at the clip latch;
-/// `start_mic` ignoring the start's error failed at the refusal; Stop input
-/// only pausing the meter, and a pending start not cancelled on a switch,
-/// each failed at its `fake.recording()` check.
 #[test]
 fn the_microphone_feeds_the_meter_and_reports_a_refusal() -> Result<(), String> {
     use nsh_microphone::{AudioChunk, ErrorKind, FakeBackend, PermissionState, Recorder};
@@ -432,7 +409,6 @@ fn the_microphone_feeds_the_meter_and_reports_a_refusal() -> Result<(), String> 
     app.run_for(Duration::from_millis(200))?;
     app.wait_for("text:Clipped")?;
 
-    // Stop input ends the recording; Start input records again.
     app.press("text:Stop input")?;
     app.run_for(Duration::from_millis(100))?;
     assert!(!fake.recording());
@@ -440,12 +416,10 @@ fn the_microphone_feeds_the_meter_and_reports_a_refusal() -> Result<(), String> 
     app.wait_for("text:Recording from the microphone")?;
     assert!(fake.recording());
 
-    // Back to the voice: the recording ends.
     app.press("text:Voice")?;
     app.run_for(Duration::from_millis(100))?;
     assert!(!fake.recording());
 
-    // A switch away while the permission is pending: the late start ends.
     mic.hold(true);
     app.press("text:Microphone")?;
     app.wait_for("text:Asking for the microphone…")?;
@@ -463,7 +437,6 @@ fn the_microphone_feeds_the_meter_and_reports_a_refusal() -> Result<(), String> 
     Ok(())
 }
 
-/// The bundled clip's bytes, opened as a file of its own.
 const VOICE: &[u8] = include_bytes!("../assets/music/voice-clip.wav");
 
 #[test]
@@ -487,7 +460,6 @@ fn an_opened_file_draws_and_plays_in_pieces_and_a_bad_one_says_why() -> Result<(
             .join(" ")
     };
     assert_eq!(calls(&app), "load play", "the first piece plays");
-    // A second before the piece ends the next loads; at its end it plays.
     app.run_for(Duration::from_millis(3_500))?;
     assert_eq!(calls(&app), "load play load");
     app.run_for(Duration::from_secs(1))?;

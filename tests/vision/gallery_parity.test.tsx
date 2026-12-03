@@ -1,14 +1,8 @@
-// The gallery sections added for parity with the GPUI starter, for the
-// vision pass: each one filtered to the top through the navigator's
-// search, then captured on a phone in both appearances. Run on a real
-// target so the screenshots draw:
-// `nsh test --target macos vision/gallery_parity.test.tsx`.
 import { open, test } from "nsh/test";
 
 const OUT = "docs/evidence/gallery/vision";
 const TEST_TIMEOUT = 300_000;
 
-/** Each section's search, and the file name its capture takes. */
 const SECTIONS: Array<[string, string]> = [
   ["kbd", "keys-tags"],
   ["split dropdown", "button-groups"],

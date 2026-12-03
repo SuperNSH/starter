@@ -1,12 +1,9 @@
-//! The lists page's layout.
-
 use super::{calendar_view, carousel_view, chat, grid, orders, pager, quotes, tree};
 use crate::store::locale;
 use crate::ui::text::{muted, section_title};
 use nsh_base::{button, theme};
 use nsh_core::prelude::*;
 
-/// The demos the page switches among, one list or data view each.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum DemoView {
     Orders,
@@ -19,7 +16,6 @@ enum DemoView {
     Pager,
 }
 
-/// Each view, the name screen readers hear, and the key of its shown label.
 const VIEWS: [(DemoView, &str, &str); 8] = [
     (DemoView::Orders, "Orders", "lists.tab.orders"),
     (DemoView::Quotes, "Quotes", "lists.tab.quotes"),
@@ -31,8 +27,6 @@ const VIEWS: [(DemoView, &str, &str); 8] = [
     (DemoView::Pager, "Pages", "lists.tab.pager"),
 ];
 
-/// The lists page: the demo switcher over the selected view. The shell
-/// owns the page's header and safe areas; this is content only.
 pub fn lists_page() -> impl IntoElement {
     let active = signal(DemoView::Orders);
     view()
@@ -48,8 +42,6 @@ pub fn lists_page() -> impl IntoElement {
                 .gap_2()
                 .children(VIEWS.map(|(view, label, key)| chip(active, view, label, key))),
         )
-        // A view's state is its own; switching remakes it, as the tabs of
-        // the gallery's lists demo do.
         .child(dynamic(move || {
             let content = match active.get() {
                 DemoView::Orders => orders::orders_demo().into_element(),
@@ -65,8 +57,6 @@ pub fn lists_page() -> impl IntoElement {
         }))
 }
 
-/// One switcher chip: the base button with the app's pill look, named
-/// for tests so a label collision with the shell's nav cannot miss.
 fn chip(
     active: Signal<DemoView>,
     me: DemoView,
@@ -74,8 +64,6 @@ fn chip(
     key: &'static str,
 ) -> impl IntoElement {
     let mine = move || active.get() == me;
-    // The id sits on the button itself: a press resolves to the selected
-    // view or one around it, never to a view inside.
     button()
         .test_id(&format!("lists-tab-{}", key_of(me)))
         .selected(mine)
@@ -113,7 +101,6 @@ fn chip(
         )
 }
 
-/// The stable key a view names itself by in test ids.
 fn key_of(view: DemoView) -> &'static str {
     match view {
         DemoView::Orders => "orders",
@@ -127,14 +114,10 @@ fn key_of(view: DemoView) -> &'static str {
     }
 }
 
-/// A view's title line (the string under `title`) in the app's section
-/// style; the caller adds its own muted note under it.
 pub(crate) fn heading(title: &'static str) -> View {
     view().child(section_title(locale::text(title)))
 }
 
-/// A muted line of supporting text (the string under `line`) under a
-/// heading.
 pub(crate) fn note(line: &'static str) -> impl IntoElement {
     muted(locale::text(line))
 }

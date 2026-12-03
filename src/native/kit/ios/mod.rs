@@ -1,6 +1,3 @@
-//! UIKit's controls. Checkbox, radio group and tabs have no UIKit control;
-//! the Rust side never asks for them on iOS.
-
 use std::{
     ffi::{CStr, CString, c_char},
     rc::Rc,
@@ -23,11 +20,9 @@ mod make;
 
 use make::make;
 
-/// `UIControlEventValueChanged`, `UIControlEventEditingChanged`.
 const VALUE_CHANGED: usize = 1 << 12;
 const EDITING_CHANGED: usize = 1 << 17;
 const EDITING_DID_END_ON_EXIT: usize = 1 << 19;
-/// `UIControlEventPrimaryActionTriggered`.
 const PRIMARY_ACTION: usize = 1 << 13;
 
 struct Ivars {
@@ -37,7 +32,6 @@ struct Ivars {
 
 define_class!(
     // SAFETY: NSObject has no subclassing requirements; the target only
-    // reads its control and forwards to the component's context.
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
     #[name = "NshStarterKitTarget"]
@@ -49,7 +43,6 @@ define_class!(
         fn act(&self, sender: &AnyObject) {
             let ivars = self.ivars();
             // SAFETY: each read is the documented getter of the control
-            // `kind` made, `sender` being that control.
             let data = unsafe {
                 match ivars.kind {
                     Kind::Slider => {
@@ -115,7 +108,6 @@ fn class(name: &CStr) -> &'static AnyClass {
 fn ns_string(text: &str) -> Retained<AnyObject> {
     let text = CString::new(text.replace('\0', "")).unwrap_or_default();
     // SAFETY: NSString's documented factory, with a NUL-terminated
-    // UTF-8 buffer that outlives the call.
     unsafe { msg_send![class(c"NSString"), stringWithUTF8String: text.as_ptr()] }
 }
 
@@ -150,10 +142,6 @@ struct Control {
 }
 
 impl Control {
-    /// The pop-up's menu: one action per item, the selected one on.
-    ///
-    /// # Safety
-    /// The view is a UIButton.
     unsafe fn rebuild_menu(&mut self) {
         if self.built == self.props.items && self.built_selected == self.props.selected {
             return;
@@ -167,7 +155,6 @@ impl Control {
             .map(|item| !item.trim().is_empty())
             .collect();
         // SAFETY: the caller's promise; UIAction, UIMenu and NSArray's
-        // documented factories (iOS 14 and later).
         unsafe {
             if !enabled.iter().any(|on| *on) {
                 let none: Option<&AnyObject> = None;
@@ -193,10 +180,8 @@ impl Control {
                     handler: &*handler
                 ];
                 if !enabled[at] {
-                    // UIMenuElementAttributesDisabled.
                     let _: () = msg_send![&*action, setAttributes: 1_usize];
                 }
-                // UIMenuElementStateOn.
                 if enabled[at] && self.props.selected >= 0 && at == self.props.selected as usize {
                     let _: () = msg_send![&*action, setState: 1_isize];
                 }
@@ -213,17 +198,12 @@ impl Control {
         }
     }
 
-    /// The glass bar's buttons, one per SF Symbol in `items`.
-    ///
-    /// # Safety
-    /// The view is the bar's UIVisualEffectView, holding its stack.
     unsafe fn rebuild_bar(&mut self) {
         if self.built == self.props.items {
             return;
         }
         self.built = self.props.items.clone();
         // SAFETY: the caller's promise; UIStackView, UIButton and
-        // UIImage's documented API.
         unsafe {
             let content: Retained<AnyObject> = msg_send![&*self.view, contentView];
             let subviews: Retained<AnyObject> = msg_send![&*content, subviews];
@@ -238,7 +218,6 @@ impl Control {
                 let b: Retained<AnyObject> = msg_send![class(c"UIButton"), buttonWithType: 1_isize];
                 let image: Option<Retained<AnyObject>> =
                     msg_send![class(c"UIImage"), systemImageNamed: &*ns_string(symbol)];
-                // UIControlStateNormal.
                 let _: () = msg_send![&*b, setImage: image.as_deref(), forState: 0_usize];
                 if let Some(name) = self.props.bodies.get(at) {
                     let _: () = msg_send![&*b, setAccessibilityLabel: &*ns_string(name)];
@@ -268,7 +247,6 @@ impl Control {
         let props = &self.props;
         let tint = props.tint.map(color);
         // SAFETY: each call is the documented UIKit API (iOS 15 and
-        // later) of the control `kind` made.
         unsafe {
             match self.kind {
                 Kind::Slider => {
@@ -292,7 +270,6 @@ impl Control {
                     }
                 }
                 Kind::Date => {
-                    // UIDatePickerStyleCompact, Inline.
                     let style: isize = if props.style == "calendar" { 3 } else { 2 };
                     let _: () = msg_send![view, setPreferredDatePickerStyle: style];
                     if props.has_date {
@@ -329,7 +306,6 @@ impl Control {
                 Kind::GlassButton => {
                     let configs = class(c"UIButtonConfiguration");
                     let prominent = props.style == "prominent";
-                    // The glass configurations are iOS 26's.
                     let config: Retained<AnyObject> = if prominent
                         && configs.responds_to(sel!(prominentGlassButtonConfiguration))
                     {
@@ -357,7 +333,6 @@ impl Control {
                 }
                 Kind::GlassBar => {
                     if let Some(glass) = AnyClass::get(c"UIGlassEffect") {
-                        // UIGlassEffectStyleRegular, Clear.
                         let style = isize::from(props.style == "clear");
                         let effect: Retained<AnyObject> = msg_send![glass, effectWithStyle: style];
                         let _: () = msg_send![view, setEffect: &*effect];
@@ -395,7 +370,6 @@ impl NativeComponent for Control {
     }
 }
 
-/// Registers the controls UIKit has.
 pub fn register(components: &Components) {
     for (name, kind) in KINDS {
         if matches!(

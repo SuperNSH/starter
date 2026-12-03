@@ -1,17 +1,4 @@
 #!/usr/bin/env bash
-# Makes a new app from this starter: a copy without the demo screens, under
-# its own name and id.
-#
-#   scripts/new-app.sh <directory> <name> <id>
-#   scripts/new-app.sh ../acme acme com.acme.app
-#
-# The copy keeps the app's own screens (Home, Items, Sign in, Settings,
-# Diagnostics), the shell, the store, the services with the fake API the
-# Items page reads, the nsh-query and nsh-form dependencies, the ui library
-# and the native code. Its phone tabs are Home, Items and Settings. It
-# drops src/showcase, the demo tests, the remote-screen package and this
-# starter's build records. Run the gates in the copy afterwards:
-# `just check && just test`.
 set -euo pipefail
 
 die() {
@@ -29,7 +16,6 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 mkdir -p "$dest"
 dest="$(cd "$dest" && pwd)"
 
-# 1. Copy what git tracks or would track; build output and caches stay behind.
 (cd "$root" && git ls-files -co --exclude-standard -z | while IFS= read -r -d '' file; do
     [ -e "$file" ] || continue
     mkdir -p "$dest/$(dirname "$file")"
@@ -38,15 +24,11 @@ done)
 
 cd "$dest"
 
-# 2. Drop the demo screens and everything only they used. Each screen
-#    folder under src/showcase has its tests/<folder>.rs.
 for dir in src/showcase/*/; do
     rm -rf "tests/$(basename "$dir").rs" "tests/$(basename "$dir")"
 done
 rm -rf src/showcase packages assets/canvas tests/vision tests/trace tests/fixtures docs/evidence \
     docs/upstream-drafts .zcode .github tools
-# The showcase's language pairs and every language test (each opens a showcase screen);
-# i18n/pages.*.yml stays: Home and Diagnostics read it.
 rm -f i18n/{canvas,errors,gallery-1,gallery-2,overlays,system}.{en,zh-CN}.yml tests/i18n_*.rs
 rm -f nsh.lock tests/showcase.rs tests/shell_showcase.rs \
     tests/smoke/controls.test.tsx \
@@ -54,8 +36,6 @@ rm -f nsh.lock tests/showcase.rs tests/shell_showcase.rs \
     docs/nsh-0.5.0-migration.md docs/upstream-issues.md CHANGELOG.md \
     scripts/new-app.sh
 
-# 3. Unhook them from the files that named them. Each edit must find its
-#    text: the script stops if the starter drifted from what it expects.
 python3 -I - <<'PY'
 import os, re, sys
 
@@ -90,13 +70,12 @@ edit("nsh.json", [
 ])
 edit("src/routes.rs", [
     ("text", "\nuse crate::showcase;\n", "\n"),
-    ("re", r"    /// One of the demo screens.*?    Showcase\(showcase::Route\),\n", ""),
+    ("text", "    Showcase(showcase::Route),\n", ""),
     ("text", "            Route::Showcase(route) => route.id(),\n", ""),
     ("text", "            Route::Showcase(route) => route.parent().map(Route::Showcase),\n", ""),
     ("text", "            Route::Showcase(route) => route.path(),\n", ""),
     ("text", "            other => showcase::Route::parse(other).map(Route::Showcase),\n", "            _ => None,\n"),
     ("re", r"impl From<showcase::Route> for Route \{.*?\n\}\n\n", ""),
-    ("text", "//! May import: nothing of the app, except the showcase's own route enum.\n", "//! May import: nothing of the app.\n"),
 ])
 edit("src/pages/mod.rs", [
     ("text", "use crate::showcase;\n", ""),
@@ -112,14 +91,11 @@ edit("tests/architecture.rs", [
     ("text", "    for group in [\"pages\", \"showcase\"] {", "    for group in [\"pages\"] {"),
     ("text", "    let demo_sections = sections(\"showcase\");\n", ""),
     ("re", r"    \(\n        \"src/showcase/\",\n.*?\n    \),\n", ""),
-    ("text", "(`pages`, `showcase`)", "(`pages`)"),
-    ("re", r"                // The one junction: the page table lists the showcase's screens\..*?\} else if top == \"showcase\".*?\n            \} else if ", "                why = Some(format!(\"names `{top}`, which this folder may not import\"));\n            } else if "),
+    ("re", r"                if !\(name == \"src/pages/mod\.rs\" && top == \"showcase\"\) \{\n                    why = Some\(format!\(\"names `{top}`, which this folder may not import\"\)\);\n                \}\n            \} else if top == \"showcase\".*?\n            \} else if ", "                why = Some(format!(\"names `{top}`, which this folder may not import\"));\n            } else if "),
     ("text", " The showcase is exempt: it demonstrates the base components themselves.", ""),
 ])
-edit("src/native/mod.rs", [("text", "`pages`, `showcase` or\n//! `shell`.", "`pages` or\n//! `shell`.")])
-edit("src/store/mod.rs", [("text", "`pages`,\n//! `showcase` or `shell`.", "`pages`\n//! or `shell`.")])
 edit("src/pages/mod.rs", [
-    ("re", r"            // `Showcase\(DataDevtools\)`.*?trim_end_matches\('\)'\);\n", "            let name = format!(\"{route:?}\");\n"),
+    ("text", "            let debug = format!(\"{route:?}\");\n            let name = debug.trim_start_matches(\"Showcase(\").trim_end_matches(')');\n", "            let name = format!(\"{route:?}\");\n"),
 ])
 edit("tests/home.rs", [("text", "Everything the boilerplate demonstrates, one page each.", "Every page of the app.")])
 edit("tests/smoke/app.test.tsx", [("text", "Everything the boilerplate demonstrates, one page each.", "Every page of the app.")])
@@ -138,9 +114,7 @@ if seen != keep:
     sys.exit(f"new-app: tests/smoke/pages.test.tsx lost its own pages: {sorted(keep - seen)}")
 write("tests/smoke/pages.test.tsx", "\n".join(kept))
 edit("justfile", [
-    ("re", r"^# TSX package gate in packages/remote-screen.*?nsh test\n\n", ""),
     ("text", "    just test-tsx\n", ""),
-    ("re", r"^# Make a new app from this starter.*?\n\n", ""),
 ])
 uses = False
 for top in ("src", "tests"):
@@ -164,10 +138,8 @@ for path in ("AGENTS.md", "docs/architecture.md", "README.md", "tests/shell.rs")
     write(path, "\n".join(line for line in lines if "showcase" not in line.lower()))
 PY
 
-# 4. The new name and id, everywhere they live.
 scripts/rename.sh "$name" "$id"
 
-# 5. Formatting can shift with the name's length.
 cargo fmt --all
 
 echo

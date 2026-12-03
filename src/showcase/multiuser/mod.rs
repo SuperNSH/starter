@@ -1,13 +1,3 @@
-//! Multiuser canvas: a shared whiteboard where demo peers draw, move and
-//! edit beside the local user. Each peer holds its own replica of the
-//! board (last-writer-wins registers on Lamport stamps, tombstones for
-//! deletes) and ops travel through a simulated network with latency, drops
-//! and an offline switch, so the page shows replicas diverge and converge.
-//! Live mode also syncs the local replica with other app instances through
-//! `tools/collab-server` (`just collab-server`).
-//!
-//! Test: `tests/multiuser.rs`.
-
 mod live;
 mod model;
 mod net;
@@ -23,7 +13,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "multiuser",
     title: "Multiuser canvas",

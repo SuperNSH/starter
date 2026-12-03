@@ -1,7 +1,3 @@
-//! The page's own demo content the tour walks through: a small mock
-//! dashboard. Each spotlit control sits in a [`target`] frame that the
-//! tour measures and scrolls to.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -20,10 +16,8 @@ use crate::ui::{
 
 const RANGES: [&str; 3] = ["7 days", "30 days", "90 days"];
 
-/// Daily revenue in hundreds, the chart's bars for the 7-day range.
 const DAYS: [f32; 7] = [42.0, 55.0, 38.0, 61.0, 72.0, 49.0, 66.0];
 
-/// The dashboard, its targets wired to `tour`.
 pub fn dashboard(tour: Tour) -> impl IntoElement {
     let query = signal(String::new());
     let range = signal(0_usize);
@@ -91,7 +85,6 @@ pub fn dashboard(tour: Tour) -> impl IntoElement {
         ))
         .child(section(
             locale::text("tutorial.orders"),
-            // The search and the switch the tour points at narrow these rows.
             dynamic(move || {
                 let rows = matching(&query.get(), active.get());
                 table_of(&["Order", "Customer", "Total"], &rows).into_element()
@@ -117,7 +110,6 @@ pub fn dashboard(tour: Tour) -> impl IntoElement {
         ))
 }
 
-/// A spotlit control: named for tests, measured whenever its frame moves.
 fn target(tour: Tour, index: usize, child: impl IntoElement) -> impl IntoElement {
     view()
         .test_id(TARGETS[index])
@@ -126,7 +118,6 @@ fn target(tour: Tour, index: usize, child: impl IntoElement) -> impl IntoElement
         .child(child)
 }
 
-/// A headline number; `label` is its string key.
 fn metric(
     label: &'static str,
     value: impl Fn() -> String + 'static,
@@ -150,8 +141,6 @@ fn metric(
         )
 }
 
-/// Daily bars: their heights from the data, scaled by the range so a
-/// change of range visibly changes them.
 fn chart(range: impl Fn() -> usize + Copy + 'static) -> impl IntoElement {
     let height = 140.0;
     card()
@@ -178,7 +167,6 @@ fn chart(range: impl Fn() -> usize + Copy + 'static) -> impl IntoElement {
         )
 }
 
-/// The recent orders: id, customer, total, and whether the customer is active.
 const ORDERS: [(&str, &str, &str, bool); 6] = [
     ("#1042", "Ada Lovelace", "$420.00", true),
     ("#1041", "Grace Hopper", "$88.50", true),
@@ -188,8 +176,6 @@ const ORDERS: [(&str, &str, &str, bool); 6] = [
     ("#1037", "Donald Knuth", "$999.99", false),
 ];
 
-/// The orders whose id or customer holds `query` (any case), active
-/// customers' only when `only_active`.
 fn matching(query: &str, only_active: bool) -> Vec<Vec<SharedString>> {
     let query = query.trim().to_lowercase();
     ORDERS

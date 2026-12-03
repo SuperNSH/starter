@@ -1,6 +1,3 @@
-//! A file tree driven from the keyboard and a bordered table with a
-//! striped body, a footer total and a caption.
-
 use nsh_base::{
     table, table_body, table_caption, table_cell, table_footer, table_head, table_header, table_row,
 };

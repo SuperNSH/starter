@@ -1,10 +1,5 @@
-//! A token input: a message composer whose references (a mention, a
-//! command, a skill, an attached image) read as tokens in its preview,
-//! inserted from buttons or typed.
-
 use super::*;
 
-/// What a token refers to.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Kind {
     Person,
@@ -13,15 +8,12 @@ pub(super) enum Kind {
     Image,
 }
 
-/// A run of the message: plain text, or a token and its kind.
 #[derive(Clone, PartialEq, Debug)]
 pub(super) enum Piece {
     Text(String),
     Token(Kind, String),
 }
 
-/// The message cut into text and tokens: `@name`, `/command`, `$skill`
-/// at a word's start, and `[Image n]`.
 pub(super) fn pieces(message: &str) -> Vec<Piece> {
     let mut out: Vec<Piece> = Vec::new();
     let mut plain = String::new();
@@ -96,7 +88,6 @@ fn preview(message: Signal<String>) -> impl IntoElement {
 
 pub(super) fn tokens_section() -> impl IntoElement {
     let message = signal("Ask @alice to review [Image 1] 🙂".to_owned());
-    // The last message sent and its reference count; the line words it.
     let sent = signal(None::<(String, usize)>);
     let insert = move |token: &'static str| {
         move || {
@@ -216,7 +207,6 @@ mod tests {
                 Piece::Token(Kind::Image, "[Image 1]".into()),
             ]
         );
-        // Mid-word marks and a bare mark are text.
         assert_eq!(
             pieces("a@b costs $ 5 and/or $nsh"),
             [

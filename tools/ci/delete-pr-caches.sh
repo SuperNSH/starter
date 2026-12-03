@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Delete the GitHub Actions caches a pull request's runs saved (ref refs/pull/<n>/merge).
-# Only that pull request's runs can read them, so once it is closed they only take space
-# from master's caches in the repository's 10 GB.
-#   GH_TOKEN=... tools/ci/delete-pr-caches.sh <pr number> [owner/repo]
-# DRY_RUN=1 lists them without deleting.
 set -euo pipefail
 
 pr="${1:?usage: $0 <pr number> [owner/repo]}"
@@ -21,7 +16,6 @@ bytes=0
 while read -r id size key; do
   echo "${DRY_RUN:+would }delete $key ($size bytes)"
   if [ -z "${DRY_RUN:-}" ]; then
-    # Another run of the cleanup may have deleted it already.
     gh api -X DELETE "repos/$repo/actions/caches/$id" >/dev/null || echo "  already gone"
   fi
   count=$((count + 1))

@@ -1,15 +1,6 @@
-// The shell's smoke suite (the brief's criterion 3): every page reachable
-// from the shell opens, shows its marker and is screenshotted, per target.
-// Headless runs pass with the captures skipped (they draw nothing).
-// Run per target: `nsh test --target macos|ios|android|web smoke/pages.test.tsx`.
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
-// One entry per page the shell can show. `id` is the card or row on Home,
-// `marker` a selector for something only that page shows (a title alone
-// also matches its Home row and sidebar entry, and would pass too early).
-// A screen keeps its marker stable, or this list changes with it
-// (src/pages/mod.rs names the same pages).
 const PAGES: Array<{ id: string; marker: string }> = [
   { id: "page-gallery", marker: "text:Native controls" },
   { id: "page-native_vs_app", marker: "id:native-scroll" },
@@ -44,21 +35,14 @@ const PAGES: Array<{ id: string; marker: string }> = [
   { id: "page-diagnostics", marker: "text:Start sample task" },
 ];
 
-// What the web target does not have on 0.8.0, asserted so a silently
-// missing feature cannot pass unnoticed. Page navigation itself works
-// everywhere (every page is Rust).
 const SKIPPED_ON_WEB = [
   "file and folder dialogs (desktop-only file requests)",
   "speech recognition (no recognizer on the web)",
   "the system tab bar (nsh/mobile renders nothing off iOS and Android)",
 ];
 
-// `phone` is true where the size was rejected: Home scrolls there, and on
-// the desktop layout it does not.
 async function openShell(): Promise<{ app: App; phone: boolean }> {
   try {
-    // Desktop width exercises the sidebar; iOS and Android reject the
-    // size (the app fills their screen) and fall through to the default.
     return { app: await open("../..", { clock: {}, width: 1280, height: 800 }), phone: false };
   } catch (error) {
     if ((error as { code?: string }).code !== "ERR_NSH_TEST_UNSUPPORTED") throw error;
@@ -66,12 +50,6 @@ async function openShell(): Promise<{ app: App; phone: boolean }> {
   }
 }
 
-// iOS and Android pop with back; the desktop sidebar has no back (the
-// macOS host ignores it), so Home is its first row.
-// A row under the title bar or the tab bar takes the press for that bar,
-// so on a phone Home scrolls until the row's middle sits clear of both,
-// by its measured position. Where the content fits (desktop) there is
-// nothing to scroll, and trying costs a 25 s timeout a page on the web.
 async function homeRowInView(app: App, phone: boolean, id: string): Promise<void> {
   if (!phone) return;
   for (let step = 0; step < 6; step++) {
@@ -80,7 +58,6 @@ async function homeRowInView(app: App, phone: boolean, id: string): Promise<void
     if (!home) return;
     const top = home.y + 140;
     const bottom = home.y + home.height - 200;
-    // Not laid out yet: it is further down.
     const middle = row ? row.y + row.height / 2 : bottom + 1200;
     if (middle >= top && middle <= bottom) return;
     try {
@@ -99,7 +76,6 @@ async function goHome(app: App): Promise<void> {
 }
 
 test("every page opens from the shell", async () => {
-  // The documented web skips, spelled out so a change is a diff here.
   expect(SKIPPED_ON_WEB).toEqual([
     "file and folder dialogs (desktop-only file requests)",
     "speech recognition (no recognizer on the web)",
@@ -113,21 +89,14 @@ test("every page opens from the shell", async () => {
     await homeRowInView(app, phone, page.id);
     await app.press(`id:${page.id}`);
     await app.waitFor(page.marker);
-    // A push animates for a moment on the devices; settle before the capture.
     await app.wait(500);
     try {
-      // Relative to the run's working directory; per-target runs write
-      // over these, one page per file.
       await app.screenshot(`docs/evidence/shell/smoke/${page.id}.png`);
     } catch (error) {
-      // Headless draws nothing: captures are for real targets. Any other
-      // failure (a missing folder) must not pass silently.
       if (!String(error).includes("needs a real platform")) throw error;
     }
     await goHome(app);
   }
 
-  // Back at Home: every page reachable again.
   await app.waitFor("text:Home");
-  // 30 captures on a simulator or an emulator take minutes.
 }, 900_000);

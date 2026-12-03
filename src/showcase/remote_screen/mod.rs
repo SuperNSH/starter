@@ -1,9 +1,3 @@
-//! The remote screen: the signed TSX package's delivery status, the
-//! revocation control that models a host applying a revocation list, and the
-//! embedding contract an NSH 0.8.0 host must provide to run the package.
-//!
-//! Test: `tests/remote_screen.rs`.
-
 mod delivery;
 mod view;
 
@@ -15,7 +9,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "remote_screen",
     title: "Remote screen",

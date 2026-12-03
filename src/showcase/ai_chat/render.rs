@@ -1,6 +1,3 @@
-//! Draws parsed markdown ([`super::markdown`]) with the app's type scale:
-//! headings, paragraphs of styled spans, lists, and code in a mono card.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -11,7 +8,6 @@ use crate::ui::{
     text::mono_family,
 };
 
-/// The blocks of a reply, stacked.
 pub fn blocks(blocks: Vec<Block>) -> impl IntoElement {
     view().gap_2().children(blocks.into_iter().map(block))
 }
@@ -38,7 +34,6 @@ fn block(block: Block) -> AnyElement {
     }
 }
 
-/// A line of styled spans; its size is the caller's.
 fn line(spans: Vec<Span>) -> Text {
     text("")
         .text_color(move || theme().foreground)
@@ -81,8 +76,6 @@ fn list(items: impl Iterator<Item = (String, Vec<Span>)>) -> AnyElement {
         .into_element()
 }
 
-/// A fenced block: the language and a Copy over the code, in a mono card
-/// that scrolls sideways rather than wrapping.
 fn code_card(lang: String, code: String) -> impl IntoElement {
     let copied = code.clone();
     let label = if lang.is_empty() {

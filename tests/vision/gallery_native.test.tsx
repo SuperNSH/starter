@@ -1,8 +1,3 @@
-// The gallery's native controls (`src/ui/native.rs`) and the app's fonts
-// (Onest, JetBrains Mono) on a real target, both appearances, at the
-// desktop width: AppKit draws the buttons, switch and segmented control on
-// macOS. Run on a real target so the screenshots draw:
-// `nsh test --target macos vision/native.test.tsx`; headless draws nothing.
 import { open, test } from "nsh/test";
 
 const OUT = "docs/evidence/ui/native";
@@ -16,7 +11,6 @@ for (const scheme of ["light", "dark"] as const) {
     await app.press("label:UI gallery >> nth=0");
     await app.waitFor(SUMMARY);
     await app.screenshot(`${OUT}/gallery-top-${scheme}-macos.png`);
-    // The native section follows Buttons.
     await app.scroll("id:gallery-scroll", 420);
     await app.waitFor("text:Native presses: 0");
     await app.screenshot(`${OUT}/native-controls-${scheme}-macos.png`);

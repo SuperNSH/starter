@@ -1,6 +1,3 @@
-//! A toolbar with mixed controls: grouped buttons, toggles, a select and
-//! a search field, with one keyboard stop per control group.
-
 use super::*;
 
 pub(super) fn toolbar_section() -> impl IntoElement {
@@ -9,7 +6,6 @@ pub(super) fn toolbar_section() -> impl IntoElement {
     let font = signal(Some(SharedString::from("inter")));
     let market = signal(Some(SharedString::from("all")));
     let search = signal(String::new());
-    // The last action, as its string's key: the line reads it in the current language.
     let log = signal("gallery.toolbar.log.ready");
     let did = move |what: &'static str| move || log.set(what);
     layout::section(

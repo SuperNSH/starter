@@ -1,12 +1,6 @@
-//! A level meter: RMS and peak of each block in dBFS, a peak hold that
-//! waits then falls, and a clip latch that stays lit until reset.
-
-/// Silence, as the meter shows it.
 pub const SILENCE_DB: f32 = -60.0;
-/// How long the held peak waits before it falls, and how fast it falls.
 const HOLD_MS: f32 = 1_000.0;
 const FALL_DB_PER_S: f32 = 20.0;
-/// A sample at or past this magnitude clipped.
 const CLIP: f32 = 0.999;
 
 pub fn to_db(level: f32) -> f32 {
@@ -35,7 +29,6 @@ impl Default for Meter {
 }
 
 impl Meter {
-    /// Takes in one block that lasted `ms`.
     pub fn feed(&mut self, block: &[f32], ms: f32) {
         let peak = block.iter().fold(0.0_f32, |m, s| m.max(s.abs()));
         let sum_sq: f32 = block.iter().map(|s| s * s).sum();

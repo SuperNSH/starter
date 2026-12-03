@@ -1,7 +1,3 @@
-//! Icons and labels: a catalog of the bundled Lucide outlines at several
-//! sizes and colors, an icon toggle, labels that highlight a search and a
-//! value masked in place.
-
 use nsh_core::element::ImageSrc;
 
 use crate::store::locale::text as tr;
@@ -70,7 +66,6 @@ const HEART: &str = lucide!(
     r#"<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>"#
 );
 
-/// A color as a plain function, so a table can hold several.
 type Tint = fn() -> AdaptiveColor;
 
 fn icon(markup: &'static str, size: f32, color: fn() -> AdaptiveColor) -> impl IntoElement {
@@ -80,8 +75,6 @@ fn icon(markup: &'static str, size: f32, color: fn() -> AdaptiveColor) -> impl I
         .text_color(color)
 }
 
-/// `text` cut into runs, each marked whether it matches `query` (ignoring
-/// case, by character so CJK text splits cleanly).
 pub(super) fn highlight(text: &str, query: &str) -> Vec<(String, bool)> {
     let fold = |c: char| c.to_lowercase().next().unwrap_or(c);
     let hay: Vec<char> = text.chars().collect();

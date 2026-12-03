@@ -1,15 +1,9 @@
-//! Streaming Markdown: a document that arrives in short chunks on the
-//! clock, its newest block faded while it is still being written, and a
-//! copy button on every block.
-
 use std::time::Duration;
 
 use super::super::markdown::parse;
 use super::markdown_view::{SAMPLE, block};
 use super::*;
 
-/// The document cut into its blocks' sources at blank lines, a fenced
-/// code block kept whole.
 pub(super) fn split_blocks(source: &str) -> Vec<String> {
     let mut blocks = Vec::new();
     let mut current = String::new();
@@ -35,7 +29,6 @@ pub(super) fn split_blocks(source: &str) -> Vec<String> {
     blocks
 }
 
-/// The length of chunk `n`: 5 to 19 characters, the same every replay.
 pub(super) fn chunk_len(n: u64) -> usize {
     let seed = n
         .wrapping_add(1)

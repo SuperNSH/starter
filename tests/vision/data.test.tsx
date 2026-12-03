@@ -1,15 +1,10 @@
-// The data area's vision capture: run on a target that draws, e.g.
-// `nsh test vision/data.test.tsx --target macos`. The shots land under
-// docs/evidence/data/ for the vision pass to look at.
 import { open, test } from "nsh/test";
 
 const DIR = "docs/evidence/data";
 
 test("captures the feed, a detail and the devtools", async () => {
-  // The entry is the package root; this file lives one level below it.
   const app = await open("../..", { clock: {} });
   await app.press("id:page-data");
-  // The first page is still inside its latency: the skeletons show.
   await app.screenshot(`${DIR}/feed-skeletons.png`);
   await app.clock!.runFor(500);
   await app.waitFor("label:Post 1, Shipping a Rust shell");
@@ -23,8 +18,6 @@ test("captures the feed, a detail and the devtools", async () => {
   await app.press("role:button[Post]");
   await app.screenshot(`${DIR}/detail-comment-required.png`);
 
-  // At phone width the post is a pushed screen (`nav::push_child`), so the
-  // header's back returns; the desktop's "Back to feed" is not drawn here.
   await app.back();
   await app.waitFor("label:Post 3, Signals over snapshots");
 

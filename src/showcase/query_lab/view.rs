@@ -1,6 +1,3 @@
-//! The query lab's layout: one card per nsh-query feature, wrapping into
-//! columns on wide windows, with the cache inspector under them.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -9,7 +6,6 @@ use super::{api, caching, http, inspector, mutation, paging, retries};
 use crate::store::locale;
 use crate::ui;
 
-/// The page.
 pub fn query_lab_page() -> impl IntoElement {
     api::seed();
     let clock = Clock::start();

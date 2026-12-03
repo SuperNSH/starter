@@ -1,6 +1,3 @@
-//! The workspace's charts on `nsh/base/plot`: revenue over the range (an
-//! area under a line), revenue per channel (bars) and per region (a donut).
-
 use nsh_base::plot::{
     AxisPlacement, BandScale, BarCornerRadii, Curve, Scale, SliceClass, area, bar, grid, line, pie,
     plot, plot_axis,
@@ -11,7 +8,6 @@ use nsh_core::{
     geometry::Radians,
     prelude::*,
 };
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::model::{self, CHANNELS, Order, REGIONS};
@@ -19,7 +15,6 @@ use super::state::{Workspace, orders};
 use crate::store::locale;
 use crate::ui;
 
-/// The chart tokens, by series position.
 fn tint(at: usize) -> AdaptiveColor {
     match at % 5 {
         0 => theme().chart_1,
@@ -30,7 +25,6 @@ fn tint(at: usize) -> AdaptiveColor {
     }
 }
 
-/// The same tints as classes, for the donut's slices.
 const SLICE_CLASSES: [&str; 5] = [
     "fill-chart-1",
     "fill-chart-2",
@@ -39,8 +33,6 @@ const SLICE_CLASSES: [&str; 5] = [
     "fill-chart-5",
 ];
 
-/// A chart's card: a title (a translation key), a figure under it and
-/// the chart.
 fn chart_card(
     title: &'static str,
     figure: impl Fn() -> String + 'static,
@@ -69,7 +61,6 @@ fn chart_card(
         )
 }
 
-/// One legend entry: a swatch and a name with its share.
 fn legend_entry(at: usize, label: impl Fn() -> String + 'static) -> impl IntoElement {
     view()
         .flex_row()
@@ -83,7 +74,6 @@ fn legend_entry(at: usize, label: impl Fn() -> String + 'static) -> impl IntoEle
                 .bg(move || tint(at)),
         )
         .child(
-            // Shrinks and wraps in a narrow card rather than running past it.
             text(label)
                 .flex_1()
                 .min_w(px(0.0))
@@ -93,12 +83,10 @@ fn legend_entry(at: usize, label: impl Fn() -> String + 'static) -> impl IntoEle
         )
 }
 
-/// The largest value's nice ceiling: the y domain's top.
 fn top_of(values: &[f64]) -> f64 {
     model::nice_ceiling(values.iter().copied().fold(0.0, f64::max))
 }
 
-/// A linear y scale from zero to `top`.
 fn scale_to(top: f64) -> Scale {
     Scale::Linear {
         domain: Some([0.0, top]),
@@ -106,12 +94,10 @@ fn scale_to(top: f64) -> Scale {
     }
 }
 
-/// Grid lines at each quarter of `top`.
 fn quarters(top: f64) -> Vec<f64> {
     (1..=4).map(|q| top * f64::from(q) / 4.0).collect()
 }
 
-/// The range's first and last day, as the revenue chart's caption.
 fn range_caption(ws: Workspace) -> String {
     let days = ws.range.get().days();
     let end = model::today();
@@ -119,7 +105,6 @@ fn range_caption(ws: Workspace) -> String {
     format!("{} – {}", start.format("%b %-d"), end.format("%b %-d"))
 }
 
-/// Revenue per day across the range.
 fn revenue_chart(ws: Workspace) -> impl IntoElement {
     let series = computed(move || ws.filter.with(|f| model::daily_revenue(orders(), f)));
     let rows = computed(move || {
@@ -175,7 +160,6 @@ fn region_of(order: &Order) -> usize {
     order.region
 }
 
-/// A band scale over the channels' names.
 fn channel_scale() -> Scale {
     let mut band = BandScale::default();
     band.domain = Some(CHANNELS.iter().map(|c| SharedString::from(*c)).collect());
@@ -184,9 +168,6 @@ fn channel_scale() -> Scale {
     Scale::Band(band)
 }
 
-/// The caption naming the channel with the most paid revenue, if any,
-/// in the app's language. Pure: the binding that shows it tracks the
-/// language.
 fn top_channel(split: &[f64]) -> String {
     let best = split
         .iter()
@@ -199,7 +180,6 @@ fn top_channel(split: &[f64]) -> String {
     }
 }
 
-/// Revenue per channel.
 fn channel_chart(ws: Workspace) -> impl IntoElement {
     let split = computed(move || {
         ws.filter
@@ -242,7 +222,6 @@ fn channel_chart(ws: Workspace) -> impl IntoElement {
     )
 }
 
-/// Revenue per region, as a donut with its legend.
 fn region_chart(ws: Workspace) -> impl IntoElement {
     let split = computed(move || {
         ws.filter
@@ -295,7 +274,6 @@ fn region_chart(ws: Workspace) -> impl IntoElement {
     )
 }
 
-/// The three charts, wrapping onto rows as the width allows.
 pub fn chart_row(ws: Workspace) -> impl IntoElement {
     view()
         .flex_row()
@@ -306,7 +284,6 @@ pub fn chart_row(ws: Workspace) -> impl IntoElement {
         .child(region_chart(ws))
 }
 
-/// The charts' shape while they load.
 pub fn chart_skeletons() -> impl IntoElement {
     view()
         .flex_row()

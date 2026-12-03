@@ -1,7 +1,3 @@
-//! Painting the board: the world grid, the objects in paint order, the
-//! gesture in progress, the selection and the peers' cursors, all mapped
-//! through the camera.
-
 use nsh_base::theme;
 use nsh_core::{
     Bounds,
@@ -14,10 +10,8 @@ use super::super::session::{NAMES, Session, Tool};
 use super::board::Gesture;
 use super::{object_tint, peer_tint};
 
-/// The world grid's spacing.
 const GRID: f32 = 40.0;
 
-/// The camera: world to screen and back.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) struct Camera {
     pub center: (f32, f32),
@@ -61,7 +55,6 @@ fn center(i: &Item) -> (f32, f32) {
     (i.pos.0 + i.size.0 / 2.0, i.pos.1 + i.size.1 / 2.0)
 }
 
-/// Where the segment from `i`'s center toward `from` leaves its box.
 fn edge_toward(i: &Item, from: (f32, f32)) -> (f32, f32) {
     let c = center(i);
     let (dx, dy) = (from.0 - c.0, from.1 - c.1);
@@ -72,7 +65,6 @@ fn edge_toward(i: &Item, from: (f32, f32)) -> (f32, f32) {
     (c.0 + dx * scale, c.1 + dy * scale)
 }
 
-/// The board, `area` points big, with `gesture` drawn over it.
 pub(super) fn draw(session: &Session, area: (f32, f32), gesture: Option<&Gesture>) -> Painter {
     let cam = Camera::of(session, area);
     let t = theme();
@@ -99,7 +91,6 @@ pub(super) fn draw(session: &Session, area: (f32, f32), gesture: Option<&Gesture
         gx += GRID;
     }
     let mut items = session.me().items();
-    // A move in progress shows the object where the finger has it.
     if let Some(g) = gesture
         && g.tool == Tool::Move
         && let Some(id) = g.hit
@@ -107,7 +98,6 @@ pub(super) fn draw(session: &Session, area: (f32, f32), gesture: Option<&Gesture
     {
         item.pos = (item.pos.0 + g.delta.0, item.pos.1 + g.delta.1);
     }
-    // Connectors first, so the shapes sit on their ends.
     for item in items.iter().filter(|i| i.kind == Kind::Connector) {
         let Some((a, b)) = item.ends else { continue };
         let (Some(a), Some(b)) = (
@@ -173,7 +163,6 @@ pub(super) fn draw(session: &Session, area: (f32, f32), gesture: Option<&Gesture
                     .stroke()
             }
             _ => {
-                // Points keep their drawn box; a resize scales them to the size.
                 let (mx, my) = item
                     .points
                     .iter()
@@ -222,8 +211,6 @@ pub(super) fn draw(session: &Session, area: (f32, f32), gesture: Option<&Gesture
     p
 }
 
-/// What the local user's gesture will make, drawn before it is an op.
-/// A peer's cursor at screen point `s`: an arrow and their name.
 fn pointer(p: Painter, s: (f32, f32), tint: Hsla, bg: Hsla, label: &str) -> Painter {
     let p = p
         .fill_color(tint)
@@ -306,7 +293,6 @@ fn polyline(p: Painter, points: impl Iterator<Item = (f32, f32)>, width: f32) ->
     p.stroke()
 }
 
-/// A line from `from` to `to` with a head at `to`.
 fn arrow(p: Painter, from: (f32, f32), to: (f32, f32), width: f32) -> Painter {
     let angle = (to.1 - from.1).atan2(to.0 - from.0);
     let head = |turn: f32| {

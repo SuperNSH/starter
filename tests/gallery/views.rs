@@ -1,5 +1,3 @@
-//! Tab styles and carousels, and the charts.
-
 use super::*;
 
 #[test]
@@ -32,7 +30,6 @@ fn the_carousels_go_down_and_loop_round() -> Result<(), String> {
     app.press("id:carousel-vertical >> role:button[Next]")?;
     app.wait_for("text:Vertical slide 2")?;
     app.wait_for("text:Looping slide 1: Mountains")?;
-    // Looping, Previous is live on the first slide (it goes round).
     assert!(
         app.screen()
             .enabled("id:carousel-looping >> role:button[Previous]")?

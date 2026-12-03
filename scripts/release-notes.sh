@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Print the release notes of a version: its section of CHANGELOG.md (`## [1.2.0] - date` up to
-# the next `## [`), or a one-line fallback when it has none. The release's text and the update
-# manifest's --notes, which the app shows in Settings > Updates.
-#   scripts/release-notes.sh 1.2.0 > notes.md
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

@@ -1,7 +1,3 @@
-//! Windows: the battery and battery saver from `GetSystemPowerStatus`.
-//! Volume needs COM's `IAudioEndpointVolume` and brightness WMI, which
-//! this starter does not link.
-
 use windows_sys::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 
 use super::{Battery, Reading, Value, Write};
@@ -21,7 +17,6 @@ fn status() -> Option<SYSTEM_POWER_STATUS> {
 
 pub(super) fn read() -> Reading {
     let status = status();
-    // BatteryFlag 128: no system battery; 255 and percent 255: unknown.
     let battery = status
         .filter(|s| s.BatteryFlag & 128 == 0 && s.BatteryLifePercent <= 100)
         .map(|s| Battery {

@@ -1,8 +1,3 @@
-//! A small zlib/DEFLATE decoder (RFC 1950/1951) for opening PNGs: NSH
-//! hands a picked image over as its encoded bytes, and the starter has no
-//! image decoding crate of its own. Canonical Huffman decoding as in
-//! zlib's `puff`.
-
 type Result<T> = std::result::Result<T, &'static str>;
 
 const LEN_BASE: [u16; 29] = [
@@ -20,13 +15,10 @@ const DIST_EXTRA: [u8; 30] = [
     0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13,
     13,
 ];
-/// The order code length codes arrive in.
 const ORDER: [usize; 19] = [
     16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
 ];
 
-/// A canonical Huffman code: how many codes of each length, and the
-/// symbols ordered by code.
 struct Huffman {
     counts: [u16; 16],
     symbols: Vec<u16>,
@@ -90,9 +82,6 @@ impl Bits<'_> {
     }
 }
 
-/// The bytes a zlib stream holds (the checksum is not checked).
-/// The bytes a zlib stream holds, refused past `max` of them so a small
-/// file cannot ask for a huge buffer.
 pub(crate) fn zlib(data: &[u8], max: usize) -> Result<Vec<u8>> {
     if data.len() < 2
         || data[0] & 0x0f != 8
@@ -106,7 +95,6 @@ pub(crate) fn zlib(data: &[u8], max: usize) -> Result<Vec<u8>> {
     inflate(&data[2..], max)
 }
 
-/// The bytes a raw DEFLATE stream holds.
 pub(crate) fn inflate(data: &[u8], max: usize) -> Result<Vec<u8>> {
     let mut s = Bits {
         data,
@@ -223,7 +211,6 @@ fn codes(s: &mut Bits, out: &mut Vec<u8>, lit: &Huffman, dist: &Huffman, max: us
                     return Err("more data than the image holds");
                 }
                 let from = out.len() - back;
-                // The copy may overlap what it writes: byte by byte.
                 for k in 0..len {
                     out.push(out[from + k]);
                 }
@@ -238,7 +225,6 @@ mod tests {
 
     #[test]
     fn a_stored_block_comes_back_as_it_is() {
-        // zlib header, one final stored block of 5 bytes, adler32.
         let data = [
             0x78, 0x01, 0x01, 0x05, 0x00, 0xfa, 0xff, b'h', b'e', b'l', b'l', b'o', 0, 0, 0, 0,
         ];
@@ -247,7 +233,6 @@ mod tests {
 
     #[test]
     fn a_fixed_huffman_block_with_a_back_reference() {
-        // `zlib.compress(b"abcabcabcabc")` from Python.
         let data = [
             0x78, 0x9c, 0x4b, 0x4c, 0x4a, 0x4e, 0x84, 0x21, 0x00, 0x1d, 0xe0, 0x04, 0x99,
         ];
@@ -263,7 +248,6 @@ mod tests {
 
     #[test]
     fn a_stream_past_the_cap_is_refused() {
-        // `zlib.compress(b"abcabcabcabc")`: 12 bytes out, over a cap of 8.
         let data = [
             0x78, 0x9c, 0x4b, 0x4c, 0x4a, 0x4e, 0x84, 0x21, 0x00, 0x1d, 0xe0, 0x04, 0x99,
         ];

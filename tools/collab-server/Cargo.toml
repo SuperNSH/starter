@@ -5,7 +5,6 @@ edition = "2024"
 publish = false
 description = "The WebSocket relay behind the multiuser canvas's Live mode."
 
-# A workspace of its own: the app's build never compiles the server.
 [workspace]
 
 [dependencies]

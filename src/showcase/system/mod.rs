@@ -1,13 +1,3 @@
-//! System widgets: a controls panel (battery, volume, brightness, Wi-Fi,
-//! Bluetooth, do-not-disturb, low power) on a [`source::SystemSource`] with
-//! a capability per control, the machine's own where the platform reports
-//! them; a board of widgets (clocks, battery ring, live metric charts,
-//! weather, calendar) to add, remove, reorder and resize, saved in
-//! `Storage`; the notch floater and a click-through desktop clock; and a
-//! menu bar charts preview.
-//!
-//! Test: `tests/system.rs`.
-
 mod board;
 mod catalog;
 mod clock;
@@ -28,7 +18,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "system",
     title: "System widgets",

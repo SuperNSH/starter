@@ -1,7 +1,3 @@
-//! The pointer-following previews: `HoverCard` (a person's card on hover
-//! and keyboard focus) and `Tooltip` (a hint on hover, or when the app
-//! opens it on touch screens).
-
 use super::{
     ButtonVariant, Said, caption, overlay_button, popup_surface, said_line, status_line, tr,
 };
@@ -9,7 +5,6 @@ use crate::store::locale;
 use nsh_base::{HoverCardEvent, OpenChangeReason, TooltipEvent, hover_card, theme, tooltip};
 use nsh_core::prelude::*;
 
-/// The initials chip a hover card is anchored to.
 fn mention_chip(test_id: &'static str) -> impl IntoElement {
     view()
         .min_h_9()
@@ -31,7 +26,6 @@ fn mention_chip(test_id: &'static str) -> impl IntoElement {
         )
 }
 
-/// An avatar square, shared by the chip and the card.
 fn avatar(initials: &'static str, size: f32) -> impl IntoElement {
     view()
         .size(px(size))
@@ -47,9 +41,6 @@ fn avatar(initials: &'static str, size: f32) -> impl IntoElement {
         )
 }
 
-/// `HoverCard`: previews what its trigger points at, opening after the
-/// pointer rests (or keyboard focus stays), staying while the pointer
-/// moves onto the card.
 pub(crate) fn hover_card_section() -> impl IntoElement {
     let open = signal(false);
     let following = signal(false);
@@ -68,8 +59,6 @@ pub(crate) fn hover_card_section() -> impl IntoElement {
                         .on_open_change({
                             move |e: &HoverCardEvent| {
                                 if let HoverCardEvent::OpenChange(next, reason) = e {
-                                    // Controlled: the card follows the
-                                    // pointer's and focus's requests.
                                     open.set(*next);
                                     let why = match reason {
                                         OpenChangeReason::Hover => "overlays.reason.hover",
@@ -165,9 +154,6 @@ pub(crate) fn hover_card_section() -> impl IntoElement {
         }))
 }
 
-/// `Tooltip`: a hint attached to an element, shown after the pointer
-/// rests; touch screens show it only when the app opens it, so this one
-/// is controlled and follows both.
 pub(crate) fn tooltip_section() -> impl IntoElement {
     let shown = signal(false);
     let status = signal(Said::of("overlays.tooltip.hidden"));
@@ -199,9 +185,6 @@ pub(crate) fn tooltip_section() -> impl IntoElement {
                                 .on_open_change({
                                     move |e: &TooltipEvent| {
                                         if let TooltipEvent::OpenChange(next, _) = e {
-                                            // Hover requests follow through;
-                                            // the toggle button drives the
-                                            // same value on touch screens.
                                             shown.set(*next);
                                             status.set(Said::of(if *next {
                                                 "overlays.tooltip.shown"
@@ -237,8 +220,6 @@ pub(crate) fn tooltip_section() -> impl IntoElement {
                     ButtonVariant::Outline,
                     {
                         move || {
-                            // The app-driven open is the touch path; it
-                            // reports like the pointer path does.
                             shown.set(!shown.get_untracked());
                             status.set(Said::of(if shown.get_untracked() {
                                 "overlays.tooltip.shown"

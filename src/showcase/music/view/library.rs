@@ -1,5 +1,3 @@
-//! The library pane: the album grid, and an album's tracks in its place.
-
 use nsh_base::{button, theme};
 use nsh_core::{Bounds, Points, prelude::*};
 
@@ -11,12 +9,9 @@ use crate::store::locale;
 use crate::ui;
 use rust_i18n::t;
 
-/// The narrowest a grid tile may be, and the gap between tiles.
 const TILE_MIN: f32 = 150.0;
 const GAP: f32 = 16.0;
 
-/// Columns and tile width for a grid `width` points wide: as many columns
-/// of at least [`TILE_MIN`] as fit, two at the least.
 pub fn grid_columns(width: f32) -> (usize, f32) {
     let columns = (((width + GAP) / (TILE_MIN + GAP)).floor() as usize).max(2);
     let tile = ((width - GAP * (columns - 1) as f32) / columns as f32).max(0.0);
@@ -245,7 +240,6 @@ fn track_row(music: Music, album: AlbumId, index: usize, id: TrackId) -> impl In
         ))
 }
 
-/// The cover of whatever plays now, for the bar.
 pub fn now_cover(music: Music) -> impl IntoElement {
     small_cover(
         move || music.current().map_or(0, |t| library().album_of(t)),

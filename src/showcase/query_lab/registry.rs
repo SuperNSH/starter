@@ -1,24 +1,17 @@
-//! The devtools' registry logic: the summary figures of a diagnostics
-//! snapshot, and its queries filtered by status and sorted by a column.
-
 use nsh_query::{ClientDiagnostic, QueryDiagnostic, QueryStatus};
 
-/// The column the registry sorts by.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RegistrySort {
     #[default]
     Key,
     Status,
-    /// The oldest data first.
     Age,
-    /// The most served first.
     Hits,
 }
 
 impl RegistrySort {
     pub const ALL: [RegistrySort; 4] = [Self::Key, Self::Status, Self::Age, Self::Hits];
 
-    /// The string key of the column's button label.
     pub fn label(self) -> &'static str {
         match self {
             Self::Key => "query_lab.sort.key",
@@ -29,7 +22,6 @@ impl RegistrySort {
     }
 }
 
-/// The statuses the registry filters by; `None` is every query.
 pub const FILTERS: [Option<QueryStatus>; 5] = [
     None,
     Some(QueryStatus::Success),
@@ -38,7 +30,6 @@ pub const FILTERS: [Option<QueryStatus>; 5] = [
     Some(QueryStatus::Cancelled),
 ];
 
-/// The string key of a filter's button label.
 pub fn filter_label(filter: Option<QueryStatus>) -> &'static str {
     match filter {
         None => "query_lab.filter.all",
@@ -50,7 +41,6 @@ pub fn filter_label(filter: Option<QueryStatus>) -> &'static str {
     }
 }
 
-/// Whether `status` passes `filter`; both loading states count as loading.
 fn passes(filter: Option<QueryStatus>, status: QueryStatus) -> bool {
     match filter {
         None => true,
@@ -59,8 +49,6 @@ fn passes(filter: Option<QueryStatus>, status: QueryStatus) -> bool {
     }
 }
 
-/// The queries under `prefix` that pass `filter`, in `sort`'s order (ties
-/// by key, so the order is stable as the cache changes).
 pub fn registry(
     queries: &[QueryDiagnostic],
     prefix: &str,
@@ -87,19 +75,16 @@ pub fn registry(
     rows
 }
 
-/// The dashboard's figures for the keys under `prefix`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Summary {
     pub queries: usize,
     pub failed: usize,
-    /// Queries holding data.
     pub cached: usize,
     pub hits: u64,
     pub retries: u32,
     pub mutations: usize,
 }
 
-/// Counts `diagnostics` for the keys under `prefix` (and every mutation).
 pub fn summary(diagnostics: &ClientDiagnostic, prefix: &str) -> Summary {
     let mut s = Summary {
         mutations: diagnostics.mutation_count,

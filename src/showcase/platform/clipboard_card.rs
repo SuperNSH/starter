@@ -1,6 +1,3 @@
-//! The clipboard card: copy the field to the system clipboard and paste it
-//! back, through the UI only (the headless clipboard answers both).
-
 use nsh_core::prelude::*;
 
 use super::widgets::{action_button, field, hint, localized, panel, quiet_button};
@@ -26,8 +23,6 @@ fn ClipboardCard() -> impl IntoElement {
                     "platform-clipboard-copy",
                     localized("platform.clipboard.copy"),
                     move || {
-                        // The copy happens either way; the answer only says
-                        // whether the system took it.
                         drop(set_clipboard(draft.get_untracked()));
                     },
                 ))
@@ -48,7 +43,6 @@ fn ClipboardCard() -> impl IntoElement {
     )
 }
 
-/// The clipboard card, as the platform page places it.
 pub(crate) fn card() -> AnyElement {
     view().child(clipboard_card()).into_element()
 }

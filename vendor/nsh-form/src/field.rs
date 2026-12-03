@@ -13,33 +13,24 @@ use crate::validation::{
     AsyncRule, CAUSE_COUNT, ErrorMap, Event, Job, Rule, ValidationCause, ValidationError, boxed,
 };
 
-/// The getter and setter of one field, as shared closures so that an array
-/// row can capture its key.
-/// Reads a value out of the form's state, or `None` when the state has none at that path.
 pub(crate) type ReadFn<H, T> = Rc<dyn for<'a> Fn(&'a H) -> Option<&'a T>>;
 
-/// Writes to a value in the form's state, or `None` when the state has none at that path.
 pub(crate) type WriteFn<H, T> = Rc<dyn for<'a> Fn(&'a mut H) -> Option<&'a mut T>>;
 
 pub(crate) struct Access<H, T> {
-    /// The value at this path, or `None` when the path has no value in this state (an array
-    /// row that is not in the baseline, for example).
     pub get: ReadFn<H, T>,
     pub get_mut: WriteFn<H, T>,
 }
 
 impl<H, T> Access<H, T> {
-    /// The value. Panics when the value is missing.
     pub(crate) fn read<'a>(&self, values: &'a H) -> &'a T {
         (self.get)(values).expect("the array row of this field was removed")
     }
 
-    /// The value, if the state has one at this path.
     pub(crate) fn read_opt<'a>(&self, values: &'a H) -> Option<&'a T> {
         (self.get)(values)
     }
 
-    /// The value for writing. Panics when the value is missing.
     pub(crate) fn write<'a>(&self, values: &'a mut H) -> &'a mut T {
         (self.get_mut)(values).expect("the array row of this field was removed")
     }
@@ -74,11 +65,8 @@ pub(crate) fn access_opt<H: 'static, T: 'static>(
     }
 }
 
-/// Where a field's value is in the form. `None` once an array row is removed.
 pub(crate) type Locate = Rc<dyn Fn() -> Option<FieldPath>>;
 
-/// The validators of one field. Attach them with [`Field::validators`], or use
-/// the methods of [`Field`] directly.
 pub struct FieldValidators<H, T> {
     pub(crate) sync: [Vec<Rule<H, T>>; CAUSE_COUNT],
     pub(crate) asynch: [Vec<AsyncRule<T>>; CAUSE_COUNT],
@@ -100,7 +88,6 @@ impl<H, T> Default for FieldValidators<H, T> {
 }
 
 impl<H: 'static, T: 'static> FieldValidators<H, T> {
-    /// No validators.
     pub fn new() -> Self {
         Self::default()
     }
@@ -118,7 +105,6 @@ impl<H: 'static, T: 'static> FieldValidators<H, T> {
         self.asynch[cause.index()].push(rule);
     }
 
-    /// Checked on change, on blur and on submit. The first failing rule gives the message.
     pub fn rule(mut self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         let rule: Rule<H, T> = Rc::new(rule);
         for cause in [
@@ -131,37 +117,31 @@ impl<H: 'static, T: 'static> FieldValidators<H, T> {
         self
     }
 
-    /// Runs once when the field mounts.
     pub fn on_mount(mut self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         self.push_sync(ValidationCause::Mount, Rc::new(rule));
         self
     }
 
-    /// Runs on every change.
     pub fn on_change(mut self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         self.push_sync(ValidationCause::Change, Rc::new(rule));
         self
     }
 
-    /// Runs on blur.
     pub fn on_blur(mut self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         self.push_sync(ValidationCause::Blur, Rc::new(rule));
         self
     }
 
-    /// Runs on submit.
     pub fn on_submit(mut self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         self.push_sync(ValidationCause::Submit, Rc::new(rule));
         self
     }
 
-    /// Runs on revalidation, see [`crate::ValidationLogic::Revalidate`].
     pub fn on_dynamic(mut self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         self.push_sync(ValidationCause::Dynamic, Rc::new(rule));
         self
     }
 
-    /// An async check on change. It runs after the sync checks pass, and a newer edit drops its answer.
     pub fn on_change_async<F, Fut>(mut self, rule: F) -> Self
     where
         F: Fn(T) -> Fut + 'static,
@@ -171,13 +151,11 @@ impl<H: 'static, T: 'static> FieldValidators<H, T> {
         self
     }
 
-    /// Waits this long after the last edit before the change check runs.
     pub fn on_change_async_debounce(mut self, delay: Duration) -> Self {
         self.debounce[ValidationCause::Change.index()] = Some(delay);
         self
     }
 
-    /// `on_change_async` with its debounce, in one call.
     pub fn async_rule<F, Fut>(self, delay: Duration, rule: F) -> Self
     where
         F: Fn(T) -> Fut + 'static,
@@ -186,7 +164,6 @@ impl<H: 'static, T: 'static> FieldValidators<H, T> {
         self.on_change_async(rule).on_change_async_debounce(delay)
     }
 
-    /// An async check on blur.
     pub fn on_blur_async<F, Fut>(mut self, rule: F) -> Self
     where
         F: Fn(T) -> Fut + 'static,
@@ -196,13 +173,11 @@ impl<H: 'static, T: 'static> FieldValidators<H, T> {
         self
     }
 
-    /// Waits this long before the blur check runs.
     pub fn on_blur_async_debounce(mut self, delay: Duration) -> Self {
         self.debounce[ValidationCause::Blur.index()] = Some(delay);
         self
     }
 
-    /// An async check on submit. The submit checks run one after another.
     pub fn on_submit_async<F, Fut>(mut self, rule: F) -> Self
     where
         F: Fn(T) -> Fut + 'static,
@@ -212,7 +187,6 @@ impl<H: 'static, T: 'static> FieldValidators<H, T> {
         self
     }
 
-    /// An async check on revalidation.
     pub fn on_dynamic_async<F, Fut>(mut self, rule: F) -> Self
     where
         F: Fn(T) -> Fut + 'static,
@@ -222,45 +196,38 @@ impl<H: 'static, T: 'static> FieldValidators<H, T> {
         self
     }
 
-    /// Waits this long before the revalidation check runs.
     pub fn on_dynamic_async_debounce(mut self, delay: Duration) -> Self {
         self.debounce[ValidationCause::Dynamic.index()] = Some(delay);
         self
     }
 
-    /// Checks the value with `schema` on change. The first issue for the value itself gives the message.
     pub fn on_change_schema(mut self, schema: impl crate::Schema<T> + 'static) -> Self {
         self.push_sync(ValidationCause::Change, schema_rule(schema));
         self
     }
 
-    /// Checks the value with `schema` on blur.
     pub fn on_blur_schema(mut self, schema: impl crate::Schema<T> + 'static) -> Self {
         self.push_sync(ValidationCause::Blur, schema_rule(schema));
         self
     }
 
-    /// Checks the value with `schema` on submit.
     pub fn on_submit_schema(mut self, schema: impl crate::Schema<T> + 'static) -> Self {
         self.push_sync(ValidationCause::Submit, schema_rule(schema));
         self
     }
 
-    /// Revalidates this field when the fields at `paths` change. Paths are dotted: `"address.city"`.
     pub fn on_change_listen_to(mut self, paths: &[&str]) -> Self {
         self.listen_change
             .extend(paths.iter().map(|path| path.to_string()));
         self
     }
 
-    /// Revalidates this field when the fields at `paths` are blurred.
     pub fn on_blur_listen_to(mut self, paths: &[&str]) -> Self {
         self.listen_blur
             .extend(paths.iter().map(|path| path.to_string()));
         self
     }
 
-    /// Adds the validators of `other` to these.
     pub(crate) fn merged(mut self, other: Self) -> Self {
         for (mine, theirs) in self.sync.iter_mut().zip(other.sync) {
             mine.extend(theirs);
@@ -279,7 +246,6 @@ impl<H: 'static, T: 'static> FieldValidators<H, T> {
     }
 }
 
-/// A validator rule that checks the value with `schema`, giving the first issue's message.
 fn schema_rule<H: 'static, T: 'static>(schema: impl crate::Schema<T> + 'static) -> Rule<H, T> {
     let schema: Rc<dyn crate::Schema<T>> = Rc::new(schema);
     Rc::new(move |value: &T, _: &H| crate::schema::first_message(schema.as_ref(), value))
@@ -298,8 +264,6 @@ pub(crate) struct Inner<H, T> {
     input: RefCell<Option<ElementRef>>,
 }
 
-/// One value of a form. `Copy`. Reads are tracked, and each one wakes only for its own value.
-/// Make one in the component that shows it with [`crate::field!`].
 pub struct Field<H: 'static, T: 'static> {
     pub(crate) form: Form<H>,
     inner: Stored<Rc<Inner<H, T>>>,
@@ -313,18 +277,12 @@ impl<H, T> Clone for Field<H, T> {
 
 impl<H, T> Copy for Field<H, T> {}
 
-/// What the form needs from a field, whatever its value type.
 pub(crate) trait AnyField<H: 'static> {
-    /// Identifies the field. Two handles to one field have the same key.
     fn key(&self) -> usize;
     fn path(&self) -> Option<FieldPath>;
-    /// The field's entry, read without tracking.
     fn entry(&self) -> Entry;
-    /// The value, boxed, tracked. [`Form::get_field_value`] downcasts it.
     fn value_any(&self) -> Box<dyn std::any::Any>;
-    /// Brings the field's value and shape signals up to date with the form's values.
     fn publish(&self);
-    /// Runs the sync validators of `causes`, stores their errors, and reports whether one failed.
     fn sync(&self, causes: &[ValidationCause], values: &H) -> bool;
     fn has_async(&self, cause: ValidationCause) -> bool;
     fn job(&self, cause: ValidationCause, values: &H) -> Option<Job>;
@@ -384,18 +342,14 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         Rc::new(*self)
     }
 
-    /// The access closures of this field, shared with array rows.
     pub(crate) fn access(&self) -> Access<H, T> {
         self.inner().access.clone()
     }
 
-    /// The signals of this field's path, or `None` once its array row was removed.
     fn sig(&self) -> Option<Signals> {
         self.try_path().map(|path| self.form.signals_for(&path))
     }
 
-    /// The field's path in the form, such as `"address.city"`. Panics when the
-    /// field is an array row that was removed.
     pub fn path(&self) -> FieldPath {
         self.try_path()
             .expect("the array row of this field was removed")
@@ -405,7 +359,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         (self.inner().locate)()
     }
 
-    /// The value. Tracked: it wakes only when this value changes.
     pub fn value(&self) -> T {
         if let Some(sig) = self.sig() {
             sig.value.get();
@@ -413,7 +366,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.value_untracked()
     }
 
-    /// The value, without tracking.
     pub fn value_untracked(&self) -> T {
         let inner = self.inner();
         self.form
@@ -421,12 +373,10 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
             .with(|state| inner.access.read(state.current()).clone())
     }
 
-    /// The value. Tracked. Same as [`Field::value`].
     pub fn get_value(&self) -> T {
         self.value()
     }
 
-    /// Runs `read` on the value without tracking.
     pub(crate) fn with_value_untracked<R>(&self, read: impl FnOnce(&T) -> R) -> R {
         let inner = self.inner();
         self.form
@@ -434,44 +384,36 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
             .with(|state| read(inner.access.read(state.current())))
     }
 
-    /// Subscribes to the row count of an array field. Tracked.
     pub(crate) fn track_shape(&self) {
         if let Some(sig) = self.sig() {
             sig.shape.get();
         }
     }
 
-    /// Wakes the subscribers of the row list, for an operation that reordered it. Array operations use it.
     pub(crate) fn bump_shape(&self) {
         if let Some(sig) = self.sig() {
             sig.shape.update(|shape| *shape = shape.wrapping_add(1));
         }
     }
 
-    /// Writes the value without marking the field changed. Array operations use it.
     pub(crate) fn update_value(&self, change: impl FnOnce(&mut T)) {
         let inner = self.inner();
         self.form
             .state
             .with(|state| change(inner.access.write(state.current_mut())));
-        // The form saves before it publishes. A field removed from the registry publishes after, itself.
         self.form.bump();
         self.publish();
     }
 
-    /// Sets the value, as TanStack `setFieldValue` does: the field is marked
-    /// touched and dirty even when the value is equal, and validators run.
     pub fn set_value(&self, value: T) {
         self.update_value(|slot| *slot = value);
         self.changed(Vec::new());
     }
 
-    /// Same as [`Field::set_value`], under the TanStack name `handleChange`.
     pub fn handle_change(&self, value: T) {
         self.set_value(value);
     }
 
-    /// Same as [`Field::set_value`], except that an equal value changes nothing.
     pub fn set(&self, value: T) {
         let inner = self.inner();
         if self
@@ -497,14 +439,10 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.form.run_event(Event::Change, &targets, true);
     }
 
-    /// Marks the field blurred and runs the blur validators and listeners.
-    /// Same as [`Field::handle_blur`], kept for existing callers.
     pub fn blur(&self) {
         self.handle_blur();
     }
 
-    /// Marks the field touched and blurred, then runs the blur validators, the
-    /// blur listeners, and the validators of the fields that listen to this one.
     pub fn handle_blur(&self) {
         self.with_entry(|entry| {
             entry.touched = true;
@@ -516,15 +454,12 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.form.fire_form_blur();
     }
 
-    /// Runs the mount validators and the mount listener.
     pub fn mount(&self) {
         let targets = vec![self.as_dyn()];
         self.form.run_event(Event::Mount, &targets, false);
         self.mount_listener();
     }
 
-    /// Runs the validators of one cause on this field and returns its messages.
-    /// Does nothing until the field is touched, except for mount.
     pub fn validate(&self, cause: ValidationCause) -> Vec<ValidationError> {
         if cause != ValidationCause::Mount && !self.is_touched_untracked() {
             return Vec::new();
@@ -534,13 +469,10 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.messages()
     }
 
-    /// Attaches validators. They are added to the ones already on the field.
     pub fn validators(self, validators: FieldValidators<H, T>) -> Self {
         self.edit(|mine| mine.merged(validators))
     }
 
-    /// Attaches listeners. A listener that is set replaces the one before it.
-    /// The mount listener runs once here.
     pub fn listeners(self, listeners: FieldListeners<T>) -> Self {
         {
             let inner = self.inner();
@@ -579,12 +511,10 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self
     }
 
-    /// Checked on change, on blur and on submit. The first failing rule gives the message.
     pub fn rule(self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         self.edit(|v| v.rule(rule))
     }
 
-    /// An async check on change, with its debounce. See [`FieldValidators::async_rule`].
     pub fn async_rule<Fut>(self, debounce: Duration, rule: impl Fn(T) -> Fut + 'static) -> Self
     where
         Fut: Future<Output = Option<ValidationError>> + 'static,
@@ -592,30 +522,24 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.edit(|v| v.async_rule(debounce, rule))
     }
 
-    /// Runs on mount. Adding a mount rule runs the mount rules at once, and
-    /// [`Field::mount`] runs them again.
     pub fn on_mount(self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         let field = self.edit(|v| v.on_mount(rule));
         field.mount();
         field
     }
 
-    /// Runs on every change.
     pub fn on_change(self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         self.edit(|v| v.on_change(rule))
     }
 
-    /// Runs on blur.
     pub fn on_blur(self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         self.edit(|v| v.on_blur(rule))
     }
 
-    /// Runs on submit.
     pub fn on_submit(self, rule: impl Fn(&T, &H) -> Option<String> + 'static) -> Self {
         self.edit(|v| v.on_submit(rule))
     }
 
-    /// An async check on change.
     pub fn on_change_async<F, Fut>(self, rule: F) -> Self
     where
         F: Fn(T) -> Fut + 'static,
@@ -624,12 +548,10 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.edit(|v| v.on_change_async(rule))
     }
 
-    /// The debounce of the change check.
     pub fn on_change_async_debounce(self, delay: Duration) -> Self {
         self.edit(|v| v.on_change_async_debounce(delay))
     }
 
-    /// An async check on blur.
     pub fn on_blur_async<F, Fut>(self, rule: F) -> Self
     where
         F: Fn(T) -> Fut + 'static,
@@ -638,12 +560,10 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.edit(|v| v.on_blur_async(rule))
     }
 
-    /// The debounce of the blur check.
     pub fn on_blur_async_debounce(self, delay: Duration) -> Self {
         self.edit(|v| v.on_blur_async_debounce(delay))
     }
 
-    /// An async check on submit.
     pub fn on_submit_async<F, Fut>(self, rule: F) -> Self
     where
         F: Fn(T) -> Fut + 'static,
@@ -652,23 +572,18 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.edit(|v| v.on_submit_async(rule))
     }
 
-    /// Checks the value with `schema` on change. See [`FieldValidators::on_change_schema`].
     pub fn on_change_schema(self, schema: impl crate::Schema<T> + 'static) -> Self {
         self.edit(|v| v.on_change_schema(schema))
     }
 
-    /// Checks the value with `schema` on blur.
     pub fn on_blur_schema(self, schema: impl crate::Schema<T> + 'static) -> Self {
         self.edit(|v| v.on_blur_schema(schema))
     }
 
-    /// Checks the value with `schema` on submit.
     pub fn on_submit_schema(self, schema: impl crate::Schema<T> + 'static) -> Self {
         self.edit(|v| v.on_submit_schema(schema))
     }
 
-    /// Checks the current value against `schema` now. Issues become this field's submit error,
-    /// and the result gives them back.
     pub fn parse_value_with_schema(
         &self,
         schema: &dyn crate::Schema<T>,
@@ -683,7 +598,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         }
     }
 
-    /// The async form of [`Field::parse_value_with_schema`].
     pub async fn parse_value_with_schema_async<S: crate::AsyncSchema<T>>(
         &self,
         schema: &S,
@@ -703,17 +617,14 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.with_entry(|entry| entry.own.set(ValidationCause::Submit, message));
     }
 
-    /// Revalidates this field when the fields at `paths` change.
     pub fn on_change_listen_to(self, paths: &[&str]) -> Self {
         self.edit(|v| v.on_change_listen_to(paths))
     }
 
-    /// Revalidates this field when the fields at `paths` are blurred.
     pub fn on_blur_listen_to(self, paths: &[&str]) -> Self {
         self.edit(|v| v.on_blur_listen_to(paths))
     }
 
-    /// Whether the field was edited, blurred or submitted since the last reset. Tracked.
     pub fn is_touched(&self) -> bool {
         self.sig().is_some_and(|sig| sig.touched.get())
     }
@@ -722,50 +633,40 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.read_entry().touched
     }
 
-    /// Whether the field was blurred since the last reset. Tracked.
     pub fn is_blurred(&self) -> bool {
         self.sig().is_some_and(|sig| sig.blurred.get())
     }
 
-    /// Whether the field was edited since the last reset. Stays true after the
-    /// value returns to its default. Tracked. TanStack's `isDirty`.
     pub fn was_changed(&self) -> bool {
         self.sig().is_some_and(|sig| sig.dirty.get())
     }
 
-    /// Whether the field was not edited since the last reset. Tracked.
     pub fn is_pristine(&self) -> bool {
         !self.was_changed()
     }
 
-    /// Whether the value equals the baseline value. Tracked.
     pub fn is_default_value(&self) -> bool {
         self.sig().is_none_or(|sig| sig.default.get())
     }
 
-    /// Whether no cause has an error. Tracked.
     pub fn is_valid(&self) -> bool {
         self.sig().is_none_or(|sig| sig.effective.get().is_empty())
     }
 
-    /// The field's errors, keyed by cause. Tracked.
     pub fn error_map(&self) -> ErrorMap {
         self.sig()
             .map(|sig| sig.effective.get())
             .unwrap_or_default()
     }
 
-    /// The distinct error messages. Tracked.
     pub fn errors(&self) -> Vec<ValidationError> {
         self.error_map().messages()
     }
 
-    /// The field's metadata as a snapshot. Tracked.
     pub fn meta(&self) -> FieldMeta {
         self.snapshot_meta()
     }
 
-    /// A memo of part of the metadata. A binding that reads it reruns only when that part changes.
     pub fn select<R: PartialEq + 'static>(
         &self,
         pick: impl Fn(&FieldMeta) -> R + 'static,
@@ -774,8 +675,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         computed(move || pick(&field.meta()))
     }
 
-    /// The message to show, if any. Errors show once the field was blurred or
-    /// the form was submitted. A server error and a mount error show at once.
     pub fn error(&self) -> Option<String> {
         let sig = self.sig()?;
         let effective = sig.effective.get();
@@ -789,28 +688,22 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         }
     }
 
-    /// Same as [`Field::is_blurred`], kept for existing callers.
     pub fn touched(&self) -> bool {
         self.is_blurred()
     }
 
-    /// Whether this value differs from the baseline. Kept for existing callers. Tracked.
     pub fn dirty(&self) -> bool {
         self.sig().is_some_and(|sig| !sig.default.get())
     }
 
-    /// Whether an async validator is running or waiting for its debounce. Tracked.
     pub fn is_validating(&self) -> bool {
         self.sig().is_some_and(|sig| sig.validating.get())
     }
 
-    /// Replaces the field's errors with `map`. Use it to show an error the field did not compute.
     pub fn set_error_map(&self, map: ErrorMap) {
         self.with_entry(|entry| entry.own = map);
     }
 
-    /// Changes the field's metadata. The touched, blurred and changed flags and the
-    /// error map are written back.
     pub fn set_meta(&self, change: impl FnOnce(&mut FieldMeta)) {
         let mut meta = self.meta();
         change(&mut meta);
@@ -822,8 +715,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         });
     }
 
-    /// Sets the value to the default of its type and clears the field's metadata.
-    /// A typed field cannot be absent, so the default stands in for removal.
     pub fn delete_value(&self)
     where
         T: Default,
@@ -832,14 +723,12 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         self.reset_meta();
     }
 
-    /// Replaces the field's validators and listeners at run time, as TanStack's `fieldApi.update`.
     pub fn update(&self, validators: FieldValidators<H, T>, listeners: FieldListeners<T>) {
         let inner = self.inner();
         *inner.validators.borrow_mut() = validators;
         *inner.listeners.borrow_mut() = listeners;
     }
 
-    /// The value, if it differs from the baseline: what a patch sends for this field. Tracked.
     pub fn changed_value(&self) -> Option<T> {
         if self.is_default_value() {
             None
@@ -848,8 +737,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         }
     }
 
-    /// The field's registration record, as TanStack's `getInfo`. Tracked: it wakes when the
-    /// field's async validations change.
     pub fn get_info(&self) -> FieldInfo {
         FieldInfo {
             path: self.path(),
@@ -858,7 +745,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         }
     }
 
-    /// Whether the form lists this field. A field removed with `delete_field` is not listed.
     fn is_registered(&self) -> bool {
         let key = self.key();
         self.form
@@ -867,7 +753,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
             .any(|field| field.key() == key)
     }
 
-    /// Which causes have an async validation in flight. Tracked.
     pub fn validation_meta_map(&self) -> ValidationMetaMap {
         if let Some(sig) = self.sig() {
             sig.validating.get();
@@ -875,7 +760,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         ValidationMetaMap::from_pending(self.read_entry().pending)
     }
 
-    /// The fields that listen to this one for `cause`, by path. TanStack's `getLinkedFields`.
     pub fn get_linked_fields(&self, cause: ValidationCause) -> Vec<FieldPath> {
         let Some(source) = self.try_path().map(|path| path.to_string()) else {
             return Vec::new();
@@ -888,7 +772,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
             .collect()
     }
 
-    /// The field's metadata before the derived values, as TanStack's `fieldMetaBase`. Tracked.
     pub fn meta_base(&self) -> FieldMetaBase {
         let effective = match self.sig() {
             Some(sig) => {
@@ -910,7 +793,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         }
     }
 
-    /// Focuses the bound input, if there is one.
     pub fn focus(&self) {
         let input = *self.inner().input.borrow();
         if let Some(input) = input {
@@ -922,8 +804,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         *self.inner().input.borrow_mut() = Some(reference);
     }
 
-    /// The fields to validate for an event on this field: this field, the
-    /// fields that listen to it for `cause`, and `extra`.
     fn targets(
         &self,
         cause: ValidationCause,
@@ -951,7 +831,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         out
     }
 
-    /// The entry, read without tracking. Logic reads go through here.
     pub(crate) fn read_entry(&self) -> Entry {
         match self.try_path() {
             Some(path) => self.form.entries.with(|entries| {
@@ -964,7 +843,6 @@ impl<H: Clone + PartialEq + 'static, T: Clone + PartialEq + 'static> Field<H, T>
         }
     }
 
-    /// Changes the entry, then brings the bindings that read it up to date.
     fn with_entry(&self, change: impl FnOnce(&mut Entry)) {
         if let Some(path) = self.try_path() {
             self.form.signals_for(&path);

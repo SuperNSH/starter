@@ -1,7 +1,3 @@
-//! The provider chooser: "Continue with Google / GitHub / OIDC", each
-//! enabled only when `providers.json` configures it and the platform can
-//! run the browser step; otherwise the row says why.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -13,7 +9,6 @@ use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::form::message_banner;
 use crate::ui::{layout, text};
 
-/// The card of provider buttons, and the last browser sign-in's failure.
 pub fn provider_chooser() -> impl IntoElement {
     ProviderId::SOCIAL.into_iter().fold(
         layout::card()
@@ -27,7 +22,6 @@ pub fn provider_chooser() -> impl IntoElement {
     )
 }
 
-/// What the last browser sign-in's failure says.
 fn failure() -> SharedString {
     let SessionState::Error(error) = session::state() else {
         return SharedString::default();
@@ -45,7 +39,6 @@ fn with_name(key: &'static str, id: ProviderId) -> String {
     locale::text(key)().replace("{name}", &oauth::label(id))
 }
 
-/// One provider: its button, and why it is off when it is.
 fn provider_row(id: ProviderId) -> impl IntoElement {
     let availability = oauth::availability(id);
     let waiting = move || session::signing_in() == Some(id);

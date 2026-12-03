@@ -1,6 +1,3 @@
-//! Small pieces the music views share: Lucide glyphs, a glyph button
-//! whose tint follows a state, and the page's panel.
-
 use nsh_base::{button, theme};
 use nsh_core::{element::ImageSrc, prelude::*};
 
@@ -52,8 +49,6 @@ pub const PLAYLIST_ADD: &str = lucide!(
     r#"<path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="M18 9v6"/><path d="M21 12h-6"/>"#
 );
 
-/// A glyph button: `glyph` and `active` are read in bindings, so a toggle
-/// swaps its icon and tint; `name` is what screen readers and tests use.
 pub fn glyph_button(
     glyph: impl Fn() -> &'static str + 'static,
     name: impl IntoReactive<SharedString>,
@@ -90,7 +85,6 @@ pub fn glyph_button(
         })
 }
 
-/// The round play/pause button: the one filled action of the bar.
 pub fn play_button(
     playing: impl Fn() -> bool + Copy + 'static,
     on_press: impl Fn() + 'static,
@@ -119,7 +113,6 @@ pub fn play_button(
         }))
 }
 
-/// A titled panel of the page: the ui section header over a card.
 pub fn panel(title: impl IntoReactive<SharedString>, body: impl IntoElement) -> impl IntoElement {
     ui::layout::section(
         title,
@@ -135,10 +128,6 @@ pub fn panel(title: impl IntoReactive<SharedString>, body: impl IntoElement) -> 
     )
 }
 
-/// A quiet line bound to its state, with a test id on a wrapper (the ui
-/// text is opaque to `test_id`).
-/// What is playing from, as shown: the playlist's name translates, an
-/// album's title does not.
 pub fn context_label(name: &str) -> String {
     if name == "Playlist" {
         locale::text("music.playlist")()
@@ -151,7 +140,6 @@ pub fn status(id: &'static str, content: impl IntoReactive<SharedString>) -> imp
     view().test_id(id).child(ui::text::muted(content))
 }
 
-/// A line for an empty list.
 pub fn empty_line(content: impl IntoReactive<SharedString>) -> impl IntoElement {
     view().px_2().py_3().child(ui::text::muted(content))
 }

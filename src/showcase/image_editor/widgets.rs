@@ -1,30 +1,21 @@
-//! The editor's small controls: a named slider row, a quiet action button
-//! and a color swatch, composed from the ui library and `nsh_base`.
-
 use nsh_base::{button as base_button, theme};
 use nsh_core::{element::IntoProp, prelude::*};
 
 use crate::store::locale;
 use crate::ui;
 
-/// The string under `key` in the language now, for text the editor keeps
-/// as data (history steps, the status line).
 pub(crate) fn tr(key: &str) -> String {
     rust_i18n::t!(key).to_string()
 }
 
-/// A tool's name in the language now (its key follows its English name).
 pub(crate) fn tool_label(tool: super::state::Tool) -> String {
     tr(&format!("image_editor.tool.{}", tool.name().to_lowercase()))
 }
 
-/// A switch row whose label translates; screen readers hear `name`.
 pub(crate) fn switch(name: &'static str, key: &'static str, on: Signal<bool>) -> impl IntoElement {
     ui::controls::switch_row_with(locale::text(key), on, move |next| on.set(next), name)
 }
 
-/// A small outline action; the label is reactive so toggles can name
-/// their state.
 pub(crate) fn action(
     label: impl IntoReactive<SharedString>,
     disabled: impl IntoReactive<bool>,
@@ -40,8 +31,6 @@ pub(crate) fn action(
     )
 }
 
-/// A row: the name, the value as text, and a slider screen readers hear
-/// by its name (whole steps from `min` to `max`).
 pub(crate) fn slider_row(
     name: &'static str,
     key: &'static str,
@@ -63,7 +52,6 @@ pub(crate) fn slider_row(
         .child(ui::controls::slider_named(name, value, min, max))
 }
 
-/// A round color swatch, 44 points for touch; the selected one is ringed.
 pub(crate) fn swatch<M>(
     name: &'static str,
     selected: impl IntoProp<bool, M>,
@@ -97,7 +85,6 @@ pub(crate) fn swatch<M>(
         )
 }
 
-/// A card with a title: one panel of the editor.
 pub(crate) fn panel(
     title: impl IntoReactive<SharedString>,
     body: impl IntoElement,

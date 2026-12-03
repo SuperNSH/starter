@@ -1,6 +1,3 @@
-//! Split and dropdown buttons, button groups, icons, labels and the
-//! toolbar with mixed controls.
-
 use super::*;
 
 #[test]
@@ -39,7 +36,6 @@ fn the_selection_groups_pick_one_or_several() -> Result<(), String> {
 fn labels_highlight_the_search_and_the_balance_unmasks() -> Result<(), String> {
     let mut app = start();
     find(&mut app, "highlight")?;
-    // A marked run is set semibold; the rest of the label is not.
     let weight = |app: &Headless, at: &str| app.screen().span_style(at).map(|s| s.font_weight);
     app.wait_for("text:Design system documentation")?;
     assert_eq!(weight(&app, "text:docs")?, 600);

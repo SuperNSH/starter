@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Fetch the sibling libraries whose TSX packages packages/remote-screen reads by relative path.
-# The SHAs are the revisions this repo was built against locally; both are ancestors of origin's master.
 set -euo pipefail
 
 parent="$(cd .. && pwd)"
@@ -18,7 +16,6 @@ fetch() {
 fetch nsh-query SuperNSH/query 1088fddd053cb10d71e9978a3c6704420f8ed970
 fetch nsh-form SuperNSH/form 7b26c60f365d7a3892cd47abea9ecb7aad1f3ac2
 
-# The TSX packages import TanStack from npm; install what they depend on.
 for name in nsh-query nsh-form; do
   (cd "$parent/$name/packages/$name" && npm install --omit=dev --no-package-lock --no-audit --no-fund)
 done

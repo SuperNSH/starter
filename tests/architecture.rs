@@ -1,20 +1,11 @@
-//! The architecture's rules, checked. `AGENTS.md` states them in prose;
-//! this file is what keeps them true. Each failure says which rule broke,
-//! where, and how to fix it. The checks read the source as text, so they
-//! run in well under a second: `just rules`.
-
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
-/// The longest a source file may be, in lines.
 const MAX_LINES: usize = 500;
 
-/// Which of the crate's top-level modules a folder's code may name with
-/// `crate::`. Imports point one way: `shell -> pages -> store -> services`,
-/// with `ui` and `native` below the screens.
 const MAY_IMPORT: &[(&str, &[&str])] = &[
     ("src/error.rs", &["services"]),
     ("src/routes.rs", &["showcase"]),
@@ -46,7 +37,6 @@ fn root() -> &'static Path {
     Path::new(ROOT)
 }
 
-/// Every `.rs` file under `dir` (relative to the repo), sorted.
 fn rust_files(dir: &str) -> Vec<PathBuf> {
     fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
         let Ok(entries) = fs::read_dir(dir) else {
@@ -67,7 +57,6 @@ fn rust_files(dir: &str) -> Vec<PathBuf> {
     out
 }
 
-/// A path as the repo names it: `src/pages/home/view.rs`.
 fn rel(path: &Path) -> String {
     path.strip_prefix(root())
         .unwrap_or(path)
@@ -79,8 +68,6 @@ fn read(path: &Path) -> String {
     fs::read_to_string(path).unwrap_or_else(|err| panic!("{}: {err}", rel(path)))
 }
 
-/// The source with comments blanked, so a rule quoted in a doc comment
-/// never trips its own check. Line numbers stay the same.
 fn code(text: &str) -> String {
     text.lines()
         .map(|line| {
@@ -94,8 +81,6 @@ fn code(text: &str) -> String {
         .join("\n")
 }
 
-/// Every path the code names under `crate::`, as its segments, with the
-/// line it is on. `use crate::{a::b, c}` gives `[a, b]` and `[c]`.
 fn crate_paths(code: &str) -> Vec<(usize, Vec<String>)> {
     fn ident(bytes: &[u8], mut at: usize) -> (String, usize) {
         let start = at;
@@ -110,7 +95,6 @@ fn crate_paths(code: &str) -> Vec<(usize, Vec<String>)> {
         }
         at
     }
-    /// Parses one use-tree at `at`, pushing each complete path.
     fn tree(bytes: &[u8], at: usize, prefix: &[String], out: &mut Vec<Vec<String>>) -> usize {
         let mut at = skip_space(bytes, at);
         if at < bytes.len() && bytes[at] == b'{' {
@@ -132,7 +116,6 @@ fn crate_paths(code: &str) -> Vec<(usize, Vec<String>)> {
         }
         let (name, next) = ident(bytes, at);
         if name.is_empty() {
-            // A glob, or the end of an expression path.
             out.push(prefix.to_vec());
             return if at < bytes.len() && bytes[at] == b'*' {
                 at + 1
@@ -155,7 +138,6 @@ fn crate_paths(code: &str) -> Vec<(usize, Vec<String>)> {
     let mut from = 0;
     while let Some(hit) = code[from..].find("crate::") {
         let at = from + hit;
-        // `my_crate::` is not `crate::`.
         let own_word = at == 0 || !(bytes[at - 1].is_ascii_alphanumeric() || bytes[at - 1] == b'_');
         let after = at + "crate::".len();
         if own_word {
@@ -169,7 +151,6 @@ fn crate_paths(code: &str) -> Vec<(usize, Vec<String>)> {
     found
 }
 
-/// The folders under `src/<group>` (`pages`, `showcase`): one per section.
 fn sections(group: &str) -> Vec<String> {
     let mut names: Vec<String> = fs::read_dir(root().join("src").join(group))
         .unwrap_or_else(|err| panic!("src/{group}: {err}"))
@@ -181,7 +162,6 @@ fn sections(group: &str) -> Vec<String> {
     names
 }
 
-/// Fails with every problem at once, under the rule they break.
 fn report(rule: &str, fix: &str, problems: Vec<String>) {
     assert!(
         problems.is_empty(),
@@ -201,19 +181,16 @@ fn imports_point_one_way() {
             .iter()
             .find(|(prefix, _)| name == *prefix || name.starts_with(prefix))
         else {
-            // lib.rs, main.rs and startup.rs sit on top and may name anything.
             continue;
         };
         for (line, path) in crate_paths(&code(&read(&file))) {
             let Some(top) = path.first() else { continue };
-            // Names from the prelude the crate root re-exports (`crate::Appearance`).
             if top.starts_with(|first: char| first.is_uppercase()) {
                 continue;
             }
             let second = path.get(1).map(String::as_str).unwrap_or_default();
             let mut why = None;
             if !allowed.contains(&top.as_str()) {
-                // The one junction: the page table lists the showcase's screens.
                 if !(name == "src/pages/mod.rs" && top == "showcase") {
                     why = Some(format!("names `{top}`, which this folder may not import"));
                 }
@@ -331,11 +308,6 @@ fn every_screen_folder_has_the_same_shape() {
                 continue;
             }
             let text = read(&module);
-            if !text.starts_with("//!") {
-                problems.push(format!(
-                    "{at}/mod.rs: no `//!` header saying what the screen is"
-                ));
-            }
             if !text.contains("pub const PAGE: Page") {
                 problems.push(format!("{at}/mod.rs: no `pub const PAGE: Page` record"));
             }
@@ -353,7 +325,7 @@ fn every_screen_folder_has_the_same_shape() {
         }
     }
     report(
-        "every screen folder has a mod.rs with a header and a PAGE record keyed by the folder's name, a view, and tests/<folder>.rs",
+        "every screen folder has a mod.rs with a PAGE record keyed by the folder's name, a view, and tests/<folder>.rs",
         "follow docs/recipes/add-a-page.md; copy the shape of src/pages/diagnostics.",
         problems,
     );
@@ -383,7 +355,6 @@ fn the_apps_pages_draw_with_ui() {
     );
 }
 
-/// The keys of an `i18n/*.yml` file (`key: "text"` lines).
 fn locale_keys(file: &Path) -> BTreeSet<String> {
     read(file)
         .lines()
@@ -403,9 +374,6 @@ fn every_language_has_every_string() {
         .filter(|path| path.extension().is_some_and(|ext| ext == "yml"))
         .collect();
     files.sort();
-    // A screen may keep its strings in its own pair (`gallery.en.yml`,
-    // `gallery.zh-CN.yml`): files compare within their group, the name
-    // before the language (empty for `en.yml` and `zh-CN.yml`).
     let group = |file: &PathBuf| {
         let stem = file.file_stem().and_then(|s| s.to_str()).unwrap_or("");
         stem.rsplit_once('.')
@@ -431,8 +399,6 @@ fn every_language_has_every_string() {
     );
 }
 
-/// A key lives in one language pair: rust-i18n loads every file into one
-/// table, so a key two pairs define takes whichever loads last.
 #[test]
 fn every_string_key_lives_in_one_pair() {
     let dir = root().join("i18n");
@@ -484,8 +450,6 @@ fn the_map_names_every_folder() {
     );
 }
 
-/// The raw colors a line writes: `#` and 3, 6 or 8 hex digits, or a CSS
-/// `rgb(`, `rgba(`, `hsl(` or `hsla(` opened in a string.
 fn raw_colors(line: &str) -> Vec<String> {
     let bytes = line.as_bytes();
     let mut found = Vec::new();
@@ -503,7 +467,6 @@ fn raw_colors(line: &str) -> Vec<String> {
     }
     for css in ["rgb(", "rgba(", "hsl(", "hsla("] {
         for (at, _) in line.match_indices(css) {
-            // In a string, or a CSS value (`color: rgb(`); not a path (`Src::rgba(`).
             let before = &line[..at];
             if before.ends_with('"') || before.ends_with(": ") {
                 found.push(css.to_owned());
@@ -518,7 +481,6 @@ fn colors_come_from_the_theme() {
     let mut problems = Vec::new();
     for file in rust_files("src") {
         let text = read(&file);
-        // A file's tests may quote a theme's values back.
         let body = text.split("#[cfg(test)]").next().unwrap_or_default();
         for (at, line) in code(body).lines().enumerate() {
             for color in raw_colors(line) {

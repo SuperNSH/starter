@@ -1,19 +1,13 @@
-//! The section navigator at the top of the gallery: a search field that
-//! filters the sections, and a row of chips that scroll one into view.
-
 use std::rc::Rc;
 
 use super::*;
 
-/// One section of the gallery: its title, the words search also matches,
-/// and how it is drawn.
 pub(super) struct Entry {
     pub title: &'static str,
     pub words: &'static str,
     pub build: Rc<dyn Fn() -> AnyElement>,
 }
 
-/// A section from its title, search words and builder.
 pub(super) fn entry<E: IntoElement>(
     title: &'static str,
     words: &'static str,
@@ -26,8 +20,6 @@ pub(super) fn entry<E: IntoElement>(
     }
 }
 
-/// Whether a section titled `title` with `words` matches `query`: every
-/// word of the query is in the title or the words, ignoring case.
 pub(super) fn matches(query: &str, title: &str, words: &str) -> bool {
     let haystack = format!("{title} {words}").to_lowercase();
     query
@@ -35,7 +27,6 @@ pub(super) fn matches(query: &str, title: &str, words: &str) -> bool {
         .all(|word| haystack.contains(&word.to_lowercase()))
 }
 
-/// A section's id: its title, lowercase, words joined by hyphens.
 fn slug(title: &str) -> String {
     title
         .to_lowercase()
@@ -44,8 +35,6 @@ fn slug(title: &str) -> String {
         .join("-")
 }
 
-/// A section's title in the current language (its key is
-/// `gallery.nav.section.` and the slug with underscores). Tracked.
 pub(super) fn section_title(title: &str) -> String {
     locale::app_locale();
     let key = format!("gallery.nav.section.{}", slug(title).replace('-', "_"));
@@ -69,14 +58,12 @@ fn chip(title: &'static str, target: ElementRef) -> impl IntoElement {
     )
 }
 
-/// The navigator over `entries` and the sections it filters, in order.
 pub(super) fn navigated(entries: Vec<Entry>) -> impl IntoElement {
     let query = signal(String::new());
     let targets: Vec<ElementRef> = entries.iter().map(|_| element_ref()).collect();
     let entries = Rc::new(entries);
     let shown = move |at: usize, entries: &[Entry]| {
         let entry = &entries[at];
-        // The English title and words match in every language.
         let words = format!("{} {}", section_title(entry.title), entry.words);
         query.with(|q| matches(q, entry.title, &words))
     };

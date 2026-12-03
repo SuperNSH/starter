@@ -1,6 +1,3 @@
-//! The three surfaces an error can land on without code of its own: the
-//! app-wide banner, a toast, and the line under a form field.
-
 use nsh_core::prelude::*;
 use rust_i18n::t;
 
@@ -14,7 +11,6 @@ use crate::ui::{
     text,
 };
 
-/// Raises AppErrors into the shell's banner.
 pub fn banner(log: Log) -> impl IntoElement {
     let raise = move |code: &'static str, message: &'static str, detail: &'static str| {
         move || {
@@ -92,7 +88,6 @@ pub fn banner(log: Log) -> impl IntoElement {
         )
 }
 
-/// A transient failure as a toast.
 pub fn toasts(log: Log) -> impl IntoElement {
     view()
         .flex_row()
@@ -130,7 +125,6 @@ pub fn toasts(log: Log) -> impl IntoElement {
         ))
 }
 
-/// What the email field says is wrong, if anything.
 pub fn email_problem(email: &str) -> Option<String> {
     let email = email.trim();
     if email.is_empty() {
@@ -142,7 +136,6 @@ pub fn email_problem(email: &str) -> Option<String> {
     }
 }
 
-/// What the age field says is wrong, if anything.
 pub fn age_problem(age: &str) -> Option<String> {
     match age.trim().parse::<u32>() {
         Ok(1..=120) => None,
@@ -151,7 +144,6 @@ pub fn age_problem(age: &str) -> Option<String> {
     }
 }
 
-/// Field validation: quiet until the first Validate, then live.
 pub fn inline(log: Log) -> impl IntoElement {
     let email = signal(String::new());
     let age = signal(String::new());

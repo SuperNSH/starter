@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Write <dir>/SHA256SUMS for every file in dir (sha256sum's format: `sha256sum -c SHA256SUMS`
-# checks a download). Uses shasum on macOS, which has no sha256sum.
-#   scripts/sha256sums.sh <dir>
 set -euo pipefail
 
 dir="${1:?usage: $0 <dir>}"

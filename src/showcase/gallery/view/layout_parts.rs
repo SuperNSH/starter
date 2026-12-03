@@ -1,9 +1,5 @@
-//! The gallery's layout parts: a breadcrumb, a group box, separators, a
-//! responsive card grid and a split that stacks on narrow screens.
-
 use super::*;
 
-/// The trail: each crumb's name (what screen readers hear) and its text's key.
 const CRUMBS: [(&str, &str); 4] = [
     ("Home", "gallery.layout.crumb.home"),
     ("Projects", "gallery.layout.crumb.projects"),
@@ -46,7 +42,6 @@ fn breadcrumb(depth: Signal<usize>) -> impl IntoElement {
         }))
 }
 
-/// A titled frame around related controls.
 fn group_box(title: impl Fn() -> String + 'static, content: impl IntoElement) -> impl IntoElement {
     view()
         .gap_3()
@@ -58,7 +53,6 @@ fn group_box(title: impl Fn() -> String + 'static, content: impl IntoElement) ->
         .child(content)
 }
 
-/// A horizontal rule with a word in its middle.
 fn labelled_separator(label: impl Fn() -> String + 'static) -> impl IntoElement {
     view()
         .flex_row()

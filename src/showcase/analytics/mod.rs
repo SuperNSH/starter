@@ -1,8 +1,3 @@
-//! Analytics: a workspace over a seeded order fixture: KPI cards, filters,
-//! charts, a sortable paged table, a detail sheet and state previews.
-//!
-//! Test: `tests/analytics.rs`.
-
 mod charts;
 mod detail;
 mod format;
@@ -19,7 +14,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "analytics",
     title: "Analytics",

@@ -1,7 +1,3 @@
-//! The anchored popups: `Popover` (a share panel), `Menu` (sections,
-//! shortcuts, a checkable item and a submenu) and `ContextMenu` (a file
-//! card's commands at the pointer or a held finger).
-
 use super::{
     ButtonVariant, Said, caption, overlay_button, popup_surface, said_line, scrim, shortcut,
     status_line, text_field, tr,
@@ -13,8 +9,6 @@ use nsh_base::{
 };
 use nsh_core::prelude::*;
 
-/// A trigger the popup component owns the press of: the look of an
-/// outline button, as a plain view, so the trigger's one toggle fires.
 fn trigger_chip(label: &'static str, test_id: &'static str) -> impl IntoElement {
     let label = locale::text(label);
     view()
@@ -39,8 +33,6 @@ fn trigger_chip(label: &'static str, test_id: &'static str) -> impl IntoElement 
         )
 }
 
-/// A styled menu row's shared geometry and states: label leading, hint
-/// trailing, on one line.
 fn menu_row(row: MenuItemElement) -> MenuItemElement {
     row.flex_row()
         .items_center()
@@ -55,7 +47,6 @@ fn menu_row(row: MenuItemElement) -> MenuItemElement {
         .disabled_style(|s| s.opacity(0.5))
 }
 
-/// A styled separator.
 fn separator() -> MenuSeparatorElement {
     menu_separator()
         .h(px(1.0))
@@ -63,8 +54,6 @@ fn separator() -> MenuSeparatorElement {
         .bg(move || theme().border)
 }
 
-/// A small section label inside a menu (the app arranges its items
-/// freely; the label is one of its children).
 fn group_label(label: &'static str) -> impl IntoElement {
     text(locale::text(label))
         .text_xs()
@@ -75,14 +64,12 @@ fn group_label(label: &'static str) -> impl IntoElement {
         .text_color(move || theme().muted_foreground)
 }
 
-/// A row's leading label.
 fn row_label(label: &'static str) -> impl IntoElement {
     text(locale::text(label))
         .text_sm()
         .text_color(move || theme().popover_foreground)
 }
 
-/// The reason a popup changed, named for the status line.
 fn reason_note(open: bool, reason: OpenChangeReason) -> Said {
     let why = match reason {
         OpenChangeReason::TriggerPress => "overlays.reason.trigger",
@@ -106,8 +93,6 @@ fn reason_note(open: bool, reason: OpenChangeReason) -> Said {
     )
 }
 
-/// `Popover`: a share panel anchored to its button — a field, the people,
-/// an invite — closing from the trigger, a press outside, Escape or back.
 pub(crate) fn popover_section() -> impl IntoElement {
     #[derive(Clone, PartialEq)]
     struct Person {
@@ -160,7 +145,6 @@ pub(crate) fn popover_section() -> impl IntoElement {
                 .open(move || Some(open.get()))
                 .on_open_change(move |e: &PopoverEvent| {
                     if let PopoverEvent::OpenChange(next, reason) = e {
-                        // Controlled: the app follows the request.
                         open.set(*next);
                         status.set(reason_note(*next, *reason));
                     }
@@ -187,15 +171,11 @@ pub(crate) fn popover_section() -> impl IntoElement {
                             view()
                                 .flex_row()
                                 .gap_2()
-                                .child(
-                                    // Rebuilt when the language changes, for
-                                    // its placeholder.
-                                    dynamic(move || {
-                                        text_field(invite, tr("overlays.popover.placeholder"))
-                                            .test_id("invite-field")
-                                            .flex_1()
-                                    }),
-                                )
+                                .child(dynamic(move || {
+                                    text_field(invite, tr("overlays.popover.placeholder"))
+                                        .test_id("invite-field")
+                                        .flex_1()
+                                }))
                                 .child(
                                     overlay_button(
                                         locale::text("overlays.popover.invite"),
@@ -204,7 +184,6 @@ pub(crate) fn popover_section() -> impl IntoElement {
                                             if invite.with(|v| v.contains('@')) {
                                                 let email =
                                                     invite.get_untracked().trim().to_owned();
-                                                // The list is keyed by name: one row per address.
                                                 if people
                                                     .with(|p| p.iter().any(|x| x.name == email))
                                                 {
@@ -259,8 +238,6 @@ pub(crate) fn popover_section() -> impl IntoElement {
         .child(said_line(status))
 }
 
-/// `Menu`: sections, shortcut hints, a checkable item and an Export
-/// submenu (a cascading popup on the desktops, in place on phones).
 pub(crate) fn menu_section() -> impl IntoElement {
     let line_numbers = signal(true);
     let last = signal(Said::of("overlays.menu.none"));
@@ -383,8 +360,6 @@ pub(crate) fn menu_section() -> impl IntoElement {
         }))
 }
 
-/// `ContextMenu`: commands for the object under the pointer or finger —
-/// the secondary button on the desktops, a held finger on touch screens.
 pub(crate) fn context_menu_section() -> impl IntoElement {
     let last = signal(Said::of("overlays.context.none"));
     view()

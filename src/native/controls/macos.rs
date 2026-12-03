@@ -1,5 +1,3 @@
-//! AppKit's button, switch and segmented control.
-
 use std::{ffi::CString, rc::Rc};
 
 use nsh_core::JsonValue;
@@ -19,7 +17,6 @@ use super::{BUTTON, Kind, Props, SEGMENTED, SWITCH};
 
 define_class!(
     // SAFETY: NSObject has no subclassing requirements; the target only
-    // forwards its controls' actions to the component's context.
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
     #[name = "NshStarterNativeTarget"]
@@ -64,7 +61,6 @@ fn class(name: &std::ffi::CStr) -> &'static AnyClass {
 fn ns_string(text: &str) -> Retained<AnyObject> {
     let text = CString::new(text.replace('\0', "")).unwrap_or_default();
     // SAFETY: NSString's documented factory, with a NUL-terminated
-    // UTF-8 buffer that outlives the call.
     unsafe { msg_send![class(c"NSString"), stringWithUTF8String: text.as_ptr()] }
 }
 
@@ -94,12 +90,10 @@ impl Control {
         let view: &AnyObject = &self.view;
         let props = &self.props;
         // SAFETY: each call is the documented AppKit API of the control
-        // `kind` made (macOS 11 and later).
         unsafe {
             match self.kind {
                 Kind::Button => {
                     let _: () = msg_send![view, setTitle: &*ns_string(&props.title)];
-                    // NSBezelStylePush.
                     let _: () = msg_send![view, setBezelStyle: 1_usize];
                     let _: () = msg_send![view, setBordered: props.style != "plain"];
                     let tint = props.tint.map(color);
@@ -126,7 +120,6 @@ impl Control {
                             accessibilityDescription: none
                         ];
                         let _: () = msg_send![view, setImage: image.as_deref()];
-                        // NSImageLeading.
                         let _: () = msg_send![view, setImagePosition: 7_usize];
                     }
                 }
@@ -192,13 +185,11 @@ fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeComponent> {
         Kind::Segmented => (c"NSSegmentedControl", sel!(segmented:)),
     };
     // SAFETY: the control's initializer, then NSControl's documented
-    // target and action.
     let control: Retained<NSView> = unsafe {
         let control: Retained<NSView> = msg_send![msg_send![class(name), alloc], init];
         let _: () = msg_send![&*control, setTarget: &*target];
         let _: () = msg_send![&*control, setAction: action];
         if kind == Kind::Segmented {
-            // NSSegmentSwitchTrackingSelectOne.
             let _: () = msg_send![&*control, setTrackingMode: 0_usize];
         }
         control
@@ -214,7 +205,6 @@ fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeComponent> {
     Box::new(component)
 }
 
-/// Registers the three controls.
 pub fn register(components: &Components) {
     for (name, kind) in [
         (BUTTON, Kind::Button),

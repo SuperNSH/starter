@@ -1,12 +1,3 @@
-//! The session: a state machine (signed out, signing in, signed in,
-//! refreshing, error) over the auth seam (`services::auth`). Tokens live
-//! only in the secret store (`services::secrets`); the signal holds who is
-//! signed in and when the access token ends. A timer refreshes it
-//! [`auth::REFRESH_MARGIN_SECS`] before that, on the engine's clock.
-//!
-//! Auth work runs under a detached owner: leaving the sign-in page while a
-//! browser step or a hash runs must not strand the state in `SigningIn`.
-
 use std::time::Duration;
 
 use nsh_core::prelude::*;
@@ -19,48 +10,33 @@ use crate::services::auth::{
 };
 use crate::services::{analytics, secrets, time};
 
-/// The secret store's key for the session's [`TokenSet`].
 pub const TOKENS_KEY: &str = "session.tokens";
 
-/// How long a refresh that could not reach the provider waits to try again.
 const RETRY_SECS: i64 = 30;
 
-/// Who is signed in, through which provider, until when.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Account {
-    /// The user.
     pub user: AuthUser,
-    /// Who signed them in.
     pub provider: ProviderId,
-    /// When the access token ends, in Unix seconds; `None` when it does not.
     pub expires_at: Option<i64>,
 }
 
-/// Where the session is.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum SessionState {
-    /// No one is signed in.
     #[default]
     SignedOut,
-    /// A sign-in through this provider is under way.
     SigningIn(ProviderId),
-    /// Signed in.
     SignedIn(Account),
-    /// Signed in, trading the refresh token for a new access token.
     Refreshing(Account),
-    /// The last sign-in or refresh failed; no one is signed in.
     Error(AppError),
 }
 
 #[derive(Clone, Default, PartialEq)]
 struct Session(SessionState);
 
-/// Bumped whenever a refresh timer is set or the session ends, so only the
-/// newest timer acts.
 #[derive(Clone, Copy, Default, PartialEq)]
 struct RefreshTimer(u64);
 
-/// The session's state. Tracked.
 pub fn state() -> SessionState {
     global::<Session>().get().0
 }
@@ -69,7 +45,6 @@ fn set(state: SessionState) {
     global::<Session>().set(Session(state));
 }
 
-/// The signed-in account (also while it refreshes), or `None`. Tracked.
 pub fn account() -> Option<Account> {
     match state() {
         SessionState::SignedIn(account) | SessionState::Refreshing(account) => Some(account),
@@ -77,12 +52,10 @@ pub fn account() -> Option<Account> {
     }
 }
 
-/// The signed-in user, or `None`. Tracked.
 pub fn user() -> Option<AuthUser> {
     account().map(|account| account.user)
 }
 
-/// Whether a sign-in is under way. Tracked.
 pub fn signing_in() -> Option<ProviderId> {
     match state() {
         SessionState::SigningIn(id) => Some(id),
@@ -94,12 +67,10 @@ fn now() -> i64 {
     (time::now_ms() / 1000.0).floor() as i64
 }
 
-/// Runs `work` under a detached owner and awaits it there.
 async fn detached<T: 'static>(work: impl Future<Output = T> + 'static) -> T {
     Owner::detached().run(|| spawn(work)).await
 }
 
-/// Signs in with an email and password.
 pub async fn sign_in(email: &str, password: &str) -> Result<AuthUser, AppError> {
     let grant = Grant::Password {
         email: email.to_owned(),
@@ -108,7 +79,6 @@ pub async fn sign_in(email: &str, password: &str) -> Result<AuthUser, AppError> 
     detached(password_flow(grant)).await
 }
 
-/// Makes an account and signs it in.
 pub async fn sign_up(email: &str, password: &str) -> Result<AuthUser, AppError> {
     let grant = Grant::SignUp {
         email: email.to_owned(),
@@ -124,15 +94,12 @@ async fn password_flow(grant: Grant) -> Result<AuthUser, AppError> {
         Ok(tokens) => finish(provider.as_ref(), tokens).await,
         Err(error) => Err(error),
     };
-    // The form shows a refused password itself.
     if result.is_err() {
         set(SessionState::SignedOut);
     }
     result
 }
 
-/// Signs in through `id`'s page in the browser (`open_auth_session`). A
-/// failure is the state's [`SessionState::Error`]; a cancel signs no one in.
 pub fn sign_in_with(id: ProviderId) {
     Owner::detached().run(|| {
         spawn(async move {
@@ -162,7 +129,6 @@ async fn browser_flow(id: ProviderId) -> Result<AuthUser, AppError> {
             return Err(AppError::new(code, error.message));
         }
     };
-    // A sign-out while the page showed ends the flow here.
     if signing_in() != Some(id) {
         return Err(AppError::new("cancelled", "Sign-in cancelled"));
     }
@@ -171,9 +137,6 @@ async fn browser_flow(id: ProviderId) -> Result<AuthUser, AppError> {
     finish(provider.as_ref(), tokens).await
 }
 
-/// Asks who `tokens` belong to, keeps them in the secret store and signs
-/// the user in. With no secret store the sign-in fails: tokens go nowhere
-/// else.
 async fn finish(provider: &dyn AuthProvider, tokens: TokenSet) -> Result<AuthUser, AppError> {
     let user = provider.current_user(&tokens, now()).await?;
     secrets::write(TOKENS_KEY, Some(&tokens.to_json())).await?;
@@ -198,7 +161,6 @@ fn signed_in(account: Account) {
     }
 }
 
-/// Sets the refresh timer for `when` (Unix seconds), replacing any other.
 fn refresh_at(when: i64) {
     let timer = global::<RefreshTimer>();
     let generation = timer.get_untracked().0 + 1;
@@ -213,9 +175,6 @@ fn refresh_at(when: i64) {
     });
 }
 
-/// Trades the refresh token for a new access token. A provider that says
-/// the session is over signs the user out; one that cannot be reached is
-/// tried again soon.
 async fn refresh() {
     let Some(account) = global::<Session>().get_untracked().0.signed_in() else {
         return;
@@ -263,8 +222,6 @@ impl SessionState {
     }
 }
 
-/// Signs out: forgets the user and drops the tokens, then tells the
-/// provider (revoke), which may fail unseen.
 pub fn sign_out() {
     let timer = global::<RefreshTimer>();
     timer.set(RefreshTimer(timer.get_untracked().0 + 1));
@@ -281,7 +238,6 @@ pub fn pause_refresh() {
     timer.set(RefreshTimer(timer.get_untracked().0 + 1));
 }
 
-/// Removes the tokens from the secret store and revokes them.
 fn forget_tokens() {
     Owner::detached().run(|| {
         spawn(async {
@@ -304,8 +260,6 @@ fn forget_tokens() {
     });
 }
 
-/// Resumes the last session at launch, when one was kept: its tokens,
-/// refreshed first when they are about to end.
 pub fn restore() {
     if !config::peek().remember_session {
         return;

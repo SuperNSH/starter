@@ -1,17 +1,11 @@
-//! The scroll-linked header: a `diff_clamp` of the scroll offset hides it
-//! as the list scrolls up and returns it as the list scrolls down, all on
-//! the UI thread; the rest offset is a readout the `ScrollEnd` event writes.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::{Said, api_line, section, status_line};
 use crate::store::locale;
 
-/// The header's height, and the clamp's range.
 const HEADER: f32 = 52.0;
 
-/// A list row, so the demo has something to scroll.
 fn row(n: u32) -> impl IntoElement {
     view()
         .h(px(44.0))
@@ -31,10 +25,8 @@ fn row(n: u32) -> impl IntoElement {
 }
 
 pub(crate) fn collapsing_header() -> impl IntoElement {
-    // The scroll offset, and the header's height following it in 0..HEADER.
     let offset = animated_value(0.0);
     let shown = offset.diff_clamp(0.0, HEADER);
-    // Where the scroll view last came to rest, from its own event.
     let rest = signal(Said::new("motion.header.rest").with("at", 0));
     let rows = (1..=24u32).map(row).collect::<Vec<_>>();
     section(

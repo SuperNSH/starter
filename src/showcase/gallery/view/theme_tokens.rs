@@ -1,11 +1,5 @@
-//! The gallery's theme section: every color token as a swatch with its
-//! name and its value in the current appearance, then the radius, the type
-//! scale and the spacing scale.
-
 use super::*;
 
-/// Every color token the app's theme defines (shadcn's and the app's own),
-/// in groups.
 pub(super) const TOKENS: [(&str, &[&str]); 5] = [
     (
         "Surfaces",
@@ -69,10 +63,8 @@ pub(super) const TOKENS: [(&str, &[&str]); 5] = [
     ),
 ];
 
-/// A step of the type scale: the style it sets on a text.
 type Size = fn(Text) -> Text;
 
-/// A token group's string key.
 pub(super) fn group_key(group: &str) -> &'static str {
     match group {
         "Surfaces" => "gallery.theme.group.surfaces",
@@ -87,7 +79,6 @@ pub(super) fn token(name: &'static str) -> AdaptiveColor {
     theme().color(name).unwrap_or(AdaptiveColor::TRANSPARENT)
 }
 
-/// A token's value now, as hue, saturation and lightness.
 pub(super) fn value(name: &'static str) -> String {
     let c = color(token(name));
     format!(

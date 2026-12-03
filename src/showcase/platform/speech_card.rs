@@ -1,12 +1,7 @@
-//! The speech card: dictation through `nsh_extra::speech`, with its
-//! availability shown. The module is recognition only, so the card says
-//! that reading text aloud is not exposed.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 use nsh_extra::speech::{self, SpeechEvent, SpeechRequest};
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::widgets::{action_button, hint, panel};
@@ -14,7 +9,6 @@ use crate::store::locale;
 
 #[component]
 fn SpeechCard() -> impl IntoElement {
-    // Availability is answered once, on show; it does not change mid-run.
     let available = signal(None::<bool>);
     let listening = signal(false);
     let transcript = signal(String::new());
@@ -28,7 +22,6 @@ fn SpeechCard() -> impl IntoElement {
     panel(
         "platform.speech.title",
         [
-            // One line for both states, so the availability also translates.
             text(move || {
                 locale::app_locale();
                 let key = match available.get() {
@@ -81,7 +74,6 @@ fn SpeechCard() -> impl IntoElement {
                 },
             )
             .into_element(),
-            // The transcript so far; the placeholder translates.
             text(move || {
                 locale::app_locale();
                 let heard = transcript.get();
@@ -99,7 +91,6 @@ fn SpeechCard() -> impl IntoElement {
     )
 }
 
-/// The speech card, as the platform page places it.
 pub(crate) fn card() -> AnyElement {
     view().child(speech_card()).into_element()
 }

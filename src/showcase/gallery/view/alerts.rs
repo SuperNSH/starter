@@ -1,7 +1,3 @@
-//! Alerts: inline alerts in every tone, closable banners, the system's
-//! alert dialog in its confirm, must-answer, dismissable and input modes,
-//! and hover cards that open after a short or a long rest.
-
 use nsh_base::{AlertDialogInput, alert_dialog, hover_card};
 
 use crate::store::locale::text as tr;
@@ -10,7 +6,6 @@ use super::basics::filled;
 use super::keys_tags::Tone;
 use super::*;
 
-/// The string under `key` now, for a call that takes its text once.
 fn now(key: &'static str) -> String {
     tr(key)()
 }
@@ -79,7 +74,6 @@ fn banner(at: usize, open: Signal<Vec<bool>>) -> impl IntoElement {
     )
 }
 
-/// What the last alert came back with, read in the current language.
 #[derive(Clone, PartialEq)]
 enum Answer {
     None,
@@ -105,7 +99,6 @@ impl Answer {
     }
 }
 
-/// The system's alert, `ask`ed in a task: its answer goes to `answer`.
 fn ask(dialog: nsh_base::AlertDialogOptions, answer: Signal<Answer>) {
     spawn(async move {
         let said = match dialog.show().await {
@@ -229,8 +222,6 @@ pub(super) fn alerts_section() -> impl IntoElement {
                     .child(small(
                         "gallery.alerts.request_permission",
                         Box::new(move || {
-                            // Must be answered: neither Escape nor a press
-                            // outside closes it.
                             ask(
                                 alert_dialog()
                                     .title(now("gallery.alerts.permission_title"))

@@ -1,7 +1,3 @@
-//! A searchable, sectioned list that loads lazily: companies under
-//! industry headers, filtered as you type, the next page loaded
-//! as the list nears its end.
-
 use std::time::Duration;
 
 use crate::store::locale::text as tr;
@@ -36,11 +32,9 @@ const SUFFIXES: [&str; 10] = [
     "Analytics",
 ];
 const INDUSTRIES: [&str; 4] = ["Energy", "Finance", "Healthcare", "Software"];
-/// Every company there is; the list holds the pages loaded so far.
 pub(super) const TOTAL: usize = 120;
 pub(super) const PAGE: usize = 40;
 
-/// A row of the list: an industry's header or a company.
 #[derive(Clone, PartialEq, Debug)]
 pub(super) enum Row {
     Header(&'static str, usize),
@@ -53,8 +47,6 @@ fn company(at: usize) -> (String, &'static str, f32) {
     (name, INDUSTRIES[at % INDUSTRIES.len()], change)
 }
 
-/// The first `loaded` companies matching `query`, by industry, each
-/// industry under a header with its count.
 pub(super) fn rows(query: &str, loaded: usize) -> Vec<Row> {
     let query = query.trim().to_lowercase();
     let mut out = Vec::new();
@@ -77,7 +69,6 @@ pub(super) fn rows(query: &str, loaded: usize) -> Vec<Row> {
     out
 }
 
-/// The key of an industry's name to read.
 fn industry_name(industry: &str) -> &'static str {
     match industry {
         "Energy" => "gallery.company_list.energy",

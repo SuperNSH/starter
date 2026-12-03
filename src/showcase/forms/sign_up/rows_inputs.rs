@@ -1,6 +1,3 @@
-//! The sign-up rows that take a value directly: age, newsletter, color,
-//! budget, the one-time code, the bio and the terms.
-
 use super::*;
 
 pub(super) fn age_row(age: Field<SignUp, f64>) -> View {
@@ -98,8 +95,6 @@ pub(super) fn color_row(favorite_color: Field<SignUp, String>) -> View {
                             .track_class("h-3 rounded-full")
                             .thumb_class("size-5 rounded-full border-2 border-ring"),
                     )
-                    // Inside the picker, so a press picks the swatch's color;
-                    // the presets are the theme's chart colors.
                     .child(view().flex_row().gap_2().children((1..=5).map(|n| {
                         color_swatch()
                             .color(move || Some(chart(n)))
@@ -162,8 +157,6 @@ pub(super) fn code_row(code: Field<SignUp, String>, code_check: Signal<&'static 
                     .value(move || Some(SharedString::from(field.value())))
                     .on_change(move |value: &SharedString| field.set(value.to_string()))
                     .on_complete(move |_: &nsh_base::OtpInputCompleteEvent| {
-                        // A complete code is done being typed: put the
-                        // keyboard away, or it covers the next control.
                         dismiss_keyboard();
                         check.set("forms.sign_up.code_checking");
                         let entered = field.value_untracked();
@@ -264,7 +257,6 @@ pub(super) fn terms_row(terms: Field<SignUp, bool>) -> View {
                                 .border_color(move || theme().primary)
                         })
                 })
-                // Unchecked, an always-drawn mark shows dim on the dark box.
                 .indicator(
                     text(move || if terms.value() { "✓" } else { "" })
                         .text_size(px(13.0))
@@ -275,7 +267,6 @@ pub(super) fn terms_row(terms: Field<SignUp, bool>) -> View {
         .child(error_line(move || terms.error()))
 }
 
-/// The theme's chart color `n` (1 to 5), in the appearance now.
 fn chart(n: usize) -> Hsla {
     let t = theme();
     color([t.chart_1, t.chart_2, t.chart_3, t.chart_4, t.chart_5][n - 1])

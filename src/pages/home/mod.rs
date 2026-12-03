@@ -1,7 +1,3 @@
-//! Home: a card for every page the app has.
-//!
-//! Test: `tests/home.rs`.
-
 mod view;
 
 pub use view::home_page;
@@ -9,7 +5,6 @@ pub use view::home_page;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "home",
     title: "Home",

@@ -1,7 +1,3 @@
-//! The floating UI page: a workspace with a paint canvas under three tool
-//! palettes, a toolbar that reopens them, a live HUD, and the readouts of
-//! where each palette is. Below 640 points the palettes are bottom sheets.
-
 use std::time::Duration;
 
 use nsh_base::{SheetEvent, sheet, theme};
@@ -18,25 +14,16 @@ use crate::store::locale;
 use crate::ui;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with, choice_button};
 
-/// The page's shared state: every part takes this handle.
 #[derive(Clone, Copy)]
 pub(crate) struct Floating {
     pub layout: Signal<Layout>,
     pub paint: Signal<Paint>,
-    /// The workspace's size, from its layout.
     pub area: Signal<Extent>,
-    /// The last pointer position over the workspace.
     pub cursor: Signal<Option<(f32, f32)>>,
-    /// The canvas's repaints since the HUD last read them.
     pub repaints: Stored<u32>,
-    /// Which palettes are popped out into windows, by [`slot`].
     popped: Signal<[bool; 3]>,
-    /// The palette shown in the bottom sheet at phone widths.
     sheet: Signal<Option<PaletteId>>,
-    /// Popped-out windows let presses through to what is below them.
     pub click_through: Signal<bool>,
-    /// Popped-out windows float above the Dock and every app, not only
-    /// this one's windows.
     pub on_top: Signal<bool>,
 }
 
@@ -49,7 +36,6 @@ fn slot(id: PaletteId) -> usize {
 }
 
 impl Floating {
-    /// Brings `id` to the top of the stack (no change, no notification).
     pub(crate) fn front(self, id: PaletteId) {
         if self.layout.with_untracked(|l| l.order.last() != Some(&id)) {
             self.layout.update(|l| {
@@ -59,7 +45,6 @@ impl Floating {
         }
     }
 
-    /// Changes the layout and saves it.
     pub(crate) fn commit(self, f: impl FnOnce(&mut Layout)) {
         self.layout.update(f);
         self.layout.with_untracked(save_layout);
@@ -73,13 +58,10 @@ impl Floating {
         self.popped.update(|p| p[slot(id)] = popped);
     }
 
-    /// Opens `id` in a window of its own (desktops).
     pub(crate) fn pop_out(self, id: PaletteId) {
         self.set_popped(id, true);
     }
 
-    /// The toolbar's press for `id`: close an open palette, reopen a closed
-    /// one at the front; at phone widths, show it in the sheet.
     fn toggle(self, id: PaletteId) {
         if compact() {
             self.sheet.set(Some(id));
@@ -93,12 +75,10 @@ impl Floating {
     }
 }
 
-/// Phone widths: the palettes are sheets, not floating panels.
 fn compact() -> bool {
     window().width.0 < 640.0
 }
 
-/// The names the toolbar's buttons are read by (static).
 fn toolbar_name(id: PaletteId) -> &'static str {
     match id {
         PaletteId::Tools => "Toggle Tools",
@@ -107,7 +87,6 @@ fn toolbar_name(id: PaletteId) -> &'static str {
     }
 }
 
-/// The toolbar: a toggle per palette (selected while it shows) and Reset.
 fn toolbar(f: Floating) -> impl IntoElement {
     view()
         .flex_row()
@@ -137,7 +116,6 @@ fn toolbar(f: Floating) -> impl IntoElement {
         ))
 }
 
-/// One palette's readout: where it is and what it holds to.
 fn position_line(f: Floating, id: PaletteId) -> impl IntoElement {
     text(move || {
         let area = f.area.get();
@@ -152,7 +130,6 @@ fn position_line(f: Floating, id: PaletteId) -> impl IntoElement {
             let (x, y) = (format!("{:.0}", at.x), format!("{:.0}", at.y));
             let mut line = fill("floating.pos.at", &[("x", &x), ("y", &y)]);
             if !dock.is_empty() {
-                // `describe` reads "top left"; each reading has its own key.
                 let dock = tr(&format!("floating.dock.{}", dock.replace(' ', "_")));
                 line.push_str(&fill("floating.pos.docked", &[("dock", &dock)]));
             }
@@ -169,8 +146,6 @@ fn position_line(f: Floating, id: PaletteId) -> impl IntoElement {
     .text_color(move || theme().muted_foreground)
 }
 
-/// The HUD floating over the workspace: the pointer and the repaint rate.
-/// It takes no pointer, so it never covers the canvas.
 fn hud(f: Floating) -> impl IntoElement {
     let rate = signal(0_u32);
     let repaints = f.repaints;
@@ -208,7 +183,6 @@ fn hud(f: Floating) -> impl IntoElement {
         )
 }
 
-/// The workspace: the canvas, the palettes floating over it, the HUD.
 fn workspace(f: Floating) -> impl IntoElement {
     view()
         .w_full()
@@ -236,7 +210,6 @@ fn workspace(f: Floating) -> impl IntoElement {
         .child(hud(f))
 }
 
-/// The bottom sheet a palette shows in at phone widths.
 fn palette_sheet(f: Floating) -> impl IntoElement {
     when(
         move || f.sheet.get().is_some(),
@@ -283,7 +256,6 @@ fn palette_sheet(f: Floating) -> impl IntoElement {
     )
 }
 
-/// The paint readout: what the next press draws, and how much is drawn.
 fn paint_line(f: Floating) -> impl IntoElement {
     text(move || {
         f.paint.with(|p| {
@@ -309,7 +281,6 @@ fn paint_line(f: Floating) -> impl IntoElement {
     .text_color(move || theme().foreground)
 }
 
-/// The page.
 pub fn floating_page() -> impl IntoElement {
     let f = Floating {
         layout: signal(load_layout()),

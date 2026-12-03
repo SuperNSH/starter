@@ -1,10 +1,3 @@
-//! The telemetry gate every analytics event, breadcrumb and monitored error
-//! passes: Off drops it, Local keeps it in the in-memory sinks only, Remote
-//! also batches it to an OTLP/HTTP collector through the HTTP seam.
-//!
-//! The gate is per engine thread: the store sets it from the config
-//! (`store::telemetry`), and a thread with no engine stays Off.
-
 pub mod otlp;
 
 use std::cell::RefCell;
@@ -19,24 +12,18 @@ use crate::services::{http, manifest, time};
 
 pub use otlp::Record;
 
-/// What the user consented to. Off until they choose.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum TelemetryMode {
-    /// Nothing is recorded.
     #[default]
     Off,
-    /// Recorded in memory on this device, sent nowhere.
     Local,
-    /// Recorded, and sent to the configured collector.
     Remote,
 }
 
 impl TelemetryMode {
-    /// Every mode, in the order the settings show them.
     pub const ALL: [TelemetryMode; 3] = [Self::Off, Self::Local, Self::Remote];
 
-    /// The stored and shown name: `"off"`, `"local"`, `"remote"`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Off => "off",
@@ -46,11 +33,8 @@ impl TelemetryMode {
     }
 }
 
-/// A batch this full is sent at once rather than after [`FLUSH_AFTER`].
 pub const BATCH_MAX: usize = 20;
-/// How long a record waits for others before its batch is sent.
 pub const FLUSH_AFTER: Duration = Duration::from_secs(5);
-/// The most records the queue keeps while the collector is unreachable.
 const QUEUE_MAX: usize = 500;
 
 #[derive(Default)]
@@ -67,21 +51,15 @@ thread_local! {
     static GATE: RefCell<Gate> = RefCell::new(Gate::default());
 }
 
-/// What the gate holds now, for Diagnostics.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TelemetryStatus {
     pub mode: TelemetryMode,
     pub endpoint: String,
-    /// Records waiting to be sent (Remote only).
     pub queued: usize,
-    /// Records the collector accepted since launch.
     pub sent: u64,
-    /// Why the last send failed, until one succeeds.
     pub last_error: Option<String>,
 }
 
-/// Sets this engine's mode and collector. Leaving Remote drops the queue:
-/// nothing recorded under consent to send is sent after it was withdrawn.
 pub fn configure(mode: TelemetryMode, endpoint: &str) {
     GATE.with(|gate| {
         let mut gate = gate.borrow_mut();
@@ -94,12 +72,10 @@ pub fn configure(mode: TelemetryMode, endpoint: &str) {
     });
 }
 
-/// This engine's mode.
 pub fn mode() -> TelemetryMode {
     GATE.with(|gate| gate.borrow().mode)
 }
 
-/// The gate's counters.
 pub fn status() -> TelemetryStatus {
     GATE.with(|gate| {
         let gate = gate.borrow();
@@ -113,8 +89,6 @@ pub fn status() -> TelemetryStatus {
     })
 }
 
-/// Passes one record through the gate: whether the caller may keep it
-/// locally (false when Off). Under Remote it is also queued for export.
 pub fn admit(severity: &'static str, body: &str, attributes: Value) -> bool {
     let (mode, flush_now, schedule) = GATE.with(|gate| {
         let mut gate = gate.borrow_mut();
@@ -137,8 +111,6 @@ pub fn admit(severity: &'static str, body: &str, attributes: Value) -> bool {
     mode != TelemetryMode::Off
 }
 
-/// Starts a flush after `delay` (now for `None`), detached from whichever
-/// screen recorded the event, so leaving it does not cancel the send.
 fn schedule_flush(delay: Option<Duration>) {
     GATE.with(|gate| gate.borrow_mut().in_flight = true);
     Owner::detached().run(|| {
@@ -152,8 +124,6 @@ fn schedule_flush(delay: Option<Duration>) {
     });
 }
 
-/// Sends every queued record in one batch: how many the collector took.
-/// A failed send keeps the batch queued for the next flush.
 pub async fn flush() -> Result<usize, AppError> {
     let (batch, endpoint) = GATE.with(|gate| {
         let mut gate = gate.borrow_mut();

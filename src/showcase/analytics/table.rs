@@ -1,10 +1,5 @@
-//! The orders table: headers that sort (a press on the same one flips the
-//! direction), a page of rows that open the detail sheet, and the pager.
-//! Narrow widths keep the identifying columns only.
-
 use nsh_base::{button, theme};
 use nsh_core::{keymap::When, prelude::*};
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::model::{self, Order, SortKey, Status};
@@ -12,12 +7,8 @@ use super::state::{Density, PAGE_SIZE, Workspace, order};
 use crate::store::locale;
 use crate::ui::{self, button::ButtonSize, button::ButtonVariant, layout::BadgeTone};
 
-/// Below this width the table drops its secondary columns.
 const WIDE: f32 = 640.0;
 
-/// A column: its sort key, title (English, for its sort button's
-/// accessible name), the title's translation key, width (`None` grows)
-/// and whether it shows on narrow widths.
 struct Column {
     key: SortKey,
     title: &'static str,
@@ -86,7 +77,6 @@ const COLUMNS: [Column; 7] = [
     },
 ];
 
-/// A cell's frame: a fixed width, or the rest of the row.
 fn cell(column: &Column) -> View {
     let frame = view().flex_row().items_center().px_2();
     let frame = match column.width {
@@ -100,7 +90,6 @@ fn cell(column: &Column) -> View {
     }
 }
 
-/// The text of `order` in `key`'s column.
 fn value(order: &Order, key: SortKey) -> String {
     match key {
         SortKey::Order => format!("#{}", order.id),
@@ -113,7 +102,6 @@ fn value(order: &Order, key: SortKey) -> String {
     }
 }
 
-/// A status in words, translated (the CSV keeps `Status::label`).
 fn status_label(status: Status) -> String {
     locale::text(match status {
         Status::Paid => "analytics.status.paid",
@@ -122,7 +110,6 @@ fn status_label(status: Status) -> String {
     })()
 }
 
-/// A status as a badge: the tone carries meaning, the word says it too.
 pub fn status_badge(status: Status) -> impl IntoElement {
     let tone = match status {
         Status::Paid => BadgeTone::Success,
@@ -132,7 +119,6 @@ pub fn status_badge(status: Status) -> impl IntoElement {
     ui::layout::badge(move || status_label(status), tone)
 }
 
-/// A header cell: a button that sorts by its column.
 fn header_cell(ws: Workspace, column: &'static Column) -> impl IntoElement {
     let sorted = move || ws.sort.with(|s| s.key == column.key);
     let arrow = move || match ws.sort.get() {
@@ -164,7 +150,6 @@ fn header_cell(ws: Workspace, column: &'static Column) -> impl IntoElement {
     )
 }
 
-/// The columns the width allows.
 fn shown(wide: Signal<bool>) -> impl Fn() -> Vec<usize> + Copy {
     move || {
         let wide = wide.get();
@@ -174,7 +159,6 @@ fn shown(wide: Signal<bool>) -> impl Fn() -> Vec<usize> + Copy {
     }
 }
 
-/// One order's row; a press opens its sheet.
 fn row(ws: Workspace, id: u32, wide: Signal<bool>) -> impl IntoElement {
     let Some(order) = order(id) else {
         return view().into_element();
@@ -226,7 +210,6 @@ fn row(ws: Workspace, id: u32, wide: Signal<bool>) -> impl IntoElement {
         .into_element()
 }
 
-/// "Showing 1–8 of 214" and the page buttons.
 fn pager(ws: Workspace) -> impl IntoElement {
     let first = move || ws.page.get() == 0;
     let last = move || ws.page.get() + 1 >= ws.pages();
@@ -293,8 +276,6 @@ fn pager(ws: Workspace) -> impl IntoElement {
         )
 }
 
-/// The keys of the focused table: the arrows move the highlight (a page at a
-/// time with Page Up / Down), Return opens its sheet, Escape drops it.
 const KEYS: [(&str, isize); 6] = [
     ("up", -1),
     ("down", 1),
@@ -304,8 +285,6 @@ const KEYS: [(&str, isize); 6] = [
     ("end", isize::MAX / 2),
 ];
 
-/// Binds the table's keys while the focus is inside it, as a focused data
-/// table takes them; a text field elsewhere keeps its own arrows.
 fn bind_keys(ws: Workspace, focused: Signal<bool>) {
     let options = || KeyOptions {
         when: When::NotEditing,
@@ -331,8 +310,6 @@ fn bind_keys(ws: Workspace, focused: Signal<bool>) {
     });
 }
 
-/// The Compact / Comfortable switch of the rows' height, rebuilt in a new
-/// language.
 fn density_switch(ws: Workspace) -> impl IntoElement {
     dynamic(move || {
         ui::tabs::tab_bar(
@@ -349,7 +326,6 @@ fn density_switch(ws: Workspace) -> impl IntoElement {
     })
 }
 
-/// The table card.
 pub fn orders_table(ws: Workspace) -> impl IntoElement {
     let wide = signal(true);
     let focused = signal(false);
@@ -357,7 +333,6 @@ pub fn orders_table(ws: Workspace) -> impl IntoElement {
     body.on_focus_in(move || focused.set(true));
     body.on_focus_out(move || focused.set(false));
     bind_keys(ws, focused);
-    // A closed sheet hands the keyboard back to the table, on the row it showed.
     effect(move || {
         if !ws.sheet_open.get() && ws.cursor.get_untracked().is_some() {
             body.focus();
@@ -416,7 +391,6 @@ pub fn orders_table(ws: Workspace) -> impl IntoElement {
         .child(pager(ws))
 }
 
-/// The table's shape while it loads.
 pub fn table_skeleton() -> impl IntoElement {
     ui::layout::card()
         .child(view().w(px(96.0)).child(ui::layout::skeleton()))

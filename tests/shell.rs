@@ -1,43 +1,3 @@
-//! The shell's headless tests: the deep-link table, the back order and
-//! the palette on a manual clock, undo and redo, the two layouts and the
-//! lifecycle watch, then the status bar, the palette's commands, Cmd+1..9,
-//! the application menu and the account menu. Pure tables first, then the
-//! real engine.
-//!
-//! Seen-to-fail record: every test below was seen failing once by
-//! breaking the code on purpose, then restored. Breaks, one row per test
-//! (a break may fail two tests):
-//!
-//! | Test | Break applied |
-//! |---|---|
-//! | `deep_links_parse_into_routes` | `routes.rs`: the `["settings"]` arm answered `Diagnostics` |
-//! | `the_back_order_is_overlays_pages_then_the_exit_ask` | `back.rs`: `back_step`'s `depth > 0` arm returned `AskExit` |
-//! | `back_pops_a_page_then_asks_to_exit` | the same `back_step` break; the overlay-first leg: the palette dialog's `on_cancel` closed nothing |
-//! | `the_lifecycle_machine_follows_the_engine_events` | `lifecycle.rs`: `transition` mapped `BecameActive` to `Backgrounded` |
-//! | `the_lifecycle_watch_follows_the_environment` | the same `transition` break |
-//! | `undo_history_is_bounded` | `undo.rs`: `record` trimmed to `LIMIT + 10`, then to clearing `past` |
-//! | `undo_and_redo_retrace_navigation` (tests/showcase.rs) | `nav.rs`: `push` took no undo snapshot |
-//! | `the_palette_opens_and_navigates` | `palette.rs`: `dispatch` ignored destination ids |
-//! | `the_desktop_width_takes_the_sidebar` | `mod.rs`: `desktop()` thresholds 7000/9000 |
-//! | `the_sidebar_collapses_and_comes_back` | `chrome::toggle_sidebar` left the state as it was |
-//! | `every_path_parses_back_into_its_route` (lib) | `showcase/routes.rs`: `DataItem`'s path dropped the id |
-//! | `undo_returns_to_the_recorded_state` (lib) | `undo.rs`: `record` pushed nothing |
-//! | `the_stack_is_bounded` (lib) | the `LIMIT + 10` trim |
-//! | `App.test.tsx` "the root mounts" | `status.rs`: the app's name replaced by `"shell"` |
-//! | `App.test.tsx` "the shell navigates from Home" | `back.rs`: the `AskExit` arm opened no prompt |
-//! | `smoke/pages.test.tsx` | `nav.rs`: `open` never applied the pages |
-//! | `a_link_of_the_claimed_scheme_opens_its_page` | `deep_link.rs`: `listen` never called `open` |
-//! | `the_sidebar_key_parses_on_every_os` | `chrome.rs`: the non-Apple arm returned `"ctrl+mod+s"` |
-//! | `the_status_bar_follows_tasks_inbox_network_errors_and_the_session` | `status.rs`: `running_tasks` counted done tasks too |
-//! | `the_palette_lists_and_runs_the_shell_commands` | `commands.rs`: Copy diagnostics built the text but set no clipboard |
-//! | `desktop_commands_are_offered_where_they_work` | `commands.rs`: `desktop_os` answered `false` |
-//! | `mod_and_a_digit_open_the_first_sidebar_pages` | `menus.rs`: `numbered_pages` skipped the first page |
-//! | `the_application_menu_has_edit_language_theme_tools_and_diagnostics` | `menus.rs`: the Edit menu lost Cut |
-//! | `the_account_menu_signs_in_and_out` | `account.rs`: a signed-in session drew the signed-out menu |
-//! | `the_palette_lists_and_runs_the_shell_commands` (phone width) | `palette.rs`: the card took `min_w(560)` again |
-//! | `leaving_a_page_that_replaced_the_menu_brings_the_shell_menu_back` | `chrome.rs`: the menu effect read no route |
-//! | `a_panicking_page_shows_the_boundary_and_tries_again` | `boundary.rs`: Try again never called `reset` |
-
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
@@ -57,8 +17,6 @@ use nsh_starter::store::{
 };
 use nsh_testing::Headless;
 
-/// A phone-sized app on a manual clock, as a headless run behaves (the
-/// engine reports its build's mobile OS).
 fn phone() -> Headless {
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
@@ -66,7 +24,6 @@ fn phone() -> Headless {
     Headless::start(config).unwrap()
 }
 
-/// A desktop-width app on a manual clock: the sidebar shell.
 fn desktop() -> Headless {
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.viewport = Size::new(Points(1280.0), Points(800.0));
@@ -82,7 +39,6 @@ fn deep_links_parse_into_routes() {
     assert_eq!(Route::parse(&["diagnostics"]), Some(Route::Diagnostics));
     assert_eq!(Route::parse(&["nope"]), None);
     assert_eq!(Route::parse(&["settings", "extra"]), None);
-    // A whole link goes through the same table.
     assert_eq!(
         Route::from_url("nsh-starter://settings"),
         Some(Route::Settings)
@@ -92,13 +48,10 @@ fn deep_links_parse_into_routes() {
 
 #[test]
 fn the_back_order_is_overlays_pages_then_the_exit_ask() {
-    // The engine asks the newest modal before this listener runs; what
-    // this table fixes is what the listener itself decides.
     assert_eq!(back_step(2, false), BackStep::PopPage);
     assert_eq!(back_step(1, false), BackStep::PopPage);
     assert_eq!(back_step(0, false), BackStep::AskExit);
     assert_eq!(back_step(0, true), BackStep::Exit);
-    // A page popped disarms the exit ask: it is asked for again.
     assert_eq!(back_step(1, true), BackStep::PopPage);
 }
 
@@ -120,12 +73,10 @@ fn the_lifecycle_machine_follows_the_engine_events() {
         transition(AppPhase::Backgrounded, AppEvent::BecameActive),
         AppPhase::Active
     );
-    // A phase reported before any other is still the truth.
     assert_eq!(
         transition(AppPhase::Starting, AppEvent::EnteredBackground),
         AppPhase::Backgrounded
     );
-    // The engine phases map onto the events.
     assert_eq!(
         AppEvent::of(Lifecycle::Background),
         AppEvent::EnteredBackground
@@ -139,7 +90,6 @@ fn undo_history_is_bounded() {
     for depth in 0..60_usize {
         history.record(vec![Route::Diagnostics; depth]);
     }
-    // The oldest snapshots went; the limit is the newest fifty.
     assert_eq!(
         history.undo(vec![Route::Home]),
         Some(vec![Route::Diagnostics; 59])
@@ -157,14 +107,11 @@ fn back_pops_a_page_then_asks_to_exit() {
     let mut app = phone();
     app.wait_for("text:Home").unwrap();
 
-    // A page is pushed, then the palette goes up over it.
     app.press("id:page-settings").unwrap();
     app.wait_for("text:Language").unwrap();
     app.press_key("mod+k").unwrap();
     app.wait_for("text:Go to").unwrap();
 
-    // The overlay takes back first: the palette closes and the page
-    // beneath stays (its own section still shows).
     app.back().unwrap();
     app.wait_until(
         "the palette closed over the intact page",
@@ -173,7 +120,6 @@ fn back_pops_a_page_then_asks_to_exit() {
     )
     .unwrap();
 
-    // The next back pops the pushed page.
     app.back().unwrap();
     app.wait_until(
         "the pushed Settings page popped",
@@ -182,14 +128,12 @@ fn back_pops_a_page_then_asks_to_exit() {
     )
     .unwrap();
 
-    // Back at Home asks before the platform could exit the app.
     app.back().unwrap();
     app.wait_for("text:Exit nsh-starter?").unwrap();
     app.press("role:button[Cancel]").unwrap();
     app.wait_for_gone("text:Exit nsh-starter?", Duration::from_secs(5))
         .unwrap();
 
-    // The ask comes again: canceling did not arm the exit.
     app.back().unwrap();
     app.wait_for("text:Exit nsh-starter?").unwrap();
 }
@@ -200,21 +144,11 @@ fn the_palette_opens_and_navigates() {
     app.wait_for("text:Home").unwrap();
     app.press_key("mod+k").unwrap();
     app.wait_for("text:Go to").unwrap();
-    // The headless keyboard does not focus the palette's search field
-    // (auto_focus is unverified there), so the highlight's Return move is
-    // not exercisable headlessly: the run chooses the row as a tap does.
-    // With the palette down, only the page (its marker and the status
-    // bar) says the destination's name: two matches.
     app.press("role:option[Diagnostics]").unwrap();
     app.wait_until(
         "the first destination opened and the palette closed",
         Duration::from_secs(5),
         |screen| {
-            // The palette's rows go, and the gallery's page is up (its
-            // first section's label, which neither Home nor the palette
-            // shows). The popped dialog's search field can outlive it in
-            // the headless screen, so its placeholder is no closure
-            // condition here.
             screen.count("text:Go to") == Ok(0) && screen.count("text:Start sample task") >= Ok(1)
         },
     )
@@ -225,11 +159,9 @@ fn the_palette_opens_and_navigates() {
 fn the_desktop_width_takes_the_sidebar() {
     let mut app = desktop();
     app.wait_for("label:Hide sidebar").unwrap();
-    // The pane beside it still shows Home, the status bar under both.
     app.wait_for("text:Home").unwrap();
     app.wait_for("text:Active").unwrap();
 
-    // A sidebar row opens its page into the pane.
     app.press("id:nav-settings").unwrap();
     app.wait_for("text:Language").unwrap();
 
@@ -249,10 +181,8 @@ fn the_sidebar_collapses_and_comes_back() {
     app.press("label:Hide sidebar").unwrap();
     app.wait_for_gone("id:nav-forms", Duration::from_secs(1))
         .unwrap();
-    // The toolbar takes the toggle while the sidebar is away.
     app.press("label:Show sidebar").unwrap();
     app.wait_for("id:nav-settings").unwrap();
-    // The platform shortcut does the same.
     app.press_key("ctrl+mod+s").unwrap();
     app.wait_for_gone("id:nav-forms", Duration::from_secs(1))
         .unwrap();
@@ -260,11 +190,8 @@ fn the_sidebar_collapses_and_comes_back() {
 
 #[test]
 fn the_lifecycle_watch_follows_the_environment() {
-    // The status bar that shows the phase is the desktop shell's.
     let mut app = desktop();
     app.wait_for("text:Active").unwrap();
-    // The environment handed in is the platform default's: the desktop
-    // width is restated so the shell (and its status bar) stays.
     app.set_environment("the app backgrounds", |environment| {
         environment.window = Size::new(Points(1280.0), Points(800.0));
         environment.lifecycle = Lifecycle::Background;
@@ -283,8 +210,6 @@ fn the_lifecycle_watch_follows_the_environment() {
 fn the_sidebar_key_parses_on_every_os() {
     use nsh_core::{keymap::Keystroke, platform::Os};
     use nsh_starter::shell::chrome::sidebar_key_on;
-    // `mod` twice is invalid off the Apple platforms and failed the
-    // shell's mount on Android.
     for os in [
         Os::Ios,
         Os::Android,
@@ -303,7 +228,6 @@ fn the_sidebar_key_parses_on_every_os() {
 
 #[test]
 fn a_link_of_the_claimed_scheme_opens_its_page() {
-    // nsh's generated code claims `nsh.json`'s schemes; a test says so itself.
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>().url_schemes(["nsh-starter"]));
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
     memory_secrets();
@@ -313,8 +237,6 @@ fn a_link_of_the_claimed_scheme_opens_its_page() {
     app.wait_for("id:settings-name").unwrap();
 }
 
-/// A desktop-width Linux app: open folders and restart are its to offer,
-/// and it sets the application menu.
 fn linux() -> Headless {
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>());
     config.viewport = Size::new(Points(1280.0), Points(800.0));
@@ -324,7 +246,6 @@ fn linux() -> Headless {
     Headless::start(config).unwrap()
 }
 
-/// Runs the palette's row named `name`.
 fn run_command(app: &mut Headless, name: &str) {
     app.press_key("mod+k").unwrap();
     app.wait_for("text:Go to").unwrap();
@@ -333,9 +254,6 @@ fn run_command(app: &mut Headless, name: &str) {
         .unwrap();
 }
 
-/// A sign-in keeps its token in memory, never in the machine's keychain.
-/// Every app these tests start takes it first, so no test reads or writes
-/// the real secret store.
 fn memory_secrets() {
     nsh_starter::services::secrets::use_backend_for_process(Arc::new(MemoryBackend::new()));
 }
@@ -350,7 +268,6 @@ fn desktop_commands_are_offered_where_they_work() {
         app.screen().enabled("role:option[Restart the app]"),
         Ok(true)
     );
-    // A headless run has no data directory: nothing to open.
     assert!(app.shows("This platform keeps no files for the app"));
     assert_eq!(
         app.screen().enabled("role:option[Open config folder]"),
@@ -373,7 +290,6 @@ fn mod_and_a_digit_open_the_first_sidebar_pages() {
     app.wait_for("id:status-route >> text:Home").unwrap();
 }
 
-/// The application menu the app set last.
 fn app_menu(app: &Headless) -> Vec<MenuItem> {
     app.screen()
         .commands()
@@ -389,7 +305,6 @@ fn app_menu(app: &Headless) -> Vec<MenuItem> {
         .expect("the app set a menu")
 }
 
-/// The submenu labelled `label` among `items`.
 fn submenu<'a>(items: &'a [MenuItem], label: &str) -> &'a [MenuItem] {
     items
         .iter()
@@ -402,7 +317,6 @@ fn submenu<'a>(items: &'a [MenuItem], label: &str) -> &'a [MenuItem] {
         .unwrap_or_else(|| panic!("no {label} menu"))
 }
 
-/// The actions of `items`: label (else the role's), check mark, enabled.
 fn actions(items: &[MenuItem]) -> Vec<(String, Option<bool>, bool)> {
     items
         .iter()
@@ -452,7 +366,6 @@ fn the_application_menu_has_edit_language_theme_tools_and_diagnostics() {
         "the first page shows its key: {go:?}"
     );
 
-    // A check mark follows the choice.
     run_command(&mut app, "Gruvbox");
     let themes = actions(submenu(submenu(&app_menu(&app), "View"), "Theme"));
     assert!(themes.contains(&("Gruvbox".into(), Some(true), true)));
@@ -471,7 +384,6 @@ fn the_account_menu_signs_in_and_out() {
     app.type_text("id:sign_in-password", "hunter22").unwrap();
     app.press("role:button[Sign in]").unwrap();
 
-    // Signed in: the initial, then who it is, Settings and Sign out.
     app.wait_for("label:ada").unwrap();
     app.press("label:ada").unwrap();
     app.wait_for("text:ada@example.com").unwrap();
@@ -482,10 +394,8 @@ fn the_account_menu_signs_in_and_out() {
         .unwrap();
 }
 
-/// Whether the guarded content of [`Guarded`] panics.
 static BROKEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
-/// A page body that panics while [`BROKEN`] holds, in the shell's boundary.
 #[nsh_core::prelude::component]
 fn Guarded() -> impl nsh_core::prelude::IntoElement {
     use nsh_core::prelude::*;

@@ -1,8 +1,3 @@
-//! The drawing app: strokes drawn with the responder, an undo stack,
-//! stroke color and width through controls. Strokes live in a signal of
-//! the component, so a re-layout (width change, appearance change) keeps
-//! the drawing.
-
 use nsh_base::{button, theme};
 use nsh_core::{
     Bounds, Points,
@@ -15,8 +10,6 @@ use super::{Palette, caption, section, series_tint, tool_button};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// A stroke drawn since the pointer went down: its color, its width and
-/// the points in the canvas's own coordinates (points from its top left).
 #[derive(Clone, PartialEq)]
 struct Stroke {
     series: usize,
@@ -24,10 +17,8 @@ struct Stroke {
     points: Vec<(f32, f32)>,
 }
 
-/// Stroke widths the swatches pick, in points.
 const WIDTHS: [f32; 3] = [2.0, 4.0, 8.0];
 
-/// The sketch, over its dot grid, `width` wide (0 before its layout).
 fn draw(width: f32, height: f32, strokes: &[Stroke], hint: &str) -> Painter {
     let c = Palette::now();
     let mut p = Painter::new().fill_color(c.border);
@@ -67,8 +58,6 @@ fn draw(width: f32, height: f32, strokes: &[Stroke], hint: &str) -> Painter {
     p
 }
 
-/// A round swatch picking a stroke color or width; the selected ring is
-/// the selected state, not a separate border choice.
 fn swatch<M>(
     selected: impl IntoProp<bool, M>,
     on_press: impl Fn() + 'static,
@@ -77,7 +66,6 @@ fn swatch<M>(
     button()
         .selected(selected)
         .on_press(move |_: &()| on_press())
-        // 44 pt: the touch target minimum; the drawing stays 20 pt inside.
         .size(px(44.0))
         .rounded_full()
         .items_center()
@@ -89,7 +77,6 @@ fn swatch<M>(
         .child(content)
 }
 
-/// A solid color swatch for a series tint.
 fn color_swatch(series: usize, current: Signal<usize>) -> impl IntoElement {
     swatch(
         Prop::bind(move || current.get() == series),
@@ -101,7 +88,6 @@ fn color_swatch(series: usize, current: Signal<usize>) -> impl IntoElement {
     )
 }
 
-/// A swatch showing a stroke width as a line of that thickness.
 fn width_swatch(w: f32, current: Signal<f32>) -> impl IntoElement {
     swatch(
         Prop::bind(move || current.get() == w),
@@ -114,7 +100,6 @@ fn width_swatch(w: f32, current: Signal<f32>) -> impl IntoElement {
     )
 }
 
-/// The drawing app: the canvas claims touches and redraws on every move.
 #[component]
 pub(crate) fn Sketch() -> impl IntoElement {
     let strokes = signal(Vec::<Stroke>::new());
@@ -135,7 +120,6 @@ pub(crate) fn Sketch() -> impl IntoElement {
         })
     });
     let has_strokes = computed(move || strokes.with(|s| !s.is_empty()));
-    // The hint is looked up once per language, not on every redraw.
     let hint = computed(move || locale::text("canvas.sketch.hint")());
     let sketch = canvas(move || {
         hint.with(|hint| strokes.with(|drawn| draw(canvas_width.get(), height, drawn, hint)))
@@ -144,7 +128,6 @@ pub(crate) fn Sketch() -> impl IntoElement {
     .test_id("sketch")
     .label("Drawing canvas")
     .on_layout(move |frame: &Bounds<Points>| canvas_width.set(frame.size.width.0))
-    // The page around it must not scroll while a stroke is down.
     .claim_touches(TouchClaim::on_start())
     .keep_touches(true)
     .on_responder_grant(move |e: &ResponderEvent| {

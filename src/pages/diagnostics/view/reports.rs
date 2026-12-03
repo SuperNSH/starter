@@ -1,10 +1,6 @@
-//! What the app reports about itself: crash reports waiting on the device,
-//! and the telemetry gate's mode, queue and local ring.
-
 use nsh_base::theme;
 use nsh_core::element::SharedString;
 use nsh_core::prelude::*;
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::{action, actions, card, row, section, tr};
@@ -13,10 +9,8 @@ use crate::services::time;
 use crate::store::{config, crash, locale, telemetry};
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 
-/// How many locally kept events the telemetry card lists.
 const RECENT_EVENTS: usize = 5;
 
-/// The reports on disk (Copy, Delete each), and their upload.
 pub(super) fn crash_card() -> impl IntoElement {
     crash::refresh();
     let state = crash::crashes();
@@ -71,7 +65,6 @@ pub(super) fn crash_card() -> impl IntoElement {
     ])
 }
 
-/// The upload's state in words, translated.
 fn upload_text(upload: &crash::Upload) -> String {
     locale::app_locale();
     let mut line = if upload.in_progress {
@@ -91,7 +84,6 @@ fn upload_text(upload: &crash::Upload) -> String {
     line
 }
 
-/// One report: its message, where and when, and Copy and Delete.
 fn report_row(report: CrashReport) -> impl IntoElement {
     let id = report.id.clone();
     let copy_id = id.clone();
@@ -125,8 +117,6 @@ fn report_row(report: CrashReport) -> impl IntoElement {
         ]))
 }
 
-/// A report's ghost button: `name` is its accessible name, English in
-/// every language; the label is the translation under `key`.
 fn small(
     name: &'static str,
     key: &'static str,
@@ -142,7 +132,6 @@ fn small(
     )
 }
 
-/// The mode, the export queue, and the events kept on the device.
 pub(super) fn telemetry_card() -> impl IntoElement {
     card([
         section("diagnostics.telemetry.title").into_element(),

@@ -1,8 +1,3 @@
-//! How the workspace writes its figures: thousands, dollars, signed
-//! changes, and the round number a chart's scale tops out at.
-
-/// The smallest 1, 2 or 5 times a power of ten at or above `value`, so a
-/// chart's top line falls on a round number; 1 for nothing.
 pub fn nice_ceiling(value: f64) -> f64 {
     if value <= 0.0 {
         return 1.0;
@@ -15,7 +10,6 @@ pub fn nice_ceiling(value: f64) -> f64 {
         .unwrap_or(10.0 * power)
 }
 
-/// A whole number with thousands separators: `12,345`.
 pub fn thousands(n: u64) -> String {
     let digits = n.to_string();
     let mut out = String::new();
@@ -28,23 +22,18 @@ pub fn thousands(n: u64) -> String {
     out
 }
 
-/// Dollars, rounded to the dollar: `$12,345`.
 pub fn money(dollars: f64) -> String {
     format!("${}", thousands(dollars.round().max(0.0) as u64))
 }
 
-/// Cents as dollars and cents: `$1,234.50`.
 pub fn cents(cents: u64) -> String {
     format!("${}.{:02}", thousands(cents / 100), cents % 100)
 }
 
-/// A change in percent with its sign: `+4.2%`; one that rounds to zero
-/// reads `+0.0%`, never a decline.
 pub fn delta_label(delta: f64) -> String {
     signed(delta, "%")
 }
 
-/// A change of a rate in percentage points: `+1.2 pp`.
 pub fn points_label(delta: f64) -> String {
     signed(delta, " pp")
 }

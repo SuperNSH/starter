@@ -1,7 +1,3 @@
-//! The `nsh/base/plot` charts: a line with an area and a grid over one
-//! series, and grouped bars over two, both from rows generated from a
-//! seed; "New data" sets new rows and the plots move to the new domains.
-
 use nsh_base::plot::{
     AxisPlacement, BandScale, BarCornerRadii, Curve, Scale, area, bar, grid, line, plot, plot_axis,
 };
@@ -15,11 +11,8 @@ use super::{caption, section, series_tint, tool_button};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// The days both charts show.
 const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-/// A band scale of [`DAYS`], with the gaps of grouped bars, built from
-/// `default()` because the struct is `#[non_exhaustive]`.
 fn band_scale() -> Scale {
     let mut band = BandScale::default();
     band.domain = Some(DAYS.iter().map(|day| SharedString::from(*day)).collect());
@@ -29,8 +22,6 @@ fn band_scale() -> Scale {
     Scale::Band(band)
 }
 
-/// A small seeded generator (mulberry32), so the fictional data is stable
-/// per seed and the same on every run.
 fn seeded(seed: u32) -> impl FnMut() -> f64 {
     let mut s = seed;
     move || {
@@ -42,7 +33,6 @@ fn seeded(seed: u32) -> impl FnMut() -> f64 {
     }
 }
 
-/// A week of sessions, `seed`-shaped: a weekday-heavy curve with noise.
 fn sessions(seed: u32) -> Vec<f64> {
     let mut rand = seeded(seed);
     DAYS.iter()
@@ -54,7 +44,6 @@ fn sessions(seed: u32) -> Vec<f64> {
         .collect()
 }
 
-/// A week of orders per channel, `seed`-shaped.
 fn orders(seed: u32) -> (Vec<f64>, Vec<f64>) {
     let mut rand = seeded(seed.wrapping_add(11));
     let web = DAYS
@@ -68,7 +57,6 @@ fn orders(seed: u32) -> (Vec<f64>, Vec<f64>) {
     (web, store)
 }
 
-/// One legend entry: a swatch of the series' color and its name.
 fn legend_entry(tint: usize, key: &'static str) -> impl IntoElement {
     view()
         .flex_row()
@@ -87,7 +75,6 @@ fn legend_entry(tint: usize, key: &'static str) -> impl IntoElement {
         )
 }
 
-/// A legend row: the marks' colors and names, in the marks' order.
 fn legend(entries: &[(usize, &'static str)]) -> impl IntoElement {
     view().flex_row().flex_wrap().gap_3().children(
         entries
@@ -97,7 +84,6 @@ fn legend(entries: &[(usize, &'static str)]) -> impl IntoElement {
     )
 }
 
-/// The line and the bar charts of the same generated week.
 #[component]
 pub(crate) fn Charts() -> impl IntoElement {
     let seed = signal(7_u32);
@@ -178,8 +164,6 @@ pub(crate) fn Charts() -> impl IntoElement {
                             .accessibility_label("Orders per day and channel")
                             .w_full()
                             .h(px(150.0))
-                            // Room for the axis labels, which sit past the
-                            // plot's edge: without it they covered the legend.
                             .mb(px(20.0))
                             .child(
                                 grid()

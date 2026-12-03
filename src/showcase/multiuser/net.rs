@@ -1,15 +1,7 @@
-//! The simulated network between the replicas: every packet takes the
-//! latency (with jitter, so ops from one peer can overtake each other),
-//! ops lost to the drop rate are sent again, and while the local user is
-//! offline their ops wait in an outbox and the peers' ops wait for them.
-
 use super::model::{Op, PeerId, Rng};
 
-/// The local user's replica.
 pub const ME: PeerId = 0;
 
-/// What travels: an op for the board, or where a peer's cursor is (lost
-/// cursors are not resent; the next one replaces them).
 #[derive(Clone, PartialEq, Debug)]
 pub enum Payload {
     Op(Op),
@@ -24,7 +16,6 @@ pub struct Packet {
     due: u64,
 }
 
-/// The counters the network panel shows; cursors are not counted.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub struct Stats {
     pub sent: u32,
@@ -40,9 +31,7 @@ pub struct Network {
     pub drop_pct: u32,
     offline: bool,
     in_flight: Vec<Packet>,
-    /// The local user's ops written while offline.
     outbox: Vec<Packet>,
-    /// The peers' ops for the local user that arrived while offline.
     held: Vec<Packet>,
     pub stats: Stats,
     rng: Rng,
@@ -66,7 +55,6 @@ impl Network {
         self.offline
     }
 
-    /// Ops not yet merged by their receiver, queues included.
     pub fn ops_pending(&self) -> usize {
         self.in_flight
             .iter()
@@ -76,17 +64,14 @@ impl Network {
             .count()
     }
 
-    /// The distinct ops waiting in the outbox (one packet per peer each).
     pub fn outbox_len(&self) -> usize {
         distinct(&self.outbox)
     }
 
-    /// The distinct ops held for the local user.
     pub fn held_len(&self) -> usize {
         distinct(&self.held)
     }
 
-    /// The latency with ±25 % jitter, at least one tick.
     fn delay(&mut self) -> u64 {
         let base = self.latency_ms as f32;
         (base * self.rng.range(0.75, 1.25)).max(1.0) as u64
@@ -117,8 +102,6 @@ impl Network {
         self.in_flight.push(packet);
     }
 
-    /// Going offline holds what is still in flight to or from the local
-    /// user; coming back replays the outbox and the held ops.
     pub fn set_offline(&mut self, now: u64, offline: bool) {
         if offline == self.offline {
             return;
@@ -149,8 +132,6 @@ impl Network {
         }
     }
 
-    /// The packets due by `now`. A dropped op is resent; half the drops are a
-    /// lost ack, so the op also arrives now and the resend is a duplicate.
     pub fn deliver(&mut self, now: u64) -> Vec<Packet> {
         let (due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut self.in_flight)
             .into_iter()

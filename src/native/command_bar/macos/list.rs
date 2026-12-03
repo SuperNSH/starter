@@ -1,10 +1,6 @@
-//! The command list: ranking against the search field, drawing the rows,
-//! moving the highlight and running the chosen command.
-
 use super::*;
 
 impl Controller {
-    /// Ranks the commands against the field and redraws the rows.
     pub(super) fn refilter(&self) {
         let field = self
             .ivars()
@@ -35,7 +31,6 @@ impl Controller {
         };
         let mut rows = Vec::new();
         // SAFETY: NSView, NSBox, NSImageView, NSTextField and NSButton's
-        // documented API; `list` is the flipped document view.
         unsafe {
             let old: Retained<AnyObject> = msg_send![&*list, subviews];
             let count: usize = msg_send![&*old, count];
@@ -60,7 +55,6 @@ impl Controller {
             let w = WIDTH - 20.0;
             for (at, index) in shown.iter().enumerate() {
                 let item = &items[*index];
-                // NSBoxCustom: a rounded fill, shown on the selected row.
                 let row: Retained<AnyObject> = msg_send![
                     msg_send![class(c"NSBox"), alloc],
                     initWithFrame: rect(10.0, 6.0 + at as f64 * ROW, w, ROW - 4.0)
@@ -92,8 +86,6 @@ impl Controller {
                 let hint = label(hint, rect(w - 200.0, 12.0, 184.0, 16.0), 12.0, true);
                 let _: () = msg_send![&*hint, setAlignment: 1_isize];
                 let _: () = msg_send![&*body, addSubview: &*hint];
-                // A borderless, transparent button over the row: the
-                // click.
                 let hit: Retained<AnyObject> = msg_send![
                     msg_send![class(c"NSButton"), alloc],
                     initWithFrame: rect(0.0, 0.0, w, ROW - 4.0)
@@ -143,8 +135,6 @@ impl Controller {
         self.highlight();
     }
 
-    /// Runs the listed command `at`: hides the bar, brings the main
-    /// window forward for a destination, and hands the id to the app.
     pub(super) fn run(&self, at: usize) {
         let picked = {
             let state = self.ivars().borrow();

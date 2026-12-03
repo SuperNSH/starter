@@ -1,8 +1,3 @@
-//! Panicking children inside an error boundary (`catch_error`): a missing
-//! field, a division by zero and an index out of bounds, each a real Rust
-//! panic in a binding. The failed part goes, the fallback shows the
-//! panic's own message, and Reset makes it again.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -13,7 +8,6 @@ use crate::ui::{
     text,
 };
 
-/// The bug the widget has, if any.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Fault {
     #[default]
@@ -23,10 +17,8 @@ enum Fault {
     OutOfBounds,
 }
 
-/// The price tiers the widget indexes; one, so index 3 is past its end.
 const TIERS: [u32; 1] = [1200];
 
-/// The widget's price line: panics as `fault` says, as a bug in a view would.
 fn price(fault: Fault) -> String {
     assert!(
         fault != Fault::MissingField,
@@ -38,7 +30,6 @@ fn price(fault: Fault) -> String {
     format!("Price: ${}.{:02}", cents / 100, cents % 100)
 }
 
-/// The section: the triggers and the guarded widget.
 pub fn boundary(log: Log) -> impl IntoElement {
     let fault = signal(Fault::None);
     let trigger = move |key: &'static str, kind: Fault| {

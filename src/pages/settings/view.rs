@@ -1,5 +1,3 @@
-//! The settings page's layout: one card per setting.
-
 use nsh_core::prelude::*;
 
 use crate::routes::Route;
@@ -12,7 +10,6 @@ use crate::ui::{
     field, layout, select, text,
 };
 
-/// The settings page.
 pub fn settings_page() -> impl IntoElement {
     layout::page_scroll(0.0).test_id("settings-scroll").child(
         layout::page_body()
@@ -29,13 +26,10 @@ pub fn settings_page() -> impl IntoElement {
     )
 }
 
-/// A titled card.
 fn card(title: &'static str) -> View {
     layout::card().child(text::section_title(locale::text(title)))
 }
 
-/// Who is signed in: Sign in opens its page; signed in, the name, the
-/// provider, when the access token ends, where tokens are kept, and Sign out.
 fn account_card() -> impl IntoElement {
     card("settings.account.title").child(
         when(
@@ -92,12 +86,10 @@ fn account_card() -> impl IntoElement {
     )
 }
 
-/// A label and its live value, on one line.
 fn account_row(label: &'static str, value: impl Fn() -> String + 'static) -> impl IntoElement {
     text::muted(move || format!("{}: {}", locale::text(label)(), value()))
 }
 
-/// What a provider is called to a person.
 fn provider_name(id: ProviderId) -> String {
     match id {
         ProviderId::Email => locale::text("settings.account.provider.email")(),
@@ -105,7 +97,6 @@ fn provider_name(id: ProviderId) -> String {
     }
 }
 
-/// The translation key of a secret store's name.
 fn store_key(name: &str) -> &'static str {
     match name {
         "keychain" => "settings.account.store.keychain",
@@ -118,7 +109,6 @@ fn store_key(name: &str) -> &'static str {
     }
 }
 
-/// The name the app calls the user, saved on the button.
 fn name_card() -> impl IntoElement {
     let name = signal(config::load().display_name);
     let saved = signal(false);
@@ -130,7 +120,6 @@ fn name_card() -> impl IntoElement {
             Err(error) => errors::report_error(error),
         }
     };
-    // An edit after a save is unsaved again.
     effect(move || {
         name.with(|_| ());
         untracked(|| saved.set(false));
@@ -157,7 +146,6 @@ fn name_card() -> impl IntoElement {
         )
 }
 
-/// The UI language: each choice named in its own language.
 fn language_card() -> impl IntoElement {
     card("settings.language.title").child(view().flex_row().flex_wrap().gap_2().children(
         locale::CHOICES.map(|(code, name)| {
@@ -175,7 +163,6 @@ fn language_card() -> impl IntoElement {
     ))
 }
 
-/// Light or dark, flipped at once.
 fn appearance_card() -> impl IntoElement {
     card("settings.appearance.title")
         .child(text::muted(move || {
@@ -200,7 +187,6 @@ fn appearance_card() -> impl IntoElement {
         .child(palette_picker())
 }
 
-/// The palette the app draws with, saved as it changes.
 fn palette_picker() -> impl IntoElement {
     let picked = signal(Some(SharedString::from(appearance::palette())));
     effect(move || {
@@ -223,8 +209,6 @@ fn palette_picker() -> impl IntoElement {
         .child(select::select_field("Palette", items, picked, "Default"))
 }
 
-/// What telemetry the user consents to (off until they choose), saved as
-/// it changes, with what each choice means.
 fn telemetry_card() -> impl IntoElement {
     card("settings.telemetry.title")
         .child(text::muted(locale::text("settings.telemetry.label")))
@@ -250,8 +234,6 @@ fn telemetry_card() -> impl IntoElement {
         }))
 }
 
-/// A mode's label key, its accessible name (the same in every language,
-/// for tests) and the key of the line explaining it.
 fn mode_strings(mode: TelemetryMode) -> (&'static str, &'static str, &'static str) {
     match mode {
         TelemetryMode::Off => (

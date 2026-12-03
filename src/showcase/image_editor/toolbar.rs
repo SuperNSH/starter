@@ -1,7 +1,3 @@
-//! The controls around the stage: the tool row with its color and size,
-//! the document actions (undo, redo, rotate, flip, zoom), and the crop
-//! bar while a crop waits for Apply.
-
 use nsh_core::prelude::*;
 
 use super::{
@@ -20,8 +16,6 @@ fn row() -> nsh_core::element::View {
     view().flex_row().flex_wrap().items_center().gap_2()
 }
 
-/// The tools, each a choice; picking one drops a waiting crop unless the
-/// pick is Crop itself.
 fn tools(ed: Editor) -> impl IntoElement {
     row().test_id("editor-tools").children(Tool::ALL.map(|t| {
         ui::button::choice_button(
@@ -44,12 +38,9 @@ fn tools(ed: Editor) -> impl IntoElement {
     }))
 }
 
-/// The paint color and the stroke width.
 fn ink(ed: Editor) -> impl IntoElement {
     row()
         .gap_3()
-        // Eight 44-point swatches are wider than a phone: the row shrinks
-        // to the screen and wraps.
         .child(
             row()
                 .flex_shrink(1.0)
@@ -72,7 +63,6 @@ fn ink(ed: Editor) -> impl IntoElement {
         )))
 }
 
-/// Undo and redo, the quarter turns and flips, and the view's zoom.
 fn actions(ed: Editor) -> impl IntoElement {
     let can_undo = computed(move || ed.history.with(|h| h.can_undo()));
     let can_redo = computed(move || ed.history.with(|h| h.can_redo()));
@@ -132,7 +122,6 @@ fn actions(ed: Editor) -> impl IntoElement {
         }))
 }
 
-/// The bar a pending crop shows: its size, Apply and Cancel.
 fn crop_bar(ed: Editor) -> impl IntoElement {
     let pending = computed(move || ed.crop.get().is_some());
     row()
@@ -156,7 +145,6 @@ fn crop_bar(ed: Editor) -> impl IntoElement {
         ))
 }
 
-/// Everything above the stage.
 pub(crate) fn toolbar(ed: Editor) -> impl IntoElement {
     let cropping = computed(move || ed.tool.get() == Tool::Crop || ed.crop.get().is_some());
     view()
@@ -167,7 +155,6 @@ pub(crate) fn toolbar(ed: Editor) -> impl IntoElement {
         .child(when(move || cropping.get(), move || crop_bar(ed)))
 }
 
-/// The line under the stage: the size, the zoom and the last thing done.
 pub(crate) fn readout(ed: Editor) -> impl IntoElement {
     view()
         .flex_row()

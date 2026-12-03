@@ -1,7 +1,3 @@
-//! The system controls panel: battery, volume, brightness, the radios and
-//! do-not-disturb, each row badged with what its source can do, then the
-//! two environment values NSH does report (appearance, reduced motion).
-
 use nsh_base::{SliderValue, slider, theme};
 use nsh_core::prelude::*;
 
@@ -12,8 +8,6 @@ use crate::store::locale;
 use crate::ui::controls::{progress, switch_row_with};
 use crate::ui::layout::{BadgeTone, badge, card, divider};
 
-/// Words the page shows: the string under a `system.` key, in the language
-/// now; anything else (a reason the machine gave) as it came.
 pub(super) fn words(text: &'static str) -> String {
     if text.starts_with("system.") {
         locale::text(text)()
@@ -22,7 +16,6 @@ pub(super) fn words(text: &'static str) -> String {
     }
 }
 
-/// A capability as a badge: simulated values are flagged, not hidden.
 pub(super) fn capability_badge(capability: Capability) -> impl IntoElement {
     let tone = match capability {
         Capability::Supported => BadgeTone::Success,
@@ -39,9 +32,6 @@ pub(super) fn note(line: &'static str) -> impl IntoElement {
         .text_color(move || theme().muted_foreground)
 }
 
-/// A row: the title and its badge over the control, the readout at the
-/// end (tests and screen readers read the readout). An unavailable
-/// control gives way to its reason.
 pub(super) fn row(
     title: &'static str,
     capability: Capability,
@@ -52,7 +42,6 @@ pub(super) fn row(
     row_flagged(title, capability, None, readout_id, readout, control)
 }
 
-/// [`row`] with a second badge, flagging how the value is reached.
 fn row_flagged(
     title: &'static str,
     capability: Capability,
@@ -63,7 +52,6 @@ fn row_flagged(
 ) -> impl IntoElement {
     let unavailable = matches!(capability, Capability::Unavailable(_));
     let readout = move || {
-        // Tracked: the source's words (Muted, Charging) follow the language.
         locale::app_locale();
         if unavailable {
             "–".to_owned()
@@ -92,8 +80,6 @@ fn row_flagged(
                 .child(capability_badge(capability))
                 .children(flag.map(|flag| badge(move || words(flag), BadgeTone::Warning)))
                 .child(view().flex_1())
-                // The id rides a view around the readout, so a test reads
-                // it by scope (`id:system-volume >> text:60%`).
                 .child(
                     view().test_id(readout_id).child(
                         text(readout)
@@ -106,8 +92,6 @@ fn row_flagged(
         .child(control)
 }
 
-/// A level slider named `name` (what screen readers hear and tests drag):
-/// the app's slider look, with the name `ui::controls::slider` lacks.
 fn level_slider(
     name: &'static str,
     value: impl Fn() -> f32 + 'static,
@@ -139,8 +123,6 @@ fn level_slider(
         })
 }
 
-/// A source's name as shown: the stand-in's translated, a platform's (a
-/// product name) as it is.
 pub(super) fn source_words(name: &'static str) -> String {
     if name == "Simulated" {
         locale::text("system.capability.simulated")()
@@ -153,7 +135,6 @@ pub(super) fn on_off(on: bool) -> String {
     locale::text(if on { "system.on" } else { "system.off" })()
 }
 
-/// A switch row for an on/off control.
 fn toggle_row(
     sys: System,
     title: &'static str,
@@ -176,10 +157,8 @@ fn toggle_row(
     )
 }
 
-/// The panel.
 pub(crate) fn controls_panel(sys: System) -> impl IntoElement {
     let battery_capability = sys.capability(Control::Battery);
-    // Only the stand-in has a charger the app can plug in.
     let charger = if battery_capability == Capability::Simulated {
         switch_row_with(
             locale::text("system.controls.plugged_in"),
@@ -222,7 +201,6 @@ pub(crate) fn controls_panel(sys: System) -> impl IntoElement {
                 "Mute",
             )),
     );
-    // A private API is flagged on the row, with what it means.
     let hint = sys.hint(Control::Brightness);
     let brightness = row_flagged(
         "system.controls.brightness",

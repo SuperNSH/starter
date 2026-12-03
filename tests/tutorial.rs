@@ -1,7 +1,3 @@
-//! The tutorial page's tests, on a manual clock: the tour starts on the
-//! page's first layout, spotlights each target, and moves by buttons and
-//! keys.
-
 use std::time::Duration;
 
 use nsh_core::{Size, prelude::*};
@@ -9,8 +5,6 @@ use nsh_engine::{Clock, EngineConfig, Root};
 use nsh_starter::showcase::tutorial::tutorial_page;
 use nsh_testing::Headless;
 
-/// The page, with a switch that unmounts and mounts it again (a later
-/// visit in the same session).
 #[component]
 fn PageRoot() -> impl IntoElement {
     let shown = signal(true);
@@ -44,8 +38,6 @@ fn app() -> Headless {
     app_of(1024.0, 800.0)
 }
 
-/// Waits until the ring is drawn around `target` and that target is in
-/// view (not cut by the scroll).
 fn spotlit(app: &mut Headless, target: &str) -> Result<(), String> {
     let target_id = format!("id:{target}");
     app.wait_until(target, Duration::from_secs(5), |screen| {
@@ -132,7 +124,6 @@ fn skip_closes_and_restart_begins_again() -> Result<(), String> {
 #[test]
 fn dont_show_again_keeps_the_tour_closed_on_the_next_visit() -> Result<(), String> {
     let mut app = app();
-    // Without the opt-out, a new visit starts the tour again.
     app.press("label:Skip the tour")?;
     app.press("label:Toggle page")?;
     app.press("label:Toggle page")?;
@@ -147,8 +138,6 @@ fn dont_show_again_keeps_the_tour_closed_on_the_next_visit() -> Result<(), Strin
     Ok(())
 }
 
-/// Seen to fail: the overlay's effect skipping `config::save` failed at the
-/// second launch, whose tour started again.
 #[test]
 fn dont_show_again_survives_a_relaunch() -> Result<(), String> {
     let storage = nsh_testing::MemoryStorage::new([]);

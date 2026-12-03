@@ -1,6 +1,3 @@
-//! The theme color browser, shimmer, empty states, alerts, the alert
-//! dialog's modes and hover card timing.
-
 use nsh_testing::DialogAnswer;
 
 use super::*;
@@ -102,7 +99,6 @@ fn the_alert_dialog_confirms_insists_dismisses_and_takes_text() -> Result<(), St
     alert(&mut app, "Discard draft…")?;
     app.answer_dialog(DialogAnswer::Press("Discard".to_owned()))?;
     app.wait_for("text:Answered discard")?;
-    // The permission alert cannot be dismissed: only its buttons close it.
     alert(&mut app, "Request permission…")?;
     assert!(app.answer_dialog(DialogAnswer::Dismiss).is_err());
     app.answer_dialog(DialogAnswer::Press("Allow".to_owned()))?;
@@ -123,7 +119,6 @@ fn the_alert_dialog_confirms_insists_dismisses_and_takes_text() -> Result<(), St
 fn the_hover_cards_open_after_their_delays() -> Result<(), String> {
     let mut app = start_as_desktop();
     find(&mut app, "hover card timing")?;
-    // Counted at once: a wait would let the manual clock run on.
     let shown = |app: &Headless, ms: u32| {
         app.screen()
             .count(&format!("text:This card opened after {ms} ms"))

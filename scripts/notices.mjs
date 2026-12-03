@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-// Render cargo-about's JSON (`cargo about generate --format json`) as the Markdown crate section
-// of THIRD_PARTY_NOTICES.md. scripts/notices.sh runs it; it is not meant to be run alone.
-//   node scripts/notices.mjs <about.json> <root crate name>
-// The root crate is the app itself, under its own LICENSE: left out, whatever its name after a
-// rename. Each distinct license text is printed once, with the crates it covers.
 import { readFileSync } from "node:fs";
 
 const [file, root] = process.argv.slice(2);
@@ -36,7 +31,6 @@ out.push("");
 for (const g of groups) {
   out.push(`### ${g.name} (${g.id})`, "", "Used by:", "");
   for (const [crate, repo] of [...g.crates].sort()) out.push(repo ? `- ${crate} (${repo})` : `- ${crate}`);
-  // A fence longer than any run of backticks in the text cannot be closed by it.
   const longest = Math.max(2, ...(g.text.match(/`+/g) ?? []).map((run) => run.length));
   const fence = "`".repeat(longest + 1);
   out.push("", fence + "text", g.text, fence, "");

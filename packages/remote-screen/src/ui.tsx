@@ -1,5 +1,3 @@
-// The package's styled layer: one wrapper per `nsh/base` component in use,
-// drawn with the theme's tokens so a host's theme overrides reach it.
 import { type Accessor, type JSX, Text, View } from "nsh";
 import { Button as BaseButton, Input } from "nsh/base";
 import { type AnyFieldApi, inputProps } from "nsh-form";
@@ -35,7 +33,6 @@ export function Button(props: {
   );
 }
 
-/** A labelled input: the field's value, edits, blur and its error, once left or submitted. */
 export function TextField(props: { label: string; placeholder: string; field: Accessor<AnyFieldApi> }) {
   return (
     <View class="gap-1">

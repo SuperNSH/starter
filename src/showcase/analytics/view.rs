@@ -1,7 +1,3 @@
-//! The analytics page's layout: the filter bar, the state previews, then
-//! the KPIs, charts and table (or their loading, empty or error state),
-//! and the detail sheet over it all.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -11,17 +7,14 @@ use super::{charts, detail, kpis, table};
 use crate::store::locale;
 use crate::ui::{self, button::ButtonSize, button::ButtonVariant};
 
-/// The range tabs' translation keys, in `Range::ALL`'s order.
 const RANGE_LABELS: &[&str] = &[
     "analytics.range.7d",
     "analytics.range.30d",
     "analytics.range.90d",
 ];
 
-/// The select values: `all`, then each index.
 const INDEX_VALUES: [&str; 4] = ["0", "1", "2", "3"];
 
-/// A select's items: every one (translated), then each name.
 fn items(all: &str, names: [&'static str; 4]) -> Vec<nsh_base::SelectItem> {
     std::iter::once(nsh_base::SelectItem::new("all", all.to_owned()))
         .chain(
@@ -33,8 +26,6 @@ fn items(all: &str, names: [&'static str; 4]) -> Vec<nsh_base::SelectItem> {
         .collect()
 }
 
-/// A select over `names` with an "all" choice, rebuilt in a new language:
-/// `name` is its accessible name, `all` the key of its "all" title.
 fn segment_select(
     name: &'static str,
     all: &'static str,
@@ -47,7 +38,6 @@ fn segment_select(
     })
 }
 
-/// The filter bar: range, region, channel, search and the export.
 fn filters(ws: Workspace) -> impl IntoElement {
     let control = || view().flex_grow(1.0).basis(px(160.0));
     view()
@@ -97,8 +87,6 @@ fn filters(ws: Workspace) -> impl IntoElement {
         ))
 }
 
-/// The switches that force each state, for designing against them: `name`
-/// is the switch's accessible name, `key` its label's translation.
 fn previews(ws: Workspace) -> impl IntoElement {
     let switch = move |name: &'static str, key: &'static str, kind: Preview| {
         ui::controls::switch_row_with(
@@ -128,8 +116,6 @@ fn previews(ws: Workspace) -> impl IntoElement {
         .child(switch("Error", "analytics.preview.error", Preview::Error))
 }
 
-/// A centered message card with one action: the empty and error states.
-/// The texts are translation keys.
 fn message(
     id: &'static str,
     heading: &'static str,
@@ -154,7 +140,6 @@ fn message(
         )))
 }
 
-/// The data, or the state that stands in for it.
 fn body(ws: Workspace) -> impl IntoElement {
     let shown = computed(move || ws.shown());
     dynamic(move || {
@@ -188,7 +173,6 @@ fn body(ws: Workspace) -> impl IntoElement {
     })
 }
 
-/// The page.
 pub fn analytics_page() -> impl IntoElement {
     let ws = Workspace::new();
     view()

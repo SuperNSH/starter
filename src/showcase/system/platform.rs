@@ -1,19 +1,12 @@
-//! The machine's own controls as a [`SystemSource`]: what
-//! `native::system` reports is Supported and refreshed on every tick.
-//! Bluetooth (macOS) and the Focus status raise privacy prompts, so each
-//! waits as [`Capability::Ask`] until the user's press; both are read only.
-
 use super::source::{Capability, Control, Device, Simulated, SystemOp, SystemSource, SystemState};
 use crate::native::system::{self, Bluetooth, FocusAccess, Reading, Value, Write};
 
-/// The calls the source makes: `native::system`'s, or a test's.
 #[derive(Clone, Copy)]
 pub(crate) struct Calls {
     pub read: fn() -> Reading,
     pub write: fn(Write) -> Result<(), String>,
     pub why_not: fn(Value) -> &'static str,
     pub private_api: fn(Value) -> Option<&'static str>,
-    /// Whether `bluetooth` prompts, and so waits for the go-ahead.
     pub bluetooth_prompts: bool,
     pub bluetooth: fn() -> Result<Bluetooth, &'static str>,
     pub focus_access: fn() -> FocusAccess,
@@ -41,20 +34,15 @@ const READ_ONLY: &str = "system.platform.read_only";
 pub(crate) struct Platform {
     name: &'static str,
     calls: Calls,
-    /// The first reading fixes the capabilities: a row does not change
-    /// its badge while the page is up.
     first: Reading,
     now: Reading,
     simulated: Simulated,
-    /// `None` until the user allows the read.
     bluetooth: Option<Result<Bluetooth, &'static str>>,
     focus: FocusAccess,
     focused: Option<bool>,
 }
 
 impl Platform {
-    /// The source for this machine, when the build runs where it was built
-    /// for and tests have not asked for the simulated one.
     pub(crate) fn here() -> Option<Platform> {
         if crate::services::system::simulated_for_process() {
             return None;
@@ -96,8 +84,6 @@ impl Platform {
         }
     }
 
-    /// Reads again, keeping the last value of anything that stopped
-    /// answering.
     fn refresh(&mut self) {
         let next = (self.calls.read)();
         let now = &mut self.now;
@@ -106,8 +92,6 @@ impl Platform {
         now.brightness = next.brightness.or(now.brightness);
         now.wifi = next.wifi.or(now.wifi);
         now.low_power = next.low_power.or(now.low_power);
-        // Once read, Bluetooth follows the radio; a failed read keeps the
-        // last answer.
         if let Some(Ok(last)) = &mut self.bluetooth
             && let Ok(next) = (self.calls.bluetooth)()
         {
@@ -221,7 +205,6 @@ impl SystemSource for Platform {
         match op {
             SystemOp::Volume(v) => {
                 self.write(Value::Volume, Write::Volume(v))?;
-                // Raising the volume unmutes, as the menu bar slider does.
                 if v > 0.0 && self.now.volume.is_some_and(|v| v.muted) {
                     self.write(Value::Volume, Write::Muted(false))?;
                 }
@@ -237,8 +220,6 @@ impl SystemSource for Platform {
         }
     }
 
-    // The stand-ins for unreported values hold still: a real machine with
-    // no battery must not show one draining.
     fn tick(&mut self, _seconds: f32) {
         self.refresh();
     }
@@ -251,11 +232,8 @@ mod tests {
     use super::*;
     use crate::native::system::{Battery, Paired, Volume};
 
-    /// The fake machine's volume, in percent, as the last write left it.
     static VOLUME: AtomicU32 = AtomicU32::new(40);
-    /// Whether the fake Bluetooth was read (the real read prompts).
     static BLUETOOTH_READ: AtomicBool = AtomicBool::new(false);
-    /// Whether the fake Focus access was asked for.
     static FOCUS_ASKED: AtomicBool = AtomicBool::new(false);
 
     fn read() -> Reading {

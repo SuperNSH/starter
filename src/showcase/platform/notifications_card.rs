@@ -1,15 +1,9 @@
-//! The notifications card: the system's permission state and a test
-//! notification, through `nsh-core`'s `Notifications` module (`notifications`
-//! capability). Where the platform shows none, the card says so and a toast
-//! stands in; every notification lands in the app's inbox either way.
-
 use nsh_base::{button, theme};
 use nsh_core::{
     notifications::{Notification, NotificationPermission},
     prelude::*,
 };
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::widgets::{action_button, hint, localized, panel, quiet_button};
@@ -116,7 +110,6 @@ fn NotificationsCard() -> impl IntoElement {
     )
 }
 
-/// The inbox: what the app raised, newest first, with read state.
 fn inbox_view() -> AnyElement {
     view()
         .gap_2()
@@ -193,7 +186,6 @@ fn inbox_view() -> AnyElement {
         .into_element()
 }
 
-/// The notifications card, as the platform page places it.
 pub(crate) fn card() -> AnyElement {
     view().child(notifications_card()).into_element()
 }

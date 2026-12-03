@@ -1,10 +1,5 @@
-//! The document: a straight RGBA pixel buffer held in Rust, the generated
-//! starting picture, and the transforms that reshape it (rotate, flip,
-//! crop, fit).
-
 use std::sync::Arc;
 
-/// An RGBA image: `w * h * 4` bytes, rows top to bottom.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub(crate) struct Image {
     pub w: u32,
@@ -12,7 +7,6 @@ pub(crate) struct Image {
     pub px: Vec<u8>,
 }
 
-/// A rectangle of whole pixels inside an image.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) struct Rect {
     pub x: u32,
@@ -22,8 +16,6 @@ pub(crate) struct Rect {
 }
 
 impl Rect {
-    /// The rectangle two dragged corners span, clamped to a `w` × `h`
-    /// image; `None` when less than two pixels remain on a side.
     pub fn spanning(a: (f32, f32), b: (f32, f32), w: u32, h: u32) -> Option<Rect> {
         let clamp = |v: f32, max: u32| v.round().clamp(0.0, max as f32) as u32;
         let (x0, x1) = (clamp(a.0.min(b.0), w), clamp(a.0.max(b.0), w));
@@ -37,7 +29,6 @@ impl Rect {
     }
 }
 
-/// An image shared with the `image` element without copying its bytes.
 pub(crate) struct Pixels(pub Arc<Image>);
 
 impl AsRef<[u8]> for Pixels {
@@ -46,8 +37,6 @@ impl AsRef<[u8]> for Pixels {
     }
 }
 
-/// The RGB of a hue (degrees), saturation and lightness (0..1): the
-/// generated picture's colors are computed, not written down.
 pub(crate) fn hsl_rgb(h: f32, s: f32, l: f32) -> [u8; 3] {
     let c = (1.0 - (2.0 * l - 1.0).abs()) * s;
     let hp = (h.rem_euclid(360.0)) / 60.0;
@@ -66,7 +55,6 @@ pub(crate) fn hsl_rgb(h: f32, s: f32, l: f32) -> [u8; 3] {
 }
 
 impl Image {
-    /// A `w` × `h` image of one color.
     pub fn filled(w: u32, h: u32, color: [u8; 4]) -> Image {
         Image {
             w,
@@ -79,13 +67,11 @@ impl Image {
         ((y * self.w + x) * 4) as usize
     }
 
-    /// The pixel at `x`, `y`.
     pub fn get(&self, x: u32, y: u32) -> [u8; 4] {
         let i = self.at(x, y);
         [self.px[i], self.px[i + 1], self.px[i + 2], self.px[i + 3]]
     }
 
-    /// Sets the pixel at `x`, `y`; outside the image nothing happens.
     pub fn set(&mut self, x: i32, y: i32, c: [u8; 4]) {
         if x >= 0 && y >= 0 && (x as u32) < self.w && (y as u32) < self.h {
             let i = self.at(x as u32, y as u32);
@@ -93,8 +79,6 @@ impl Image {
         }
     }
 
-    /// The generated picture the editor opens with: a dusk sky, a sun and
-    /// two rows of hills, so every filter has gradients and edges to show.
     pub fn sample(w: u32, h: u32) -> Image {
         let mut img = Image::filled(w, h, [0, 0, 0, 255]);
         let (fw, fh) = (w as f32, h as f32);
@@ -121,7 +105,6 @@ impl Image {
         img
     }
 
-    /// The image turned a quarter turn clockwise.
     pub fn rotate_cw(&self) -> Image {
         let mut out = Image::filled(self.h, self.w, [0; 4]);
         for y in 0..self.h {
@@ -132,7 +115,6 @@ impl Image {
         out
     }
 
-    /// The image turned a quarter turn counter-clockwise.
     pub fn rotate_ccw(&self) -> Image {
         let mut out = Image::filled(self.h, self.w, [0; 4]);
         for y in 0..self.h {
@@ -143,7 +125,6 @@ impl Image {
         out
     }
 
-    /// The image mirrored left to right.
     pub fn flip_h(&self) -> Image {
         let mut out = self.clone();
         for y in 0..self.h {
@@ -154,7 +135,6 @@ impl Image {
         out
     }
 
-    /// The image mirrored top to bottom.
     pub fn flip_v(&self) -> Image {
         let mut out = self.clone();
         for y in 0..self.h {
@@ -165,7 +145,6 @@ impl Image {
         out
     }
 
-    /// The part of the image inside `r`, which must lie within it.
     pub fn crop(&self, r: Rect) -> Image {
         let mut out = Image::filled(r.w, r.h, [0; 4]);
         for y in 0..r.h {
@@ -176,8 +155,6 @@ impl Image {
         out
     }
 
-    /// The image shrunk (nearest pixel) so its longer side is at most
-    /// `max`; an image that fits is returned as it is.
     pub fn fit_within(self, max: u32) -> Image {
         let long = self.w.max(self.h);
         if long <= max {
@@ -199,7 +176,6 @@ impl Image {
 mod tests {
     use super::*;
 
-    /// A 3 × 2 image whose pixels are numbered 0..6 in the red channel.
     fn numbered() -> Image {
         let mut img = Image::filled(3, 2, [0, 0, 0, 255]);
         for i in 0..6 {

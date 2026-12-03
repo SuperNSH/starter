@@ -1,12 +1,5 @@
-//! The application menu (`nsh/desktop`'s `Menu`): the app's commands, the
-//! text-editing roles, the view, every page with its Cmd+1..9, the
-//! language, the theme, the tools and the window. One owner per keystroke:
-//! the app's shortcuts are keymap bindings (`startup::install`), so its
-//! items show them in their labels and carry no `shortcut`.
-
 use nsh_core::{desktop::MenuRole, element::desktop::MenuItem, prelude::*};
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::{
@@ -16,7 +9,6 @@ use crate::{
     store::{appearance, locale, nav, undo},
 };
 
-/// The pages Cmd+1..9 open: the sidebar's first nine.
 pub fn numbered_pages() -> impl Iterator<Item = (usize, Route)> {
     pages::sidebar()
         .iter()
@@ -26,19 +18,15 @@ pub fn numbered_pages() -> impl Iterator<Item = (usize, Route)> {
         .map(|(at, route)| (at + 1, route))
 }
 
-/// The keystroke that opens the `n`th sidebar page.
 pub fn page_key(n: usize) -> String {
     format!("mod+{n}")
 }
 
-/// The language the app shows, its code as `locale::CHOICES` writes it.
 fn current_locale() -> String {
     let code = locale::app_locale();
     if code.is_empty() { "en".into() } else { code }
 }
 
-/// The whole menu bar. Tracked: the appearance, the palette, the language
-/// and what the commands read, so the check marks follow.
 pub fn menus() -> Vec<MenuItem> {
     let is_dark = dark();
     let language = current_locale();
@@ -117,7 +105,6 @@ pub fn menus() -> Vec<MenuItem> {
     ]
 }
 
-/// Every page, the first nine with the keystroke that opens them.
 fn go_items() -> Vec<MenuItem> {
     let numbered: Vec<(usize, Route)> = numbered_pages().collect();
     pages::sidebar()
@@ -133,10 +120,8 @@ fn go_items() -> Vec<MenuItem> {
         .collect()
 }
 
-/// The palette's actions the other menus do not hold already.
 const NOT_TOOLS: [&str; 4] = ["action:undo", "action:redo", "action:light", "action:dark"];
 
-/// The palette's tools, dimmed while they cannot run.
 fn tool_items() -> Vec<MenuItem> {
     commands::actions()
         .into_iter()

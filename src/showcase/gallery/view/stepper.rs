@@ -1,9 +1,5 @@
-//! A wizard's step indicator: numbered steps, done ones checked, the
-//! current one ringed, joined by lines, with Back and Next.
-
 use super::*;
 
-/// Each step's title and description, as string keys.
 const STEPS: [(&str, &str); 4] = [
     ("gallery.stepper.order", "gallery.stepper.order_note"),
     ("gallery.stepper.shipping", "gallery.stepper.shipping_note"),
@@ -11,7 +7,6 @@ const STEPS: [(&str, &str); 4] = [
     ("gallery.stepper.finish", "gallery.stepper.finish_note"),
 ];
 
-/// Where a step stands against the current one.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Stage {
     Done,
@@ -88,8 +83,6 @@ fn title(at: usize, step: Signal<usize>) -> impl IntoElement {
         })
 }
 
-/// The steps, across or (`vertical`) down with each step's description,
-/// then Back and Next; `step` is the current one.
 pub(super) fn stepper(step: Signal<usize>, vertical: bool) -> impl IntoElement {
     let last = STEPS.len() - 1;
     let steps = if vertical {

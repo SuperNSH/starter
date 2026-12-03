@@ -1,14 +1,3 @@
-//! The Items page's tests, through the real app on a manual clock, against
-//! the local fake API. The harness puts the fake API's switches in a strip
-//! under the app, so a test turns them as a person would.
-//!
-//! Seen to fail, one break per test (log:
-//! `docs/evidence/project/template-screens/seen-to-fail.log`): `items/view.rs`
-//! opening a row with `presented.set` only, never `nav::push_child`;
-//! `items/view.rs` never showing the presented item; `items/view.rs`
-//! never showing the error state; `fake_api::posts` ignoring the empty
-//! switch; `queries::error_key` mapping `NotFound` to the generic failure.
-
 use std::time::{Duration, SystemTime};
 
 use nsh_core::platform::{Idiom, Os};
@@ -18,7 +7,6 @@ use nsh_starter::services::fake_api;
 use nsh_starter::ui::button::{ButtonSize, ButtonVariant, button_with};
 use nsh_testing::Headless;
 
-/// The app under a strip of the fake API's switches.
 #[component]
 fn ItemsHarness() -> impl IntoElement {
     let switch = |label: &'static str, run: fn()| {
@@ -31,8 +19,6 @@ fn ItemsHarness() -> impl IntoElement {
             run,
         )
     };
-    // Under the app, not over it: the desktop shell lays its title bar
-    // out from the window's top.
     view()
         .flex_1()
         .child(view().flex_1().child(nsh_starter::app()))
@@ -47,8 +33,6 @@ fn ItemsHarness() -> impl IntoElement {
         )
 }
 
-/// A phone by default (a headless engine reports its build's mobile OS);
-/// `desktop` is a macOS window at 1280 × 800, with the sidebar shell.
 fn start(desktop: bool) -> Headless {
     let mut config = EngineConfig::new(Root::of::<ItemsHarness>().url_schemes(["nsh-starter"]));
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
@@ -65,12 +49,10 @@ fn start(desktop: bool) -> Headless {
     app
 }
 
-/// A phone: the shell pushes the item as a screen of its own.
 #[test]
 fn a_row_opens_its_item_and_back_returns_to_the_list() {
     let mut app = start(false);
     app.press("id:page-items").unwrap();
-    // The fake API answers after 100 ms of the manual clock: skeletons first.
     app.wait_for("id:items-loading").unwrap();
     app.wait_for("id:items-row-3").unwrap();
     assert!(app.shows("Signals over snapshots"));
@@ -89,8 +71,6 @@ fn a_row_opens_its_item_and_back_returns_to_the_list() {
     app.wait_for("id:items-row-3").unwrap();
 }
 
-/// A desktop width: the list presents the item over itself, with its own
-/// way back.
 #[test]
 fn on_a_wide_window_the_list_presents_the_item_itself() {
     let mut app = start(true);

@@ -1,20 +1,13 @@
-//! The live input: each tick pulls a block from the source, applies the
-//! gain (clipping at full scale as a converter does), feeds the meter,
-//! the rolling waveform's columns and the spectrum.
-
 use std::collections::VecDeque;
 
 use super::dsp::{fft, meter::Meter};
 use super::source::{InputSource, Tone, Voice};
 
 pub const RATE: u32 = 16_000;
-/// Samples per rolling-waveform column, and how many columns it keeps
-/// (3 seconds).
 const COLUMN: usize = 40;
 pub const HISTORY: usize = 1_200;
 const FFT_SIZE: usize = 1_024;
 pub const BANDS: usize = 32;
-/// The spectrum's frequency span, in Hz.
 const LOW_HZ: f32 = 60.0;
 const HIGH_HZ: f32 = 7_900.0;
 
@@ -38,7 +31,6 @@ pub struct Live {
     pub running: bool,
     pub gain_db: f32,
     pub meter: Meter,
-    /// Min and max of each column, oldest first.
     pub columns: VecDeque<(f32, f32)>,
     window: VecDeque<f32>,
     pub bands: Vec<f32>,
@@ -50,7 +42,6 @@ impl Live {
         Self::with_source(kind.make())
     }
 
-    /// Any source: the seam a microphone plugs into.
     pub fn with_source(source: Box<dyn InputSource>) -> Self {
         Self {
             source,
@@ -68,12 +59,10 @@ impl Live {
         self.source = kind.make();
     }
 
-    /// Any other source in place of the current one (the microphone).
     pub fn set_input(&mut self, source: Box<dyn InputSource>) {
         self.source = source;
     }
 
-    /// One tick of `ms`.
     pub fn tick(&mut self, ms: u64) {
         if !self.running {
             return;
@@ -111,7 +100,6 @@ impl Live {
         }
     }
 
-    /// The centre of each band, in Hz, for the spectrum's axis.
     pub fn band_hz(band: usize) -> f32 {
         let ratio = (HIGH_HZ / LOW_HZ).powf(1.0 / BANDS as f32);
         LOW_HZ * ratio.powf(band as f32 + 0.5)

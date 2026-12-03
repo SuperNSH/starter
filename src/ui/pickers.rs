@@ -1,6 +1,3 @@
-//! Dates and times: the calendar, the date picker over it, and the time
-//! field. On desktops the picker is a popup, on phones a sheet.
-
 use nsh_base::{
     CalendarEntry, CalendarItemKind, CalendarValue, Date, DatePickerValue, DateTime, HourCycle,
     PickedDate, TimeFieldSegmentEntry, TimeOfDay, TimePrecision, calendar, date_picker, theme,
@@ -10,18 +7,14 @@ use nsh_core::prelude::*;
 
 use crate::ui::popups::{popup_backdrop, popup_surface, popup_trigger_frame};
 
-/// The day cells and month grid, drawn once per item, states by class.
 const CALENDAR_ITEM_CLASS: &str = "size-8 items-center justify-center rounded-md text-xs \
      text-popover-foreground hover:bg-accent focus:bg-accent selected:bg-primary \
      selected:text-primary-foreground disabled:opacity-40";
 
 fn cell_label(item: &CalendarEntry) -> String {
     match item.kind {
-        // Previous and Next: the base draws its own chevron glyphs in the
-        // header; the rendered item only needs the arrow.
         CalendarItemKind::Previous => "‹".to_owned(),
         CalendarItemKind::Next => "›".to_owned(),
-        // `value` is a number for these (0 is Sunday, 1 is January).
         CalendarItemKind::Weekday => WEEKDAYS[item.value.rem_euclid(7) as usize].to_owned(),
         CalendarItemKind::MonthToggle | CalendarItemKind::Month => {
             MONTHS[(item.value - 1).rem_euclid(12) as usize].to_owned()
@@ -35,8 +28,6 @@ const MONTHS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/// A calendar cell: days, weekdays and arrows are squares, the toggles and
-/// month and year cells as wide as their text.
 fn cell_view(item: &CalendarEntry) -> View {
     let square = matches!(
         item.kind,
@@ -54,8 +45,6 @@ fn cell_view(item: &CalendarEntry) -> View {
     cell.child(text(cell_label(item)).text_xs())
 }
 
-/// A month calendar: its chosen date in `value` (`None`: nothing yet),
-/// styled down to its day cells.
 pub fn calendar_of(value: Signal<Option<Date>>) -> impl IntoElement {
     calendar()
         .value(move || CalendarValue::Controlled(value.get().unwrap_or_default()))
@@ -79,8 +68,6 @@ pub fn calendar_of(value: Signal<Option<Date>>) -> impl IntoElement {
         .render_item(cell_view)
 }
 
-/// A date picker: a trigger showing the picked date, a popup (a sheet on
-/// phones) with the calendar over it, and a clear button.
 pub fn date_picker_of(
     name: &'static str,
     value: Signal<Option<Date>>,
@@ -102,9 +89,6 @@ pub fn date_picker_of(
     )
 }
 
-/// The app's date picker styling over any value: `value` is read by the
-/// picker, `on_change` receives the pick, `label` is the trigger's text.
-/// Forms use it so their popup (a sheet on phones) matches the gallery's.
 pub fn styled_date_picker(
     name: &'static str,
     cleanable: bool,
@@ -119,8 +103,6 @@ pub fn styled_date_picker(
         .on_change(on_change)
         .offset(px(4.0))
         .popup_style(|s| {
-            // The base shows a sheet on touch screens, docked at the bottom
-            // and as wide as its style says: full width there, not 320.
             if is_desktop() {
                 popup_surface(s).w(px(320.0)).p_2()
             } else {
@@ -160,8 +142,6 @@ pub fn styled_date_picker(
         .trigger(popup_trigger_frame(label, true))
 }
 
-/// A time field at minutes precision, 24-hour: its segments are styled
-/// here; the entered time is reported as `"HH:MM"` text in `value`.
 pub fn time_field_of(name: &'static str, value: Signal<SharedString>) -> impl IntoElement {
     time_field()
         .accessibility_label(name)

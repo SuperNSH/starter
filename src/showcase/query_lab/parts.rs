@@ -1,6 +1,3 @@
-//! The lab's shared pieces: a feature card, a row of actions, a readout
-//! line, a query's status badge, and the clock the ages read.
-
 use std::time::Duration;
 
 use nsh_base::theme;
@@ -10,8 +7,6 @@ use nsh_query::{QueryKey, QueryOptions, QueryStatus, RetryPolicy};
 use crate::store::locale;
 use crate::ui::{self, button::ButtonSize, button::ButtonVariant, layout::BadgeTone};
 
-/// `t!` with arguments, tracked so a binding using it redraws when the
-/// language changes: `tf!("query_lab.page", n = 2)`.
 macro_rules! tf {
     ($key:expr $(, $name:ident = $value:expr)* $(,)?) => {{
         $crate::store::locale::app_locale();
@@ -20,18 +15,14 @@ macro_rules! tf {
 }
 pub(crate) use tf;
 
-/// The string under `key` in the current language. Tracked.
 pub fn tr(key: &'static str) -> String {
     locale::text(key)()
 }
 
-/// The engine's clock in milliseconds, ticking once a second so ages and
-/// freshness verdicts follow it; the queries' own stamps use the same one.
 #[derive(Clone, Copy)]
 pub struct Clock(Signal<u64>);
 
 impl Clock {
-    /// A ticking clock owned by the caller.
     pub fn start() -> Self {
         let now = signal(now_ms());
         drop(spawn(async move {
@@ -43,7 +34,6 @@ impl Clock {
         Clock(now)
     }
 
-    /// Now, in milliseconds. Tracked.
     pub fn now(&self) -> u64 {
         self.0.get().max(now_ms())
     }
@@ -53,8 +43,6 @@ fn now_ms() -> u64 {
     nsh_core::time::unix_ms() as u64
 }
 
-/// How long ago `at_ms` was, for reading: `4 s ago`. Untracked: the line
-/// it goes into reads the language.
 pub fn age(now: u64, at_ms: u64) -> String {
     if at_ms == 0 {
         return rust_i18n::t!("query_lab.never").to_string();
@@ -62,22 +50,16 @@ pub fn age(now: u64, at_ms: u64) -> String {
     rust_i18n::t!("query_lab.ago", s = now.saturating_sub(at_ms) / 1000).to_string()
 }
 
-/// A lab key: `lab` and the parts after it.
 pub fn key<const N: usize>(parts: [&str; N]) -> QueryKey {
     QueryKey::new(std::iter::once("lab").chain(parts))
 }
 
-/// The lab's default options: fresh for 30 s, no retries (the retry card
-/// sets its own).
 pub fn options() -> QueryOptions {
     QueryOptions::default()
         .stale_time(Duration::from_secs(30))
         .retry(RetryPolicy::no_retries())
 }
 
-/// One feature's card: its title, what it shows (both string keys), then
-/// the caller's children. It shares a wrapping row: about 340 points,
-/// growing to fill the row.
 pub fn lab_card(id: &'static str, title: &'static str, note: &'static str) -> View {
     ui::layout::card()
         .test_id(id)
@@ -92,7 +74,6 @@ pub fn lab_card(id: &'static str, title: &'static str, note: &'static str) -> Vi
         )
 }
 
-/// A row of actions that wraps on narrow widths.
 pub fn actions(items: impl IntoIterator<Item = AnyElement>) -> impl IntoElement {
     view()
         .flex_row()
@@ -102,7 +83,6 @@ pub fn actions(items: impl IntoIterator<Item = AnyElement>) -> impl IntoElement 
         .children(items)
 }
 
-/// A quiet action button; `name` is what tests and screen readers use.
 pub fn action(
     label: impl IntoReactive<SharedString>,
     name: &'static str,
@@ -120,7 +100,6 @@ pub fn action(
     .into_element()
 }
 
-/// A readout line, tabular so its figures do not jitter.
 pub fn readout(id: &'static str, line: impl Fn() -> String + 'static) -> impl IntoElement {
     text(line)
         .test_id(id)
@@ -129,7 +108,6 @@ pub fn readout(id: &'static str, line: impl Fn() -> String + 'static) -> impl In
         .text_color(move || theme().card_foreground)
 }
 
-/// A small muted line.
 pub fn note(line: impl Fn() -> String + 'static) -> impl IntoElement {
     text(line)
         .text_xs()
@@ -137,7 +115,6 @@ pub fn note(line: impl Fn() -> String + 'static) -> impl IntoElement {
         .text_color(move || theme().muted_foreground)
 }
 
-/// A query status as a badge: the word, toned by what it means.
 pub fn status_badge(status: impl Fn() -> QueryStatus + Copy + 'static) -> impl IntoElement {
     dynamic(move || {
         let status = status();

@@ -1,12 +1,3 @@
-//! Forms on `nsh-form`: the sign-up screen (every `nsh-form` behavior) and
-//! the settings form that loads with `form.load`.
-//!
-//! The section runs a navigation stack of its own (`Frame::OwnStack`): its
-//! screens' `pop_on_back` guards and their confirm dialogs pop by
-//! themselves, so nothing wraps it in another stack.
-//!
-//! Test: `tests/forms.rs`.
-
 pub mod fields;
 pub mod settings;
 pub mod sign_up;
@@ -19,7 +10,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "forms",
     title: "Forms",

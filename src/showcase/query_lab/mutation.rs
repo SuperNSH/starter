@@ -1,6 +1,3 @@
-//! Writes and the cache: an optimistic add that rolls back when the server
-//! refuses, and details prefetched on hover or press, then invalidated.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 use nsh_query::{
@@ -15,18 +12,15 @@ use super::parts::{
 use crate::store::locale;
 use crate::ui;
 
-/// The optimistic mutation's card.
 pub fn mutation_card() -> impl IntoElement {
     let todos: Query<Vec<Todo>, LabError> =
         use_query_with(key(["todos"]), parts::options(), |_| api::todos());
     let draft = signal(String::new());
     let fail = signal(false);
-    // The server's refusal, shown after the translated "Rolled back" line.
     let rolled_back = signal(None::<String>);
     let add = use_mutation_with_context(
         MutationOptions::new()
             .on_mutate(move |title: &String| {
-                // The row shows at once; `set_data` keeps the list before it.
                 let mut next = todos.data().unwrap_or_default();
                 next.push(Todo {
                     id: 0,
@@ -66,14 +60,11 @@ pub fn mutation_card() -> impl IntoElement {
             .flex_row()
             .items_center()
             .gap_2()
-            .child(
-                // Rebuilt when the language changes, for its placeholder.
-                view().flex_1().child(dynamic(move || {
-                    ui::field::text_field(draft, tr("query_lab.mutation.placeholder"))
-                        .label("New todo")
-                        .on_submit(move |_: &str| submit())
-                })),
-            )
+            .child(view().flex_1().child(dynamic(move || {
+                ui::field::text_field(draft, tr("query_lab.mutation.placeholder"))
+                    .label("New todo")
+                    .on_submit(move |_: &str| submit())
+            })))
             .child(action(
                 locale::text("query_lab.mutation.add"),
                 "Add todo",
@@ -129,17 +120,14 @@ pub fn mutation_card() -> impl IntoElement {
     )]))
 }
 
-/// The detail key of item `id`.
 fn detail_key(id: u32) -> nsh_query::QueryKey {
     key(["detail", &id.to_string()])
 }
 
-/// Loads item `id`'s details into the cache, unless they are fresh.
 fn prefetch(id: u32) {
     query_client().prefetch(detail_key(id), parts::options(), move |_| api::detail(id));
 }
 
-/// The prefetch and invalidation card.
 pub fn prefetch_card(clock: Clock) -> impl IntoElement {
     let selected = signal(None::<u32>);
     let server = api::server();

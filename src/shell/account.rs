@@ -1,12 +1,6 @@
-//! The account menu at the trailing end of the desktop shell's toolbar: a
-//! round button with the signed-in user's initial, opening a menu with who
-//! that is, Settings and Sign out; signed out, an empty circle offering
-//! Sign in.
-
 use nsh_base::{button as base_button, menu, theme};
 use nsh_core::prelude::*;
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::{
@@ -17,10 +11,8 @@ use crate::{
     ui::popups::{menu_divider, menu_entry, popup_backdrop, popup_surface},
 };
 
-/// The trigger's diameter, in points.
 const SIZE: f32 = 26.0;
 
-/// The first letter of `name`, upper case: what the avatar shows.
 pub fn initial(name: &str) -> String {
     name.chars()
         .find(|c| c.is_alphanumeric())
@@ -28,7 +20,6 @@ pub fn initial(name: &str) -> String {
         .unwrap_or_default()
 }
 
-/// The account menu; it is made again when the session changes.
 pub fn account_menu() -> impl IntoElement {
     view()
         .test_id("account-menu")
@@ -64,7 +55,6 @@ fn signed_in(user: AuthUser) -> AnyElement {
                 nav::open(Route::Settings)
             })
             .into_element(),
-            // Through `commands`: the token's removal must outlive the menu.
             menu_entry(locale::text("shell.command.sign_out"), || {
                 commands::run("action:sign_out")
             })
@@ -86,8 +76,6 @@ fn signed_out() -> AnyElement {
     )
 }
 
-/// The round trigger, labelled `label` for screen readers, and its menu
-/// under it, aligned to its trailing edge.
 fn shell_menu(label: &str, initial: String, items: Vec<AnyElement>) -> AnyElement {
     menu()
         .offset(px(4.0))

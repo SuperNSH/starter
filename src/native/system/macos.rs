@@ -1,7 +1,3 @@
-//! macOS: IOKit's power sources, CoreAudio's default output device,
-//! CoreWLAN's interface, `NSProcessInfo`'s low power mode and the private
-//! DisplayServices' brightness ([`super::display`]).
-
 use std::ffi::c_void;
 
 use nsh_platform_macos::objc2::{
@@ -43,7 +39,6 @@ pub(super) fn write(write: Write) -> Result<(), String> {
             let wifi = wifi_interface().ok_or("This Mac has no Wi-Fi interface")?;
             let mut error: *mut AnyObject = std::ptr::null_mut();
             // SAFETY: CWInterface's `setPower:error:`, with an out pointer
-            // for the NSError it may give back (autoreleased).
             let done: Bool = unsafe { msg_send![&*wifi, setPower: on, error: &mut error] };
             if done.as_bool() {
                 Ok(())
@@ -63,8 +58,6 @@ pub(super) fn why_not(value: Value) -> &'static str {
         Value::LowPower => "Low power mode needs macOS 12",
     }
 }
-
-// ---- IOKit power sources ----
 
 fn battery() -> Option<Battery> {
     let blob = IOPSCopyPowerSourcesInfo()?;
@@ -106,8 +99,6 @@ fn battery() -> Option<Battery> {
     })
 }
 
-// ---- CoreAudio ----
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct Address {
@@ -133,8 +124,6 @@ const MAIN: u32 = 0;
 const GLOBAL: u32 = four(b"glob");
 const OUTPUT: u32 = four(b"outp");
 const DEFAULT_OUTPUT: u32 = four(b"dOut");
-/// `kAudioHardwareServiceDeviceProperty_VirtualMainVolume`: the one
-/// volume the menu bar slider moves, over every channel.
 const VIRTUAL_MAIN: u32 = four(b"vmvc");
 const SCALAR: u32 = four(b"volm");
 const MUTE: u32 = four(b"mute");
@@ -161,12 +150,10 @@ unsafe extern "C" {
     ) -> i32;
 }
 
-/// A plain value property (a u32 or an f32).
 fn get<T: Copy + Default>(object: u32, address: Address) -> Option<T> {
     let mut value = T::default();
     let mut size = std::mem::size_of::<T>() as u32;
     // SAFETY: CoreAudio's documented calls, writing at most `size` bytes
-    // into a `T` on the stack.
     let status = unsafe {
         if AudioObjectHasProperty(object, &address) == 0 {
             return None;
@@ -186,7 +173,6 @@ fn get<T: Copy + Default>(object: u32, address: Address) -> Option<T> {
 fn set<T: Copy>(object: u32, address: Address, value: T) -> Option<()> {
     let mut settable = 0_u8;
     // SAFETY: CoreAudio's documented calls, reading `size_of::<T>()`
-    // bytes from `value`.
     let status = unsafe {
         if AudioObjectHasProperty(object, &address) == 0
             || AudioObjectIsPropertySettable(object, &address, &mut settable) != 0
@@ -210,8 +196,6 @@ fn output_device() -> Option<u32> {
     get::<u32>(SYSTEM_OBJECT, address(DEFAULT_OUTPUT, GLOBAL, MAIN)).filter(|d| *d != 0)
 }
 
-/// Where the device keeps its volume: the virtual main, the main scalar,
-/// or the first channel's.
 const VOLUMES: [Address; 3] = [
     address(VIRTUAL_MAIN, OUTPUT, MAIN),
     address(SCALAR, OUTPUT, MAIN),
@@ -240,13 +224,10 @@ fn set_volume(level: f32) -> Result<(), String> {
     {
         return Ok(());
     }
-    // A device with no main volume: each stereo channel.
     set(device, address(SCALAR, OUTPUT, 1), level)
         .and(set(device, address(SCALAR, OUTPUT, 2), level))
         .ok_or_else(|| "The output device's volume cannot be set".to_owned())
 }
-
-// ---- CoreWLAN and NSProcessInfo ----
 
 #[link(name = "CoreWLAN", kind = "framework")]
 unsafe extern "C" {}
@@ -254,8 +235,6 @@ unsafe extern "C" {}
 fn wifi_interface() -> Option<Retained<AnyObject>> {
     let client = AnyClass::get(c"CWWiFiClient")?;
     // SAFETY: CWWiFiClient's `sharedWiFiClient` and `interface`; reading
-    // the power state needs no Location permission (the network's name
-    // would).
     unsafe {
         let shared: Option<Retained<AnyObject>> = msg_send![client, sharedWiFiClient];
         msg_send![&*shared?, interface]
@@ -265,7 +244,6 @@ fn wifi_interface() -> Option<Retained<AnyObject>> {
 fn low_power() -> Option<bool> {
     let info = AnyClass::get(c"NSProcessInfo")?;
     // SAFETY: NSProcessInfo's `processInfo`; `isLowPowerModeEnabled` is
-    // asked only where it answers (macOS 12).
     unsafe {
         let info: Retained<AnyObject> = msg_send![info, processInfo];
         if !info

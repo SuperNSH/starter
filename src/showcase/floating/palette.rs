@@ -1,6 +1,3 @@
-//! A palette's frame: the title bar it is dragged by, its collapse, close
-//! and pop-out buttons, and the window a popped-out palette lives in.
-
 use nsh_base::theme;
 use nsh_core::{
     TouchEvent, TouchPhase,
@@ -26,7 +23,6 @@ const POP_OUT: &str = lucide!(
     r#"<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>"#
 );
 
-/// What screen readers hear for a palette's buttons (names are static).
 struct Names {
     collapse: &'static str,
     expand: &'static str,
@@ -57,11 +53,7 @@ fn names(id: PaletteId) -> Names {
     }
 }
 
-/// The title bar's drag handle: a press brings the palette to the front, a
-/// drag moves it (clamped to the workspace), the release snaps it to an
-/// edge it is near and saves the layout.
 fn handle(f: Floating, id: PaletteId) -> impl IntoElement {
-    // Where the palette sat when the drag began.
     let origin = stored(None::<Pos>);
     let settle = move || {
         if origin.replace(None).is_none() {
@@ -114,8 +106,6 @@ fn handle(f: Floating, id: PaletteId) -> impl IntoElement {
         )
 }
 
-/// The title bar: the handle, then the buttons (outside the handle, so a
-/// press on them is not a drag).
 fn title_bar(f: Floating, id: PaletteId) -> impl IntoElement {
     let n = names(id);
     let collapsed = move || f.layout.with(|l| l.get(id).collapsed);
@@ -141,8 +131,6 @@ fn title_bar(f: Floating, id: PaletteId) -> impl IntoElement {
         }))
 }
 
-/// A floating palette in the workspace, placed from the layout, stacked by
-/// its place in the order; a press anywhere on it brings it to the front.
 pub(crate) fn floating_palette(f: Floating, id: PaletteId) -> impl IntoElement {
     let at = move || {
         let area = f.area.get();
@@ -176,9 +164,6 @@ pub(crate) fn floating_palette(f: Floating, id: PaletteId) -> impl IntoElement {
         ))
 }
 
-/// The palette as a window of its own on the desktops: a floating panel
-/// above the app's windows, open while popped out; closing it puts the
-/// palette back in the workspace.
 pub(crate) fn popped_window(f: Floating, id: PaletteId) -> impl IntoElement {
     let attributes = move || {
         let mut a = WindowAttributes::default();
@@ -198,7 +183,6 @@ pub(crate) fn popped_window(f: Floating, id: PaletteId) -> impl IntoElement {
     desktop_window()
         .id(format!("floating-{}", id.slug()))
         .kind(WindowKind::Panel)
-        // The system draws the title once, in the language at opening.
         .title(tr(id.title_key()))
         .default_size(size(px(body.w + 24.0), px(body.h + 24.0)))
         .attributes(attributes)
@@ -218,9 +202,6 @@ pub(crate) fn popped_window(f: Floating, id: PaletteId) -> impl IntoElement {
         })
 }
 
-/// The popped-out windows' switches: click-through
-/// (`NSWindow.ignoresMouseEvents`, `WS_EX_TRANSPARENT`) and above every
-/// app's windows, applied live to the open ones.
 pub(crate) fn window_switches(f: Floating) -> impl IntoElement {
     let state = move || {
         let through = tr(if f.click_through.get() {

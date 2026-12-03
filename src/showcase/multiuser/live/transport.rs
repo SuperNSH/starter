@@ -1,33 +1,18 @@
-//! The Live mode's socket seam. NSH 0.8.0 runs its WebSocket client
-//! (`nsh-core`'s `websocket` module) for JS apps only; a Rust app gets its
-//! capability check (`Access::allows_websocket`) and event types, so the
-//! default link speaks them over `tungstenite` on a thread of its own, or
-//! through the browser's WebSocket on the web (`browser.rs`).
-//! Tests give the process a connector of their own instead.
-
 use std::sync::{Arc, OnceLock};
 
 use nsh_core::websocket::{WebSocketData, WebSocketEvent};
 
-/// One open (or opening) socket. The page polls it on its tick; dropping
-/// it closes the socket.
 pub trait Link {
-    /// Queues a text message; a failure surfaces as an event.
     fn send(&mut self, text: String);
-    /// The events since the last poll, in order.
     fn poll(&mut self) -> Vec<WebSocketEvent>;
 }
 
-/// What makes links: the platform's sockets, or a test's.
 pub trait Connector: Send + Sync {
     fn connect(&self, url: &str) -> Result<Box<dyn Link>, String>;
 }
 
-/// A connector every engine in this process uses instead of the platform's.
 static PROCESS_CONNECTOR: OnceLock<Arc<dyn Connector>> = OnceLock::new();
 
-/// Routes every Live connection of this process to `connector` (first
-/// call wins).
 pub fn use_connector_for_process(connector: Arc<dyn Connector>) {
     let _ = PROCESS_CONNECTOR.set(connector);
 }
@@ -39,8 +24,6 @@ pub(super) fn connector() -> Arc<dyn Connector> {
         .unwrap_or_else(|| Arc::new(Native))
 }
 
-/// The engine's verdict on `url` under `nsh.json`'s `capabilities.network`,
-/// as NSH's own WebSocket checks it. Off an engine's thread nothing applies.
 pub(super) fn granted(url: &str) -> Result<(), String> {
     match nsh_core::element::access() {
         Some(access) if !access.allows_websocket(url) => Err(format!(
@@ -50,7 +33,6 @@ pub(super) fn granted(url: &str) -> Result<(), String> {
     }
 }
 
-/// The text of a message, if it is one.
 pub(super) fn text_of(event: &WebSocketEvent) -> Option<&str> {
     match event {
         WebSocketEvent::Message(WebSocketData::Text(text)) => Some(text),
@@ -86,7 +68,6 @@ mod native {
 
     use super::Link;
 
-    /// How long a read waits before the thread looks at its outbox again.
     const READ_SLICE: Duration = Duration::from_millis(20);
 
     struct NativeLink {
@@ -129,8 +110,6 @@ mod native {
         Ok(Box::new(NativeLink { outbox, events }))
     }
 
-    /// The socket's life on its thread: it ends when the socket does or
-    /// when the link is dropped (its outbox disconnects).
     fn run(url: &str, out_rx: &Receiver<String>, events: &Sender<WebSocketEvent>) {
         let emit = |e: WebSocketEvent| events.send(e).is_ok();
         let mut socket = match tungstenite::connect(url) {

@@ -1,6 +1,3 @@
-//! The query devtools: the keys this feature loaded with their status,
-//! freshness and cached data, and the fake API's switches at run time.
-
 use nsh_base::{switch, theme};
 use nsh_core::prelude::*;
 use nsh_query::{QueryKey, query_client};
@@ -10,9 +7,6 @@ use super::{DETAIL_TTL_MS, QueryInfo};
 use crate::services::fake_api::{self, ApiError, Comment, Post};
 use crate::store::locale;
 
-/// One choice of a three-way switch row; `kind` names the switch it acts on.
-/// `label` is its name for screen readers, and what it shows unless `shown`
-/// names a string to show instead (units such as "100 ms" stay as they are).
 fn choice(
     kind: &'static str,
     label: &'static str,
@@ -27,7 +21,6 @@ fn choice(
     })
 }
 
-/// Applies the choice's value to the switch the name selects.
 fn name_press(name: &'static str, value: u64) {
     match name {
         "latency" => fake_api::set_latency(value),
@@ -36,7 +29,6 @@ fn name_press(name: &'static str, value: u64) {
     }
 }
 
-/// The offline switch: a styled `nsh/base` switch, its parts the app's.
 fn offline_switch() -> impl IntoElement {
     let api = fake_api::fake_api();
     switch()
@@ -61,7 +53,6 @@ fn offline_switch() -> impl IntoElement {
         })
 }
 
-/// One switch row: its label, why it is here, and the control.
 fn switch_row(
     label: &'static str,
     note: &'static str,
@@ -90,7 +81,6 @@ fn switch_row(
         .child(control)
 }
 
-/// The fake API's switches: latency, failures, offline, and the counters.
 fn api_section() -> impl IntoElement {
     let api = fake_api::fake_api();
     view()
@@ -157,7 +147,6 @@ fn api_section() -> impl IntoElement {
         )
 }
 
-/// What the cache holds for `key`, when this devtools page can read it.
 fn cached_note(key: &QueryKey) -> Option<String> {
     let client = query_client();
     match key.first_segment() {
@@ -171,11 +160,7 @@ fn cached_note(key: &QueryKey) -> Option<String> {
     }
 }
 
-/// One cache entry: the key, its last status, its freshness and its data.
 fn entry_row(info: ReadSignal<QueryInfo>) -> impl IntoElement {
-    // Both ends read the engine's clock (`nsh_core::time::unix_ms`), the
-    // same source the queries' own timestamps and the manual test clock
-    // use, so the age and the TTL verdict agree with the queries.
     let age_s = move || {
         let updated = info.with(|info| info.updated_ms);
         (nsh_core::time::unix_ms() as u64).saturating_sub(updated) / 1000
@@ -232,8 +217,6 @@ fn entry_row(info: ReadSignal<QueryInfo>) -> impl IntoElement {
         )
         .child(
             text(move || {
-                // Only the detail queries carry the TTL; the feed is not
-                // cached, so it gets an age but no freshness verdict.
                 let judged = info.with(|info| info.key.first_segment() == "post");
                 locale::app_locale();
                 let ago = t!("data.devtools.ago", s = age_s()).to_string();
@@ -253,7 +236,6 @@ fn entry_row(info: ReadSignal<QueryInfo>) -> impl IntoElement {
         )
 }
 
-/// The cache entries this feature loaded, from the query log.
 fn cache_section() -> impl IntoElement {
     let log = super::query_log();
     view()
@@ -286,8 +268,6 @@ fn cache_section() -> impl IntoElement {
         ))
 }
 
-/// The query devtools page: one scroll as the page's root, so the iOS
-/// header's large title and soft edge follow it as on every page.
 pub fn devtools_page() -> impl IntoElement {
     crate::ui::layout::page_scroll(0.0).child(
         crate::ui::layout::page_body()

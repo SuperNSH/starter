@@ -1,12 +1,7 @@
-//! The Live mode's wire format: one JSON object per WebSocket text
-//! message, as `tools/collab-server` relays it. Ops travel in the model's
-//! own serde encoding, which the server stores without reading.
-
 use serde::{Deserialize, Serialize};
 
 use super::super::model::Op;
 
-/// One person in the room: their app instance's site, in hex, is the id.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct Peer {
     pub id: String,
@@ -14,29 +9,18 @@ pub struct Peer {
     pub color: u8,
 }
 
-/// What the app sends.
 #[derive(Clone, PartialEq, Debug, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ToServer<'a> {
-    Join {
-        peer: &'a Peer,
-    },
-    Op {
-        op: &'a Op,
-    },
-    Cursor {
-        x: f32,
-        y: f32,
-    },
-    /// Asks for a pong, so a half-open socket is noticed.
+    Join { peer: &'a Peer },
+    Op { op: &'a Op },
+    Cursor { x: f32, y: f32 },
     Ping,
 }
 
-/// What the server sends. Anything it adds later is skipped, not fatal.
 #[derive(Clone, PartialEq, Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum FromServer {
-    /// The answer to a join: who is here and the room's whole op log.
     Welcome {
         peers: Vec<Peer>,
         #[serde(deserialize_with = "good_ops")]
@@ -60,8 +44,6 @@ pub enum FromServer {
     Pong,
 }
 
-/// The log's ops one at a time: one this app cannot read is skipped, so it
-/// cannot keep every later joiner out of the room.
 fn good_ops<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Op>, D::Error> {
     let raw = Vec::<serde_json::Value>::deserialize(d)?;
     Ok(raw
@@ -74,7 +56,6 @@ pub fn encode(msg: &ToServer) -> String {
     serde_json::to_string(msg).expect("the wire types serialize")
 }
 
-/// A message from the server; `None` for one this app does not know.
 pub fn decode(text: &str) -> Option<FromServer> {
     serde_json::from_str(text).ok()
 }

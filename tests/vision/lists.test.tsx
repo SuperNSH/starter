@@ -1,10 +1,5 @@
-// The lists page, captured for the vision pass: every view of the demo
-// switcher, in light and dark, at phone and desktop width. Screenshots
-// need a real target: `nsh test vision/lists.test.tsx --target macos`
-// (the shell's `Lists` entry opens the page).
 import { open, test } from "nsh/test";
 
-// Each view's switcher chip (test id) and a text only that view shows.
 const VIEWS: [string, string, string][] = [
   ["orders", "Orders", "Recent orders"],
   ["quotes", "Quotes", "3000 rows, in table order. Titles sort."],
@@ -18,7 +13,6 @@ const VIEWS: [string, string, string][] = [
 
 async function capture(width: number, height: number, tag: string) {
   const app = await open("../..", { width, height, colorScheme: "light", clock: {} });
-  // The Home card and, on desktop, the sidebar row: both are the page.
   await app.press("id:page-lists >> nth=0");
   for (const scheme of ["light", "dark"] as const) {
     if (scheme === "dark") {

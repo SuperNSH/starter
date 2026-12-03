@@ -1,5 +1,3 @@
-//! The canvas page's layout.
-
 use super::{
     bezier, canvas_image, canvas_text, charts, collab, media, node_graph, particles, shader,
     shape_edit, simulation, sketch, svg, web, world,
@@ -9,8 +7,6 @@ use crate::ui;
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
-/// The colors a canvas paints with, resolved for the appearance now. Read
-/// it inside a canvas's binding so a change of appearance redraws it.
 #[derive(Clone, Copy)]
 pub(crate) struct Palette {
     pub background: Hsla,
@@ -33,15 +29,11 @@ impl Palette {
     }
 }
 
-/// The `series`-th chart token, as a style color: swatch fills and legend
-/// entries share it with the marks.
 pub(crate) fn series_tint(series: usize) -> AdaptiveColor {
     let t = theme();
     [t.chart_1, t.chart_2, t.chart_3][series % 3]
 }
 
-/// A section: the ui section header over a card around one demo's body,
-/// with the demo's elements as its subtitle (the pages' shared shape).
 pub(crate) fn section(
     title: impl IntoReactive<SharedString>,
     subtitle: impl IntoReactive<SharedString>,
@@ -67,8 +59,6 @@ pub(crate) fn section(
     )
 }
 
-/// A quiet caption bound to its state. The id rides a wrapper view: the
-/// ui text is opaque, so a `test_id` cannot land on it.
 pub(crate) fn caption(
     id: &'static str,
     content: impl IntoReactive<SharedString>,
@@ -76,9 +66,6 @@ pub(crate) fn caption(
     view().test_id(id).child(ui::text::muted(content))
 }
 
-/// A small press control for Undo, Clear and the like: the ui outline
-/// button, small. The label is reactive, so toggles read the state they
-/// flip; returns the base element so callers can hang a `test_id` on it.
 pub(crate) fn tool_button(
     label: impl IntoReactive<SharedString>,
     disabled: impl IntoReactive<bool>,
@@ -94,7 +81,6 @@ pub(crate) fn tool_button(
     )
 }
 
-/// The canvas and graphics page, one section per element it covers.
 pub fn canvas_page() -> impl IntoElement {
     view().flex_1().bg(move || theme().background).child(
         crate::ui::layout::page_scroll(0.0).child(

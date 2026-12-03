@@ -1,6 +1,3 @@
-//! The composer: a multi-line draft (Return sends, Shift+Return breaks
-//! the line), Send or Stop, and the model picker.
-
 use nsh_base::{input, theme};
 use nsh_core::prelude::*;
 
@@ -13,7 +10,6 @@ use crate::ui::{
     text,
 };
 
-/// The composer under the messages.
 pub fn composer(chat: Chat) -> impl IntoElement {
     let streaming = move || chat.busy.get().is_some();
     let empty = move || chat.draft.with(|d| d.trim().is_empty());

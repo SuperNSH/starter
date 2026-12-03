@@ -1,10 +1,3 @@
-//! Music: an album library with generated covers, album tracks, a
-//! reorderable playlist, an Up next queue and a now-playing bar over an
-//! engine on the app clock that plays each album's synthesized loop
-//! through the speakers where sound plays.
-//!
-//! Test: `tests/music.rs`.
-
 mod covers;
 mod model;
 mod output;
@@ -21,7 +14,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "music",
     title: "Music",

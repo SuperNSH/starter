@@ -1,24 +1,13 @@
-//! The dock area: a workspace of dockable, tabbed panels. The app owns
-//! the layout; the area's tabs and bars are styled here.
-
 use nsh_base::dock::{DockAreaLayout, DockPanel, DockTab, dock_area};
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
-/// One workspace panel: its key names it in the layout, its title names
-/// its tab, its content is drawn per placement.
 pub struct DockPanelSpec {
-    /// The panel's key in the layout.
     pub key: &'static str,
-    /// What its tab says.
     pub title: &'static str,
-    /// What the panel shows; made again when the panel moves, so state
-    /// that must survive belongs to the caller.
     pub content: SharedString,
 }
 
-/// A dock area over `panels`, its layout in the app's hands (`layout`
-/// holds what `on_layout_change` reported, saved with settings).
 pub fn dock_workspace(
     panels: Vec<DockPanelSpec>,
     layout: Signal<DockAreaLayout>,
@@ -41,7 +30,6 @@ pub fn dock_workspace(
              text-muted-foreground hover:text-foreground selected:bg-card \
              selected:text-foreground selected:font-medium",
         )
-        // The drag boundary is a hairline; the thumb appears on hover.
         .handle_class("w-1 bg-border group-hover:bg-ring group-active:bg-ring")
         .handle_thumb_class(
             "h-8 w-1 rounded-full bg-muted-foreground opacity-0 group-hover:opacity-60 \
@@ -54,8 +42,6 @@ pub fn dock_workspace(
                 .find(|(k, _)| *k == key)
                 .map(|(_, title)| title.clone())
                 .unwrap_or_else(|| key.clone());
-            // The displayed tab lifts onto the card: an active fill
-            // behind the text, which `tab_class` states also carry.
             let active = tab.active;
             view()
                 .px_3()

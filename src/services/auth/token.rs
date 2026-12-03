@@ -1,23 +1,16 @@
-//! What a sign-in gives: a [`TokenSet`] whose values are [`SecretString`]s,
-//! which never print and are wiped when dropped.
-
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use zeroize::Zeroize;
 
 use super::ProviderId;
 
-/// A string that never prints (`Debug` shows `[redacted]`) and is zeroed on
-/// drop. Serde writes it plainly: only the secret store ever holds that.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct SecretString(String);
 
 impl SecretString {
-    /// Wraps `value`.
     pub fn new(value: impl Into<String>) -> Self {
         Self(value.into())
     }
 
-    /// The secret itself, for the wire or the secret store only.
     pub fn expose(&self) -> &str {
         &self.0
     }
@@ -47,36 +40,26 @@ impl<'de> Deserialize<'de> for SecretString {
     }
 }
 
-/// A provider's tokens. `expires_at` is the access token's end in Unix
-/// seconds on the engine's clock; `None` when the provider gave none.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TokenSet {
-    /// Who issued them, so a relaunch knows whom to ask.
     pub provider: ProviderId,
-    /// The bearer token for API calls.
     pub access: SecretString,
-    /// Trades for a new access token, when the provider gave one.
     pub refresh: Option<SecretString>,
-    /// The OpenID Connect ID token, when the provider gave one.
     #[serde(default)]
     pub id_token: Option<SecretString>,
-    /// When `access` stops working.
     pub expires_at: Option<i64>,
 }
 
 impl TokenSet {
-    /// Whether `access` ends within `margin` seconds of `now`.
     pub fn needs_refresh(&self, now: i64, margin: i64) -> bool {
         self.expires_at
             .is_some_and(|end| now.saturating_add(margin) >= end)
     }
 
-    /// The set as the secret store keeps it.
     pub fn to_json(&self) -> String {
         serde_json::to_string(self).expect("a token set always serializes")
     }
 
-    /// The set the secret store kept, `None` when it is not one.
     pub fn from_json(raw: &str) -> Option<Self> {
         serde_json::from_str(raw).ok()
     }
@@ -96,7 +79,6 @@ mod tests {
         }
     }
 
-    // Break seen: `Debug` derived on `SecretString` printed the value.
     #[test]
     fn debug_never_prints_a_token() {
         let printed = format!("{:?}", set(Some(10)));
@@ -105,7 +87,6 @@ mod tests {
         assert!(printed.contains("[redacted]"));
     }
 
-    // Break seen: `>` in place of `>=` left a token at its end unrefreshed.
     #[test]
     fn refresh_is_due_inside_the_margin() {
         let tokens = set(Some(1_000));

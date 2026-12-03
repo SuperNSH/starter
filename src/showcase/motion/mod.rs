@@ -1,13 +1,3 @@
-//! Motion and gestures: motions, transitions, layout animations, springs,
-//! swipe rows, drag and drop, pinch and rotate, the scroll-linked header
-//! on `diff_clamp`, `pan_activation`, reduced-motion paths.
-//!
-//! Every section is one demo of a tool from the animation and gesture
-//! guides, run natively (no signal is written per frame to animate). The
-//! look is `crate::ui`'s; only the gesture surfaces draw their own views.
-//!
-//! Test: `tests/motion.rs`.
-
 mod composite;
 mod drag_drop;
 mod header;
@@ -28,7 +18,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "motion",
     title: "Motion",

@@ -1,8 +1,3 @@
-//! Real HTTP: a query that GETs a public endpoint through the app's HTTP
-//! seam (`services::http`, under `capabilities.network`), showing the
-//! answer's status, size and the head of its JSON, pretty-printed; a status
-//! the server fails with is the query's error.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 use nsh_query::{Query, QueryStatus, RetryPolicy, use_query_manual_opts};
@@ -11,8 +6,6 @@ use super::api::LabError;
 use super::parts::{self, action, actions, key, lab_card, note, readout, status_badge, tf, tr};
 use crate::services::http;
 
-/// The endpoints the card fetches: its button (a method and a format,
-/// untranslated), the button's name, the URL.
 const ENDPOINTS: [(&str, &str, &str); 3] = [
     ("GET JSON", "Fetch JSON", "https://httpbin.org/json"),
     ("GET UUID", "Fetch a UUID", "https://httpbin.org/uuid"),
@@ -23,20 +16,16 @@ const ENDPOINTS: [(&str, &str, &str); 3] = [
     ),
 ];
 
-/// How many lines of the pretty-printed body the card shows.
 const PREVIEW_LINES: usize = 8;
 
-/// One answer, as the card shows it.
 #[derive(Clone, Debug, PartialEq)]
 struct Fetched {
     url: String,
     status: u16,
     bytes: usize,
-    /// The body's first lines, pretty-printed when it is JSON.
     preview: String,
 }
 
-/// The head of `body`: pretty JSON when it parses, else its text.
 fn preview(body: &[u8]) -> String {
     let text = match serde_json::from_slice::<serde_json::Value>(body) {
         Ok(json) => serde_json::to_string_pretty(&json).unwrap_or_default(),
@@ -49,7 +38,6 @@ fn preview(body: &[u8]) -> String {
     lines.join("\n")
 }
 
-/// GETs `url`; no answer, or one outside 2xx, is the query's error.
 async fn fetch(url: String) -> Result<Fetched, LabError> {
     let response = http::client()
         .get(&url)
@@ -66,10 +54,8 @@ async fn fetch(url: String) -> Result<Fetched, LabError> {
     })
 }
 
-/// The HTTP card.
 pub fn http_card() -> impl IntoElement {
     let url = signal(ENDPOINTS[0].2.to_owned());
-    // A real server answers once: no retries, so a failure shows at once.
     let query: Query<Fetched, LabError> = use_query_manual_opts(
         key(["http"]),
         parts::options().retry(RetryPolicy::no_retries()),

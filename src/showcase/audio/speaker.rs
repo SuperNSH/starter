@@ -1,11 +1,3 @@
-//! The clip through the speakers, kept in step with the [`Transport`]
-//! signal. The bundled clip (the same voice the waveform draws,
-//! `assets/music/voice-clip.wav`) streams through an `AudioPlayer` whose
-//! reported position moves the playhead. An opened file has no URL a
-//! player reads, so it plays as WAV pieces of its samples loaded as
-//! `Sound`s (the engine caps a sound at 5 s), the next loaded ahead.
-//! Where nothing plays sound the app clock alone moves the playhead.
-
 use std::{
     cell::RefCell,
     rc::Rc,
@@ -19,21 +11,14 @@ use nsh_core::prelude::*;
 use super::decode::wav;
 use super::transport::Transport;
 
-/// The bundled clip, as the player loads it.
 pub const CLIP: &str = "music/voice-clip.wav";
-/// The clip's samples a second and length: the bundled file's.
 pub const RATE: u32 = 8_000;
 pub const SECONDS: f32 = 6.0;
 
-/// How far a report may sit from the target of a seek and still be the
-/// seek's own, in seconds; earlier reports are stale.
 const SEEK_SLOP: f64 = 0.3;
-/// An opened file's pieces, in seconds, under the engine's 5 s sound cap.
 const PIECE: f64 = 4.5;
-/// How long before a piece ends the next one loads.
 const LEAD: f64 = 1.0;
 
-/// What the speaker plays; `id` changes with every file opened.
 #[derive(Clone)]
 pub enum Track {
     Bundled,
@@ -60,7 +45,6 @@ struct Want {
     position: f64,
 }
 
-/// One piece of an opened file: its span and, once loaded, its sound.
 struct Piece {
     load: u32,
     start: f64,
@@ -68,7 +52,6 @@ struct Piece {
     sound: Option<Sound>,
 }
 
-/// A piece to load: its WAV bytes and the number its answer comes back to.
 struct Load {
     load: u32,
     bytes: Vec<u8>,
@@ -78,13 +61,10 @@ struct Load {
 struct Speaker {
     track: u32,
     player: Option<AudioPlayer>,
-    /// The event task's, woken when the player opens.
     waker: Option<Waker>,
-    /// It failed, or nothing plays sound here.
     off: bool,
     applied: Want,
     seeking: Option<f64>,
-    /// An opened file's samples and rate.
     opened: Option<(Rc<[f32]>, u32)>,
     piece: Option<Piece>,
     next: Option<Piece>,
@@ -142,7 +122,6 @@ impl Speaker {
         self.applied = want;
     }
 
-    /// A piece from `start`, as WAV bytes to load.
     fn piece(&mut self, start: f64) -> (Piece, Load) {
         let (samples, rate) = self.opened.clone().unwrap_or_else(|| (Rc::from([]), 1));
         let at = |t: f64| ((t * f64::from(rate)) as usize).min(samples.len());
@@ -209,7 +188,6 @@ impl Speaker {
         None
     }
 
-    /// A piece's sound arrived: the playing piece's starts at once.
     fn loaded(&mut self, load: u32, sound: Result<Sound, AudioFailure>) {
         let sound = match sound {
             Ok(sound) => sound,
@@ -229,7 +207,6 @@ impl Speaker {
         }
     }
 
-    /// Whether `event` moves the playhead, and to where (`None`: the end).
     fn on_event(&mut self, event: AudioEvent) -> Option<Option<f64>> {
         match event {
             AudioEvent::Failed { error, message } => {
@@ -254,7 +231,6 @@ impl Speaker {
     }
 }
 
-/// Plays `track` as `t` says for as long as the calling component lives.
 pub fn attach(t: Signal<Transport>, track: impl Fn() -> Track + 'static) {
     let speaker = Rc::new(RefCell::new(Speaker::default()));
     effect({
@@ -298,7 +274,6 @@ pub fn attach(t: Signal<Transport>, track: impl Fn() -> Track + 'static) {
                 }
             })
             .await;
-            // Released before the playhead moves: its effect borrows it.
             let moved = events.borrow_mut().on_event(event);
             match moved {
                 Some(Some(at)) => t.update(|t| t.follow(at)),
@@ -343,7 +318,6 @@ mod tests {
         assert!(worst.is_some_and(|w| w <= 2), "{worst:?}");
     }
 
-    /// Rewrites `assets/music/voice-clip.wav` from the voice.
     #[test]
     #[ignore = "writes the committed asset"]
     fn rewrite_clip_asset() {

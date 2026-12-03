@@ -1,30 +1,18 @@
-//! The whole simulated session: one replica per peer, the network between
-//! them, the demo peers, the local user's tools, undo stack and op log,
-//! and the conflict demo. Plain data, advanced one tick at a time on the
-//! app clock, so a test can drive it exactly.
-
 use super::live::LinkState;
 use super::model::{Change, Field, Kind, ObjId, Op, Outcome, PeerId, Replica, Rng, Shape, Stamp};
 use super::net::{ME, Network, Packet, Payload};
 use super::peers::Bot;
 
-/// One step of the session's clock.
 pub const TICK_MS: u64 = 100;
 
-/// The peers: the local user first; their color is the chart token of
-/// the same index.
 pub const NAMES: [&str; 4] = ["You", "Ada", "Ben", "Cy"];
 
-/// How long a peer counts as active after it last did something.
 const ACTIVE_FOR_MS: u64 = 5_000;
 
-/// Undo reaches back this many local ops.
 const UNDO_CAP: usize = 200;
 
-/// The op log keeps this many entries.
 const LOG_CAP: usize = 400;
 
-/// The local user's tools.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tool {
     Select,
@@ -50,8 +38,6 @@ impl Tool {
     ];
 }
 
-/// An op as the local replica merged it, with its author's name and
-/// color (a remote person's, in Live mode).
 #[derive(Clone, PartialEq, Debug)]
 pub struct LogEntry {
     pub seq: u64,
@@ -62,7 +48,6 @@ pub struct LogEntry {
     pub outcome: Outcome,
 }
 
-/// The conflict demo: two peers' concurrent writes to one note's text.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Conflict {
     pub writes: [(PeerId, Stamp, String); 2],
@@ -70,7 +55,6 @@ pub struct Conflict {
 }
 
 impl Conflict {
-    /// The write every replica keeps: the later stamp.
     pub fn winner(&self) -> &(PeerId, Stamp, String) {
         let [a, b] = &self.writes;
         if a.1 > b.1 { a } else { b }
@@ -85,25 +69,19 @@ pub struct Session {
     pub bots: Vec<Bot>,
     pub live: bool,
     pub log: Vec<LogEntry>,
-    /// Each local op's object, its inverse, and the value it wrote.
     undo: Vec<(ObjId, Change, Field)>,
-    /// Why the last undo did nothing, until the next edit.
     pub notice: Option<String>,
     pub conflict: Option<Conflict>,
-    /// Each peer's cursor as the local user last heard of it.
     pub cursors: Vec<Option<(f32, f32)>>,
     last_active: Vec<Option<u64>>,
     pub follow: Option<PeerId>,
-    /// The world point at the board's center, and the zoom.
     pub camera: (f32, f32),
     pub zoom: f32,
     pub selected: Option<ObjId>,
     pub tool: Tool,
     pub(super) rng: Rng,
     seq: u64,
-    /// This app instance, in every stamp its replicas make.
     pub site: u32,
-    /// Every op the local replica merged, for the server's catch-up.
     history: Vec<Op>,
     pub link: LinkState,
 }
@@ -135,7 +113,6 @@ impl Session {
             history: Vec::new(),
             link: LinkState::new(site),
         };
-        // The seed is the same on every instance (site 0); later ops are not.
         session.seed_board();
         for r in &mut session.replicas {
             r.site = site;
@@ -143,7 +120,6 @@ impl Session {
         session
     }
 
-    /// A shared starting board every replica already holds.
     fn seed_board(&mut self) {
         let mut welcome = Shape::new(Kind::Note, (-200.0, -120.0), (140.0, 84.0), 0);
         welcome.text = "Welcome board".into();
@@ -175,7 +151,6 @@ impl Session {
         &self.replicas[ME as usize]
     }
 
-    /// Whether a peer did something lately, as the local user sees it.
     pub fn active(&self, peer: PeerId) -> bool {
         self.last_active[peer as usize].is_some_and(|last| self.now - last < ACTIVE_FOR_MS)
     }
@@ -188,19 +163,16 @@ impl Session {
         self.undo.len()
     }
 
-    /// Whether every replica holds the same board.
     pub fn agreed(&self) -> bool {
         let first = self.replicas[0].digest();
         self.replicas.iter().all(|r| r.digest() == first)
     }
 
-    /// How many replicas hold a board other than the local one.
     pub fn differing(&self) -> usize {
         let mine = self.me().digest();
         self.replicas.iter().filter(|r| r.digest() != mine).count()
     }
 
-    /// Whether every replica has merged the conflict demo's writes.
     pub fn conflict_settled(&self) -> bool {
         self.conflict.as_ref().is_some_and(|c| {
             self.replicas
@@ -209,8 +181,6 @@ impl Session {
         })
     }
 
-    /// A local edit: applied here, logged, sent to every peer, and its
-    /// inverse kept for undo.
     pub fn act(&mut self, obj: Option<ObjId>, change: Change) -> ObjId {
         let inverse = match obj {
             None => Some(Change::Set(Field::Deleted(true))),
@@ -232,13 +202,10 @@ impl Session {
         op.obj
     }
 
-    /// Undo of the last local op: its inverse as a new op, so the peers
-    /// undo it too; skipped when someone has written that field since.
     pub fn undo(&mut self) {
         let Some((obj, change, wrote)) = self.undo.pop() else {
             return;
         };
-        // Still current: the field holds what this op wrote, written here.
         let ours = |h: Stamp| h.peer == ME && h.site == self.site;
         let wrote = Change::Set(wrote);
         let current = self.me().inverse(obj, &wrote).as_ref() == Some(&wrote);
@@ -259,8 +226,6 @@ impl Session {
         self.share(op);
     }
 
-    /// An op made on this instance reached the local replica: Live mode
-    /// sends it to the server, now or once connected.
     fn share(&mut self, op: &Op) {
         self.history.push(op.clone());
         if self.link.wanted {
@@ -268,8 +233,6 @@ impl Session {
         }
     }
 
-    /// An op from another instance: merged here, logged under `who`, and
-    /// passed on to the demo peers' replicas.
     pub(super) fn receive_remote(&mut self, op: &Op, who: String, tint: u8) {
         let outcome = self.replicas[ME as usize].apply(op);
         if matches!(outcome, Outcome::Duplicate | Outcome::Refused) {
@@ -331,7 +294,6 @@ impl Session {
         }
     }
 
-    /// One tick: the peers act, the network delivers, the camera follows.
     pub fn tick(&mut self) {
         self.now += TICK_MS;
         if self.live {
@@ -359,8 +321,6 @@ impl Session {
                     self.last_active[packet.from as usize] = Some(self.now);
                     let what = describe(self.me(), &op);
                     self.record(&op, what, outcome);
-                    // The demo peers are this window's: their ops never
-                    // reach the live room.
                     self.forget_if_deleted(&op, outcome);
                 }
             }
@@ -372,8 +332,6 @@ impl Session {
         }
     }
 
-    /// Two peers write the same note's text before either hears of the
-    /// other; one also moves it and the other recolors it.
     pub fn run_conflict(&mut self) {
         let mut shape = Shape::new(Kind::Note, self.camera, (150.0, 84.0), 4);
         shape.pos = (self.camera.0 - 75.0, self.camera.1 - 42.0);
@@ -382,7 +340,6 @@ impl Session {
         let what = describe(self.me(), &create);
         self.record(&create, what, Outcome::Applied);
         self.share(&create);
-        // Already shared: every replica holds the note before the race.
         for r in self.replicas.iter_mut().skip(1) {
             r.apply(&create);
         }
@@ -407,8 +364,6 @@ impl Session {
     }
 }
 
-/// A stamp site for this instance: random, so two instances never mint
-/// the same object id; never 0, the shared seed's.
 #[cfg(not(target_arch = "wasm32"))]
 fn fresh_site() -> u32 {
     use std::hash::BuildHasher;
@@ -416,7 +371,6 @@ fn fresh_site() -> u32 {
     (random as u32).max(1)
 }
 
-/// The web has no process id (asking panics) and fixed hash keys.
 #[cfg(target_arch = "wasm32")]
 fn fresh_site() -> u32 {
     ((js_sys::Math::random() * f64::from(u32::MAX)) as u32).max(1)
@@ -429,7 +383,6 @@ fn create_pos(op: &Op) -> (f32, f32) {
     }
 }
 
-/// `name` with its article: "a note", "an ellipse".
 fn a(name: &str) -> String {
     let article = if name.starts_with(['a', 'e', 'i', 'o', 'u']) {
         "an"
@@ -439,7 +392,6 @@ fn a(name: &str) -> String {
     format!("{article} {name}")
 }
 
-/// What an op did, in the log's words.
 pub fn describe(replica: &Replica, op: &Op) -> String {
     let kind = a(replica.kind_of(op.obj).map_or("object", Kind::name));
     match &op.change {

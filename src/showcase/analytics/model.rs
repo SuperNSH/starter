@@ -1,18 +1,11 @@
-//! The analytics workspace's data: a seeded fixture of orders, the filters
-//! over it, and every figure the page shows (KPIs, series, the table's
-//! order), as plain functions of the two so tests need no engine.
-
 use chrono::{Days, NaiveDate};
 
 pub use super::format::{cents, delta_label, money, nice_ceiling, points_label, thousands};
 
-/// The regions an order ships to, in the order the page lists them.
 pub const REGIONS: [&str; 4] = ["North America", "Europe", "Asia Pacific", "Latin America"];
 
-/// The channels an order comes through, in the order the page lists them.
 pub const CHANNELS: [&str; 4] = ["Web", "Mobile", "Partner", "Retail"];
 
-/// The customers of the fixture.
 const CUSTOMERS: [&str; 16] = [
     "Acme Corp",
     "Birch & Co",
@@ -32,15 +25,12 @@ const CUSTOMERS: [&str; 16] = [
     "Pioneer Tools",
 ];
 
-/// How many days the fixture covers: the longest range and the one before it.
 const FIXTURE_DAYS: u32 = 180;
 
-/// The fixture's last day: the "today" every range ends on.
 pub fn today() -> NaiveDate {
     NaiveDate::from_ymd_opt(2026, 11, 26).expect("a valid date")
 }
 
-/// Where an order stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Status {
     Paid,
@@ -58,16 +48,12 @@ impl Status {
     }
 }
 
-/// One order of the fixture.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Order {
     pub id: u32,
-    /// Days before [`today`]: 0 is today.
     pub day: u32,
     pub customer: &'static str,
-    /// An index into [`REGIONS`].
     pub region: usize,
-    /// An index into [`CHANNELS`].
     pub channel: usize,
     pub cents: u64,
     pub status: Status,
@@ -87,7 +73,6 @@ impl Order {
     }
 }
 
-/// A small seeded generator (mulberry32): the same fixture on every run.
 fn seeded(seed: u32) -> impl FnMut() -> f64 {
     let mut s = seed;
     move || {
@@ -99,7 +84,6 @@ fn seeded(seed: u32) -> impl FnMut() -> f64 {
     }
 }
 
-/// The fixture: a slowly growing business with weekday peaks, newest first.
 pub fn fixture() -> Vec<Order> {
     let mut rand = seeded(2026);
     let mut orders = Vec::new();
@@ -130,7 +114,6 @@ pub fn fixture() -> Vec<Order> {
     orders
 }
 
-/// The date range the page looks at.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Range {
     D7,
@@ -151,7 +134,6 @@ impl Range {
     }
 }
 
-/// What the page shows: a range, an optional region and channel, a search.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Filter {
     pub range: Range,
@@ -161,7 +143,6 @@ pub struct Filter {
 }
 
 impl Filter {
-    /// Whether `order` is in the segment, ignoring the range.
     fn in_segment(&self, order: &Order) -> bool {
         let query = self.search.trim().to_lowercase();
         self.region.is_none_or(|r| order.region == r)
@@ -171,7 +152,6 @@ impl Filter {
                 || order.id.to_string().contains(&query))
     }
 
-    /// The segment's orders in the range, newest first.
     pub fn current<'a>(&self, orders: &'a [Order]) -> Vec<&'a Order> {
         let days = self.range.days();
         orders
@@ -180,7 +160,6 @@ impl Filter {
             .collect()
     }
 
-    /// The segment's orders in the range just before, for the deltas.
     fn previous<'a>(&self, orders: &'a [Order]) -> Vec<&'a Order> {
         let days = self.range.days();
         orders
@@ -190,7 +169,6 @@ impl Filter {
     }
 }
 
-/// Revenue counts paid orders only.
 fn revenue(orders: &[&Order]) -> u64 {
     orders
         .iter()
@@ -199,7 +177,6 @@ fn revenue(orders: &[&Order]) -> u64 {
         .sum()
 }
 
-/// One figure of the four, for the current range and the one before.
 fn figure(kind: usize, orders: &[&Order]) -> f64 {
     let paid = orders.iter().filter(|o| o.status == Status::Paid).count();
     match kind {
@@ -214,20 +191,14 @@ fn figure(kind: usize, orders: &[&Order]) -> f64 {
     }
 }
 
-/// A KPI card's content.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Kpi {
     pub key: &'static str,
     pub label: &'static str,
     pub value: String,
-    /// The change from the range before: in percent, or in percentage
-    /// points for a rate; `None` without a base.
     pub delta: Option<f64>,
-    /// The delta is in percentage points (the figure is itself a rate).
     pub points: bool,
-    /// A rise is bad news (the refund rate).
     pub lower_is_better: bool,
-    /// The figure per day across the range, oldest first.
     pub spark: Vec<f64>,
 }
 
@@ -238,7 +209,6 @@ const KPI_NAMES: [(&str, &str); 4] = [
     ("refunds", "Refund rate"),
 ];
 
-/// The four KPIs of the filter.
 pub fn kpis(orders: &[Order], filter: &Filter) -> Vec<Kpi> {
     let current = filter.current(orders);
     let previous = filter.previous(orders);
@@ -277,7 +247,6 @@ pub fn kpis(orders: &[Order], filter: &Filter) -> Vec<Kpi> {
         .collect()
 }
 
-/// Paid revenue per day across the range, oldest first, in dollars.
 pub fn daily_revenue(orders: &[Order], filter: &Filter) -> Vec<f64> {
     let current = filter.current(orders);
     (0..filter.range.days())
@@ -289,7 +258,6 @@ pub fn daily_revenue(orders: &[Order], filter: &Filter) -> Vec<f64> {
         .collect()
 }
 
-/// Paid revenue per entry of `names`, `pick` telling which an order is.
 pub fn split(
     orders: &[Order],
     filter: &Filter,
@@ -305,7 +273,6 @@ pub fn split(
         .collect()
 }
 
-/// A column the table sorts by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SortKey {
     Order,
@@ -317,7 +284,6 @@ pub enum SortKey {
     Status,
 }
 
-/// The table's order: a column and a direction.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sort {
     pub key: SortKey,
@@ -334,8 +300,6 @@ impl Default for Sort {
 }
 
 impl Sort {
-    /// The sort after a press on `key`'s header: the other direction on the
-    /// same column, ascending on a new one.
     pub fn pressed(self, key: SortKey) -> Sort {
         if self.key == key {
             Sort {
@@ -351,7 +315,6 @@ impl Sort {
     }
 }
 
-/// The filter's orders in the table's order; ties fall back to the id.
 pub fn sorted<'a>(orders: &'a [Order], filter: &Filter, sort: Sort) -> Vec<&'a Order> {
     let mut rows = filter.current(orders);
     rows.sort_by(|a, b| {
@@ -370,7 +333,6 @@ pub fn sorted<'a>(orders: &'a [Order], filter: &Filter, sort: Sort) -> Vec<&'a O
     rows
 }
 
-/// The rows as CSV, a header first; fields with a comma are quoted.
 pub fn csv(rows: &[&Order]) -> String {
     let mut out = String::from("order,date,customer,region,channel,amount,status\n");
     for o in rows {

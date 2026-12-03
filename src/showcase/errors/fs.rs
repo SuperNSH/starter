@@ -1,6 +1,3 @@
-//! A filesystem error: reading a settings file that is not there becomes
-//! an `AppError` whose cause is the OS error, shown as its chain.
-
 use std::path::{Path, PathBuf};
 
 use nsh_core::prelude::*;
@@ -14,14 +11,12 @@ use crate::ui::{
     text,
 };
 
-/// A file no one writes: the read always fails.
 pub fn missing_path() -> PathBuf {
     std::env::temp_dir()
         .join("nsh-starter-error-playground")
         .join("missing-settings.json")
 }
 
-/// Reads the settings at `path`; a failure keeps the OS error as its cause.
 pub fn load_settings(path: &Path) -> Result<String, AppError> {
     std::fs::read_to_string(path).map_err(|e| {
         AppError::new("settings.load", "Could not load the saved settings")
@@ -30,7 +25,6 @@ pub fn load_settings(path: &Path) -> Result<String, AppError> {
     })
 }
 
-/// The trigger, and the chain of the last failure.
 pub fn fs_error(log: Log) -> impl IntoElement {
     let failure = signal(None::<AppError>);
     view()

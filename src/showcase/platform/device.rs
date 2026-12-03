@@ -1,22 +1,14 @@
-//! The device and environment page: what NSH 0.8.0 exposes about the surface,
-//! read in bindings so a change (a rotation, an appearance switch, a test's
-//! pin) re-renders it. The device model is not exposed on 0.8.0 (no model field on `Environment`, nsh-core platform.rs) and says so.
-//! Word values translate with the locale; the system's numbers and tags stay
-//! as reported.
-
 use nsh_base::theme;
 use nsh_core::{
     platform::{Idiom, Lifecycle},
     prelude::*,
 };
 
-// nsh_core 0.8.0's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::widgets::{hint, info_row, localized, panel, rule};
 use crate::store::locale;
 
-/// A yes / no read as a word of the current locale, live.
 fn yes_no(value: impl Fn() -> bool + Copy + 'static) -> impl Fn() -> String {
     move || {
         locale::app_locale();
@@ -28,7 +20,6 @@ fn yes_no(value: impl Fn() -> bool + Copy + 'static) -> impl Fn() -> String {
     }
 }
 
-/// The appearance, as a word of the current locale.
 fn appearance_value() -> impl Fn() -> String {
     move || {
         locale::app_locale();
@@ -40,7 +31,6 @@ fn appearance_value() -> impl Fn() -> String {
     }
 }
 
-/// The idiom, as a word of the current locale (its `Debug` name is not copy).
 fn idiom_value() -> impl Fn() -> String {
     move || {
         locale::app_locale();
@@ -56,7 +46,6 @@ fn idiom_value() -> impl Fn() -> String {
     }
 }
 
-/// The lifecycle, as a word of the current locale.
 fn lifecycle_value() -> impl Fn() -> String {
     move || {
         locale::app_locale();
@@ -69,14 +58,10 @@ fn lifecycle_value() -> impl Fn() -> String {
     }
 }
 
-/// One safe-area inset, as a row of its points.
 fn edge_row(label: &'static str, edge: impl Fn() -> f32 + 'static) -> AnyElement {
     info_row(label, move || format!("{} pt", edge().round()))
 }
 
-/// The device card: OS, idiom, locale, appearance and the rest of the
-/// environment's plain reads. The OS name, version and locale tag are the
-/// system's identifiers and stay as reported.
 fn device_card() -> AnyElement {
     panel(
         "platform.device.title",
@@ -114,7 +99,6 @@ fn device_card() -> AnyElement {
     )
 }
 
-/// The safe-area card: the four insets, live in points.
 fn safe_area_card() -> AnyElement {
     panel(
         "platform.safe_area.title",
@@ -129,8 +113,6 @@ fn safe_area_card() -> AnyElement {
     )
 }
 
-/// What the platform keeps to itself on 0.8.0, so a missing read reads as a
-/// boundary, not a bug.
 fn limits_card() -> AnyElement {
     panel(
         "platform.limits.title",
@@ -151,7 +133,6 @@ fn limits_card() -> AnyElement {
     )
 }
 
-/// The device and environment page's cards.
 pub(crate) fn cards() -> Vec<AnyElement> {
     vec![device_card(), safe_area_card(), limits_card()]
 }

@@ -1,9 +1,3 @@
-//! Overlays and desktop surfaces: `Dialog`, `AlertDialog`, `Sheet`,
-//! `Popover`, `Menu`, `ContextMenu`, `HoverCard`, `Tooltip`, toasts,
-//! `DockArea`, resizable panels, `Editor`, `DiffView`, `TextView`.
-//!
-//! Test: `tests/overlays.rs`.
-
 mod code_sections;
 mod dialog_section;
 mod dock_section;
@@ -21,7 +15,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "overlays",
     title: "Overlays",

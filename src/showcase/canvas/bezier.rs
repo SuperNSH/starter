@@ -1,25 +1,14 @@
-//! The bézier path editor: two anchors and two control points, the curve
-//! stroked through the painter's own `bezier_curve_to`, guides along the
-//! control legs — the port of the showcase's bézier demo. Dragging a
-//! point re-strokes the curve; reset restores the opening shape.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
 use super::{Palette, caption, section, tool_button};
 use crate::store::locale;
 
-/// A handle's hit radius: anchors pick slightly larger than controls.
 const ANCHOR_SIDE: f32 = 12.0;
 const CONTROL_SIDE: f32 = 10.0;
 
-/// The opening shape: `[p0, c1, c2, p1]`. c1 sits exactly on the canvas
-/// center (164, 120 at the tests' width), which is where their drags
-/// press — a grab sets the point to the pointer, so the press must land
-/// on the point itself.
 const START: [(f32, f32); 4] = [(50.0, 200.0), (164.0, 120.0), (250.0, 190.0), (320.0, 60.0)];
 
-/// The handle index `world` is on, anchors first. `None` past all four.
 fn handle_at(world: (f32, f32), points: &[(f32, f32); 4]) -> Option<usize> {
     let mut best = None;
     for (i, p) in points.iter().enumerate() {
@@ -36,13 +25,10 @@ fn handle_at(world: (f32, f32), points: &[(f32, f32); 4]) -> Option<usize> {
     best
 }
 
-/// The editor: guides, the curve, the four handles. Reads the points
-/// signal, so a drag redraws the curve.
 fn draw(points: &[(f32, f32); 4], dragging: Option<usize>) -> Painter {
     let c = Palette::now();
     let at = |p: (f32, f32)| point(px(p.0), px(p.1));
     let mut p = Painter::new()
-        // The control legs: from each anchor to its control.
         .stroke_color(c.muted_foreground.opacity(0.6))
         .line_width(1.0)
         .begin_path()
@@ -53,7 +39,6 @@ fn draw(points: &[(f32, f32); 4], dragging: Option<usize>) -> Painter {
         .move_to(points[3].0, points[3].1)
         .line_to(points[2].0, points[2].1)
         .stroke();
-    // The curve itself: the painter's cubic, not a sampled polyline.
     p = p
         .stroke_color(c.foreground)
         .line_width(2.0)
@@ -79,7 +64,6 @@ fn draw(points: &[(f32, f32); 4], dragging: Option<usize>) -> Painter {
                 .close_path()
                 .fill()
         } else {
-            // Controls are hollow: the card color fills, the tint strokes.
             p.fill_color(c.background)
                 .stroke_color(tint)
                 .line_width(if picked { 2.0 } else { 1.0 })
@@ -99,7 +83,6 @@ fn draw(points: &[(f32, f32); 4], dragging: Option<usize>) -> Painter {
     p
 }
 
-/// The bézier editor section.
 #[component]
 pub(crate) fn BezierEditor() -> impl IntoElement {
     let points = signal(START);
@@ -117,7 +100,6 @@ pub(crate) fn BezierEditor() -> impl IntoElement {
         .h(px(height))
         .test_id("bezier")
         .label("Bézier editor")
-        // Only a handle takes the finger: elsewhere the page scrolls.
         .claim_touches(TouchClaim::on_start().ask(move |r: &ClaimRequest| {
             let at = (r.event.location.x.0, r.event.location.y.0);
             if points.with_untracked(|p| handle_at(at, p)).is_some() {

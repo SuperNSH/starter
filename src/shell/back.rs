@@ -1,8 +1,3 @@
-//! The Android back order, in one place: the engine asks the newest modal
-//! first (the palette, this prompt), then the root's listener pops pushed
-//! pages, and only with nothing pushed does it ask before letting the
-//! platform exit the app.
-
 use nsh_base::{dialog, theme};
 use nsh_core::{element::AnyElement, prelude::*};
 
@@ -12,19 +7,13 @@ use crate::{
     ui::button::{ButtonSize, ButtonVariant, button_with},
 };
 
-/// What the shell's back press does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BackStep {
-    /// The top pushed page pops.
     PopPage,
-    /// Nothing is pushed: the app asks before the platform exits it.
     AskExit,
-    /// The ask was confirmed once: the next back is the platform's own,
-    /// which exits the app (the listener declines it).
     Exit,
 }
 
-/// The decision for a stack `depth` with `exit_armed` set.
 pub fn back_step(depth: usize, exit_armed: bool) -> BackStep {
     if depth > 0 {
         BackStep::PopPage
@@ -35,11 +24,9 @@ pub fn back_step(depth: usize, exit_armed: bool) -> BackStep {
     }
 }
 
-/// The exit prompt is up.
 #[derive(Default, Clone, PartialEq)]
 pub struct PromptOpen(pub bool);
 
-/// The exit ask is armed: the next back with nothing pushed exits.
 #[derive(Default, Clone, PartialEq)]
 pub struct ExitArmed(pub bool);
 
@@ -51,9 +38,6 @@ fn arm(on: bool) {
     global::<ExitArmed>().set(ExitArmed(on));
 }
 
-/// The root's back listener: owns every press no modal took. Returning
-/// false hands the press to the platform's own back, which exits the app
-/// once nothing is pushed.
 pub fn install() {
     on_back_press(
         move || match back_step(nav::depth(), global::<ExitArmed>().get_untracked().0) {
@@ -71,14 +55,11 @@ pub fn install() {
     );
 }
 
-/// The exit ask, over everything while it is open.
 pub fn exit_prompt_dialog() -> AnyElement {
     let open = prompt();
     when(
         move || open.with(|open| open.0),
         || {
-            // Wrapper gap: ui::dialog_of lays out a full page, so the
-            // centered card over a scrim keeps nsh_base::dialog here.
             dialog()
                 .close_on_escape(false)
                 .on_cancel(move || prompt().set(PromptOpen(false)))
@@ -137,8 +118,6 @@ pub fn exit_prompt_dialog() -> AnyElement {
     .into_element()
 }
 
-/// The ask was confirmed: arm the platform's exit, close the prompt and,
-/// on the desktops, end the app as the same command.
 fn exit() {
     arm(true);
     prompt().set(PromptOpen(false));

@@ -1,17 +1,11 @@
-//! The panel itself: the menu bar item and the global shortcut, the
-//! panel's views, and showing and hiding it.
-
 use super::*;
 
 impl Controller {
-    /// The menu bar item and the global shortcut, once per app.
     pub(super) fn install(&self) {
         register_hot_key();
         // SAFETY: NSStatusBar, NSStatusItem and NSMenu's documented
-        // API, on the main thread.
         let status = unsafe {
             let bar: Retained<AnyObject> = msg_send![class(c"NSStatusBar"), systemStatusBar];
-            // NSVariableStatusItemLength.
             let item: Retained<AnyObject> = msg_send![&*bar, statusItemWithLength: -1.0_f64];
             let button: Option<Retained<AnyObject>> = msg_send![&*item, button];
             if let (Some(button), Some(image)) = (button, symbol("command.square")) {
@@ -34,12 +28,10 @@ impl Controller {
                 entry
             };
             let open = add("Open Command Bar", sel!(openBar:), " ");
-            // NSEventModifierFlagOption: shown beside the entry.
             let _: () = msg_send![&*open, setKeyEquivalentModifierMask: 1_usize << 19];
             add("Show nsh-starter", sel!(showMain:), "");
             let separator: Retained<AnyObject> = msg_send![class(c"NSMenuItem"), separatorItem];
             let _: () = msg_send![&*menu, addItem: &*separator];
-            // No target: `terminate:` goes up the responder chain to NSApp.
             let _: Retained<AnyObject> = msg_send![
                 &*menu,
                 addItemWithTitle: &*ns_string("Quit nsh-starter"),
@@ -52,21 +44,17 @@ impl Controller {
         self.ivars().borrow_mut().status = Some(status);
     }
 
-    /// The panel and its views, made on first use.
     pub(super) fn views(&self) -> (Retained<AnyObject>, Retained<AnyObject>) {
         if let Some(views) = &self.ivars().borrow().views {
             return (views.panel.clone(), views.field.clone());
         }
         // SAFETY: NSPanel, NSGlassEffectView (or NSVisualEffectView),
-        // NSTextField, NSScrollView and NSBox's documented API, on the
-        // main thread; frames are in each superview's coordinates.
         let views = unsafe {
             let panel_class = yes_subclass(
                 c"NshStarterCommandPanel",
                 c"NSPanel",
                 sel!(canBecomeKeyWindow),
             );
-            // NSWindowStyleMaskBorderless | NonactivatingPanel; buffered.
             let panel: Retained<AnyObject> = msg_send![
                 msg_send![panel_class, alloc],
                 initWithContentRect: rect(0.0, 0.0, WIDTH, HEIGHT),
@@ -82,38 +70,25 @@ impl Controller {
             let _: () = msg_send![&*panel, setHidesOnDeactivate: false];
             let _: () = msg_send![&*panel, setReleasedWhenClosed: false];
             let _: () = msg_send![&*panel, setMovableByWindowBackground: true];
-            // NSStatusWindowLevel: over full-screen apps too.
             let _: () = msg_send![&*panel, setLevel: 25_isize];
-            // CanJoinAllSpaces | FullScreenAuxiliary.
             let _: () = msg_send![&*panel, setCollectionBehavior: 1_usize | (1_usize << 8)];
             let _: () = msg_send![&*panel, setDelegate: self];
 
-            // The window's content: the backdrop at the bottom, the
-            // bar's views over it as a sibling. Inside the glass's own
-            // content view they would take its tint and vibrancy.
             let frame = rect(0.0, 0.0, WIDTH, HEIGHT);
             let root: Retained<NSView> =
                 msg_send![msg_send![class(c"NSView"), alloc], initWithFrame: frame];
             let _: () = msg_send![&*root, setWantsLayer: true];
             let _: () = msg_send![&*panel, setContentView: &*root];
-            // The glass draws its own edge; the system shadow framed it
-            // as a hard box.
             let _: () = msg_send![&*panel, setHasShadow: false];
             let backdrop: Retained<AnyObject> = match AnyClass::get(c"NSGlassEffectView") {
                 Some(glass) => {
                     let backdrop: Retained<AnyObject> =
                         msg_send![msg_send![glass, alloc], initWithFrame: frame];
                     let _: () = msg_send![&*backdrop, setCornerRadius: RADIUS];
-                    // NSGlassEffectViewStyleClear: the raw glass, not the
-                    // appearance's dark or light panel.
                     let _: () = msg_send![&*backdrop, setStyle: 1_isize];
-                    // The heavily frosted variant (private, so asked for
-                    // only where it answers; gpui-starter's launcher).
                     if backdrop.class().responds_to(sel!(set_variant:)) {
                         let _: () = msg_send![&*backdrop, set_variant: 3_isize];
                     }
-                    // A breath of tint keeps text readable over a bright
-                    // desktop without turning the glass into a fill.
                     let tint: Retained<AnyObject> = msg_send![
                         class(c"NSColor"),
                         colorWithRed: 0.0_f64,
@@ -122,8 +97,6 @@ impl Controller {
                         alpha: 0.06_f64
                     ];
                     let _: () = msg_send![&*backdrop, setTintColor: &*tint];
-                    // Glass renders only around a layer-backed content
-                    // view.
                     let inner: Retained<NSView> =
                         msg_send![msg_send![class(c"NSView"), alloc], initWithFrame: frame];
                     let _: () = msg_send![&*inner, setWantsLayer: true];
@@ -132,8 +105,6 @@ impl Controller {
                     backdrop
                 }
                 None => {
-                    // Before macOS 26: the HUD material, behind the
-                    // window, always active, rounded by its layer.
                     let backdrop: Retained<AnyObject> = msg_send![
                         msg_send![class(c"NSVisualEffectView"), alloc],
                         initWithFrame: frame
@@ -154,7 +125,6 @@ impl Controller {
                 msg_send![msg_send![class(c"NSView"), alloc], initWithFrame: frame];
             let _: () = msg_send![&*root, addSubview: &*content];
 
-            // The search row.
             if let Some(image) = symbol("magnifyingglass") {
                 let icon: Retained<AnyObject> =
                     msg_send![class(c"NSImageView"), imageViewWithImage: &*image];
@@ -170,7 +140,6 @@ impl Controller {
             let _: () = msg_send![&*field, setBezeled: false];
             let _: () = msg_send![&*field, setBordered: false];
             let _: () = msg_send![&*field, setDrawsBackground: false];
-            // NSFocusRingTypeNone.
             let _: () = msg_send![&*field, setFocusRingType: 1_usize];
             let font: Retained<AnyObject> =
                 msg_send![class(c"NSFont"), systemFontOfSize: 21.0_f64, weight: 0.0_f64];
@@ -182,8 +151,6 @@ impl Controller {
             let _: () = msg_send![&*field, setDelegate: self];
             let _: () = msg_send![&*content, addSubview: &*field];
 
-            // NSBoxSeparator lines under the search row and over the
-            // footer.
             for y in [HEIGHT - TOP, FOOTER] {
                 let line: Retained<AnyObject> = msg_send![
                     msg_send![class(c"NSBox"), alloc],
@@ -193,7 +160,6 @@ impl Controller {
                 let _: () = msg_send![&*content, addSubview: &*line];
             }
 
-            // The list, top down in a scroll view.
             let list_class = yes_subclass(c"NshStarterCommandList", c"NSView", sel!(isFlipped));
             let list_height = HEIGHT - TOP - FOOTER - 2.0;
             let list: Retained<AnyObject> = msg_send![
@@ -212,7 +178,6 @@ impl Controller {
             let _: () = msg_send![&*scroll, setDocumentView: &*list];
             let _: () = msg_send![&*content, addSubview: &*scroll];
 
-            // The footer: the keys, then the global shortcut.
             let keys = label(
                 "↵ Open     ↑↓ Move     esc Close",
                 rect(24.0, 10.0, 360.0, 16.0),
@@ -226,7 +191,6 @@ impl Controller {
                 12.0,
                 true,
             );
-            // NSTextAlignmentRight.
             let _: () = msg_send![&*anywhere, setAlignment: 1_isize];
             let _: () = msg_send![&*content, addSubview: &*anywhere];
 

@@ -1,15 +1,9 @@
-//! The music library: albums and tracks generated from fixed tables, so
-//! every run (and every test) sees the same catalog.
-
 use std::sync::LazyLock;
 
-/// A track's id: unique across the library.
 pub type TrackId = u32;
 
-/// An album's id, also the seed of its generated cover.
 pub type AlbumId = u32;
 
-/// One track of an album.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Track {
     pub id: TrackId,
@@ -19,7 +13,6 @@ pub struct Track {
     pub duration_ms: u64,
 }
 
-/// One album: its tracks are ids into the library, in disc order.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Album {
     pub id: AlbumId,
@@ -30,13 +23,11 @@ pub struct Album {
     pub tracks: Vec<TrackId>,
 }
 
-/// The whole catalog.
 pub struct Library {
     pub albums: Vec<Album>,
     pub tracks: Vec<Track>,
 }
 
-/// Title, artist, year, genre and track count of each album.
 const ALBUMS: &[(&str, &str, u16, &str, usize)] = &[
     ("Harbor Lights", "The Low Tides", 2019, "Indie", 7),
     ("Paper Satellites", "Mira Vance", 2021, "Electronic", 6),
@@ -58,10 +49,8 @@ const SECOND: &[&str] = &[
     "Corridor", "Echoes", "Runway", "Tide", "Postcard", "Almanac", "Signals",
 ];
 
-/// The catalog, built once.
 static LIBRARY: LazyLock<Library> = LazyLock::new(build);
 
-/// The library every part of the page reads.
 pub fn library() -> &'static Library {
     &LIBRARY
 }
@@ -74,8 +63,6 @@ fn build() -> Library {
         let mut ids = Vec::new();
         for t in 0..count {
             let id = album * 100 + t as TrackId + 1;
-            // Every album opens with a short intro, so a track end is
-            // reachable in seconds; the rest run 2:10 to 4:50.
             let duration_ms = if t == 0 {
                 30_000 + (a as u64 * 4_000)
             } else {
@@ -120,12 +107,10 @@ impl Library {
         self.albums.iter().find(|a| a.id == id)
     }
 
-    /// A track's title, or an empty string for an unknown id.
     pub fn title(&self, id: TrackId) -> String {
         self.track(id).map(|t| t.title.clone()).unwrap_or_default()
     }
 
-    /// A track's artist, through its album.
     pub fn artist(&self, id: TrackId) -> &'static str {
         self.track(id)
             .and_then(|t| self.album(t.album))
@@ -136,19 +121,16 @@ impl Library {
         self.track(id).map_or(0, |t| t.duration_ms)
     }
 
-    /// The album a track belongs to, for its cover.
     pub fn album_of(&self, id: TrackId) -> AlbumId {
         self.track(id).map_or(0, |t| t.album)
     }
 }
 
-/// `m:ss`, as players show times.
 pub fn format_time(ms: u64) -> String {
     let secs = ms / 1000;
     format!("{}:{:02}", secs / 60, secs % 60)
 }
 
-/// The total length of some tracks, as `n min`.
 pub fn total_minutes(tracks: &[TrackId]) -> String {
     let ms: u64 = tracks.iter().map(|&t| library().duration(t)).sum();
     format!("{} min", (ms + 30_000) / 60_000)

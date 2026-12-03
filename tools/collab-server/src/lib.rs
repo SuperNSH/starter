@@ -1,26 +1,3 @@
-//! A WebSocket relay for the multiuser canvas's Live mode. Clients connect
-//! to `/room/<name>`, join with their peer id, name and color, and every
-//! op and cursor they send reaches the rest of the room. The room keeps
-//! its op log so a late joiner catches up; ops stay opaque JSON, so the
-//! board's model lives in the app alone. [`Limits`] caps a message, a
-//! room's log and the number of rooms, and can require a room token.
-//!
-//! The wire format, one JSON object per text message:
-//!
-//! ```text
-//! client → server  {"type":"join","peer":{"id":"…","name":"…","color":0}}
-//!                  {"type":"op","op":<any JSON>}
-//!                  {"type":"cursor","x":1.0,"y":2.0}
-//!                  {"type":"ping"}
-//! server → client  {"type":"welcome","peers":[peer…],"ops":[op…]}
-//!                  {"type":"joined","peer":peer}
-//!                  {"type":"op","from":"id","op":<the op>}
-//!                  {"type":"cursor","from":"id","x":1.0,"y":2.0}
-//!                  {"type":"left","id":"…"}
-//!                  {"type":"pong"}             (to the pinger only)
-//!                  {"type":"refused","reason":"…"} (an op past the log's cap)
-//! ```
-
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
@@ -34,7 +11,6 @@ use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, 
 use tokio_tungstenite::tungstenite::http::StatusCode;
 use tokio_tungstenite::tungstenite::protocol::WebSocketConfig;
 
-/// One person in a room, as they introduced themselves.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Peer {
     pub id: String,
@@ -42,7 +18,6 @@ pub struct Peer {
     pub color: u8,
 }
 
-/// What a client sends.
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 enum FromClient {
@@ -52,7 +27,6 @@ enum FromClient {
     Ping,
 }
 
-/// What the server sends.
 #[derive(Debug, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 enum ToClient<'a> {
@@ -65,17 +39,11 @@ enum ToClient<'a> {
     Refused { reason: &'a str },
 }
 
-/// What the relay accepts.
 #[derive(Clone, Debug)]
 pub struct Limits {
-    /// The longest message a client may send, in bytes (an op is a few
-    /// hundred); a longer one closes its socket.
     pub max_message: usize,
-    /// Ops one room logs; later ones are refused.
     pub max_ops: usize,
-    /// Rooms the relay holds; a handshake for one more is refused.
     pub max_rooms: usize,
-    /// When set, a handshake must carry `?token=<it>`.
     pub token: Option<String>,
 }
 
@@ -98,8 +66,6 @@ struct Member {
 #[derive(Default)]
 struct Room {
     log: Vec<Value>,
-    /// Each logged op's text, so an op replayed after a reconnect is
-    /// logged and relayed once.
     seen: HashSet<String>,
     members: HashMap<u64, Member>,
 }
@@ -116,7 +82,6 @@ impl Room {
         peers
     }
 
-    /// Sends `msg` to every joined member but `except`.
     fn broadcast(&self, except: u64, msg: &ToClient) {
         let text = serde_json::to_string(msg).expect("messages serialize");
         for (id, member) in &self.members {
@@ -135,12 +100,10 @@ struct Rooms {
 
 type Shared = Arc<Mutex<Rooms>>;
 
-/// Accepts connections on `listener` with the default [`Limits`].
 pub async fn serve(listener: TcpListener) {
     serve_with(listener, Limits::default()).await;
 }
 
-/// Accepts connections on `listener` until the task is dropped.
 pub async fn serve_with(listener: TcpListener, limits: Limits) {
     let shared = Shared::default();
     let limits = Arc::new(limits);
@@ -149,7 +112,6 @@ pub async fn serve_with(listener: TcpListener, limits: Limits) {
     }
 }
 
-/// The `token` parameter of a handshake's query, if any.
 fn token_of(query: Option<&str>) -> Option<&str> {
     query?
         .split('&')
@@ -162,7 +124,6 @@ fn refusal(status: StatusCode, why: &str) -> ErrorResponse {
     refused
 }
 
-/// The room a handshake asks for: the part after `/room/`.
 pub fn room_of(path: &str) -> Option<String> {
     let name = path.strip_prefix("/room/")?;
     let ok = !name.is_empty()
@@ -173,7 +134,6 @@ pub fn room_of(path: &str) -> Option<String> {
     ok.then(|| name.to_owned())
 }
 
-// The handshake callback's error type is tungstenite's, not ours to shrink.
 #[allow(clippy::result_large_err)]
 async fn connection(stream: TcpStream, shared: Shared, limits: Arc<Limits>) {
     let mut room_name = None;
@@ -244,7 +204,6 @@ async fn connection(stream: TcpStream, shared: Shared, limits: Arc<Limits>) {
     writer.abort();
 }
 
-/// Sends `msg` to member `me` alone.
 fn reply(room: &Room, me: u64, msg: &ToClient) {
     let text = serde_json::to_string(msg).expect("messages serialize");
     let _ = room.members[&me].tx.send(Message::text(text));
@@ -263,8 +222,6 @@ fn handle(room: &mut Room, me: u64, msg: FromClient, limits: &Limits) {
             room.broadcast(me, &ToClient::Joined { peer: &peer });
         }
         FromClient::Op { op } => {
-            // Every op the app writes is a non-empty object; anything else
-            // would sit in the log that each later joiner must decode.
             if !op.as_object().is_some_and(|o| !o.is_empty()) {
                 return;
             }
@@ -295,9 +252,6 @@ fn handle(room: &mut Room, me: u64, msg: FromClient, limits: &Limits) {
     }
 }
 
-/// A member's socket ended: the room hears it left, unless the same peer
-/// is still there on a newer socket (a reconnect that beat the old one's
-/// close).
 fn leave(shared: &Shared, room_name: &str, me: u64) {
     let mut rooms = shared.lock().expect("rooms lock");
     let Some(room) = rooms.rooms.get_mut(room_name) else {

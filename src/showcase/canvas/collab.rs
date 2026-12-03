@@ -1,10 +1,3 @@
-//! The shared board: cards that any peer may move, with demo peers
-//! standing in for a session — the port of the multiuser canvas page. A
-//! real session needs a server; the gpui starter's page itself ships an
-//! offline demo-peers mode, and this mirrors that: two simulated cursors
-//! orbit the board on the engine clock, and one of them nudges its card
-//! every few ticks, while the local user drags cards the same way.
-
 use std::time::Duration;
 
 use nsh_base::theme;
@@ -18,22 +11,17 @@ use super::{Palette, caption, section};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// A card's size, in canvas points.
 const CARD: (f32, f32) = (88.0, 36.0);
 
-/// The shared cards: a label and a home position. Plan straddles the
-/// canvas center, which is where the view tests' drags press.
 const CARDS: [(&str, f32, f32); 3] = [
     ("Plan", 116.0, 120.0),
     ("Draft", 30.0, 40.0),
     ("Ship", 200.0, 200.0),
 ];
 
-/// The demo peers: the orbit's radius and period, in ticks.
 const PEERS: usize = 2;
 const ORBIT_PERIOD: f32 = 240.0;
 
-/// Peer `peer`'s cursor at `tick`, orbiting the canvas inside its bounds.
 fn peer_at(peer: usize, tick: u32, width: f32, height: f32) -> (f32, f32) {
     let t = tick as f32 / ORBIT_PERIOD * std::f32::consts::TAU + peer as f32 * 2.1;
     let (rx, ry) = (width.max(120.0) / 2.0 - 24.0, height.max(80.0) / 2.0 - 24.0);
@@ -43,14 +31,10 @@ fn peer_at(peer: usize, tick: u32, width: f32, height: f32) -> (f32, f32) {
     )
 }
 
-/// Peer 0 nudges its card along a slow sine, so the board visibly moves
-/// without anyone touching it.
 fn peer_drift(tick: u32) -> f32 {
     (tick as f32 / 60.0).sin() * 10.0
 }
 
-/// The board: the cards (Draft carries the peer's nudge), then the peers'
-/// cursors as tinted rings with their names.
 fn draw(
     cards: &[(f32, f32)],
     selected: Option<usize>,
@@ -103,7 +87,6 @@ fn draw(
     p
 }
 
-/// The shared board section: simulated peers, no server.
 #[component]
 pub(crate) fn SharedBoard() -> impl IntoElement {
     let cards = signal(CARDS.map(|(_, x, y)| (x, y)).to_vec());
@@ -113,7 +96,6 @@ pub(crate) fn SharedBoard() -> impl IntoElement {
     let tick = signal(0_u32);
     let size = signal((0.0_f32, 0.0_f32));
     let height = 280.0;
-    // The peers ride the same interval as the other animated sections.
     effect(move || {
         set_interval(Duration::from_millis(33), move || {
             tick.update(|t| *t += 1);

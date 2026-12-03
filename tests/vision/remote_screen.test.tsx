@@ -1,12 +1,6 @@
-// The vision pass for the remote screen area: the Rust status page as the
-// shell mounts it, in both appearances. Run on a real target, where
-// screenshots exist: `nsh test vision/remote_screen.test.tsx --target macos`.
-// The shell contract: a navigation item named "Remote screen" mounts
-// remote_screen_page() (src/features/remote_screen/mod.rs).
 import { open, test } from "nsh/test";
 
 test("the remote screen page in both appearances", async () => {
-  // Explicit: a target run otherwise follows the machine's appearance.
   const app = await open("../..", { colorScheme: "light" });
   await app.press("text:Remote screen");
   await app.waitFor("text:/Delivery status/");

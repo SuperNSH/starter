@@ -1,6 +1,3 @@
-//! The sign-up rows that pick a value: phone, birth date, meeting time,
-//! region, interests and plan.
-
 use super::*;
 
 pub(super) fn phone_row(phone: Field<SignUp, String>) -> View {
@@ -33,7 +30,6 @@ pub(super) fn date_row(birth_date: Field<SignUp, DateTime>) -> View {
     )
 }
 
-/// The picked date as the trigger shows it, or the prompt.
 pub(super) fn birth_text(date: DateTime) -> SharedString {
     date.start()
         .map(|day| day.format("%Y/%m/%d").to_string())
@@ -41,8 +37,6 @@ pub(super) fn birth_text(date: DateTime) -> SharedString {
         .into()
 }
 
-/// The time field wears the input frame itself (border, background and
-/// segment states), as the ui pickers' own wrapper does.
 pub(super) fn time_row(meeting_time: Field<SignUp, Option<TimeOfDay>>) -> View {
     field_row(
         "forms.sign_up.meeting_time",

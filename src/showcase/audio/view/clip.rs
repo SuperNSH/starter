@@ -1,7 +1,3 @@
-//! The clip player: the zoomable waveform (drag to select a region, tap
-//! to move the playhead), the overview strip (drag to scrub), and the
-//! transport with its loop, over the bundled clip or an opened file.
-
 use std::{rc::Rc, time::Duration};
 
 use nsh_core::{
@@ -10,7 +6,6 @@ use nsh_core::{
     picker::{FilePickRequest, PickedFile, PickedStatus},
     prelude::*,
 };
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::draw;
@@ -23,19 +18,14 @@ use crate::showcase::audio::transport::{Transport, format_seconds};
 use crate::store::locale;
 use crate::ui;
 
-/// Samples per level-0 bucket of the pyramid.
 const BUCKET: usize = 16;
 const TICK: Duration = Duration::from_millis(50);
-/// A drag shorter than this, in points, is a tap.
 const TAP_SLOP: f32 = 4.0;
 const WAVE_H: f32 = 160.0;
 const OVERVIEW_H: f32 = 40.0;
 
-/// The largest audio file the player opens.
 const MAX_FILE: u64 = 64 * 1024 * 1024;
 
-/// What the player holds: the samples' pyramid, their rate, what the
-/// speaker plays, and a line saying where they came from.
 #[derive(Clone)]
 struct Clip {
     pyr: Rc<Pyramid>,
@@ -44,8 +34,6 @@ struct Clip {
     about: About,
 }
 
-/// Where the clip came from, or why an opened file is not one: kept as
-/// facts, so the line redraws in a new language.
 #[derive(Clone, PartialEq)]
 enum About {
     Bundled,
@@ -59,7 +47,6 @@ enum About {
 }
 
 impl About {
-    /// The line in the app's language. Tracked.
     fn text(&self) -> String {
         locale::app_locale();
         match self {
@@ -88,7 +75,6 @@ impl About {
     }
 }
 
-/// Two clips are the same when they draw the same pyramid and say the same.
 impl PartialEq for Clip {
     fn eq(&self, other: &Self) -> bool {
         Rc::ptr_eq(&self.pyr, &other.pyr) && self.about == other.about
@@ -105,7 +91,6 @@ impl Clip {
         }
     }
 
-    /// The picked file decoded, or why it is not a clip.
     fn opened(file: PickedFile, id: u32) -> Result<(Clip, f64), About> {
         if file.status == PickedStatus::TooLarge {
             return Err(About::TooLarge(file.name));
@@ -133,7 +118,6 @@ impl Clip {
     }
 }
 
-/// Where a drag on the waveform began, and whether it became a selection.
 #[derive(Clone, Copy, Default)]
 struct Gesture {
     anchor_x: f32,

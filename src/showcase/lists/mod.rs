@@ -1,11 +1,3 @@
-//! Lists and data views: the `Table` parts over an order book, a sectioned
-//! list with sticky headers, `DataTable` over three thousand quotes with
-//! sorting and a fixed column, a `Tree`, a `Calendar`, a grid of cards with
-//! viewability, an inverted chat that loads at both ends, a `Carousel` and
-//! `Pagination`. One file per view; `view.rs` switches between them.
-//!
-//! Test: `tests/lists.rs`.
-
 pub mod calendar_view;
 pub mod carousel_view;
 pub mod chat;
@@ -23,7 +15,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "lists",
     title: "Lists",

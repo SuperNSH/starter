@@ -1,10 +1,3 @@
-//! The node graph: four named cards linked by edges; a drag moves a node
-//! and its edges follow, an empty drag pulls a marquee that selects every
-//! node it crosses, and dragging one of the selected moves them all —
-//! the port of the showcase's node-graph demo. Multi-select state lives
-//! in a signal; the edges are drawn from the same positions signal, so a
-//! dragged node takes its edges with it.
-
 use nsh_base::theme;
 use nsh_core::{
     Bounds,
@@ -16,18 +9,12 @@ use super::{Palette, caption, section, tool_button};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// A node card's size, in canvas points.
 const NODE: (f32, f32) = (96.0, 40.0);
 
-/// The graph: a node per name and position, and the edges between them.
 const NAMES: [&str; 4] = ["Input", "Filter", "Merge", "Output"];
 const EDGES: [(usize, usize); 5] = [(0, 1), (1, 2), (2, 3), (0, 2), (1, 3)];
-/// Input straddles the canvas center (the view tests' press point);
-/// Filter and Merge sit in the upper-right band a marquee from the
-/// center crosses; Output stays outside it.
 const START: [(f32, f32); 4] = [(116.0, 120.0), (240.0, 70.0), (250.0, 110.0), (60.0, 220.0)];
 
-/// The node whose card `world` is on, topmost first.
 fn node_at(world: (f32, f32), nodes: &[(f32, f32)]) -> Option<usize> {
     (0..nodes.len()).rev().find(|&i| {
         let (x, y) = nodes[i];
@@ -35,7 +22,6 @@ fn node_at(world: (f32, f32), nodes: &[(f32, f32)]) -> Option<usize> {
     })
 }
 
-/// Whether `node`'s card meets the marquee `rect` anywhere.
 fn inside_marquee(node: (f32, f32), rect: ((f32, f32), (f32, f32))) -> bool {
     let ((x0, y0), (x1, y1)) = rect;
     let (left, right) = (x0.min(x1), x0.max(x1));
@@ -43,7 +29,6 @@ fn inside_marquee(node: (f32, f32), rect: ((f32, f32), (f32, f32))) -> bool {
     node.0 <= right && node.0 + NODE.0 >= left && node.1 <= bottom && node.1 + NODE.1 >= top
 }
 
-/// The graph: the edges, then the cards, then the marquee over all.
 fn draw(
     nodes: &[(f32, f32)],
     selected: &[usize],
@@ -98,7 +83,6 @@ fn draw(
     p
 }
 
-/// The node graph section.
 #[component]
 pub(crate) fn NodeGraph() -> impl IntoElement {
     let nodes = signal(START.to_vec());
@@ -128,8 +112,6 @@ pub(crate) fn NodeGraph() -> impl IntoElement {
             let at = (e.location.x.0, e.location.y.0);
             let all = nodes.get_untracked();
             last.set(at);
-            // A node press drags it and everything selected with it; an empty
-            // press starts a marquee.
             if let Some(i) = node_at(at, &all) {
                 if !selected.get_untracked().contains(&i) {
                     selected.set(vec![i]);
@@ -217,7 +199,6 @@ mod tests {
     #[test]
     fn a_marquee_selects_a_node_it_only_crosses() {
         let node = (100.0, 100.0);
-        // Over the right edge only: the center (148, 120) stays outside.
         assert!(inside_marquee(node, ((180.0, 90.0), (190.0, 130.0))));
         assert!(inside_marquee(node, ((190.0, 130.0), (110.0, 105.0))));
         assert!(!inside_marquee(node, ((200.0, 90.0), (260.0, 130.0))));

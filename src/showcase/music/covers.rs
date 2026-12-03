@@ -1,12 +1,8 @@
-//! Generated cover art: a gradient between two chart tokens and a
-//! geometric motif, all chosen from the album id, painted on a canvas.
-
 use nsh_base::theme;
 use nsh_core::{Bounds, Points, canvas::CanvasGradient, prelude::*};
 
 use super::model::AlbumId;
 
-/// The motif drawn over the gradient.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Motif {
     Rings,
@@ -15,21 +11,16 @@ pub enum Motif {
     Sun,
 }
 
-/// Everything a cover's look depends on, derived from the id alone.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CoverSpec {
-    /// Chart token indices (0..5) of the gradient's two ends.
     pub from: usize,
     pub to: usize,
     pub motif: Motif,
-    /// The gradient's direction, in turns.
     pub angle: f32,
-    /// The motif's anchor, as fractions of the side.
     pub cx: f32,
     pub cy: f32,
 }
 
-/// A small integer hash (splitmix-style), so neighbouring ids differ.
 fn mix(mut x: u32) -> u32 {
     x = x.wrapping_add(0x9E37_79B9);
     x = (x ^ (x >> 16)).wrapping_mul(0x85EB_CA6B);
@@ -40,7 +31,6 @@ fn mix(mut x: u32) -> u32 {
 pub fn spec(id: AlbumId) -> CoverSpec {
     let h = mix(id);
     let from = (h % 5) as usize;
-    // Never the same token at both ends: offset by 1..=4.
     let to = (from + 1 + ((h >> 3) % 4) as usize) % 5;
     let motif = [Motif::Rings, Motif::Stripes, Motif::Grid, Motif::Sun][((h >> 6) % 4) as usize];
     CoverSpec {
@@ -58,8 +48,6 @@ fn chart(index: usize) -> Hsla {
     color([t.chart_1, t.chart_2, t.chart_3, t.chart_4, t.chart_5][index % 5])
 }
 
-/// The cover of `id` on a square of `side` points. Reads the theme, so a
-/// canvas binding around it redraws with the appearance.
 pub fn paint(id: AlbumId, side: f32) -> Painter {
     let s = spec(id);
     let p = Painter::new();
@@ -122,8 +110,6 @@ pub fn paint(id: AlbumId, side: f32) -> Painter {
     }
 }
 
-/// A square cover that fills its width; `name` is what screen readers
-/// hear (the art itself carries no information).
 pub fn cover(id: AlbumId, name: String) -> impl IntoElement {
     let side = signal(0.0_f32);
     canvas(move || paint(id, side.get()))
@@ -135,8 +121,6 @@ pub fn cover(id: AlbumId, name: String) -> impl IntoElement {
         .on_layout(move |frame: &Bounds<Points>| side.set(frame.size.width.0))
 }
 
-/// A cover of a fixed side, for rows and the now-playing bar; `id` may
-/// change, as the bar's does.
 pub fn small_cover(id: impl Fn() -> AlbumId + 'static, side: f32) -> impl IntoElement {
     canvas(move || paint(id(), side))
         .size(px(side))

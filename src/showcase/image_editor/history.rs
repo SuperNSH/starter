@@ -1,17 +1,9 @@
-//! The undo history: a bounded list of snapshots with a cursor. Each edit
-//! stores the whole document after it (shared, so an unchanged image costs
-//! nothing); undo and redo move the cursor, a new edit drops what was
-//! ahead of it, and the oldest entries fall off past the limit.
-
 use std::sync::Arc;
 
 use super::{doc::Image, filters::Adjust};
 
-/// How many snapshots the history keeps, the opening one included.
 pub(crate) const LIMIT: usize = 24;
 
-/// One step: what it was called, the document after it, and the
-/// adjustment controls that go with that document.
 #[derive(Clone, PartialEq, Debug)]
 pub(crate) struct Entry {
     pub label: String,
@@ -19,18 +11,15 @@ pub(crate) struct Entry {
     pub adjust: Adjust,
 }
 
-/// The snapshots and the one showing.
 #[derive(Clone, PartialEq, Debug)]
 pub(crate) struct History {
     entries: Vec<Entry>,
     at: usize,
     limit: usize,
-    /// Entries dropped off the front, so labels keep their numbers.
     dropped: usize,
 }
 
 impl History {
-    /// A history starting at `image`, keeping at most `limit` snapshots.
     pub fn new(label: impl Into<String>, image: Image, limit: usize) -> History {
         History {
             entries: vec![Entry {
@@ -44,22 +33,18 @@ impl History {
         }
     }
 
-    /// The document now.
     pub fn current(&self) -> Arc<Image> {
         self.entries[self.at].image.clone()
     }
 
-    /// The current entry, as [`Self::entries`] lists it.
     pub fn entry(&self) -> &Entry {
         &self.entries[self.at]
     }
 
-    /// Remembers the controls as they are now with the current document.
     pub fn keep_adjust(&mut self, adjust: Adjust) {
         self.entries[self.at].adjust = adjust;
     }
 
-    /// Records an edit after the current one, dropping any redo steps.
     pub fn push(&mut self, label: impl Into<String>, image: Image, adjust: Adjust) {
         self.entries.truncate(self.at + 1);
         self.entries.push(Entry {
@@ -83,7 +68,6 @@ impl History {
         self.at + 1 < self.entries.len()
     }
 
-    /// Steps back; false when there is nothing to undo.
     pub fn undo(&mut self) -> bool {
         let moved = self.can_undo();
         if moved {
@@ -92,7 +76,6 @@ impl History {
         moved
     }
 
-    /// Steps forward; false when there is nothing to redo.
     pub fn redo(&mut self) -> bool {
         let moved = self.can_redo();
         if moved {
@@ -101,7 +84,6 @@ impl History {
         moved
     }
 
-    /// Shows entry `i` (as [`Self::entries`] lists them).
     pub fn jump(&mut self, i: usize) {
         if i < self.entries.len() {
             self.at = i;
@@ -112,12 +94,10 @@ impl History {
         &self.entries
     }
 
-    /// The index of the entry showing.
     pub fn at(&self) -> usize {
         self.at
     }
 
-    /// The step number of entry `i` since the history began.
     pub fn number(&self, i: usize) -> usize {
         self.dropped + i
     }

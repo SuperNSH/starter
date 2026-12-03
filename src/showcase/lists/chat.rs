@@ -1,15 +1,3 @@
-//! The release room: an inverted chat that opens mid-history. Scrolling
-//! up loads older pages at the visual top; scrolling to the bottom loads
-//! newer messages at the start, and the keys keep the visible messages in
-//! place while they arrive.
-//!
-//! The window the chat opens with is ids `WINDOW_BOTTOM..=WINDOW_TOP`
-//! (240..=280) of a room that runs `OLDEST..=ROOM_END` (1..=300): older
-//! pages 239 and below and newer pages 281 and above both exist to load,
-//! so neither loader starts exhausted. `older_page` and `newer_page` are
-//! the only place the page math lives, so the loads stay contiguous with
-//! the window (no gap, no duplicate) by construction.
-
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::field::text_field;
 use nsh_base::theme;
@@ -18,7 +6,6 @@ use nsh_core::{element::SubmitBehavior, prelude::*};
 use super::{heading, note};
 use crate::store::locale;
 
-/// What the messages say, in turn.
 const LINES: [&str; 6] = [
     "Did the build go out?",
     "Yes, 2.4 is live on both stores",
@@ -28,23 +15,16 @@ const LINES: [&str; 6] = [
     "Recycling plus native layout, no JS per frame",
 ];
 
-/// How many messages a load brings, at either end.
 pub const PAGE: u32 = 15;
 
-/// The oldest id the room's history reaches.
 pub const OLDEST: u32 = 1;
 
-/// The newest id the room's history reaches at first.
 pub const ROOM_END: u32 = 300;
 
-/// The newest id the chat opens with; 281..=ROOM_END load at the start.
 pub const WINDOW_TOP: u32 = 280;
 
-/// The oldest id the chat opens with; OLDEST..=WINDOW_BOTTOM-1 load at
-/// the top.
 pub const WINDOW_BOTTOM: u32 = 240;
 
-/// One message. `id` orders the room: higher is newer.
 #[derive(Clone, PartialEq)]
 struct Message {
     id: u32,
@@ -52,7 +32,6 @@ struct Message {
     mine: bool,
 }
 
-/// A message of the room's history: its body from the script.
 fn history(id: u32) -> Message {
     Message {
         id,
@@ -61,25 +40,16 @@ fn history(id: u32) -> Message {
     }
 }
 
-/// The ids one older load appends: `PAGE` ids ending just below `held`
-/// (the oldest id the window holds, already in it), never past
-/// [`OLDEST`](OLDEST). Newest-first, the order an append needs.
 pub fn older_page(held: u32) -> Vec<u32> {
     let first = held.saturating_sub(PAGE).max(OLDEST);
     (first..held).rev().collect()
 }
 
-/// The ids one newer load prepends: `PAGE` ids starting just above
-/// `held` (the newest id the window holds, already in it), never past
-/// `ceiling` (the room's newest). Newest-first, the order a prepend
-/// needs.
 pub fn newer_page(held: u32, ceiling: u32) -> Vec<u32> {
     let last = held.saturating_add(PAGE).min(ceiling);
     ((held + 1)..=last).rev().collect()
 }
 
-/// A bubble: mine at the end in the accent, theirs at the start in a card,
-/// the script line with the room's id under it.
 fn bubble(message: Memo<Message>) -> impl IntoElement {
     let mine = move || message.get().mine;
     let theirs = move || !mine();
@@ -120,15 +90,10 @@ fn bubble(message: Memo<Message>) -> impl IntoElement {
         )
 }
 
-/// The Chat demo: inverted, opened on ids 240..=280 of 1..=300.
 #[component]
 pub fn ChatDemo() -> impl IntoElement {
-    // The room's ids the window reaches at either end; the loaders stop at
-    // the room's ends. These drive the loaders, nothing displays them.
     let older_until = stored(WINDOW_BOTTOM);
     let newer_until = stored(WINDOW_TOP);
-    // The room's newest id, grown by Receive; the start loader brings
-    // everything above `newer_until` up to it.
     let received = stored(ROOM_END);
     let messages = signal(
         (WINDOW_BOTTOM..=WINDOW_TOP)
@@ -143,8 +108,6 @@ pub fn ChatDemo() -> impl IntoElement {
             return;
         }
         draft.set(String::new());
-        // A sent message is in the window at once, with every newer one the
-        // window had not loaded yet under it, so no gap opens below it.
         let id = received.with(|last| {
             *last += 1;
             *last
@@ -162,14 +125,11 @@ pub fn ChatDemo() -> impl IntoElement {
             )
         });
     };
-    // Receive grows the room only: the message arrives at the start when
-    // the user next approaches it, through the loader, like any chat.
     let receive = move |_: &()| {
         received.with(|last| {
             *last += 1;
         });
     };
-    // Scrolled to the visual top: older pages join at the end.
     let load_older = move |_: &()| {
         let held = older_until.with(|until| *until);
         let page = older_page(held);
@@ -179,8 +139,6 @@ pub fn ChatDemo() -> impl IntoElement {
         older_until.with(|until| *until = page[page.len() - 1]);
         messages.update(|m| m.extend(page.into_iter().map(history)));
     };
-    // Scrolled to the visual bottom: newer messages join at the start, and
-    // the keys keep what is on screen where it is.
     let load_newer = move |_: &()| {
         let ceiling = received.with(|last| *last);
         let held = newer_until.with(|until| *until);
@@ -197,7 +155,6 @@ pub fn ChatDemo() -> impl IntoElement {
     let room = virtual_list(
         move || messages.with(Vec::len),
         move |at| {
-            // The cell's message, read in a binding so the cell follows it.
             let message = computed(move || {
                 messages.with(|m| {
                     m.get(at.index()).cloned().unwrap_or(Message {

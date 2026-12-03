@@ -1,16 +1,10 @@
-//! The page's state: where each palette sits (saved in `Storage`, so a
-//! later visit and a later launch find them where they were) and what the
-//! paint canvas draws with, which the palettes write and the canvas reads.
-
 use nsh_core::storage::Storage;
 use serde::{Deserialize, Serialize};
 
 use super::geometry::{self, Dock, Extent, HEdge, Pos, VEdge};
 
-/// The storage key the palette layout lives under.
 pub(crate) const LAYOUT_KEY: &str = "floating.layout";
 
-/// The three palettes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub(crate) enum PaletteId {
     Tools,
@@ -21,7 +15,6 @@ pub(crate) enum PaletteId {
 impl PaletteId {
     pub(crate) const ALL: [PaletteId; 3] = [PaletteId::Tools, PaletteId::Colors, PaletteId::Layers];
 
-    /// The title a person reads.
     pub(crate) fn title(self) -> &'static str {
         match self {
             PaletteId::Tools => "Tools",
@@ -30,8 +23,6 @@ impl PaletteId {
         }
     }
 
-    /// The string key of its title, for what is drawn; [`Self::title`]
-    /// stays the English name screen readers and tests read.
     pub(crate) fn title_key(self) -> &'static str {
         match self {
             PaletteId::Tools => "floating.palette.tools",
@@ -40,7 +31,6 @@ impl PaletteId {
         }
     }
 
-    /// The slug of its test ids and window id.
     pub(crate) fn slug(self) -> &'static str {
         match self {
             PaletteId::Tools => "tools",
@@ -49,7 +39,6 @@ impl PaletteId {
         }
     }
 
-    /// Its panel's width, and its body's height under the title bar.
     pub(crate) fn body(self) -> Extent {
         match self {
             PaletteId::Tools => Extent { w: 176.0, h: 132.0 },
@@ -59,10 +48,8 @@ impl PaletteId {
     }
 }
 
-/// The title bar's height: a collapsed palette is only this.
 pub(crate) const TITLE_BAR: f32 = 36.0;
 
-/// One palette's place and state.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub(crate) struct Palette {
     pub id: PaletteId,
@@ -73,7 +60,6 @@ pub(crate) struct Palette {
 }
 
 impl Palette {
-    /// The panel's size now: the title bar alone while collapsed.
     pub(crate) fn size(&self) -> Extent {
         let body = self.id.body();
         Extent {
@@ -86,13 +72,11 @@ impl Palette {
         }
     }
 
-    /// Where it sits in `area`.
     pub(crate) fn at(&self, area: Extent) -> Pos {
         geometry::place(self.pos, self.dock, self.size(), area)
     }
 }
 
-/// Every palette and their stacking order, bottom first.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub(crate) struct Layout {
     pub palettes: Vec<Palette>,
@@ -100,8 +84,6 @@ pub(crate) struct Layout {
 }
 
 impl Default for Layout {
-    /// Tools docked top left, Colors top right, Layers bottom right: docks,
-    /// so the first layout fits any width.
     fn default() -> Self {
         let palette = |id, h, v| Palette {
             id,
@@ -122,7 +104,6 @@ impl Default for Layout {
 }
 
 impl Layout {
-    /// The palette `id` (every layout has all three).
     pub(crate) fn get(&self, id: PaletteId) -> Palette {
         self.palettes
             .iter()
@@ -131,15 +112,12 @@ impl Layout {
             .unwrap_or_else(|| Layout::default().get(id))
     }
 
-    /// Changes the palette `id` with `f`.
     pub(crate) fn edit(&mut self, id: PaletteId, f: impl FnOnce(&mut Palette)) {
         if let Some(p) = self.palettes.iter_mut().find(|p| p.id == id) {
             f(p);
         }
     }
 
-    /// A stored layout with a palette missing (an older save) is repaired
-    /// from the default rather than dropped.
     fn repaired(mut self) -> Self {
         let default = Layout::default();
         for id in PaletteId::ALL {
@@ -154,7 +132,6 @@ impl Layout {
     }
 }
 
-/// The saved layout, or the default when none is saved or it is unreadable.
 pub(crate) fn load_layout() -> Layout {
     Storage::get_item(LAYOUT_KEY)
         .and_then(|json| serde_json::from_str::<Layout>(&json).ok())
@@ -162,15 +139,12 @@ pub(crate) fn load_layout() -> Layout {
         .unwrap_or_default()
 }
 
-/// Saves `layout`; a store that refuses (no data directory) keeps the
-/// session's copy only.
 pub(crate) fn save_layout(layout: &Layout) {
     if let Ok(json) = serde_json::to_string(layout) {
         let _ = Storage::set_item(LAYOUT_KEY, json);
     }
 }
 
-/// What the canvas draws with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Tool {
     Pen,
@@ -191,7 +165,6 @@ impl Tool {
         }
     }
 
-    /// The string key of its drawn name.
     pub(crate) fn key(self) -> &'static str {
         match self {
             Tool::Pen => "floating.tool.pen",
@@ -201,7 +174,6 @@ impl Tool {
         }
     }
 
-    /// The line width a stroke of this tool gets.
     pub(crate) fn width(self) -> f32 {
         match self {
             Tool::Pen => 2.5,
@@ -212,10 +184,8 @@ impl Tool {
     }
 }
 
-/// The swatches' names, in the order of [`super::paint::swatch_color`].
 pub(crate) const SWATCHES: [&str; 6] = ["Ink", "Indigo", "Sky", "Green", "Amber", "Pink"];
 
-/// The string keys of the swatches' drawn names, in [`SWATCHES`]' order.
 pub(crate) const SWATCH_KEYS: [&str; 6] = [
     "floating.swatch.ink",
     "floating.swatch.indigo",
@@ -225,31 +195,25 @@ pub(crate) const SWATCH_KEYS: [&str; 6] = [
     "floating.swatch.pink",
 ];
 
-/// The layers, bottom first.
 pub(crate) const LAYERS: [&str; 3] = ["Background", "Sketch", "Details"];
 
-/// The string keys of the layers' drawn names, in [`LAYERS`]' order.
 pub(crate) const LAYER_KEYS: [&str; 3] = [
     "floating.layer.background",
     "floating.layer.sketch",
     "floating.layer.details",
 ];
 
-/// The string under `key` in the current language. Tracked.
 pub(crate) fn tr(key: &str) -> String {
     crate::store::locale::app_locale();
     rust_i18n::t!(key).to_string()
 }
 
-/// The string under `key` with each `%{name}` filled by its value. Tracked.
 pub(crate) fn fill(key: &str, values: &[(&str, &dyn std::fmt::Display)]) -> String {
     values.iter().fold(tr(key), |text, (name, value)| {
         text.replace(&format!("%{{{name}}}"), &value.to_string())
     })
 }
 
-/// A mark on the canvas: a freehand stroke or a rectangle (its first and
-/// last points are the corners), on a layer, in a swatch.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Mark {
     pub tool: Tool,
@@ -259,7 +223,6 @@ pub(crate) struct Mark {
 }
 
 impl Mark {
-    /// Whether `at` touches this mark, within `reach` points.
     pub(crate) fn touches(&self, at: (f32, f32), reach: f32) -> bool {
         let near = |(x, y): (f32, f32)| (x - at.0).hypot(y - at.1) <= reach + self.tool.width();
         match self.tool {
@@ -276,7 +239,6 @@ impl Mark {
     }
 }
 
-/// The paint state the palettes and the canvas share.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Paint {
     pub tool: Tool,
@@ -299,8 +261,6 @@ impl Default for Paint {
 }
 
 impl Paint {
-    /// A press at `at` starts a mark with the current tool, swatch and
-    /// layer, or erases what it touches on the current layer.
     pub(crate) fn begin(&mut self, at: (f32, f32)) {
         if self.tool == Tool::Eraser {
             self.erase(at);
@@ -314,7 +274,6 @@ impl Paint {
         });
     }
 
-    /// The pointer moved to `at` while down.
     pub(crate) fn extend(&mut self, at: (f32, f32)) {
         if self.tool == Tool::Eraser {
             self.erase(at);
@@ -332,8 +291,6 @@ impl Paint {
         }
     }
 
-    /// Removes the current layer's marks that `at` touches; hidden layers
-    /// are out of reach.
     fn erase(&mut self, at: (f32, f32)) {
         let layer = self.layer;
         if !self.visible[layer] {
@@ -343,7 +300,6 @@ impl Paint {
             .retain(|m| m.layer != layer || !m.touches(at, Tool::Eraser.width() / 2.0));
     }
 
-    /// The marks on `layer`.
     pub(crate) fn count_on(&self, layer: usize) -> usize {
         self.marks.iter().filter(|m| m.layer == layer).count()
     }

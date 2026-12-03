@@ -1,14 +1,8 @@
-//! Resizable panels: a `ResizablePanelGroup` whose handles drag and whose
-//! sizes are data; the sizes also move by the keyboard through the
-//! section's step buttons, the way an assistive technology's increment and
-//! decrement do.
-
 use super::{ButtonVariant, Said, caption, overlay_button, said_line};
 use crate::store::locale;
 use nsh_base::{h_resizable, resizable_panel, theme};
 use nsh_core::prelude::*;
 
-/// The lane a panel renders: a titled card, so the split reads.
 fn lane(title: &'static str, note: &'static str) -> impl IntoElement {
     view()
         .flex_1()
@@ -32,10 +26,7 @@ fn lane(title: &'static str, note: &'static str) -> impl IntoElement {
         )
 }
 
-/// Resizable panels with keyboard-resizable handles.
 pub(crate) fn panels_section() -> impl IntoElement {
-    // The sizes the group reports and the buttons write: one value, so a
-    // drag and the keyboard agree.
     let sizes = signal(vec![px(200.0), px(0.0)]);
     let status = signal(Said::of("overlays.panels.start"));
     view()

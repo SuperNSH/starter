@@ -3,10 +3,8 @@ import { createQuery } from "nsh-query";
 import { API, getJson, type Metric } from "./api";
 import { Button, Card, Row } from "./ui";
 
-/** The dashboard's query key; the register form invalidates it. */
 export const dashboardKey = ["dashboard"] as const;
 
-/** The remote dashboard: fresh for 30 s, no automatic retries (the Retry button refetches). */
 export function Dashboard() {
   const metrics = createQuery<Metric[]>(() => ({
     queryKey: dashboardKey,

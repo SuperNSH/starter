@@ -1,7 +1,3 @@
-//! The ai chat page's layout: the conversation list beside the open
-//! conversation on wide screens; on narrow ones the list, then the
-//! conversation over it with a back button.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -17,21 +13,17 @@ use crate::ui::{
     text,
 };
 
-/// Below this page width the list and the conversation take turns.
 const SIDE_BY_SIDE: f32 = 640.0;
 
-/// The page.
 pub fn ai_chat_page() -> impl IntoElement {
     let chat = Chat::new();
     let width = signal(0.0_f32);
     let wide = move || width.get() >= SIDE_BY_SIDE;
-    // On narrow screens: whether the list shows instead of the chat.
     let listing = signal(false);
     view()
         .flex_1()
         .bg(move || theme().background)
         .text_color(move || theme().foreground)
-        // The composer rides above the software keyboard.
         .pb_keyboard()
         .on_layout(move |frame: &Bounds<Points>| width.set(frame.size.width.0))
         .child(
@@ -60,8 +52,6 @@ pub fn ai_chat_page() -> impl IntoElement {
         )
 }
 
-/// The conversations, newest first, with New chat over them; `opened`
-/// runs after a row opens its conversation.
 fn conversation_list(chat: Chat, opened: impl Fn() + Copy + 'static) -> impl IntoElement {
     view()
         .flex_1()
@@ -144,8 +134,6 @@ fn conversation_row(
         )
 }
 
-/// A conversation's title as shown: the untitled placeholder translates,
-/// a title the user gave or one taken from a prompt does not.
 fn shown_title(title: &str) -> String {
     if title == UNTITLED {
         locale::text("ai_chat.untitled")()
@@ -154,8 +142,6 @@ fn shown_title(title: &str) -> String {
     }
 }
 
-/// The open conversation: its header, the messages, the composer.
-/// `listing` is the narrow layout's switch back to the list.
 fn chat_pane(chat: Chat, listing: Option<Signal<bool>>) -> impl IntoElement {
     view()
         .flex_1()

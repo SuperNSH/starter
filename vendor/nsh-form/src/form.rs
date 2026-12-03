@@ -15,18 +15,13 @@ use crate::validation::{
     ValidationCause, ValidationError, ValidationLogic, boxed, plan,
 };
 
-/// What a failed submit reports: a message for the form, and messages for
-/// fields, named by path. The same shape as [`FormValidationResult`].
 pub type SubmitError = FormValidationResult;
 
-/// What a save returns: `Ok` on success, or the errors to show.
 pub type SubmitResult = Result<(), SubmitError>;
 
 pub(crate) type SaveFn<H> = Box<dyn FnOnce(H) -> Pin<Box<dyn Future<Output = SubmitResult>>>>;
 type SubmitFn<H> = Rc<dyn Fn(H) -> Pin<Box<dyn Future<Output = SubmitResult>>>>;
 
-/// Validators of a form. They see the whole form. A result puts its messages
-/// on fields by path, as TanStack's `{ fields }` does.
 pub struct FormValidators<H> {
     sync: [Vec<FormRule<H>>; CAUSE_COUNT],
     asynch: [Vec<AsyncFormRule<H>>; CAUSE_COUNT],
@@ -44,7 +39,6 @@ impl<H> Default for FormValidators<H> {
 }
 
 impl<H: 'static> FormValidators<H> {
-    /// No validators.
     pub fn new() -> Self {
         Self::default()
     }
@@ -68,53 +62,44 @@ impl<H: 'static> FormValidators<H> {
         self
     }
 
-    /// Checks the whole value with `schema` on change of any field.
     pub fn on_change_schema(self, schema: impl crate::Schema<H> + 'static) -> Self {
         self.push_sync(ValidationCause::Change, move |values: &H| {
             crate::schema::to_result(schema.check(values))
         })
     }
 
-    /// Checks the whole value with `schema` on blur of any field.
     pub fn on_blur_schema(self, schema: impl crate::Schema<H> + 'static) -> Self {
         self.push_sync(ValidationCause::Blur, move |values: &H| {
             crate::schema::to_result(schema.check(values))
         })
     }
 
-    /// Checks the whole value with `schema` on submit.
     pub fn on_submit_schema(self, schema: impl crate::Schema<H> + 'static) -> Self {
         self.push_sync(ValidationCause::Submit, move |values: &H| {
             crate::schema::to_result(schema.check(values))
         })
     }
 
-    /// Runs once when the form mounts.
     pub fn on_mount(self, rule: impl Fn(&H) -> FormValidationResult + 'static) -> Self {
         self.push_sync(ValidationCause::Mount, rule)
     }
 
-    /// Runs on every change of any field.
     pub fn on_change(self, rule: impl Fn(&H) -> FormValidationResult + 'static) -> Self {
         self.push_sync(ValidationCause::Change, rule)
     }
 
-    /// Runs on blur of any field.
     pub fn on_blur(self, rule: impl Fn(&H) -> FormValidationResult + 'static) -> Self {
         self.push_sync(ValidationCause::Blur, rule)
     }
 
-    /// Runs on submit.
     pub fn on_submit(self, rule: impl Fn(&H) -> FormValidationResult + 'static) -> Self {
         self.push_sync(ValidationCause::Submit, rule)
     }
 
-    /// Runs on revalidation, see [`ValidationLogic::Revalidate`].
     pub fn on_dynamic(self, rule: impl Fn(&H) -> FormValidationResult + 'static) -> Self {
         self.push_sync(ValidationCause::Dynamic, rule)
     }
 
-    /// An async check on change of any field.
     pub fn on_change_async<F, Fut>(self, rule: F) -> Self
     where
         F: Fn(H) -> Fut + 'static,
@@ -123,13 +108,11 @@ impl<H: 'static> FormValidators<H> {
         self.push_async(ValidationCause::Change, rule)
     }
 
-    /// Waits this long after the last edit before the change check runs.
     pub fn on_change_async_debounce(mut self, delay: Duration) -> Self {
         self.debounce[ValidationCause::Change.index()] = Some(delay);
         self
     }
 
-    /// An async check on blur of any field.
     pub fn on_blur_async<F, Fut>(self, rule: F) -> Self
     where
         F: Fn(H) -> Fut + 'static,
@@ -138,14 +121,11 @@ impl<H: 'static> FormValidators<H> {
         self.push_async(ValidationCause::Blur, rule)
     }
 
-    /// Waits this long before the blur check runs.
     pub fn on_blur_async_debounce(mut self, delay: Duration) -> Self {
         self.debounce[ValidationCause::Blur.index()] = Some(delay);
         self
     }
 
-    /// An async check on submit. A server's answer goes here: its field messages
-    /// show on their fields.
     pub fn on_submit_async<F, Fut>(self, rule: F) -> Self
     where
         F: Fn(H) -> Fut + 'static,
@@ -154,7 +134,6 @@ impl<H: 'static> FormValidators<H> {
         self.push_async(ValidationCause::Submit, rule)
     }
 
-    /// An async check on revalidation.
     pub fn on_dynamic_async<F, Fut>(self, rule: F) -> Self
     where
         F: Fn(H) -> Fut + 'static,
@@ -163,17 +142,14 @@ impl<H: 'static> FormValidators<H> {
         self.push_async(ValidationCause::Dynamic, rule)
     }
 
-    /// Waits this long before the revalidation check runs.
     pub fn on_dynamic_async_debounce(mut self, delay: Duration) -> Self {
         self.debounce[ValidationCause::Dynamic.index()] = Some(delay);
         self
     }
 }
 
-/// Loads the saved values from the persist key, if any.
 pub(crate) type Loader<H> = Rc<dyn Fn() -> Option<H>>;
 
-/// Settings and state a form holds for its whole life.
 pub(crate) struct FormRuntime<H: 'static> {
     defaults: H,
     persist: Option<Callback<H>>,
@@ -199,7 +175,6 @@ pub(crate) struct FormRuntime<H: 'static> {
 }
 
 impl<H: 'static> FormRuntime<H> {
-    /// Replaces the settings, keeping the running validators' slots and the current errors.
     fn take_settings(&mut self, new: FormRuntime<H>) {
         self.defaults = new.defaults;
         self.form_id = new.form_id;
@@ -215,7 +190,6 @@ impl<H: 'static> FormRuntime<H> {
     }
 }
 
-/// Everything a form can be made with. Pass it to [`use_form_with`].
 pub struct FormOptions<H> {
     default_values: H,
     persist_hook: Option<Callback<H>>,
@@ -236,7 +210,6 @@ pub struct FormOptions<H> {
 }
 
 impl<H: 'static> FormOptions<H> {
-    /// Options with `default_values` as the baseline, and nothing else set.
     pub fn new(default_values: H) -> Self {
         Self {
             default_values,
@@ -258,15 +231,11 @@ impl<H: 'static> FormOptions<H> {
         }
     }
 
-    /// The state to start from: values, errors, field metadata and submission state, as
-    /// [`Form::save_state`] returns them. Its values replace `default_values` as the starting values;
-    /// `default_values` stays the baseline for dirty tracking.
     pub fn default_state(mut self, state: FormStateSnapshot<H>) -> Self {
         self.default_state = Some(state);
         self
     }
 
-    /// Changes the initial state before the form uses it, as TanStack's `transform` does.
     pub fn transform(
         mut self,
         transform: impl Fn(FormStateSnapshot<H>) -> FormStateSnapshot<H> + 'static,
@@ -275,8 +244,6 @@ impl<H: 'static> FormOptions<H> {
         self
     }
 
-    /// Saves the values to NSH's `Storage` under `key` after each change, and starts from the
-    /// saved values when one exists. Needs the `persist` feature.
     #[cfg(feature = "persist")]
     pub fn persist(mut self, key: impl Into<String>) -> Self
     where
@@ -301,63 +268,51 @@ impl<H: 'static> FormOptions<H> {
         self
     }
 
-    /// Waits this long after the last change before the persist key is written, so a burst of
-    /// edits writes once. Defaults to 300 ms. Changes still waiting when the form's owner goes
-    /// are dropped; call [`Form::save_values`] first to keep them.
     pub fn persist_debounce(mut self, delay: Duration) -> Self {
         self.persist_debounce = delay;
         self
     }
 
-    /// The form's identifier, read back with [`Form::form_id`]. Defaults to `"form"`.
     pub fn form_id(mut self, id: impl Into<String>) -> Self {
         self.form_id = id.into();
         self
     }
 
-    /// The meta that [`Form::handle_submit_meta`] passes to its save.
     pub fn on_submit_meta<M: Clone + 'static>(mut self, meta: M) -> Self {
         self.default_meta = Some(Rc::new(meta));
         self
     }
 
-    /// Runs async validators even when a sync validator failed.
     pub fn async_always(mut self, yes: bool) -> Self {
         self.async_always = yes;
         self
     }
 
-    /// The debounce of async validators that do not set their own.
     pub fn async_debounce(mut self, delay: Duration) -> Self {
         self.async_debounce = delay;
         self
     }
 
-    /// Lets `can_submit` stay true while the form is invalid.
     pub fn can_submit_when_invalid(mut self, yes: bool) -> Self {
         self.can_submit_when_invalid = yes;
         self
     }
 
-    /// The form's validators.
     pub fn validators(mut self, validators: FormValidators<H>) -> Self {
         self.validators = validators;
         self
     }
 
-    /// Which validators run for each event.
     pub fn validation_logic(mut self, logic: ValidationLogic) -> Self {
         self.validation_logic = logic;
         self
     }
 
-    /// The form's listeners.
     pub fn listeners(mut self, listeners: FormListeners<H>) -> Self {
         self.listeners = listeners;
         self
     }
 
-    /// The save that [`Form::submit_with_options`] runs once validation passed.
     pub fn on_submit<F, Fut>(mut self, save: F) -> Self
     where
         F: Fn(H) -> Fut + 'static,
@@ -367,13 +322,11 @@ impl<H: 'static> FormOptions<H> {
         self
     }
 
-    /// Runs when a submit is refused, with the values.
     pub fn on_submit_invalid(mut self, hook: impl Fn(&H) + 'static) -> Self {
         self.on_submit_invalid = Some(Rc::new(hook));
         self
     }
 
-    /// Splits the options into the initial state (after `transform`) and the settings.
     fn into_parts(self) -> (FormStateSnapshot<H>, FormRuntime<H>)
     where
         H: Clone,
@@ -386,7 +339,6 @@ impl<H: 'static> FormOptions<H> {
             Some(transform) => transform(initial),
             None => initial,
         };
-        // The starting values count as saved, so opening the form writes nothing.
         let last_saved = self.persist_hook.as_ref().map(|_| initial.values.clone());
         let runtime = FormRuntime {
             defaults: self.default_values,
@@ -415,29 +367,18 @@ impl<H: 'static> FormOptions<H> {
     }
 }
 
-/// What [`Form::diagnostics`] reports.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FormDiagnostics {
-    /// Every registered field's path, in registration order.
     pub field_paths: Vec<FieldPath>,
-    /// The fields whose value differs from the baseline.
     pub changed_paths: Vec<FieldPath>,
-    /// The number of messages across the form and its fields.
     pub error_count: usize,
-    /// The async validations running or waiting for a debounce.
     pub pending_validations: usize,
-    /// A submit is running.
     pub is_submitting: bool,
-    /// The number of submits since the last reset.
     pub submission_attempts: u32,
-    /// The form can be submitted now.
     pub can_submit: bool,
-    /// Writes made to the persist key since the form was made.
     pub persist_writes: usize,
 }
 
-/// A form over the value type `H`. `Copy`. Reads are tracked. Owned by the
-/// component that made it.
 pub struct Form<H: 'static> {
     pub(crate) state: Stored<FormState<H>>,
     pub(crate) owner: Owner,
@@ -447,7 +388,6 @@ pub struct Form<H: 'static> {
     last_root: Stored<Option<H>>,
     pub(crate) flags: FormSignals,
     pub(crate) submitting: Signal<bool>,
-    /// Errors show from here on. A submit or a validate sets it.
     pub(crate) submitted: Signal<bool>,
     attempts: Signal<u32>,
     succeeded: Signal<bool>,
@@ -462,7 +402,6 @@ impl<H> Clone for Form<H> {
 
 impl<H> Copy for Form<H> {}
 
-/// The form-level flags, each a signal that is set only when its value changes.
 #[derive(Clone, Copy)]
 pub(crate) struct FormSignals {
     pub root: Signal<u64>,
@@ -498,12 +437,10 @@ impl FormSignals {
     }
 }
 
-/// A form from `initial`, which is also the baseline for dirty tracking.
 pub fn use_form<H: Clone + PartialEq + 'static>(initial: H) -> Form<H> {
     use_form_with(FormOptions::new(initial))
 }
 
-/// A form made from `options`. Its form-level mount validators run now.
 pub fn use_form_with<H: Clone + PartialEq + 'static>(options: FormOptions<H>) -> Form<H> {
     let (initial, runtime) = options.into_parts();
     let mut state = FormState::new(runtime.defaults.clone());
@@ -527,31 +464,21 @@ pub fn use_form_with<H: Clone + PartialEq + 'static>(options: FormOptions<H>) ->
     form
 }
 
-/// Shared options. TanStack's `formOptions` only helps type inference; here the options are
-/// returned as they are, so a shared set reads the same at each use.
 pub fn form_options<H>(options: FormOptions<H>) -> FormOptions<H> {
     options
 }
 
-/// A form's whole state, as [`Form::save_state`] returns it and [`FormOptions::default_state`] takes it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FormStateSnapshot<H> {
-    /// The values.
     pub values: H,
-    /// The form-level errors.
     pub error_map: ErrorMap,
-    /// Each registered field's metadata, by path.
     pub field_meta: Vec<(FieldPath, FieldMeta)>,
-    /// The number of submits.
     pub submission_attempts: u32,
-    /// A submit succeeded.
     pub is_submitted: bool,
-    /// The last submit succeeded.
     pub is_submit_successful: bool,
 }
 
 impl<H> FormStateSnapshot<H> {
-    /// A state with these values and nothing else set.
     pub fn from_values(values: H) -> Self {
         Self {
             values,
@@ -564,56 +491,34 @@ impl<H> FormStateSnapshot<H> {
     }
 }
 
-/// A function that changes the initial state. See [`FormOptions::transform`].
 pub(crate) type StateTransform<H> = Rc<dyn Fn(FormStateSnapshot<H>) -> FormStateSnapshot<H>>;
 
-/// Everything a form knows about its state, for [`Form::select`].
 #[derive(Clone)]
 pub struct FormSnapshot<H> {
-    /// The values.
     pub values: H,
-    /// The values differ from the baseline.
     pub is_dirty: bool,
-    /// A field was edited since the last reset.
     pub was_changed: bool,
-    /// The values equal the baseline.
     pub is_default_value: bool,
-    /// No field has an error, the form has none, and nothing validates.
     pub is_valid: bool,
-    /// See [`Form::can_submit`].
     pub can_submit: bool,
-    /// A submit is running.
     pub is_submitting: bool,
-    /// A submit succeeded since the last reset.
     pub is_submitted: bool,
-    /// The last submit succeeded.
     pub is_submit_successful: bool,
-    /// The number of submits since the last reset.
     pub submission_attempts: u32,
-    /// A field's async validator is running.
     pub is_validating: bool,
-    /// A field was touched.
     pub is_touched: bool,
-    /// A field was blurred.
     pub is_blurred: bool,
-    /// The form-level errors are empty.
     pub is_form_valid: bool,
-    /// No field has an error.
     pub is_fields_valid: bool,
-    /// The distinct form-level messages.
     pub errors: Vec<ValidationError>,
 }
 
-/// The errors of a form and of each of its fields, for [`Form::get_all_errors`].
 #[derive(Clone, Debug, Default)]
 pub struct AllErrors {
-    /// The form-level errors.
     pub form: ErrorMap,
-    /// Each field's errors, by path.
     pub fields: Vec<(FieldPath, ErrorMap)>,
 }
 
-/// What a sync pass produced: whether the form failed, and which targets failed.
 struct SyncReport {
     form_error: bool,
     fields: Vec<bool>,
@@ -641,7 +546,6 @@ fn focus_first_invalid<H: 'static>(targets: &[Rc<dyn AnyField<H>>]) {
 }
 
 impl<H: Clone + PartialEq + 'static> Form<H> {
-    /// Registers a field. Prefer the [`crate::field!`] macro, which writes this call.
     pub fn field<T, G, M>(&self, path: &[&'static str], get: G, get_mut: M) -> Field<H, T>
     where
         T: Clone + PartialEq + 'static,
@@ -659,20 +563,16 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         locate: Locate,
         shape: Option<fn(&T) -> usize>,
     ) -> Field<H, T> {
-        // Made under the form's owner, so the registry never holds a field whose owner ended.
         let field = self.owner.run(|| Field::new(*self, access, locate, shape));
         self.fields.with(|fields| fields.push(Rc::new(field)));
         self.bump();
         field
     }
 
-    /// Brings every binding of the form up to date after a change. Each signal is set
-    /// only if its value changed, so a binding wakes only for what it reads.
     pub(crate) fn bump(&self) {
         let now = self.values_untracked();
         let differs = self.last_root.with(|last| last.as_ref() != Some(&now));
         if differs {
-            // The write waits for the debounce, so a burst of changes writes once.
             self.schedule_save();
             self.last_root.with(|last| *last = Some(now));
         }
@@ -696,7 +596,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         });
     }
 
-    /// Starts the debounced save, restarting it so the last change sets the write time.
     fn schedule_save(&self) {
         let (persisting, delay) = self
             .runtime
@@ -719,7 +618,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
             .with(|runtime| runtime.persist_slot.set_task(task));
     }
 
-    /// Writes the current values to the persist key, if they differ from the last saved copy.
     fn write_saved(&self) {
         let now = self.values_untracked();
         let persist = self.runtime.with(|runtime| runtime.persist.clone());
@@ -739,16 +637,11 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         });
     }
 
-    /// Writes the current values to the persist key now, and drops the save waiting for its
-    /// debounce. Does nothing without `FormOptions::persist`.
     pub fn save_values(&self) {
         self.runtime.with(|runtime| runtime.persist_slot.cancel());
         self.write_saved();
     }
 
-    /// Loads the saved values as the new values and baseline. Any save still waiting for its
-    /// debounce is dropped, so unsaved edits are lost and a stale save cannot overwrite the
-    /// loaded values. Does nothing when nothing is saved.
     pub fn restore_values(&self) {
         self.runtime.with(|runtime| runtime.persist_slot.cancel());
         let loader = self.runtime.with(|runtime| runtime.restore.clone());
@@ -760,8 +653,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.reset_with(values);
     }
 
-    /// Puts the errors, field metadata and submission state of `state` in place. Values are
-    /// set by the caller.
     fn restore_extras(&self, state: &FormStateSnapshot<H>) {
         self.runtime
             .with(|runtime| runtime.errors = state.error_map.clone());
@@ -782,8 +673,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.bump();
     }
 
-    /// The whole state: values, form-level errors, every registered field's metadata and the
-    /// submission state. Pass it to [`FormOptions::default_state`] to restore it later. Tracked.
     pub fn save_state(&self) -> FormStateSnapshot<H> {
         let field_meta = self
             .registered()
@@ -800,18 +689,12 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// Deep-merges a state into the form, as TanStack's `mergeForm` does. A typed form cannot merge
-    /// field by field, so the values are replaced as a whole. Errors, metadata and submission state
-    /// are set from `state`.
     pub fn merge_form(&self, state: FormStateSnapshot<H>) {
         self.state
             .with(|current| current.replace_current(state.values.clone()));
         self.restore_extras(&state);
     }
 
-    /// Replaces the options at run time, as TanStack's `form.update`. When the default values
-    /// change and the form is untouched, the values and baseline move to them. A `default_state`
-    /// in the new options is restored in the same case.
     pub fn update(&self, options: FormOptions<H>) {
         let untouched = !self.flags.touched.get_untracked();
         let state = options.default_state.clone();
@@ -834,7 +717,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.bump();
     }
 
-    /// Recomputes the form-level flags from the entries. Each signal is set only if its value changed.
     fn refresh_flags(&self) {
         let mut touched = false;
         let mut blurred = false;
@@ -879,7 +761,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         flags.form_pending.set(form_pending);
     }
 
-    /// The signals of the path, made under the form's owner if they do not exist yet.
     pub(crate) fn signals_for(&self, path: &FieldPath) -> Signals {
         if let Some(sig) = self
             .entries
@@ -922,138 +803,107 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         plan(event, logic, self.attempts.get_untracked())
     }
 
-    /// The values. Tracked: it wakes when a value changes.
     pub fn values(&self) -> H {
         self.flags.root.get();
         self.values_untracked()
     }
 
-    /// The values, without tracking.
     pub fn values_untracked(&self) -> H {
         self.state.with(|state| state.current().clone())
     }
 
-    /// Replaces every value at once and clears errors and touched flags. The baseline stays.
     pub fn set_values(&self, values: H) {
         self.state.with(|state| state.replace_current(values));
         self.clear_feedback();
         self.bump();
     }
 
-    /// Whether the values differ from the baseline. Kept for existing callers;
-    /// [`Form::was_changed`] is TanStack's persistent flag. Tracked.
     pub fn is_dirty(&self) -> bool {
         self.flags.is_dirty.get()
     }
 
-    /// Whether the values equal the baseline. Tracked. The inverse of [`Form::is_dirty`].
     pub fn is_default_value(&self) -> bool {
         !self.flags.is_dirty.get()
     }
 
-    /// Whether a field was edited since the last reset. Stays true after the value
-    /// returns to its default. Tracked.
     pub fn was_changed(&self) -> bool {
         self.flags.changed.get()
     }
 
-    /// Whether no field was edited since the last reset. Tracked.
     pub fn is_pristine(&self) -> bool {
         !self.was_changed()
     }
 
-    /// Whether a field was touched since the last reset. Tracked.
     pub fn is_touched(&self) -> bool {
         self.flags.touched.get()
     }
 
-    /// Whether a field was blurred since the last reset. Tracked.
     pub fn is_blurred(&self) -> bool {
         self.flags.blurred.get()
     }
 
-    /// Whether no field has an error, the form has none, and no field is validating.
-    /// Tracked. Kept as it was for existing callers.
     pub fn is_valid(&self) -> bool {
         self.flags.fields_valid.get()
             && self.flags.form_valid.get()
             && !self.flags.fields_validating.get()
     }
 
-    /// Whether no field has an error. Tracked.
     pub fn is_fields_valid(&self) -> bool {
         self.flags.fields_valid.get()
     }
 
-    /// Whether the form-level errors are empty. Tracked.
     pub fn is_form_valid(&self) -> bool {
         self.flags.form_valid.get()
     }
 
-    /// Whether a field's async validator is running. Tracked. TanStack's `isValidating`.
     pub fn is_validating(&self) -> bool {
         self.flags.fields_validating.get()
     }
 
-    /// Whether a field's async validator is running. Tracked. TanStack's `isFieldsValidating`.
     pub fn is_fields_validating(&self) -> bool {
         self.flags.fields_validating.get()
     }
 
-    /// Whether a form-level async validator is running. Tracked.
     pub fn is_form_validating(&self) -> bool {
         self.flags.form_pending.get()
     }
 
-    /// Whether the form can be submitted, as TanStack's `canSubmit`. A form that was
-    /// never submitted, touched or mount-failed can submit. Otherwise it needs to be
-    /// valid, not validating and not submitting. `can_submit_when_invalid` overrides the rest. Tracked.
     pub fn can_submit(&self) -> bool {
         self.flags.can_submit.get()
     }
 
-    /// Whether a submit is running. Tracked.
     pub fn is_submitting(&self) -> bool {
         self.submitting.get()
     }
 
-    /// Whether a submit succeeded since the last reset. Tracked. TanStack's `isSubmitted`.
     pub fn is_submitted(&self) -> bool {
         self.succeeded.get()
     }
 
-    /// Whether the last submit succeeded. Tracked. TanStack's `isSubmitSuccessful`.
     pub fn is_submit_successful(&self) -> bool {
         self.successful.get()
     }
 
-    /// The number of submits since the last reset. Tracked.
     pub fn submission_attempts(&self) -> u32 {
         self.attempts.get()
     }
 
-    /// The number of submits since the last reset. Tracked. Same as [`Form::submission_attempts`].
     pub fn submit_count(&self) -> u32 {
         self.submission_attempts()
     }
 
-    /// The form-level errors, keyed by cause. Tracked.
     pub fn error_map(&self) -> ErrorMap {
         self.flags.errors.get()
     }
 
-    /// The distinct form-level error messages. Tracked.
     pub fn errors(&self) -> Vec<ValidationError> {
         self.error_map().messages()
     }
 
-    /// The first form-level message, from the last submit or validator. Tracked.
     pub fn error(&self) -> Option<String> {
         self.error_map().first()
     }
 
-    /// The registration record of the field at `path`, as TanStack's `getFieldInfo`. `None` when no
-    /// field is registered there.
     pub fn get_field_info(&self, path: &FieldPath) -> Option<FieldInfo> {
         self.find(path).map(|field| FieldInfo {
             path: path.clone(),
@@ -1062,17 +912,14 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         })
     }
 
-    /// The metadata before the derived values, as TanStack's `fieldMetaBase`, for the field at `path`.
     pub fn field_meta_base(&self, path: &FieldPath) -> Option<FieldMetaBase> {
         self.find(path).map(|field| field.meta_base())
     }
 
-    /// The metadata of the field at `path`, if it is registered. Tracked.
     pub fn field_meta(&self, path: &FieldPath) -> Option<FieldMeta> {
         self.find(path).map(|field| field.snapshot())
     }
 
-    /// Everything the form knows about its state, as a snapshot. Tracked.
     pub fn snapshot(&self) -> FormSnapshot<H> {
         FormSnapshot {
             values: self.values(),
@@ -1094,7 +941,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// A memo of part of the form state. A binding that reads it reruns only when that part changes.
     pub fn select<R: PartialEq + 'static>(
         &self,
         pick: impl Fn(&FormSnapshot<H>) -> R + 'static,
@@ -1103,7 +949,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         computed(move || pick(&form.snapshot()))
     }
 
-    /// Every error of the form and of its fields.
     pub fn get_all_errors(&self) -> AllErrors {
         let fields = self
             .registered()
@@ -1116,7 +961,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// Back to the baseline, with errors and touched flags cleared, and the submit count reset.
     pub fn reset(&self) {
         self.state.with(FormState::reset_to_baseline);
         self.clear_feedback();
@@ -1124,18 +968,15 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.bump();
     }
 
-    /// Makes the current values the baseline, so the form reads clean. A successful submit does this too.
     pub fn mark_saved(&self) {
         self.state.with(FormState::sync_baseline);
         self.bump();
     }
 
-    /// Replaces values and baseline, for data that loaded after the form was made.
     pub fn load(&self, values: H) {
         self.reset_with(values);
     }
 
-    /// Same as [`Form::reset`], with `values` as the new baseline.
     pub fn reset_with(&self, values: H) {
         self.state.with(|state| *state = FormState::new(values));
         self.clear_feedback();
@@ -1143,7 +984,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.bump();
     }
 
-    /// Restores one field to its baseline value, and clears its metadata.
     pub fn reset_field(&self, path: &FieldPath) {
         match self.find(path) {
             Some(field) => field.reset_value(),
@@ -1158,7 +998,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// Clears one field's metadata, errors and pending validators. Its value stays.
     pub fn reset_field_meta(&self, path: &FieldPath) {
         if let Some(field) = self.find(path) {
             field.cancel_all();
@@ -1171,8 +1010,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.bump();
     }
 
-    /// Changes the metadata of the field at `path`. The touched, blurred and changed
-    /// flags and the error map are written back.
     pub fn set_field_meta(&self, path: &FieldPath, change: impl FnOnce(&mut FieldMeta)) {
         let mut meta = self
             .find(path)
@@ -1191,9 +1028,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.bump();
     }
 
-    /// Removes the registration of the field at `path` and of the fields under it, and
-    /// clears their metadata and errors. The values stay, since a typed field cannot be
-    /// absent. [`Field::delete_value`] puts the default of the type in place.
     pub fn delete_field(&self, path: &FieldPath) {
         let doomed: Vec<Rc<dyn AnyField<H>>> = self
             .registered()
@@ -1216,36 +1050,30 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.bump();
     }
 
-    /// Replaces the form-level errors.
     pub fn set_error_map(&self, map: ErrorMap) {
         self.runtime.with(|runtime| runtime.errors = map);
         self.bump();
     }
 
-    /// Runs when a submit is refused, with the values.
     pub fn on_submit_invalid(&self, hook: impl Fn(&H) + 'static) {
         self.runtime
             .with(|runtime| runtime.on_submit_invalid = Some(Rc::new(hook)));
     }
 
-    /// Lets a submit go ahead while the form is invalid, so `can_submit` stays true.
     pub fn can_submit_when_invalid(&self, yes: bool) {
         self.runtime
             .with(|runtime| runtime.can_submit_when_invalid = yes);
         self.bump();
     }
 
-    /// The debounce of async validators that do not set their own.
     pub fn async_debounce(&self, delay: Duration) {
         self.runtime.with(|runtime| runtime.async_debounce = delay);
     }
 
-    /// Whether async validators run even when a sync validator failed.
     pub fn async_always(&self, yes: bool) {
         self.runtime.with(|runtime| runtime.async_always = yes);
     }
 
-    /// Runs the form's mount validators and listener, and the mount validators of every field.
     pub fn mount(&self) {
         let targets = self.registered();
         self.run_event(Event::Mount, &targets, false);
@@ -1257,8 +1085,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// Shows every field's error, focuses the first invalid field that has a bound
-    /// input, and says whether the form is valid. Runs the sync validators only.
     pub fn validate(&self) -> bool {
         self.submitted.set(true);
         self.mark_all_touched();
@@ -1272,7 +1098,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// Runs the validators of one cause on every field, and shows the errors.
     pub fn validate_all_fields(&self, cause: ValidationCause) {
         self.submitted.set(true);
         self.mark_all_touched();
@@ -1280,7 +1105,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.run_event(Event::of_cause(cause), &targets, true);
     }
 
-    /// Runs the validators of one cause on the field at `path`, and returns its messages.
     pub fn validate_field(&self, path: &FieldPath, cause: ValidationCause) -> Vec<ValidationError> {
         let Some(field) = self.find(path) else {
             return Vec::new();
@@ -1290,8 +1114,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         field.snapshot().errors()
     }
 
-    /// Validates, then runs `save` with the values. A submit that is already running does nothing.
-    /// On success the values become the baseline. On failure the errors show on their fields.
     pub fn submit<F, Fut>(&self, save: F)
     where
         F: FnOnce(H) -> Fut + 'static,
@@ -1300,7 +1122,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.submit_flow(Box::new(move |values: H| boxed(save(values))));
     }
 
-    /// Same as [`Form::submit`]. The TanStack name `handleSubmit`.
     pub fn handle_submit<F, Fut>(&self, save: F)
     where
         F: FnOnce(H) -> Fut + 'static,
@@ -1309,7 +1130,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.submit(save);
     }
 
-    /// Like [`Form::submit`], and `save` also gets `meta`, which the caller passes in.
     pub fn handle_submit_with_meta<M, F, Fut>(&self, meta: M, save: F)
     where
         M: 'static,
@@ -1319,25 +1139,21 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.submit_flow(Box::new(move |values: H| boxed(save(values, meta))));
     }
 
-    /// The error of the last submit, if it failed with one. Cf. TanStack's `SubmitTracker::last_error`.
     pub fn last_error(&self) -> Option<SubmitError> {
         self.flags.last_error.get()
     }
 
-    /// Takes the error of the last submit, leaving none. Cf. `SubmitTracker::take_last_error`.
     pub fn take_last_error(&self) -> Option<SubmitError> {
         let error = self.flags.last_error.get_untracked();
         self.flags.last_error.set(None);
         error
     }
 
-    /// Sets the error a submit reports, as if the save had returned it. Cf. `SubmitTracker::set_error`.
     pub fn set_error(&self, error: SubmitError) {
         let targets = self.registered();
         self.apply_submit_error(error, &targets);
     }
 
-    /// Clears the form-level error and the last submit's error. Cf. `SubmitTracker::clear_error`.
     pub fn clear_error(&self) {
         self.flags.last_error.set(None);
         self.runtime
@@ -1345,8 +1161,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.bump();
     }
 
-    /// The fields whose value differs from the baseline, in registration order. Tracked. The
-    /// changed values are what a patch sends: [`Field::changed_value`] gives each one.
     pub fn changed_paths(&self) -> Vec<FieldPath> {
         self.registered()
             .into_iter()
@@ -1355,14 +1169,11 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
             .collect()
     }
 
-    /// Whether the field at `path` differs from its baseline value. Tracked.
     pub fn is_field_dirty(&self, path: &FieldPath) -> bool {
         self.find(path)
             .is_some_and(|field| !field.snapshot().is_default_value)
     }
 
-    /// A snapshot for a debug panel: the registered paths, changed paths, error and pending counts,
-    /// and the submit state. Tracked.
     pub fn diagnostics(&self) -> FormDiagnostics {
         let fields = self.registered();
         let field_paths = fields.iter().filter_map(|field| field.path()).collect();
@@ -1388,7 +1199,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// Submits with the save given in [`FormOptions::on_submit`]. Does nothing without one.
     pub fn submit_with_options(&self) {
         let save = self.runtime.with(|runtime| runtime.on_submit.clone());
         if let Some(save) = save {
@@ -1396,8 +1206,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// Checks the values with `schema` now. Issues show on their fields and the form, and the
-    /// values come back only when there are none. Cf. TanStack's `parseValuesWithSchema`.
     pub fn parse_values_with_schema(
         &self,
         schema: &dyn crate::Schema<H>,
@@ -1412,7 +1220,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// The async form of [`Form::parse_values_with_schema`].
     pub async fn parse_values_with_schema_async<S: crate::AsyncSchema<H>>(
         &self,
         schema: &S,
@@ -1435,13 +1242,10 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         );
     }
 
-    /// The identifier given with [`FormOptions::form_id`]. Defaults to `"form"`.
     pub fn form_id(&self) -> String {
         self.runtime.with(|runtime| runtime.form_id.clone())
     }
 
-    /// The value of the field at `path`, read as `T`. `None` when no field is registered there, or
-    /// when its value is not a `T`. Tracked: it wakes when that value changes.
     pub fn get_field_value<T: 'static>(&self, path: &FieldPath) -> Option<T> {
         self.find(path)?
             .value_any()
@@ -1450,8 +1254,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
             .map(|value| *value)
     }
 
-    /// Submits like [`Form::handle_submit_with_meta`], with the meta given to
-    /// [`FormOptions::on_submit_meta`]. Without one, the meta is `M::default()`.
     pub fn handle_submit_meta<M, F, Fut>(&self, save: F)
     where
         M: Clone + Default + 'static,
@@ -1522,8 +1324,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         });
     }
 
-    /// Runs the submit's async checks concurrently, as TanStack's `Promise.all` does. A check
-    /// whose field failed is skipped unless `async_always` is set.
     async fn run_submit_checks(
         self,
         causes: Vec<ValidationCause>,
@@ -1664,7 +1464,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.successful.set(false);
     }
 
-    /// Runs the sync validators of `causes`: the form's first, then each target's.
     fn run_sync(&self, causes: &[ValidationCause], targets: &[Rc<dyn AnyField<H>>]) -> SyncReport {
         let values = self.values_untracked();
         let mut form_error = false;
@@ -1690,7 +1489,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         SyncReport { form_error, fields }
     }
 
-    /// Stores a form-level result: the form's error for `cause`, and each field's message.
     fn apply_form_result(&self, cause: ValidationCause, result: FormValidationResult) {
         self.runtime
             .with(|runtime| runtime.errors.set(cause, result.form.clone()));
@@ -1703,8 +1501,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         self.bump();
     }
 
-    /// Runs an event: the sync validators of its causes and, when `with_async` is set,
-    /// the async ones. Returns whether anything failed.
     pub(crate) fn run_event(
         &self,
         event: Event,
@@ -1864,7 +1660,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
         }
     }
 
-    /// The registered fields that are array rows under `prefix` at index `from` or later.
     pub(crate) fn rows_from(&self, prefix: &FieldPath, from: usize) -> Vec<Rc<dyn AnyField<H>>> {
         let depth = prefix.segments().len();
         self.registered()
@@ -1880,7 +1675,6 @@ impl<H: Clone + PartialEq + 'static> Form<H> {
             .collect()
     }
 
-    /// Moves the metadata of the array rows under `prefix`. See [`crate::meta::remap_rows`].
     pub(crate) fn remap_rows(&self, prefix: &FieldPath, remap: impl Fn(usize) -> Option<usize>) {
         self.entries
             .with(|entries| crate::meta::remap_rows(entries, prefix, remap));

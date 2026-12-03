@@ -1,8 +1,3 @@
-//! The demo screens' addresses. `Route::Showcase` in `src/routes.rs` wraps
-//! this enum, so the showcase leaves the app as one variant.
-
-/// Where a demo screen lives. A screen pushed from another starts with its
-/// section's name (`DataItem` belongs to `data`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Route {
     Gallery,
@@ -34,7 +29,6 @@ pub enum Route {
 }
 
 impl Route {
-    /// The id the route carries.
     pub fn id(self) -> Option<u64> {
         match self {
             Route::DataItem(id) => Some(id),
@@ -42,7 +36,6 @@ impl Route {
         }
     }
 
-    /// The route a pushed screen sits on.
     pub fn parent(self) -> Option<Route> {
         match self {
             Route::DataItem(_) => Some(Route::Data),
@@ -50,7 +43,6 @@ impl Route {
         }
     }
 
-    /// The route's link path, without the scheme.
     pub fn path(self) -> String {
         match self {
             Route::Gallery => "gallery".into(),
@@ -82,7 +74,6 @@ impl Route {
         }
     }
 
-    /// The route a link path names. `None` when it is not a demo screen's.
     pub fn parse(segments: &[&str]) -> Option<Route> {
         match segments {
             ["gallery"] => Some(Route::Gallery),

@@ -1,7 +1,3 @@
-//! AI chat: a streaming assistant chat with conversations and markdown replies.
-//!
-//! Test: `tests/ai_chat.rs`.
-
 mod composer;
 mod markdown;
 mod messages;
@@ -17,7 +13,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "ai_chat",
     title: "AI chat",

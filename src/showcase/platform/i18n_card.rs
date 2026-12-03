@@ -1,18 +1,11 @@
-//! The language card: switches the UI locale so every string on these pages
-//! re-renders, and the RTL sanity demo — the same row laid out both ways,
-//! `direction` mirroring the row, not the text engine.
-
 use nsh_base::{button, theme};
 use nsh_core::prelude::*;
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::widgets::{hint, localized, panel, rule};
 use crate::store::locale::{self, CHOICES};
 
-/// One language choice: its own name (a language's name does not translate),
-/// selected when it is the current one.
 fn language_button(code: &'static str, name: &'static str) -> AnyElement {
     button()
         .min_h(px(44.0))
@@ -35,7 +28,6 @@ fn language_button(code: &'static str, name: &'static str) -> AnyElement {
         .into_element()
 }
 
-/// One item of the direction demo row.
 fn direction_item(key: &'static str) -> AnyElement {
     text(localized(key))
         .text_sm()
@@ -46,8 +38,6 @@ fn direction_item(key: &'static str) -> AnyElement {
         .into_element()
 }
 
-/// The same three items laid out in `direction`: the RTL row mirrors the LTR
-/// one while the strings stay theirs.
 fn direction_row(direction: LayoutDirection, label: &'static str) -> AnyElement {
     view()
         .gap_1()
@@ -95,7 +85,6 @@ fn LanguageCard() -> impl IntoElement {
     )
 }
 
-/// The language card, as the platform page places it.
 pub(crate) fn card() -> AnyElement {
     view().child(language_card()).into_element()
 }

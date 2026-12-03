@@ -1,6 +1,3 @@
-//! The query lab's tests, on a manual clock against the lab's fake server:
-//! each card's feature driven through the UI.
-
 use std::time::Duration;
 
 use nsh_core::element::{HttpRequest, HttpResponse};
@@ -20,7 +17,6 @@ fn PageRoot() -> impl IntoElement {
     query_lab_page()
 }
 
-/// A desktop window: the prefetch card's hover needs a mouse.
 fn app() -> Headless {
     let mut config = EngineConfig {
         viewport: Size::new(px(1280.0), px(4000.0)),
@@ -51,7 +47,6 @@ fn a_fresh_cache_serves_a_remount_and_a_stale_one_loads_again() -> Result<(), St
     settle(&mut app, 1000);
     app.wait_for("text:Server read #1")?;
     app.wait_for("text:The server served 1 clock reads")?;
-    // With no stale time every mount loads again.
     app.press("label:0 s")?;
     settle(&mut app, 1000);
     app.wait_for("text:Server read #2")?;
@@ -259,7 +254,6 @@ fn the_inspector_lists_keys_and_removes_one() -> Result<(), String> {
     Ok(())
 }
 
-/// The top edge of the first view `selector` matches.
 fn top(app: &Headless, selector: &str) -> f32 {
     app.screen()
         .layout(selector)
@@ -282,7 +276,6 @@ fn the_devtools_count_filter_and_sort_the_registry() -> Result<(), String> {
     app.wait_for("id:query_lab-fetching >> text:0")?;
     let flaky = "id:query_lab-registry >> text:lab::flaky";
     let todos = "id:query_lab-registry >> text:lab::todos";
-    // By key, flaky comes first; by status, the failure goes after success.
     assert!(top(&app, flaky) < top(&app, todos));
     app.press("label:Sort by status")?;
     assert!(top(&app, flaky) > top(&app, todos));
@@ -301,7 +294,6 @@ fn the_devtools_count_filter_and_sort_the_registry() -> Result<(), String> {
 fn the_devtools_list_mutations_and_the_bulk_actions_clear_them() -> Result<(), String> {
     let mut app = app();
     settle(&mut app, 1000);
-    // The card's mutation is cached from its mount, idle until it runs.
     app.wait_for("id:query_lab-mutation-log >> text:anonymous: idle, 0 retries")?;
     app.type_text("label:New todo", "Ship it")?;
     app.press("label:Add todo")?;
@@ -322,7 +314,6 @@ fn the_devtools_list_mutations_and_the_bulk_actions_clear_them() -> Result<(), S
     Ok(())
 }
 
-/// The process's HTTP: httpbin's answers, scripted; nothing leaves the machine.
 struct FakeHttp;
 
 impl HttpService for FakeHttp {

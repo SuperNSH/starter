@@ -1,7 +1,3 @@
-//! The floaters: the notch floater (AppKit, `native::notch`) and a desktop
-//! clock in a window of its own: borderless, transparent, click-through
-//! and above other windows, all through NSH's window attributes.
-
 use nsh_base::theme;
 use nsh_core::{
     JsonValue,
@@ -20,12 +16,10 @@ use crate::store::locale;
 use crate::ui::controls::switch_row_with;
 use crate::ui::text::muted;
 
-/// The notch floater's switch, and the bridge that carries it to AppKit.
 fn notch_row() -> AnyElement {
     if !notch::available() {
         return muted(locale::text("system.floaters.notch_unavailable")).into_element();
     }
-    // The floater outlives the page, so the switch starts where it is.
     let shown = signal(notch::shown());
     view()
         .flex_col()
@@ -47,7 +41,6 @@ fn notch_row() -> AnyElement {
         .into_element()
 }
 
-/// The menu bar chart's switch, and the bridge that carries it to AppKit.
 fn menubar_row() -> AnyElement {
     if !menubar_chart::available() {
         return muted(locale::text("system.floaters.menubar_unavailable")).into_element();
@@ -73,8 +66,6 @@ fn menubar_row() -> AnyElement {
         .into_element()
 }
 
-/// The clock's window: no frame, no background, no shadow, passing every
-/// press to what is below it.
 fn clock_window(sys: System, open: Signal<bool>) -> impl IntoElement {
     let mut attributes = WindowAttributes::default();
     attributes.frame = Some(WindowFrameStyle::None);
@@ -123,7 +114,6 @@ fn clock_window(sys: System, open: Signal<bool>) -> impl IntoElement {
         })
 }
 
-/// The desktop clock's switch and window (desktops only).
 fn clock_row(sys: System) -> AnyElement {
     if !is_desktop() {
         return muted(locale::text("system.floaters.clock_unavailable")).into_element();
@@ -149,7 +139,6 @@ fn clock_row(sys: System) -> AnyElement {
         .into_element()
 }
 
-/// The section.
 pub(crate) fn floaters_section(sys: System) -> impl IntoElement {
     view()
         .flex_col()

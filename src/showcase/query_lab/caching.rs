@@ -1,6 +1,3 @@
-//! Freshness: a query whose stale time is a knob, mounted and unmounted to
-//! show a fresh cache serving a mount, and a query that polls on an interval.
-
 use std::time::Duration;
 
 use nsh_core::prelude::*;
@@ -13,14 +10,12 @@ use super::parts::{
 use crate::store::locale;
 use crate::ui;
 
-/// The stale times to pick from, in seconds.
 const STALE: [(u64, &str); 3] = [(0, "0 s"), (5, "5 s"), (30, "30 s")];
 
 fn stale_key(stale: u64) -> nsh_query::QueryKey {
     key(["clock", &format!("{stale}s")])
 }
 
-/// The observed clock read: its data, freshness and buttons.
 fn clock_observer(clock: Clock, stale: u64) -> AnyElement {
     let query: Query<(u64, u64), LabError> = use_query_with(
         stale_key(stale),
@@ -81,7 +76,6 @@ fn clock_observer(clock: Clock, stale: u64) -> AnyElement {
         .into_element()
 }
 
-/// The stale time card.
 pub fn stale_card(clock: Clock) -> impl IntoElement {
     let stale = signal(30_u64);
     let mounted = signal(true);
@@ -132,7 +126,6 @@ pub fn stale_card(clock: Clock) -> impl IntoElement {
     }))
 }
 
-/// The polling observer for one interval, or none while polling is off.
 fn poller(every: Option<u64>) -> AnyElement {
     let options = match every {
         Some(secs) => parts::options()
@@ -154,7 +147,6 @@ fn poller(every: Option<u64>) -> AnyElement {
     .into_element()
 }
 
-/// The polling card.
 pub fn polling_card() -> impl IntoElement {
     let on = signal(false);
     let every = signal(1_u64);

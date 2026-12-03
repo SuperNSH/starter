@@ -1,14 +1,7 @@
-//! The playback engine: plain data the page keeps in one signal. Time
-//! moves through [`Player::tick`], which the page calls from an interval
-//! on the app clock (so a manual clock drives it in tests), and through
-//! [`Player::correct`] when the real speaker reports where it is.
-
 use std::collections::BTreeSet;
 
 use super::model::{TrackId, library};
 
-/// Below this position, Previous goes to the previous track; past it,
-/// Previous restarts the current one (as most players do).
 const RESTART_AFTER_MS: u64 = 3_000;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -45,8 +38,6 @@ impl Repeat {
     }
 }
 
-/// One entry of the Up next queue: the id tells two queued copies of the
-/// same track apart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Queued {
     pub id: u32,
@@ -55,21 +46,15 @@ pub struct Queued {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Player {
-    /// What is playing from: an album's or the playlist's tracks, in order.
     context: Vec<TrackId>,
     pub context_name: String,
-    /// Indices into `context` in play order: identity, or a shuffle.
     order: Vec<usize>,
-    /// The position in `order` of the context's current track.
     at: usize,
-    /// A queued track playing in place of the context's.
     from_queue: Option<TrackId>,
     pub queue: Vec<Queued>,
     next_queued: u32,
     pub status: Status,
     pub position_ms: u64,
-    /// Counts the jumps of `position_ms` (a seek, a restart, another
-    /// track), which the speaker follows with a seek of its own.
     pub cue: u32,
     pub repeat: Repeat,
     pub shuffle: bool,
@@ -101,7 +86,6 @@ impl Default for Player {
 }
 
 impl Player {
-    /// The track the bar shows, playing or not.
     pub fn current(&self) -> Option<TrackId> {
         self.from_queue
             .or_else(|| self.order.get(self.at).map(|&i| self.context[i]))
@@ -115,7 +99,6 @@ impl Player {
         self.status == Status::Playing
     }
 
-    /// Plays `tracks` from `start`, replacing the context.
     pub fn play_context(&mut self, name: &str, tracks: Vec<TrackId>, start: usize) {
         if start >= tracks.len() {
             return;
@@ -132,14 +115,11 @@ impl Player {
         self.status = Status::Playing;
     }
 
-    /// Moves the position somewhere time did not take it.
     fn jump_to(&mut self, ms: u64) {
         self.position_ms = ms;
         self.cue = self.cue.wrapping_add(1);
     }
 
-    /// Play and pause; with nothing current, starts the queue's first.
-    /// After the context ended, the queue plays first, then it starts over.
     pub fn toggle(&mut self) {
         match self.status {
             Status::Playing => self.status = Status::Paused,
@@ -163,8 +143,6 @@ impl Player {
         }
     }
 
-    /// Moves time on by `ms`; a track that ends advances per the repeat
-    /// and shuffle rules.
     pub fn tick(&mut self, ms: u64) {
         if self.status != Status::Playing {
             return;
@@ -179,15 +157,12 @@ impl Player {
         }
     }
 
-    /// The Next button: Repeat one does not hold a manual skip.
     pub fn next(&mut self) {
         if self.current().is_some() {
             self.advance();
         }
     }
 
-    /// The queue first, then the context's next in order; past the end it
-    /// wraps with Repeat all and stops otherwise, on the last track.
     fn advance(&mut self) {
         self.jump_to(0);
         if !self.queue.is_empty() {
@@ -226,8 +201,6 @@ impl Player {
         }
     }
 
-    /// Moves the position by what the speaker says it is off by, without
-    /// a jump: it follows the real audio rather than telling it.
     pub fn correct(&mut self, delta_ms: i64) {
         if self.playing() {
             let at = (self.position_ms as i64 + delta_ms).clamp(0, self.duration_ms() as i64);
@@ -248,8 +221,6 @@ impl Player {
         }
     }
 
-    /// A new play order with the current track first, so shuffling never
-    /// interrupts what is playing; seeded, so it repeats run to run.
     fn reshuffle(&mut self) {
         let Some(&current) = self.order.get(self.at) else {
             return;
@@ -289,8 +260,6 @@ impl Player {
         self.queue.clear();
     }
 
-    /// The context's tracks after the current one, in play order: what
-    /// plays once the queue is empty.
     pub fn upcoming(&self, limit: usize) -> Vec<TrackId> {
         let mut out: Vec<TrackId> = self
             .order
@@ -373,7 +342,6 @@ mod tests {
         p.tick(library().duration(101));
         assert_eq!(p.current(), Some(101));
         assert!(p.playing());
-        // A manual skip still moves on under Repeat one.
         p.next();
         assert_eq!(p.current(), Some(102));
     }
@@ -403,7 +371,6 @@ mod tests {
         seen.extend(p.upcoming(10));
         seen.sort_unstable();
         assert_eq!(seen, tracks);
-        // Off again: the context order resumes after the current track.
         p.set_shuffle(false);
         assert_eq!(p.upcoming(1), vec![105]);
     }

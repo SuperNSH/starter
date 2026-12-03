@@ -1,14 +1,8 @@
-//! The widget board's model: which widgets are on it, in what order and at
-//! what size, saved in `Storage` so the board is the same on the next visit
-//! and the next launch.
-
 use nsh_core::storage::Storage;
 use serde::{Deserialize, Serialize};
 
-/// The storage key the board lives under.
 pub(crate) const BOARD_KEY: &str = "system.widgets";
 
-/// A kind of widget; the board has at most one of each.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub(crate) enum WidgetKind {
     Clock,
@@ -43,8 +37,6 @@ impl WidgetKind {
         }
     }
 
-    /// The key of the title the board shows (`title` is what screen
-    /// readers hear).
     pub(crate) fn title_key(self) -> &'static str {
         match self {
             WidgetKind::Clock => "system.widget.clock",
@@ -69,7 +61,6 @@ impl WidgetKind {
         }
     }
 
-    /// The size a newly added widget gets.
     pub(crate) fn default_size(self) -> WidgetSize {
         match self {
             WidgetKind::Battery | WidgetKind::Cpu | WidgetKind::Memory => WidgetSize::S,
@@ -78,7 +69,6 @@ impl WidgetKind {
     }
 }
 
-/// A widget's size on the board: one column, two, or the full width.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum WidgetSize {
     S,
@@ -98,21 +88,18 @@ impl WidgetSize {
     }
 }
 
-/// A widget on the board.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Placed {
     pub kind: WidgetKind,
     pub size: WidgetSize,
 }
 
-/// The board: its widgets in order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Board {
     pub widgets: Vec<Placed>,
 }
 
 impl Default for Board {
-    /// Everything but the network chart, which waits in the catalog.
     fn default() -> Self {
         Board {
             widgets: WidgetKind::ALL
@@ -132,7 +119,6 @@ impl Board {
         self.widgets.iter().any(|w| w.kind == kind)
     }
 
-    /// `kind`'s size, or its default when it is not on the board.
     pub(crate) fn size_of(&self, kind: WidgetKind) -> WidgetSize {
         self.widgets
             .iter()
@@ -140,7 +126,6 @@ impl Board {
             .map_or(kind.default_size(), |w| w.size)
     }
 
-    /// Adds `kind` at the end; false when it is there already.
     pub(crate) fn add(&mut self, kind: WidgetKind) -> bool {
         if self.contains(kind) {
             return false;
@@ -156,8 +141,6 @@ impl Board {
         self.widgets.retain(|w| w.kind != kind);
     }
 
-    /// Moves `kind` by `delta` places, held within the board; false when
-    /// it did not move.
     pub(crate) fn move_by(&mut self, kind: WidgetKind, delta: i32) -> bool {
         let Some(from) = self.widgets.iter().position(|w| w.kind == kind) else {
             return false;
@@ -178,7 +161,6 @@ impl Board {
         }
     }
 
-    /// The kinds the catalog still offers.
     pub(crate) fn missing(&self) -> Vec<WidgetKind> {
         WidgetKind::ALL
             .into_iter()
@@ -186,7 +168,6 @@ impl Board {
             .collect()
     }
 
-    /// A stored board with a kind twice keeps its first.
     fn deduplicated(mut self) -> Self {
         let mut seen = Vec::new();
         self.widgets.retain(|w| {
@@ -198,7 +179,6 @@ impl Board {
     }
 }
 
-/// The saved board, or the default one.
 pub(crate) fn load_board() -> Board {
     Storage::get_item(BOARD_KEY)
         .and_then(|json| serde_json::from_str::<Board>(&json).ok())
@@ -206,7 +186,6 @@ pub(crate) fn load_board() -> Board {
         .unwrap_or_default()
 }
 
-/// Saves `board`; a store that refuses keeps the session's copy only.
 pub(crate) fn save_board(board: &Board) {
     if let Ok(json) = serde_json::to_string(board) {
         let _ = Storage::set_item(BOARD_KEY, json);

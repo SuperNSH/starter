@@ -1,8 +1,3 @@
-//! The window-and-menus card of the desktops: the window title, the
-//! application menu (set while the page is open, re-set per locale), a
-//! context menu and the window's maximize. Mobile has none of these, so the
-//! card says so instead of showing dead buttons.
-
 use nsh_base::theme;
 use nsh_core::{
     desktop::{MenuRole, WindowFrame},
@@ -10,7 +5,6 @@ use nsh_core::{
     prelude::*,
 };
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::ui::desktop::{set_window_title, toggle_maximize};
@@ -18,8 +12,6 @@ use crate::ui::desktop::{set_window_title, toggle_maximize};
 use super::widgets::{hint, localized, panel, quiet_button};
 use crate::store::locale;
 
-/// The application menu of the page, localized on every effect run: the menu
-/// follows the signals its effect reads.
 fn application_menu(picks: Signal<u32>) -> Vec<MenuItem> {
     vec![
         MenuItem::submenu(
@@ -42,7 +34,6 @@ fn application_menu(picks: Signal<u32>) -> Vec<MenuItem> {
     ]
 }
 
-/// The context menu of the button, built at press time in the current locale.
 fn context_menu() -> Vec<MenuItem> {
     vec![
         MenuItem::new(t!("platform.desktop.copy_path").to_string()),
@@ -54,10 +45,7 @@ fn context_menu() -> Vec<MenuItem> {
 #[component]
 fn WindowCard() -> impl IntoElement {
     let window = stored(current_window());
-    // The application-menu items chosen since the page opened.
     let picks = signal(0_u32);
-    // The menu lives while this card does; the effect re-sets it when the
-    // locale changes and drops the handlers when the card goes.
     effect(move || {
         locale::app_locale();
         set_application_menu(application_menu(picks));
@@ -86,7 +74,6 @@ fn WindowCard() -> impl IntoElement {
                     localized("platform.desktop.context"),
                     {
                         move || {
-                            // The answer only says when the menu closed.
                             drop(popup_menu(context_menu()));
                             picks.update(|count| *count += 1);
                         }
@@ -118,8 +105,6 @@ fn WindowCard() -> impl IntoElement {
                     },
                 ))
                 .into_element(),
-            // What the last window or menu action was, as a count: the window
-            // functions have no answer to show.
             text(move || {
                 locale::app_locale();
                 format!("{}: {}", t!("platform.desktop.picks"), picks.get())
@@ -132,8 +117,6 @@ fn WindowCard() -> impl IntoElement {
     )
 }
 
-/// What the platform page shows for windows and menus: the card on a desktop,
-/// the boundary note elsewhere (decided once; a platform never changes).
 pub(crate) fn card() -> AnyElement {
     when(is_desktop(), || view().child(window_card()).into_element())
         .otherwise(|| {

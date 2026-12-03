@@ -1,6 +1,3 @@
-//! The mini paint canvas under the palettes: it draws the marks of the
-//! visible layers, and a press draws with whatever the palettes picked.
-
 use nsh_base::theme;
 use nsh_core::{
     Bounds, Points,
@@ -11,8 +8,6 @@ use nsh_core::{
 use super::state::{Paint, Tool};
 use super::view::Floating;
 
-/// Swatch `i`'s color: the ink is the foreground, the rest are the chart
-/// tokens, so the swatches follow the theme and the appearance.
 pub(crate) fn swatch_color(i: usize) -> AdaptiveColor {
     let t = theme();
     match i {
@@ -25,7 +20,6 @@ pub(crate) fn swatch_color(i: usize) -> AdaptiveColor {
     }
 }
 
-/// The canvas's picture: a dot grid, then each visible layer's marks.
 fn draw(width: f32, height: f32, paint: &Paint) -> Painter {
     let mut p = Painter::new().fill_color(color(theme().border));
     let mut x = 12.0;
@@ -73,7 +67,6 @@ fn draw(width: f32, height: f32, paint: &Paint) -> Painter {
                     p.line_to(x, y)
                 };
             }
-            // A single press is a dot: a zero-length path draws nothing.
             if mark.points.len() == 1 {
                 p = p.line_to(mark.points[0].0 + 0.1, mark.points[0].1);
             }
@@ -83,8 +76,6 @@ fn draw(width: f32, height: f32, paint: &Paint) -> Painter {
     p
 }
 
-/// The canvas, filling the workspace under the palettes. It counts its own
-/// repaints for the HUD in a stored value: a binding must not write signals.
 pub(crate) fn paint_canvas(f: Floating) -> impl IntoElement {
     let width = signal(0.0_f32);
     let height = signal(0.0_f32);
@@ -104,7 +95,6 @@ pub(crate) fn paint_canvas(f: Floating) -> impl IntoElement {
         width.set(frame.size.width.0);
         height.set(frame.size.height.0);
     })
-    // The page must not scroll while a mark is being drawn.
     .claim_touches(TouchClaim::on_start())
     .keep_touches(true)
     .on_responder_grant(move |e: &ResponderEvent| {

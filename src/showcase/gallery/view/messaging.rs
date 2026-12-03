@@ -1,19 +1,13 @@
-//! The gallery's messaging parts: conversation rows with unread badges, a
-//! thread of bubbles with reactions, a typing indicator and a composer
-//! whose message gets a reply on the app clock.
-
 use std::time::Duration;
 
 use super::*;
 
-/// One message of the thread.
 #[derive(Clone, PartialEq)]
 struct Message {
     id: u32,
     mine: bool,
     body: String,
     time: &'static str,
-    /// Thumbs-up count, and whether the local user is one of them.
     likes: (u32, bool),
 }
 
@@ -38,14 +32,12 @@ fn seed() -> Vec<Message> {
     ]
 }
 
-/// The conversations: name, last line, unread count.
 const ROOMS: [(&str, &str, u32); 3] = [
     ("Ada Lovelace", "Ship it then 🚀", 3),
     ("Design", "New icons are in Figma", 12),
     ("Ben", "Thanks!", 0),
 ];
 
-/// An unread count on a pill; past 9 it reads "9+".
 fn unread_badge(count: impl Fn() -> u32 + Copy + 'static) -> impl IntoElement {
     when(
         move || count() > 0,
@@ -178,7 +170,6 @@ fn bubble(message: Message, thread: Signal<Vec<Message>>) -> impl IntoElement {
         )
 }
 
-/// Three dots that bounce: someone is writing.
 fn typing_dots() -> impl IntoElement {
     view()
         .flex_row()

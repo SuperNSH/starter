@@ -1,7 +1,3 @@
-//! The widgets' contents: the battery ring, the live metric charts, the
-//! weather card and the calendar card. Each reads the page's signals and
-//! the size it was given; the frame around them is the board's.
-
 use std::f32::consts::TAU;
 
 use chrono::{Datelike, NaiveDate};
@@ -22,7 +18,6 @@ use super::view::System;
 use crate::store::locale;
 use rust_i18n::t;
 
-/// A chart's height at each size: a sparkline small, an area chart above.
 fn chart_height(size: WidgetSize) -> f32 {
     match size {
         WidgetSize::S => 44.0,
@@ -31,7 +26,6 @@ fn chart_height(size: WidgetSize) -> f32 {
     }
 }
 
-/// A big value over its caption.
 fn figure(value: impl Fn() -> String + 'static, id: &'static str) -> impl IntoElement {
     text(value)
         .text_2xl()
@@ -47,8 +41,6 @@ fn caption(label: impl IntoReactive<SharedString>) -> impl IntoElement {
         .text_color(move || theme().muted_foreground)
 }
 
-/// The ring at `level` (0..1): a muted track, the charge over it, the
-/// percentage in the middle; low charge turns the arc to the warning.
 fn ring(side: f32, level: f32) -> Painter {
     let t = theme();
     let arc_color = if level < 0.2 {
@@ -77,7 +69,6 @@ fn ring(side: f32, level: f32) -> Painter {
         .fill_text(&format!("{:.0}%", level * 100.0), c, c)
 }
 
-/// The battery ring and its state.
 pub(crate) fn battery_widget(
     sys: System,
     size: impl Fn() -> WidgetSize + Copy + 'static,
@@ -124,7 +115,6 @@ pub(crate) fn battery_widget(
                             if sys.state.with(|s| s.charging) {
                                 locale::text("system.battery.on_power")()
                             } else {
-                                // Minutes left at the simulated drain.
                                 let minutes = sys.state.with(|s| s.battery / 0.2 / 60.0);
                                 let minutes = format!("{minutes:.0}");
                                 t!("system.battery.left", minutes = minutes).to_string()
@@ -135,7 +125,6 @@ pub(crate) fn battery_widget(
         )
 }
 
-/// Which metric a chart shows.
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Meter {
     Cpu,
@@ -143,8 +132,6 @@ pub(crate) enum Meter {
     Network,
 }
 
-/// A live chart of `meter`: its value now, and its history as an area
-/// (a sparkline at S) that moves one sample a second.
 pub(crate) fn metric_widget(
     sys: System,
     meter: Meter,
@@ -263,8 +250,6 @@ pub(crate) fn metric_widget(
         .child(chart)
 }
 
-/// The simulated weather at `unix_ms`: a day's swing of temperature and
-/// the sky by the hour.
 fn weather_at(unix_ms: f64) -> (f32, &'static str) {
     let hour = (unix_ms / 3_600_000.0).rem_euclid(24.0) as f32;
     let temp = 15.0 + 6.0 * ((hour - 9.0) / 24.0 * TAU).sin();
@@ -277,7 +262,6 @@ fn weather_at(unix_ms: f64) -> (f32, &'static str) {
     (temp.round(), sky)
 }
 
-/// The weather card: now, and the next hours at M and L.
 pub(crate) fn weather_widget(
     sys: System,
     size: impl Fn() -> WidgetSize + Copy + 'static,
@@ -332,22 +316,17 @@ pub(crate) fn weather_widget(
         ))
 }
 
-/// The `n`th (from 0) of the comma-separated names under `key`, in the
-/// language now.
 fn nth_of(key: &'static str, n: usize) -> String {
     let names = locale::text(key)();
     names.split(',').nth(n).unwrap_or("?").trim().to_owned()
 }
 
-/// The date at `unix_ms` (UTC).
 fn date_at(unix_ms: f64) -> NaiveDate {
     chrono::DateTime::from_timestamp_millis(unix_ms as i64)
         .map(|t| t.date_naive())
         .unwrap_or_default()
 }
 
-/// The month around `date` as weeks of seven cells from Monday; `None`
-/// pads the first and last week.
 pub(crate) fn month_grid(date: NaiveDate) -> Vec<[Option<u32>; 7]> {
     let first = date.with_day(1).unwrap_or(date);
     let next = if first.month() == 12 {
@@ -366,7 +345,6 @@ pub(crate) fn month_grid(date: NaiveDate) -> Vec<[Option<u32>; 7]> {
         .collect()
 }
 
-/// One day cell; today is filled with the primary color.
 fn day_cell(sys: System, week: usize, column: usize) -> impl IntoElement {
     let day = move || {
         month_grid(date_at(sys.now_ms.get()))
@@ -394,7 +372,6 @@ fn day_cell(sys: System, week: usize, column: usize) -> impl IntoElement {
         )
 }
 
-/// The calendar card: today at S, the month around it at M and L.
 pub(crate) fn calendar_widget(
     sys: System,
     size: impl Fn() -> WidgetSize + Copy + 'static,
@@ -434,8 +411,6 @@ pub(crate) fn calendar_widget(
                         let day = move || nth_of("system.calendar.weekdays", d);
                         view().w(px(28.0)).items_center().child(caption(day))
                     })))
-                    // Six rows cover any month; a month of five leaves the
-                    // last one empty.
                     .children((0..6).map(move |week| {
                         view()
                             .flex_row()
@@ -451,7 +426,6 @@ mod tests {
 
     #[test]
     fn the_month_grid_starts_on_monday() {
-        // January 1970 began on a Thursday and has 31 days.
         let grid = month_grid(NaiveDate::from_ymd_opt(1970, 1, 15).unwrap());
         assert_eq!(
             grid[0],
@@ -459,7 +433,6 @@ mod tests {
         );
         assert_eq!(grid.len(), 5);
         assert_eq!(grid[4][5], Some(31));
-        // February 2021 fills four whole weeks.
         assert_eq!(
             month_grid(NaiveDate::from_ymd_opt(2021, 2, 1).unwrap()).len(),
             4

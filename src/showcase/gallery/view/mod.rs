@@ -1,12 +1,7 @@
-//! The control gallery: every wrapper in `crate::ui`, shown with its
-//! states, in a scrolled, sectioned layout that renders in light and dark
-//! and at phone and desktop width.
-
 use nsh_base::dock::{DockAreaLayout, DockLayout};
 use nsh_base::theme;
 use nsh_core::element::Text;
 use nsh_core::prelude::*;
-// nsh_core's prelude has a `t!` of its own; the gallery translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::store::locale;
@@ -16,8 +11,6 @@ use crate::ui::{
     toast, tree,
 };
 
-/// Made again when the language changes, for wrappers that take their text
-/// once; the state they show lives in signals outside, so a rebuild keeps it.
 fn relabeled<E: IntoElements>(build: impl Fn() -> E + 'static) -> AnyElement {
     dynamic(move || {
         locale::app_locale();
@@ -30,8 +23,6 @@ thread_local! {
         std::cell::RefCell::default();
 }
 
-/// `key`'s text now, for a wrapper that wants `&'static str`: kept once per
-/// language, so it never grows past the strings file. Read inside [`relabeled`].
 fn tr(key: &'static str) -> &'static str {
     let language = rust_i18n::locale().to_string();
     KEPT.with(|kept| {
@@ -42,8 +33,6 @@ fn tr(key: &'static str) -> &'static str {
     })
 }
 
-/// `key`'s text with its `%{name}` slots filled, read on every run so a
-/// binding given it redraws when the language changes.
 fn tf(key: &'static str, args: &[(&str, String)]) -> String {
     locale::app_locale();
     args.iter()
@@ -52,13 +41,10 @@ fn tf(key: &'static str, args: &[(&str, String)]) -> String {
         })
 }
 
-/// A section's heading: its chip's text, in the current language.
 fn heading(title: &'static str) -> impl Fn() -> String + 'static {
     move || navigator::section_title(title)
 }
 
-/// A switch row whose label follows the language; `name` stays what screen
-/// readers and tests know it by.
 fn switch_tr(key: &'static str, name: &'static str, checked: Signal<bool>) -> impl IntoElement {
     controls::switch_row_with(
         locale::text(key),
@@ -68,7 +54,6 @@ fn switch_tr(key: &'static str, name: &'static str, checked: Signal<bool>) -> im
     )
 }
 
-/// Every section, in order: the navigator filters and reveals them.
 fn sections(
     open_dialog: Signal<bool>,
     open_sheet: Signal<bool>,
@@ -241,7 +226,6 @@ fn sections(
     ]
 }
 
-/// The UI gallery page.
 pub fn gallery_page() -> impl IntoElement {
     let open_dialog = signal(false);
     let open_sheet = signal(false);

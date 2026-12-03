@@ -1,11 +1,7 @@
-//! What the native side reads from an element's props, shared by AppKit's
-//! and UIKit's controls.
-
 use nsh_core::JsonValue;
 
 use super::*;
 
-/// The props a component keeps, to rebuild itself as they change.
 #[derive(Default)]
 pub(super) struct Props {
     pub(super) title: String,
@@ -23,7 +19,6 @@ pub(super) struct Props {
     pub(super) symbol: String,
     pub(super) tint: Option<[f64; 3]>,
     pub(super) color: Option<[f64; 3]>,
-    /// A date value was given (`value` holds its epoch seconds).
     pub(super) has_date: bool,
 }
 
@@ -58,7 +53,6 @@ impl Props {
         }
     }
 
-    /// Takes prop `name`; false for a prop it does not know.
     pub(super) fn take(&mut self, name: &str, value: Option<&JsonValue>) -> bool {
         let text = || {
             value
@@ -92,7 +86,6 @@ impl Props {
     }
 }
 
-/// Which control a component is.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Kind {
     Slider,

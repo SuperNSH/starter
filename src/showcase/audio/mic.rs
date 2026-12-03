@@ -1,6 +1,3 @@
-//! The microphone as an [`InputSource`]: the recorder's chunks land in a
-//! buffer from its own thread, and each tick drains what arrived since.
-
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -9,13 +6,10 @@ use nsh_microphone::{AudioChunk, ChunkSink, Encoder, Output, RecordConfig};
 use super::live::RATE;
 use super::source::InputSource;
 
-/// The most samples kept between ticks (half a second): a stalled tick
-/// drops the oldest rather than growing.
 const MAX_BUFFERED: usize = RATE as usize / 2;
 
 pub type Buffer = Arc<Mutex<VecDeque<f32>>>;
 
-/// The recording the page asks for: 16 kHz mono PCM, streamed.
 pub fn config() -> RecordConfig {
     let mut config = RecordConfig::default();
     config.sample_rate = RATE;
@@ -26,8 +20,6 @@ pub fn config() -> RecordConfig {
     config
 }
 
-/// The recorder's sink: the first channel of each chunk, as -1..1 at
-/// [`RATE`] (a device that ignored the asked rate is stepped through).
 pub fn sink(buffer: Buffer) -> ChunkSink {
     Arc::new(move |chunk: AudioChunk| {
         let channels = usize::from(chunk.channels.max(1));
@@ -44,7 +36,6 @@ pub fn sink(buffer: Buffer) -> ChunkSink {
     })
 }
 
-/// What the live section pulls from while the microphone is the source.
 pub struct MicSource {
     buffer: Buffer,
 }

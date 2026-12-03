@@ -1,8 +1,3 @@
-//! The command bar on AppKit: the controller class, its state, the
-//! helpers its parts share, the global shortcut, and the bridge component
-//! the shell places. `panel.rs`, `list.rs` and `main_window.rs` hold the
-//! controller's methods.
-
 use std::{
     cell::{OnceCell, RefCell},
     ffi::{CStr, CString, c_char, c_void},
@@ -35,7 +30,6 @@ const FOOTER: f64 = 36.0;
 const ROW: f64 = 44.0;
 const RADIUS: f64 = 18.0;
 
-/// One command, as the bridge sent it.
 #[derive(Clone)]
 struct Item {
     id: String,
@@ -46,7 +40,6 @@ struct Item {
     front: bool,
 }
 
-/// The panel's views, made on first use.
 struct Views {
     panel: Retained<AnyObject>,
     field: Retained<AnyObject>,
@@ -56,24 +49,18 @@ struct Views {
 #[derive(Default)]
 struct State {
     items: Vec<Item>,
-    /// The listed items, best match first.
     shown: Vec<usize>,
     selected: usize,
-    /// The row backgrounds, for the highlight.
     rows: Vec<Retained<AnyObject>>,
     views: Option<Views>,
-    /// The bridge: its context reaches the app, its view's window is
-    /// the main window.
     context: Option<ComponentContext>,
     bridge: Option<Retained<NSView>>,
-    /// The menu bar item (kept: the status bar does not retain it).
     status: Option<Retained<AnyObject>>,
     main_patched: bool,
 }
 
 define_class!(
     // SAFETY: NSObject has no subclassing requirements; the controller
-    // only receives AppKit's actions, delegate calls and timers.
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
     #[name = "NshStarterCommandBar"]
@@ -166,14 +153,9 @@ fn class(name: &CStr) -> &'static AnyClass {
 fn ns_string(text: &str) -> Retained<AnyObject> {
     let text = CString::new(text.replace('\0', "")).unwrap_or_default();
     // SAFETY: NSString's documented factory, with a NUL-terminated
-    // UTF-8 buffer that outlives the call.
     unsafe { msg_send![class(c"NSString"), stringWithUTF8String: text.as_ptr()] }
 }
 
-/// The field's text.
-///
-/// # Safety
-/// `control` answers `stringValue`.
 unsafe fn string_value(control: &AnyObject) -> String {
     // SAFETY: the caller's promise, then NSString's `UTF8String`.
     unsafe {
@@ -206,18 +188,12 @@ fn symbol(name: &str) -> Option<Retained<AnyObject>> {
     }
 }
 
-/// A one-line label in `size` points, `secondary` in the quieter color.
-///
-/// # Safety
-/// On the main thread.
 unsafe fn label(text: &str, frame: NSRect, size: f64, secondary: bool) -> Retained<AnyObject> {
     // SAFETY: the caller's promise; NSTextField, NSFont and NSColor's
-    // documented factories.
     unsafe {
         let label: Retained<AnyObject> =
             msg_send![class(c"NSTextField"), labelWithString: &*ns_string(text)];
         let _: () = msg_send![&*label, setFrame: frame];
-        // NSFontWeightMedium for titles, regular for the rest.
         let weight = if secondary { 0.0_f64 } else { 0.23_f64 };
         let font: Retained<AnyObject> =
             msg_send![class(c"NSFont"), systemFontOfSize: size, weight: weight];
@@ -233,9 +209,6 @@ unsafe fn label(text: &str, frame: NSRect, size: f64, secondary: bool) -> Retain
     }
 }
 
-/// A subclass of `superclass` answering `selector` with YES: a panel
-/// that can take the keyboard while borderless, a list laid out top
-/// down.
 fn yes_subclass(name: &CStr, superclass: &CStr, selector: Sel) -> &'static AnyClass {
     if let Some(made) = AnyClass::get(name) {
         return made;
@@ -252,8 +225,6 @@ fn yes_subclass(name: &CStr, superclass: &CStr, selector: Sel) -> &'static AnyCl
     builder.register()
 }
 
-// Carbon's global hot keys: the one API that sees a shortcut while
-// another app is active, without the accessibility permission.
 #[repr(C)]
 struct EventTypeSpec {
     event_class: u32,
@@ -293,8 +264,6 @@ extern "C" fn hot_key(_next: *mut c_void, _event: *mut c_void, _data: *mut c_voi
 }
 
 fn register_hot_key() {
-    // kEventClassKeyboard ('keyb'), kEventHotKeyPressed; kVK_Space
-    // with optionKey.
     let pressed = EventTypeSpec {
         event_class: u32::from_be_bytes(*b"keyb"),
         event_kind: 5,
@@ -306,7 +275,6 @@ fn register_hot_key() {
     let mut handler = std::ptr::null_mut();
     let mut key = std::ptr::null_mut();
     // SAFETY: Carbon's documented calls, on the main thread, with the
-    // application's own event target; the handler lives for the app.
     unsafe {
         let target = GetApplicationEventTarget();
         let installed = InstallEventHandler(
@@ -327,10 +295,8 @@ fn register_hot_key() {
     }
 }
 
-/// The bridge: an empty view in the main window.
 struct Bridge {
     view: Retained<NSView>,
-    /// The last open request seen.
     opened: u64,
 }
 
@@ -393,8 +359,6 @@ fn make(context: ComponentContext) -> Box<dyn NativeComponent> {
     Box::new(Bridge { view, opened: 0 })
 }
 
-/// Registers the bridge; the bar, the menu bar item and the shortcut
-/// come with the first one made.
 pub fn register(components: &Components) {
     components.register(BRIDGE, Rc::new(make));
 }

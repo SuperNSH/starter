@@ -1,9 +1,6 @@
-//! The motion page's layout.
-
 use super::{drag_drop, header, reorder, scrub, swipe, transform, transitions};
 use nsh_base::theme;
 use nsh_core::prelude::*;
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::composite::composites;
@@ -12,16 +9,11 @@ use super::springs::spring_tween;
 use crate::store::locale;
 use crate::ui;
 
-/// The page: one scroll of sections, each a self-contained demo.
 pub fn motion_page() -> impl IntoElement {
-    // The page's own reduced-motion switch; the ambient `reduce_motion()`
-    // is honored beside it.
     let calm = signal(false);
     crate::ui::layout::page_scroll(0.0)
         .test_id("motion-page-scroll")
         .bg(move || theme().background)
-        // The sides only: UIKit insets the scroll under the header, and the
-        // page body clears the tab bar.
         .pl_safe_area()
         .pr_safe_area()
         .child(
@@ -43,14 +35,11 @@ pub fn motion_page() -> impl IntoElement {
         )
 }
 
-/// A section: the ui section header over a card around one demo's body.
-/// `title` and `subtitle` are translation keys.
 pub(crate) fn section(
     title: &'static str,
     subtitle: &'static str,
     body: impl IntoElement,
 ) -> impl IntoElement {
-    // The ui section carries the title; the body keeps its own surface.
     ui::layout::section(
         locale::text(title),
         view()
@@ -76,9 +65,6 @@ pub(crate) fn section(
     )
 }
 
-/// A caption naming the API a demo uses: `label` is a translation key, the
-/// API stays as written. Stacked, not a flex row: the label's measure in a
-/// grow row collapses to its minimum width.
 pub(crate) fn api_line(label: &'static str, api: &'static str) -> impl IntoElement {
     view()
         .flex_col()
@@ -87,9 +73,6 @@ pub(crate) fn api_line(label: &'static str, api: &'static str) -> impl IntoEleme
         .child(ui::text::code(api))
 }
 
-/// What a status line says: a translation key and the values it names
-/// (`%{name}` in the text), kept apart so the line redraws in a new
-/// language.
 #[derive(Clone, PartialEq)]
 pub(crate) struct Said {
     key: &'static str,
@@ -97,7 +80,6 @@ pub(crate) struct Said {
 }
 
 impl Said {
-    /// The text under `key`.
     pub(crate) fn new(key: &'static str) -> Self {
         Self {
             key,
@@ -105,13 +87,11 @@ impl Said {
         }
     }
 
-    /// The same, with `%{name}` standing for `value`.
     pub(crate) fn with(mut self, name: &'static str, value: impl ToString) -> Self {
         self.values.push((name, value.to_string()));
         self
     }
 
-    /// The words in the app's language. Tracked.
     pub(crate) fn text(&self) -> String {
         locale::app_locale();
         self.values
@@ -122,8 +102,6 @@ impl Said {
     }
 }
 
-/// The translated labels under `keys` for a tab bar, rebuilt in a new
-/// language (`ui::tabs::tab_bar` takes fixed labels).
 pub(crate) fn tab_bar(
     selected: impl Fn() -> usize + Copy + 'static,
     keys: &'static [&'static str],
@@ -134,9 +112,6 @@ pub(crate) fn tab_bar(
     })
 }
 
-/// A labeled status line a demo writes its end states to. `test_id` keeps
-/// the sections' lines apart for the steps; the ui text is opaque, so the
-/// id lands on a wrapper view.
 pub(crate) fn status_line(
     test_id: &'static str,
     value: impl IntoReactive<SharedString>,

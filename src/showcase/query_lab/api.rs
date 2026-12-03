@@ -1,70 +1,53 @@
-//! The lab's fake server: async calls that wait on the engine clock (so a
-//! manual test clock drives them), count what they serve and fail on cue.
-//! Its state is one global the lab's cards read to show the server side.
-
 use std::time::Duration;
 
 use nsh_core::prelude::*;
 use nsh_query::QuerySignal;
 
-/// How long an ordinary call takes.
 pub const LATENCY_MS: u64 = 300;
 
-/// How long the slow call takes, so there is time to cancel it.
 pub const SLOW_MS: u64 = 3_000;
 
-/// How many pages the paged list and the feed have.
 pub const PAGES: u32 = 5;
 pub const FEED_PAGES: u32 = 4;
 
-/// Items on one page of either list.
 const PER_PAGE: u32 = 5;
 
-/// What the fake server says when it refuses.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LabError(pub String);
 
-/// A todo of the mutation card.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Todo {
     pub id: u32,
     pub title: String,
-    /// Shown before the server confirmed it (an optimistic row).
     pub pending: bool,
 }
 
-/// A user of the dependent queries.
 #[derive(Clone, Debug, PartialEq)]
 pub struct User {
     pub id: u32,
     pub name: &'static str,
 }
 
-/// The users, by id from 1.
 pub const USERS: [&str; 3] = ["Ada", "Linus", "Grace"];
 
-/// One page of the paged list.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Page {
     pub number: u32,
     pub items: Vec<String>,
 }
 
-/// One page of the infinite feed and the cursor of the next.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FeedPage {
     pub items: Vec<String>,
     pub next: Option<u32>,
 }
 
-/// One item's details, for the prefetch card.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Detail {
     pub id: u32,
     pub read: u64,
 }
 
-/// What the server has served, and its switches.
 #[derive(Clone, Default, PartialEq)]
 pub struct LabServer {
     pub requests: u64,
@@ -72,7 +55,6 @@ pub struct LabServer {
     pub polls: u64,
     pub detail_reads: u64,
     pub slow_done: u64,
-    /// The retry card's: how many attempts fail before one succeeds.
     pub fail_first: u32,
     pub attempt: u32,
     pub run_started_ms: u64,
@@ -81,12 +63,10 @@ pub struct LabServer {
     pub next_todo: u32,
 }
 
-/// The surface's lab server.
 pub fn server() -> Signal<LabServer> {
     global::<LabServer>()
 }
 
-/// Gives a fresh server its first todos; a server already seeded keeps its own.
 pub fn seed() {
     let server = server();
     if server.with_untracked(|s| s.next_todo == 0) {
@@ -109,20 +89,17 @@ fn now_ms() -> u64 {
     nsh_core::time::unix_ms() as u64
 }
 
-/// Waits `ms`, counting the request.
 async fn wait(ms: u64) {
     server().update(|s| s.requests += 1);
     timer(Duration::from_millis(ms)).await;
 }
 
-/// A read of the server's clock: which read it is and when it was served.
 pub async fn snapshot() -> Result<(u64, u64), LabError> {
     wait(LATENCY_MS).await;
     server().update(|s| s.snapshots += 1);
     Ok((server().with_untracked(|s| s.snapshots), now_ms()))
 }
 
-/// A polled figure: the poll's number and a price that moves with it.
 pub async fn poll() -> Result<(u64, f64), LabError> {
     wait(LATENCY_MS / 3).await;
     server().update(|s| s.polls += 1);
@@ -130,13 +107,11 @@ pub async fn poll() -> Result<(u64, f64), LabError> {
     Ok((n, price(n)))
 }
 
-/// A deterministic walk around 100.
 pub fn price(n: u64) -> f64 {
     let wobble = ((n * 7919) % 200) as f64 / 10.0 - 10.0;
     ((100.0 + wobble) * 100.0).round() / 100.0
 }
 
-/// Starts a retry run: the log and the attempt count start over.
 pub fn start_run() {
     server().update(|s| {
         s.attempt = 0;
@@ -145,12 +120,10 @@ pub fn start_run() {
     });
 }
 
-/// Sets how many attempts fail before one succeeds.
 pub fn set_fail_first(n: u32) {
     server().update(|s| s.fail_first = n.min(5));
 }
 
-/// The flaky call: the first `fail_first` attempts of a run fail.
 pub async fn flaky() -> Result<String, LabError> {
     wait(LATENCY_MS / 3).await;
     let mut outcome = Ok(String::new());
@@ -170,7 +143,6 @@ pub async fn flaky() -> Result<String, LabError> {
     outcome
 }
 
-/// The slow call: it counts only when it finishes, so a cancel shows.
 pub async fn slow(signal: QuerySignal) -> Result<String, LabError> {
     wait(SLOW_MS).await;
     if signal.is_cancelled() {
@@ -183,7 +155,6 @@ pub async fn slow(signal: QuerySignal) -> Result<String, LabError> {
     ))
 }
 
-/// A user by id.
 pub async fn user(id: u32) -> Result<User, LabError> {
     wait(LATENCY_MS).await;
     USERS
@@ -192,13 +163,11 @@ pub async fn user(id: u32) -> Result<User, LabError> {
         .ok_or_else(|| LabError(format!("no user {id}")))
 }
 
-/// A user's projects.
 pub async fn projects(user: u32) -> Result<Vec<String>, LabError> {
     wait(LATENCY_MS).await;
     Ok(projects_of(user))
 }
 
-/// The projects of `user`, three each.
 pub fn projects_of(user: u32) -> Vec<String> {
     let name = USERS
         .get(user.wrapping_sub(1) as usize)
@@ -209,7 +178,6 @@ pub fn projects_of(user: u32) -> Vec<String> {
         .collect()
 }
 
-/// The items of page `number` (from 1) of a list called `list`.
 pub fn items(list: &str, number: u32) -> Vec<String> {
     let first = (number - 1) * PER_PAGE + 1;
     (first..first + PER_PAGE)
@@ -217,7 +185,6 @@ pub fn items(list: &str, number: u32) -> Vec<String> {
         .collect()
 }
 
-/// A page of the paged list.
 pub async fn page(number: u32) -> Result<Page, LabError> {
     wait(LATENCY_MS * 2).await;
     Ok(Page {
@@ -226,7 +193,6 @@ pub async fn page(number: u32) -> Result<Page, LabError> {
     })
 }
 
-/// A page of the feed, from cursor 0.
 pub async fn feed(cursor: u32) -> Result<FeedPage, LabError> {
     wait(LATENCY_MS).await;
     Ok(FeedPage {
@@ -235,7 +201,6 @@ pub async fn feed(cursor: u32) -> Result<FeedPage, LabError> {
     })
 }
 
-/// One item's details; every read counts.
 pub async fn detail(id: u32) -> Result<Detail, LabError> {
     wait(LATENCY_MS * 2).await;
     server().update(|s| s.detail_reads += 1);
@@ -245,13 +210,11 @@ pub async fn detail(id: u32) -> Result<Detail, LabError> {
     })
 }
 
-/// The todos.
 pub async fn todos() -> Result<Vec<Todo>, LabError> {
     wait(LATENCY_MS).await;
     Ok(server().with_untracked(|s| s.todos.clone()))
 }
 
-/// Adds a todo, or refuses when `fail` asks it to.
 pub async fn add_todo(title: String, fail: bool) -> Result<Todo, LabError> {
     wait(LATENCY_MS * 2).await;
     if fail {

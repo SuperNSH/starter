@@ -1,7 +1,3 @@
-//! The desktop text surfaces: an `Editor` with syntax highlighting over a
-//! small sample, a `DiffView` over two versions of it, and a `TextView`
-//! rendering long styled text.
-
 use super::{ButtonVariant, Said, caption, overlay_button, said_line, status_line};
 use crate::store::locale;
 use nsh_base::text_view::PartStyle;
@@ -12,10 +8,8 @@ use nsh_core::{
     element::{Style, StyleRefinement},
     prelude::*,
 };
-// nsh_core's prelude has a `t!` of its own; the page translates with rust-i18n.
 use rust_i18n::t;
 
-/// The sample the editor starts from.
 const SAMPLE: &str = r#"// The pipeline's retry policy.
 pub fn retries(plan: &Plan) -> usize {
     match plan.kind {
@@ -24,7 +18,6 @@ pub fn retries(plan: &Plan) -> usize {
     }
 }"#;
 
-/// The same sample, edited: a guard clause and a new arm.
 const SAMPLE_EDITED: &str = r#"// The pipeline's retry policy.
 pub fn retries(plan: &Plan) -> usize {
     if plan.disabled {
@@ -36,13 +29,10 @@ pub fn retries(plan: &Plan) -> usize {
     }
 }"#;
 
-/// A part's inline style, made the way a style prop's closure is.
 fn part_style(f: impl FnOnce(StyleRefinement) -> StyleRefinement) -> PartStyle {
     PartStyle(Style::from(f(StyleRefinement::default())))
 }
 
-/// `Editor` with syntax highlighting, line numbers and folding over a
-/// small Rust sample; the change count proves edits reach the app.
 pub(crate) fn editor_section() -> impl IntoElement {
     let changes = signal(0_u32);
     view()
@@ -66,8 +56,6 @@ pub(crate) fn editor_section() -> impl IntoElement {
         .child(caption(locale::text("overlays.editor.note")))
 }
 
-/// `DiffView` over two versions of the sample, switchable between the
-/// split and unified layouts, with the diff's stats.
 pub(crate) fn diff_section() -> impl IntoElement {
     let layout = signal(DiffLayout::Split);
     let stats = signal(None::<(usize, usize, usize)>);
@@ -151,7 +139,6 @@ pub(crate) fn diff_section() -> impl IntoElement {
         .child(caption(locale::text("overlays.diff.note")))
 }
 
-/// `TextView` over a long styled document, with the app's part classes.
 pub(crate) fn text_section() -> impl IntoElement {
     let last_link = signal(Said::of("overlays.text_view.none"));
     view()
@@ -190,7 +177,6 @@ pub(crate) fn text_section() -> impl IntoElement {
         .child(caption(locale::text("overlays.text_view.note")))
 }
 
-/// The long document the text view renders: sample content, left in English.
 const LONG_DOCUMENT: &str = "\
 # Style guide
 

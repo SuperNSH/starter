@@ -1,8 +1,3 @@
-//! Images and video: an asset image behind a placeholder with a fade, a
-//! blur-up (the tiny committed copy blurred while the full one shows),
-//! and a local MP4 the app ships, played with controls of the page's own.
-//! All sources are committed assets: nothing here needs a server.
-
 use nsh_base::theme;
 use nsh_core::{
     element::{FileAsset, Image, ImageAsset, asset},
@@ -12,25 +7,19 @@ use nsh_core::{
 use super::{caption, section, tool_button};
 use crate::store::locale;
 
-/// The full photo (128 × 64).
 const PHOTO: ImageAsset = asset!("canvas/photo.png");
 
-/// The same picture at 8 × 4: the blur-up's source.
 const PHOTO_TINY: ImageAsset = asset!("canvas/photo-tiny.png");
 
-/// The placeholder shown while an image loads.
 const PLACEHOLDER: ImageAsset = asset!("canvas/placeholder.png");
 
-/// A two-second clip the crate ships and plays from its bundle.
 const CLIP: FileAsset = asset!("canvas/loop.mp4");
 
-/// `seconds` as `m:ss`.
 fn clock(seconds: f32) -> String {
     let s = seconds.max(0.0) as u32;
     format!("{}:{:02}", s / 60, s % 60)
 }
 
-/// The frame an image sits in.
 fn frame(image: Image) -> Image {
     image
         .rounded(move || theme().radius)
@@ -39,7 +28,6 @@ fn frame(image: Image) -> Image {
         .bg(move || theme().muted)
 }
 
-/// Images: the placeholder-and-fade pair and the blur-up pair.
 #[component]
 fn Images() -> impl IntoElement {
     view()
@@ -95,8 +83,6 @@ fn Images() -> impl IntoElement {
         )
 }
 
-/// The video: a bundled MP4 with the page's own play controls, honest
-/// about errors (a platform that cannot play the clip says so here).
 #[component]
 fn Player() -> impl IntoElement {
     let playing = signal(false);
@@ -159,7 +145,6 @@ fn Player() -> impl IntoElement {
         )
 }
 
-/// The media section.
 #[component]
 pub(crate) fn Media() -> impl IntoElement {
     view().child(section(

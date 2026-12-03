@@ -1,15 +1,9 @@
-//! Wavefront OBJ: a parser for the subset a low-poly model needs (`v`
-//! and `f`, with `v/vt/vn` indexes, negative indexes and polygons fanned
-//! into triangles), and the built-in models as OBJ text.
-
-/// A triangle mesh: positions and counter-clockwise (outward) triangles.
 #[derive(Clone, PartialEq, Debug)]
 pub(crate) struct Mesh {
     pub vertices: Vec<[f32; 3]>,
     pub triangles: Vec<[usize; 3]>,
 }
 
-/// A cube, its faces as quads.
 pub(crate) const CUBE: &str = "\
 # cube: 8 vertices, 6 quads
 v -1 -1 -1
@@ -28,7 +22,6 @@ f 4 8 7 3
 f 1 2 6 5
 ";
 
-/// A square pyramid, with `v//vn` style indexes on its sides.
 pub(crate) const PYRAMID: &str = "\
 # pyramid: a quad base and four sides
 v -1 -1 -1
@@ -44,7 +37,6 @@ f 2//1 1//1 5//1
 f 1//1 4//1 5//1
 ";
 
-/// An icosahedron: 12 vertices on three golden rectangles.
 pub(crate) const ICOSAHEDRON: &str = "\
 # icosahedron
 v -1 1.618034 0
@@ -81,14 +73,12 @@ f 9 7 8
 f 10 9 2
 ";
 
-/// The built-in models, by name.
 pub(crate) const MODELS: [(&str, &str); 3] = [
     ("Cube", CUBE),
     ("Icosahedron", ICOSAHEDRON),
     ("Pyramid", PYRAMID),
 ];
 
-/// Parses OBJ text; an error names the line it stopped at.
 pub(crate) fn parse(source: &str) -> Result<Mesh, String> {
     let mut mesh = Mesh {
         vertices: Vec::new(),
@@ -118,7 +108,6 @@ pub(crate) fn parse(source: &str) -> Result<Mesh, String> {
                             .next()
                             .and_then(|i| i.parse().ok())
                             .ok_or_else(|| fail("a face needs vertex numbers"))?;
-                        // 1-based; negative counts back from the last vertex.
                         let at = if index < 0 { count + index } else { index - 1 };
                         if (0..count).contains(&at) {
                             Ok(at as usize)
@@ -135,8 +124,6 @@ pub(crate) fn parse(source: &str) -> Result<Mesh, String> {
                         .push([corners[0], corners[i], corners[i + 1]]);
                 }
             }
-            // Normals, texture coordinates, groups and materials are not
-            // drawn: flat shading computes its own normals.
             _ => {}
         }
     }
@@ -146,7 +133,6 @@ pub(crate) fn parse(source: &str) -> Result<Mesh, String> {
     Ok(mesh)
 }
 
-/// The mesh's extent along x, y and z (zero for no vertices).
 pub(crate) fn extent(mesh: &Mesh) -> [f32; 3] {
     let mut lo = [f32::INFINITY; 3];
     let mut hi = [f32::NEG_INFINITY; 3];

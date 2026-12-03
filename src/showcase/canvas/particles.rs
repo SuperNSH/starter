@@ -1,8 +1,3 @@
-//! The particle field: dots with velocity bouncing inside the canvas
-//! bounds, driven by the same engine-clock interval as the frame loop —
-//! the port of the showcase's particle demo. The field seeds itself the
-//! same way on every mount, so a reset restores the opening frame.
-
 use std::time::Duration;
 
 use nsh_base::theme;
@@ -12,12 +7,9 @@ use super::{Palette, caption, section, tool_button};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// The dots on the field, and the interval's period (about 60 fps).
 const DOTS: usize = 48;
 const PERIOD: u64 = 16;
 
-/// One bouncing dot: position and velocity in points, its radius and the
-/// series tint it paints with.
 #[derive(Clone, Copy, PartialEq)]
 struct Dot {
     x: f32,
@@ -28,7 +20,6 @@ struct Dot {
     series: usize,
 }
 
-/// A tiny LCG, so the field is identical on every seed.
 fn seeded_dots() -> Vec<Dot> {
     let mut state = 0x9E37_79B9_u32;
     let mut next = |modulo: u32| {
@@ -47,8 +38,6 @@ fn seeded_dots() -> Vec<Dot> {
         .collect()
 }
 
-/// One step: each dot advances by its velocity and bounces off the
-/// walls. `width` is 0 before the layout, so the field starts closed.
 fn tick_field(dots: &mut [Dot], width: f32, height: f32) {
     for d in dots {
         d.x += d.vx;
@@ -74,7 +63,6 @@ fn tick_field(dots: &mut [Dot], width: f32, height: f32) {
     }
 }
 
-/// The field at one tick.
 fn draw(dots: &[Dot]) -> Painter {
     let c = Palette::now();
     let mut p = Painter::new();
@@ -89,7 +77,6 @@ fn draw(dots: &[Dot]) -> Painter {
     p
 }
 
-/// The particle field: play holds the interval, reset re-seeds the field.
 #[component]
 pub(crate) fn ParticleField() -> impl IntoElement {
     let dots = signal(seeded_dots());
@@ -97,8 +84,6 @@ pub(crate) fn ParticleField() -> impl IntoElement {
     let tick = signal(0_u32);
     let canvas_width = signal(0.0_f32);
     let height = 180.0;
-    // The interval is owned by the effect, like the frame loop's: a
-    // toggle stops and starts it, and leaving the component disposes both.
     effect(move || {
         if !playing.get() {
             return;

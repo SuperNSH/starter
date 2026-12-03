@@ -1,13 +1,6 @@
-//! The camera: world rectangles, the screen ↔ world transform, zoom about
-//! a point, fit, the level of detail and the background grid's spacing.
-//! Pure math, so every rule here is unit-tested without an engine.
-
-/// The zoom limits: low enough that the 20,000-note field fits a 700 pt
-/// tall board (`fit_all_shows_every_note_of_the_largest_field`).
 pub(crate) const ZOOM_MIN: f32 = 0.01;
 pub(crate) const ZOOM_MAX: f32 = 8.0;
 
-/// A rectangle in world units (or screen points, where a caller says so).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub(crate) struct Rect {
     pub x: f32,
@@ -21,7 +14,6 @@ impl Rect {
         Self { x, y, w, h }
     }
 
-    /// The rectangle spanned by two corners, in any order.
     pub(crate) fn from_corners(a: (f32, f32), b: (f32, f32)) -> Self {
         Self::new(
             a.0.min(b.0),
@@ -71,14 +63,10 @@ impl Rect {
     }
 }
 
-/// How much of a note is drawn at the zoom now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Lod {
-    /// A colored mark per note: the field as a density map.
     Dots,
-    /// Flat cards with their titles, and the connectors.
     Titles,
-    /// Full cards: shadow, accent, title and body.
     Cards,
 }
 
@@ -102,8 +90,6 @@ impl Lod {
     }
 }
 
-/// The camera: `origin` is the world point at the view's top left, so the
-/// visible world is `origin .. origin + size / zoom`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Camera {
     pub x: f32,
@@ -112,7 +98,6 @@ pub(crate) struct Camera {
 }
 
 impl Camera {
-    /// The camera that shows `world` at the middle of a `size` view.
     pub(crate) fn centered(world: (f32, f32), zoom: f32, size: (f32, f32)) -> Camera {
         let zoom = zoom.clamp(ZOOM_MIN, ZOOM_MAX);
         Camera {
@@ -130,17 +115,14 @@ impl Camera {
         (s.0 / self.zoom + self.x, s.1 / self.zoom + self.y)
     }
 
-    /// The world point at the middle of a `size` view.
     pub(crate) fn center(&self, size: (f32, f32)) -> (f32, f32) {
         self.to_world((size.0 / 2.0, size.1 / 2.0))
     }
 
-    /// The world a `size` view shows.
     pub(crate) fn visible(&self, size: (f32, f32)) -> Rect {
         Rect::new(self.x, self.y, size.0 / self.zoom, size.1 / self.zoom)
     }
 
-    /// A drag of `d` screen points: the world moves with the finger.
     pub(crate) fn panned(&self, d: (f32, f32)) -> Camera {
         Camera {
             x: self.x - d.0 / self.zoom,
@@ -149,8 +131,6 @@ impl Camera {
         }
     }
 
-    /// Zoom by `factor` keeping the world point under screen point `at`
-    /// where it is; the zoom clamps to the limits.
     pub(crate) fn zoomed_at(&self, at: (f32, f32), factor: f32) -> Camera {
         let anchor = self.to_world(at);
         let zoom = (self.zoom * factor).clamp(ZOOM_MIN, ZOOM_MAX);
@@ -161,8 +141,6 @@ impl Camera {
         }
     }
 
-    /// The camera that fits `world` in a `size` view with `margin` points
-    /// around it.
     pub(crate) fn fit(world: Rect, size: (f32, f32), margin: f32) -> Camera {
         let room = (
             (size.0 - 2.0 * margin).max(1.0),
@@ -172,9 +150,6 @@ impl Camera {
         Camera::centered(world.center(), zoom, size)
     }
 
-    /// The camera `t` (0..1) of the way from `self` to `to`: the zoom
-    /// moves in log space, and dips out mid-way on a long flight so the
-    /// path is seen, as a map's fly-to does.
     pub(crate) fn toward(&self, to: &Camera, t: f32, size: (f32, f32)) -> Camera {
         let t = t.clamp(0.0, 1.0);
         let e = t * t * (3.0 - 2.0 * t);
@@ -187,8 +162,6 @@ impl Camera {
     }
 }
 
-/// The background grid's minor spacing in world units at `zoom`: a power
-/// of four of 32, picked so the lines stay 24 to 96 points apart.
 pub(crate) fn grid_step(zoom: f32) -> f32 {
     let mut step = 32.0_f32;
     while step * zoom < 24.0 {
@@ -254,7 +227,6 @@ mod tests {
             zoom: 2.0,
         };
         let p = cam.panned((40.0, -20.0));
-        // The world point that was at 0,0 on screen is now at 40,-20.
         let s = p.to_screen((0.0, 0.0));
         assert!(near(s.0, 40.0) && near(s.1, -20.0));
     }
@@ -280,7 +252,6 @@ mod tests {
         assert!(near(start.zoom, 1.0) && near(end.zoom, 2.0));
         let c = end.center(size);
         assert!(near(c.0, 5000.0) && near(c.1, 2000.0));
-        // Mid-way it zooms out to show the path.
         assert!(a.toward(&b, 0.5, size).zoom < 1.0);
     }
 

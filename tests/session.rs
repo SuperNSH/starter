@@ -1,9 +1,3 @@
-//! The session across time and launches: tokens live only in the secret
-//! store (an in-memory backend here, never plain `Storage`), the access
-//! token refreshes before it ends on the manual clock, a relaunch on the
-//! same storage resumes the session, and a sign-out leaves the next launch
-//! signed out. The tests share one token key, so they take turns.
-
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
@@ -27,7 +21,6 @@ fn secrets() -> Arc<MemoryBackend> {
     backend
 }
 
-/// Everything in the secret store; the memory backend answers at once.
 fn secret_entries() -> BTreeMap<String, String> {
     let backend = secrets();
     let options = Default::default();
@@ -90,7 +83,6 @@ fn a_session_survives_a_relaunch_until_sign_out() {
             .is_some_and(|c| c.contains(r#""remember_session":true"#))
     })
     .unwrap();
-    // The tokens are secrets: in the secret store, never in plain storage.
     let tokens = stored_tokens().expect("the tokens are in the secret store");
     let access = tokens.access.expose().to_owned();
     let refresh = tokens.refresh.as_ref().unwrap().expose().to_owned();
@@ -104,7 +96,6 @@ fn a_session_survives_a_relaunch_until_sign_out() {
             "{value}"
         );
     }
-    // Nor is the password in the secret store: only its Argon2 hash.
     assert!(secret_entries().values().all(|v| !v.contains("hunter22")));
     drop(app);
 
@@ -139,12 +130,10 @@ fn the_access_token_refreshes_before_it_ends() {
         .unwrap();
     let first = stored_tokens().unwrap();
 
-    // A minute before the end: still the first token.
     app.fast_forward(Duration::from_secs(13 * 60)).unwrap();
     assert!(app.shows("Access token ends: 00:15:00 UTC"));
     assert_eq!(stored_tokens().unwrap().access, first.access);
 
-    // At the margin, the refresh token buys a new access token.
     app.fast_forward(Duration::from_secs(60)).unwrap();
     app.wait_for("text:Access token ends: 00:29:00 UTC")
         .unwrap();
@@ -153,7 +142,6 @@ fn the_access_token_refreshes_before_it_ends() {
     assert_eq!(second.refresh, first.refresh);
     assert_eq!(second.expires_at, Some(29 * 60));
 
-    // And again before that one ends.
     app.fast_forward(Duration::from_secs(14 * 60)).unwrap();
     app.wait_for("text:Access token ends: 00:43:00 UTC")
         .unwrap();

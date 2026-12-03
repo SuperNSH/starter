@@ -1,11 +1,3 @@
-//! Platform and system: safe areas, keyboard, clipboard, picker, speech,
-//! notifications, file dialogs, `nsh/mobile` and `nsh/desktop`, languages
-//! and RTL, one card each.
-//!
-//! Screens: `Route::Platform` (the cards) and `Route::PlatformDevice`
-//! (`device.rs`: what the platform says about itself).
-//! Test: `tests/platform.rs`.
-
 mod clipboard_card;
 mod desktop_card;
 mod device;
@@ -27,7 +19,6 @@ use nsh_core::prelude::IntoElement;
 use crate::routes::{Content, Frame, Page};
 use crate::ui::icons::lucide;
 
-/// The page's record: everything the shell knows about it.
 pub const PAGE: Page = Page {
     key: "platform",
     title: "Platform",
@@ -41,7 +32,6 @@ pub const PAGE: Page = Page {
     content: Content::Plain(|| platform_page().into_element()),
 };
 
-/// The device screen's record (`Route::PlatformDevice`).
 pub const DEVICE: Page = Page {
     key: "platform_device",
     title: "Device",

@@ -1,6 +1,3 @@
-//! The app's main window, as the command bar needs it: brought forward
-//! for a destination, and kept alive when its close button is pressed.
-
 use super::*;
 
 impl Controller {
@@ -27,16 +24,11 @@ impl Controller {
         }
     }
 
-    /// The main window's close button and Cmd+W hide it instead: the
-    /// runner quits when its window closes (`keep_alive_on_close` is
-    /// not reachable from an app), and the menu bar item must outlive
-    /// it. The Dock icon and "Show nsh-starter" bring it back.
     pub(super) fn patch_main(&self) {
         if self.ivars().borrow().main_patched {
             return;
         }
         let Some(window) = self.main_window() else {
-            // Not in its window yet: try again shortly.
             let none: Option<&AnyObject> = None;
             // SAFETY: NSObject's `performSelector:withObject:afterDelay:`.
             let _: () = unsafe {
@@ -50,9 +42,7 @@ impl Controller {
             return;
         };
         // SAFETY: NSWindow, NSButton, NSApplication and NSMenu's
-        // documented API.
         unsafe {
-            // NSWindowCloseButton.
             let close: Option<Retained<AnyObject>> =
                 msg_send![&*window, standardWindowButton: 0_usize];
             if let Some(close) = close {

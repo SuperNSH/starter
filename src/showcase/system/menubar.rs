@@ -1,8 +1,3 @@
-//! The menu bar charts preview: a strip shaped like the desktop's menu bar
-//! whose status item shows the CPU, and its popover with the CPU and memory
-//! charts. NSH 0.8.0's tray icon takes a menu, not a view, so the charts
-//! preview here in the app's own popover.
-
 use nsh_base::plot::{Curve, Scale, area, line, plot};
 use nsh_base::theme;
 use nsh_core::{
@@ -17,7 +12,6 @@ use crate::store::locale;
 use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::popups::popover_of;
 
-/// A chart of one series for the popover, `0..100`.
 fn mini_chart(
     sys: System,
     pick: fn(&Metrics) -> Vec<f64>,
@@ -53,7 +47,6 @@ fn mini_chart(
         )
 }
 
-/// A labelled chart row of the popover.
 fn chart_row(
     title: &'static str,
     value: impl Fn() -> String + 'static,
@@ -83,7 +76,6 @@ fn chart_row(
         .child(chart)
 }
 
-/// The popover's content.
 fn panel(sys: System) -> impl IntoElement {
     view()
         .w(px(260.0))
@@ -132,7 +124,6 @@ fn panel(sys: System) -> impl IntoElement {
         )
 }
 
-/// The strip: a few quiet menu titles, then the status item.
 pub(crate) fn menubar_preview(sys: System) -> impl IntoElement {
     let trigger = button_with(
         move || format!("CPU {:.0}%", sys.metrics.with(|m| m.cpu_now())),

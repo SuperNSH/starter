@@ -1,15 +1,9 @@
-//! The tray icon and the system-wide shortcut on Windows and Linux
-//! (`nsh/desktop`'s `Tray` and global shortcuts). macOS has both from
-//! `native::command_bar` (the menu bar item and Option+Space), so this
-//! stays off there; off desktops the calls do nothing.
-
 use nsh_core::{
     element::desktop::{MenuItem, current_window, quit, register_global_shortcut, set_tray, tray},
     platform::Os,
     prelude::*,
 };
 
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use crate::pages;
@@ -18,16 +12,12 @@ use crate::shell::palette;
 use crate::store::hotkey::{self, HotkeyStatus};
 use crate::store::{appearance, nav};
 
-/// The keystroke that brings the app and its palette up from any app.
 pub const HOTKEY: &str = "alt+space";
 
-/// Whether this OS gets the tray from here.
 pub fn applies_to(os: Os) -> bool {
     matches!(os, Os::Windows | Os::Linux)
 }
 
-/// Sets the tray icon, follows the palette and appearance in its menu, and
-/// registers [`HOTKEY`].
 pub fn install() {
     if !applies_to(os()) {
         return;
@@ -51,7 +41,6 @@ pub fn install() {
                 }),
         );
     });
-    // A held keystroke leaves the tray; the answer only feeds diagnostics.
     let answer = register_global_shortcut(HOTKEY, move || {
         show();
         palette::toggle();
@@ -66,7 +55,6 @@ pub fn install() {
     });
 }
 
-/// The tray's menu: the window, the palette, every page, the look, quit.
 fn menu(current: &str, is_dark: bool, show: impl Fn() + Clone + 'static) -> Vec<MenuItem> {
     let go = {
         let show = show.clone();

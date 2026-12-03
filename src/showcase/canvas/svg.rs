@@ -1,8 +1,3 @@
-//! SVG two ways: the `svg` element showing markup (a native drawing
-//! through resvg on iOS, Android, macOS, Windows and Linux; an image the
-//! browser draws on the web), and SVG path data drawn through a canvas
-//! painter as `Path2D` fills and strokes.
-
 use nsh_base::theme;
 use nsh_core::{
     canvas::{FillRule, LineCap, LineJoin, svg_path},
@@ -13,7 +8,6 @@ use nsh_core::{
 use super::{Palette, caption, section};
 use crate::store::locale;
 
-/// The glyphs: a name, SVG path data and whether it strokes.
 const GLYPHS: [(&str, &str, bool); 3] = [
     (
         "Heart",
@@ -28,8 +22,6 @@ const GLYPHS: [(&str, &str, bool); 3] = [
     ("Check", "M20 6L9 17l-5-5", true),
 ];
 
-/// An inline SVG badge, its colors written from the theme for the
-/// appearance now, so the markup holds no colors of its own.
 fn badge() -> String {
     let t = theme();
     let hex = |c| color(c).to_hex();
@@ -45,7 +37,6 @@ fn badge() -> String {
     )
 }
 
-/// A glyph tile: the path parsed once, drawn again per appearance.
 fn glyph(name: &str, d: &str, stroked: bool) -> impl IntoElement {
     let path = svg_path(d);
     let drawing = move || {
@@ -84,7 +75,6 @@ fn glyph(name: &str, d: &str, stroked: bool) -> impl IntoElement {
         )
 }
 
-/// The SVG section.
 #[component]
 pub(crate) fn SvgDemo() -> impl IntoElement {
     let tiles = GLYPHS.map(|(name, d, stroked)| glyph(name, d, stroked));

@@ -1,9 +1,3 @@
-//! The cache devtools: summary figures, a registry of every lab key the
-//! client holds (filtered by status, sorted by key, status, age or hits,
-//! each with its policy, hits, retries and freshness and buttons to
-//! invalidate or remove it), the mutations, and the bulk actions. Every
-//! figure comes from the client's diagnostics.
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 use nsh_query::{
@@ -16,15 +10,12 @@ use super::registry::{self, FILTERS, RegistrySort, filter_label};
 use crate::store::locale;
 use crate::ui;
 
-/// The lab's keys, as the diagnostics join them.
 const PREFIX: &str = "lab::";
 
-/// A diagnostics key (`lab::todos`) back as a query key.
 fn parse(joined: &str) -> QueryKey {
     QueryKey::new(joined.split("::"))
 }
 
-/// A small text button acting on one key; `label` is a string key.
 fn key_button(
     label: &'static str,
     name: String,
@@ -48,7 +39,6 @@ fn key_button(
         }))
 }
 
-/// One registry row: the key, its status and figures, and its buttons.
 fn entry(clock: Clock, query: ReadSignal<QueryDiagnostic>) -> impl IntoElement {
     let joined = query.with_untracked(|q| q.key.clone());
     let state = {
@@ -134,7 +124,6 @@ fn entry(clock: Clock, query: ReadSignal<QueryDiagnostic>) -> impl IntoElement {
         }))
 }
 
-/// One summary figure: its value over its label (a string key).
 fn tile(id: &'static str, label: &'static str, value: impl Fn() -> String + 'static) -> View {
     view()
         .test_id(id)
@@ -158,8 +147,6 @@ fn tile(id: &'static str, label: &'static str, value: impl Fn() -> String + 'sta
         )
 }
 
-/// A row of choices, one selected; `title` and `label` give string keys,
-/// `name` each button's name.
 fn choices<T: Copy + PartialEq + 'static>(
     title: &'static str,
     options: &'static [T],
@@ -204,7 +191,6 @@ fn sort_name(sort: RegistrySort) -> &'static str {
     }
 }
 
-/// The string key of a mutation's status in the log.
 fn mutation_label(status: MutationStatus) -> &'static str {
     match status {
         MutationStatus::Idle => "query_lab.inspector.idle",
@@ -214,7 +200,6 @@ fn mutation_label(status: MutationStatus) -> &'static str {
     }
 }
 
-/// The inspector card.
 pub fn inspector_card(clock: Clock) -> impl IntoElement {
     let diagnostics = use_diagnostics();
     let server = super::api::server();

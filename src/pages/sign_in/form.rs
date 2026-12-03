@@ -1,6 +1,3 @@
-//! The email form: sign in to an account, or create one (a confirm field
-//! and the password-length rule join in that mode).
-
 use nsh_base::theme;
 use nsh_core::element::{AutoCapitalize, AutoFill, KeyboardType, ReturnKeyType};
 use nsh_core::prelude::*;
@@ -13,7 +10,6 @@ use crate::ui::button::{ButtonSize, ButtonVariant, button_with};
 use crate::ui::form::{SubmitRule, error_line, input_shell, message_banner, submit_first_form};
 use crate::ui::{layout, text};
 
-/// What the form holds.
 #[derive(Clone, Default, PartialEq)]
 pub struct Credentials {
     email: String,
@@ -21,15 +17,12 @@ pub struct Credentials {
     confirm: String,
 }
 
-/// Whether the form signs in or makes an account.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
     SignIn,
     SignUp,
 }
 
-/// The form, its mode and fields: made by the page, so a sign-in that
-/// swaps the form's card out leaves them (and the rules reading them) live.
 #[derive(Clone, Copy)]
 pub struct EmailForm {
     form: Form<Credentials>,
@@ -39,7 +32,6 @@ pub struct EmailForm {
     confirm: Field<Credentials, String>,
 }
 
-/// Makes the form under the current (the page's) owner.
 pub fn make_form() -> EmailForm {
     let form = submit_first_form(Credentials::default());
     let mode = signal(Mode::SignIn);
@@ -70,14 +62,11 @@ pub fn make_form() -> EmailForm {
     }
 }
 
-/// Empties the form after a sign-out, back in sign-in mode.
 pub fn clear(state: EmailForm) {
     state.mode.set(Mode::SignIn);
     state.form.reset_with(Credentials::default());
 }
 
-/// The form's card. `page` owns the submit: a sign-in swaps this card out
-/// while the submit runs, and a task of the card's would end unfinished.
 pub fn email_form(state: EmailForm, page: Owner) -> impl IntoElement {
     let EmailForm {
         form,
@@ -97,7 +86,6 @@ pub fn email_form(state: EmailForm, page: Owner) -> impl IntoElement {
             Mode::SignIn
         };
         mode.set(next);
-        // The rules change with the mode: start them quiet again.
         let email = form.values_untracked().email;
         form.reset_with(Credentials {
             email,
@@ -195,7 +183,6 @@ fn submit_label(mode: Mode, submitting: bool) -> String {
     locale::text(key)()
 }
 
-/// A field's label, its input bound to the field, and its error.
 fn labelled(
     label: &'static str,
     field: Field<Credentials, String>,
@@ -209,7 +196,6 @@ fn labelled(
         .child(error_line(move || field.error()))
 }
 
-/// The submit: the session's sign-in or sign-up, its refusal on the form.
 async fn submit(mode: Mode, values: Credentials) -> Result<(), SubmitError> {
     let result = match mode {
         Mode::SignIn => session::sign_in(&values.email, &values.password).await,
@@ -220,8 +206,6 @@ async fn submit(mode: Mode, values: Credentials) -> Result<(), SubmitError> {
         .map_err(|error| SubmitError::form(refusal(&error)))
 }
 
-/// What the form says when the provider refuses: the app's words for the
-/// codes it knows, the provider's otherwise.
 fn refusal(error: &AppError) -> String {
     match error.code.as_ref() {
         "denied" => locale::text("sign_in.denied")(),

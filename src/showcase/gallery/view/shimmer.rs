@@ -1,18 +1,9 @@
-//! Shimmer: a highlight band that sweeps across a status line on the app
-//! clock, in theme colors, at several speeds and widths, either way, or
-//! once with a replay.
-
 use std::time::Duration;
 
 use super::*;
 
-/// The clock's step for every sweep.
 const TICK: Duration = Duration::from_millis(50);
 
-/// The characters lit at `progress` (0 to 1) of a sweep over `len`
-/// characters: a band `spread` of the text wide on each side of its
-/// center, which travels from before the start to past the end (back
-/// when `reverse`).
 pub(super) fn band(
     len: usize,
     progress: f32,
@@ -28,10 +19,8 @@ pub(super) fn band(
     start.min(end)..end
 }
 
-/// One shimmering line.
 #[derive(Clone, Copy)]
 struct Sweep {
-    /// The line's string key.
     label: &'static str,
     color: fn() -> AdaptiveColor,
     duration: Duration,
@@ -49,7 +38,6 @@ fn sweep(label: &'static str) -> Sweep {
     }
 }
 
-/// `line` drawn with its band at `progress`, muted elsewhere.
 fn shimmer_text(line: Sweep, progress: Signal<f32>) -> impl IntoElement {
     dynamic(move || {
         let chars: Vec<char> = tf(line.label, &[]).chars().collect();
@@ -80,8 +68,6 @@ fn shimmer_text(line: Sweep, progress: Signal<f32>) -> impl IntoElement {
     })
 }
 
-/// A line that sweeps over and over (or, `once`, a single time until
-/// `replays` changes).
 fn shimmer(line: Sweep, once: bool, replays: Signal<u32>) -> impl IntoElement {
     let progress = signal(0.0_f32);
     let step = TICK.as_secs_f32() / line.duration.as_secs_f32();
@@ -228,7 +214,6 @@ mod tests {
         assert_eq!(band(10, 0.0, 0.3, false), 0..0);
         assert_eq!(band(10, 0.5, 0.3, false), 2..8);
         assert_eq!(band(10, 1.0, 0.3, false), 10..10);
-        // Reversed, it starts at the end.
         assert_eq!(band(10, 0.25, 0.3, true), 6..10);
         assert_eq!(band(10, 0.25, 0.3, false), 0..4);
     }

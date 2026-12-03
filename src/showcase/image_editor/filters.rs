@@ -1,20 +1,11 @@
-//! Adjustments as pure functions on the buffer: the sliders and switches
-//! build an [`Adjust`], and [`apply`] returns a new image, leaving the
-//! document as it was until the adjustments are applied.
-
 use super::doc::{Image, Rect};
 use super::widgets::tr;
 
-/// Every adjustment at once; the default changes nothing.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub(crate) struct Adjust {
-    /// -100..100: added light.
     pub brightness: i32,
-    /// -100..100: spread around the middle gray.
     pub contrast: i32,
-    /// -100..100: -100 is gray, 100 doubles the color.
     pub saturation: i32,
-    /// 0..8: the box blur's radius in pixels.
     pub blur: u32,
     pub grayscale: bool,
     pub sepia: bool,
@@ -22,12 +13,10 @@ pub(crate) struct Adjust {
 }
 
 impl Adjust {
-    /// Whether it leaves every pixel as it is.
     pub fn is_identity(&self) -> bool {
         *self == Adjust::default()
     }
 
-    /// The adjustments that are on, for the history and the readout.
     pub fn summary(&self) -> String {
         let mut on = Vec::new();
         let signed = |key: &str, v: i32| format!("{} {v:+}", tr(key));
@@ -64,9 +53,6 @@ fn clamp(v: f32) -> u8 {
     v.round().clamp(0.0, 255.0) as u8
 }
 
-/// The image with `a` applied: the blur first (it softens alpha too), then
-/// the color steps in a fixed order (brightness, contrast, saturation,
-/// grayscale, sepia, invert), which keep alpha.
 pub(crate) fn apply(img: &Image, a: &Adjust) -> Image {
     let mut out = if a.blur > 0 {
         box_blur(img, a.blur)
@@ -109,8 +95,6 @@ pub(crate) fn apply(img: &Image, a: &Adjust) -> Image {
     out
 }
 
-/// Writes `src` adjusted into `out` inside `r` only (same sizes): a stroke
-/// costs its own box plus the blur's reach, not a pass over every pixel.
 pub(crate) fn apply_region(src: &Image, a: &Adjust, out: &mut Image, r: Rect) {
     let (x0, y0) = (r.x.saturating_sub(a.blur), r.y.saturating_sub(a.blur));
     let x1 = (r.x + r.w + a.blur).min(src.w);
@@ -129,8 +113,6 @@ pub(crate) fn apply_region(src: &Image, a: &Adjust, out: &mut Image, r: Rect) {
     }
 }
 
-/// A separable box blur of `radius`, edges clamped. Colors are weighted by
-/// alpha, so a transparent pixel's color does not bleed into its neighbors.
 fn box_blur(img: &Image, radius: u32) -> Image {
     let pass = |src: &Image, horizontal: bool| {
         let mut out = src.clone();

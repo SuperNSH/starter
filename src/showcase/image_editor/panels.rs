@@ -1,7 +1,3 @@
-//! The panels beside the stage: adjustments with a before/after switch,
-//! the history list, and the file actions (open a PNG, export one, copy a
-//! summary).
-
 use nsh_base::{button as base_button, theme};
 use nsh_core::{
     file_dialog::SaveDialog,
@@ -21,8 +17,6 @@ use crate::store::locale;
 use crate::ui;
 use rust_i18n::t;
 
-/// The adjustment sliders and switches; they preview live and are baked
-/// into the document by Apply.
 pub(crate) fn adjustments(ed: Editor) -> impl IntoElement {
     let changed = computed(move || !ed.adjust().is_identity());
     panel(
@@ -90,7 +84,6 @@ pub(crate) fn adjustments(ed: Editor) -> impl IntoElement {
     )
 }
 
-/// One history row: its number and name, the current one selected.
 fn history_row(
     ed: Editor,
     entry: ReadSignal<(usize, String, bool)>,
@@ -135,8 +128,6 @@ fn history_row(
         )
 }
 
-/// The history: every kept step, newest last; pressing one goes back (or
-/// forward) to it.
 pub(crate) fn history(ed: Editor) -> impl IntoElement {
     let rows = computed(move || {
         ed.history.with(|h| {
@@ -170,8 +161,6 @@ pub(crate) fn history(ed: Editor) -> impl IntoElement {
     )
 }
 
-/// What opening `file` does: a PNG or a JPEG becomes the document,
-/// anything else says why it cannot open.
 fn open_file(ed: Editor, file: PickedFile) {
     let bytes = file.data.bytes();
     let decoded = if jpeg::sniff(bytes) {
@@ -205,7 +194,6 @@ fn open_file(ed: Editor, file: PickedFile) {
     }
 }
 
-/// Writes the baked document to `path` as a PNG.
 fn save_to(img: &Image, path: &std::path::Path) -> String {
     let bytes = png::encode(img);
     match std::fs::write(path, &bytes) {
@@ -221,7 +209,6 @@ fn save_to(img: &Image, path: &std::path::Path) -> String {
     }
 }
 
-/// Open, export and copy, with the result in the status line.
 pub(crate) fn file(ed: Editor) -> impl IntoElement {
     let owner = Owner::current();
     let open = move || {

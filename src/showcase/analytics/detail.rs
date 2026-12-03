@@ -1,13 +1,9 @@
-//! The detail sheet of one order: its fields as a description list and a
-//! chart of its customer's recent orders, the order itself highlighted.
-
 use nsh_base::plot::{BandScale, BarCornerRadii, Scale, bar, plot};
 use nsh_base::theme;
 use nsh_core::{
     element::{RowAccessor, Rows},
     prelude::*,
 };
-// nsh_core's prelude has a `t!` of its own; the app translates with rust-i18n.
 use rust_i18n::t;
 
 use super::model::{self, Order};
@@ -16,10 +12,8 @@ use super::table::status_badge;
 use crate::store::locale;
 use crate::ui::{self, button::ButtonSize, button::ButtonVariant};
 
-/// How many of the customer's orders the chart shows.
 const HISTORY: usize = 12;
 
-/// One label (a translation key) and value line of the description list.
 fn field(label: &'static str, value: String) -> impl IntoElement {
     view()
         .flex_row()
@@ -32,7 +26,6 @@ fn field(label: &'static str, value: String) -> impl IntoElement {
         .child(ui::text::body(value))
 }
 
-/// The customer's last orders up to and including `order`, oldest first.
 fn history(order: &Order) -> Vec<&'static Order> {
     let mut past: Vec<&'static Order> = orders()
         .iter()
@@ -43,7 +36,6 @@ fn history(order: &Order) -> Vec<&'static Order> {
     past
 }
 
-/// A band scale of `count` slots, one per order.
 fn slots(count: usize) -> Scale {
     let mut band = BandScale::default();
     band.domain = Some(
@@ -56,11 +48,9 @@ fn slots(count: usize) -> Scale {
     Scale::Band(band)
 }
 
-/// The bars of the customer's history; the order itself in the primary tint.
 fn history_chart(order: &'static Order) -> impl IntoElement {
     let past = history(order);
     let amount = |o: &Order| o.cents as f64 / 100.0;
-    // Two stacked series share each slot: the order itself, and the rest.
     let others: Vec<f64> = past
         .iter()
         .map(|o| if o.id == order.id { 0.0 } else { amount(o) })
@@ -113,7 +103,6 @@ fn history_chart(order: &'static Order) -> impl IntoElement {
         )
 }
 
-/// The sheet's content, made again for each selected order.
 pub fn detail(ws: Workspace) -> impl IntoElement {
     dynamic(move || {
         let selected = ws.selected.get();
@@ -121,7 +110,6 @@ pub fn detail(ws: Workspace) -> impl IntoElement {
     })
 }
 
-/// One order's fields, history and the close button.
 fn order_detail(ws: Workspace, selected: Option<u32>) -> AnyElement {
     let Some(order) = selected.and_then(order) else {
         return ui::text::muted(locale::text("analytics.detail.none")).into_element();

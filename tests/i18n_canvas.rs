@@ -1,11 +1,3 @@
-//! The canvas group's screens in Chinese: each screen starts headless, the
-//! language switches to zh-CN and its labels redraw translated, then it
-//! switches back and the English returns. One test, because the language
-//! is one value for the whole process.
-//!
-//! Seen to fail: dropping `canvas.sketch.title` from the zh-CN file failed
-//! at the canvas screen's wait for its Chinese heading.
-
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::SystemTime;
 
@@ -18,11 +10,8 @@ use nsh_starter::showcase::{
 use nsh_starter::store::locale;
 use nsh_testing::{Headless, MemoryStorage};
 
-/// The screen the root shows, an index into `SCREENS`.
 static SCREEN: AtomicUsize = AtomicUsize::new(0);
 
-/// Each screen with an English text it shows and the Chinese that
-/// replaces it.
 const SCREENS: [(&str, &[(&str, &str)]); 6] = [
     ("canvas", &[("Sketch", "手绘"), ("New data", "新数据")]),
     (
@@ -35,8 +24,6 @@ const SCREENS: [(&str, &[(&str, &str)]); 6] = [
     ("shaders", &[("Shader lab", "着色器实验室")]),
 ];
 
-/// The screen under test, with two switches that run inside the engine,
-/// where the language signal lives.
 #[component]
 fn ScreenRoot() -> impl IntoElement {
     let page = match SCREEN.load(Ordering::SeqCst) {
@@ -92,8 +79,6 @@ fn the_canvas_screens_switch_to_chinese_and_back() -> Result<(), String> {
         check(&mut app, false)?;
         app.press("id:to-zh")?;
         let chinese = check(&mut app, true);
-        // Back to English before any failure returns: the language is
-        // process-wide.
         app.press("id:to-en")?;
         chinese?;
         check(&mut app, false)?;

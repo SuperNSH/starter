@@ -1,7 +1,3 @@
-//! The gallery's first sections: choices, the system's own controls,
-//! buttons and text. Also the language helpers the gallery's sections
-//! share: templates, and labels a control takes once.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -9,17 +5,12 @@ use crate::store::locale::{self, text as tr};
 
 use super::*;
 
-/// `key`'s template in the current language with each `%{name}` filled in
-/// by its value. Tracked: a binding that calls it redraws when the
-/// language changes.
 pub(super) fn filled(key: &'static str, values: &[(&str, String)]) -> String {
     values.iter().fold(tr(key)(), |out, (name, value)| {
         out.replace(&format!("%{{{name}}}"), value)
     })
 }
 
-/// `f`'s element, built again when the language changes, and only then:
-/// for a control that takes its labels once.
 pub(super) fn per_language<E: IntoElements + 'static>(f: impl Fn() -> E + 'static) -> AnyElement {
     dynamic(move || {
         locale::app_locale();
@@ -33,9 +24,6 @@ thread_local! {
     static KEPT: RefCell<Kept> = RefCell::new(HashMap::new());
 }
 
-/// The texts of `keys` in the current language, for a control that holds
-/// `'static` labels: kept once per language, so switching back and forth
-/// allocates nothing new. Tracked.
 pub(super) fn static_texts(keys: &[&'static str]) -> &'static [&'static str] {
     let code = locale::app_locale();
     KEPT.with(|kept| {
@@ -52,7 +40,6 @@ pub(super) fn static_texts(keys: &[&'static str]) -> &'static [&'static str] {
     })
 }
 
-/// The text of `key` in the current language, as a `'static` label.
 pub(super) fn static_text(key: &'static str) -> &'static str {
     static_texts(&[key])[0]
 }
@@ -107,8 +94,6 @@ pub(super) fn choices_section() -> impl IntoElement {
     )
 }
 
-/// The platform's own controls (`native::controls`): UIKit's on iOS, AppKit's
-/// on macOS, the app's styled ones elsewhere. The app's accent tints them.
 pub(super) fn native_section() -> impl IntoElement {
     use crate::native::controls::{
         NativeButtonStyle, is_native, native_button, native_segmented, native_switch,
@@ -311,7 +296,6 @@ pub(super) fn text_section() -> impl IntoElement {
             .child(text::muted(tr("gallery.text.secondary")))
             .child(text::label(tr("gallery.text.field_label")))
             .child(
-                // Wraps: the code and five badges are wider than a phone.
                 view()
                     .flex_row()
                     .flex_wrap()

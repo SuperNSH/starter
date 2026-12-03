@@ -1,8 +1,3 @@
-//! Image on canvas: one committed asset drawn through `draw_image` at its
-//! natural size and again at two scales, with a `draw_image_part` crop —
-//! the port of the showcase's raster demo. Static: it draws, it takes no
-//! input.
-
 use nsh_base::theme;
 use nsh_core::{
     Bounds, Points,
@@ -15,22 +10,17 @@ use super::{Palette, caption, section};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// The photo the media section already ships (128 × 64).
 const PHOTO: ImageAsset = asset!("canvas/photo.png");
 
-/// Whether the canvas has room for the crop under the 1× and 2× drawings.
 fn crop_fits(width: f32, height: f32) -> bool {
     let (w, h) = (PHOTO.size.width.0, PHOTO.size.height.0);
     width >= w + 24.0 && height >= 12.0 + h * 3.0 + 28.0 + h
 }
 
-/// The specimen: the asset at 1×, 2× and a cropped detail. `width` is 0
-/// before the layout.
 fn draw(width: f32, height: f32) -> Painter {
     let c = Palette::now();
     let (w, h) = (PHOTO.size.width.0, PHOTO.size.height.0);
     let mut p = Painter::new()
-        // A hairline frame per drawing, so the bounds read against the card.
         .stroke_color(c.border)
         .line_width(1.0)
         .stroke_rect(Bounds::new(point(px(12.0), px(12.0)), size(px(w), px(h))))
@@ -52,16 +42,12 @@ fn draw(width: f32, height: f32) -> Painter {
                 ),
             );
     }
-    // The crop: the right half of the asset, drawn at 2× — the same idea
-    // as the showcase's two-scale raster, one step further.
     if crop_fits(width, height) {
         let top = 12.0 + h * 3.0 + 28.0;
         p = p
             .stroke_rect(Bounds::new(point(px(12.0), px(top)), size(px(w), px(h))))
             .draw_image_part(
                 PHOTO.url,
-                // The source crop is in image pixels: the right half of
-                // the 128 × 64 asset.
                 Some(Bounds::new(
                     point(ScaledPixels(w / 2.0), ScaledPixels(0.0)),
                     size(ScaledPixels(w / 2.0), ScaledPixels(h)),
@@ -72,10 +58,8 @@ fn draw(width: f32, height: f32) -> Painter {
     p
 }
 
-/// The canvas height, tall enough for every drawing the specimen gates.
 const HEIGHT: f32 = 300.0;
 
-/// The image specimen section.
 #[component]
 pub(crate) fn ImageOnCanvas() -> impl IntoElement {
     let canvas_width = signal(0.0_f32);

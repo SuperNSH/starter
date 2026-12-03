@@ -1,17 +1,10 @@
-//! [`super::UpdateService`] over `nsh-updater`: the manifest and its
-//! signature come through the HTTP seam (so the feed's host belongs in
-//! `capabilities.network`), the archive in ranged chunks for its progress,
-//! and `nsh_updater::install` swaps the app before NSH restarts it.
-
 use nsh_updater::Config;
 
 use super::{Progress, Release, Support, UpdateFut, UpdateService};
 
-/// Where the app replaces itself.
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 pub(super) use desktop::NshUpdater;
 
-/// Elsewhere: the platform's own way, and why.
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 pub(super) struct NshUpdater;
 
@@ -63,14 +56,11 @@ mod desktop {
     use crate::error::AppError;
     use crate::services::updater::failed;
 
-    /// The bytes one ranged request asks for: progress moves per chunk.
     const CHUNK: u64 = 1 << 20;
 
     pub(in crate::services::updater) struct NshUpdater {
         feed: Option<Result<Config, String>>,
-        /// What the last check found.
         found: Mutex<Option<Available>>,
-        /// The verified archive waiting to be installed.
         archive: Mutex<Option<PathBuf>>,
     }
 
@@ -92,7 +82,6 @@ mod desktop {
         }
     }
 
-    /// `request`'s whole body; a status outside 2xx fails.
     async fn body(request: HttpRequest) -> Result<(u16, Vec<u8>), AppError> {
         let url = request.url.clone();
         let response = crate::services::http::client().send(request).await?;
@@ -176,7 +165,6 @@ mod desktop {
                         request = request.header("Range", format!("bytes={from}-{end}"));
                     }
                     let (status, bytes) = body(request).await?;
-                    // A server that ignores the range sends the whole archive.
                     let whole = status != 206;
                     if whole && from > 0 {
                         file.set_len(0).map_err(io)?;
@@ -212,7 +200,6 @@ mod desktop {
                     .unwrap_or_else(|e| e.into_inner())
                     .clone()
                     .ok_or_else(|| AppError::new("state", "Download first"))?;
-                // What `nsh package` shipped: only a packaged app finds itself.
                 let (_, shipped) = body(HttpRequest::get(format!(
                     "asset:/{}",
                     nsh_updater::CONFIG_ASSET
@@ -232,8 +219,6 @@ mod desktop {
                         .ok_or_else(|| {
                             "not a package `nsh package` made, or under a folder only the system writes".to_owned()
                         })?;
-                    // The restart starts the path the user knows, not the
-                    // old app moved aside.
                     nsh_core::restart::remember_program();
                     installation
                         .install(&archive)

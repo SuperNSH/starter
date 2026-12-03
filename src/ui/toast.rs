@@ -1,6 +1,3 @@
-//! Toasts: short messages over the app, with a swipe to dismiss. One
-//! host per surface ([`ToastHost`]); anything calls [`notify`].
-
 use std::{rc::Rc, time::Duration};
 
 use nsh_base::{
@@ -10,7 +7,6 @@ use nsh_core::{prelude::*, time::now};
 
 use super::button::{ButtonSize, ButtonVariant, button_with};
 
-/// A button on a toast: its label and what pressing it does.
 #[derive(Clone)]
 pub struct ToastAction {
     label: SharedString,
@@ -23,28 +19,22 @@ impl PartialEq for ToastAction {
     }
 }
 
-/// One toast: its message and the action it offers, if any.
 #[derive(Clone, PartialEq)]
 struct ToastItem {
     message: SharedString,
     action: Option<ToastAction>,
 }
 
-/// The toasts waiting for the host to show them.
 #[derive(Clone, Default, PartialEq)]
 struct Pending(Vec<ToastItem>);
 
-/// The id the next toast takes.
 #[derive(Clone, Default, PartialEq)]
 struct NextId(u64);
 
-/// The queued messages, drained by the host; a global so a listener or a
-/// task anywhere can notify without context.
 fn queue() -> Signal<Pending> {
     global::<Pending>()
 }
 
-/// A message for a while over the app: "Copied", "Could not send".
 pub fn notify(message: impl Into<SharedString>) {
     queue().update(|q| {
         q.0.push(ToastItem {
@@ -54,8 +44,6 @@ pub fn notify(message: impl Into<SharedString>) {
     });
 }
 
-/// A message with one button ("Undo", "Retry"): pressing it runs
-/// `on_press` and closes the toast.
 pub fn notify_with_action(
     message: impl Into<SharedString>,
     label: impl Into<SharedString>,
@@ -72,11 +60,9 @@ pub fn notify_with_action(
     });
 }
 
-/// The host that draws the queue as toasts: mounted once, app level.
 #[derive(Clone, PartialEq, Props)]
 pub struct ToastHostProps {}
 
-/// The toast stack and its lifecycle, driven on the engine clock.
 #[component]
 pub fn ToastHost(_props: ToastHostProps) -> impl IntoElement {
     let manager = stored(ToastManager::<u64, ToastItem>::new(ToastMotion::sonner()));
@@ -90,7 +76,6 @@ pub fn ToastHost(_props: ToastHostProps) -> impl IntoElement {
                 .collect::<Vec<_>>()
         }))
     };
-    // The lifecycle advances on the engine clock, paused while expanded.
     set_interval(Duration::from_millis(50), move || {
         let drained = queue().with(|q| q.0.clone());
         if !drained.is_empty() {
@@ -137,8 +122,6 @@ pub fn ToastHost(_props: ToastHostProps) -> impl IntoElement {
                     .shadow_lg()
                     .transition_all()
                     .duration(200.0)
-                    // While swiped, no transition: the toast tracks the
-                    // pointer, not an eased value behind it.
                     .swiping_class("transition-none")
                     .starting_class("opacity-0 translate-y-4")
                     .ending_class("opacity-0 scale-95")

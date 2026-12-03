@@ -1,6 +1,3 @@
-//! The central error surface: the newest error `store::errors` holds, in
-//! a banner over the bottom of the app.
-
 use nsh_base::theme;
 use nsh_core::element::AccessibilityRole;
 use nsh_core::prelude::*;
@@ -12,9 +9,6 @@ use crate::ui::{
     layout,
 };
 
-/// The space under the banner: it clears what the shell keeps at the
-/// window's bottom (the status bar, or the tab bar where it shows) and the
-/// home indicator.
 fn clearance() -> f32 {
     let bar = if desktop() {
         status::HEIGHT
@@ -26,15 +20,8 @@ fn clearance() -> f32 {
     bar + safe_area().bottom.0 + 12.0
 }
 
-/// The central error surface: a bottom overlay showing the newest queued
-/// error, with any older ones counted behind it. The shell mounts it once,
-/// above the rest of the app; a page never draws its own error banner.
-/// Every part of the banner reads the queue, so a newer error replaces it
-/// without the region being rebuilt.
 pub fn error_surface() -> impl IntoElement {
     let errors = errors::errors();
-    // Placed above the bars, not padded over them: padding would take the
-    // tab bar's presses.
     view()
         .absolute()
         .bottom(move || px(clearance()))

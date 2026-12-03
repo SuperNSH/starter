@@ -1,11 +1,3 @@
-//! The infinite board: one canvas whose camera (pan, zoom) lives in
-//! signals and whose content lives in world coordinates, so pan and zoom
-//! never rewrite it. One finger pans (or drags a node in world space);
-//! a pinch scales the board natively (`pinch_value` + `bind_scale`) and
-//! folds into the camera on `on_pinch_end` — `GestureEvent` carries no
-//! centroid on 0.8.0 (`element/events.rs`), so the pinch anchors at the view's center. The
-//! board's own hit test runs in world space, at any zoom.
-
 use nsh_base::theme;
 use nsh_core::{
     Bounds, Points,
@@ -17,33 +9,23 @@ use super::{Palette, caption, section, tool_button};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// A node's size, in world units.
 const NODE: (f32, f32) = (120.0, 56.0);
 
-/// The world content: a node per name and position, and the stroke that
-/// links them, all stored in world units. None covers the origin, so a
-/// drag from the view's center always pans.
 const NODES: [(&str, f32, f32); 3] = [
     ("Aurora", -140.0, -40.0),
     ("Notes", 70.0, 0.0),
     ("Orbit", 90.0, 60.0),
 ];
 
-/// The world grid's spacing, in world units.
 const GRID: f32 = 24.0;
 
-/// The zoom limits.
 const ZOOM_MIN: f32 = 0.25;
 const ZOOM_MAX: f32 = 4.0;
 
-/// `x` with the `* 1` guard `round()` needs for the readout's integers.
 fn at(x: f32) -> i32 {
     x.round() as i32
 }
 
-/// `world` on screen: `world * zoom + pan + center` — the camera's pan is
-/// the world origin's offset from the view's center, so zooming about the
-/// center scales `pan` by the zoom ratio alone.
 fn to_screen(world: (f32, f32), pan: (f32, f32), zoom: f32, center: (f32, f32)) -> (f32, f32) {
     (
         world.0 * zoom + pan.0 + center.0,
@@ -51,7 +33,6 @@ fn to_screen(world: (f32, f32), pan: (f32, f32), zoom: f32, center: (f32, f32)) 
     )
 }
 
-/// The world point under a screen point (the hit test's inverse).
 fn to_world(screen: (f32, f32), pan: (f32, f32), zoom: f32, center: (f32, f32)) -> (f32, f32) {
     (
         (screen.0 - pan.0 - center.0) / zoom,
@@ -59,7 +40,6 @@ fn to_world(screen: (f32, f32), pan: (f32, f32), zoom: f32, center: (f32, f32)) 
     )
 }
 
-/// The node under a world point, topmost first (drawing order).
 fn node_at(world: (f32, f32)) -> Option<usize> {
     (0..NODES.len()).rev().find(|&i| {
         let (_, x, y) = NODES[i];
@@ -70,8 +50,6 @@ fn node_at(world: (f32, f32)) -> Option<usize> {
     })
 }
 
-/// The board: the grid, the linking stroke and the nodes, all through the
-/// camera. `zoom` and `pan` are read here, so a camera change redraws.
 fn draw(
     board: (f32, f32),
     pan: (f32, f32),
@@ -82,9 +60,6 @@ fn draw(
     let c = Palette::now();
     let center = (board.0 / 2.0, board.1 / 2.0);
     let to = |world: (f32, f32)| to_screen(world, pan, zoom, center);
-    // The grid: its spacing is the world grid times the zoom, anchored at
-    // the world origin's screen position, so it moves and scales with the
-    // camera.
     let step = GRID * zoom;
     let mut p = Painter::new()
         .stroke_color(c.border.opacity(0.5))
@@ -107,7 +82,6 @@ fn draw(
         p = p.begin_path().move_to(0.0, y).line_to(board.0, y).stroke();
         y += step;
     }
-    // The world axes, heavier so the origin stays findable at any zoom.
     let (ox, oy) = to((0.0, 0.0));
     p = p
         .stroke_color(c.muted_foreground.opacity(0.6))
@@ -119,8 +93,6 @@ fn draw(
         .move_to(ox, 0.0)
         .line_to(ox, board.1)
         .stroke();
-    // The stroke that links the nodes, in world coordinates: positions
-    // come from the signal, so a dragged node takes its stroke with it.
     p = p
         .stroke_color(c.series[2].opacity(0.7))
         .line_width(2.0 * zoom)
@@ -136,8 +108,6 @@ fn draw(
         };
     }
     p = p.stroke();
-    // The nodes: a card per entry, its label set in screen points scaled
-    // by the zoom.
     for (i, (name, _, _)) in NODES.iter().enumerate() {
         let (sx, sy) = to(nodes[i]);
         let (w, h) = (NODE.0 * zoom, NODE.1 * zoom);
@@ -169,9 +139,6 @@ fn draw(
     p
 }
 
-/// The infinite board section.
-/// Zooms by `factor` within the limits; the view's center keeps its world
-/// point, so pan scales by the zoom actually applied, not the one asked for.
 fn zoom_about_center(zoom: Signal<f32>, pan: Signal<(f32, f32)>, factor: f32) {
     let old = zoom.get_untracked();
     let new = (old * factor).clamp(ZOOM_MIN, ZOOM_MAX);
@@ -186,16 +153,11 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
     let zoom = signal(1.0_f32);
     let nodes = signal(NODES.map(|(_, x, y)| (x, y)).to_vec());
     let selected = signal(None::<usize>);
-    // What a node drag or a pan is tracking, the pointer's last spot, and
-    // whether a pinch is down (its end may arrive alone).
     let drag_node = signal(None::<usize>);
     let last = signal((0.0_f32, 0.0_f32));
     let pinching = signal(false);
     let size = signal((0.0_f32, 0.0_f32));
     let height = 240.0;
-    // The pinch: the platform scales the board natively while the fingers
-    // are down; the end folds the scale into the camera so the world point
-    // at the view's center stays put (pan scales with the zoom).
     let wave = animated_value(1.0);
     let camera_text = computed(move || {
         let (zx, px, py) = (zoom.get(), pan.get().0, pan.get().1);
@@ -246,7 +208,6 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
     .test_id("world-board")
     .label("Infinite board")
     .on_layout(move |frame: &Bounds<Points>| size.set((frame.size.width.0, frame.size.height.0)))
-    // The page around it must not scroll while a gesture is down.
     .claim_touches(TouchClaim::on_start())
     .keep_touches(true)
     .on_responder_grant(move |e: &ResponderEvent| {
@@ -270,8 +231,6 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
         }
         last.set(at);
         match drag_node.get_untracked() {
-            // The node moves in world units: the screen delta divides by
-            // the zoom.
             Some(i) => {
                 let z = zoom.get();
                 nodes.update(|all| {
@@ -287,8 +246,6 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
     .pinch_value(&wave)
     .bind_scale(&wave)
     .on_pinch_start(move |_: &GestureEvent| pinching.set(true))
-    // The fold runs only for a pinch that started: gesture ends also
-    // arrive without one, and folding then would corrupt the camera.
     .on_pinch_end(move |_: &GestureEvent| {
         if !pinching.get_untracked() {
             return;
@@ -325,9 +282,6 @@ pub(crate) fn WorldBoard() -> impl IntoElement {
                         false,
                         move || zoom_by(0.8),
                     ))
-                    // "Recenter", not "Reset": the page's other sections
-                    // have their own resets, and recentering keeps the
-                    // selection.
                     .child(tool_button(
                         locale::text("canvas.world.recenter"),
                         false,

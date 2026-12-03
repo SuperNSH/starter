@@ -1,6 +1,3 @@
-//! Submitting the sign-up form, the rules its fields share, and leaving
-//! the screen.
-
 use super::*;
 
 pub(super) fn submit_button(
@@ -23,8 +20,6 @@ pub(super) fn submit_button(
     ))
 }
 
-/// The fake sign-up server: latency, then a field error, else success.
-/// Sends the sign-up; an account made from the draft ends the draft.
 pub(super) async fn create_account(
     values: SignUp,
     created: Signal<Option<String>>,
@@ -52,7 +47,6 @@ async fn fake_server(values: SignUp, created: Signal<Option<String>>) -> Result<
     Ok(())
 }
 
-/// The fake availability check the async rule awaits.
 pub(super) async fn check_username(name: String) -> Option<String> {
     timer(USERNAME_CHECK_LATENCY).await;
     username_taken(&name).then(|| locale::text("forms.sign_up.username_taken")())
@@ -62,7 +56,6 @@ pub(super) fn username_taken(name: &str) -> bool {
     TAKEN_USERNAMES.contains(&name.trim().to_lowercase().as_str())
 }
 
-/// Optional; digits, `+`, `(`, `)`, `-`, `.`, spaces, at least 7 digits.
 pub(super) fn phone_rule() -> impl Fn(&String, &SignUp) -> Option<String> {
     |phone: &String, _: &SignUp| {
         if phone.is_empty() {
@@ -91,7 +84,6 @@ pub(super) fn budget_rule() -> impl Fn(&Option<f64>, &SignUp) -> Option<String> 
     }
 }
 
-/// Whether a ProseMirror document holds any non-blank text.
 pub(super) fn doc_has_text(json: &str) -> bool {
     serde_json::from_str::<Value>(json)
         .ok()
@@ -118,7 +110,6 @@ pub(super) fn open_settings(routes: Signal<Vec<FormsRoute>>) {
     });
 }
 
-/// The confirm the dirty guard raises; discard clears the draft.
 pub(super) fn confirm_discard(form: Form<SignUp>) {
     confirm_discard_alert(
         "forms.sign_up.discard_title",

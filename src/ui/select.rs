@@ -1,18 +1,12 @@
-//! Picking from a list: the select (one of many) and the combobox (type
-//! to filter). On desktops a popup at the trigger, on phones a sheet.
-
 use nsh_base::{SelectEntry, SelectItem, combobox, select, theme};
 use nsh_core::prelude::*;
 
 use crate::ui::popups::{popup_backdrop, popup_surface, popup_trigger_frame};
 
-/// One choice of a [`select_field`] or [`combobox_field`].
 pub fn choice(value: &'static str, title: &'static str) -> SelectItem {
     SelectItem::new(value, title)
 }
 
-/// A select: one of `items`, its choice in `value` (`None`: nothing yet).
-/// The closed control is the app's trigger; the popup is styled here.
 pub fn select_field(
     name: &'static str,
     items: Vec<SelectItem>,
@@ -61,7 +55,6 @@ pub fn select_field(
         ))
 }
 
-/// A combobox: type to filter, possibly several choices in `value`.
 pub fn combobox_field(
     name: &'static str,
     items: Vec<SelectItem>,
@@ -82,8 +75,6 @@ pub fn combobox_field(
         .popup_style(popup_surface)
         .backdrop_style(popup_backdrop)
         .item_class("rounded-md focus:bg-accent selected:font-medium disabled:opacity-50")
-        // The base draws the closed control itself (its input): the
-        // frame styles go on the input, and no trigger_button beside it.
         .input_style(|s| {
             s.min_h(px(36.0))
                 .px_3()

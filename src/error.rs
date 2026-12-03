@@ -1,30 +1,16 @@
-//! The app's one error type. Services return it, pages raise it with
-//! `store::errors::report_error`, and the shell's error surface shows it.
-
 use nsh_core::element::SharedString;
 
-/// The app's error: a stable `code` callers branch on, a `message` the
-/// surface shows, and an optional `detail` with what only diagnostics
-/// needs.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AppError {
-    /// Stable machine name: `"network"`, `"storage"`, `"invalid"`,
-    /// `"unavailable"`, `"internal"`, or a feature's `"feed.offline"`.
     pub code: SharedString,
-    /// One sentence on what happened and, when useful, how to recover.
     pub message: SharedString,
-    /// The technical part, for logs and diagnostics.
     pub detail: Option<SharedString>,
-    /// When it was raised (`services::time::now_ms`).
     pub at_ms: f64,
-    /// Ids it within the queue (`store::errors::dismiss_error`).
     pub id: u64,
-    /// What caused it, when that is an error of its own.
     pub cause: Option<Box<AppError>>,
 }
 
 impl AppError {
-    /// An error of `code` and `message`, raised now.
     pub fn new(code: impl Into<SharedString>, message: impl Into<SharedString>) -> Self {
         Self {
             code: code.into(),
@@ -36,18 +22,15 @@ impl AppError {
         }
     }
 
-    /// Records `cause` as what led to this error.
     pub fn caused_by(mut self, cause: AppError) -> Self {
         self.cause = Some(Box::new(cause));
         self
     }
 
-    /// This error, then each cause under it, outermost first.
     pub fn chain(&self) -> impl Iterator<Item = &AppError> {
         std::iter::successors(Some(self), |e| e.cause.as_deref())
     }
 
-    /// Attaches the technical `detail`.
     pub fn detail(mut self, detail: impl Into<SharedString>) -> Self {
         self.detail = Some(detail.into());
         self

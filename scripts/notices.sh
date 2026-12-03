@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
-# Write THIRD_PARTY_NOTICES.md: the license of every Rust crate the app builds (cargo-about with
-# about.toml, rendered by scripts/notices.mjs) and of the fonts in assets/fonts.
-#   scripts/notices.sh [out]     default: THIRD_PARTY_NOTICES.md at the repository's root
-# A crate whose license about.toml does not accept fails the run, so none ships unread.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 out="${1:-THIRD_PARTY_NOTICES.md}"
 
-# Pinned: another cargo-about version may find, word and order licenses differently.
 want="0.9.3"
 about="${CARGO_ABOUT:-cargo-about}"
 if ! command -v "$about" >/dev/null 2>&1; then
@@ -27,7 +22,6 @@ json="$(mktemp)"
 trap 'rm -f "$json"' EXIT
 "$about" generate --locked --fail --format json > "$json"
 
-# The backticks are Markdown, not command substitution.
 # shellcheck disable=SC2016
 {
   printf '# Third-party notices for %s\n\n' "$app"

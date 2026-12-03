@@ -1,7 +1,3 @@
-//! The now-playing bar, pinned under the page's scroll: the track, the
-//! transport, the seek slider with elapsed and remaining time, shuffle,
-//! repeat, like and volume.
-
 use nsh_base::{SliderValue, slider, theme};
 use nsh_core::prelude::*;
 
@@ -16,12 +12,8 @@ use crate::showcase::music::player::{Player, Repeat};
 use crate::showcase::music::state::Music;
 use crate::store::locale;
 
-/// Below this window width the volume control is left to the device's
-/// own buttons, as phone players do.
 const VOLUME_MIN_WIDTH: f32 = 600.0;
 
-/// The app's slider look, over a value read and written through closures
-/// (the shared ui slider holds whole steps of one `Signal<f64>`).
 fn bar_slider(
     name: &'static str,
     value: impl Fn() -> f64 + 'static,

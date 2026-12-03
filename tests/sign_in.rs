@@ -1,10 +1,3 @@
-//! The sign-in page's tests, through the real app on a manual clock: the
-//! email form (field errors, sign-up then sign-in, a refused password), the
-//! provider chooser (not configured, the OIDC browser flow with PKCE, a
-//! callback of another state refused, revoke on sign-out) and the Account
-//! card in Settings. Secrets go to an in-memory store and every auth request
-//! to a fake identity provider: no Keychain, no browser, no network.
-
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
@@ -21,7 +14,6 @@ const ISSUER: &str = "https://id.example.com";
 
 static TURN: Mutex<()> = Mutex::new(());
 
-/// A fake OIDC issuer: discovery, token, user info and revoke endpoints.
 #[derive(Default)]
 struct FakeIssuer {
     requests: Mutex<Vec<HttpRequest>>,
@@ -106,7 +98,6 @@ fn app() -> Headless {
         nsh_secure_storage::MemoryBackend::new(),
     ));
     nsh_starter::services::auth::use_http_for_process(issuer());
-    // Google stays unconfigured, as the shipped `providers.json` leaves all.
     nsh_starter::services::auth::config::use_config_for_process(SocialConfig {
         google: None,
         github: None,
@@ -117,7 +108,6 @@ fn app() -> Headless {
             ..ClientConfig::default()
         }),
     });
-    // nsh's generated code claims `nsh.json`'s schemes; a test says so itself.
     let mut config = EngineConfig::new(Root::of::<nsh_starter::App>().url_schemes(["nsh-starter"]));
     config.clock = Clock::manual(SystemTime::UNIX_EPOCH);
     let mut app = Headless::start(config).unwrap();
@@ -125,7 +115,6 @@ fn app() -> Headless {
     app
 }
 
-/// Opens the page the way a person does: Settings, then its Sign in.
 fn open_sign_in(app: &mut Headless) {
     app.press("id:page-settings").unwrap();
     app.wait_for("text:You are not signed in.").unwrap();
@@ -144,14 +133,12 @@ fn a_bad_email_shows_its_field_error_and_signs_no_one_in() {
     let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let mut app = app();
     open_sign_in(&mut app);
-    // Rules stay quiet until the first submit.
     app.type_text("id:sign_in-email", "not-an-email").unwrap();
     assert!(!app.shows("Enter a valid email address"));
     app.press("role:button[Sign in]").unwrap();
     app.wait_for("text:Enter a valid email address").unwrap();
     app.wait_for("text:Enter your password").unwrap();
     assert_eq!(app.screen().count("id:sign_in-account"), Ok(0));
-    // After the submit, an edit clears the error it fixes.
     app.type_text("id:sign_in-password", "secret").unwrap();
     app.wait_for_gone("text:Enter your password", Duration::from_secs(1))
         .unwrap();
@@ -165,7 +152,6 @@ fn a_new_account_signs_up_then_signs_in_and_a_wrong_password_is_refused() {
     open_sign_in(&mut app);
     app.press("role:button[Create an account]").unwrap();
     app.wait_for("id:sign_in-confirm").unwrap();
-    // Sign-up rules: eight characters, and the confirmation must match.
     app.type_text("id:sign_in-email", "lin@example.com")
         .unwrap();
     app.type_text("id:sign_in-password", "short").unwrap();
@@ -221,7 +207,6 @@ fn an_unconfigured_provider_says_so_and_cannot_be_pressed() {
     assert!(app.shows("Continue with Google"));
     assert!(app.shows("Continue with GitHub"));
     assert!(app.shows("Continue with Example ID"));
-    // Two rows (Google, GitHub) are unconfigured; the OIDC one is not.
     assert_eq!(
         app.screen()
             .count("text:Not configured: add its client id to src/services/auth/providers.json."),
@@ -232,7 +217,6 @@ fn an_unconfigured_provider_says_so_and_cannot_be_pressed() {
     assert!(app.screen().opened_urls().is_empty());
 }
 
-/// Presses the OIDC button and returns the authorization URL it opened.
 fn start_oidc(app: &mut Headless) -> String {
     let before = app.screen().opened_urls().len();
     app.press("role:button[Continue with Example ID]").unwrap();
@@ -268,7 +252,6 @@ fn the_oidc_flow_signs_in_with_pkce_and_revokes_on_sign_out() {
     assert!(app.shows("Grace Hopper"));
     assert!(app.shows("Signed in with Example ID"));
 
-    // The exchange sent the verifier whose S256 is the request's challenge.
     let exchange = issuer().requests_to("https://id.example.com/token");
     let sent = exchange
         .iter()
@@ -319,7 +302,6 @@ fn settings_shows_the_provider_expiry_and_token_store_and_signs_out() {
     sign_in(&mut app, "ada@example.com", "hunter22");
     app.wait_for("id:sign_in-account").unwrap();
 
-    // Back on Settings, the Account card names the user and the session.
     app.back().unwrap();
     app.wait_for("id:settings-account").unwrap();
     app.wait_for("text:ada").unwrap();

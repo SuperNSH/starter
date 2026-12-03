@@ -1,14 +1,8 @@
-//! The `Sheet` section: notification settings in a panel at an edge — a
-//! bottom sheet at phone width, a side panel at desktop width.
-
 use super::{ButtonVariant, Said, caption, overlay_button, overlay_switch, said_line, scrim};
 use crate::store::locale;
 use nsh_base::{OpenChangeReason, SheetEvent, sheet, theme};
 use nsh_core::prelude::*;
 
-/// The panel's look for the side it is on: a rounded sheet at the bottom
-/// (its height is the current detent, on the panel itself — the style the
-/// base sheet reads), a fixed lane at the sides.
 fn panel_look(
     side: Placement,
     detent: Signal<u8>,
@@ -31,7 +25,6 @@ fn panel_look(
     }
 }
 
-/// One detent step of the bottom sheet: fractions of the viewport height.
 fn detent_height(detent: Signal<u8>) -> Points {
     let height = window().height.0;
     match detent.get() {
@@ -41,7 +34,6 @@ fn detent_height(detent: Signal<u8>) -> Points {
     }
 }
 
-/// A close reason's name for the status line, as a string key.
 fn reason_name(reason: OpenChangeReason) -> &'static str {
     match reason {
         OpenChangeReason::TriggerPress => "overlays.reason.trigger",
@@ -54,8 +46,6 @@ fn reason_name(reason: OpenChangeReason) -> &'static str {
     }
 }
 
-/// `Sheet` with detents: a bottom sheet on a phone (drag it down, press
-/// the scrim, or Escape), a right side panel at desktop width.
 pub(crate) fn sheet_section() -> impl IntoElement {
     let open = signal(false);
     let side = signal(Placement::Bottom);
@@ -76,8 +66,6 @@ pub(crate) fn sheet_section() -> impl IntoElement {
                     locale::text("overlays.sheet.open"),
                     ButtonVariant::Outline,
                     move || {
-                        // The side is decided at open time from the window:
-                        // bottom on a phone, a side panel at desktop width.
                         let next = if window().width.0 >= 600.0 {
                             Placement::Right
                         } else {
@@ -114,7 +102,6 @@ pub(crate) fn sheet_section() -> impl IntoElement {
         .child(sheet_host(open, side, detent, push, mentions, status))
 }
 
-/// A side's name for the status line, as a string key.
 fn side_name(side: Placement) -> &'static str {
     match side {
         Placement::Bottom => "overlays.side.bottom",
@@ -124,7 +111,6 @@ fn side_name(side: Placement) -> &'static str {
     }
 }
 
-/// The sheet itself, mounted only while open.
 fn sheet_host(
     open: Signal<bool>,
     side: Signal<Placement>,
@@ -137,8 +123,6 @@ fn sheet_host(
         let side = side.get();
         let is_bottom = side == Placement::Bottom;
         sheet()
-            // The sheet is controlled: the region mounts it while `open`
-            // holds, and the component reads the same value.
             .open(move || Some(open.get()))
             .side(side)
             .popup_style(move |s| panel_look(side, detent, s))
@@ -146,7 +130,6 @@ fn sheet_host(
             .close_on_swipe(is_bottom)
             .on_open_change(move |e: &SheetEvent| {
                 if let SheetEvent::OpenChange(false, reason) = e {
-                    // Controlled: a close request takes the value down.
                     status.set(Said::keyed(
                         "overlays.sheet.closed_by",
                         reason_name(*reason),

@@ -1,10 +1,3 @@
-//! The overlays, query lab, floating UI and remote screen pages in zh-CN:
-//! each page switches to Chinese and back, its strings following live.
-//!
-//! The locale is process-wide, so every switch lives in the one test.
-//! Not yet run or seen to fail: dropping `overlays.dialog.open` from
-//! `overlays.zh-CN.yml` should leave the English fallback and fail it.
-
 use std::time::Duration;
 
 use nsh_core::{
@@ -20,8 +13,6 @@ use nsh_starter::showcase::{
 use nsh_starter::store::locale::set_app_locale;
 use nsh_testing::{Headless, windowed_root};
 
-/// The two buttons that switch the language from inside the engine, where
-/// the locale's signal lives, above `page`.
 fn switcher(page: AnyElement) -> impl IntoElement {
     view()
         .flex_1()
@@ -66,7 +57,6 @@ fn RemoteScreenRoot() -> impl IntoElement {
     switcher(remote_screen_page().into_element())
 }
 
-/// A tall desktop window on the manual clock, so page headings draw.
 fn start<C: Component + Default + 'static>() -> Headless
 where
     C::Props: Default,
@@ -81,8 +71,6 @@ where
     Headless::start(config).expect("the engine starts")
 }
 
-/// Switches `app` to Chinese and waits for `zh`, then back to English and
-/// waits for `en`, the Chinese gone.
 fn round_trip(app: &mut Headless, zh: &[&str], en: &[&str]) -> Result<(), String> {
     for line in en {
         app.wait_for(&format!("text:{line}"))?;

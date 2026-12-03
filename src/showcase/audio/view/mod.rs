@@ -1,5 +1,3 @@
-//! The audio page's layout: the clip player over the live input.
-
 mod clip;
 mod draw;
 mod live;
@@ -11,7 +9,6 @@ use nsh_core::prelude::*;
 use crate::store::locale;
 use crate::ui;
 
-/// The page.
 pub fn audio_page() -> impl IntoElement {
     view().flex_1().bg(move || theme().background).child(
         ui::layout::page_scroll(0.0).child(

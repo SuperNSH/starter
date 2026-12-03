@@ -1,6 +1,3 @@
-//! The section navigator: the search filters the sections and their
-//! chips, and a chip brings its section into view.
-
 use super::*;
 
 #[test]
@@ -11,7 +8,6 @@ fn the_search_keeps_only_the_matching_sections() -> Result<(), String> {
     app.wait_for("text:Kbd")?;
     app.wait_for_gone("text:Primary pressed 0 times", Duration::from_secs(1))?;
     assert_eq!(app.screen().count("role:button[Buttons]")?, 0);
-    // A query that matches nothing says so and offers to clear it.
     find(&mut app, "zzz")?;
     app.wait_for("text:No matching sections")?;
     app.press("role:button[Clear search]")?;

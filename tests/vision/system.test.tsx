@@ -1,10 +1,3 @@
-// The System page on a real target: the machine's own values (reads
-// only; brightness through DisplayServices), the Bluetooth and Focus rows
-// left unpressed so no privacy prompt appears, then the notch floater and the desktop clock each switched on,
-// captured and switched off at once, and a popped-out palette made
-// click-through and topmost, captured and closed.
-// Run: `nsh test --target macos tests/vision/system.test.tsx`.
-// Headless runs pass with the captures skipped (they draw nothing).
 import { expect, open, test } from "nsh/test";
 
 const OUT = "docs/evidence/showcase/system";
@@ -13,7 +6,6 @@ async function capture(shot: () => Promise<Uint8Array>) {
   try {
     await shot();
   } catch (error) {
-    // Headless draws nothing: captures are for real targets.
     if (!String(error).includes("needs a real platform")) throw error;
   }
 }
@@ -24,11 +16,9 @@ test("the system page reads the machine and its floaters open and close", async 
   await app.press("id:nav-system");
   await app.waitFor("id:system-clock-digital");
   await app.wait(1500);
-  // The readouts as this machine reports them, for the record.
   console.log(app.texts().join(" | "));
   await capture(() => app.screenshot(`${OUT}/controls.png`));
 
-  // The gated rows wait for a press that this test never makes.
   expect(app.count("label:Show Bluetooth")).toBe(1);
   await app.waitFor("id:system-dnd");
   await app.scroll("id:system-scroll", 420);

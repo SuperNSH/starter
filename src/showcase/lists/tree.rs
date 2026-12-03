@@ -1,7 +1,3 @@
-//! The workspace tree: `Tree` with the app owning the expanded and
-//! selected items, each row drawn by `renderItem` around the label the
-//! tree would have shown.
-
 use nsh_base::{TreeEntry, TreeItem, theme, tree};
 use nsh_core::prelude::*;
 use rust_i18n::t;
@@ -9,13 +5,11 @@ use rust_i18n::t;
 use super::{heading, note};
 use crate::store::locale;
 
-/// A file of the workspace, named by its last path part.
 fn file(path: &str) -> TreeItem {
     let name = path.rsplit('/').next().unwrap_or(path);
     TreeItem::new(path.to_owned(), name.to_owned())
 }
 
-/// The files of the workspace, folders with children.
 fn workspace() -> Vec<TreeItem> {
     vec![
         TreeItem::new("src", "src").children([
@@ -34,9 +28,6 @@ fn workspace() -> Vec<TreeItem> {
     ]
 }
 
-/// One row: indented by its depth, a chevron while it holds items (its
-/// direction follows the app's expanded set), a dot for files. Owned data,
-/// so the renderer's borrow ends here.
 fn workspace_row(entry: TreeEntry, expanded: Signal<Vec<SharedString>>) -> impl IntoElement {
     let id = entry.id;
     let label = entry.label;
@@ -72,7 +63,6 @@ fn workspace_row(entry: TreeEntry, expanded: Signal<Vec<SharedString>>) -> impl 
         .child(text(label).text_sm().flex_1())
 }
 
-/// The Tree demo: expand, collapse and select, the app owning the state.
 #[component]
 pub fn TreeDemo() -> impl IntoElement {
     let items = workspace();

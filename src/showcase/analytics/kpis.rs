@@ -1,6 +1,3 @@
-//! The KPI cards: a figure, its change from the range before (rising in
-//! the `up` token, falling in `down`) and a sparkline across the range.
-
 use nsh_base::plot::{Curve, area, line, plot};
 use nsh_base::theme;
 use nsh_core::{
@@ -13,12 +10,10 @@ use super::state::Workspace;
 use crate::store::locale;
 use crate::ui;
 
-/// Cards wrap: four in a row on a desktop, one per row on a phone.
 fn grid_cell() -> View {
     view().flex_grow(1.0).basis(px(200.0)).min_w(px(160.0))
 }
 
-/// The arrow and the signed change, colored by its direction.
 fn delta_row(kpi: Memo<Option<Kpi>>) -> impl IntoElement {
     let delta = move || kpi.with(|k| k.as_ref().and_then(|k| k.delta));
     let points = move || kpi.with(|k| k.as_ref().is_some_and(|k| k.points));
@@ -30,7 +25,6 @@ fn delta_row(kpi: Memo<Option<Kpi>>) -> impl IntoElement {
             model::delta_label(d)
         }
     };
-    // The arrow follows the label, so a change that rounds to zero is no decline.
     let rising = move || delta().is_some_and(|d| !label(d).starts_with('−'));
     view()
         .flex_row()
@@ -57,7 +51,6 @@ fn delta_row(kpi: Memo<Option<Kpi>>) -> impl IntoElement {
         )
 }
 
-/// One KPI card, reading the `at`th figure of the workspace.
 fn kpi_card(ws: Workspace, at: usize) -> impl IntoElement {
     let kpi = computed(move || ws.kpis.with(|k| k.get(at).cloned()));
     let rows = computed(move || {
@@ -110,7 +103,6 @@ fn kpi_card(ws: Workspace, at: usize) -> impl IntoElement {
     )
 }
 
-/// The four KPI cards.
 pub fn kpi_grid(ws: Workspace) -> impl IntoElement {
     view()
         .flex_row()
@@ -119,7 +111,6 @@ pub fn kpi_grid(ws: Workspace) -> impl IntoElement {
         .children((0..4).map(move |at| kpi_card(ws, at)))
 }
 
-/// The cards' shape while the figures load.
 pub fn kpi_skeletons() -> impl IntoElement {
     view()
         .flex_row()

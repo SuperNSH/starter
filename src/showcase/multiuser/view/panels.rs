@@ -1,6 +1,3 @@
-//! The panels around the board: who is here, the conflict demo, the
-//! simulated network's controls and counters, and the replicas' state.
-
 use nsh_base::theme;
 use nsh_core::element::View;
 use nsh_core::prelude::*;
@@ -16,8 +13,6 @@ use rust_i18n::t;
 
 const FOLLOW_NAMES: [&str; 4] = ["", "Follow Ada", "Follow Ben", "Follow Cy"];
 
-/// A preset: its value, its screen-reader name, and its label's string
-/// key (none: the name is the label).
 type Preset = (u32, &'static str, Option<&'static str>);
 
 const LATENCIES: [Preset; 4] = [
@@ -33,7 +28,6 @@ const DROPS: [Preset; 3] = [
     (30, "30 % loss", Some("multiuser.loss.30")),
 ];
 
-/// A peer's avatar: their initial on their color.
 fn avatar(peer: PeerId) -> impl IntoElement {
     view()
         .size(px(32.0))
@@ -49,8 +43,6 @@ fn avatar(peer: PeerId) -> impl IntoElement {
         )
 }
 
-/// The presence bar: everyone in the session, whether they are active,
-/// and a follow button that keeps the view on a peer's cursor.
 pub(super) fn presence(session: Signal<Session>) -> impl IntoElement {
     let following = computed(move || session.with(|s| s.follow));
     let offline = computed(move || session.with(|s| s.net.offline()));
@@ -133,8 +125,6 @@ pub(super) fn presence(session: Signal<Session>) -> impl IntoElement {
         }))
 }
 
-/// The conflict demo: a button, then what each peer wrote and how every
-/// replica settled it.
 pub(super) fn conflict(session: Signal<Session>) -> impl IntoElement {
     let story = computed(move || {
         locale::app_locale();
@@ -214,7 +204,6 @@ pub(super) fn conflict(session: Signal<Session>) -> impl IntoElement {
     )
 }
 
-/// A row of preset buttons for one slider's setting.
 fn presets(value: Signal<f64>, options: &'static [Preset]) -> impl IntoElement {
     view()
         .flex_row()
@@ -233,12 +222,9 @@ fn presets(value: Signal<f64>, options: &'static [Preset]) -> impl IntoElement {
         }))
 }
 
-/// The network simulator: latency, loss, the offline switch, the demo
-/// peers' switch and the counters.
 pub(super) fn network(session: Signal<Session>) -> View {
     let latency = signal(120.0_f64);
     let loss = signal(0.0_f64);
-    // The sliders and the presets write the same setting.
     effect(move || {
         let ms = latency.get() as u32;
         session.update(|s| s.net.latency_ms = ms);
@@ -308,7 +294,6 @@ pub(super) fn network(session: Signal<Session>) -> View {
         }))
 }
 
-/// Every replica's board size and whether it matches the local one.
 pub(super) fn replicas(session: Signal<Session>) -> View {
     let agreement = computed(move || {
         locale::app_locale();

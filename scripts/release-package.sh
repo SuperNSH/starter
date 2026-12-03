@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# Package one target with `nsh package` and copy what ships into a dist directory under release
-# names, <name>-<version>-<platform>.<ext>, the names `nsh update-manifest` reads for desktop
-# update archives (platform as the updater names it: macos-aarch64, linux-x86_64, windows-x86_64).
-#   scripts/release-package.sh <target> [dist] [-- <more nsh package flags>]
-#   scripts/release-package.sh linux dist -- --format appimage
-# Targets: macos linux windows android ios ios-simulator web. dist defaults to .nsh/release.
-# BUILD sets --build; NOTICES names a file (THIRD_PARTY_NOTICES.md) copied into the web site.
-# The web site is made a PWA (scripts/web-pwa.mjs) before it is archived; FAST=1 compresses quicker.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,7 +12,6 @@ if [ "${1:-}" = "--" ]; then shift; fi
 
 version="$(scripts/release-version.sh)"
 name=$(sed -n 's/^  "name": *"\([^"]*\)".*/\1/p' nsh.json)
-# nsh's own archive names keep only ASCII letters and digits of the name.
 base="$(printf '%s' "$name" | LC_ALL=C sed 's/[^A-Za-z0-9]/-/g')-$version"
 
 arch() {
@@ -45,9 +36,7 @@ args=(--target "$target" --out "$work")
 nsh package "${args[@]}" "$@"
 
 shopt -s nullglob
-# nsh writes the update archive (an app with "updater" in nsh.json) under the release name already.
 updates=("$work/$base"-*.tar.gz "$work/$base"-*.zip)
-# The first file matching a glob that is not one of the update archives.
 first() {
   local f
   for f in "$@"; do
@@ -110,7 +99,6 @@ case "$target" in
     ;;
 esac
 
-# bash 3.2, macOS's, calls an empty array unbound under set -u.
 if [ ${#updates[@]} -gt 0 ]; then cp "${updates[@]}" "$dist/"; fi
 echo "packaged $target $version into $dist:"
 ls -la "$dist"

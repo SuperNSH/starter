@@ -1,8 +1,3 @@
-//! The shape editor: a rect, an ellipse and a triangle; a tap selects and
-//! a drag moves, while the selected shape shows eight handles that drag
-//! to resize — the port of the showcase's shape-editing demo. Shapes are
-//! data in a signal, so a re-layout keeps them.
-
 use nsh_base::theme;
 use nsh_core::{Bounds, prelude::*};
 
@@ -10,7 +5,6 @@ use super::{Palette, caption, section, tool_button};
 use crate::store::locale;
 use rust_i18n::t;
 
-/// A shape: its kind and its bounds, in the canvas's own coordinates.
 #[derive(Clone, Copy, PartialEq)]
 struct Shape {
     kind: Kind,
@@ -27,19 +21,12 @@ enum Kind {
     Triangle,
 }
 
-/// A resize handle index, clockwise from the top-left corner: 0..8, edges
-/// at the odd indexes.
 const HANDLES: usize = 8;
 
-/// Half a handle's side; the pick radius and the painted square.
 const HANDLE_HALF: f32 = 6.0;
 
-/// A resize never collapses a shape past this.
 const MIN_SIDE: f32 = 20.0;
 
-/// The opening shapes. The rect straddles the canvas center with its east
-/// handle 18 points off it, so the tests can press the interior first and
-/// the handle later — the view tests drag from the element's center.
 const START: [Shape; 3] = [
     Shape {
         kind: Kind::Rect,
@@ -64,7 +51,6 @@ const START: [Shape; 3] = [
     },
 ];
 
-/// The corner the `handle`-th handle sits on: corners first, then edges.
 fn handle_position(s: &Shape, handle: usize) -> (f32, f32) {
     let (right, bottom) = (s.x + s.w, s.y + s.h);
     let mid_x = s.x + s.w / 2.0;
@@ -81,7 +67,6 @@ fn handle_position(s: &Shape, handle: usize) -> (f32, f32) {
     ][handle % HANDLES]
 }
 
-/// The handle under `world`, checking the selected shape's handles.
 fn handle_at(world: (f32, f32), s: &Shape) -> Option<usize> {
     (0..HANDLES).find(|&i| {
         let (hx, hy) = handle_position(s, i);
@@ -89,7 +74,6 @@ fn handle_at(world: (f32, f32), s: &Shape) -> Option<usize> {
     })
 }
 
-/// The topmost shape under `world`; the ellipse counts inside its oval.
 fn shape_at(world: (f32, f32), shapes: &[Shape]) -> Option<usize> {
     (0..shapes.len()).rev().find(|&i| {
         let s = &shapes[i];
@@ -107,8 +91,6 @@ fn shape_at(world: (f32, f32), shapes: &[Shape]) -> Option<usize> {
     })
 }
 
-/// `start` resized by dragging its `handle` to `to`: the opposite edge or
-/// corner stays anchored, and neither side collapses past `MIN_SIDE`.
 fn resize(start: &Shape, handle: usize, to: (f32, f32)) -> Shape {
     let mut out = *start;
     let east = handle == 2 || handle == 3 || handle == 4;
@@ -134,7 +116,6 @@ fn resize(start: &Shape, handle: usize, to: (f32, f32)) -> Shape {
     out
 }
 
-/// The bounds readout of the selection: "x, y · w × h".
 fn bounds_text(s: &Shape) -> String {
     format!(
         "{}, {} · {} × {}",
@@ -142,8 +123,6 @@ fn bounds_text(s: &Shape) -> String {
     )
 }
 
-/// The editor's frame: the shapes, the selection ring with its handles,
-/// and the shape the drag is on in its picked tint.
 fn draw(shapes: &[Shape], selected: Option<usize>, drag: Option<(bool, usize)>) -> Painter {
     let c = Palette::now();
     let mut p = Painter::new();
@@ -170,7 +149,6 @@ fn draw(shapes: &[Shape], selected: Option<usize>, drag: Option<(bool, usize)>) 
         };
         p = p.fill();
         if selected == Some(i) {
-            // The ring, then the eight handles over it.
             p = p
                 .stroke_color(c.series[0])
                 .line_width(1.5)
@@ -200,12 +178,9 @@ fn draw(shapes: &[Shape], selected: Option<usize>, drag: Option<(bool, usize)>) 
     p
 }
 
-/// The shape editor section.
 #[component]
 pub(crate) fn ShapeEditing() -> impl IntoElement {
     let shapes = signal(START.to_vec());
-    // What a drag is: `None`, or `(moving, index)` — moving is a move
-    // drag, false is a resize of the selected shape's handle.
     let drag = signal(None::<(bool, usize)>);
     let last = signal((0.0_f32, 0.0_f32));
     let resize_start = signal(Shape {
@@ -236,8 +211,6 @@ pub(crate) fn ShapeEditing() -> impl IntoElement {
         .h(px(height))
         .test_id("shape-edit")
         .label("Shape editor")
-        // A shape or a handle takes the finger; elsewhere the page scrolls
-        // and a tap deselects.
         .claim_touches(TouchClaim::on_start().ask(move |r: &ClaimRequest| {
             let at = (r.event.location.x.0, r.event.location.y.0);
             let all = shapes.get_untracked();
@@ -259,7 +232,6 @@ pub(crate) fn ShapeEditing() -> impl IntoElement {
         .on_responder_grant(move |e: &ResponderEvent| {
             let at = (e.location.x.0, e.location.y.0);
             let all = shapes.get_untracked();
-            // Handles first: they sit over their shape, so they win the pick.
             if let Some(i) = selected.get_untracked()
                 && let Some(s) = all.get(i)
                 && let Some(handle) = handle_at(at, s)
@@ -299,8 +271,6 @@ pub(crate) fn ShapeEditing() -> impl IntoElement {
                     }
                 });
             } else {
-                // Here `i` is the handle index; the shape is whichever one is
-                // selected.
                 let Some(target) = selected.get_untracked() else {
                     return;
                 };

@@ -1,6 +1,3 @@
-//! Where the floater sits, and the CPU load it shows: pure numbers.
-
-/// A rectangle in AppKit's screen coordinates (origin bottom left).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Frame {
     pub x: f64,
@@ -9,9 +6,6 @@ pub(crate) struct Frame {
     pub h: f64,
 }
 
-/// What the floater knows of its screen: its frame, the menu bar's
-/// thickness, and the notch's left and right edges when it has one
-/// (`auxiliaryTopLeftArea`'s right, `auxiliaryTopRightArea`'s left).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Screen {
     pub frame: Frame,
@@ -19,14 +13,10 @@ pub(crate) struct Screen {
     pub notch: Option<(f64, f64)>,
 }
 
-/// The open strip's size.
 const OPEN_W: f64 = 420.0;
 const OPEN_H: f64 = 86.0;
-/// The folded pill's width on a Mac with no notch.
 const PILL_W: f64 = 180.0;
 
-/// Where the floater sits folded and open: folded over the notch (or a
-/// pill under the menu bar), open as a strip hanging from the top edge.
 pub(crate) fn frames(screen: Screen) -> (Frame, Frame) {
     let f = screen.frame;
     let top = f.y + f.h;
@@ -56,7 +46,6 @@ pub(crate) fn frames(screen: Screen) -> (Frame, Frame) {
     (folded, open)
 }
 
-/// The CPU's busy share between two `(busy, total)` tick counts, 0 to 100.
 pub(crate) fn cpu_percent(before: (u64, u64), now: (u64, u64)) -> Option<f32> {
     let busy = now.0.checked_sub(before.0)?;
     let total = now.1.checked_sub(before.1)?;

@@ -1,7 +1,3 @@
-//! The error playground's tests, on a manual clock: each trigger lands on
-//! its surface, and each surface recovers. The page is mounted with the
-//! shell's error banner and the app's toast host, as the app mounts it.
-
 use std::time::Duration;
 
 use nsh_core::{Size, prelude::*};
@@ -59,7 +55,6 @@ fn a_toast_shows_the_failure_and_times_out() -> Result<(), String> {
     app.wait_for("label:Could not copy: the clipboard is busy")?;
     app.run_for(Duration::from_secs(7))?;
     app.wait_for_gone("label:Could not copy: the clipboard is busy", SECOND)?;
-    // The log keeps it after the toast goes.
     assert!(app.shows("clipboard.busy"));
     Ok(())
 }
@@ -93,7 +88,6 @@ fn a_panicking_widget_falls_back_and_reset_recovers() -> Result<(), String> {
     app.wait_for("text:This part of the page failed.")?;
     app.wait_for("text:/missing field `price`/")?;
     assert_eq!(app.screen().count("text:Price: $12.00")?, 0);
-    // The rest of the page goes on.
     app.press("Network error")?;
     app.wait_for("role:alert >> text:Could not reach the server")?;
     app.press("label:Reset the widget")?;
@@ -140,7 +134,6 @@ fn a_short_timeout_fires_and_a_long_one_gets_the_answer() -> Result<(), String> 
     app.press("Call, 8 s timeout")?;
     app.run_for(Duration::from_secs(6))?;
     app.wait_for("text:The service answered in 5 s.")?;
-    // The first call's answer arriving later changes nothing.
     app.run_for(Duration::from_secs(4))?;
     assert!(app.shows("The service answered in 5 s."));
     Ok(())
@@ -193,13 +186,6 @@ fn the_log_lists_newest_first_and_clears() -> Result<(), String> {
     Ok(())
 }
 
-/// A test panic on a background thread: the app's panic hook writes a
-/// crash report into the data folder, the page counts it, the log keeps
-/// the trigger, and the app runs on.
-///
-/// Seen to fail: `crash_report::trigger_test_panic` spawned the thread
-/// without joining it — the count was read before the report existed and
-/// the test failed at the count line.
 #[test]
 fn a_test_panic_writes_a_crash_report_and_the_app_runs_on() -> Result<(), String> {
     use nsh_starter::services::crash_report;
@@ -213,8 +199,6 @@ fn a_test_panic_writes_a_crash_report_and_the_app_runs_on() -> Result<(), String
         ..EngineConfig::new(Root::of::<PageRoot>())
     })
     .expect("the engine starts");
-    // The boundary test of this binary panics too, in parallel, and the
-    // process's one hook may file that report here as well.
     app.wait_for("text:/^(No crash reports|[0-9]+ crash reports) on this device/")?;
     app.press("Trigger test panic")?;
     app.wait_for("text:/^[1-9][0-9]* crash reports on this device \\(see Diagnostics\\)\\.$/")?;
@@ -224,7 +208,6 @@ fn a_test_panic_writes_a_crash_report_and_the_app_runs_on() -> Result<(), String
         reports.iter().any(|r| r.thread == "crash-test"),
         "{reports:?}"
     );
-    // The engine survived the panic: another trigger still answers.
     app.press("Network error")?;
     app.wait_for("role:alert >> text:Could not reach the server")?;
     std::fs::remove_dir_all(&dir).unwrap();
@@ -274,7 +257,6 @@ fn a_render_error_swaps_the_page_and_reload_brings_it_back() -> Result<(), Strin
     app.press("Reload page")?;
     app.wait_for("text:The page renders.")?;
     app.wait_for("text:Price: $12.00")?;
-    // The log outlived the page it was raised on.
     app.wait_for("text:/section that does not exist/")?;
     assert_eq!(app.screen().count("id:errors-render-page")?, 0);
     Ok(())

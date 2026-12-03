@@ -1,6 +1,3 @@
-//! Charts on `nsh/base/plot`: a candlestick of a week of prices, a radar
-//! of review scores and bars stacked by device.
-
 use nsh_base::plot::{
     AxisPlacement, BandScale, BarBase, Scale, bar, grid, plot, plot_axis, radial_grid, radial_line,
     rule,
@@ -12,7 +9,6 @@ use crate::store::locale::text as tr;
 use super::basics::filled;
 use super::*;
 
-/// Open, high, low and close of each day.
 const CANDLES: [(f64, f64, f64, f64); 10] = [
     (100.0, 106.0, 98.0, 104.0),
     (104.0, 108.0, 101.0, 102.0),
@@ -26,7 +22,6 @@ const CANDLES: [(f64, f64, f64, f64); 10] = [
     (108.0, 112.0, 106.0, 111.0),
 ];
 
-/// Each score's name (a string key) and value.
 const SCORES: [(&str, f64); 6] = [
     ("gallery.charts.speed", 82.0),
     ("gallery.charts.design", 74.0),
@@ -36,7 +31,6 @@ const SCORES: [(&str, f64); 6] = [
     ("gallery.charts.size", 77.0),
 ];
 
-/// The devices as the rows name them, and their names to read.
 const DEVICES: [&str; 3] = ["Desktop", "Mobile", "Tablet"];
 const DEVICE_NAMES: [&str; 3] = [
     "gallery.charts.desktop",
@@ -50,7 +44,6 @@ const VISITS: [[f64; 6]; 3] = [
     [40.0, 60.0, 55.0, 70.0, 45.0, 80.0],
 ];
 
-/// How many days closed above their open.
 pub(super) fn rising_days(candles: &[(f64, f64, f64, f64)]) -> usize {
     candles
         .iter()
@@ -91,8 +84,6 @@ fn chart_card(
 }
 
 fn candlestick() -> impl IntoElement {
-    // A candle rising is drawn in the up color, falling in the down color:
-    // two bar marks, each with the other's rows empty (NaN).
     let pick = |rising: bool, f: fn(&(f64, f64, f64, f64)) -> f64| {
         CANDLES
             .iter()

@@ -1,39 +1,22 @@
-//! The albums' sound: one seamless 8-second loop per album, synthesized
-//! from a table (tempo, key, scale, lead voice, drums) and a seeded melody,
-//! as 22.05 kHz mono 16-bit WAV. The app bundles the output under
-//! `assets/music/`; `cargo test --lib rewrite_music_assets -- --ignored`
-//! rewrites it and a test checks it still matches, so this runs in tests.
-
 use std::f32::consts::TAU;
 
 use super::model::AlbumId;
 use super::output::{LOOP_MS, source};
 
-/// Samples a second.
 pub const RATE: u32 = 22_050;
 const FRAMES: usize = (RATE as u64 * LOOP_MS / 1000) as usize;
 
 #[derive(Clone, Copy)]
 enum Voice {
-    /// A plucked string: bright, quickly fading harmonics.
     Pluck,
-    /// A hollow square-ish lead (odd harmonics).
     Square,
-    /// A soft triangle.
     Triangle,
-    /// A buzzy saw (every harmonic).
     Saw,
-    /// The saw driven into soft clipping.
     Drive,
-    /// Slow, detuned sines that swell.
     Pad,
-    /// A wobbling sine under tape hiss.
     Tape,
 }
 
-/// One album's sound: beats in the loop (its tempo), the key's root as a
-/// MIDI note, minor or major, the lead, whether drums play, and the seed
-/// of its melody.
 struct Style {
     beats: u32,
     root: i32,
@@ -43,8 +26,6 @@ struct Style {
     seed: u32,
 }
 
-/// By album id - 1: Indie, Electronic, Folk, Synthpop, Rock, Ambient, Pop,
-/// Lo-fi. Each tempo differs (`beats` × 7.5 BPM).
 const STYLES: [Style; 8] = [
     Style {
         beats: 14,
@@ -119,20 +100,17 @@ fn hz(midi: i32) -> f32 {
     440.0 * 2f32.powf((midi - 69) as f32 / 12.0)
 }
 
-/// The LCG every random choice draws from: the same loop on every run.
 fn next(seed: &mut u32) -> u32 {
     *seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
     *seed >> 8
 }
 
-/// `len` samples of white noise in -1..1 from `seed`.
 fn noise_burst(mut seed: u32, len: usize) -> Vec<f32> {
     (0..len)
         .map(|_| next(&mut seed) as f32 / (1 << 23) as f32 - 1.0)
         .collect()
 }
 
-/// The voice's waveform at `phase` (cycles) and `age` seconds into a note.
 fn wave(voice: Voice, phase: f32, age: f32) -> f32 {
     let p = TAU * phase;
     let harmonics = |n: u32, odd_only: bool| {
@@ -154,15 +132,12 @@ fn wave(voice: Voice, phase: f32, age: f32) -> f32 {
     }
 }
 
-/// Adds `f(frame, seconds)` for `len` frames from `start` into `out`, wrapping past
-/// the end so a note that crosses the loop's seam rings into its start.
 fn add(out: &mut [f32], start: usize, len: usize, f: impl Fn(usize, f32) -> f32) {
     for i in 0..len {
         out[(start + i) % out.len()] += f(i, i as f32 / RATE as f32);
     }
 }
 
-/// An album's loop as samples in -1..1 (an unknown album is silence).
 pub fn album_loop(album: AlbumId) -> Vec<f32> {
     let mut out = vec![0.0_f32; FRAMES];
     let Some(style) = STYLES.get((album as usize).wrapping_sub(1)) else {
@@ -173,7 +148,6 @@ pub fn album_loop(album: AlbumId) -> Vec<f32> {
     let eighth = beat / 2;
     let mut seed = style.seed;
     let mut degree = 0_i32;
-    // The melody: a walk over the scale in eighths, with rests.
     for step in 0..style.beats as usize * 2 {
         let roll = next(&mut seed);
         degree = (degree + (roll % 5) as i32 - 2).clamp(-3, 9);
@@ -194,7 +168,6 @@ pub fn album_loop(album: AlbumId) -> Vec<f32> {
         });
     }
     for b in 0..style.beats as usize {
-        // The bass: the root, a fifth on every other beat, an octave down.
         let f = hz(style.root - 24 + if b % 2 == 1 { 7 } else { 0 });
         add(&mut out, b * beat, beat, |_, t| {
             0.22 * (TAU * f * t).sin() * (-t * 2.5).exp()
@@ -203,7 +176,6 @@ pub fn album_loop(album: AlbumId) -> Vec<f32> {
             continue;
         }
         if b % 2 == 0 {
-            // A kick: a sine falling from 150 Hz.
             add(&mut out, b * beat, beat / 2, |_, t| {
                 0.4 * (TAU * (60.0 * t + 15.0 * (1.0 - (-t * 30.0).exp()))).sin()
                     * (-t * 18.0).exp()
@@ -233,7 +205,6 @@ pub fn album_loop(album: AlbumId) -> Vec<f32> {
 mod tests {
     use super::*;
 
-    /// `samples` (-1..1) as a mono 16-bit PCM WAV file at `rate`.
     fn wav(samples: &[f32], rate: u32) -> Vec<u8> {
         let data = (samples.len() * 2) as u32;
         let mut out = Vec::with_capacity(44 + data as usize);
@@ -311,8 +282,6 @@ mod tests {
         assert_eq!(samples, [0, i16::MAX, -i16::MAX]);
     }
 
-    /// The committed loops are this generator's output; libm's last bits
-    /// may differ between platforms, hence the tolerance.
     #[test]
     fn the_bundled_loops_match_the_generator() {
         let mut total = 0;
@@ -335,7 +304,6 @@ mod tests {
         assert!(total < 3_000_000, "{total} bytes of loops");
     }
 
-    /// Rewrites `assets/music/album-*.wav` from the generator.
     #[test]
     #[ignore = "writes the committed assets"]
     fn rewrite_music_assets() {

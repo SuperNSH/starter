@@ -1,6 +1,3 @@
-//! Async failures on the app clock: a load that retries with exponential
-//! backoff, and a call raced against a timeout.
-
 use std::time::Duration;
 
 use nsh_core::prelude::*;
@@ -14,14 +11,10 @@ use crate::ui::{
     text,
 };
 
-/// Tries before the load gives up.
 pub const ATTEMPTS: u32 = 4;
-/// How long one attempt of the fake load takes.
 const ATTEMPT_TIME: Duration = Duration::from_millis(400);
-/// How long the fake slow service takes to answer.
 const SLOW_SERVICE: Duration = Duration::from_secs(5);
 
-/// The wait after failed attempt `n` (1-based): 0.5 s, doubling.
 pub fn backoff(n: u32) -> Duration {
     Duration::from_millis(500 << n.saturating_sub(1).min(8))
 }
@@ -35,13 +28,11 @@ enum Load {
     GaveUp,
 }
 
-/// The load with retry: it fails twice, then succeeds (or always fails).
 pub fn retry(log: Log) -> impl IntoElement {
     let state = signal(Load::Idle);
     let always_fail = signal(false);
     let run = stored(0_u64);
     let load = move || {
-        // A new load replaces one under way: the old task sees the bump.
         let me = run.with(|n| {
             *n += 1;
             *n
@@ -134,7 +125,6 @@ enum Call {
     TimedOut(Duration),
 }
 
-/// A call to a 5-second service raced against its timeout.
 pub fn timeout(log: Log) -> impl IntoElement {
     let state = signal(Call::Idle);
     let run = stored(0_u64);
@@ -145,8 +135,6 @@ pub fn timeout(log: Log) -> impl IntoElement {
                 *n
             });
             state.set(Call::Pending(limit));
-            // Two tasks race; the first to finish while this call is
-            // still the current one decides it.
             spawn(async move {
                 timer(SLOW_SERVICE).await;
                 if run.get() == me && matches!(state.get_untracked(), Call::Pending(_)) {

@@ -1,7 +1,3 @@
-//! The remote screen area, end to end: the real signing pipeline (throwaway
-//! keys, a real `nsh publish` and `nsh verify`), the package running on this
-//! crate's engine, and the status page whose revocation control flips.
-
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{Duration, SystemTime};
@@ -10,7 +6,6 @@ use nsh_core::prelude::*;
 use nsh_engine::{App, Clock, EngineConfig, Root};
 use nsh_testing::Headless;
 
-/// A signing step through the real CLI, whose stdout the caller parses.
 fn nsh(args: &[&str]) -> String {
     let out = Command::new("nsh")
         .args(args)
@@ -26,7 +21,6 @@ fn nsh(args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).to_string()
 }
 
-/// Symlink creation is a per-OS API; the bundler needs the same link either way.
 #[cfg(unix)]
 fn make_node_modules_link(target: &str, link: &std::path::Path) {
     std::os::unix::fs::symlink(target, link).unwrap();
@@ -34,10 +28,6 @@ fn make_node_modules_link(target: &str, link: &std::path::Path) {
 
 #[cfg(windows)]
 fn make_node_modules_link(target: &str, link: &std::path::Path) {
-    // A junction, not a symlink: it needs no privilege and resolvers treat
-    // it as a plain directory. NTFS stores the target verbatim, so a
-    // forward-slash or relative target can fail to resolve; mklink reads
-    // its target from the working directory anyway, hence the absolute path.
     let base = link.parent().expect("the link always sits in node_modules");
     let abs = base.join(target).to_string_lossy().replace('/', "\\");
     let link = link.as_os_str().to_string_lossy().replace('/', "\\");
@@ -78,14 +68,10 @@ fn the_signed_package_verifies_runs_and_then_refuses_after_revocation() {
     ]);
     assert!(certified.contains("certified by root"), "{certified}");
 
-    // The bundler resolves nsh-query and nsh-form through these links, as a
-    // fresh clone's delivery step would make them.
     let package_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("packages/remote-screen");
     let modules = package_dir.join("node_modules");
     std::fs::create_dir_all(&modules).unwrap();
     for name in ["nsh-query", "nsh-form"] {
-        // The sibling checkout is `../nsh-query` in CI and `../query` in an
-        // org checkout that drops the prefix; a dead link from the other is replaced.
         let siblings = [
             name.to_string(),
             name.trim_start_matches("nsh-").to_string(),
@@ -146,7 +132,6 @@ fn the_signed_package_verifies_runs_and_then_refuses_after_revocation() {
         .unwrap()
         .to_owned();
 
-    // A host's trust store: the verified package runs on this crate's engine.
     let bytes = std::fs::read(&pkg).unwrap();
     let mut trust = nsh_engine::package::TrustStore::open(dir.join("trust")).unwrap();
     let root = nsh_engine::package::PublicKey::from_base64(
@@ -159,18 +144,13 @@ fn the_signed_package_verifies_runs_and_then_refuses_after_revocation() {
 
     let config = EngineConfig {
         clock: Clock::manual(SystemTime::UNIX_EPOCH + Duration::from_secs(1_760_000_000)),
-        // The package's bytecode imports `nsh/base`; a raw engine starts with
-        // no UI sets, so the host's must be registered before it runs.
         ui_sets: vec![nsh_base::registry()],
         ..EngineConfig::new(App::Js(loaded.bundle))
     };
     let mut app = Headless::start(config).unwrap();
-    // The signed bytecode renders the package's own UI; its dashboard fetch
-    // has no network here, which is the sandbox's refusal, not the package's.
     app.wait_for("text:Register a screen").unwrap();
     app.wait_for("text:No host on this platform").unwrap();
 
-    // The revocation: the same CLI and trust store must refuse the package.
     let list = dir.join("revocations.json");
     let revoked = nsh(&[
         "revoke",
@@ -214,7 +194,6 @@ fn the_signed_package_verifies_runs_and_then_refuses_after_revocation() {
     assert!(error.to_string().contains("revoked"), "{error}");
 }
 
-/// The page's fixture: obviously synthetic values in the record's shape.
 const FIXTURE: &str = r#"{
   "package": {
     "id": "com.example.nshstarter.remote",
@@ -239,8 +218,6 @@ const FIXTURE: &str = r#"{
   }
 }"#;
 
-/// Puts back the record a test replaced, on any exit path, panics included:
-/// the page's real delivery facts must not keep a test's fixture.
 struct RestoreRecord {
     path: PathBuf,
     previous: Option<String>,
@@ -261,8 +238,6 @@ impl Drop for RestoreRecord {
 
 #[test]
 fn the_status_page_reports_the_delivery_and_its_revocation_flips() {
-    // The page reads one fixed path; swap in the fixture behind a guard, so
-    // whatever a delivery run left there comes back even on a failed assert.
     let path = nsh_starter::showcase::remote_screen::state_path();
     let previous = std::fs::read_to_string(&path).ok();
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -278,8 +253,6 @@ fn the_status_page_reports_the_delivery_and_its_revocation_flips() {
         .unwrap();
     app.wait_for("text:/refused from now on/").unwrap();
 
-    // A list that does not name the build leaves it verified, and a short
-    // digest is shown whole rather than sliced.
     let unlisted = FIXTURE
         .replace("\"package_revoked\": true", "\"package_revoked\": false")
         .replace(
@@ -306,7 +279,6 @@ fn status_page() -> Headless {
     Headless::start(config).unwrap()
 }
 
-/// A root around the page, the way the shell mounts it.
 #[component]
 fn RemoteScreenHost() -> impl IntoElement {
     view()

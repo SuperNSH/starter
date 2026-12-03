@@ -1,8 +1,3 @@
-//! Where the app's own update stands: checking, up to date, a release
-//! available, downloading, ready to install, or failed with what to retry.
-//! The steps run in tasks of no screen, so leaving Settings does not stop
-//! a download. A launch check goes out at most once a day.
-
 use nsh_core::prelude::*;
 
 use super::tasks;
@@ -10,13 +5,10 @@ use crate::error::AppError;
 use crate::services::{time, updater};
 pub use updater::{Release, Support};
 
-/// The storage key of the last check's time, in Unix milliseconds.
 pub const CHECKED_KEY: &str = "app.update.checked_at";
 
-/// The least time between two launch checks.
 pub const CHECK_EVERY_MS: f64 = 24.0 * 60.0 * 60.0 * 1000.0;
 
-/// What a failed step tries again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Retry {
     Check,
@@ -24,13 +16,10 @@ pub enum Retry {
     Install,
 }
 
-/// Where the update stands.
 #[derive(Clone, Debug, PartialEq)]
 pub enum UpdatePhase {
     NotConfigured,
-    /// This platform updates another way: why.
     Unsupported(&'static str),
-    /// Configured, not checked yet.
     Idle,
     Checking,
     UpToDate,
@@ -40,7 +29,6 @@ pub enum UpdatePhase {
         received: u64,
         total: Option<u64>,
     },
-    /// Downloaded and verified: this version installs on a restart.
     Ready(String),
     Installing,
     Failed {
@@ -50,7 +38,6 @@ pub enum UpdatePhase {
 }
 
 impl UpdatePhase {
-    /// Whether a step is running, so another must wait.
     pub fn busy(&self) -> bool {
         matches!(
             self,
@@ -59,14 +46,12 @@ impl UpdatePhase {
     }
 }
 
-/// The phase, and the release the last check found.
 #[derive(Clone, Default, PartialEq)]
 struct Update {
     phase: Option<UpdatePhase>,
     release: Option<Release>,
 }
 
-/// Where the update stands now. Tracked.
 pub fn phase() -> UpdatePhase {
     global::<Update>()
         .get()
@@ -74,7 +59,6 @@ pub fn phase() -> UpdatePhase {
         .unwrap_or_else(|| initial(updater::service().support()))
 }
 
-/// The version that runs now.
 pub fn current_version() -> String {
     updater::service().current_version()
 }
@@ -99,12 +83,10 @@ fn failed(error: AppError, retry: Retry) -> UpdatePhase {
     UpdatePhase::Failed { message, retry }
 }
 
-/// Runs `future` as a task no screen owns.
 fn run(name: &'static str, future: impl std::future::Future<Output = ()> + 'static) {
     Owner::detached().run(|| tasks::spawn_task(name, future));
 }
 
-/// Whether a step may start now: configured and nothing running.
 fn may_start() -> bool {
     let now = untracked(phase);
     !now.busy()
@@ -114,7 +96,6 @@ fn may_start() -> bool {
         )
 }
 
-/// Asks the feed for a newer version.
 pub fn check() {
     if !may_start() {
         return;
@@ -134,7 +115,6 @@ pub fn check() {
     });
 }
 
-/// Downloads the release the last check found.
 pub fn download() {
     let Some(release) = global::<Update>().with_untracked(|u| u.release.clone()) else {
         return;
@@ -167,7 +147,6 @@ pub fn download() {
     });
 }
 
-/// Installs the download and restarts into it.
 pub fn install() {
     if !matches!(untracked(phase), UpdatePhase::Ready(_))
         && !matches!(
@@ -188,7 +167,6 @@ pub fn install() {
     });
 }
 
-/// Tries the failed step again.
 pub fn retry() {
     let UpdatePhase::Failed { retry, .. } = untracked(phase) else {
         return;
@@ -206,13 +184,10 @@ pub fn retry() {
     }
 }
 
-/// Whether a launch check is due: never checked, or `CHECK_EVERY_MS` ago
-/// (a clock set back counts as due).
 pub fn due(last_ms: Option<f64>, now_ms: f64) -> bool {
     last_ms.is_none_or(|last| now_ms - last >= CHECK_EVERY_MS || now_ms < last)
 }
 
-/// The check at launch: only with a feed, and at most once a day.
 pub fn check_at_launch() {
     let last = nsh_core::storage::Storage::get_item(CHECKED_KEY).and_then(|v| v.parse().ok());
     if untracked(phase) == UpdatePhase::Idle && due(last, time::now_ms()) {
@@ -229,7 +204,6 @@ mod tests {
         assert!(due(None, 0.0));
         assert!(!due(Some(1_000.0), 1_000.0 + CHECK_EVERY_MS - 1.0));
         assert!(due(Some(1_000.0), 1_000.0 + CHECK_EVERY_MS));
-        // A clock set back does not hold checks off for good.
         assert!(due(Some(5_000.0), 1_000.0));
     }
 

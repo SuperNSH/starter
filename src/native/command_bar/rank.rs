@@ -1,8 +1,3 @@
-//! How the command bar matches what was typed against its commands.
-
-/// How well `title` (or its `group`) matches `query`: a prefix beats a
-/// word start, which beats a substring, which beats the letters in order.
-/// `None`: no match.
 pub fn score(query: &str, title: &str, group: &str) -> Option<u32> {
     let query = query.trim().to_lowercase();
     if query.is_empty() {
@@ -32,8 +27,6 @@ pub fn score(query: &str, title: &str, group: &str) -> Option<u32> {
         .then_some(100)
 }
 
-/// The indices of `titles` matching `query`, best first, ties in list
-/// order.
 pub fn rank(query: &str, entries: &[(String, String)]) -> Vec<usize> {
     let mut hits: Vec<(u32, usize)> = entries
         .iter()

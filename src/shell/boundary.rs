@@ -1,7 +1,3 @@
-//! The root error boundary around every page: a page whose view, binding,
-//! listener or effect panics is swapped for a note with Try again, and
-//! the failure goes to the error surface (`store::errors`).
-
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -11,7 +7,6 @@ use crate::{
     ui::button::{ButtonSize, ButtonVariant, button_with},
 };
 
-/// `content`, or the failure note once something under it panicked.
 pub fn page_boundary(content: impl Fn() -> AnyElement + 'static) -> AnyElement {
     catch_error(content, |error, reset| {
         errors::report_error(

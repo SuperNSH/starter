@@ -1,7 +1,3 @@
-//! The relay over real sockets on an ephemeral loopback port: joining,
-//! ops and cursors reaching the room, catch-up for a late joiner, and the
-//! leave on disconnect.
-
 use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
@@ -27,7 +23,6 @@ async fn send(client: &mut Client, msg: Value) {
     client.send(Message::text(msg.to_string())).await.unwrap();
 }
 
-/// The next message, within two seconds.
 async fn next(client: &mut Client) -> Value {
     let msg = tokio::time::timeout(Duration::from_secs(2), client.next())
         .await
@@ -37,7 +32,6 @@ async fn next(client: &mut Client) -> Value {
     serde_json::from_str(msg.to_text().unwrap()).unwrap()
 }
 
-/// Connects to `room` and joins as `id`; returns the socket and its welcome.
 async fn join(base: &str, room: &str, id: &str) -> (Client, Value) {
     let (mut client, _) = connect_async(format!("{base}/room/{room}")).await.unwrap();
     let peer = json!({"id": id, "name": format!("Guest {id}"), "color": 1});
@@ -75,12 +69,9 @@ async fn a_late_joiner_catches_up_and_a_replay_is_logged_once() {
     for clock in 1..=3 {
         send(&mut a, json!({"type": "op", "op": {"clock": clock}})).await;
     }
-    // Ops no app writes are dropped, not logged for every later joiner.
     send(&mut a, json!({"type": "op", "op": {}})).await;
     send(&mut a, json!({"type": "op", "op": 5})).await;
-    // The same op again, as an offline queue's replay sends it.
     send(&mut a, json!({"type": "op", "op": {"clock": 3}})).await;
-    // A message after them, so the ops are logged before the late join.
     send(&mut a, json!({"type": "cursor", "x": 0.0, "y": 0.0})).await;
     tokio::time::sleep(Duration::from_millis(100)).await;
     let (_late, welcome) = join(&base, "r2", "late").await;
@@ -102,7 +93,6 @@ async fn rooms_are_apart_and_a_disconnect_is_a_leave() {
     assert_eq!(next(&mut a).await["type"], "joined");
     drop(b);
     assert_eq!(next(&mut a).await, json!({"type": "left", "id": "b"}));
-    // The other room heard nothing.
     let quiet = tokio::time::timeout(Duration::from_millis(200), other.next()).await;
     assert!(quiet.is_err(), "no message crossed rooms");
 }

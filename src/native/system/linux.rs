@@ -1,12 +1,5 @@
-//! Linux: the battery from `/sys/class/power_supply` and the backlight
-//! from `/sys/class/backlight`, in plain Rust. Volume and Wi-Fi need
-//! PulseAudio/PipeWire and NetworkManager over D-Bus, which this starter
-//! does not link.
-
 use super::Battery;
 
-/// A battery from its `capacity` and `status` files (`"72\n"`,
-/// `"Charging\n"`).
 pub(super) fn parse_battery(capacity: &str, status: &str) -> Option<Battery> {
     let level: f32 = capacity.trim().parse().ok()?;
     let charging = matches!(status.trim(), "Charging" | "Full");
@@ -16,15 +9,12 @@ pub(super) fn parse_battery(capacity: &str, status: &str) -> Option<Battery> {
     })
 }
 
-/// A backlight's level in percent from its `brightness` and
-/// `max_brightness` files.
 pub(super) fn parse_brightness(brightness: &str, max: &str) -> Option<f32> {
     let now: f32 = brightness.trim().parse().ok()?;
     let max: f32 = max.trim().parse().ok()?;
     (max > 0.0).then(|| (now * 100.0 / max).clamp(0.0, 100.0))
 }
 
-/// The raw value to write for `percent` on a backlight whose top is `max`.
 pub(super) fn brightness_raw(percent: f32, max: &str) -> Option<u64> {
     let max: f64 = max.trim().parse().ok()?;
     (percent.is_finite() && max > 0.0)
@@ -38,8 +28,6 @@ mod sysfs {
     use super::super::{Reading, Value, Write};
     use super::{brightness_raw, parse_battery, parse_brightness};
 
-    /// The first entry of `class` whose `type` file reads `kind` (any
-    /// entry when `kind` is `None`).
     fn first(class: &str, kind: Option<&str>) -> Option<PathBuf> {
         let mut entries: Vec<PathBuf> = fs::read_dir(format!("/sys/class/{class}"))
             .ok()?
