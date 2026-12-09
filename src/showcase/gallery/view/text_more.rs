@@ -2,7 +2,7 @@ use super::*;
 
 const FACTS: [(&str, &str); 6] = [
     ("gallery.text.name", "NSH starter"),
-    ("gallery.text.version", "0.8.0"),
+    ("gallery.text.version", "0.9.0"),
     ("gallery.text.license", "MIT"),
     (
         "gallery.text.platforms",

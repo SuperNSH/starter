@@ -231,7 +231,7 @@ fn run_here(id: &str) {
         "action:undo" => undo::undo(),
         "action:redo" => undo::redo(),
         "action:sample_task" => start_sample_task(),
-        "action:copy_diagnostics" => drop(set_clipboard(diagnostics_text())),
+        "action:copy_diagnostics" => drop(set_clipboard_text(diagnostics_text())),
         "action:open_logs" => open_folder(logs_dir()),
         "action:open_config" => open_folder(data_dir()),
         "action:restart" => restart(),

@@ -23,7 +23,7 @@ fn ClipboardCard() -> impl IntoElement {
                     "platform-clipboard-copy",
                     localized("platform.clipboard.copy"),
                     move || {
-                        drop(set_clipboard(draft.get_untracked()));
+                        drop(set_clipboard_text(draft.get_untracked()));
                     },
                 ))
                 .child(quiet_button(
@@ -31,7 +31,7 @@ fn ClipboardCard() -> impl IntoElement {
                     localized("platform.clipboard.paste"),
                     move || {
                         spawn(async move {
-                            let text = clipboard_string().await;
+                            let text = clipboard_text().await;
                             if owner.is_live() {
                                 draft.set(text);
                             }

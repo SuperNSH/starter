@@ -61,7 +61,7 @@ fn block_row(source: String, writing: bool, fade: Signal<bool>, at: usize) -> An
                 false,
                 None,
                 move || {
-                    drop(set_clipboard(copied.clone()));
+                    drop(set_clipboard_text(copied.clone()));
                     toast::notify(tf("gallery.stream.copied", &[]));
                 },
             )

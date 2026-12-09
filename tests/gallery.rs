@@ -331,7 +331,7 @@ fn the_markdown_sample_renders_every_block_and_follows_edits() -> Result<(), Str
         "Recycled rows keep their state by id",
         "Run the tests",
         "Measure before you cache.",
-        "let rows = virtual_list(count, row);",
+        "let rows = list(count, row);",
         "Platform",
         "Shipped",
         "Thanks to everyone who filed issues.",

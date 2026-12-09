@@ -55,7 +55,7 @@ fn suggestions(chat: Chat) -> impl IntoElement {
 }
 
 fn message_list(chat: Chat, messages: Memo<Vec<Message>>) -> impl IntoElement {
-    virtual_list(
+    list(
         move || messages.with(Vec::len),
         move |at| {
             let message = computed(move || messages.with(|m| m.get(at.index()).cloned()));
@@ -214,7 +214,7 @@ fn actions(
             None,
             move || {
                 let text = message.with(|m| m.as_ref().map(|m| m.text.clone()).unwrap_or_default());
-                drop(set_clipboard(text));
+                drop(set_clipboard_text(text));
                 crate::ui::toast::notify(locale::text("ai_chat.reply_copied")());
             },
         ))

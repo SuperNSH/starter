@@ -368,7 +368,7 @@ fn directory() -> impl IntoElement {
         .collect();
     let count = rows.len();
     let keys = rows.clone();
-    virtual_list(count, move |at| {
+    list(count, move |at| {
         let rows = rows.clone();
         let row = computed(move || rows.get(at.index()).copied().unwrap_or(Row::Header(' ')));
         let is_header = move || matches!(row.get(), Row::Header(..));

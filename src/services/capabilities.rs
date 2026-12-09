@@ -13,6 +13,7 @@ pub const KNOWN_CAPABILITIES: &[&str] = &[
     "speech",
     "notifications",
     "audio",
+    "mediaLibrary",
     "application",
     "homeDir",
     "openUrl",

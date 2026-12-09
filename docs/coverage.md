@@ -2,7 +2,7 @@
 
 Every `nsh_core` and `nsh_base` element export on NSH 0.4.0 (e626a8d), and where this app uses it. The app now builds on NSH 0.8.0; the exports 0.5.0 and 0.6.0 added are listed apart below, and nothing here lists what 0.7 or 0.8 added. The list comes from the generated declarations in `.nsh/types/nsh/` (regenerate them with `nsh check` at the repo root if `.nsh/` is missing) cross-checked against the 0.4.0 crate sources. The "Used in" column is a grep over `src/` and `packages/remote-screen/` for the Rust factory (`snake_case(`) or the TSX tag.
 
-The Rust constructors are what screens call (`use nsh_core::prelude::*`; `nsh_base` exports the same components as lowercase factory functions — `button()`, `tree()`, `virtual_list()` — next to their PascalCase types); the TSX names are the `nsh` package's exports, which mirror the same crates. The tables use the export names from the generated declarations; both surfaces are listed because the app ships both (Rust root plus the TSX remote-screen package).
+The Rust constructors are what screens call (`use nsh_core::prelude::*`; `nsh_base` exports the same components as lowercase factory functions — `button()`, `tree()`, `list()` — next to their PascalCase types); the TSX names are the `nsh` package's exports, which mirror the same crates. The tables use the export names from the generated declarations; both surfaces are listed because the app ships both (Rust root plus the TSX remote-screen package).
 
 Status: a mid-build snapshot, partly refreshed. Rows marked *real* name files the grep found on the last refresh (December 2026, three per row at most). Rows still marked *planned* were not re-audited: their names are too common for a grep to settle (rich-editor commands, capability modules) or nothing in the app uses them yet. The rows changed on 2026-12-02 were checked at 4036af6 with `grep -rn -F '<symbol>' src`; the file:line for each is in the commit that changed this file.
 
@@ -19,7 +19,7 @@ Status: a mid-build snapshot, partly refreshed. Rows marked *real* name files th
 | `web_view()`, `web_view_html()` | `<WebView>` | real: `src/showcase/canvas/web.rs` | Needs the `webview` capability. |
 | `scroll()` | `<Scroll>` | real: `src/ui/layout.rs`, `src/ui/scrollbar.rs`, `src/showcase/ai_chat/render.rs` and more | |
 | `overlay()` | `<Overlay>` | real: `src/showcase/image_editor/stage.rs`, `src/showcase/overlays/toasts.rs`, `src/showcase/tutorial/overlay.rs` and more | |
-| `virtual_list()` | `<List>` | real: `src/showcase/data/feed.rs` (feed rows), `src/showcase/lists/orders.rs` (infinite orders) | TSX `List` recycles rows; keep per-item state in the data. |
+| `list()` | `<List>` | real: `src/showcase/data/feed.rs` (feed rows), `src/showcase/lists/orders.rs` (infinite orders) | TSX `List` recycles rows; keep per-item state in the data. |
 | `shader()` | `<Shader>` | real: `src/showcase/canvas/shader.rs`, `src/showcase/shaders/lab.rs` | Reading `nsh.time` animates it. |
 | `shader_effect()` | `<ShaderEffect>` | planned: canvas (animated canvas) | Draws children through a WGSL `shade`. |
 | `shader_transition()` | `<ShaderTransition>` | planned: motion (transition demo) | |

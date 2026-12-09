@@ -56,7 +56,7 @@ pub fn copy(id: &str) {
     let report = crashes()
         .with_untracked(|state| state.reports.iter().find(|report| report.id == id).cloned());
     if let Some(json) = report.and_then(|r| serde_json::to_string_pretty(&r).ok()) {
-        drop(set_clipboard(json));
+        drop(set_clipboard_text(json));
     }
 }
 

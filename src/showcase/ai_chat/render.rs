@@ -112,7 +112,7 @@ fn code_card(lang: String, code: String) -> impl IntoElement {
                     false,
                     None,
                     move || {
-                        drop(set_clipboard(copied.clone()));
+                        drop(set_clipboard_text(copied.clone()));
                         crate::ui::toast::notify(locale::text("ai_chat.code_copied")());
                     },
                 )),

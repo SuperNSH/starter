@@ -170,7 +170,7 @@ pub(super) fn company_list_section() -> impl IntoElement {
                     .border_color(move || theme().border)
                     .overflow_hidden()
                     .child(
-                        virtual_list(
+                        list(
                             move || shown.with(Vec::len),
                             move |at| {
                                 dynamic(move || {

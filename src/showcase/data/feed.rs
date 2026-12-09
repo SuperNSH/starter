@@ -256,7 +256,7 @@ pub fn feed_page() -> impl IntoElement {
         .child(when(failed, move || {
             error_state(error_text(), move || reloads.update(|n| *n += 1))
         }));
-    let list = virtual_list(
+    let list = list(
         move || rows.with(Vec::len),
         move |at| {
             let post = computed(move || rows.with(|rows| rows[at.index()].clone()));

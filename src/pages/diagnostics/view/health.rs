@@ -15,7 +15,7 @@ pub(super) fn actions_card() -> impl IntoElement {
             "Copy all diagnostics",
             "diagnostics.actions.copy_all",
             move || {
-                drop(set_clipboard(summary()));
+                drop(set_clipboard_text(summary()));
                 note.set(Some("diagnostics.actions.copied"));
             },
         ),

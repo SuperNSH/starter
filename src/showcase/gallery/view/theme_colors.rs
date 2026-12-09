@@ -121,7 +121,7 @@ pub(super) fn theme_colors_section() -> impl IntoElement {
                                             false,
                                             Some("Copy name"),
                                             move || {
-                                                drop(set_clipboard(name().to_owned()));
+                                                drop(set_clipboard_text(name().to_owned()));
                                                 let args = [("name", name().to_owned())];
                                                 toast::notify(tf("gallery.colors.copied", &args));
                                             },

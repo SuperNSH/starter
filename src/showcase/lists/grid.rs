@@ -155,7 +155,7 @@ pub fn GridDemo() -> impl IntoElement {
     let visible = signal(None::<(usize, usize)>);
     let list = element_ref();
     let header = grid_header(visible, starred, list);
-    virtual_list(CARDS, move |at| card(at, starred))
+    list(CARDS, move |at| card(at, starred))
         .test_id("grid")
         .columns(3)
         .estimated_item_size(px(110.0))

@@ -2,7 +2,7 @@ use super::super::markdown::{Block, Inline, parse};
 use super::*;
 
 pub(super) const SAMPLE: &str = "# Release notes\n\n\
-Version **2.4** brings *faster* lists and a new `virtual_list` cache. \
+Version **2.4** brings *faster* lists and a new `list` cache. \
 Read the [NSH docs](https://nsh.dev) for details.\n\n\
 ## Highlights\n\n\
 - Recycled rows keep their state by id\n\
@@ -11,7 +11,7 @@ Read the [NSH docs](https://nsh.dev) for details.\n\n\
 1. Update the crate\n\
 2. Run the tests\n\n\
 > Measure before you cache.\n\n\
-```rust\nlet rows = virtual_list(count, row);\n```\n\n\
+```rust\nlet rows = list(count, row);\n```\n\n\
 | Platform | Status |\n\
 |---|---|\n\
 | iOS | Shipped |\n\

@@ -152,7 +152,7 @@ pub fn ChatDemo() -> impl IntoElement {
         });
     };
     let list = element_ref();
-    let room = virtual_list(
+    let room = list(
         move || messages.with(Vec::len),
         move |at| {
             let message = computed(move || {

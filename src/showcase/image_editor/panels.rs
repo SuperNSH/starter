@@ -256,7 +256,7 @@ pub(crate) fn file(ed: Editor) -> impl IntoElement {
             )
             .to_string()
         });
-        drop(set_clipboard(summary.clone()));
+        drop(set_clipboard_text(summary.clone()));
         ed.status
             .set(t!("image_editor.status.copied", summary = summary).to_string());
     };

@@ -66,7 +66,7 @@ pub(super) fn op_log(session: Signal<Session>) -> impl IntoElement {
     let count = computed(move || session.with(|s| s.log.len()));
     let keys =
         computed(move || session.with(|s| s.log.iter().rev().map(|e| e.seq).collect::<Vec<_>>()));
-    virtual_list(
+    list(
         move || count.get(),
         move |at| {
             let entry = computed(move || {
