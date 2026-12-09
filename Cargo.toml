@@ -7,7 +7,7 @@ publish = false
 [workspace]
 
 [dependencies]
-nsh-oauth2 = "0.2.0"
+nsh-oauth2 = { path = "vendor/nsh-oauth2" }
 nsh-extra = { version = "0.9.0", features = ["speech"] }
 nsh-core = "0.9.0"
 nsh-base = "0.9.0"
