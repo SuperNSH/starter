@@ -91,6 +91,8 @@ fn the_combobox_stops_at_three_and_the_select_groups_its_items() -> Result<(), S
         app.press(&format!("role:option[{name}]"))?;
     }
     app.wait_for("text:3 of 3 chosen: astro, next, remix · limit reached")?;
+    // The multiple combobox stays open after a pick; close it before the next control.
+    app.press_key("Escape")?;
     app.press("role:combobox[Groceries]")?;
     app.wait_for("text:Vegetables")?;
     app.press("role:option[Broccoli]")?;
