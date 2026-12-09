@@ -8,7 +8,7 @@ pub use macos::register as register_macos;
 
 pub const BRIDGE: &str = "starter.menubar_chart";
 
-#[cfg(any(target_os = "macos", test))]
+#[cfg(target_os = "macos")]
 pub(crate) const SAMPLES: usize = 12;
 
 static SHOWN: AtomicBool = AtomicBool::new(false);
@@ -21,7 +21,7 @@ pub fn available() -> bool {
     cfg!(target_os = "macos") && nsh_core::prelude::os() == nsh_core::platform::Os::MacOs
 }
 
-#[cfg(any(target_os = "macos", test))]
+#[cfg(target_os = "macos")]
 pub(crate) fn sparkline(samples: &[f32]) -> String {
     const BARS: [char; 8] = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
     samples
@@ -33,7 +33,7 @@ pub(crate) fn sparkline(samples: &[f32]) -> String {
         .collect()
 }
 
-#[cfg(any(target_os = "macos", test))]
+#[cfg(target_os = "macos")]
 pub(crate) fn title(samples: &[f32]) -> String {
     match samples.last() {
         Some(now) => format!("{} {:.0}%", sparkline(samples), now),
