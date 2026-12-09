@@ -205,8 +205,10 @@ fn the_page_under_the_tour_takes_no_input_until_it_closes() -> Result<(), String
     let mut app = app();
     app.wait_for("id:tutorial-callout")?;
     let switch = "role:switch[Only active customers]";
+    // NSH 0.9 hides the page under the tour from its queries: either it
+    // finds no switch or a disabled one.
     assert!(
-        !app.screen().enabled(switch)?,
+        !app.screen().enabled(switch).unwrap_or(false),
         "the page is inert under the tour"
     );
     app.press("label:Skip the tour")?;
