@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Require NSH 0.9.
+
 ### Added
 - Simplified Chinese for every screen: Home, Diagnostics, every showcase page and the gallery, in per-screen language pairs under `i18n/`, each with a language-switch test. Architecture tests check each pair has the same keys and that no key lives in two pairs.
 - **Live multiuser**: `tools/collab-server`, a WebSocket relay (`just collab-server`); the Multiuser page's Live mode syncs through it on native (`tungstenite`) and the web (the browser's WebSocket), with reconnect, backoff and offline replay.

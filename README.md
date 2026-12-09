@@ -1,6 +1,6 @@
 # nsh-starter
 
-A production-grade application boilerplate for [Native Shell](https://nsh.dev) (NSH): clone it, rename it, ship it on macOS, iOS, Android and the web. It is also the living reference for what NSH 0.8.0 can do — most elements and base components ship in a real screen (`docs/coverage.md` lists the ones that do not yet), all async state runs on [`nsh-query`](../nsh-query) and every form on [`nsh-form`](../nsh-form).
+A production-grade application boilerplate for [Native Shell](https://nsh.dev) (NSH): clone it, rename it, ship it on macOS, iOS, Android and the web. It is also the living reference for what NSH 0.9.0 can do — most elements and base components ship in a real screen (`docs/coverage.md` lists the ones that do not yet), all async state runs on [`nsh-query`](../nsh-query) and every form on [`nsh-form`](../nsh-form).
 
 The app is Rust-first: one crate at the repo root is the UI, and `packages/remote-screen` is a TypeScript (TSX) feature published as a signed package and loaded on demand, proving the mixed path. There is no server and no account anywhere; a local fake API backs the data screens.
 
@@ -11,7 +11,7 @@ The app is Rust-first: one crate at the repo root is the UI, and `packages/remot
 | Home | shell | lifecycle state machine, typed routes with deep links, single-instance forwarding, a tray icon and Alt+Space on Windows and Linux, 24 switchable palettes, `nav_stack`, sidebar on desktop / tabs on mobile, command palette, keyboard shortcuts, undo and redo, status bar |
 | UI gallery | ui | one themed wrapper per `nsh_base` component in use, in light and dark, with states, focus rings and press feedback |
 | Forms | forms | a full sign-up (async username check with debounce, date, time, select, combobox, OTP, slider, color picker, rich editor, server errors, draft autosave, dirty guard) and a settings form loaded with `form.load` |
-| Data, data item, query devtools | data | `virtual_list` on `use_infinite_query`, pull to refresh, optimistic like with rollback, invalidation, stale-while-revalidate, retry, offline banner, skeletons, and a devtools page listing cache entries |
+| Data, data item, query devtools | data | `list` on `use_infinite_query`, pull to refresh, optimistic like with rollback, invalidation, stale-while-revalidate, retry, offline banner, skeletons, and a devtools page listing cache entries |
 | Lists | lists | `Table`, `DataTable`, `Tree`, `Calendar`, sticky headers, grids, a chat on an inverted list, viewability, carousel, pagination |
 | Canvas | canvas | a drawing app with responder input and undo, animated canvas, `Plot` charts, a WGSL `shader`, SVG, images with placeholders, video, `web_view` |
 | Motion | motion | transitions, layout animations, springs, swipe rows, drag and drop, pinch and rotate, a scroll-linked header, reduced-motion paths |
@@ -25,7 +25,7 @@ The app is Rust-first: one crate at the repo root is the UI, and `packages/remot
 | Analytics | analytics | KPI cards with sparklines, range / region / channel / search filters, area, bar and donut `Plot` charts, a sortable paged table, a detail sheet, loading / empty / error previews, CSV export |
 | Music | music | albums with generated covers, a reorderable playlist, an up-next queue, a now-playing bar with seek, shuffle, repeat and volume; it plays real audio through NSH's `audio_player` (`src/showcase/music/output.rs:129`), with the app's clock where nothing plays sound |
 | Audio | audio | a min/max/RMS waveform with zoom and region selection, a scrubbable transport, a level meter with peak hold, gain, and an FFT spectrum |
-| AI chat | ai_chat | conversations, a streaming reply on a `virtual_list` that follows the end, stop, regenerate, copy, a model picker, suggested prompts and markdown replies |
+| AI chat | ai_chat | conversations, a streaming reply on a `list` that follows the end, stop, regenerate, copy, a model picker, suggested prompts and markdown replies |
 | Tutorial | tutorial | a spotlight tour: measured targets, a dimmed backdrop with a ring, a callout with steps and keys, announcements, "don't show again" saved in the config |
 | Error playground | errors | every error surface: the app banner, toasts, field errors, a panic caught by `catch_error`, retry with backoff, timeouts, offline, a structured `AppError` with its cause chain, the error log |
 | Query lab | query_lab | each `nsh-query` feature with knobs: stale time, retries, polling, dependent, paginated and infinite queries, optimistic mutations with rollback, prefetch, cancellation, a cache inspector |
@@ -36,12 +36,12 @@ The app is Rust-first: one crate at the repo root is the UI, and `packages/remot
 ## Prerequisites
 
 - **macOS** with Xcode and an iOS simulator runtime (tested against iOS 27).
-- **nsh 0.8.0**, from the release's installer (Homebrew's tap still ships 0.4.0):
+- **nsh 0.9.0**, from the release's installer (Homebrew's tap still ships 0.4.0):
   ```sh
-  curl -fsSL https://github.com/longbridge/nsh/releases/download/v0.8.0/install.sh | NSH_VERSION=v0.8.0 sh
+  curl -fsSL https://github.com/longbridge/nsh/releases/download/v0.9.0/install.sh | NSH_VERSION=v0.9.0 sh
   nsh component add android ios web
   ```
-  It installs into `~/.nsh` and links `~/.local/bin/nsh`. `nsh --version` must print 0.8.0: if an older Homebrew `nsh` comes first on your `PATH`, put `~/.local/bin` before it. The Rust crates pin 0.8.0 (`Cargo.toml`), and the CLI must match them. Platform runtimes are components since 0.5.0; a command that needs one also adds it on demand.
+  It installs into `~/.nsh` and links `~/.local/bin/nsh`. `nsh --version` must print 0.9.0: if an older Homebrew `nsh` comes first on your `PATH`, put `~/.local/bin` before it. The Rust crates pin 0.9.0 (`Cargo.toml`), and the CLI must match them. Platform runtimes are components since 0.5.0; a command that needs one also adds it on demand.
 - **Rust stable** with the cross-compile targets:
   ```sh
   rustup target add aarch64-apple-ios aarch64-apple-ios-sim \

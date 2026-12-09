@@ -1,6 +1,6 @@
 # Releasing an update
 
-The app updates itself on macOS, Windows and Linux through NSH's updater (`nsh-updater` 0.8.0). It reads a signed manifest, `latest.json`, from a URL you host, downloads the archive for its platform, checks the archive's SHA-256 and size against the manifest, replaces the installed app and restarts. iOS and Android update through their stores, and the web app updates when the page reloads. On those platforms the Settings card explains this and does not check.
+The app updates itself on macOS, Windows and Linux through NSH's updater (`nsh-updater` 0.9.0). It reads a signed manifest, `latest.json`, from a URL you host, downloads the archive for its platform, checks the archive's SHA-256 and size against the manifest, replaces the installed app and restarts. iOS and Android update through their stores, and the web app updates when the page reloads. On those platforms the Settings card explains this and does not check.
 
 The starter ships with no feed, so Settings → Updates reads "Updates not configured" and nothing is checked.
 

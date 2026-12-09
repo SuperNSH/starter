@@ -51,7 +51,7 @@
   "android": { "permissions": ["RECORD_AUDIO"] },
   "dependencies": {
     "nsh-extra": {
-      "version": "^0.8.0",
+      "version": "^0.9.0",
       "features": ["speech"]
     },
     "nsh-oauth2": "^0.2.0"
