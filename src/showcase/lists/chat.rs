@@ -151,7 +151,7 @@ pub fn ChatDemo() -> impl IntoElement {
             m.splice(0..0, page.into_iter().map(history));
         });
     };
-    let list = element_ref();
+    let list_ref = element_ref();
     let room = list(
         move || messages.with(Vec::len),
         move |at| {
@@ -176,7 +176,7 @@ pub fn ChatDemo() -> impl IntoElement {
     .on_load_more(load_older)
     .on_load_more_at_start(load_newer)
     .flex_1()
-    .element_ref(&list);
+    .element_ref(&list_ref);
     view()
         .flex_1()
         .gap_2()
@@ -202,7 +202,7 @@ pub fn ChatDemo() -> impl IntoElement {
                     ButtonSize::Small,
                     false,
                     Some("Latest message"),
-                    move || list.scroll_to_index(0, percentage(0.0), px(0.0), false),
+                    move || list_ref.scroll_to_index(0, percentage(0.0), px(0.0), false),
                 ))
                 .child(
                     text_field(draft, "Message")

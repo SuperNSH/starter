@@ -153,8 +153,8 @@ fn grid_header(
 pub fn GridDemo() -> impl IntoElement {
     let starred = signal(HashSet::<usize>::new());
     let visible = signal(None::<(usize, usize)>);
-    let list = element_ref();
-    let header = grid_header(visible, starred, list);
+    let list_ref = element_ref();
+    let header = grid_header(visible, starred, list_ref);
     list(CARDS, move |at| card(at, starred))
         .test_id("grid")
         .columns(3)
@@ -174,5 +174,5 @@ pub fn GridDemo() -> impl IntoElement {
         })
         .header(header)
         .flex_1()
-        .element_ref(&list)
+        .element_ref(&list_ref)
 }
