@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
 ### Changed
 - Require NSH 0.9.
 - `nsh-oauth2` is vendored under `vendor/nsh-oauth2` on NSH 0.9.0: its 0.2.0 release requires NSH 0.8 and pulled a second NSH runtime into the build.
