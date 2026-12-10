@@ -1,6 +1,6 @@
 # Move to a new NSH release
 
-Every NSH crate must come from the same release, and the `nsh` CLI should match it.
+Every NSH crate must come from the same release, and the `nsh` CLI should match it: since 0.9, `nsh upgrade` moves the CLI and `nsh update` moves the modules in `nsh.lock`.
 
 1. Read the release notes for removed or renamed APIs.
 2. In `Cargo.toml`, change every `nsh-*` version together (dependencies, the four platform crates, the dev-dependencies).

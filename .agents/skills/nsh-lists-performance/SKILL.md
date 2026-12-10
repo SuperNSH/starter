@@ -1,6 +1,6 @@
 ---
 name: nsh-lists-performance
-description: Build long and endless lists in Native Shell (NSH) that survive cell recycling, and measure NSH app performance with mount-item counts from --trace rather than guesses, covering row identity, per-item state, chat and paging patterns, scroll-linked effects, and CI budgets; use when writing or debugging List or virtual_list, when rows show the wrong data after scrolling, or when an NSH app feels slow.
+description: Build long and endless lists in Native Shell (NSH) that survive cell recycling, and measure NSH app performance with mount-item counts from --trace rather than guesses, covering row identity, per-item state, chat and paging patterns, scroll-linked effects, and CI budgets; use when writing or debugging List or list, when rows show the wrong data after scrolling, or when an NSH app feels slow.
 ---
 
 # NSH lists and performance
@@ -9,7 +9,7 @@ NSH's list reuses a small pool of cells, and most list bugs come from treating i
 
 ## When to Use
 
-- Writing `List` (TSX) or `virtual_list` (Rust), including chat, feeds and grids.
+- Writing `List` (TSX) or `list` (Rust), including chat, feeds and grids.
 - Rows that show another row's data, lose state, or flicker after scrolling.
 - Choosing between `List`, `Each` and a plain `.map()`.
 - An NSH app feels slow, or a change might have made it slower.
@@ -19,7 +19,7 @@ NSH's list reuses a small pool of cells, and most list bugs come from treating i
 
 | Data | TSX | Rust | Why |
 |---|---|---|---|
-| Can grow without a known limit: chat, feed, history | `List` | `virtual_list` | Only rows near the screen exist |
+| Can grow without a known limit: chat, feed, history | `List` | `list` | Only rows near the screen exist |
 | Small and bounded, needs its rows kept | `Each` | `each` | Rows kept by key, all created |
 | Never changes after the first render | `.map()` | `dynamic` or `children` | Fine once; rebuilds everything on any change |
 | Page that scrolls as one, with a long section | `List viewport="parent"` in `Scroll` | `.viewport(ListViewport::Parent)` | The page scrolls, and the list still recycles |
@@ -111,7 +111,7 @@ pub fn feed(posts: Signal<Vec<Post>>) -> impl IntoElement {
             }
         })
     };
-    virtual_list(move || posts.with(Vec::len), move |at| {
+    list(move || posts.with(Vec::len), move |at| {
         // A computed reads the position, so it follows the cell's current row.
         let post = computed(move || posts.with(|p| p[at.index()].clone()));
         view()
@@ -350,7 +350,7 @@ Pick the budget from today's count. Raise it only in a commit that explains why.
 
 ```markdown
 ## NSH list and performance rules
-- Collections that can grow use List or virtual_list. Each is for small bounded sets; .map() for static ones.
+- Collections that can grow use List or list. Each is for small bounded sets; .map() for static ones.
 - Rows read their position inside bindings. Nothing is copied out at the top of a row function.
 - No signal is created inside a row. Per-item state lives in data keyed by id.
 - Changed items are new objects, changed arrays are new arrays.

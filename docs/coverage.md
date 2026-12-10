@@ -100,7 +100,7 @@ Grouped rows name every export of a family; parts with nothing to say of their o
 | `TextView` | real: `src/ui/editor.rs`, `src/showcase/overlays/code_sections.rs` |
 | `TimeField` | real: `src/ui/pickers.rs`, `src/showcase/forms/sign_up/rows_pickers.rs` |
 | `Toast`, `ToastStack` | real: `src/ui/toast.rs`, `src/showcase/overlays/toasts.rs` |
-| `ToastManager` | real: `src/ui/toast.rs:82` (the headless store the toast stack renders from) |
+| `ToastManager` | real: `src/ui/toast.rs:71` (the headless store the toast stack renders from) |
 | `Toggle`, `ToggleGroup` | real: `src/ui/tabs.rs:5`, `:92` (`toggle_group()`) |
 | `Toolbar`, `ToolbarGroup`, `ToolbarSeparator` | real: `src/ui/tabs.rs`, `src/showcase/floating/view.rs`, `src/showcase/image_editor/toolbar.rs` and more |
 | `Tooltip` | real: `src/ui/popups.rs`, `src/showcase/gallery/view/surfaces.rs`, `src/showcase/overlays/hovering.rs` and more |

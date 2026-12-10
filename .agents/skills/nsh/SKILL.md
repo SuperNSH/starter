@@ -189,7 +189,7 @@ A floor, not a substitute for the guides.
 - **Icons are SVG from one family through the `ui` `Icon`.** Never text characters
   (`▾ › ✕ ☰`) or emoji as icons in GUI targets.
 - **Use a virtualized list by default for collections that can grow,** including chat,
-  feeds and history: `List` in TSX, `virtual_list` in Rust. Use `Scroll` and `Each`
+  feeds and history: `List` in TSX, `list` in Rust. Use `Scroll` and `Each`
   for small, bounded content. Keep per-item state in data keyed by id, never in a
   signal created in a row: cells are reused for other rows. Test recycling and
   off-screen jumps, and preserve the visible position as data changes.
@@ -411,7 +411,7 @@ A component runs once; the work it starts belongs to it.
 
 ### Lists and keyboards
 
-- A growable list is `virtual_list` (Rust) or `List` (TSX). It does **not** dismiss
+- A growable list is `list` (Rust) or `List` (TSX). It does **not** dismiss
   the keyboard by default (`KeyboardDismissMode::None`): set
   `keyboard_dismiss_mode(KeyboardDismissMode::Interactive)` (iOS) and
   `keyboard_taps(KeyboardTaps::Handled)` where a row must act on the first tap, plus a
