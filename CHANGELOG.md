@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Motion shows a shared element (NSH 0.9's `shared_element`): a card that opens from its own frame.
+
 ### Changed
 
 - `nsh-query`, `nsh-form`, `nsh-secure-storage` and `nsh-microphone` 0.2.0 and `nsh-oauth2` 0.3.0 come from crates.io, on NSH 0.9; `vendor/` is gone.

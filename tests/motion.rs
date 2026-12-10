@@ -47,6 +47,7 @@ fn the_page_shows_every_section() -> Result<(), String> {
         "Pan, pinch and rotation",
         "Scroll-linked header",
         "Pan activation",
+        "Shared element",
     ] {
         app.wait_for(&format!("text:{title}"))?;
     }
@@ -182,6 +183,18 @@ fn pan_activation_hands_the_scrubber_the_horizontal_drag() -> Result<(), String>
         DragOptions::default(),
     )?;
     app.wait_for("text:/^1 grant · scrubbed to/")?;
+    Ok(())
+}
+
+#[test]
+fn the_shared_card_swaps_its_two_ends() -> Result<(), String> {
+    let mut app = start();
+    app.press("text:Open the card")?;
+    app.wait_for("text:Close the card")?;
+    app.run_for(Duration::from_secs(2))?;
+    assert!(!app.shows("Open the card"), "{}", on_screen(&app));
+    app.press("text:Close the card")?;
+    app.wait_for("text:Open the card")?;
     Ok(())
 }
 

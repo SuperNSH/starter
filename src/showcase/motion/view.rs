@@ -1,4 +1,4 @@
-use super::{drag_drop, header, reorder, scrub, swipe, transform, transitions};
+use super::{drag_drop, header, reorder, scrub, shared, swipe, transform, transitions};
 use nsh_base::theme;
 use nsh_core::prelude::*;
 use rust_i18n::t;
@@ -31,7 +31,8 @@ pub fn motion_page() -> impl IntoElement {
                 .child(transform::pinch_rotate())
                 .child(header::collapsing_header())
                 .child(scrub::scrubber())
-                .child(drag_drop::drop_reorder()),
+                .child(drag_drop::drop_reorder())
+                .child(shared::shared_card()),
         )
 }
 

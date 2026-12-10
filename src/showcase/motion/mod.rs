@@ -4,6 +4,7 @@ mod header;
 mod reduced;
 mod reorder;
 mod scrub;
+mod shared;
 mod springs;
 mod swipe;
 mod transform;
