@@ -7,41 +7,40 @@ publish = false
 [workspace]
 
 [dependencies]
-nsh-oauth2 = { path = "vendor/nsh-oauth2" }
+nsh-oauth2 = "0.3.0"
 nsh-extra = { version = "0.9.0", features = ["speech"] }
 nsh-core = "0.9.0"
 nsh-base = "0.9.0"
-nsh-query = { path = "vendor/nsh-query" }
-nsh-form = { path = "vendor/nsh-form" }
-nsh-secure-storage = { path = "vendor/nsh-secure-storage" }
-nsh-microphone = { path = "vendor/nsh-microphone" }
+nsh-query = "0.2.0"
+nsh-form = "0.2.0"
+nsh-secure-storage = "0.2.0"
+nsh-microphone = "0.2.0"
 nsh-updater = "0.9.0"
-chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+chrono = { version = "0.4.46", default-features = false, features = ["std"] }
 log = "0.4"
 env_logger = "0.11"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 zune-jpeg = "0.5.15"
 rust-i18n = "4"
-argon2 = { version = "0.5.3", default-features = false, features = ["alloc"] }
-base64 = "0.22"
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc"] }
+base64 = "0.23"
 getrandom = "0.4"
-sha2 = "0.10.9"
+sha2 = "0.11.3"
 url = "2.5"
 zeroize = "1.8"
-symphonia = { version = "0.5.5", default-features = false, features = ["flac", "mp3", "ogg", "pcm", "vorbis", "wav"] }
+symphonia = { version = "0.6.1", default-features = false, features = ["flac", "id3v2", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = "0.3.106"
 wasm-bindgen = "=0.2.129"
 web-sys = { version = "0.3.106", features = ["BinaryType", "CloseEvent", "Crypto", "Event", "MessageEvent", "WebSocket"] }
-ahash = { version = "=0.8.12", default-features = false }
 
 [target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
-sysinfo = { version = "0.36", default-features = false, features = ["system", "network"] }
+sysinfo = { version = "0.40.5", default-features = false, features = ["system", "network"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2-intents = { version = "0.3.2", default-features = false, features = ["std", "block2", "INFocusStatus", "INFocusStatusCenter"] }

@@ -54,7 +54,7 @@ The app is Rust-first: one crate at the repo root is the UI, and `packages/remot
   ```
 - **just** for the recipes (`brew install just`).
 - **bun**, for the TSX package only: `scripts/link-siblings.sh` runs `bun install` in `packages/remote-screen`.
-- The two sibling libraries, for the TSX package only. The Rust crate vendors `nsh-query` and `nsh-form` 0.1.0 under `vendor/` (`Cargo.toml:14-15`); `packages/remote-screen` links their TypeScript packages from checkouts next to this repo, as `../nsh-query` and `../nsh-form` or as `../query` and `../form`:
+- The two sibling libraries, for the TSX package only. The Rust crate takes `nsh-query` and `nsh-form` from crates.io; `packages/remote-screen` links their TypeScript packages from checkouts next to this repo, as `../nsh-query` and `../nsh-form` or as `../query` and `../form`:
   ```
   parent/
   ├── nsh-starter/   (this repo)

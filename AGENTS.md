@@ -21,7 +21,6 @@ src/
 tests/          <screen>.rs for every screen folder, shell.rs, architecture.rs; TSX suites in smoke/, vision/, trace/
 docs/recipes/   step lists for the common changes
 i18n/  themes/  assets/  packages/remote-screen/  scripts/
-vendor/         nsh-query, nsh-form, nsh-secure-storage and nsh-microphone 0.1.0, and nsh-oauth2 0.2.0, on NSH 0.9.0, until their 0.9 releases
 ```
 
 Read in this order: `src/lib.rs`, `src/routes.rs`, `src/pages/mod.rs`, then the folder of the screen you are changing. [docs/architecture.md](docs/architecture.md) explains how the pieces work together.

@@ -3,13 +3,11 @@ use std::io::Cursor;
 use rust_i18n::t;
 
 use symphonia::core::{
-    audio::SampleBuffer,
-    codecs::{CODEC_TYPE_NULL, DecoderOptions},
+    codecs::audio::AudioDecoderOptions,
     errors::Error,
-    formats::FormatOptions,
+    formats::{FormatOptions, TrackType, probe::Hint},
     io::MediaSourceStream,
     meta::MetadataOptions,
-    probe::Hint,
 };
 
 pub const MAX_SECONDS: u32 = 600;
@@ -57,33 +55,38 @@ pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, DecodeError> {
         hint.with_extension(&ext.to_ascii_lowercase());
     }
     let stream = MediaSourceStream::new(Box::new(Cursor::new(bytes)), Default::default());
-    let probed = symphonia::default::get_probe()
-        .format(
+    let mut format = symphonia::default::get_probe()
+        .probe(
             &hint,
             stream,
-            &FormatOptions::default(),
-            &MetadataOptions::default(),
+            FormatOptions::default(),
+            MetadataOptions::default(),
         )
         .map_err(|_| DecodeError::NotAudio)?;
-    let mut format = probed.format;
     let track = format
-        .tracks()
-        .iter()
-        .find(|t| t.codec_params.codec != CODEC_TYPE_NULL)
+        .default_track(TrackType::Audio)
         .ok_or(DecodeError::NoTrack)?;
-    let (track_id, mut rate) = (track.id, track.codec_params.sample_rate.unwrap_or(0));
+    let track_id = track.id;
+    let params = track
+        .codec_params
+        .as_ref()
+        .and_then(|params| params.audio())
+        .ok_or(DecodeError::NoTrack)?;
+    let mut rate = params.sample_rate.unwrap_or(0);
     let mut decoder = symphonia::default::get_codecs()
-        .make(&track.codec_params, &DecoderOptions::default())
+        .make_audio_decoder(params, &AudioDecoderOptions::default())
         .map_err(|e| DecodeError::Codec(e.to_string()))?;
     let (mut samples, mut channels) = (Vec::new(), 1);
+    let mut interleaved = Vec::<f32>::new();
     loop {
         let packet = match format.next_packet() {
-            Ok(packet) => packet,
+            Ok(Some(packet)) => packet,
+            Ok(None) => break,
             Err(Error::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => break,
             Err(Error::ResetRequired) => break,
             Err(e) => return Err(DecodeError::Stopped(e.to_string())),
         };
-        if packet.track_id() != track_id {
+        if packet.track_id != track_id {
             continue;
         }
         let buffer = match decoder.decode(&packet) {
@@ -91,14 +94,11 @@ pub fn decode(name: &str, bytes: Vec<u8>) -> Result<Decoded, DecodeError> {
             Err(Error::DecodeError(_)) => continue,
             Err(e) => return Err(DecodeError::Stopped(e.to_string())),
         };
-        let spec = *buffer.spec();
-        rate = spec.rate;
-        channels = spec.channels.count().max(1);
-        let mut interleaved = SampleBuffer::<f32>::new(buffer.capacity() as u64, spec);
-        interleaved.copy_interleaved_ref(buffer);
+        rate = buffer.spec().rate();
+        channels = buffer.spec().channels().count().max(1);
+        buffer.copy_to_vec_interleaved(&mut interleaved);
         samples.extend(
             interleaved
-                .samples()
                 .chunks(channels)
                 .map(|frame| frame.iter().sum::<f32>() / channels as f32),
         );

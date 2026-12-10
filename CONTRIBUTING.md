@@ -6,7 +6,7 @@ Follow [README.md](README.md) — nsh 0.9.0, the Rust targets, Xcode and the And
 
 ### Sibling libraries
 
-`packages/remote-screen` imports `nsh-query` and `nsh-form` through `node_modules` symlinks to checkouts next to this repo. Either layout works: `../nsh-query` and `../nsh-form`, or the org layout without the prefix, `../query` and `../form`. Each checkout must hold `packages/nsh-query` or `packages/nsh-form`.
+`packages/remote-screen` imports `nsh-query` and `nsh-form` through `node_modules` symlinks to checkouts next to this repo. Either layout works: `../nsh-query` and `../nsh-form`, or the org layout without the prefix, `../query` and `../form`. Each checkout must be at its 0.2.0 layout or later (TypeScript in `tsx/`), with its npm dependencies installed (`bun install` in it).
 
 `scripts/link-siblings.sh` makes the links (safe to rerun) and exits with a message naming the missing path when neither layout exists; `just test-tsx` and `just smoke` run it first. Without a sibling, `tests/remote_screen.rs` skips its signing test and prints the missing path instead of failing, but `nsh check` in `packages/remote-screen` still needs them.
 

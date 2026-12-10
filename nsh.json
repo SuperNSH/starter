@@ -54,6 +54,6 @@
       "version": "^0.9.0",
       "features": ["speech"]
     },
-    "nsh-oauth2": { "path": "vendor/nsh-oauth2" }
+    "nsh-oauth2": { "version": "^0.3.0" }
   }
 }

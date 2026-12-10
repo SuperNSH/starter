@@ -117,20 +117,27 @@ impl Drop for Sampler {
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 fn sample_until(out: &Mutex<Vec<Sample>>, stop: &AtomicBool) {
     use sysinfo::{Networks, System};
-    let mut system = System::new();
-    let mut networks = Networks::new_with_refreshed_list();
+    let Ok(mut system) = System::new() else {
+        return;
+    };
+    let mut networks = Networks::new_with_refreshed_list().ok();
     system.refresh_cpu_usage();
     let mut last = Instant::now();
     while !stop.load(Ordering::Relaxed) {
         std::thread::sleep(INTERVAL);
         system.refresh_cpu_usage();
         system.refresh_memory();
-        networks.refresh(true);
+        if let Some(networks) = &mut networks {
+            networks.refresh(true);
+        }
         let seconds = last.elapsed().as_secs_f64();
         last = Instant::now();
-        let (down, up) = networks.values().fold((0, 0), |(down, up), data| {
-            (down + data.received(), up + data.transmitted())
-        });
+        let (down, up) = networks
+            .iter()
+            .flat_map(|networks| networks.values())
+            .fold((0, 0), |(down, up), data| {
+                (down + data.received(), up + data.transmitted())
+            });
         let sample = Sample {
             cpu: f64::from(system.global_cpu_usage()),
             memory: percent(system.used_memory(), system.total_memory()),

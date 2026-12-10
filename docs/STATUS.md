@@ -26,8 +26,7 @@ Closed the gaps the first pass left: live multiuser (`tools/collab-server`, nati
 - Looked at on macOS (dark, 1280): all 13 new screens from `nsh test --target macos tests/smoke/pages.test.tsx` (`docs/evidence/shell/smoke/`). Fixed from them: the System battery bar and the gallery's upload bar (a fraction given to a percentage control), the Analytics legend running past its card, the infinite canvas opening on empty space (home zoom 64 %, closer clusters).
 - Found by the smoke run and fixed: the Audio page wrote a signal after unmount, and cancelled another page's recording through the shared recorder.
 - Not verified: light mode and phone widths of the new screens; iOS, Android, Windows, Linux and web on screen; a real microphone, Keychain write, tray, global shortcut, second-instance launch and window-bounds restore on a device (each is covered headless only, or by unit tests); 20k-note frame times.
-- `nsh-secure-storage` and `nsh-microphone` 0.1.0 on crates.io require NSH 0.6, so their sources are vendored on NSH 0.9.0, as nsh-query and nsh-form are.
-- `nsh-oauth2` 0.2.0 on crates.io requires NSH 0.8, so its source (native-shell/nsh-oauth2 `2ae5631`) is vendored on NSH 0.9.0 until upstream releases for 0.9.
+- The libraries were vendored until 2026-12-10; `nsh-query`, `nsh-form`, `nsh-secure-storage` and `nsh-microphone` 0.2.0 and `nsh-oauth2` 0.3.0 now come from crates.io on NSH 0.9.
 
 ## NSH 0.7.1 (2026-11-25)
 
