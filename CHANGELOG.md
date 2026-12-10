@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 
 - Motion shows a shared element (NSH 0.9's `shared_element`): a card that opens from its own frame.
