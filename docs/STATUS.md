@@ -8,7 +8,7 @@ is unverified. Every area updates its own section as it lands work.
 
 Closed the gaps the first pass left: live multiuser (`tools/collab-server`, native and browser WebSocket), real audio in Music and the Audio clip player, JPEG and the phone layout in the image editor, real system values (`src/native/system/`, including Bluetooth, Focus and brightness on macOS), the notch floater, click-through and always-on-top windows, a click-through desktop clock.
 
-- NSH 0.8.0: `Cargo.toml` pins `nsh-core`, `nsh-base` and `nsh-engine` at 0.8.0, and `.github/workflows/ci.yml` sets `NSH_VERSION: v0.8.0`. The sections below were measured on the versions they name.
+- NSH 0.9.0 (since 2026-12-09; this pass ran on 0.8.0): `Cargo.toml` pins `nsh-core`, `nsh-base` and `nsh-engine` at 0.9.0, and `.github/workflows/ci.yml` sets `NSH_VERSION: v0.9.0`. The sections below were measured on the versions they name.
 - Evidence: `docs/evidence` is 131M (`du -sh docs/evidence` at 4036af6; this includes untracked smoke PNGs under `docs/evidence/shell/smoke/`) and has 1003 tracked files (`git ls-files docs/evidence | wc -l`).
 - Gates: not run for this docs update (no test or build was run). Static count at 4036af6: 742 `#[test]` functions, 3 ignored (`grep -rn "#\[test\]" tests src | wc -l`, `grep -rn "#\[ignore" tests src | wc -l`). The last measured run (fmt, clippy, `cargo test`, `nsh check`, `nsh build`, the smoke suites, remote-screen) is not recorded here, so its pass counts are not repeated.
 - End to end: the native engines and headless Chrome (`tests/vision/multiuser_live.test.tsx`) synced through the real collab server.
