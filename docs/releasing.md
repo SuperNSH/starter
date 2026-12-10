@@ -110,7 +110,7 @@ Every file is named `<name>-<version>-<platform>.<ext>`, the scheme `nsh update-
 
 The `publish` job creates the release as a draft, uploads every file, and publishes it last, so no app reads a `latest.json` whose archives are not there yet. A re-run uploads over the files of the existing release.
 
-`nsh package` 0.8.0 has no `.deb` or `.rpm` output, so the release has none. A Flatpak needs `flatpak-builder` and the Flathub runtimes: `just package-linux flatpak` writes the manifest, and the bundle where `flatpak-builder` is installed, but the release does not build it. `just package-windows msix` makes a Microsoft Store package; the release does not.
+NSH 0.9's `nsh package` can write a `.deb` and an `.rpm` (`--format deb`, `--format rpm`); the release does not build them. A Flatpak needs `flatpak-builder` and the Flathub runtimes: `just package-linux flatpak` writes the manifest, and the bundle where `flatpak-builder` is installed, but the release does not build it. `just package-windows msix` makes a Microsoft Store package; the release does not.
 
 ### Secrets
 
@@ -162,6 +162,6 @@ The worker handles only its own origin: a site packaged with `--asset-url` for a
 
 ### Known gaps
 
-- `release.yml`, `pr-builds.yml` and `cache-cleanup.yml` have not run on GitHub yet. They pass actionlint 1.7.12 with shellcheck. Locally on macOS, `just package-macos`, `just notices`, the PWA script on a packaged site and `tools/ci/delete-pr-caches.sh` in dry-run mode were run.
-- Web packaging needs the app to supply getrandom's custom entropy hook: NSH 0.8.0's web build selects that backend but provides the hook only in `nsh-js`, which a Rust-only app does not link. `src/native/entropy.rs` provides it from Web Crypto, and `.cargo/config.toml` selects the same backend for plain cargo wasm builds; do not turn on getrandom's `wasm_js` feature, which does not compile alongside it.
+- Web packaging needs the app to supply getrandom's custom entropy hook: NSH 0.8.0's web build selects that backend but provides the hook only in `nsh-js`, which a Rust-only app does not link. `src/native/entropy.rs` provides it from Web Crypto, and `.cargo/config.toml` selects the same backend for plain cargo wasm builds; getrandom's `wasm_js` feature, which `ahash` turns on, compiles beside it only from 0.4.4, the floor in `Cargo.toml`.
+- `Cargo.toml` has no `[profile.release]` on purpose: `nsh package` builds in its own workspace with its own profiles (fat LTO, one codegen unit, stripped; `opt-level = "z"` on the web) and never reads it, so one here would only slow a plain `cargo build --release`.
 - The appimagetool, Inno Setup and Chocolatey steps download tools in CI. On a Windows on Arm image without Chocolatey, the release has the arm64 zip but no arm64 installer.
