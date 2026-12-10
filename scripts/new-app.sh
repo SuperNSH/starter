@@ -30,7 +30,7 @@ done
 rm -rf src/showcase packages assets/canvas tests/vision tests/trace tests/fixtures docs/evidence \
     docs/upstream-drafts .zcode .github tools
 rm -f i18n/{canvas,errors,gallery-1,gallery-2,overlays,system}.{en,zh-CN}.yml tests/i18n_*.rs
-rm -f nsh.lock tests/showcase.rs tests/shell_showcase.rs \
+rm -f tests/showcase.rs tests/shell_showcase.rs \
     tests/smoke/controls.test.tsx \
     docs/STATUS.md docs/PROMPT.md docs/coverage.md docs/gpui-starter-parity.md \
     docs/nsh-0.5.0-migration.md docs/upstream-issues.md CHANGELOG.md \
@@ -62,12 +62,17 @@ def edit(path, steps):
     write(path, text)
 
 edit("src/lib.rs", [("text", "#[forbid(unsafe_code)]\npub mod showcase;\n", "")])
-# Dictation is a demo: its module and grant go with it.
-edit("Cargo.toml", [("re", r"^nsh-extra = [^\n]*\n", "")])
+# Dictation, the audio clip and the JPEG editor are demos: their libraries go with them.
+edit("Cargo.toml", [
+    ("re", r"^nsh-extra = [^\n]*\n", ""),
+    ("re", r"^symphonia = [^\n]*\n", ""),
+    ("re", r"^zune-jpeg = [^\n]*\n", ""),
+])
 edit("nsh.json", [
     ("text", "    \"speech\": true,\n", ""),
-    ("re", r",\n  \"dependencies\": \{.*?\n  \}\n\}", "\n}"),
+    ("re", r"    \"nsh-extra\": \{.*?\n    \},\n", ""),
 ])
+edit("nsh.lock", [("re", r"    \{\n      \"name\": \"nsh-extra\",.*?\n    \},\n", "")])
 edit("src/routes.rs", [
     ("text", "\nuse crate::showcase;\n", "\n"),
     ("text", "    Showcase(showcase::Route),\n", ""),
