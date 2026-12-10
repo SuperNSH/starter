@@ -62,7 +62,6 @@ def edit(path, steps):
     write(path, text)
 
 edit("src/lib.rs", [("text", "#[forbid(unsafe_code)]\npub mod showcase;\n", "")])
-# Dictation, the audio clip and the JPEG editor are demos: their libraries go with them.
 edit("Cargo.toml", [
     ("re", r"^nsh-extra = [^\n]*\n", ""),
     ("re", r"^symphonia = [^\n]*\n", ""),

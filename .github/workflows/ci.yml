@@ -16,7 +16,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
-  # Debug info fills the macOS runner's disk and swells every cache.
+  # why: debug info fills the macOS runner's disk.
   CARGO_PROFILE_DEV_DEBUG: "0"
   LINUX_PACKAGES: dbus dbus-user-session libgtk-4-dev libwebkitgtk-6.0-dev libasound2-dev clang llvm
 
@@ -41,7 +41,6 @@ jobs:
             echo "$manifest: id $id"
           done
 
-  # Kache comes after the installs in every job: a job they fail would save an empty cache for good.
   rust:
     name: rust (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -83,6 +82,7 @@ jobs:
         run: |
           irm https://nsh.dev/install.ps1 | iex
           "$env:LOCALAPPDATA\nsh\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      # why: kache saves even when a job fails, and GitHub never replaces a saved key, so it starts after the installs.
       - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
           version: v2.5.1
@@ -105,7 +105,6 @@ jobs:
       - name: New app gate (scripts/new-app.sh)
         shell: bash
         env:
-          # The new app's dependencies are the ones already built here.
           CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
           scripts/new-app.sh "$RUNNER_TEMP/acme-notes" acme-notes com.acme.notes
@@ -319,7 +318,7 @@ jobs:
           cache-dir: ${{ runner.temp }}/kache
           manifest-key: demo-${{ matrix.name }}
           cache-key-prefix: kache-demo-${{ matrix.name }}
-          # Nine demo caches fill GitHub's 10 GB and evict the gates'.
+          # why: nine demo caches fill GitHub's 10 GB cap and evict the other jobs' caches.
           save-cache: false
           pr-comment: false
       - name: Package

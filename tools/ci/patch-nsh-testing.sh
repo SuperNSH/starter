@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# nsh-testing 0.9.0 on crates.io does not compile for wasm32: NSH's next commit
-# (longbridge/nsh 24aaed6) drops one cfg line. Delete this script with NSH 0.9.1.
+# why: nsh-testing 0.9.0 on crates.io does not compile for wasm32; longbridge/nsh 24aaed6 drops the line at fault.
 set -euo pipefail
 
 version=0.9.0

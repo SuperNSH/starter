@@ -101,7 +101,6 @@ pub fn ToastHost(_props: ToastHostProps) -> impl IntoElement {
             sync();
         });
     });
-    // Tick only while a toast is up: an idle app must not wake.
     let up = computed(move || shown.with(|rows| !rows.is_empty()));
     effect(move || {
         if up.get() {
