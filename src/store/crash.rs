@@ -70,9 +70,10 @@ fn set_upload(change: impl FnOnce(&mut Upload)) {
 }
 
 pub fn upload_at_launch() {
-    let endpoint = config::peek().crash_report_endpoint;
-    let waiting = data_dir().is_some_and(|dir| !crash_report::pending(&dir).is_empty());
-    if !endpoint.is_empty() && waiting {
+    if config::peek().crash_report_endpoint.is_empty() {
+        return;
+    }
+    if data_dir().is_some_and(|dir| !crash_report::pending(&dir).is_empty()) {
         upload();
     }
 }

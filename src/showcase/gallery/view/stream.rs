@@ -77,10 +77,10 @@ pub(super) fn stream_section() -> impl IntoElement {
     let fade = signal(true);
     let total = SAMPLE.chars().count();
     effect(move || {
+        if !streaming.get() {
+            return;
+        }
         set_interval(Duration::from_millis(50), move || {
-            if !streaming.get_untracked() {
-                return;
-            }
             let next = (shown.get_untracked() + chunk_len(chunk.get_untracked())).min(total);
             batch(|| {
                 shown.set(next);

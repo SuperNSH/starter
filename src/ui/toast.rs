@@ -1,11 +1,14 @@
 use std::{rc::Rc, time::Duration};
 
 use nsh_base::{
-    Anchor, ToastManager, ToastMotion, ToastOptions, ToastStackState, theme, toast, toast_stack,
+    Anchor, ToastManager, ToastMotion, ToastOptions, ToastStackState, ToastTransitionStatus, theme,
+    toast, toast_stack,
 };
 use nsh_core::{prelude::*, time::now};
 
 use super::button::{ButtonSize, ButtonVariant, button_with};
+
+const TICK: Duration = Duration::from_millis(50);
 
 #[derive(Clone)]
 pub struct ToastAction {
@@ -66,7 +69,7 @@ pub struct ToastHostProps {}
 #[component]
 pub fn ToastHost(_props: ToastHostProps) -> impl IntoElement {
     let manager = stored(ToastManager::<u64, ToastItem>::new(ToastMotion::sonner()));
-    let shown = signal(Vec::new());
+    let shown = signal(Vec::<(u64, ToastItem, ToastTransitionStatus)>::new());
     let state = ToastStackState::new();
     let next_id = global::<NextId>();
     let sync = move || {
@@ -76,9 +79,12 @@ pub fn ToastHost(_props: ToastHostProps) -> impl IntoElement {
                 .collect::<Vec<_>>()
         }))
     };
-    set_interval(Duration::from_millis(50), move || {
+    effect(move || {
         let drained = queue().with(|q| q.0.clone());
-        if !drained.is_empty() {
+        if drained.is_empty() {
+            return;
+        }
+        untracked(|| {
             queue().set(Pending::default());
             for message in drained {
                 next_id.update(|n| n.0 += 1);
@@ -93,9 +99,17 @@ pub fn ToastHost(_props: ToastHostProps) -> impl IntoElement {
                 });
             }
             sync();
-        }
-        if manager.with(|m| m.advance(now(), state.is_expanded()).changed) {
-            sync();
+        });
+    });
+    // Tick only while a toast is up: an idle app must not wake.
+    let up = computed(move || shown.with(|rows| !rows.is_empty()));
+    effect(move || {
+        if up.get() {
+            set_interval(TICK, move || {
+                if manager.with(|m| m.advance(now(), state.is_expanded()).changed) {
+                    sync();
+                }
+            });
         }
     });
     toast_stack()

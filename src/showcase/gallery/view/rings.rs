@@ -100,13 +100,16 @@ fn labeled(caption: impl IntoReactive<SharedString>, mark: impl IntoElement) -> 
 pub(super) fn rings_section() -> impl IntoElement {
     let analysis = signal(0.0_f32);
     let installing = signal(None::<f32>);
+    let busy = computed(move || installing.with(Option::is_some));
     effect(move || {
-        set_interval(Duration::from_millis(250), move || {
-            if let Some(at) = installing.get_untracked() {
-                let next = at + 10.0;
-                installing.set((next < 100.0).then_some(next));
-            }
-        });
+        if busy.get() {
+            set_interval(Duration::from_millis(250), move || {
+                if let Some(at) = installing.get_untracked() {
+                    let next = at + 10.0;
+                    installing.set((next < 100.0).then_some(next));
+                }
+            });
+        }
     });
     let presets = [0.0, 25.0, 50.0, 75.0, 100.0];
     layout::section(

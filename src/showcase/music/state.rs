@@ -28,9 +28,12 @@ impl Music {
     pub fn new() -> Self {
         let player = signal(Player::default());
         output::attach(player);
-        set_interval(TICK, move || {
-            if player.with_untracked(Player::playing) {
-                player.update(|p| p.tick(TICK.as_millis() as u64));
+        let playing = computed(move || player.with(Player::playing));
+        effect(move || {
+            if playing.get() {
+                set_interval(TICK, move || {
+                    player.update(|p| p.tick(TICK.as_millis() as u64));
+                });
             }
         });
         let playlist = STARTER_PLAYLIST

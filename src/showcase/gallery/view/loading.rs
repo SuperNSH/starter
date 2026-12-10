@@ -122,8 +122,8 @@ pub(super) fn loading_section() -> impl IntoElement {
     let loaded = signal(false);
     let reports = signal(0_u32);
     effect(move || {
-        set_interval(Duration::from_millis(200), move || {
-            if uploading.get_untracked() {
+        if uploading.get() {
+            set_interval(Duration::from_millis(200), move || {
                 let next = (upload.get_untracked() + 0.1).min(1.0);
                 batch(|| {
                     upload.set(next);
@@ -131,8 +131,8 @@ pub(super) fn loading_section() -> impl IntoElement {
                         uploading.set(false);
                     }
                 });
-            }
-        });
+            });
+        }
     });
     let save = move || {
         saving.set(true);

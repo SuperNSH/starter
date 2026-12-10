@@ -38,9 +38,14 @@ pub(crate) fn ToastsArea() -> impl IntoElement {
         shown.set(rows);
         queue.set(titles);
     };
-    set_interval(TICK, move || {
-        if manager.with(|m| m.advance(now(), stack_state.is_expanded()).changed) {
-            sync();
+    let up = computed(move || shown.with(|rows| !rows.is_empty()));
+    effect(move || {
+        if up.get() {
+            set_interval(TICK, move || {
+                if manager.with(|m| m.advance(now(), stack_state.is_expanded()).changed) {
+                    sync();
+                }
+            });
         }
     });
     let next_id = stored(1_u64);

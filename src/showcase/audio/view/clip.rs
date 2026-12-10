@@ -150,9 +150,10 @@ pub fn ClipPlayer() -> impl IntoElement {
             }
         });
     };
-    set_interval(TICK, move || {
-        if t.with_untracked(|t| t.playing) {
-            t.update(|t| t.advance(TICK.as_secs_f64()));
+    let playing = computed(move || t.with(|t| t.playing));
+    effect(move || {
+        if playing.get() {
+            set_interval(TICK, move || t.update(|t| t.advance(TICK.as_secs_f64())));
         }
     });
     let (width, ov_width) = (signal(0.0_f32), signal(0.0_f32));

@@ -75,15 +75,18 @@ fn shimmer(line: Sweep, once: bool, replays: Signal<u32>) -> impl IntoElement {
         replays.get();
         progress.set(0.0);
     });
+    let sweeping = computed(move || !once || progress.get() < 1.0);
     effect(move || {
-        set_interval(TICK, move || {
-            let at = progress.get_untracked();
-            match (at + step >= 1.0, once) {
-                (true, true) => progress.set(1.0),
-                (true, false) => progress.set(0.0),
-                (false, _) => progress.set(at + step),
-            }
-        });
+        if sweeping.get() {
+            set_interval(TICK, move || {
+                let at = progress.get_untracked();
+                match (at + step >= 1.0, once) {
+                    (true, true) => progress.set(1.0),
+                    (true, false) => progress.set(0.0),
+                    (false, _) => progress.set(at + step),
+                }
+            });
+        }
     });
     shimmer_text(line, progress)
 }
