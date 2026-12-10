@@ -288,7 +288,8 @@ fn crash_reports_across_launches() {
     assert!(crash_report::pending(&dir).is_empty());
     let posted = sent_to("https://crash.test/ok");
     assert!(posted[0].1.contains(&report.id), "{posted:?}");
-    std::fs::remove_dir_all(&dir).unwrap();
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
