@@ -41,6 +41,7 @@ jobs:
             echo "$manifest: id $id"
           done
 
+  # Kache comes after the installs in every job: a job they fail would save an empty cache for good.
   rust:
     name: rust (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -58,14 +59,6 @@ jobs:
         with:
           toolchain: stable
           components: clippy
-      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
-        with:
-          version: v2.5.1
-          cache-dir: ${{ runner.temp }}/kache
-          manifest-key: rust-${{ matrix.os }}
-          cache-key-prefix: kache-rust-${{ matrix.os }}
-          save-cache: ${{ github.ref == 'refs/heads/master' }}
-          pr-comment: false
       - name: Free disk space
         if: runner.os == 'Linux'
         run: |
@@ -90,6 +83,14 @@ jobs:
         run: |
           irm https://nsh.dev/install.ps1 | iex
           "$env:LOCALAPPDATA\nsh\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
+        with:
+          version: v2.5.1
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: rust-${{ matrix.os }}
+          cache-key-prefix: kache-rust-${{ matrix.os }}
+          save-cache: ${{ github.ref == 'refs/heads/master' }}
+          pr-comment: false
       - name: Clippy (the just check gate)
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Test (the just test gate)
@@ -170,14 +171,6 @@ jobs:
         with:
           toolchain: stable
           components: clippy
-      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
-        with:
-          version: v2.5.1
-          cache-dir: ${{ runner.temp }}/kache
-          manifest-key: typescript
-          cache-key-prefix: kache-typescript
-          save-cache: ${{ github.ref == 'refs/heads/master' }}
-          pr-comment: false
       - name: Install Linux packages
         run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
       - name: Install NSH
@@ -187,6 +180,14 @@ jobs:
           curl -fsSL https://nsh.dev/install.sh | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
+        with:
+          version: v2.5.1
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: typescript
+          cache-key-prefix: kache-typescript
+          save-cache: ${{ github.ref == 'refs/heads/master' }}
+          pr-comment: false
       - name: Link the sibling TSX packages into the remote-screen package
         run: |
           parent="$(cd .. && pwd)"
@@ -234,14 +235,6 @@ jobs:
         with:
           toolchain: stable
           targets: ${{ matrix.target == 'web' && 'wasm32-unknown-unknown' || '' }}
-      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
-        with:
-          version: v2.5.1
-          cache-dir: ${{ runner.temp }}/kache
-          manifest-key: smoke-${{ matrix.target }}
-          cache-key-prefix: kache-smoke-${{ matrix.target }}
-          save-cache: ${{ github.ref == 'refs/heads/master' }}
-          pr-comment: false
       - name: Install the wasm-bindgen CLI that NSH's web runtime needs
         if: matrix.target == 'web'
         uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
@@ -257,6 +250,14 @@ jobs:
           curl -fsSL https://nsh.dev/install.sh | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
+        with:
+          version: v2.5.1
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: smoke-${{ matrix.target }}
+          cache-key-prefix: kache-smoke-${{ matrix.target }}
+          save-cache: ${{ github.ref == 'refs/heads/master' }}
+          pr-comment: false
       - name: Let nsh-testing 0.9.0 compile for the web (docs/upstream-issues.md)
         if: matrix.target == 'web'
         run: tools/ci/patch-nsh-testing.sh
@@ -288,15 +289,6 @@ jobs:
         with:
           toolchain: stable
           targets: ${{ matrix.target == 'android' && 'aarch64-linux-android' || matrix.target == 'web' && 'wasm32-unknown-unknown' || matrix.target == 'ios-simulator' && 'aarch64-apple-ios-sim' || '' }}
-      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
-        with:
-          version: v2.5.1
-          cache-dir: ${{ runner.temp }}/kache
-          manifest-key: demo-${{ matrix.name }}
-          cache-key-prefix: kache-demo-${{ matrix.name }}
-          # Nine demo caches fill GitHub's 10 GB and evict the gates'.
-          save-cache: false
-          pr-comment: false
       - name: Install the wasm-bindgen CLI that NSH's web runtime needs
         if: matrix.target == 'web'
         uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
@@ -321,6 +313,15 @@ jobs:
         run: |
           irm https://nsh.dev/install.ps1 | iex
           "$env:LOCALAPPDATA\nsh\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
+        with:
+          version: v2.5.1
+          cache-dir: ${{ runner.temp }}/kache
+          manifest-key: demo-${{ matrix.name }}
+          cache-key-prefix: kache-demo-${{ matrix.name }}
+          # Nine demo caches fill GitHub's 10 GB and evict the gates'.
+          save-cache: false
+          pr-comment: false
       - name: Package
         shell: bash
         run: |
