@@ -10,13 +10,13 @@ for name in nsh-query nsh-form; do
     short=${name#nsh-}
     target=""
     for dir in "$name" "$short"; do
-        if [ -d "$root/../$dir/packages/$name" ]; then
-            target="../../../../$dir/packages/$name"
+        if [ -f "$root/../$dir/tsx/index.ts" ]; then
+            target="../../../../$dir"
             break
         fi
     done
     if [ -z "$target" ]; then
-        echo "link-siblings: no checkout of $name next to $root (expected ../$name or ../$short with packages/$name inside)" >&2
+        echo "link-siblings: no checkout of $name next to $root (expected ../$name or ../$short with tsx/index.ts inside)" >&2
         exit 1
     fi
     link="$modules/$name"

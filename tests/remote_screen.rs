@@ -78,8 +78,8 @@ fn the_signed_package_verifies_runs_and_then_refuses_after_revocation() {
         ];
         let Some(target) = siblings
             .iter()
-            .map(|dir| format!("../../../../{dir}/packages/{name}"))
-            .find(|target| modules.join(target).is_dir())
+            .map(|dir| format!("../../../../{dir}"))
+            .find(|target| modules.join(target).join("tsx/index.ts").is_file())
         else {
             eprintln!(
                 "skipped: no sibling checkout of {name} next to the repo (../{name} or ../{}); run scripts/link-siblings.sh after cloning one",

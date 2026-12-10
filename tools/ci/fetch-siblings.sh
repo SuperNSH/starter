@@ -13,9 +13,9 @@ fetch() {
   echo "$name at $(git -C "$dir" rev-parse --short HEAD)"
 }
 
-fetch nsh-query SuperNSH/query 1088fddd053cb10d71e9978a3c6704420f8ed970
-fetch nsh-form SuperNSH/form 7b26c60f365d7a3892cd47abea9ecb7aad1f3ac2
+fetch nsh-query SuperNSH/query 290c2825eb348f62edfa71b9ad1cfc1cdc5036b8
+fetch nsh-form SuperNSH/form b5a776f251e6644e82c48c2f05add85a865e21af
 
 for name in nsh-query nsh-form; do
-  (cd "$parent/$name/packages/$name" && npm install --omit=dev --no-package-lock --no-audit --no-fund)
+  (cd "$parent/$name" && npm install --omit=dev --no-package-lock --no-audit --no-fund)
 done
