@@ -8,6 +8,10 @@ Format: one row per issue — what breaks, how to reproduce it, the workaround t
 
 None in `nsh-query` or `nsh-form`. NSH's own sharp edges are under the version headings below.
 
+## NSH 0.9.0
+
+- **`nsh test --target web` does not compile.** `nsh-testing` 0.9.0 on crates.io marks `Screen::chain` (`src/screen.rs:3128`) `cfg(not(target_arch = "wasm32"))` and calls it on every target, so a Rust app's web tests stop at E0599. NSH's next commit (24aaed6, the v0.9.0 tag) removes the line but is not on crates.io. CI's web smoke job applies that one line to a checksummed copy (`tools/ci/patch-nsh-testing.sh`); on a machine without it the command still fails. Delete the script with NSH 0.9.1. Open.
+
 ## NSH 0.4.0
 
 Re-checked against the 0.5.0 sources after that move (2026-11-11); not re-run on a device since. The three entries still marked Open are unverified on 0.5.0 and 0.6.0, not confirmed.

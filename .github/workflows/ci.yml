@@ -16,6 +16,8 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
+  # Debug info fills the macOS runner's disk and swells every cache.
+  CARGO_PROFILE_DEV_DEBUG: "0"
   LINUX_PACKAGES: dbus dbus-user-session libgtk-4-dev libwebkitgtk-6.0-dev libasound2-dev clang llvm
 
 jobs:
@@ -24,10 +26,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Fetch the sibling libraries
-        shell: bash
-        run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           components: rustfmt
@@ -50,21 +49,18 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-    env:
-      # Debug info from this job's two full builds fills the macOS runner's disk.
-      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch the sibling libraries
         shell: bash
         run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           components: clippy
-      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
-          version: v2.1.1
+          version: v2.5.1
           cache-dir: ${{ runner.temp }}/kache
           manifest-key: rust-${{ matrix.os }}
           cache-key-prefix: kache-rust-${{ matrix.os }}
@@ -107,6 +103,9 @@ jobs:
           cargo test --locked
       - name: New app gate (scripts/new-app.sh)
         shell: bash
+        env:
+          # The new app's dependencies are the ones already built here.
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
           scripts/new-app.sh "$RUNNER_TEMP/acme-notes" acme-notes com.acme.notes
           cd "$RUNNER_TEMP/acme-notes"
@@ -114,8 +113,8 @@ jobs:
             echo "the new app still refers to the showcase"
             exit 1
           fi
-          if grep -q tungstenite Cargo.toml; then
-            echo "the new app still depends on tungstenite"
+          if grep -E 'tungstenite|symphonia|zune-jpeg' Cargo.toml; then
+            echo "the new app still depends on a demo's library"
             exit 1
           fi
           cargo fmt --all -- --check
@@ -136,17 +135,14 @@ jobs:
           - { os: ubuntu-latest, target: wasm32-unknown-unknown }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Fetch the sibling libraries
-        shell: bash
-        run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           components: clippy
           targets: ${{ matrix.target }}
-      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
-          version: v2.1.1
+          version: v2.5.1
           cache-dir: ${{ runner.temp }}/kache
           manifest-key: check-${{ matrix.target }}
           cache-key-prefix: kache-check-${{ matrix.target }}
@@ -170,13 +166,13 @@ jobs:
       - name: Fetch the sibling libraries
         shell: bash
         run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           components: clippy
-      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
-          version: v2.1.1
+          version: v2.5.1
           cache-dir: ${{ runner.temp }}/kache
           manifest-key: typescript
           cache-key-prefix: kache-typescript
@@ -195,8 +191,8 @@ jobs:
         run: |
           parent="$(cd .. && pwd)"
           mkdir -p packages/remote-screen/node_modules
-          ln -s "$parent/nsh-query/packages/nsh-query" packages/remote-screen/node_modules/nsh-query
-          ln -s "$parent/nsh-form/packages/nsh-form" packages/remote-screen/node_modules/nsh-form
+          ln -s "$parent/nsh-query" packages/remote-screen/node_modules/nsh-query
+          ln -s "$parent/nsh-form" packages/remote-screen/node_modules/nsh-form
       - name: Root app, check and build without warnings, then test
         shell: bash
         run: |
@@ -234,16 +230,13 @@ jobs:
           - { os: macos-latest, target: macos }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Fetch the sibling libraries
-        shell: bash
-        run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           targets: ${{ matrix.target == 'web' && 'wasm32-unknown-unknown' || '' }}
-      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
-          version: v2.1.1
+          version: v2.5.1
           cache-dir: ${{ runner.temp }}/kache
           manifest-key: smoke-${{ matrix.target }}
           cache-key-prefix: kache-smoke-${{ matrix.target }}
@@ -251,7 +244,7 @@ jobs:
           pr-comment: false
       - name: Install the wasm-bindgen CLI that NSH's web runtime needs
         if: matrix.target == 'web'
-        uses: taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
         with:
           tool: wasm-bindgen@0.2.129
       - name: Install Linux packages
@@ -264,6 +257,9 @@ jobs:
           curl -fsSL https://nsh.dev/install.sh | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Let nsh-testing 0.9.0 compile for the web (docs/upstream-issues.md)
+        if: matrix.target == 'web'
+        run: tools/ci/patch-nsh-testing.sh
       - name: Every page opens on the ${{ matrix.target }} target
         run: nsh test --target ${{ matrix.target }} tests/smoke/pages.test.tsx
 
@@ -288,24 +284,22 @@ jobs:
           - { os: ubuntu-latest, target: web, name: web }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Fetch the sibling libraries
-        shell: bash
-        run: tools/ci/fetch-siblings.sh
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
           targets: ${{ matrix.target == 'android' && 'aarch64-linux-android' || matrix.target == 'web' && 'wasm32-unknown-unknown' || matrix.target == 'ios-simulator' && 'aarch64-apple-ios-sim' || '' }}
-      - uses: kunobi-ninja/kache-action@ad7317540dcdd71c904f7a60a87b620a0c0e67ed
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
-          version: v2.1.1
+          version: v2.5.1
           cache-dir: ${{ runner.temp }}/kache
           manifest-key: demo-${{ matrix.name }}
           cache-key-prefix: kache-demo-${{ matrix.name }}
-          save-cache: ${{ github.ref == 'refs/heads/master' }}
+          # Nine demo caches fill GitHub's 10 GB and evict the gates'.
+          save-cache: false
           pr-comment: false
       - name: Install the wasm-bindgen CLI that NSH's web runtime needs
         if: matrix.target == 'web'
-        uses: taiki-e/install-action@3a3daafd3b7f23b8f65d9f5ba2db203fb59b79e2
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
         with:
           tool: wasm-bindgen@0.2.129
       - name: Install Linux packages

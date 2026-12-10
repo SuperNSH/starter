@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `nsh-query`, `nsh-form`, `nsh-secure-storage` and `nsh-microphone` 0.2.0 and `nsh-oauth2` 0.3.0 come from crates.io, on NSH 0.9; `vendor/` is gone.
+- Dependencies: argon2 0.6, base64 0.23, sha2 0.11, symphonia 0.6, sysinfo 0.40, tungstenite 0.30 (tokio-tungstenite in `tools/collab-server`), and every lockfile entry at its newest compatible version. The `ahash` pin for the web is gone: getrandom 0.4.4 fixed what it avoided.
+- The toast host, the gallery's and the Overlays page's demos, Music and the audio clip tick only while something moves, so an idle app no longer wakes 20 times a second.
+- A new app (`scripts/new-app.sh`) leaves out `symphonia` and `zune-jpeg`, and keeps `nsh-oauth2` in `nsh.json` and `nsh.lock`.
+- `packages/remote-screen` links the siblings' 0.2.0 layout: `../nsh-query` and `../nsh-form` (or `../query`, `../form`) with `tsx/` inside.
+- CI keeps the gates' build caches instead of the demo builds', and builds without debug info in every job.
+
 ## [1.0.0] - 2026-12-10
 
 ### Changed
