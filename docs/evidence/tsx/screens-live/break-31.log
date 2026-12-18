@@ -1,0 +1,22 @@
+BREAK 31: tests/ai_chat_logic.test.tsx :: tokens_join_back_into_the_text
+source: src/showcase/ai_chat/model.ts
+
+--- diff (applied, then restored)
+-   if (start < text.length) out.push(text.slice(start));
+-   return out;
++   if (start < text.length) out.push(text.slice(start));
++   return out.slice(0, -1);
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › tokens_join_back_into_the_text (0ms)
+    expected "## Reversing a string in Rust\n\nHere is a small, **safe** function. It walks `char`s, so multi-byte text stays intact:\n\n```rust\nfn reverse(input: &str) -> String {\n    input.chars().rev().collect()\n}\n```\n\n- `chars()` yields Unicode scalar values\n- `rev()` flips the iterator\n- `collect()` builds the new " to be "## Reversing a string in Rust\n\nHere is a small, **safe** function. It walks `char`s, so multi-byte text stays intact:\n\n```rust\nfn reverse(input: &str) -> String {\n    input.chars().rev().collect()\n}\n```\n\n- `chars()` yields Unicode scalar values\n- `rev()` flips the iterator\n- `collect()` builds the new `String`"
+    at <anonymous> (tests/ai_chat_logic.test.tsx:15:44)
+✓ Tests/ai_chat_logic.test.tsx › keywords_pick_the_reply_and_attempts_vary_it (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_error_prompt_fails_once_then_recovers (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_unknown_model_is_the_default (0ms)
+✓ Tests/ai_chat_logic.test.tsx › inline_markers_style_their_runs (0ms)
+✓ Tests/ai_chat_logic.test.tsx › a_lone_star_and_snake_case_stay_text (0ms)
+
+--- run summary
+error 14 tests: 13 passed, 1 failed (6.4s)
+restored: true

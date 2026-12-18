@@ -1,0 +1,14 @@
+break 22: expected failing test: a_number_field_steps_with_its_buttons (tests/ui_controls.test.tsx)
+file: src/ui/Number.tsx line 29
+diff:
+- if (own.onChange) own.onChange(e.value);
++ if (own.onChange) own.onChange(null);
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_controls.test.tsx › a_number_field_steps_with_its_buttons (8ms)
+    expected ["Wi-Fi","wifi on","✓","Accept terms","Select all","Pick three","Pick one","0","free","pro","20","One","Two","Bold","mirror ","Choose","▾","none","−","+","age none","‹","1","2","3","…","12","›","page 1","▸","src","·","a.ts","·","b.ts","file src/a.ts","Slide one","Slide two","‹","›","First","▾","Answer one","Second","▾","More","Example","Edit","snap off","Saved","Home"] to contain "age 1"
+    at <anonymous> (tests/ui_controls.test.tsx:94:23)
+    on screen: "Wi-Fi", "wifi on", "✓", "Accept terms", "Select all", "Pick three", "Pick one", "0", "free", "pro", "20", "One", "Two", "Bold", "mirror ", "Choose", "▾", "none", "−", "+", "age none", "‹", "1", "2", "3", "…", "12", "›", "page 1", "▸", "src", "·", "a.ts", "·", "b.ts", "file src/a.ts", "Slide one", "Slide two", "‹", "›", "First", "▾", "Answer one", "Second", "▾", "More", "Example", "Edit", "snap off", "Saved", "Home"
+summary:
+error 17 tests: 16 passed, 1 failed (5.7s)

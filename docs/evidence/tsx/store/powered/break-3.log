@@ -1,0 +1,10 @@
+break 3
+file: src/services/themeImport.ts
+test: ghostty_fixture_parses_its_colours (tests/store/theme_import.test.ts)
+change: "    if (key !== \"palette\") {" -> "    if (key !== \"palette\" && key !== \"background\") {"
+restored byte-identical: true
+nsh exit: 1
+error 1 test: 0 passed, 1 failed (5.6s)
+
+FAILING OUTPUT:
+✗ tests/store/theme_import.test.ts › ghostty_fixture_parses_its_colours (0ms)

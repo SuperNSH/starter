@@ -1,0 +1,18 @@
+break-53: cover depends on randomness
+file: src/showcase/music/covers.ts
+expected to fail: tests/music.test.tsx › a_cover_is_stable_per_id
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- const h = mix(id);
++ const h = mix(id + Math.floor(Math.random() * 1e9));
+
+failing output for the named test:
+✗ tests/music.test.tsx › a_cover_is_stable_per_id (0ms)
+    expected {"from":4,"to":3,"motif":"stripes","angle":0,"cx":0.51,"cy":0.62} to equal {"from":2,"to":3,"motif":"sun","angle":0,"cx":0.32,"cy":0.54}
+    at <anonymous> (tests/music.test.tsx:326:27)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (37.4s)

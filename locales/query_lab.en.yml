@@ -1,0 +1,3 @@
+query_lab.retries.log_failed: "Attempt %{n} failed at %{s} s"
+query_lab.retries.log_ok: "Attempt %{n} succeeded at %{s} s"
+query_lab.retries.result_ok: "Succeeded on attempt %{n}"

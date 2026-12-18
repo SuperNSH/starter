@@ -1,0 +1,18 @@
+break 30: labels are never highlighted (nested Text runs are not separate nodes in the headless tree; see report)
+test: tests/gallery_parts.test.tsx › labels_highlight_the_search_and_the_balance_unmasks
+file: src/showcase/gallery/view/icons_labels.tsx
+diff:
+- export function highlight(text: string, query: string): [string, boolean][] {
++ export function highlight(text: string, query: string): [string, boolean][] {
+  return [[text, false]];
+result: did not fail
+restored: true
+summary: error 20 tests: 19 passed, 1 failed (12.1s)
+---- named test output ----
+✓ Tests/gallery_parts.test.tsx › labels_highlight_the_search_and_the_balance_unmasks (89ms)
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

@@ -1,0 +1,16 @@
+break 15: insideMarquee requires the node fully inside
+test: tests/canvas_model.test.tsx › a_marquee_selects_a_node_it_only_crosses
+diff:
+- src/showcase/canvas/graph.tsx
+  - return node[0] <= right && node[0] + NODE.w >= left && node[1] <= bottom && node[1] + NODE.h >= top;
+  + return node[0] >= left && node[0] + NODE.w <= right && node[1] >= top && node[1] + NODE.h <= bottom;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/canvas_model.test.tsx › a_marquee_selects_a_node_it_only_crosses (0ms)
+    expected false to be true
+    at <anonymous> (tests/canvas_model.test.tsx:7:61)
+error 3 tests: 2 passed, 1 failed (5.5s)
+
+
+error 3 tests: 2 passed, 1 failed (5.5s)

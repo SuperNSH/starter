@@ -1,0 +1,13 @@
+break 64: risingDays uses > instead of >=
+test: tests/gallery_units.test.tsx › a_day_rises_when_it_closes_at_or_above_its_open
+file: src/showcase/gallery/view/charts.tsx
+diff:
+- close >= open).length;
++ close > open).length;
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › a_day_rises_when_it_closes_at_or_above_its_open (0ms)
+    expected 0 to be 1
+    at <anonymous> (tests/gallery_units.test.tsx:44:41)
+✓ Tests/gallery_units.test.tsx › every_match_is_marked_ignoring_case (0ms)

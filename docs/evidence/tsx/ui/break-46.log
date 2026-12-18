@@ -1,0 +1,13 @@
+break 46: expected failing test: menu_groups_keep_their_submenus (tests/ui_requests.test.tsx)
+file: src/ui/Desktop.ts line 30
+diff:
+- return { label, submenu: items };
++ return { label, onSelect: undefined };
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_requests.test.tsx › menu_groups_keep_their_submenus (0ms)
+    expected undefined to be 1
+    at <anonymous> (tests/ui_requests.test.tsx:8:25)
+summary:
+error 4 tests: 3 passed, 1 failed (5.4s)

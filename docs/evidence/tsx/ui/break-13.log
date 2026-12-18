@@ -1,0 +1,15 @@
+break 13: expected failing test: a_dropdown_menu_opens_and_its_entry_is_chosen (tests/ui.test.tsx)
+file: src/ui/Popups.tsx line 76
+diff:
+- <MenuItem onSelect={props.onSelect} disabled={props.disabled} class={ITEM_CLASS}>
++ <MenuItem onSelect={undefined} disabled={props.disabled} class={ITEM_CLASS}>
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › a_dropdown_menu_opens_and_its_entry_is_chosen (7ms)
+    expected ["Toggle","Dialog","Sheet","Saved 0 times","No","searched 0","Toast","Toast action","chosen 0","Menu","glass off","First","Second"] to contain "chosen 2"
+    at <anonymous> (tests/ui.test.tsx:179:23)
+    on screen: "Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "First", "Second"
+summary:
+error 13 tests: 12 passed, 1 failed (6.9s)

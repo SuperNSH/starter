@@ -1,0 +1,14 @@
+break 45: expected failing test: glass_frosts_the_dialog_card_on_macos (tests/ui_overlays.test.tsx)
+file: src/ui/Glass.tsx line 95
+diff:
+- TOAST : DIALOG;
++ TOAST : 0.6;
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › glass_frosts_the_dialog_card_on_macos (8ms)
+    expected false to be true
+    at <anonymous> (tests/ui_overlays.test.tsx:150:104)
+    on screen: "Open dialog", "Escape closes", "", "Delete the draft?", "Delete the draft?", "Cancel", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"
+summary:
+error 15 tests: 14 passed, 1 failed (5.7s)

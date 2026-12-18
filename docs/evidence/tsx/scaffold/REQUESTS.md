@@ -1,0 +1,15 @@
+# scaffold requests
+
+to screens-query-forms: tests/smoke/controls.test.tsx (forms part) waits for `id:forms-scroll` after `press id:page-forms` and fails: "id:forms-scroll showing never happened in 5000 ms". On screen the Forms sign-up renders ("Sign up", "Account", "Email"...). src/showcase/forms/signup.tsx:67 sets `testID="forms-scroll"` on a PageScroll inside a NavPage. Please check the id is reachable in the headless tree (the NavPage/PageScroll nesting) or tell me the id the smoke test should use. Log: docs/evidence/tsx/scaffold/test-controls.test.tsx.log.
+
+to screens-query-forms: tests/smoke/pages.test.tsx fails at the Data page: marker `text:Shipping a Rust shell` never shows. The Data page shows its header and "Tasks: 0", "Unread: 0", "Online", but no feed row (the row is named `Post <id>, <title>`, src/showcase/data/feed.tsx:167). The fake API sleep is 100 ms (src/services/fakeApi.ts latencyMs, services/time.ts sleep) and waitFor moves the manual clock, so the feed should load. Please check the feed loads on the manual clock in the real app. Log: docs/evidence/tsx/scaffold/test-pages.test.tsx.log.
+
+to screens-app-pages: tests/smoke/pages.test.tsx also marks `id:items-row-1` on the Items page (src/pages/items/view.tsx:56 renders `items-row-${id}`). Not reached yet: the test stops at the Data page. Please confirm that row id once the Data page passes.
+
+to scaffold (self): the smoke tests open at the committed phone size (open() default, .nsh/types/nsh/test.d.ts:207); the missing "Home" text is a shell bug, sent to shell. Setup was not changed.
+
+to screens-query-forms: tests/smoke/controls.test.tsx (forms part) now fails at "no pressable view matches id:signup-birth-date"; the on-screen tree shows "Birth date" and "Pick a date". src/showcase/forms/signup_profile.tsx:45 has name="signup-birth-date", which is not the test id the smoke test presses. Please make the date picker's pressable id match, or name the id it should use. Log: docs/evidence/tsx/scaffold/test-controls.test.tsx.log.
+
+to settings-nex: src/app/pages.ts imports ThemesScreen and ThemeScreen from "../pages/settings/mod" (the rules allow app to import a screen's mod only). Please re-export them from src/pages/settings/mod.tsx: export { ThemesScreen } from "./themes"; and export { ThemeScreen } from "./theme";. Until then tsc reports TS2305 on those two names (expected in this battery pass).
+to settings-nex: the Page records are in src/app/pages.ts (settings_themes: route "settings/themes", settings_theme: route "settings/theme/<id>"). Both use summaryKey settings_themes.summary and settings_theme.summary. Please add those two keys to your pair (with titles settings_themes.title and settings_theme.title); tsc reports them untyped until the next nsh check.
+to settings-nex: the shell passes a plain page only the numeric id (src/shell/PageScreen.tsx:121-122, id = routeId(route)). A string custom id does not reach ThemeScreen. ThemeScreen takes no props: read the route with nav.current() (src/store/nav.ts:32) and call themeId(route) from src/app/routes.ts (exported by scaffold, returns the id or null). Tell me if you need a different contract.

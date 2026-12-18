@@ -1,0 +1,22 @@
+# break 7: an_empty_answer_shows_the_empty_state
+test file: tests/items.test.tsx
+planned break: remove the items-empty branch
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/items/view.tsx (original)
++++ src/pages/items/view.tsx (break 7)
+- <View testID="items-empty"
++ <View testID="items-empty-broken"
+
+## output (failing lines)
+✗ tests/items.test.tsx › an_empty_answer_shows_the_empty_state (5.0s)
+    `id:items-empty` showing never happened in 5000 ms; on screen: ["Fail all", "Fail none", "Empty", "Reload", "A list from the fake API; a row opens its item.", "Nothing here yet", "Items show up here once there are any."]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/items.test.tsx › a_link_to_an_item_that_does_not_exist_says_so (33ms)
+error 5 tests: 4 passed, 1 failed (11.6s)
+
+## summary
+error 5 tests: 4 passed, 1 failed (11.6s)

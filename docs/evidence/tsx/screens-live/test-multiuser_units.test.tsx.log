@@ -1,0 +1,20 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✓ Tests/multiuser_units.test.tsx › a_packet_arrives_after_the_latency (0ms)
+✓ Tests/multiuser_units.test.tsx › offline_queues_and_reconnect_replays (0ms)
+✓ Tests/multiuser_units.test.tsx › dropped_ops_are_resent_until_they_arrive (0ms)
+✓ Tests/multiuser_units.test.tsx › the_peers_edit_and_every_replica_converges_once_quiet (6ms)
+✓ Tests/multiuser_units.test.tsx › drops_and_an_offline_spell_still_converge (2ms)
+✓ Tests/multiuser_units.test.tsx › an_op_survives_the_wire_unchanged (0ms)
+✓ Tests/multiuser_units.test.tsx › the_envelope_matches_the_server (0ms)
+✓ Tests/multiuser_units.test.tsx › a_bad_op_in_the_log_is_skipped_not_fatal (0ms)
+✓ Tests/multiuser_units.test.tsx › a_pen_stroke_is_stored_relative_to_its_box (0ms)
+✓ Tests/multiuser_units.test.tsx › a_tap_makes_the_default_size_around_the_point_and_a_drag_its_box (0ms)
+✓ Tests/multiuser_units.test.tsx › the_hit_test_takes_the_topmost_and_skips_an_ellipse_corner (0ms)
+✓ Tests/multiuser_units.test.tsx › the_backoff_doubles_up_to_its_cap (0ms)
+✓ 12 tests: 12 passed, 0 failed (5.5s)

@@ -1,0 +1,7 @@
+test: the_window_material (cargo test --lib)
+break (src/ui/glass.rs):
+-    attributes.backdrop = Some(if glass && os == Os::Windows {
++    attributes.backdrop = Some(if glass {
+result:
+test ui::glass::tests::the_window_material_follows_the_style_and_windows_only_moves_its_backdrop ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 335 filtered out; finished in 0.04s

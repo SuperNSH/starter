@@ -1,0 +1,33 @@
+
+RULE: every screen folder has a mod.tsx with a PAGE record keyed by the folder's name, a view, and tests/<folder>.test.tsx
+FIX:  follow docs/recipes/add-a-page.md; copy the shape of src/pages/diagnostics.
+
+  src/pages/diagnostics: no tests/diagnostics.test.tsx
+  src/pages/items: no tests/items.test.tsx
+  src/pages/settings: no tests/settings.test.tsx
+  src/pages/sign_in: no tests/sign_in.test.tsx
+  src/showcase/ai_chat: no tests/ai_chat.test.tsx
+  src/showcase/analytics: no tests/analytics.test.tsx
+  src/showcase/audio: no tests/audio.test.tsx
+  src/showcase/canvas: no tests/canvas.test.tsx
+  src/showcase/data: no tests/data.test.tsx
+  src/showcase/errors: no tests/errors.test.tsx
+  src/showcase/floating: no tests/floating.test.tsx
+  src/showcase/forms: no tests/forms.test.tsx
+  src/showcase/gallery: no tests/gallery.test.tsx
+  src/showcase/image_editor: no tests/image_editor.test.tsx
+  src/showcase/infinite_canvas: no tests/infinite_canvas.test.tsx
+  src/showcase/lists: no tests/lists.test.tsx
+  src/showcase/motion: no tests/motion.test.tsx
+  src/showcase/multiuser: no tests/multiuser.test.tsx
+  src/showcase/music: no tests/music.test.tsx
+  src/showcase/native_vs_app: no tests/native_vs_app.test.tsx
+  src/showcase/overlays: no tests/overlays.test.tsx
+  src/showcase/platform: no tests/platform.test.tsx
+  src/showcase/query_lab: no tests/query_lab.test.tsx
+  src/showcase/remote_screen: no tests/remote_screen.test.tsx
+  src/showcase/shaders: no tests/shaders.test.tsx
+  src/showcase/system: no tests/system.test.tsx
+  src/showcase/tutorial: no tests/tutorial.test.tsx
+
+1 rule(s) failed.

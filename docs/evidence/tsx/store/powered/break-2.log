@@ -1,0 +1,10 @@
+break 2
+file: src/store/appearance/custom.ts
+test: a_new_theme_is_saved_under_a_unique_name (tests/store/custom_themes.test.ts)
+change: "  const taken = new Set(untracked(list).filter((theme) => theme.id !== except).map((theme) => theme.name));\n  if (!taken.has(wanted)) return wanted;" -> "  const taken = new Set<string>();\n  if (!taken.has(wanted)) return wanted;"
+restored byte-identical: true
+nsh exit: 1
+error 1 test: 0 passed, 1 failed (10.6s)
+
+FAILING OUTPUT:
+✗ tests/store/custom_themes.test.ts › a_new_theme_is_saved_under_a_unique_name (5.1s)

@@ -1,0 +1,28 @@
+# break 19: skip_closes_and_restart_begins_again
+test file: tests/tutorial.test.tsx
+planned break: Skip does not close
+named test failed: true
+restored original: true
+
+## diff
+--- src/showcase/tutorial/overlay.tsx (original)
++++ src/showcase/tutorial/overlay.tsx (break 19)
+- onPress={() => close(t("tutorial.announce.skipped"))}
++ onPress={() => undefined}
+
+## output (failing lines)
+✗ tests/tutorial.test.tsx › skip_closes_and_restart_begins_again (2.1s)
+    `id:tutorial-callout` gone never happened in 2000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Tutorial", "A guided tour that spotlights controls one step at a time.", "Take the tour", "7 days", "30 days", "90 days", "Revenue", "$38.3k", "+12%", "Active users", "1284", "+4%", "Churn", "2.1%", "-0.3 pt", "Daily revenue", "Only active customers", "Export", "Recent orders", "Order", "Customer", "Total", "#1042", "Ada Lovelace", "$420.00", "#1041", "Grace Hopper", "$88.50", "#1039", "Edsger Dijkstra", "$64.00", "#1038", "Barbara Liskov", "$310.75", "Restart tour", "Shows each part of this page again.", "Step 2 of 6", "Pick a time range", "Every number and chart on the page follows the range chosen here.", "Don't show again", "Skip", "Back", "Next", "nsh-starter", "Tutorial", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/tutorial.test.tsx › the_search_and_the_switch_narrow_the_orders (49ms)
+    no pressable view matches `role:switch[Only active customers]`; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Tutorial", "A guided tour that spotlights controls one step at a time.", "Take the tour", "7 days", "30 days", "90 days", "Revenue", "$38.3k", "+12%", "Active users", "1284", "+4%", "Churn", "2.1%", "-0.3 pt", "Daily revenue", "Only active customers", "Export", "Recent orders", "Order", "Customer", "Total", "#1042", "Ada Lovelace", "$420.00", "#1041", "Grace Hopper", "$88.50", "#1039", "Edsger Dijkstra", "$64.00", "#1038", "Barbara Liskov", "$310.75", "Restart tour", "Shows each part of this page again.", "Step 1 of 6", "Search everything", "Type a customer, an order or a metric name to jump straight to it.", "Don't show again", "Skip", "Back", "Next", "nsh-starter", "Tutorial", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/tutorial.test.tsx › the_page_under_the_tour_takes_no_input_until_it_closes (2.1s)
+    `id:tutorial-callout` gone never happened in 2000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Tutorial", "A guided tour that spotlights controls one step at a time.", "Take the tour", "7 days", "30 days", "90 days", "Revenue", "$38.3k", "+12%", "Active users", "1284", "+4%", "Churn", "2.1%", "-0.3 pt", "Daily revenue", "Only active customers", "Export", "Recent orders", "Order", "Customer", "Total", "#1042", "Ada Lovelace", "$420.00", "#1041", "Grace Hopper", "$88.50", "#1039", "Edsger Dijkstra", "$64.00", "#1038", "Barbara Liskov", "$310.75", "Restart tour", "Shows each part of this page again.", "Step 1 of 6", "Search everything", "Type a customer, an order or a metric name to jump straight to it.", "Don't show again", "Skip", "Back", "Next", "nsh-starter", "Tutorial", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+✓ Tests/tutorial.test.tsx › pure: progress saturates and ends after the last (0ms)
+✓ Tests/tutorial.test.tsx › pure: every step names a target (0ms)
+
+## summary
+error 15 tests: 12 passed, 3 failed (12.0s)

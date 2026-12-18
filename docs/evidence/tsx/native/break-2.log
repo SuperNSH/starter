@@ -1,0 +1,25 @@
+break-2
+test: the_live_reading_ticks_every_second_on_the_manual_clock (nsh test ext/starter-native/tests/system.test.tsx)
+file: ext/starter-native/src/system/mod.rs
+diff:
+- timer(Duration::from_secs(1)).await;
++ timer(Duration::from_secs(2)).await;
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (7.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (9.5s)
+✓ Bundled ext/starter-native/tests/system_app.tsx (310852 B in 27.5 ms)
+✗ ext/starter-native/tests/system.test.tsx › the_live_reading_ticks_every_second_on_the_manual_clock (745ms)
+    expected 1 to be 2
+    at <anonymous> (ext/starter-native/tests/system.test.tsx:18:31)
+    on screen: "ticks:1", "samples:0"
+✓ Ext/starter-native/tests/system.test.tsx › the_live_metrics_arrive_every_half_second_where_they_are_read (4.4s)
+error 2 tests: 1 passed, 1 failed (16.9s)

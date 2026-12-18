@@ -1,0 +1,16 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (5.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.0s)
+✓ Bundled App.tsx (1922610 B in 331.8 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+✓ Tests/vision/diagnostics.test.tsx › diagnostics and the error surface in light (535ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+✓ Tests/vision/diagnostics.test.tsx › diagnostics and the error surface in dark (53ms)
+✓ 2 tests: 2 passed, 0 failed (6.5s)

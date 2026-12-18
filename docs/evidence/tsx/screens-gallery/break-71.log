@@ -1,0 +1,13 @@
+break 71: chunkLen returns 20
+test: tests/gallery_units.test.tsx › chunks_are_five_to_nineteen_characters
+file: src/showcase/gallery/view/stream.tsx
+diff:
+- return 5 + ((seed * 7919) % 15);
++ return 20;
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › chunks_are_five_to_nineteen_characters (0ms)
+    expected false to be true
+    at <anonymous> (tests/gallery_units.test.tsx:79:36)
+✓ Tests/gallery_units.test.tsx › the_search_keeps_matching_tokens_under_their_category (0ms)

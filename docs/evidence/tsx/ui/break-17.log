@@ -1,0 +1,15 @@
+break 17: expected failing test: a_slider_follows_a_drag_of_its_thumb (tests/ui_controls.test.tsx)
+file: src/ui/Controls.tsx line 227
+diff:
+- own.value.set(typeof e.value === "number" ? e.value : e.value[0])
++ own.value.set(0)
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui_controls.test.tsx › a_slider_follows_a_drag_of_its_thumb (13ms)
+    expected 0 to be greater than 20
+    at <anonymous> (tests/ui_controls.test.tsx:49:71)
+    on screen: "Wi-Fi", "wifi on", "✓", "Accept terms", "Select all", "Pick three", "Pick one", "0", "free", "pro", "0", "One", "Two", "Bold", "", "Choose", "▾", "none", "−", "+", "none", "‹", "1", "2", "3", "…", "12", "›", "page 1", "▸", "src", "·", "a.ts", "·", "b.ts", "file src/a.ts", "Slide one", "Slide two", "‹", "›", "First", "▾", "Answer one", "Second", "▾", "More", "Example", "Edit", "snap off", "Saved", "Home"
+summary:
+error 17 tests: 16 passed, 1 failed (6.5s)

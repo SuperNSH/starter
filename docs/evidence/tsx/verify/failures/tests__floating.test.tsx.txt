@@ -1,0 +1,9 @@
+a_popped_out_window_switches_click_through_and_level
+    `label:Pop out Tools` showing never happened in 5000 ms; on screen: []
+    expected 1 to be 0
+    at <anonymous> (tests/floating.test.tsx:153:51)
+
+a_phone_has_no_window_switches
+    expected 1 to be 0
+    at <anonymous> (tests/floating.test.tsx:153:51)
+    on screen: "Floating UI", "Tool palettes that float, dock and remember where they were.", "Workspace", "Drag a palette by its title; drop it near an edge to dock it. Pick a tool, a color and a layer, then draw.", "Tools", "Colors", "Layers", "Reset layout", "Tools", "Pen", "Brush", "Rectangle", "Eraser", "Clear canvas", "Colors", "Color: Indigo", "Layers", "●", "Details", "0", "●", "Sketch", "0", "●", "Background", "0", "Drawing on Sketch", "x – · y –", "0 repaints/s", "Pen · Indigo · on Sketch · 0 marks", "Palettes", "Tools: at 8, 8 · docked top left", "Colors: at 796, 8 · docked top right", "Layers: at 776, 328 · docked bottom right", "Front: Layers", "Positions are saved, so the palettes are where you left them next time. On a desktop, Pop out opens a palette in a window of its own that floats above the app.", "Popped-out windows", "Click-through", "Always on top", "Popped-out windows: take presses, above this app", "A click-through window cannot be pressed, so switch it back here to use its palette again."

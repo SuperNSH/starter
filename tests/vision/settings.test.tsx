@@ -15,9 +15,9 @@ async function capture(app: App, name: string): Promise<void> {
 }
 
 async function openAt(scheme: "light" | "dark", desktop: boolean): Promise<App | null> {
-  if (!desktop) return open("../..", { colorScheme: scheme });
+  if (!desktop) return open("../vision_app.tsx", { colorScheme: scheme });
   try {
-    return await open("../..", { colorScheme: scheme, width: 1280, height: 800 });
+    return await open("../vision_app.tsx", { colorScheme: scheme, width: 1280, height: 800 });
   } catch (error) {
     if ((error as { code?: string }).code !== "ERR_NSH_TEST_UNSUPPORTED") throw error;
     console.log("skipped: this target has no desktop width");
@@ -42,7 +42,7 @@ async function openFromHome(app: App, id: string): Promise<void> {
 }
 
 async function openSettings(app: App): Promise<void> {
-  await app.waitFor("text:Home");
+  await app.waitFor("text:Everything the boilerplate demonstrates, one page each.");
   await openFromHome(app, "page-settings");
   await app.waitFor("id:settings-scroll");
 }
@@ -82,7 +82,7 @@ for (const desktop of [false, true]) {
       await app.press("role:button[Sign in]");
       await app.waitFor("id:sign_in-account", { timeout: 10_000 });
       await backToSettings(app);
-      await app.waitFor("text:Mock User");
+      await app.waitFor("text:ada");
       await capture(app, `settings-signed-in-${scheme}-${width}`);
 
       await app.press("role:button[中文]");

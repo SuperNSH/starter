@@ -1,0 +1,18 @@
+Impossible in nsh 0.10 headless as far as this area can observe: AudioPlayer.pause() is recorded as "close".
+Test: tests/audio.test.tsx › the_clip_plays_through_the_speaker_and_the_playhead_follows_it (expects calls[2] = "pause").
+
+Probe readings (temporary probe file, deleted afterwards):
+S1 after Play:                       open,resume
+S2 after 500 ms on the clock:        open,resume,close          (no pause issued yet)
+S3 after Pause (speaker log shows PAUSE-CALL then PAUSE-DONE from speaker.ts):  open,resume,close
+S5 after Play again:                 open,resume,close          (no new open: the player is dead)
+Play promise rejection (speaker's play().catch, instrumented): "Error: the player was closed"
+speaker.ts closePlayer() ran only at mount (hasPlayer=false); the error listener never fired.
+A real-time wait (1.5 s) before Pause did not change the result.
+A probe that narrowed the speaker effect (no re-run on each tick) removed the close during playback, but pause still records "close".
+
+Citations:
+.nsh/types/nsh/test.d.ts:37-47  AudioCall.command documents "pause" as a player command.
+.nsh/types/nsh/test.d.ts:652    "players play a minute of their source at once and end when endAudio says".
+.nsh/types/nsh/index.d.ts:520-527 AudioPlayer.play rejects "when the player is disposed first"; pause() is documented as "Pauses.".
+Source of the headless engine is not available in this checkout (no /kache/home/nsh, nothing in ~/.cargo/registry for nsh 0.10), so the cause inside the engine is not verified.

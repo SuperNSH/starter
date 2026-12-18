@@ -1,0 +1,15 @@
+CACHEDIR.TAG
+debug
+tmp
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `nsh-starter` (bin "nsh-starter") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running tests/lists.rs (target/debug/build/nsh-starter/54e34e944dd85ff1/out/lists-54e34e944dd85ff1)
+
+running 1 test
+test loading_older_messages_appends_at_the_top ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.18s

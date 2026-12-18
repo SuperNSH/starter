@@ -1,0 +1,251 @@
+break-10
+test: the_modules_are_declared_with_sync_readers_and_live_sources (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/system/mod.rs
+diff:
+-     /// Reads the machine now: each field null where the machine reports
++     /// Promise: reads the machine now: each field null where the machine reports
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.07s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test tests::the_modules_are_declared_with_sync_readers_and_live_sources ... FAILED
+
+failures:
+
+---- tests::the_modules_are_declared_with_sync_readers_and_live_sources stdout ----
+
+thread 'tests::the_modules_are_declared_with_sync_readers_and_live_sources' (27647516) panicked at src/lib.rs:243:9:
+/** The battery: how full it is and whether it is charging. */
+export interface Battery {
+  /** How full, from 0 to 100. */
+  level: number;
+  /** Plugged in and charging. */
+  charging: boolean;
+}
+
+/** The Bluetooth radio and the devices paired to it. */
+export interface Bluetooth {
+  /** Whether the radio is on. */
+  powered: boolean;
+  /** The paired devices, connected ones first, then by name. */
+  devices: (Paired)[];
+}
+
+/** One entry of the command bar's list. */
+export interface CommandItem {
+  /** What `onRun` reports for the entry. */
+  id: string;
+  /** Its title. */
+  title: string;
+  /** Its group, shown as the hint when it has no shortcut. */
+  group: string;
+  /** The SF Symbol of its row. */
+  symbol: string;
+  /** The shortcut shown at the end of its row (`"⌘K"`); empty for none. */
+  shortcut: string;
+  /** Bring the app's window to the front before running it (a page). */
+  front: boolean;
+}
+
+/** A crash report, as it is written and uploaded. */
+export interface CrashReport {
+  /** `crash-<ms>-<pid>-<sequence>`. */
+  id: string;
+  /** The panic's message. */
+  message: string;
+  /** Where it panicked (`src/lib.rs:1:1`). */
+  location: string;
+  /** The backtrace, when the build captures one; empty otherwise. */
+  backtrace: string;
+  /** The app's version. */
+  app_version: string;
+  /** What the app was doing (the phase `setPhase` named). */
+  phase: string;
+  /** The thread's name. */
+  thread: string;
+  /** When it happened, as RFC 3339. */
+  timestamp: string;
+  /** The operating system (`"macos"`). */
+  os: string;
+  /** The architecture (`"aarch64"`). */
+  arch: string;
+}
+
+/** The look of a `NativeDatePicker`. */
+export type DatePickerStyle = "compact" | "calendar";
+
+/** Whether the app may read the Focus state. */
+export type FocusAccess = "notAsked" | "allowed" | "denied" | "restricted" | "missing";
+
+/** The material of a `NativeMaterial`, as AppKit names it. */
+export type MaterialStyle = "titlebar" | "sidebar" | "window" | "underPage";
+
+/** The look of a `NativeButton`. */
+export type NativeButtonStyle = "filled" | "tinted" | "gray" | "plain" | "glass";
+
+/** A device paired over Bluetooth. */
+export interface Paired {
+  /** Its name. */
+  name: string;
+  /** Connected now. */
+  connected: boolean;
+}
+
+/** What the machine reports at one moment: each field null where the machine has no such thing or does not say. */
+export interface Reading {
+  /** The internal battery. */
+  battery?: Battery | null;
+  /** The default output device's volume. */
+  volume?: Volume | null;
+  /** The built-in display's brightness, from 0 to 100. */
+  brightness?: number | null;
+  /** Whether the Wi-Fi radio is on. */
+  wifi?: boolean | null;
+  /** Whether low power mode is on. */
+  lowPower?: boolean | null;
+}
+
+/** Half a second of the machine's load. */
+export interface Sample {
+  /** The CPU's busy share, from 0 to 100. */
+  cpu: number;
+  /** The memory in use, from 0 to 100. */
+  memory: number;
+  /** Bytes received per second, in kilobytes. */
+  down: number;
+  /** Bytes sent per second, in kilobytes. */
+  up: number;
+}
+
+/** Where a shader did not compile: what is wrong and the place in the source. */
+export interface ShaderFault {
+  /** What is wrong. */
+  message: string;
+  /** The line, from 1 (0 when the error is not at a place in the source). */
+  line: number;
+  /** The column in bytes, from 1 (0 when there is none). */
+  column: number;
+}
+
+/** The page edge a `SoftEdges` rests on. */
+export type SoftEdge = "top" | "bottom";
+
+/** A value the machine reports and the app may set. */
+export type SystemValue = "battery" | "volume" | "brightness" | "wifi" | "lowPower";
+
+/** The output volume. */
+export interface Volume {
+  /** How loud, from 0 to 100. */
+  level: number;
+  /** Muted. */
+  muted: boolean;
+}
+
+export interface CommandBarProps extends ComponentHostProps {
+  /** The pages and actions the bar lists, in order. */
+  items: (CommandItem)[];
+  /** How many times the app asked to open the bar: each increase opens it. */
+  open: number;
+  /** An entry was chosen: its `id`. */
+  onRun?: (event: { id: string }) => void;
+}
+
+/** The command bar: a floating panel over every window, opened with ⌥Space, by the status item's menu or by each increase of `open`, listing `items` with their symbol, title and shortcut (or group), filtered as the person types; ↵ runs the chosen entry, reporting `onRun` with its 
+
+... [15932 characters truncated] ...
+
+: string, id: string): void;
+}
+
+/** The panic hook, the phase it names in its reports, and the reports waiting on disk. */
+export declare const Crash: CrashModule;
+
+/** Which native views this platform has, and what the floaters show. */
+export interface NativeModule {
+  /** Whether the app runs on macOS, where the AppKit views are registered (the kit, the command bar and the floaters). */
+  onMacOs(): boolean;
+  /** Whether the app runs on iOS, where the UIKit views are registered (`SoftEdges`, the controls and most of the kit). */
+  onIos(): boolean;
+  /** Whether the command bar's panel and status item exist here (macOS). */
+  commandBarAvailable(): boolean;
+  /** Whether the notch floater exists here (macOS). */
+  notchAvailable(): boolean;
+  /** Whether the menu bar chart exists here (macOS). */
+  menubarChartAvailable(): boolean;
+  /** Whether the notch floater is shown now: it outlives the page that shows it, so the next page reads it back. */
+  notchShown(): boolean;
+  /** Whether the menu bar chart's status item is shown now, as `notchShown` reads the floater's. */
+  menubarChartShown(): boolean;
+  /** The shortcut that opens the command bar from anywhere. */
+  readonly COMMAND_BAR_HOTKEY: string;
+}
+
+/** Which native views this platform has, and what the floaters show. */
+export declare const Native: NativeModule;
+
+/** The WGSL compiler the app's shaders go through. */
+export interface ShadersModule {
+  /** Compiles the WGSL `source`, which defines `fn shade(uv: vec2f) -> vec4f`: null when it compiles, else the error with its line and column. */
+  check(source: string): ShaderFault | null;
+}
+
+/** The WGSL compiler the app's shaders go through. */
+export declare const Shaders: ShadersModule;
+
+/** The machine's state, read when asked or watched. */
+export interface SystemModule {
+  /** The platform whose readers are compiled in: `"macOS"`, `"iOS"`, `"Linux"` or `"Windows"`; null elsewhere. Answered at any call site, a component's render included (it reads no signal). */
+  platform(): string | null;
+  /** Promise: reads the machine now: each field null where the machine reports nothing (`whyNot` says why). */
+  read(): Reading;
+  /** Sets the output volume to `level` (0 to 100); throws with the reason when the machine cannot. */
+  setVolume(level: number): void;
+  /** Mutes or unmutes the output; throws with the reason when the machine cannot. */
+  setMuted(muted: boolean): void;
+  /** Sets the display brightness to `level` (0 to 100); throws with the reason when the machine cannot. */
+  setBrightness(level: number): void;
+  /** Switches the Wi-Fi radio on or off; throws with the reason when the machine cannot. */
+  setWifi(on: boolean): void;
+  /** Why the machine reports no `value` (or cannot set it). */
+  whyNot(value: SystemValue): string;
+  /** The private API `value` is read or set through, where it is (`brightness` on macOS: not App Store safe); null for a public one. */
+  privateApi(value: SystemValue): string | null;
+  /** The Bluetooth radio and the devices paired to it, newest connection first; throws with the reason when there is no radio or access to it was denied. May prompt, where `BLUETOOTH_PROMPTS`. */
+  bluetooth(): Bluetooth;
+  /** Whether the app may read the Focus state. */
+  focusAccess(): FocusAccess;
+  /** Asks to read the Focus state: the system prompts the person where it does; `focusAccess` tells the answer afterwards. */
+  askFocus(): void;
+  /** Whether a Focus is on; null until access is granted or when the platform cannot say. */
+  focused(): boolean | null;
+  /** Why `METRICS_SUPPORTED` is false here, for the page's note. */
+  metricsWhyNot(): string;
+  /** Calls `reading` with what the machine reports now and again every second, until the returned function is called or what called `watch` goes (a component). Each reading is the machine's own: a value it stops reporting is null there, not the last one. */
+  watch(listener: (reading: Reading) => void): () => void;
+  /** Reads the CPU, memory and network load off the engine's thread and calls `sample` with each half second's average, until the returned function is called or what called `watchMetrics` goes. Nothing comes where `METRICS_SUPPORTED` is false. */
+  watchMetrics(listener: (sample: Sample) => void): () => void;
+  /** Whether the CPU, memory and network load are read live here (macOS, Windows and Linux); elsewhere they are simulated. */
+  readonly METRICS_SUPPORTED: boolean;
+  /** Reading the Bluetooth radio may show the system's prompt here (macOS): ask the person first. */
+  readonly BLUETOOTH_PROMPTS: boolean;
+}
+
+/** The machine's state, read when asked or watched. */
+export declare const System: SystemModule;
+
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::the_modules_are_declared_with_sync_readers_and_live_sources
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`

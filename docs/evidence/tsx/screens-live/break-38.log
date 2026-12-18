@@ -1,0 +1,20 @@
+BREAK 38: tests/ai_chat_logic.test.tsx :: headings_lists_and_paragraphs
+source: src/showcase/ai_chat/markdown.ts
+
+--- diff (applied, then restored)
+-   if (line.startsWith("- ")) return line.slice(2);
++   if (line.startsWith("- ")) return null;
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › headings_lists_and_paragraphs (0ms)
+    expected {"kind":"paragraph","spans":[{"text":"- a - b","style":{"bold":false,"italic":false,"code":false}}]} to match object {"kind":"bullets"}
+    at <anonymous> (tests/ai_chat_logic.test.tsx:64:21)
+✓ Tests/ai_chat_logic.test.tsx › fenced_code_keeps_its_lines_and_language (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_open_fence_is_a_code_block_still_arriving (0ms)
+✗ tests/ai_chat_logic.test.tsx › a_preview_is_the_first_block_without_markers (0ms)
+    expected "- one - two" to be "one"
+    at <anonymous> (tests/ai_chat_logic.test.tsx:83:37)
+
+--- run summary
+error 14 tests: 12 passed, 2 failed (5.6s)
+restored: true

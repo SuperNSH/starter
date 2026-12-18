@@ -11,7 +11,7 @@ async function capture(shot: () => Promise<Uint8Array>) {
 }
 
 test("the system page reads the machine and its floaters open and close", async () => {
-  const app = await open("../..", { width: 1280, height: 900 });
+  const app = await open("../..", { platform: "macos", width: 1280, height: 900 });
   await app.waitFor("text:Home");
   await app.press("id:nav-system");
   await app.waitFor("id:system-clock-digital");

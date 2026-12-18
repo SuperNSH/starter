@@ -1,0 +1,19 @@
+break-58: short hash is always truncated
+file: src/showcase/remote_screen/queries.ts
+expected to fail: tests/remote_screen.test.tsx › shortens_long_hashes_and_keeps_short_ones
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- if (sha.length <= 18) return sha;
++ if (sha.length <= 0) return sha;
+
+failing output for the named test:
+✗ tests/remote_screen.test.tsx › shortens_long_hashes_and_keeps_short_ones (0ms)
+    expected "abc123…abc123" to be "abc123"
+    at <anonymous> (tests/remote_screen.test.tsx:44:30)
+error 3 tests: 1 passed, 2 failed (13.9s)
+
+run summary:
+error 3 tests: 1 passed, 2 failed (13.9s)

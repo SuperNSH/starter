@@ -1,0 +1,65 @@
+src/app/pages.ts(67,3): error TS2820: Type '"settings_themes.title"' is not assignable to type 'keyof Translations'. Did you mean '"settings.title"'?
+src/app/pages.ts(68,3): error TS2820: Type '"settings_themes.summary"' is not assignable to type 'keyof Translations'. Did you mean '"settings.summary"'?
+src/app/pages.ts(77,3): error TS2820: Type '"settings_theme.title"' is not assignable to type 'keyof Translations'. Did you mean '"settings.title"'?
+src/app/pages.ts(78,3): error TS2820: Type '"settings_theme.summary"' is not assignable to type 'keyof Translations'. Did you mean '"settings.summary"'?
+src/pages/settings/appearance/index.tsx(26,17): error TS2345: Argument of type '"settings_appearance.theme_note"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/pickers.tsx(26,56): error TS2724: '"/Users/hmziq/nsh/starter/src/store/appearance/index"' has no exported member named 'Mode'. Did you mean 'modes'?
+src/pages/settings/appearance/pickers.tsx(30,24): error TS2345: Argument of type '"settings_appearance.dark_theme"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/pickers.tsx(30,62): error TS2345: Argument of type '"settings_appearance.light_theme"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/pickers.tsx(32,24): error TS2345: Argument of type '"settings_appearance.dark_theme"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/pickers.tsx(32,62): error TS2345: Argument of type '"settings_appearance.light_theme"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/pickers.tsx(33,27): error TS2339: Property 'themesFor' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/appearance/pickers.tsx(33,54): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/pages/settings/appearance/pickers.tsx(34,33): error TS2339: Property 'themeFor' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/appearance/pickers.tsx(36,41): error TS2339: Property 'setThemeFor' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/appearance/pickers.tsx(46,71): error TS2345: Argument of type '"settings_appearance.manage_themes"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/pickers.tsx(47,12): error TS2345: Argument of type '"settings_appearance.manage_themes"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/rows.tsx(16,17): error TS2345: Argument of type '"settings_appearance.scheme"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/rows.tsx(17,40): error TS2345: Argument of type '"settings_appearance.scheme"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/rows.tsx(18,54): error TS2345: Argument of type '"settings_appearance.scheme_auto"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/rows.tsx(19,32): error TS2339: Property 'schemeChoice' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/appearance/rows.tsx(19,85): error TS2339: Property 'setSchemeChoice' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/appearance/rows.tsx(22,55): error TS2345: Argument of type '"settings_appearance.scheme_light"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/rows.tsx(23,32): error TS2339: Property 'schemeChoice' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/appearance/rows.tsx(23,86): error TS2339: Property 'setSchemeChoice' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/appearance/rows.tsx(26,54): error TS2345: Argument of type '"settings_appearance.scheme_dark"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/rows.tsx(27,32): error TS2339: Property 'schemeChoice' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/appearance/rows.tsx(27,85): error TS2339: Property 'setSchemeChoice' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/appearance/rows.tsx(38,17): error TS2345: Argument of type '"settings_appearance.style"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/appearance/rows.tsx(39,40): error TS2345: Argument of type '"settings_appearance.style"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settin
+
+... [14696 characters truncated] ...
+
+delete_body"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(30,93): error TS2345: Argument of type '"settings_themes.delete_action"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(31,31): error TS2339: Property 'deleteCustomTheme' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/themes.tsx(36,27): error TS2339: Property 'saveCustomTheme' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/themes.tsx(36,54): error TS2339: Property 'draftTheme' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/themes.tsx(45,38): error TS2339: Property 'previewTheme' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/themes.tsx(46,38): error TS2339: Property 'previewTheme' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/themes.tsx(49,81): error TS2339: Property 'setThemeFor' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/themes.tsx(52,28): error TS2339: Property 'themeFor' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/themes.tsx(53,34): error TS2345: Argument of type '"settings_themes.active"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(56,19): error TS2345: Argument of type '"settings_themes.built_in"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(59,107): error TS2345: Argument of type '"settings_themes.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(60,14): error TS2345: Argument of type '"settings_themes.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(63,110): error TS2345: Argument of type '"settings_themes.duplicate"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(64,12): error TS2345: Argument of type '"settings_themes.duplicate"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(67,108): error TS2345: Argument of type '"settings_themes.delete"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(68,14): error TS2345: Argument of type '"settings_themes.delete"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(79,31): error TS2345: Argument of type '"settings_themes.dark_mode"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(79,64): error TS2345: Argument of type '"settings_themes.light_mode"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(81,116): error TS2345: Argument of type '"settings_themes.new"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(82,14): error TS2345: Argument of type '"settings_themes.new"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(85,19): error TS2339: Property 'themesFor' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/pages/settings/themes.tsx(85,46): error TS7006: Parameter 'entry' implicitly has an 'any' type.
+src/pages/settings/themes.tsx(96,31): error TS2345: Argument of type '"settings_themes.title"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(96,68): error TS2345: Argument of type '"settings_themes.summary"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(98,77): error TS2345: Argument of type '"settings_themes.import"' is not assignable to parameter of type 'keyof Translations'.
+src/pages/settings/themes.tsx(99,16): error TS2345: Argument of type '"settings_themes.import"' is not assignable to parameter of type 'keyof Translations'.
+src/shell/Pane.ts(5,21): error TS2339: Property 'paneStyle' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/shell/Pane.ts(17,21): error TS2339: Property 'sidebarSide' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/shell/Pane.ts(21,21): error TS2339: Property 'motionMs' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/shell/Shell.tsx(107,130): error TS2339: Property 'tintWithTheme' does not exist on type 'typeof import("/Users/hmziq/nsh/starter/src/store/appearance/index")'.
+src/ui/ColorField.tsx(50,86): error TS2345: Argument of type '"ui.color.invalid"' is not assignable to parameter of type 'keyof Translations'.

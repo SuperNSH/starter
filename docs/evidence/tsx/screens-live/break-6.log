@@ -1,0 +1,20 @@
+BREAK 6: tests/multiuser_units.test.tsx :: an_op_survives_the_wire_unchanged
+source: src/showcase/multiuser/wire.ts
+
+--- diff (applied, then restored)
+-       return isOp(v.op) ? { type: "op", from: String(v.from), op: v.op } : null;
++       return null;
+
+--- failing output
+✗ tests/multiuser_units.test.tsx › an_op_survives_the_wire_unchanged (0ms)
+    expected null to equal {"type":"op","from":"x","op":{"stamp":{"clock":1,"peer":2,"site":2748},"obj":{"clock":1,"peer":2,"site":2748},"change":{"tag":"create","shape":{"kind":"stroke","pos":[-50,-36],"size":[120,80],"text":"","color":0,"points":[[0,1],[2,3]],"ends":null}}}}
+    at <anonymous> (tests/multiuser_units.test.tsx:83:65)
+✓ Tests/multiuser_units.test.tsx › the_envelope_matches_the_server (0ms)
+✓ Tests/multiuser_units.test.tsx › a_bad_op_in_the_log_is_skipped_not_fatal (0ms)
+✓ Tests/multiuser_units.test.tsx › a_pen_stroke_is_stored_relative_to_its_box (0ms)
+✓ Tests/multiuser_units.test.tsx › a_tap_makes_the_default_size_around_the_point_and_a_drag_its_box (0ms)
+✓ Tests/multiuser_units.test.tsx › the_hit_test_takes_the_topmost_and_skips_an_ellipse_corner (0ms)
+
+--- run summary
+error 12 tests: 11 passed, 1 failed (5.5s)
+restored: true

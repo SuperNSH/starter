@@ -1,0 +1,20 @@
+break-37: recorded navigation is empty (store's file; break for this run only)
+file: tests/shell.test.tsx
+test filter: undo_history
+--- src/store/undo.ts
+- { kind: "nav", routes: current }
++ { kind: "nav", routes: [] }
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✗ tests/shell.test.tsx › undo_history_is_bounded (0ms)
+    expected {"kind":"nav","routes":[]} to equal {"kind":"nav","routes":["diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics","diagnostics"]}
+    at <anonymous> (tests/shell.test.tsx:96:60)
+error 1 test: 0 passed, 1 failed (5.6s)

@@ -1,0 +1,20 @@
+break-26: tray no longer on Linux
+file: tests/shell.test.tsx
+test filter: only_windows
+--- src/shell/Tray.ts
+- return os === "windows" || os === "linux";
++ return os === "windows";
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✗ tests/shell.test.tsx › only_windows_and_linux_take_the_tray_from_here (0ms)
+    expected false to be true
+    at <anonymous> (tests/shell.test.tsx:121:39)
+error 1 test: 0 passed, 1 failed (5.8s)

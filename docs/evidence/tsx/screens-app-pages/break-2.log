@@ -1,0 +1,21 @@
+# break 2: a_card_opens_its_page_and_back_returns
+test file: tests/home.test.tsx
+planned break: onPress={() => nav.open(route)} -> onPress={() => undefined}
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/home/view.tsx (original)
++++ src/pages/home/view.tsx (break 2)
+- onPress={() => nav.open(route)}
++ onPress={() => undefined}
+
+## output (failing lines)
+✓ Built 6 Rust crates (2.1s)
+✓ Built the headless runner of 6 crates (4.2s)
+✓ Bundled App.tsx (1917063 B in 169.5 ms)
+✓ Tests/home.test.tsx › every_page_has_a_card_on_home (273ms)
+✗ tests/home.test.tsx › a_card_opens_its_page_and_back_returns (5.0s)
+    `text:/Capabilities|CAPABILITIES/` showing never happened in 5000 ms; on screen: ["Home", "Everything the boilerplate demonstrates, one page each.", "Pages", "UI gallery", "›", "Every control of the app's own library, with its states.", "Native vs app", "›", "Each control as the app draws it and as the system does.", "Forms", "›", "A full sign-up and a settings form on nsh-form.", "Data", "›",
+✓ Tests/home.test.tsx › the_rows_under_the_cards_are_listed (23ms)
+error 3 tests: 2 passed, 1 failed (11.1s)

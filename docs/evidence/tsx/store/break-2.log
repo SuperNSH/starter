@@ -1,0 +1,181 @@
+break 2
+test: flags_unknown_keys_and_bad_values (tests/store/config.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/config/validation.ts
+- if (url !== "" && !(url.startsWith("http://") || url.startsWith("https://"))) {
++ if (false) {
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/config.test.ts › config_migration_roundtrip (51ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error bundle failed: Error: cannot read property 'severity' of undefined
+          at validateProbe (probes.ts:281:21)
+          at <anonymous> (harness.tsx:174:24)
+          at <anonym
+---
+✗ tests/store/config.test.ts › migrate_maps_schema_zero_fields (7ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error bundle failed: Error: cannot read property 'severity' of undefined
+          at validateProbe (probes.ts:281:21)
+          at <anonymous> (harness.tsx:174:24)
+          at <an
+---
+✗ tests/store/config.test.ts › schema_one_telemetry_never_becomes_remote (6ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error bundle failed: Error: cannot read property 'severity' of undefined
+          at validateProbe (probes.ts:281:21)
+          at <anonymous> (harness.tsx:174:24)
+      
+---
+✗ tests/store/config.test.ts › a_partial_document_reads_real_defaults (7ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error bundle failed: Error: cannot read property 'severity' of undefined
+          at validateProbe (probes.ts:281:21)
+          at <anonymous> (harness.tsx:174:24)
+         
+---
+✗ tests/store/config.test.ts › a_newer_schema_is_refused (8ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error bundle failed: Error: cannot read property 'severity' of undefined
+          at validateProbe (probes.ts:281:21)
+          at <anonymous> (harness.tsx:174:24)
+          at <anonymou
+---
+✗ tests/store/config.test.ts › the_config_shapes_that_do_not_fit_are_refused (7ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error bundle failed: Error: cannot read property 'severity' of undefined
+          at validateProbe (probes.ts:281:21)
+          at <anonymous> (harness.tsx:174:24)
+  
+---
+✗ tests/store/config.test.ts › config_quarantine_and_lints (7ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error bundle failed: Error: cannot read property 'severity' of undefined
+          at validateProbe (probes.ts:281:21)
+          at <anonymous> (harness.tsx:174:24)
+          at <anonym
+---
+✗ tests/store/config.test.ts › flags_unknown_keys_and_bad_values (7ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error bundle failed: Error: cannot read property 'severity' of undefined
+          at validateProbe (probes.ts:281:21)
+          at <anonymous> (harness.tsx:174:24)
+          at <
+---
+✗ tests/store/config.test.ts › flags_empty_and_oversized_names (7ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error bundle failed: Error: cannot read property 'severity' of undefined
+          at validateProbe (probes.ts:281:21)
+          at <anonymous> (harness.tsx:174:24)
+          at <an
+---
+✗ tests/store/config.test.ts › a_write_goes_through_to_storage_and_the_bus (8ms)
+    the app threw: Error: cannot read property 'severity' of undefined
+        at validateProbe (probes.ts:281:21)
+        at <anonymous> (harness.tsx:174:24)
+        at <anonymous> (harness.tsx:189:37)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (harness.tsx:189:11)
+        at <anonymous> (harness.tsx:189:50)
+        at map (native)
+        at <anonymous> (harness.tsx:188:15)
+        at <anonymous> (native)
+error 10 tests: 0 passed, 10 failed (5.6s)
+
+
+SUMMARY LINE
+error 10 tests: 0 passed, 10 failed (5.6s)

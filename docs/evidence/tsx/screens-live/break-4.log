@@ -1,0 +1,21 @@
+BREAK 4: tests/multiuser_units.test.tsx :: the_peers_edit_and_every_replica_converges_once_quiet
+source: src/showcase/multiuser/peers.ts
+
+--- diff (applied, then restored)
+- export function stepBot(session: Session, i: number): void {
++ export function stepBot(session: Session, i: number): void {
++   if (i >= 0) return;
+
+--- failing output
+✗ tests/multiuser_units.test.tsx › the_peers_edit_and_every_replica_converges_once_quiet (0ms)
+    expected 4 to be greater than 20
+    at <anonymous> (tests/multiuser_units.test.tsx:53:34)
+✗ tests/multiuser_units.test.tsx › drops_and_an_offline_spell_still_converge (0ms)
+    expected true to be false
+    at <anonymous> (tests/multiuser_units.test.tsx:66:33)
+✓ Tests/multiuser_units.test.tsx › an_op_survives_the_wire_unchanged (0ms)
+✓ Tests/multiuser_units.test.tsx › the_envelope_matches_the_server (0ms)
+
+--- run summary
+error 12 tests: 10 passed, 2 failed (5.7s)
+restored: true

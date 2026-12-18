@@ -1,0 +1,13 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the development host for macOS…
+✓ Built the development host for macOS (4.2s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/smoke/controls.test.tsx › forms switch and date picker, overlays sheet, light and dark (16.5s)
+    `text:Home` showing never happened in 5000 ms; on screen: ["Forms", "Account", "Email", "Password", "Confirm password", "Username", "Phone", "Referral code", "Profile", "Birth date", "Pick a date", "▾", "Meeting time", "00", ":", "00", "Region", "Pick a region", "▾", "Interests", "Plan", "Free", "Pro", "Team", "Age", "21 years", "Preferences", "Send me the newsletter", "Favorite color", "Daily budget", "Verify", "Verification code", "Short bio", "\u{200b}A few words about you", "I accept the terms", "Create account", "App settings"]
+error 1 test: 0 passed, 1 failed (20.7s)

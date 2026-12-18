@@ -4,6 +4,134 @@ What is done, what was verified how (command + evidence path under
 `docs/evidence/<area>/`), and what is NOT verified. A claim with no evidence
 is unverified. Every area updates its own section as it lands work.
 
+## TSX migration on nsh 0.10.1 (2026-12-18)
+
+### Powered run and landing page (2026-12-18)
+
+Every test now runs off screen: headless, or `--target macos --headless` for pictures. No window opens on the screen in use.
+
+- **Gates:** `nsh check` 0 errors; `nsh build` clean apart from the nsh-microphone and nsh-secure-storage doc warnings; `node scripts/rules.mjs` ok.
+- **Full suite:** 998 tests, 6 failures, 1 skipped (`docs/evidence/tsx/landing/full-test.xml`). At the start of the run it was 967 passed and 24 failed (`docs/evidence/tsx/powered/full-test.xml`).
+- **The 6 open failures:**
+  - errors ×2 and diagnostics ×1 need a data dir (`--target macos`, not run yet).
+  - gallery_parts rename: the 0.10.1 AlertDialog input limit.
+  - lists `msg 226`: nsh-core 0.10 keeps the visible rows (`list.rs:1527-1534`); the test is to be rewritten to the screen's "stay put" promise.
+  - vision/multiuser_live: the rejoin wait.
+- **Landing page:**
+  - The sidebar rows were painted `bg-primary` (Button's default variant); they are ghost rows now.
+  - The sidebar and Home are grouped into six sections (`sidebarSections()` in `src/app/pages.ts`; `sidebar()` keeps its order).
+  - Home has a hero, and an equal-width tile grid (3/2/1 columns by window width) with icon badges.
+  - The account button is round, with a person glyph when signed out.
+  - At phone width on macOS the header clears the window buttons.
+  - The launch fade the shell had added for a test is gone; the collapse uses LayoutAnimation again.
+  - `store/lifecycle` derives the phase with `computed`, so the "a signal was written in an effect" warning at launch is gone.
+- **Landing evidence:**
+  - PNGs, all looked at: `docs/evidence/tsx/landing/home-{light,dark}-{desktop,phone}.png` (`tests/vision/home.test.tsx`).
+  - Tests: home 4/4, shell_layout 10/10, shell 21/21, shell_glass 7/7, app 8/8, smoke 3+1, tutorial 15, first_run 2, settings 11, settings_appearance 5, the 18 store files.
+  - Breaks, all failing their test and restored: B1–B3 (motion: the animation the shell asks for, recorded through `setLayoutAnimator` and `tests/fixtures/shell/app_motion.tsx`), H1 (Home sections), S1–S2 (sidebar sections). Logs: `docs/evidence/tsx/landing/tests/`.
+- **Left open when the parallel agents were stopped at the user's request:**
+  - query-forms: the lists test rewrite, and forms 26's call count.
+  - shell: the L1–L8 break logs predate this round.
+  - live: the multiuser_live rejoin.
+  - overlays: the `--target macos --headless` runs of errors, diagnostics, smoke and vision.
+  - audio: audio not rerun after its last breaks.
+- **For the user to decide:**
+  - `themes/presets/nex.json` (from the Antigravity session) matches Nex's `theme.json` on 28 of 33 light and 25 of 33 dark keys.
+  - The app font is Onest, while Nex uses the system font.
+
+### Pending a powered run (written dry on battery, 2026-12-18)
+
+Nothing below has been run. Run these in order once on power, with `NSH=~/.local/bin/nsh`:
+1. `$NSH check`: regenerates the translation types. Expected result: the 87 type errors on the new `settings_appearance`, `settings_themes` and `settings_theme` keys clear. No other type error is open; `rules: ok`.
+2. `$NSH build`: no warning of our own.
+3. The fixes written dry before the Nex work, one file each:
+   - `tests/settings.test.tsx` (updater relay; selectors moved to the new tiles);
+   - `tests/errors.test.tsx` (break 43);
+   - `tests/music.test.tsx` (player factory seam);
+   - `tests/query_lab.test.tsx` (devtools placeholder);
+   - `tests/forms.test.tsx` (test 26);
+   - `tests/lists.test.tsx`: `loading_older_messages_appends_at_the_top` is still failing, cause open.
+4. The Nex appearance work (spec: the NEX_SPEC.md beside CONTRACT.md):
+   - `tests/store/appearance_modes.test.ts`, `custom_themes.test.ts`, `theme_import.test.ts`;
+   - `tests/ui_appearance.test.tsx`, `tests/shell_layout.test.tsx`;
+   - `tests/settings_appearance.test.tsx`, `tests/settings_themes.test.tsx`;
+   - `tests/app.test.tsx`, `tests/smoke/pages.test.tsx`.
+5. Every area's "Breaks pending (dry)" list, in `docs/evidence/tsx/<area>/REPORT.md` and `docs/evidence/tsx/<area>/nex/REPORT.md`.
+6. The full `$NSH test`. The last full run, on the earlier tree, was 635 passed, 284 failed and 1 skipped; since then each area reported its own files fixed.
+7. `$NSH test --target macos` on the data-dir tests (errors' missing file and test panic, diagnostics' crash_reports_across_launches), the smoke suites and the vision suites. Look at every PNG. Check the double-click caveat on the native checkbox and glass buttons on a device.
+8. `vision/multiuser_live` with the web build and the relay servers.
+
+Known limits of nsh 0.10.1, recorded in docs/upstream-issues.md:
+- A TS test cannot type into an alert's text field (gallery_parts rename step).
+- NavStack transitions cannot follow Settings ▸ Animation.
+- TS `useMutation` builds no mutation before `mutate`.
+- The headless tree has no nodes for nested text runs (gallery break 30) and no focus query (forms break 28).
+
+
+The UI moved from Rust to TSX. The Rust UI is frozen in `legacy/rust-ui/` on nsh 0.9, as the spec to port from. Rust stays only as NSHMs: `ext/starter-native` (AppKit and UIKit views, system readers, crash hook, `Shaders.check`) and `ext/starter-media` (DSP, decoders, synth, JPEG, PNG, filters).
+- The nsh CLI is 0.10.1, installed with `cargo install nsh-cli --version 0.10.1 --root ~/.local`; 0.10.0 is kept at `~/.local/bin/nsh-0.10.0`.
+- Per-area reports: `docs/evidence/tsx/<area>/REPORT.md`, plus a `HANDOFF.md` from each first agent.
+- Size: `src` has 424 files and 37,700 lines; the NSHMs have 7,454 lines (native) and 3,114 lines (media); `tests` has 123 files and 12,091 lines.
+
+**Verified, with evidence** (all before the battery stop, so on earlier trees):
+- `nsh check` 0 errors, and `nsh build` with only the two sibling-crate warnings, on the scaffold tree: `docs/evidence/tsx/scaffold/final-gates.log`.
+- `tests/app.test.tsx` 6/6, each test seen failing against a break: `docs/evidence/tsx/scaffold/break-1.log`.
+- `tests/ui.test.tsx` 13/13: `docs/evidence/tsx/ui/test-ui.log`.
+- Store config 10/10: `docs/evidence/tsx/store/run-first.log`.
+- `ext/starter-native` clippy and 28 Rust tests at that time: the native agent's report.
+- `nsh-oauth2` 0.3.0 cargo check for `aarch64-apple-ios`: `docs/evidence/tsx/scaffold/cargo-check-ios-nsh-oauth2.log`.
+
+**Battery-safe checks on the final tree** (no compiler or linker allowed):
+- `tsc` 7.0.2, the compiler nsh check uses: 217 errors. Every one is a stale generated type: a new translation key, a new `starter-native` or `starter-media` export, or `Dsp.SILENCE_DB`.
+- `node scripts/rules.mjs`: ok on all 11 rules.
+- No source file is over 500 lines, and there is no raw colour in `src/`.
+
+**UNVERIFIED (battery)**:
+- `ext/starter-media` has never been compiled. It adds symphonia 0.6.1 and zune-jpeg 0.5.15.
+- `ext/starter-native` has changed since its last build, including `Shaders.check` (nsh-core `shader` feature, naga).
+- No screen test has run, and no planned break has been applied (the breaks are listed per test in each REPORT.md).
+- `nsh build` warnings are unknown.
+- The `--target macos` run that would prove 0.10.1 fixes the nsh-testing/nsh-dev E0004 (`docs/upstream-issues.md`) has not happened.
+- No screenshots were taken.
+
+**Known gaps against legacy:**
+- nsh/base 0.10.1 has no focus trap and no rating control; the gallery uses fallbacks.
+- The date picker sheet takes no testID.
+- ai_chat's scroll-to-end and keyboard avoidance are not ported.
+- The image editor redraws the whole image, not the changed part.
+- The multiuser pointer is shared only while pressed.
+- Two audio and music tests are partial.
+- The remote_screen CLI publish and revoke test belongs in a script.
+- The wasm random source (legacy `entropy.rs`) is gone; check where web PKCE gets its random bytes.
+- The Settings OIDC label now falls back to the issuer host.
+- Music shuffle uses a different PRNG.
+
+**Risks to check first:**
+- Whether `host.call("relay")` in the multiuser tests passes the app's `capabilities`.
+- How nsh maps a Rust `Result` in the generated `.d.ts` (`System.bluetooth`, `setVolume`).
+- Media compile errors that the media agent predicted.
+
+**On power, in order:**
+1. In `ext/starter-media` and `ext/starter-native`: `cargo fmt --check`, `cargo clippy --all-targets -D warnings`, `cargo test`.
+2. `nsh check`. It regenerates `.nsh/types`, after which `tsc` should reach 0 errors.
+3. `nsh build`, with no warning besides the two sibling crates.
+4. `nsh test` on each test file.
+5. Each planned break, saved as `break-<n>.log`.
+6. `nsh test --target macos` on the smoke suites, and look at the screenshots.
+7. The Nex appearance work.
+
+## Glass interface style and Nex palette (2026-12-18)
+
+Settings ▸ Appearance ▸ Interface style (Classic or Glass), `src/ui/glass.rs`, and the Nex palette (`themes/presets/nex.json`). A subagent wrote this section; the orchestrator owns the file and adopts or edits it.
+
+- Gates on the final tree: `just rules` 12 passed; `just check` clean (fmt, clippy `-D warnings`); `just test` 756 passed, 0 failed, 3 ignored over 45 suites, no rustc warning (`docs/evidence/shell/glass/just-rules.log`, `just-check.log`, `just-test.log`). Every log is newer than every source file it ran against.
+- Break-first: each of the 16 new tests and the extended `every_custom_token_is_declared` was seen to fail once against a deliberate break. `docs/evidence/shell/glass/break-*.log` holds one log per break (18: the macOS 26 test was broken twice, its ground and its header), each naming the test, the break's diff and the failing result. The breaks: "system" resolving to Glass on every OS, no Liquid Glass, the page header never on the ground, no under-window material, no Acrylic, no in-app blur, no overlay glass, restore ignoring the stored style (as rendering, and as the restored selection), no high-contrast rule, Nex not offered, undo re-recording, a translucent "opaque" ground, the Windows wash, the in-app overlay wash, the Windows backdrop gate, Nex's dark primary at `#2f81f7` (3.75:1), and `glass-rim` removed.
+- Nex palette decisions, each held at 4.5:1 or more in both modes by `the_nex_palette_keeps_its_text_readable_on_its_fills`: dark `primary`, `sidebar-primary`, `ring` and `sidebar-ring` are Primer's dark emphasis blue `#1f6feb` (4.63:1 with white), not nex's `#2f81f7` (3.75:1); `accent` is nex's `secondary` step `#2d2f32` / `#e5e6e9` (1.22:1 and 1.20:1 against `popover`, the starter default's own hover strength), not nex's blue, which would put 3:1 text on every hover; `muted-foreground` is two steps off nex's `fg-secondary` (`#878c91` / `#65696d`), nex's own value being 4.49:1 on light cards. Known and left as in nex: muted text on `accent` and `secondary` fills is 4.43:1 light and 3.96:1 dark.
+- Headless only: mounted styles and window commands on macOS 26, macOS 15, Windows 11, Linux, Android 31 and web, with the environment pinned per test. No screenshot was taken or looked at, so the look is unverified on every device: Liquid Glass on macOS 26, the `NSVisualEffectView` fallback before it, Acrylic on Windows 11, Android's in-app blur, the corners and shadow of a see-through window on macOS (nsh's `set_look` does not round them), and whether the macOS window becomes see-through a frame after it opens with Glass (it opens opaque and follows the style; Classic stays opaque).
+- Windows 10 and Windows 11 before 22H2: nsh drops the backdrop there and `os_version()` cannot tell them from Windows 11, so Glass lays its 0.84 wash and clears the sidebar's fill over an opaque window. Unverified; the settings note says "Windows 11".
+- Not exercised end to end: the window-focus wiring (`window_state()` into `ground(active)`; unit-tested only, since the headless window model has no step to blur its main window), and the `paint` calls of the sheet, the toast and `popup_surface` (tests open only the palette and the dialog card).
+- Kept: the status bar stays opaque under Glass (text-heavy, 25 pt, below opaque page content). Not honoured: the OS reduce-transparency setting (NSH 0.9 has no signal for it); the high-contrast palette forces Classic and hides the setting instead. `just smoke` was not run.
+
 ## gpui-starter parity, final pass (2026-12-02)
 
 Closed the gaps the first pass left: live multiuser (`tools/collab-server`, native and browser WebSocket), real audio in Music and the Audio clip player, JPEG and the phone layout in the image editor, real system values (`src/native/system/`, including Bluetooth, Focus and brightness on macOS), the notch floater, click-through and always-on-top windows, a click-through desktop clock.

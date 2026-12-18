@@ -1,0 +1,17 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled App.tsx (1981609 B in 172.2 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✗ tests/shell_probe.test.tsx › probe_width (314ms)
+    expected "[232,52,52,52,52,52,52]" to be "PROBE"
+    at <anonymous> (tests/shell_probe.test.tsx:17:35)
+    on screen: "Settings", "Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Color scheme", "Auto", "Light", "Dark", "Palette", "Default", "▾", "Light theme", "Default", "▾", "Dark theme", "Default", "▾", "Each colour scheme uses its own theme. A palette sets both at once.", "Manage themes", "Interface style", "Classic", "Glass", "Tint with theme", "On: the glass takes the background colour of the theme. Off: only the system material shows.", "Pane style", "Comfortable", "Compact", "Sidebar side", "Left", "Right", "Animation", "Snappy", "Natural", "Off", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "Updates not configured", "Add \"updater\" with the feed's url and publicKey to nsh.json: docs/releasing.md says how.", "nsh-starter", "Settings", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"
+error 1 test: 0 passed, 1 failed (5.7s)

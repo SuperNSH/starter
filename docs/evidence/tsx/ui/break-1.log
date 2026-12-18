@@ -1,0 +1,14 @@
+break 1: expected failing test: every_custom_token_is_declared (tests/ui.test.tsx)
+file: src/ui/Tokens.ts line 73
+diff:
+- "success",\n  "success-foreground"
++ "succes",\n  "success-foreground"
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › every_custom_token_is_declared (0ms)
+    expected undefined to be defined
+    at <anonymous> (tests/ui.test.tsx:22:57)
+summary:
+error 13 tests: 12 passed, 1 failed (5.8s)

@@ -6,16 +6,29 @@
   "icon": "assets/icon.png",
   "appearance": "system",
   "theme": "themes/theme.json",
-  "rust": ".",
-  "root": "App",
+  "locales": [
+    "en",
+    "zh-CN"
+  ],
   "capabilities": {
-    "windows": { "overlay": true },
+    "windows": {
+      "overlay": true
+    },
     "application": true,
     "clipboard": true,
     "picker": true,
     "speech": true,
     "notifications": true,
     "audio": true,
+    "fs": {
+      "read": [
+        "${dataDir}",
+        "packages/remote-screen/.nsh/delivery"
+      ],
+      "write": [
+        "${dataDir}"
+      ]
+    },
     "network": {
       "hosts": [
         "127.0.0.1",
@@ -28,17 +41,27 @@
         "httpbin.org"
       ]
     },
-    "openUrl": { "schemes": ["https"] },
-    "webview": { "hosts": [] }
+    "openUrl": {
+      "schemes": [
+        "https"
+      ]
+    },
+    "webview": {
+      "hosts": []
+    }
   },
-  "schemes": ["nsh-starter"],
+  "schemes": [
+    "nsh-starter"
+  ],
   "singleInstance": true,
   "ios": {
     "infoPlist": {
       "NSMicrophoneUsageDescription": "The Audio page shows your microphone's level and spectrum.",
       "NSFocusStatusUsageDescription": "The System page shows whether a Focus is on."
     },
-    "entitlements": { "com.apple.developer.usernotifications.communication": true }
+    "entitlements": {
+      "com.apple.developer.usernotifications.communication": true
+    }
   },
   "macos": {
     "infoPlist": {
@@ -46,14 +69,40 @@
       "NSBluetoothAlwaysUsageDescription": "The System page shows whether Bluetooth is on and your paired devices.",
       "NSFocusStatusUsageDescription": "The System page shows whether a Focus is on."
     },
-    "entitlements": { "com.apple.security.device.audio-input": true }
+    "entitlements": {
+      "com.apple.security.device.audio-input": true
+    }
   },
-  "android": { "permissions": ["RECORD_AUDIO"] },
+  "android": {
+    "permissions": [
+      "RECORD_AUDIO"
+    ]
+  },
   "dependencies": {
     "nsh-extra": {
-      "version": "^0.9.0",
-      "features": ["speech"]
+      "version": "^0.10.1",
+      "features": [
+        "speech"
+      ]
     },
-    "nsh-oauth2": { "version": "^0.3.0" }
+    "nsh-oauth2": "^0.3.0",
+    "nsh-secure-storage": {
+      "path": "../secure-storage"
+    },
+    "nsh-microphone": {
+      "path": "../microphone"
+    },
+    "starter-native": {
+      "path": "ext/starter-native"
+    },
+    "nsh-query": {
+      "path": "../query"
+    },
+    "nsh-form": {
+      "path": "../form"
+    },
+    "starter-media": {
+      "path": "ext/starter-media"
+    }
   }
 }

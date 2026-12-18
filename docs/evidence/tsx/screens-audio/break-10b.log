@@ -1,0 +1,16 @@
+break-10b: live meter: Stop does not clear running (meter keeps moving when stopped)
+file: src/showcase/audio/live.tsx
+expected to fail: tests/audio.test.tsx › the_live_meter_moves_on_the_clock_and_holds_when_stopped
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     change((l) => {\n      l.running = on;\n    });
++     change((l) => {\n      l.running = true;\n    });
+
+failing output for the named test:
+✗ tests/audio.test.tsx › the_live_meter_moves_on_the_clock_and_holds_when_stopped (5.1s)
+    `text:RMS -35.0 · Peak -19.2 · Hold -8.6 dBFS` showing never happened in 5000 ms; on screen: ["Audio", "A waveform from a min/max/RMS pyramid, a looping clip player, and live input with a meter, a rolling waveform and an FFT spectrum.", "Clip player", "A synthetic voice clip, or an audio file you open, through the speakers: zoom, scroll, select a region, loop it, scrub the playhead", "Open audio…", "Bundled voice clip · 8000 Hz · mono", "Play", "Stop", "Loop", "Clear selection", "−", "+", "Fit", "Zoom to selection", "Scroll", "0.00 s of 6.00 s", "No selection", "Zoom 1× · 6.00 s shown from
+
+run summary:
+error 20 tests: 18 passed, 2 failed (18.9s)

@@ -1,0 +1,86 @@
+import { Canvas, Image, Path2D, platform, Text, token, View } from "nsh";
+import type { CanvasRenderingContext2D } from "nsh";
+import type { JSX } from "nsh";
+import { t } from "nsh/i18n";
+import { svgUri } from "../../ui/Icons";
+import { Caption, Demo, seriesColor } from "./parts";
+
+export interface Glyph {
+  name: string;
+  d: string;
+  stroked: boolean;
+}
+
+export const GLYPHS: Glyph[] = [
+  {
+    name: "Heart",
+    d: "M12 21s-7-4.35-9.5-8.5C.5 8.5 3 4 7 4c2 0 3.5 1 5 3 1.5-2 3-3 5-3 4 0 6.5 4.5 4.5 8.5C19 16.65 12 21 12 21z",
+    stroked: false,
+  },
+  {
+    name: "Star",
+    d: "M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.27 5.82 21 7 14.14l-5-4.87 6.91-1.01z",
+    stroked: false,
+  },
+  { name: "Check", d: "M20 6L9 17l-5-5", stroked: true },
+];
+
+export function badgeMarkup(): string {
+  const primary = token("primary");
+  const chart1 = token("chart-1");
+  const chart2 = token("chart-2");
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">' +
+    '<rect x="2" y="2" width="44" height="44" rx="12" fill="' + primary + '"/>' +
+    '<path d="M10 30 L20 18 L28 26 L38 12" fill="none" stroke="' + chart1 + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="38" cy="12" r="4" fill="' + chart2 + '"/>' +
+    "</svg>"
+  );
+}
+
+export function drawGlyph(cx: CanvasRenderingContext2D, glyph: Glyph): void {
+  const path = new Path2D(glyph.d);
+  cx.save();
+  cx.scale(30 / 24, 30 / 24);
+  if (glyph.stroked) {
+    cx.strokeStyle = seriesColor(1);
+    cx.lineWidth = 2.5;
+    cx.lineCap = "round";
+    cx.lineJoin = "round";
+    cx.stroke(path);
+  } else {
+    cx.fillStyle = seriesColor(1);
+    cx.fill(path, "nonzero");
+  }
+  cx.restore();
+}
+
+function Tile(props: { glyph: Glyph }): JSX.Element {
+  return (
+    <View class="flex-1 items-center gap-2">
+      <View class="items-center justify-center rounded-lg border border-border bg-muted" style={{ width: 56, height: 56 }}>
+        <Canvas style={{ width: 30, height: 30 }} draw={(cx) => drawGlyph(cx, props.glyph)} />
+      </View>
+      <Text class="text-xs text-muted-foreground">{props.glyph.name}</Text>
+    </View>
+  );
+}
+
+export function SvgDemo(): JSX.Element {
+  return (
+    <Demo title={t("canvas.svg.title")} subtitle={t("canvas.svg.subtitle")}>
+      <View class="flex-row items-center gap-3">
+        <View class="items-center justify-center overflow-hidden rounded-lg border border-border bg-muted" style={{ width: 56, height: 56 }}>
+          <Image src={svgUri(badgeMarkup())} style={{ width: 40, height: 40 }} />
+        </View>
+        {GLYPHS.map((glyph) => (
+          <Tile glyph={glyph} />
+        ))}
+      </View>
+      <Caption
+        testID="svg-note"
+        text={() => t(platform.os === "web" ? "canvas.svg.note_web" : "canvas.svg.note_native")}
+      />
+    </Demo>
+  );
+}

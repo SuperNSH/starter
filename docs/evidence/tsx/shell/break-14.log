@@ -1,0 +1,29 @@
+break-14: session status test id renamed (the sign-in step now reaches it)
+file: tests/shell_showcase.test.tsx
+test filter: the_status_bar
+--- src/shell/StatusBar.tsx
+- testID="status-session"
++ testID="status-sessio"
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Bundled tests/fixtures/shell/app_memory.tsx (1922224 B in 172.4 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+task 1 sample started
+task 1 sample done
+config saved (app.config) for (unnamed)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+error network: Could not reach the server
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✗ tests/shell_showcase.test.tsx › the_status_bar_follows_tasks_inbox_network_errors_and_the_session (5.4s)
+    `id:status-session >> text:Signed in: ada` showing never happened in 5000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Sign in", "A", "Your account: an email and password kept on this device, or Google, GitHub or OIDC in the browser.", "Signed in as", "ada", "ada@example.com", "Signed in with Email and password", "Sign out", "nsh-starter", "Sign in", "Tasks: 0", "Unread: 1", "Offline", "Error: Could not reach the server", "Notifications in app only", "Signed in: ada", "Active", "nsh-starter", "Swipe to dismiss", "Could not reach the server", "network · GET /reports: connection reset", "Dismiss"]
+error 1 test: 0 passed, 1 failed (10.9s)

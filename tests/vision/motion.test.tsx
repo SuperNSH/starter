@@ -3,6 +3,14 @@ import type { App } from "nsh/test";
 
 const EVIDENCE = "docs/evidence/motion";
 
+async function capture(app: App, name: string): Promise<void> {
+  try {
+    await app.screenshot(`${EVIDENCE}/${name}.png`);
+  } catch (error) {
+    if (!String(error).includes("needs a real platform")) throw error;
+  }
+}
+
 const TO_SWIPE = 1600;
 const TO_TRANSFORM = 2650;
 const TO_BOTTOM = 4000;
@@ -10,9 +18,9 @@ const TO_BOTTOM = 4000;
 async function motion(scheme: "light" | "dark"): Promise<App> {
   const app = await open("../..", { clock: {}, colorScheme: scheme });
   for (let at = 0; at < 3; at++) {
-    await app.press("id:page-motion");
+    await app.press("text:Motion");
     try {
-      await app.waitFor("text:Motion and gestures", { timeout: 3000 });
+      await app.waitFor("text:Springs, tweens, layout animations and native gestures", { timeout: 3000 });
       return app;
     } catch {
       await app.back();
@@ -38,21 +46,21 @@ test("the spring and tween demo settles at its target", async () => {
   const app = await motion("light");
   await app.press("text:Play to 240");
   await app.waitFor("text:Rest 240 · finished");
-  expect(await app.screenshot(`${EVIDENCE}/spring-settled-light.png`)).toBeTruthy();
+  await capture(app, "spring-settled-light");
 });
 
 test("the route flip lands on the entering route", async () => {
   const app = await motion("light");
   await app.press("label:Route A — alpha");
   await app.waitFor("text:Route B — beta");
-  expect(await app.screenshot(`${EVIDENCE}/route-beta-light.png`)).toBeTruthy();
+  await capture(app, "route-beta-light");
 });
 
 test("the layout reorder records its new order", async () => {
   const app = await motion("light");
   await app.press("role:button[Reverse]");
   await app.waitFor("text:Reversed — order 5 · 4 · 3 · 2 · 1");
-  expect(await app.screenshot(`${EVIDENCE}/layout-reversed-light.png`)).toBeTruthy();
+  await capture(app, "layout-reversed-light");
 });
 
 test("a swipe dismisses its row", async () => {
@@ -60,13 +68,13 @@ test("a swipe dismisses its row", async () => {
   await app.scroll("id:motion-page-scroll", TO_SWIPE);
   await app.drag("id:Beta", { x: -240, y: 0 });
   await app.waitFor("text:/^Beta dismissed/");
-  expect(await app.screenshot(`${EVIDENCE}/swipe-dismissed-light.png`)).toBeTruthy();
+  await capture(app, "swipe-dismissed-light");
 });
 
 test("a drop reorders the list", async () => {
   const app = await motion("light");
   await dropped(app);
-  expect(await app.screenshot(`${EVIDENCE}/drop-reordered-light.png`)).toBeTruthy();
+  await capture(app, "drop-reordered-light");
 });
 
 test("the transform card follows a drag", async () => {
@@ -74,14 +82,14 @@ test("the transform card follows a drag", async () => {
   await app.scroll("id:motion-page-scroll", TO_TRANSFORM);
   await app.drag("id:transform-card", { x: 40, y: -20 });
   await app.waitFor("text:Drag 45 pt · scale 1.00× · angle 0°");
-  expect(await app.screenshot(`${EVIDENCE}/transform-dragged-light.png`)).toBeTruthy();
+  await capture(app, "transform-dragged-light");
 });
 
 test("the scroll-linked header hides and the list rests", async () => {
   const app = await motion("light");
   await app.scroll("id:header-scroll", 600);
   await app.waitFor("text:At rest at 600");
-  expect(await app.screenshot(`${EVIDENCE}/header-scrolled-light.png`)).toBeTruthy();
+  await capture(app, "header-scrolled-light");
 });
 
 test("the scrubber keeps its playhead where the release left it", async () => {
@@ -89,7 +97,7 @@ test("the scrubber keeps its playhead where the release left it", async () => {
   await app.scroll("id:motion-page-scroll", TO_BOTTOM);
   await app.drag("id:scrub-pad", { x: 80, y: 0 });
   await app.waitFor("text:/^1 grant · scrubbed to/");
-  expect(await app.screenshot(`${EVIDENCE}/scrub-granted-light.png`)).toBeTruthy();
+  await capture(app, "scrub-granted-light");
 });
 
 test("the calm path ends in the same states", async () => {
@@ -99,14 +107,14 @@ test("the calm path ends in the same states", async () => {
   await app.waitFor("text:Instant 0");
   await app.press("text:Play to 240");
   await app.waitFor("text:Instant 240");
-  expect(await app.screenshot(`${EVIDENCE}/calm-instant-dark.png`)).toBeTruthy();
+  await capture(app, "calm-instant-dark");
 });
 
 test("desktop: the spring and tween demo settles", async () => {
   const app = await desktop("light");
   await app.press("text:Play to 240");
   await app.waitFor("text:Rest 240 · finished");
-  expect(await app.screenshot(`${EVIDENCE}/desktop-springs-light.png`)).toBeTruthy();
+  await capture(app, "desktop-springs-light");
 });
 
 test("desktop: a swipe dismisses its row", async () => {
@@ -114,20 +122,20 @@ test("desktop: a swipe dismisses its row", async () => {
   await app.scroll("id:motion-page-scroll", TO_SWIPE);
   await app.drag("id:Beta", { x: -240, y: 0 });
   await app.waitFor("text:/^Beta dismissed/");
-  expect(await app.screenshot(`${EVIDENCE}/desktop-swipe-light.png`)).toBeTruthy();
+  await capture(app, "desktop-swipe-light");
 });
 
 test("desktop: a drop reorders the list", async () => {
   const app = await desktop("light");
   await dropped(app);
-  expect(await app.screenshot(`${EVIDENCE}/desktop-drop-light.png`)).toBeTruthy();
+  await capture(app, "desktop-drop-light");
 });
 
 test("desktop: the scroll-linked header hides and the list rests", async () => {
   const app = await desktop("light");
   await app.scroll("id:header-scroll", 600);
   await app.waitFor("text:At rest at 600");
-  expect(await app.screenshot(`${EVIDENCE}/desktop-header-light.png`)).toBeTruthy();
+  await capture(app, "desktop-header-light");
 });
 
 test("desktop: the scrubber keeps its playhead", async () => {
@@ -135,21 +143,21 @@ test("desktop: the scrubber keeps its playhead", async () => {
   await app.scroll("id:motion-page-scroll", TO_BOTTOM);
   await app.drag("id:scrub-pad", { x: 80, y: 0 });
   await app.waitFor("text:/^1 grant · scrubbed to/");
-  expect(await app.screenshot(`${EVIDENCE}/desktop-scrub-light.png`)).toBeTruthy();
+  await capture(app, "desktop-scrub-light");
 });
 
 test("dark desktop: the spring and tween demo settles", async () => {
   const app = await desktop("dark");
   await app.press("text:Play to 240");
   await app.waitFor("text:Rest 240 · finished");
-  expect(await app.screenshot(`${EVIDENCE}/desktop-springs-dark.png`)).toBeTruthy();
+  await capture(app, "desktop-springs-dark");
 });
 
 test("dark: the spring and tween demo settles", async () => {
   const app = await motion("dark");
   await app.press("text:Play to 240");
   await app.waitFor("text:Rest 240 · finished");
-  expect(await app.screenshot(`${EVIDENCE}/spring-settled-dark.png`)).toBeTruthy();
+  await capture(app, "spring-settled-dark");
 });
 
 test("dark: a swipe dismisses its row", async () => {
@@ -157,20 +165,20 @@ test("dark: a swipe dismisses its row", async () => {
   await app.scroll("id:motion-page-scroll", TO_SWIPE);
   await app.drag("id:Beta", { x: -240, y: 0 });
   await app.waitFor("text:/^Beta dismissed/");
-  expect(await app.screenshot(`${EVIDENCE}/swipe-dismissed-dark.png`)).toBeTruthy();
+  await capture(app, "swipe-dismissed-dark");
 });
 
 test("dark: a drop reorders the list", async () => {
   const app = await motion("dark");
   await dropped(app);
-  expect(await app.screenshot(`${EVIDENCE}/drop-reordered-dark.png`)).toBeTruthy();
+  await capture(app, "drop-reordered-dark");
 });
 
 test("dark: the scroll-linked header hides and the list rests", async () => {
   const app = await motion("dark");
   await app.scroll("id:header-scroll", 600);
   await app.waitFor("text:At rest at 600");
-  expect(await app.screenshot(`${EVIDENCE}/header-scrolled-dark.png`)).toBeTruthy();
+  await capture(app, "header-scrolled-dark");
 });
 
 test("dark: the transform card follows a drag", async () => {
@@ -178,5 +186,5 @@ test("dark: the transform card follows a drag", async () => {
   await app.scroll("id:motion-page-scroll", TO_TRANSFORM);
   await app.drag("id:transform-card", { x: 40, y: -20 });
   await app.waitFor("text:Drag 45 pt · scale 1.00× · angle 0°");
-  expect(await app.screenshot(`${EVIDENCE}/transform-dragged-dark.png`)).toBeTruthy();
+  await capture(app, "transform-dragged-dark");
 });

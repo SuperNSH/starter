@@ -1,0 +1,31 @@
+exit=0
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.6s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2.3s)
+warn src/showcase/multiuser/conflict.tsx:31:31: ConflictPanel takes its props apart (`{ state }`): each is read once, when ConflictPanel runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/live_panel.tsx:40:27: LivePanel takes its props apart (`{ state }`): each is read once, when LivePanel runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/network.tsx:25:18: Presets takes its props apart (`{ value, options }`): each is read once, when Presets runs, and does not follow changes; take `props` and read `props.value` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/network.tsx:37:30: NetworkPanel takes its props apart (`{ state }`): each is read once, when NetworkPanel runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/log.tsx:18:17: LogRow takes its props apart (`{ row }`): each is read once, when LogRow runs, and does not follow changes; take `props` and read `props.row` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/log.tsx:29:23: OpLog takes its props apart (`{ state }`): each is read once, when OpLog runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/toolbar.tsx:17:25: ToolBar takes its props apart (`{ state }`): each is read once, when ToolBar runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/toolbar.tsx:80:29: StatusLines takes its props apart (`{ state }`): each is read once, when StatusLines runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/toolbar.tsx:112:27: Inspector takes its props apart (`{ state }`): each is read once, when Inspector runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/replicas.tsx:10:31: ReplicasPanel takes its props apart (`{ state }`): each is read once, when ReplicasPanel runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/presence.tsx:13:17: Avatar takes its props apart (`{ peer }`): each is read once, when Avatar runs, and does not follow changes; take `props` and read `props.peer` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/presence.tsx:21:19: PeerChip takes its props apart (`{ state, peer }`): each is read once, when PeerChip runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/presence.tsx:56:26: Presence takes its props apart (`{ state }`): each is read once, when Presence runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+✓ Bundled App.tsx (1907311 B in 170.7 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/smoke/app.test.tsx › the root mounts (302ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/smoke/app.test.tsx › the shell navigates from Home (26ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/smoke/app.test.tsx › back on Home asks before exiting, on Android (26ms)
+✓ 3 tests: 3 passed, 0 failed (4.1s)

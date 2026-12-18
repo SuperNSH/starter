@@ -1,0 +1,16 @@
+break 55: the error text changes ("line" becomes "row")
+test: tests/shaders_model.test.tsx › bad_input_names_its_line
+diff:
+- src/showcase/shaders/obj.ts
+  - "line " + (n + 1) + ": " + what
+  + "row " + (n + 1) + ": " + what
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › bad_input_names_its_line (0ms)
+    expected {"ok":false,"error":"row 2: a face names a vertex that does not exist"} to equal {"ok":false,"error":"line 2: a face names a vertex that does not exist"}
+    at <anonymous> (tests/shaders_model.test.tsx:50:39)
+error 12 tests: 11 passed, 1 failed (5.6s)
+
+
+error 12 tests: 11 passed, 1 failed (5.6s)

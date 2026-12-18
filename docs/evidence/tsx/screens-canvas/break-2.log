@@ -1,0 +1,22 @@
+break 2: "New data" does not increment seed
+test: tests/canvas.test.tsx › the_charts_redraw_when_the_data_changes
+diff:
+- src/showcase/canvas/charts.tsx
+  - onPress={() => seed.set(seed() + 1)}
+  + onPress={() => seed()}
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/canvas.test.tsx › the_charts_redraw_when_the_data_changes (206ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+
+error 15 tests: 0 passed, 15 failed (11.9s)

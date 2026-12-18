@@ -1,0 +1,64 @@
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+   Compiling nsh-starter v1.1.0 (/Users/hmziq/nsh/starter/legacy/rust-ui)
+warning: `nsh-starter` (bin "nsh-starter") generated 1 warning
+warning: `nsh-starter` (test "glass") generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 13s
+     Running tests/glass.rs (target/debug/build/nsh-starter/719707448055b64a/out/glass-719707448055b64a)
+
+running 1 test
+== MacOs (26, 0): 391 layout nodes, 1 matches id:shell-pane
+  11 "shell-root" parent 9 Bounds { origin: Point { x: 0pt, y: 0pt }, size: Size { width: 1280pt, height: 800pt } }
+  67 "shell-sidebar" parent 19 Bounds { origin: Point { x: 0pt, y: 0pt }, size: Size { width: 232pt, height: 800pt } }
+  77 "nav-home" parent 75 Bounds { origin: Point { x: 16pt, y: 81pt }, size: Size { width: 200pt, height: 16pt } }
+  83 "nav-gallery" parent 81 Bounds { origin: Point { x: 16pt, y: 112pt }, size: Size { width: 200pt, height: 16pt } }
+  89 "nav-native_vs_app" parent 87 Bounds { origin: Point { x: 16pt, y: 143pt }, size: Size { width: 200pt, height: 16pt } }
+  95 "nav-forms" parent 93 Bounds { origin: Point { x: 16pt, y: 174pt }, size: Size { width: 200pt, height: 16pt } }
+  101 "nav-data" parent 99 Bounds { origin: Point { x: 16pt, y: 205pt }, size: Size { width: 200pt, height: 16pt } }
+  107 "nav-data_devtools" parent 105 Bounds { origin: Point { x: 16pt, y: 236pt }, size: Size { width: 200pt, height: 16pt } }
+  113 "nav-lists" parent 111 Bounds { origin: Point { x: 16pt, y: 267pt }, size: Size { width: 200pt, height: 16pt } }
+  119 "nav-canvas" parent 117 Bounds { origin: Point { x: 16pt, y: 298pt }, size: Size { width: 200pt, height: 16pt } }
+  125 "nav-infinite_canvas" parent 123 Bounds { origin: Point { x: 16pt, y: 329pt }, size: Size { width: 200pt, height: 16pt } }
+  131 "nav-multiuser" parent 129 Bounds { origin: Point { x: 16pt, y: 360pt }, size: Size { width: 200pt, height: 16pt } }
+  137 "nav-shaders" parent 135 Bounds { origin: Point { x: 16pt, y: 391pt }, size: Size { width: 200pt, height: 16pt } }
+  ... 76 nodes with a test id
+== Windows (10, 0): 392 layout nodes, 1 matches id:shell-pane
+  11 "shell-root" parent 9 Bounds { origin: Point { x: 0pt, y: 0pt }, size: Size { width: 1280pt, height: 800pt } }
+  69 "shell-sidebar" parent 19 Bounds { origin: Point { x: 0pt, y: 0pt }, size: Size { width: 232pt, height: 800pt } }
+  79 "nav-home" parent 77 Bounds { origin: Point { x: 16pt, y: 81pt }, size: Size { width: 199pt, height: 16pt } }
+  85 "nav-gallery" parent 83 Bounds { origin: Point { x: 16pt, y: 112pt }, size: Size { width: 199pt, height: 16pt } }
+  91 "nav-native_vs_app" parent 89 Bounds { origin: Point { x: 16pt, y: 143pt }, size: Size { width: 199pt, height: 16pt } }
+  97 "nav-forms" parent 95 Bounds { origin: Point { x: 16pt, y: 174pt }, size: Size { width: 199pt, height: 16pt } }
+  103 "nav-data" parent 101 Bounds { origin: Point { x: 16pt, y: 205pt }, size: Size { width: 199pt, height: 16pt } }
+  109 "nav-data_devtools" parent 107 Bounds { origin: Point { x: 16pt, y: 236pt }, size: Size { width: 199pt, height: 16pt } }
+  115 "nav-lists" parent 113 Bounds { origin: Point { x: 16pt, y: 267pt }, size: Size { width: 199pt, height: 16pt } }
+  121 "nav-canvas" parent 119 Bounds { origin: Point { x: 16pt, y: 298pt }, size: Size { width: 199pt, height: 16pt } }
+  127 "nav-infinite_canvas" parent 125 Bounds { origin: Point { x: 16pt, y: 329pt }, size: Size { width: 199pt, height: 16pt } }
+  133 "nav-multiuser" parent 131 Bounds { origin: Point { x: 16pt, y: 360pt }, size: Size { width: 199pt, height: 16pt } }
+  139 "nav-shaders" parent 137 Bounds { origin: Point { x: 16pt, y: 391pt }, size: Size { width: 199pt, height: 16pt } }
+  ... 76 nodes with a test id
+== Android (31, 0): 390 layout nodes, 1 matches id:shell-pane
+  7 "shell-root" parent 5 Bounds { origin: Point { x: 0pt, y: 0pt }, size: Size { width: 1280pt, height: 800pt } }
+  61 "shell-sidebar" parent 15 Bounds { origin: Point { x: 0pt, y: 0pt }, size: Size { width: 232pt, height: 800pt } }
+  71 "nav-home" parent 69 Bounds { origin: Point { x: 16pt, y: 81pt }, size: Size { width: 199pt, height: 16pt } }
+  77 "nav-gallery" parent 75 Bounds { origin: Point { x: 16pt, y: 112pt }, size: Size { width: 199pt, height: 16pt } }
+  83 "nav-native_vs_app" parent 81 Bounds { origin: Point { x: 16pt, y: 143pt }, size: Size { width: 199pt, height: 16pt } }
+  89 "nav-forms" parent 87 Bounds { origin: Point { x: 16pt, y: 174pt }, size: Size { width: 199pt, height: 16pt } }
+  95 "nav-data" parent 93 Bounds { origin: Point { x: 16pt, y: 205pt }, size: Size { width: 199pt, height: 16pt } }
+  101 "nav-data_devtools" parent 99 Bounds { origin: Point { x: 16pt, y: 236pt }, size: Size { width: 199pt, height: 16pt } }
+  107 "nav-lists" parent 105 Bounds { origin: Point { x: 16pt, y: 267pt }, size: Size { width: 199pt, height: 16pt } }
+  113 "nav-canvas" parent 111 Bounds { origin: Point { x: 16pt, y: 298pt }, size: Size { width: 199pt, height: 16pt } }
+  119 "nav-infinite_canvas" parent 117 Bounds { origin: Point { x: 16pt, y: 329pt }, size: Size { width: 199pt, height: 16pt } }
+  125 "nav-multiuser" parent 123 Bounds { origin: Point { x: 16pt, y: 360pt }, size: Size { width: 199pt, height: 16pt } }
+  131 "nav-shaders" parent 129 Bounds { origin: Point { x: 16pt, y: 391pt }, size: Size { width: 199pt, height: 16pt } }
+  ... 76 nodes with a test id
+test zz_probe ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.29s
+
+
+real	2m20.018s
+user	1m2.131s
+sys	0m6.346s

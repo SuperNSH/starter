@@ -1,0 +1,17 @@
+BREAK 21: tests/multiuser_model.test.tsx :: the_kept_digest_follows_every_merge
+source: src/showcase/multiuser/model.ts
+
+--- diff (applied, then restored)
+-     return fnv1a(text);
++     return fnv1a("");
+
+--- failing output
+✗ tests/multiuser_model.test.tsx › the_kept_digest_follows_every_merge (0ms)
+    expected 2166136261 not to be
+    at <anonymous> (tests/multiuser_model.test.tsx:174:31)
+error 9 tests: 8 passed, 1 failed (5.6s)
+
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (5.6s)
+restored: true

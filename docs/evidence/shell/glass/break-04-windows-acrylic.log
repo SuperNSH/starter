@@ -1,0 +1,7 @@
+test: windows_glass (cargo test --test glass)
+break (src/ui/glass.rs):
+-    attributes.backdrop = Some(if glass && os == Os::Windows {
++    attributes.backdrop = Some(if false {
+result:
+test windows_glass_is_acrylic_under_a_wash_that_follows_the_setting ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 5.22s

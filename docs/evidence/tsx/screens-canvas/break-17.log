@@ -1,0 +1,16 @@
+break 17: TEXT_HEIGHT = 100
+test: tests/canvas_model.test.tsx › the_shipped_height_has_room_for_the_outline
+diff:
+- src/showcase/canvas/text_image.tsx
+  - export const TEXT_HEIGHT = 180;
+  + export const TEXT_HEIGHT = 100;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/canvas_model.test.tsx › the_shipped_height_has_room_for_the_outline (0ms)
+    expected false to be true
+    at <anonymous> (tests/canvas_model.test.tsx:17:41)
+error 3 tests: 2 passed, 1 failed (6.0s)
+
+
+error 3 tests: 2 passed, 1 failed (6.0s)

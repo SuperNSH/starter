@@ -1,0 +1,15 @@
+✓ Built 6 Rust crates (1.9s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2.1s)
+✓ Tests/query_lab_units.test.tsx › pages_number_their_items_in_order (0ms)
+✓ Tests/query_lab_units.test.tsx › the_price_walk_is_deterministic_and_near_100 (0ms)
+✓ Tests/query_lab_units.test.tsx › each_user_has_their_own_projects (0ms)
+✓ Tests/query_lab_units.test.tsx › the_registry_sorts_by_each_column (0ms)
+✓ Tests/query_lab_units.test.tsx › the_filter_keeps_one_status_and_loading_covers_both (0ms)
+✓ Tests/query_lab_units.test.tsx › the_summary_counts_the_prefix_only (0ms)
+✓ Tests/query_lab_units.test.tsx › ages_read_in_whole_seconds (0ms)
+✓ Tests/query_lab_units.test.tsx › lab_keys_share_one_prefix (0ms)
+✓ Tests/query_lab_units.test.tsx › a_preview_pretty_prints_json_and_cuts_long_bodies (0ms)
+✓ 9 tests: 9 passed, 0 failed (3.5s)

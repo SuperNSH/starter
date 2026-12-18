@@ -1,0 +1,20 @@
+BREAK 36: tests/ai_chat_logic.test.tsx :: a_lone_star_and_snake_case_stay_text
+source: src/showcase/ai_chat/markdown.ts
+
+--- diff (applied, then restored)
+-   return after !== undefined && !/\s/.test(after) && (before === undefined || !/[\p{L}\p{N}]/u.test(before));
++   return true;
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › a_lone_star_and_snake_case_stay_text (0ms)
+    expected "2  3 = 6" to be "2 * 3 = 6"
+    at <anonymous> (tests/ai_chat_logic.test.tsx:51:38)
+✓ Tests/ai_chat_logic.test.tsx › an_unclosed_marker_styles_the_rest_while_streaming (0ms)
+✓ Tests/ai_chat_logic.test.tsx › headings_lists_and_paragraphs (0ms)
+✓ Tests/ai_chat_logic.test.tsx › fenced_code_keeps_its_lines_and_language (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_open_fence_is_a_code_block_still_arriving (0ms)
+✓ Tests/ai_chat_logic.test.tsx › a_preview_is_the_first_block_without_markers (0ms)
+
+--- run summary
+error 14 tests: 13 passed, 1 failed (5.1s)
+restored: true

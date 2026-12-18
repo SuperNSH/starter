@@ -1,0 +1,35 @@
+break-16
+test: the_cpu_load_is_the_busy_share_of_the_ticks_between (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/notch/geometry.rs
+diff:
+- busy as f32 * 100.0 / total as f32
++ busy as f32 * 100.0 / (total as f32 + 100.0)
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.96s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test notch::geometry::tests::the_cpu_load_is_the_busy_share_of_the_ticks_between ... FAILED
+
+failures:
+
+---- notch::geometry::tests::the_cpu_load_is_the_busy_share_of_the_ticks_between stdout ----
+
+thread 'notch::geometry::tests::the_cpu_load_is_the_busy_share_of_the_ticks_between' (27665002) panicked at src/notch/geometry.rs:115:9:
+assertion `left == right` failed
+  left: Some(16.666666)
+ right: Some(25.0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    notch::geometry::tests::the_cpu_load_is_the_busy_share_of_the_ticks_between
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

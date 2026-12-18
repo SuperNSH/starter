@@ -1,0 +1,72 @@
+# break 41: a_panicking_widget_falls_back_and_reset_recovers
+test file: tests/errors.test.tsx
+planned break: fallback reset does nothing
+named test failed: true
+restored original: true
+
+## diff
+--- src/showcase/errors/boundary.tsx (original)
++++ src/showcase/errors/boundary.tsx (break 41)
+- reset();
++ void 0;
+
+## output (failing lines)
+✗ tests/errors.test.tsx › an_app_error_shows_in_the_banner_and_dismisses (409ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › a_toast_shows_the_failure_and_times_out (46ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › field_errors_wait_for_validate_then_follow_edits (46ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › a_panicking_widget_falls_back_and_reset_recovers (45ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › a_failing_load_backs_off_and_then_loads (45ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › a_load_that_always_fails_gives_up_and_offers_retry (47ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › a_short_timeout_fires_and_a_long_one_gets_the_answer (49ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › offline_shows_a_banner_and_holds_sync (50ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › the_structured_error_shows_its_chain_and_raises (48ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › the_log_lists_newest_first_and_clears (46ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › a_test_panic_writes_a_crash_report_and_the_app_runs_on (47ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › divide_by_zero_and_out_of_bounds_are_caught_by_the_boundary (46ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › a_missing_file_shows_an_app_error_and_its_os_cause (46ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+✗ tests/errors.test.tsx › a_render_error_swaps_the_page_and_reload_brings_it_back (47ms)
+    the app threw: Error: keymap.label: invalid keystroke "mod+10": unknown key "10"
+        at label (native)
+        at <anonymous> (src/shell/Menus.ts:35:107)
+
+## summary
+error 20 tests: 6 passed, 14 failed (6.0s)

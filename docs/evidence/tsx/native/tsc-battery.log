@@ -1,0 +1,7 @@
+# battery-safe type check (no Rust build), run on the TSX sources in this session
+$ cd /Users/hmziq/nsh/starter && /Users/hmziq/Library/Caches/nsh/typescript-7.0.2-darwin-arm64/package/lib/tsc -p tsconfig.json --noEmit
+exit 0 (no output)
+
+# the native tests, which the root tsconfig excludes (ext/): via a scratch config that extends it
+$ /Users/hmziq/Library/Caches/nsh/typescript-7.0.2-darwin-arm64/package/lib/tsc -p /private/tmp/native-agent-scratch/tsconfig.native.json --noEmit
+exit 0 (no output)

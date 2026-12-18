@@ -1,0 +1,38 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s
+[2m2026-12-18T11:53:14.854380Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (508ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.19s
+✓ Built the headless runner of 6 crates (4.4s)
+✓ Bundled tests/floating_app.tsx (355316 B in 23.6 ms)
+✓ Tests/floating.test.tsx › the_page_opens_with_the_palettes_docked (42ms)
+✓ Tests/floating.test.tsx › a_drag_moves_a_palette_and_clamps_it_to_the_workspace (21ms)
+✓ Tests/floating.test.tsx › a_drop_near_the_bottom_edge_snaps_and_docks (13ms)
+✓ Tests/floating.test.tsx › a_palette_collapses_closes_and_reopens_from_the_toolbar (12ms)
+✓ Tests/floating.test.tsx › a_press_brings_a_palette_to_the_front (9ms)
+✓ Tests/floating.test.tsx › the_palettes_choose_what_the_canvas_draws (15ms)
+✓ Tests/floating.test.tsx › the_hud_counts_the_canvas_repaints (11ms)
+✓ Tests/floating.test.tsx › a_saved_layout_is_where_the_palettes_open (8ms)
+✓ Tests/floating.test.tsx › at_phone_width_a_palette_opens_as_a_bottom_sheet (8ms)
+✓ Tests/floating.test.tsx › a_popped_out_window_switches_click_through_and_level (11ms)
+✓ Tests/floating.test.tsx › a_phone_has_no_window_switches (5ms)
+✓ Tests/floating.test.tsx › a_layout_survives_a_round_trip_and_a_missing_palette_is_repaired (0ms)
+✓ Tests/floating.test.tsx › a_collapsed_palette_is_its_title_bar (0ms)
+✓ Tests/floating.test.tsx › marks_take_the_current_swatch_and_layer (0ms)
+✓ Tests/floating.test.tsx › a_rectangle_keeps_two_corners (0ms)
+✓ Tests/floating.test.tsx › the_eraser_removes_only_the_current_layers_marks (0ms)
+✓ Tests/floating.test.tsx › clamp_keeps_the_panel_inside (0ms)
+✓ Tests/floating.test.tsx › clamp_pins_a_panel_wider_than_the_area_to_its_corner (0ms)
+✓ Tests/floating.test.tsx › a_drop_near_an_edge_docks_to_it (0ms)
+✓ Tests/floating.test.tsx › a_drop_in_a_corner_docks_both_axes (0ms)
+✓ Tests/floating.test.tsx › a_drop_in_the_middle_stays_free (0ms)
+✓ Tests/floating.test.tsx › a_docked_panel_follows_its_edge_when_the_area_resizes (0ms)
+✓ Tests/floating.test.tsx › a_press_brings_a_panel_to_the_front (0ms)
+✓ 23 tests: 23 passed, 0 failed (6.1s)

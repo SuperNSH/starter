@@ -1,0 +1,19 @@
+break 20
+test: the_nex_palette_keeps_its_text_readable_on_its_fills (tests/store/appearance.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/appearance/presets.ts
+- light: merge(BASE.cssVars.light ?? {}, over.cssVars.light ?? {}),
++ light: merge(BASE.cssVars.light ?? {}, {}),
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/appearance.test.ts › the_nex_palette_keeps_its_text_readable_on_its_fills (0ms)
+    expected "undefined" to match /^#[0-9a-fA-F]{6}$/
+    at <anonymous> (tests/store/appearance.test.ts:33:23)
+error 1 test: 0 passed, 1 failed (5.4s)
+
+
+SUMMARY LINE
+error 1 test: 0 passed, 1 failed (5.4s)

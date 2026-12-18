@@ -1,0 +1,21 @@
+Break 17: ALT (planned retry:0 did not fail this test; retry button made a no-op so the feed stays failed)
+Test: tests/data.test.tsx › retry_recovers_a_failed_feed
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/data/feed.tsx
+- testID="feed-retry" onPress={() => void feed.refetch()}>
++ testID="feed-retry" onPress={() => undefined}>
+
+=== nsh output ===
+✓ Built 6 Rust crates (1.9s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2.2s)
+✓ Bundled tests/data_app.tsx (683917 B in 48.4 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/data.test.tsx › retry_recovers_a_failed_feed (5.1s)
+    `label:Post 1, Shipping a Rust shell` showing never happened in 5000 ms; on screen: ["Remount feed", "Couldn't load the feed", "ApiError: The request failed", "Retry", "The fake API's knobs and the query cache: keys, states and timings.", "Fake API", "How long every response waits", "0 ms", "100 ms", "400 ms", "Which requests the fake API rejects", "Never", "Every 2nd", "All", "Offline", "Requests fail at once while it is on", "4 requests, 3 failed, 0 in flight", "Query cache", "feed", "error", "ApiError: The request failed", "8s ago"]
+error 1 test: 0 passed, 1 failed (8.6s)

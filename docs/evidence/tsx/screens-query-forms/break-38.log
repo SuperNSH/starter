@@ -1,0 +1,24 @@
+Break 38: settings not persisted
+Test: tests/forms.test.tsx › settings_loads_saves_and_guards
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/forms/settings.tsx
+-         await Storage.setItem(SETTINGS_KEY, JSON.stringify(toStored(value)));
++         void 0;
+
+=== nsh output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (516ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.6s)
+✓ Bundled tests/forms_app.tsx (491964 B in 48.2 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/forms.test.tsx › settings_loads_saves_and_guards (102ms)
+    expected "{\"display_name\":\"Ada\",\"start_page\":\"feed\",\"editor_style\":\"markdown\",\"notifications\":true,\"weekly_digest\":false,\"font_scale\":1}" to contain "Ada Lovelace"
+    at <anonymous> (tests/forms.test.tsx:235:39)
+    on screen: "Settings", "Account", "Display name", "Reading", "Start page", "Feed", "▾", "Editor style", "Markdown", "Plain text", "Text size", "1.0×", "Delivery", "Push notifications", "Weekly digest", "Saved"
+error 1 test: 0 passed, 1 failed (7.3s)

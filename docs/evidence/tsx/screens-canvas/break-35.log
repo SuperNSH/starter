@@ -1,0 +1,14 @@
+break 35: gridStep ignores the 24 floor
+test: tests/infinite_canvas_model.test.tsx › the_grid_keeps_its_lines_apart_at_every_zoom
+diff:
+- src/store/viewport.ts
+  - while (step * zoom < 24) step *= 4;
+  + void zoom;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas_model.test.tsx › the_grid_keeps_its_lines_apart_at_every_zoom (0ms)
+    expected false to be true
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:88:40)
+
+error 27 tests: 26 passed, 1 failed (6.3s)

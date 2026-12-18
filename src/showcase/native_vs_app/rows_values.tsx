@@ -1,0 +1,195 @@
+import { signal, View } from "nsh";
+import type { JSX, Signal } from "nsh";
+import { t } from "nsh/i18n";
+import { AlertDialog } from "nsh/base";
+import { token } from "nsh";
+import { NativeColorWell, NativeDatePicker, NativeProgress, NativeSearchField, NativeSlider, NativeSpinner, NativeStepper, NativeTextField } from "starter-native";
+import { Button } from "../../ui/Button";
+import { ColorPickerOf } from "../../ui/Color";
+import { ProgressControl, ProgressIndeterminate, SliderControl } from "../../ui/Controls";
+import { NumberField } from "../../ui/Number";
+import { CalendarOf, DatePickerOf } from "../../ui/Pickers";
+import { TextField } from "../../ui/Field";
+import { Body } from "../../ui/Text";
+import { Compare } from "./compare";
+import { hslOf } from "./dates";
+import { isoOf, msOfDay, todayIso } from "./dates";
+
+export function TextCompare(): JSX.Element {
+  const name = signal("");
+  const query = signal("");
+  const placeholder = t("native_vs_app.display_name");
+  const app = (
+    <View class="flex-col gap-3">
+      <TextField value={name()} onChange={(text) => name.set(text)} placeholder={placeholder} />
+      <TextField value={query()} onChange={(text) => query.set(text)} placeholder={t("native_vs_app.search")} />
+    </View>
+  );
+  const native = (
+    <View class="flex-col gap-3">
+      <NativeTextField value={name()} placeholder={placeholder} onChange={(e) => name.set(e.text)} />
+      <NativeSearchField value={query()} placeholder={t("native_vs_app.search")} onChange={(e) => query.set(e.text)} />
+    </View>
+  );
+  return (
+    <Compare
+      title={t("native_vs_app.text_and_search_fields.title")}
+      advice={t("native_vs_app.text_and_search_fields.advice")}
+      app={app}
+      native={native}
+      readout={() => t("native_vs_app.readout.name_search", { name: JSON.stringify(name()), query: JSON.stringify(query()) })}
+    />
+  );
+}
+
+export function SliderCompare(): JSX.Element {
+  const volume = signal(40);
+  const app = (
+    <View class="flex-col gap-3">
+      <SliderControl value={volume} min={0} max={100} />
+      <ProgressControl value={volume()} />
+      <ProgressIndeterminate />
+    </View>
+  );
+  const native = (
+    <View class="flex-col gap-3">
+      <NativeSlider value={volume()} min={0} max={100} onChange={(e) => volume.set(e.value)} />
+      <NativeProgress value={volume() / 100} />
+      <NativeSpinner />
+    </View>
+  );
+  return (
+    <Compare
+      title={t("native_vs_app.slider_progress_and_activity.title")}
+      advice={t("native_vs_app.slider_progress_and_activity.advice")}
+      app={app}
+      native={native}
+      readout={() => t("native_vs_app.readout.volume", { value: String(Math.round(volume())) })}
+    />
+  );
+}
+
+export function StepperCompare(): JSX.Element {
+  const seats = signal<number | null>(2);
+  const app = <NumberField name={t("native_vs_app.seats.label")} value={seats} placeholder={t("native_vs_app.seats.label")} />;
+  const native = (
+    <View class="flex-row items-center gap-3">
+      <Body>{t("native_vs_app.seats.unit", { n: String(seats() ?? 0) })}</Body>
+      <NativeStepper value={seats() ?? 0} min={0} max={20} step={1} onChange={(e) => seats.set(e.value)} />
+    </View>
+  );
+  return (
+    <Compare
+      title={t("native_vs_app.stepper.title")}
+      advice={t("native_vs_app.stepper.advice")}
+      app={app}
+      native={native}
+      readout={() => t("native_vs_app.readout.seats", { value: String(seats()) })}
+    />
+  );
+}
+
+export function DateCompare(): JSX.Element {
+  const day = signal<string | null>(todayIso());
+  return (
+    <Compare
+      title={t("native_vs_app.date_picker.title")}
+      advice={t("native_vs_app.date_picker.advice")}
+      app={<DatePickerOf name={t("native_vs_app.due_date")} value={day} onChange={(next) => day.set(next)} placeholder={t("native_vs_app.pick_date")} />}
+      native={<NativeDatePicker look="compact" value={msOfDay(day())} onChange={(e) => day.set(isoOf(e.value))} />}
+      readout={() => t("native_vs_app.readout.date", { value: String(day()) })}
+    />
+  );
+}
+
+export function CalendarCompare(): JSX.Element {
+  const day = signal<string | null>(todayIso());
+  return (
+    <Compare
+      title={t("native_vs_app.calendar.title")}
+      advice={t("native_vs_app.calendar.advice")}
+      app={<CalendarOf value={day} onChange={(next) => day.set(next)} />}
+      native={<NativeDatePicker look="calendar" value={msOfDay(day())} onChange={(e) => day.set(isoOf(e.value))} />}
+      readout={() => t("native_vs_app.readout.date", { value: String(day()) })}
+    />
+  );
+}
+
+export function ColorCompare(): JSX.Element {
+  const tint = signal<string>(token("primary"));
+  return (
+    <Compare
+      title={t("native_vs_app.color.title")}
+      advice={t("native_vs_app.color.advice")}
+      app={<ColorPickerOf value={tint} />}
+      native={<NativeColorWell value={tint()} onChange={(e) => tint.set(e.color)} />}
+      readout={() => {
+        const hsl = hslOf(tint());
+        return t("native_vs_app.readout.color", { h: Math.round(hsl.h), s: Math.round(hsl.s), l: Math.round(hsl.l) });
+      }}
+    />
+  );
+}
+
+type Role = "default" | "cancel" | "destructive";
+
+function ask(title: string, description: string, choices: string[], destructive: string | null, sheet: boolean, answer: Signal<string>): void {
+  const cancel = t("native_vs_app.cancel");
+  const actions: { id: string; label: string; role: Role }[] = choices.map((label) => ({ id: label, label, role: "default" }));
+  if (destructive !== null) actions.push({ id: destructive, label: destructive, role: "destructive" });
+  actions.push({ id: "cancel", label: cancel, role: "cancel" });
+  AlertDialog.show({ title, description, actions, presentation: sheet ? "actionSheet" : "alert" }).then(
+    (result) => answer.set(result.action && result.action !== "cancel" ? result.action : cancel),
+    () => answer.set(cancel),
+  );
+}
+
+export function AlertsCompare(props: { openDialog: Signal<boolean>; openSheet: Signal<boolean> }): JSX.Element {
+  const answer = signal(t("native_vs_app.none"));
+  const app = (
+    <View class="flex-row flex-wrap gap-2">
+      <Button variant="outline" size="medium" onPress={() => props.openDialog.set(true)}>
+        {t("native_vs_app.dialog.button")}
+      </Button>
+      <Button variant="outline" size="medium" onPress={() => props.openSheet.set(true)}>
+        {t("native_vs_app.sheet.button")}
+      </Button>
+    </View>
+  );
+  const native = (
+    <View class="flex-row flex-wrap gap-2">
+      <Button
+        variant="outline"
+        size="medium"
+        onPress={() => ask(t("native_vs_app.dialog.title"), t("native_vs_app.dialog.body"), [t("native_vs_app.save")], t("native_vs_app.discard"), false, answer)}
+      >
+        {t("native_vs_app.alert.button")}
+      </Button>
+      <Button
+        variant="outline"
+        size="medium"
+        onPress={() =>
+          ask(
+            t("native_vs_app.alert.share_title"),
+            t("native_vs_app.alert.share_message"),
+            [t("native_vs_app.mail"), t("native_vs_app.messages"), t("native_vs_app.copy_link")],
+            null,
+            true,
+            answer,
+          )
+        }
+      >
+        {t("native_vs_app.action_sheet.button")}
+      </Button>
+    </View>
+  );
+  return (
+    <Compare
+      title={t("native_vs_app.dialogs_and_sheets.title")}
+      advice={t("native_vs_app.dialogs_and_sheets.advice")}
+      app={app}
+      native={native}
+      readout={() => t("native_vs_app.readout.answer", { value: answer() })}
+    />
+  );
+}

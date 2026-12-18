@@ -24,7 +24,24 @@
       "chart-3": "#16a34a",
       "chart-4": "#f59e0b",
       "chart-5": "#ec4899",
-      "backdrop": "#00000066"
+      "backdrop": "#00000066",
+      "pane-edge": "#0000001f",
+      "glass-selected": "#ffffff",
+      "glass-selected-edge": "#00000014",
+      "glass-selected-tint": "#ffffff38",
+      "glass-hover": "#1f23280a",
+      "icon-glyph": "#ffffff",
+      "icon-silver-glyph": "#26313c",
+      "icon-general-hi": "#c7d6e2",
+      "icon-general-lo": "#7c95ab",
+      "icon-appearance-hi": "#3f4247",
+      "icon-appearance-lo": "#18191c",
+      "icon-language-hi": "#5aa9fa",
+      "icon-language-lo": "#1d6ce0",
+      "icon-privacy-hi": "#ff7e5f",
+      "icon-privacy-lo": "#ef3b2d",
+      "icon-updates-hi": "#a982fa",
+      "icon-updates-lo": "#743de0"
     },
     "dark": {
       "primary": "#818cf8",
@@ -44,7 +61,24 @@
       "chart-3": "#4ade80",
       "chart-4": "#fbbf24",
       "chart-5": "#f472b6",
-      "backdrop": "#00000099"
+      "backdrop": "#00000099",
+      "pane-edge": "#00000066",
+      "glass-selected": "#ffffff1c",
+      "glass-selected-edge": "#00000066",
+      "glass-selected-tint": "#ffffff0f",
+      "glass-hover": "#e6edf30b",
+      "icon-glyph": "#ffffff",
+      "icon-silver-glyph": "#26313c",
+      "icon-general-hi": "#c7d6e2",
+      "icon-general-lo": "#7c95ab",
+      "icon-appearance-hi": "#3f4247",
+      "icon-appearance-lo": "#18191c",
+      "icon-language-hi": "#5aa9fa",
+      "icon-language-lo": "#1d6ce0",
+      "icon-privacy-hi": "#ff7e5f",
+      "icon-privacy-lo": "#ef3b2d",
+      "icon-updates-hi": "#a982fa",
+      "icon-updates-lo": "#743de0"
     }
   }
 }

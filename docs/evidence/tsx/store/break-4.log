@@ -1,0 +1,16 @@
+break 4
+test: a_probe_result_does_not_survive_a_network_change (tests/store/connectivity.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/connectivity.ts
+- saved.ranOn === current.kind || saved.probe.kind === "off" ? saved.probe : NOT_CHECKED
++ saved.probe
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/connectivity.test.ts › a_probe_result_does_not_survive_a_network_change (5.0s)
+    the condition never held in 5000 ms; on screen: ["ready", "v2||system|default|system|off||false||false|||https://httpbin.org/ok", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "#285 connectivity-check done", "before|tick|after|running connectivity-check|done connectivity-check", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Wifi|{\"kind\":\"reachable\",\"ms\":0}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|
+
+SUMMARY LINE
+error 2 tests: 1 passed, 1 failed (10.8s)

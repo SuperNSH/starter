@@ -1,0 +1,18 @@
+break-42: repeat all does not wrap
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › repeat_all_wraps_and_repeat_one_replays
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     } else if (this.repeat === "all" && this.order.length > 0) {\n      this.at = 0;
++     } else if (false) {\n      this.at = 0;
+
+failing output for the named test:
+✗ tests/music.test.tsx › repeat_all_wraps_and_repeat_one_replays (0ms)
+    expected 107 to be 101
+    at <anonymous> (tests/music.test.tsx:227:28)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (1m 56s)

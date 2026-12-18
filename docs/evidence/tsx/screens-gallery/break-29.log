@@ -1,0 +1,13 @@
+break 29: alignment segments do not change the selection
+test: tests/gallery_parts.test.tsx › the_selection_groups_pick_one_or_several
+file: src/showcase/gallery/view/button_groups.tsx
+diff:
+- segment(t(key), align() === at, () => align.set(at))
++ segment(t(key), align() === at, () => {})
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_parts.test.tsx › the_selection_groups_pick_one_or_several (5.1s)
+    `text:Aligned right · marks Italic` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Selection and toggles", "Button menus and groups", "Selection and toggles", "Overview", "Activity", "Logs", "Showing Overview", "Bold", "Italic", "↺", "↻", "Share", "AL", "GH", "AT", "Button menus and groups", "Split button", "Save", "More save options", "Export", "Last action: Nothing yet", "Groups", "Day", "Week", "Month", "Top", "Middle", "Bottom", "Single and multiple selection", "Left", "Center", "Right", "Bold", "Italic", "Underline", "Aligned left · marks Italic"]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

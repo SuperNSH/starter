@@ -1,0 +1,20 @@
+BREAK 1: tests/multiuser_units.test.tsx :: a_packet_arrives_after_the_latency
+source: src/showcase/multiuser/net.ts
+
+--- diff (applied, then restored)
+- const due = this.inFlight.filter((p) => p.due <= now);
++ const due = [...this.inFlight];
+
+--- failing output
+✗ tests/multiuser_units.test.tsx › a_packet_arrives_after_the_latency (0ms)
+    expected [{"from":0,"to":1,"payload":{"tag":"op","op":{"stamp":{"clock":1,"peer":0,"site":0},"obj":{"clock":1,"peer":0,"site":0},"change":{"tag":"set","field":{"tag":"color","color":1}}}},"due":116}] to have length 0
+    at <anonymous> (tests/multiuser_units.test.tsx:18:27)
+✓ Tests/multiuser_units.test.tsx › offline_queues_and_reconnect_replays (0ms)
+error uncaught exception: the script was interrupted: a call into JS exceeded its budget of 2000 ms
+      Error: interrupted
+          at deliver (src/showcase/multiuser/net.ts:112:18)
+          at <anonymous> (tests/multiuser_units.test.tsx:43:17)
+
+--- run summary
+error 12 tests: 9 passed, 3 failed (9.1s)
+restored: true

@@ -1,0 +1,162 @@
+import { expect, open, test } from "nsh/test";
+import type { App } from "nsh/test";
+import { crashStub } from "./store/crashStub";
+
+async function settle(app: App): Promise<void> {
+  for (let left = 2000; left > 0; left -= 250) await app.clock!.runFor(250);
+}
+
+async function runFor(app: App, ms: number): Promise<void> {
+  for (let left = ms; left > 0; left -= 250) await app.clock!.runFor(Math.min(250, left));
+}
+
+function dataApp(): Promise<App> {
+  return open("./data_app.tsx", { clock: {}, modules: { "starter-native": crashStub() } as never });
+}
+
+function feedOnly(): Promise<App> {
+  return open("./data_feed_app.tsx", { clock: {}, modules: { "starter-native": crashStub() } as never });
+}
+
+test("pagination_loads_more_pages", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 1, Shipping a Rust shell");
+  await settle(app);
+  expect(app.count("label:Post 11, Shipping a Rust shell")).toBe(0);
+  await app.scroll("id:feed-list", 4000);
+  await settle(app);
+  await app.waitFor("label:Post 11, Shipping a Rust shell");
+  await app.scroll("id:feed-list", 8000);
+  await settle(app);
+  await app.waitFor("label:Post 21, Shipping a Rust shell");
+  await app.scroll("id:feed-list", 8000);
+  await settle(app);
+  expect(app.shows("text:You're all caught up")).toBe(true);
+});
+
+test("an_optimistic_like_rolls_back_when_the_write_fails", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 1, Shipping a Rust shell");
+  await settle(app);
+  await app.waitFor("text:♥ 3");
+  await app.press("text:All");
+  await app.press("role:button[Like post 1]");
+  await app.waitFor("text:♡ 2");
+  await settle(app);
+  await app.waitFor("text:♥ 3");
+  expect(app.count("text:♡ 2")).toBe(0);
+});
+
+test("the_offline_banner_shows_and_writes_fail_while_offline", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 1, Shipping a Rust shell");
+  await settle(app);
+  await app.waitFor("text:♡ 10");
+  await app.press("role:switch[Offline]");
+  await app.waitFor("text:Offline — requests fail until you turn the switch back");
+  await app.press("role:button[Like post 2]");
+  await settle(app);
+  await app.waitFor("text:♡ 10");
+  await app.press("role:switch[Offline]");
+  await app.waitFor("text:Offline — requests fail until you turn the switch back", { state: "gone" });
+});
+
+test("comments_still_loading_are_not_called_empty", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 3, Signals over snapshots");
+  await settle(app);
+  const feedRows = app.count("text:No comments yet");
+  await app.press("label:Post 3, Signals over snapshots");
+  expect(app.count("text:No comments yet")).toBe(feedRows);
+  await settle(app);
+  await app.waitFor("text:2 comments");
+});
+
+test("posting_a_comment_invalidates_the_detail_queries", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 3, Signals over snapshots");
+  await settle(app);
+  await app.press("label:Post 3, Signals over snapshots");
+  await app.waitFor("text:revision 1");
+  await app.waitFor("text:2 comments");
+  await app.type("label:Say something about this post", "Nice post");
+  await app.press("role:button[Post]");
+  await settle(app);
+  await app.waitFor("text:Nice post");
+  await app.waitFor("text:3 comments");
+  await app.waitFor("text:revision 2");
+  expect(await app.value("label:Say something about this post")).toBe("");
+  await app.press("role:button[Back to feed]");
+  await app.waitFor("label:Post 3, Signals over snapshots");
+  await app.waitFor("text:3 comments");
+});
+
+test("a_stale_detail_serves_its_cache_and_then_revalidates", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 4, The five-minute query");
+  await settle(app);
+  await app.press("label:Post 4, The five-minute query");
+  await app.waitFor("text:revision 1");
+  await app.press("role:button[Back to feed]");
+  await app.press("label:Post 4, The five-minute query");
+  await app.waitFor("text:revision 1");
+  expect(app.count("text:Refreshing…")).toBe(0);
+  expect(app.count("text:/^3 requests/")).toBe(1);
+  await runFor(app, 3000);
+  await app.press("role:button[Back to feed]");
+  await app.press("label:Post 4, The five-minute query");
+  await app.waitFor("text:revision 1");
+  expect(app.shows("text:Refreshing…")).toBe(true);
+  expect(app.shows("text:revision 1")).toBe(true);
+  await runFor(app, 500);
+  await app.waitFor("text:revision 2");
+});
+
+test("retry_recovers_a_failed_feed", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 1, Shipping a Rust shell");
+  await settle(app);
+  await app.press("text:All");
+  await app.press("text:Remount feed");
+  await settle(app);
+  await app.waitFor("text:Couldn't load the feed");
+  await app.waitFor("text:Retry");
+  await app.press("text:Never");
+  await app.press("text:Retry");
+  await settle(app);
+  await app.waitFor("label:Post 1, Shipping a Rust shell");
+});
+
+test("the_devtools_list_the_keys_the_feature_loaded", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 1, Shipping a Rust shell");
+  await settle(app);
+  await app.waitFor("text:feed");
+  expect(app.shows("text:10 posts, more true")).toBe(true);
+  expect(app.shows("text:loaded")).toBe(true);
+  await app.press("label:Post 1, Shipping a Rust shell");
+  await settle(app);
+  await app.waitFor("text:post, 1");
+  await app.waitFor("text:comments, 1");
+  await app.waitFor("text:/rev 1, 3 likes/");
+});
+
+test("the_feed_banner_shows_when_the_device_is_offline", async () => {
+  const app = await feedOnly();
+  await app.waitFor("label:Post 1, Shipping a Rust shell");
+  expect(app.count("text:/^Offline/")).toBe(0);
+  await app.setNetworkState({ kind: "none" });
+  await app.waitFor("text:Offline — the device has no network connection");
+});
+
+test("a_pull_to_refresh_refetches_the_feed", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 1, Shipping a Rust shell");
+  await settle(app);
+  const requests = () => Number(app.texts().find((text) => /^\d+ requests,/.test(text))?.match(/^(\d+) requests/)?.[1] ?? Number.NaN);
+  const before = requests();
+  await app.drag("id:feed-list", { y: 300 });
+  await settle(app);
+  expect(requests()).toBe(before + 1);
+  await app.waitFor("label:Post 1, Shipping a Rust shell");
+});

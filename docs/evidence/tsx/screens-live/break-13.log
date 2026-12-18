@@ -1,0 +1,20 @@
+BREAK 13: tests/multiuser_model.test.tsx :: random_delivery_orders_converge_on_every_replica
+source: src/showcase/multiuser/model.ts
+
+--- diff (applied, then restored)
+-   if (compareStamps(stamp, register.stamp) > 0) {
++   if (true) {
+
+--- failing output
+✗ tests/multiuser_model.test.tsx › random_delivery_orders_converge_on_every_replica (3ms)
+    expected 5 to be 1
+    at <anonymous> (tests/multiuser_model.test.tsx:71:26)
+✗ tests/multiuser_model.test.tsx › concurrent_writes_resolve_by_clock_then_peer (0ms)
+    expected {"tag":"applied"} to equal {"tag":"superseded","by":{"clock":2,"peer":2,"site":0}}
+    at <anonymous> (tests/multiuser_model.test.tsx:85:59)
+✓ Tests/multiuser_model.test.tsx › edits_to_different_fields_both_survive (0ms)
+✓ Tests/multiuser_model.test.tsx › a_tombstone_hides_the_object_and_a_stale_edit_does_not_revive_it (0ms)
+
+--- run summary
+error 9 tests: 6 passed, 3 failed (5.9s)
+restored: true

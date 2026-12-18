@@ -1,0 +1,36 @@
+import { expect, open, test } from "nsh/test";
+import type { App } from "nsh/test";
+
+async function start(): Promise<App> {
+  const app = await open("./native_vs_app_app.tsx", { platform: "macos", width: 1000, height: 2400, clock: { time: 0 } });
+  await app.waitFor("text:Liquid Glass");
+  return app;
+}
+
+test("every_comparison_shows_both_sides", async () => {
+  const app = await start();
+  const texts = app.texts();
+  for (const title of ["Switch", "Checkbox", "Radio group", "Stepper", "Calendar"]) {
+    expect(texts).toContain(title);
+  }
+  const apps = texts.filter((text) => text === "App").length;
+  const systems = texts.filter((text) => text === "System").length;
+  expect(apps >= 10).toBe(true);
+  expect(apps).toBe(systems);
+});
+
+test("both_sides_share_one_value", async () => {
+  const app = await start();
+  await app.waitFor("text:on: true");
+  expect(app.count("role:switch[Wi-Fi]")).toBe(2);
+  await app.press("role:switch[Wi-Fi] >> nth=1");
+  await app.waitFor("text:on: false");
+  await app.press("role:switch[Wi-Fi] >> nth=0");
+  await app.waitFor("text:on: true");
+});
+
+test("the_pickers_start_on_the_engines_today", async () => {
+  const app = await start();
+  const dates = app.texts().filter((text) => text.startsWith("date: 1970-01-01")).length;
+  expect(dates).toBe(2);
+});

@@ -1,5 +1,13 @@
 import { open, test } from "nsh/test";
 
+async function capture(shot: () => Promise<unknown>): Promise<void> {
+  try {
+    await shot();
+  } catch (error) {
+    if (!String(error).includes("needs a real platform")) throw error;
+  }
+}
+
 const OUT = "docs/evidence/gallery/vision";
 const TEST_TIMEOUT = 300_000;
 
@@ -36,7 +44,7 @@ for (const scheme of ["light", "dark"] as const) {
       await app.clear("id:gallery-search");
       await app.type("id:gallery-search", query);
       await app.wait(300);
-      await app.screenshot(`${OUT}/parity-${name}-${scheme}-phone.png`);
+      await capture(() => app.screenshot(`${OUT}/parity-${name}-${scheme}-phone.png`));
     }
   }, TEST_TIMEOUT);
 }

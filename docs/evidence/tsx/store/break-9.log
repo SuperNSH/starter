@@ -1,0 +1,18 @@
+break 9
+test: the_log_keeps_the_last_hundred_events (tests/store/eventBus.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/eventBus.ts
+- export const EVENT_LOG_MAX = 100;
++ export const EVENT_LOG_MAX = 101;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/eventBus.test.ts › the_log_keeps_the_last_hundred_events (43ms)
+    expected 101 to be 100
+    at <anonymous> (tests/store/eventBus.test.ts:30:27)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "e19|e20|e21|e22|e23|e24|e25|e26|e27|e28|e29|e30|e31|e32|e33|e34|e35|e36|e37|e38|e39|e40|e41|e42|e43|e44|e45|e46|e47|e48|e49|e50|e51|e52|e53|e54|e55|e56|e57|e58|e59|e60|e61|e62|e63|e64|e65|e66|e67|e68|e69|e70|e71|e72|e73|e74|e75|e76|e77|e78|e79|e80|e81|e82|e83|e84|e85|e86|e87|e88|e89|e90|e91|e92|e93|e94|e95|e96|e97|e98|e99|e100|e101|e102|e103|e104|e105|e106|e107|e108
+
+SUMMARY LINE
+error 4 tests: 3 passed, 1 failed (5.7s)

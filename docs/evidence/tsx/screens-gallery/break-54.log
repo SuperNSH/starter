@@ -1,0 +1,15 @@
+break 54: the tree selection does not feed the status line
+test: tests/gallery_reading.test.tsx › the_tree_moves_with_the_arrow_keys
+file: src/showcase/gallery/view/tables_more.tsx
+diff:
+-           selected={selected}
+          testID="more-tree"
++           selected={signal("src/main.rs")}
+          testID="more-tree"
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_reading.test.tsx › the_tree_moves_with_the_arrow_keys (5.1s)
+    `text:Selected: src/gallery · 2 open` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Trees and tables", "Tree and table", "▸", "src", "·", "main.rs", "▸", "gallery", "·", "page.rs", "Selected: src/main.rs · 2 open", "Invoices for this quarter", "Invoice", "Status", "Amount", "INV-1001", "Paid", "$250.00", "INV-1002", "Pending", "$1,200.00", "INV-1003", "Overdue", "$89.99", "Total: 1539.99"]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

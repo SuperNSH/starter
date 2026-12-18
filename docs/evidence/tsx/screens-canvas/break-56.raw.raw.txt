@@ -1,0 +1,30 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Tests/shaders_model.test.tsx › every_demo_compiles_with_the_shared_uniforms (0ms)
+✓ Tests/shaders_model.test.tsx › the_extent_spans_every_axis (0ms)
+✗ tests/shaders_model.test.tsx › quads_fan_into_triangles (0ms)
+    expected [4,6,5] to equal [4,5,6]
+    at <anonymous> (tests/shaders_model.test.tsx:40:29)
+✗ tests/shaders_model.test.tsx › slashed_and_negative_indexes_resolve (0ms)
+    expected [[0,2,1]] to equal [[0,1,2]]
+    at <anonymous> (tests/shaders_model.test.tsx:46:26)
+✓ Tests/shaders_model.test.tsx › bad_input_names_its_line (0ms)
+✗ tests/shaders_model.test.tsx › every_built_in_model_winds_outward (0ms)
+    expected false to be true
+    at <anonymous> (tests/shaders_model.test.tsx:74:28)
+✓ Tests/shaders_model.test.tsx › a_cube_seen_from_a_corner_shows_three_sides (0ms)
+✗ tests/shaders_model.test.tsx › head_on_a_cube_shows_one_side_centered (0ms)
+    expected 10 to be 2
+    at <anonymous> (tests/shaders_model.test.tsx:90:24)
+✗ tests/shaders_model.test.tsx › faces_are_sorted_far_to_near (0ms)
+    expected true to be false
+    at <anonymous> (tests/shaders_model.test.tsx:99:32)
+✓ Tests/shaders_model.test.tsx › moving_closer_draws_the_model_larger (0ms)
+✓ Tests/shaders_model.test.tsx › faces_toward_the_light_are_brighter (0ms)
+✓ Tests/shaders_model.test.tsx › a_broken_body_is_reported (2ms)
+error 12 tests: 7 passed, 5 failed (5.4s)

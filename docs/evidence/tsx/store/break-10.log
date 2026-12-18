@@ -1,0 +1,16 @@
+break 10
+test: the_ring_keeps_five_hundred_lines (tests/store/logging.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/services/logging.ts
+- export const RING_MAX = 500;
++ export const RING_MAX = 501;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/logging.test.ts › the_ring_keeps_five_hundred_lines (5.1s)
+    the condition never held in 5000 ms; on screen: ["ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "[info] info line / [warn] warn line / [error] error line / [info] info line / [warn] warn line / [error] error line", "no log file", "501|info line", "", "active", "default|classic|false|true", "|
+
+SUMMARY LINE
+error 4 tests: 3 passed, 1 failed (11.4s)

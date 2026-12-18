@@ -1,0 +1,26 @@
+break-32: bar does not follow speaker progress (drift correction disabled)
+file: src/showcase/music/view.tsx
+expected to fail: tests/music.test.tsx › the_bar_follows_where_the_speaker_is
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- (heard) => music.act((p) => correctDrift(p, heard))
++ (heard) => undefined
+
+failing output for the named test:
+✗ tests/music.test.tsx › the_bar_follows_where_the_speaker_is (2.4s)
+    expected 0 to be 1
+    at <anonymous> (tests/music.test.tsx:151:57)
+    on screen: "Music", "Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.", "All albums", "Harbor Lights", "The Low Tides · 2019 · Indie · 7 tracks, 24 min", "Play album", "Shuffle", "1", "Intro", "0:30", "2", "Salt Weather", "3:03", "3", "Open Static", "3:56", "4", "Neon Corridor", "4:49", "5", "Silver Tide", "3:02", "6", "Slow Signals", "3:55", "7", "Velvet Distance", "4:48", "Playlist", "6 tracks · 22 min", "Play all", "Salt Weather", "The Low Tides · 3:03", "Winter Distance", "Northbound · 4:16", "Slow Arcade", "Mira Vance · 4:33", "Slow
+error uncaught exception: Error: not a constructor
+          at open (../src/showcase/music/output.ts:114:38)
+          at apply (../src/showcase/music/output.ts:84:51)
+          at <anonymous> (../src/showcase/music/output.ts:153:19)
+          at <anonymous> (native)
+          at end (native)
+          at <anonymous> (<listener>:1:18)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (35.1s)

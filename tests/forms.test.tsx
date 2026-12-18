@@ -1,0 +1,250 @@
+import { expect, open, test } from "nsh/test";
+import type { App } from "nsh/test";
+import { crashStub } from "./store/crashStub";
+
+const DRAFT_KEY = "forms.sign_up.draft";
+const SETTINGS_KEY = "forms.settings";
+const USERNAME_ANSWER = 750;
+const USERNAME_DEBOUNCE_MS = 400;
+const SERVER_ANSWER = 900;
+const SEEDED_DRAFT = JSON.stringify({
+  email: "", username: "", phone: "", referral: "", birth_date: "2011-11-11", meeting_time: "09:30",
+  region: null, interests: [], plan: null, terms: false, newsletter: false, age: 21, favorite_color: "", budget: null, bio: "",
+});
+const SAVED_SETTINGS = JSON.stringify({ display_name: "", start_page: "feed", editor_style: "markdown", notifications: true, weekly_digest: false, font_scale: 1 });
+
+async function runFor(app: App, ms: number): Promise<void> {
+  for (let left = ms; left > 0; left -= 250) await app.clock!.runFor(Math.min(250, left));
+}
+
+/** The date picker's popup: the top-level view shorter than the screen (no testID or role reaches it). */
+function sheetFrame(app: App, screenHeight: number): { frame: { width: number; height: number; y: number } } | null {
+  const roots = app.layoutTree() as unknown as { frame: { width: number; height: number; y: number } }[];
+  return roots.find((node) => node.frame.height > 0 && node.frame.height < screenHeight && node.frame.y > 0) ?? null;
+}
+
+async function desktop(storage: Record<string, string> = {}): Promise<App> {
+  const app = await open("./forms_app.tsx", { clock: { time: 1793188800000 }, storage, modules: { "starter-native": crashStub() } as never });
+  await app.waitFor("text:Create account");
+  return app;
+}
+
+async function phone(storage: Record<string, string> = {}): Promise<App> {
+  const app = await open("./forms_app.tsx", { platform: "ios", width: 390, height: 844, clock: { time: 1793188800000 }, storage, modules: { "starter-native": crashStub() } as never });
+  await app.waitFor("text:Create account");
+  return app;
+}
+
+async function fillValid(app: App, code: string): Promise<void> {
+  await app.press("text:Pick a date");
+  await app.press("label:2026-10-14");
+  await app.type("id:signup-email", "ada@example.com");
+  await app.type("id:signup-password", "correct horse");
+  await app.type("id:signup-confirm", "correct horse");
+  await app.type("id:signup-username", "ada2");
+  await app.type("id:signup-bio", "Rustacean.");
+  await runFor(app, USERNAME_ANSWER);
+  await app.press("text:Pro");
+  await app.press("text:I accept the terms");
+  await app.type("id:signup-code", code);
+  await app.clear("id:signup-email");
+  await app.type("id:signup-email", "ada@example.com");
+}
+
+test("the_birth_date_calendar_names_its_weekdays", async () => {
+  const app = await desktop();
+  await app.press("text:Pick a date");
+  await app.waitFor("text:Mo");
+  await app.waitFor("text:Sa");
+});
+
+test("the_birth_date_sheet_spans_the_phone_screen", async () => {
+  const app = await phone();
+  await app.press("text:Pick a date");
+  await app.waitFor("text:Mo");
+  const screen = app.layout("id:forms-harness");
+  const sheet = sheetFrame(app, 844);
+  expect(sheet?.frame.width ?? 0).toBeGreaterThanOrEqual((screen?.width ?? 0) - 1);
+});
+
+test("errors_wait_for_submit_then_follow_edits", async () => {
+  const app = await desktop();
+  await app.type("id:signup-email", "not-an-email");
+  await app.type("id:signup-password", "correct horse");
+  expect(app.shows("text:That is not an email")).toBe(false);
+  await app.press("text:Create account");
+  await app.waitFor("text:That is not an email");
+  await app.clear("id:signup-email");
+  await app.type("id:signup-email", "ada@example.com");
+  await app.waitFor("text:That is not an email", { state: "gone" });
+});
+
+test("return_in_a_field_moves_on_instead_of_submitting", async () => {
+  const app = await desktop();
+  await app.type("id:signup-email", "not-an-email");
+  await app.submit("id:signup-email");
+  expect(app.shows("text:That is not an email")).toBe(false);
+  await app.type("id:signup-password", "correct horse");
+  expect(await app.value("id:signup-password")).toBe("correct horse");
+});
+
+test("a_failed_submit_scrolls_the_first_failing_row_into_view", async () => {
+  const app = await open("./forms_app.tsx", { platform: "macos", width: 900, height: 700, clock: { time: 1793188800000 }, modules: { "starter-native": crashStub() } as never });
+  await app.waitFor("text:Create account");
+  await app.waitFor("id:signup-email");
+  await app.scroll("id:forms-scroll", 900);
+  await app.press("text:Create account");
+  await app.waitUntil(() => (app.layout("id:signup-email")?.y ?? -1) >= 0, { timeout: 1000 });
+});
+
+test("the_username_check_debounces_and_drops_stale_answers", async () => {
+  const app = await desktop();
+  await app.type("id:signup-username", "ada");
+  await app.clock!.runFor(200);
+  expect(app.shows("text:That username is taken")).toBe(false);
+  await runFor(app, USERNAME_DEBOUNCE_MS);
+  await app.clear("id:signup-username");
+  await app.type("id:signup-username", "ada2");
+  await runFor(app, 300);
+  expect(app.shows("text:That username is taken")).toBe(false);
+  await app.clear("id:signup-username");
+  await app.type("id:signup-username", "ada");
+  expect(app.shows("text:That username is taken")).toBe(false);
+  expect(app.shows("text:Checking…")).toBe(true);
+  await runFor(app, USERNAME_ANSWER);
+  await app.waitFor("text:That username is taken");
+});
+
+test("a_taken_username_reports_after_the_check", async () => {
+  const app = await desktop();
+  await app.type("id:signup-username", "grace");
+  await app.waitFor("text:Checking…");
+  await runFor(app, USERNAME_ANSWER);
+  await app.waitFor("text:That username is taken");
+});
+
+test("submitting_focuses_the_first_invalid_field", async () => {
+  const app = await desktop();
+  await app.press("text:Create account");
+  await app.waitFor("text:Enter your email");
+  await app.type("id:signup-email", "x");
+  expect(await app.value("id:signup-email")).toBe("x");
+});
+
+test("a_taken_answer_shows_while_the_field_keeps_focus", async () => {
+  const app = await desktop();
+  await app.type("id:signup-username", "grace");
+  await app.waitFor("text:That username is taken");
+  expect(app.shows("text:Available")).toBe(false);
+});
+
+test("a_server_error_lands_on_its_field_and_clears_on_edit", async () => {
+  const app = await desktop();
+  await fillValid(app, "000000");
+  await app.press("text:Create account");
+  await app.waitFor("text:Contacting the fake server…");
+  await runFor(app, SERVER_ANSWER);
+  await app.waitFor("text:That code was rejected. Any six digits work except 000000.");
+  await app.clear("id:signup-code");
+  await app.type("id:signup-code", "123456");
+  await app.waitFor("text:That code was rejected. Any six digits work except 000000.", { state: "gone" });
+});
+
+test("submitting_creates_the_account", async () => {
+  const app = await desktop();
+  await fillValid(app, "123456");
+  expect(DRAFT_KEY in app.storage()).toBe(true);
+  await app.press("text:Create account");
+  await runFor(app, SERVER_ANSWER);
+  await app.waitFor("text:Account created for ada@example.com");
+  expect(app.storage()[DRAFT_KEY]).toBeUndefined();
+});
+
+test("a_reverted_edit_rewrites_the_draft", async () => {
+  const app = await desktop();
+  await app.type("id:signup-email", "ada@example.com");
+  await app.waitUntil(() => DRAFT_KEY in app.storage(), { timeout: 2000 });
+  await app.clear("id:signup-email");
+  await app.waitUntil(() => !(DRAFT_KEY in app.storage()), { timeout: 2000 });
+});
+
+test("a_swatch_picks_its_color", async () => {
+  const app = await desktop();
+  await app.press("label:Swatch 1");
+  await app.waitFor("text:/^#[0-9a-fA-F]{6}/");
+});
+
+test("the_draft_autosaves_and_restores", async () => {
+  let saved: Record<string, string> = {};
+  {
+    const app = await desktop();
+    await app.press("text:Pick a date");
+    await app.press("label:2026-10-14");
+    await app.type("id:signup-email", "ada@example.com");
+    await app.type("id:signup-password", "correct horse");
+    await runFor(app, 1000);
+    const json = app.storage()[DRAFT_KEY] ?? "";
+    expect(json).toContain("ada@example.com");
+    expect(json).not.toContain("correct horse");
+    saved = app.storage();
+  }
+  const app = await desktop(saved);
+  await runFor(app, 1000);
+  expect(app.value("id:signup-email")).toBe("ada@example.com");
+  await app.waitFor("text:2026/10/14");
+});
+
+test("the_seeded_draft_restores_the_pickers", async () => {
+  const app = await desktop({ [DRAFT_KEY]: SEEDED_DRAFT });
+  await app.waitFor("text:2011/11/11");
+  expect(app.shows("text:09")).toBe(true);
+  expect(app.shows("text:30")).toBe(true);
+});
+
+test("the_dirty_guard_blocks_back_until_discarded", async () => {
+  const app = await desktop();
+  await app.type("id:signup-email", "ada@example.com");
+  app.onDialog((dialog) => {
+    expect(dialog.title).toBe("Discard this draft?");
+    return "Cancel";
+  });
+  await app.back();
+  expect(app.shows("text:Create account")).toBe(true);
+  app.onDialog(() => "Discard draft");
+  await app.back();
+  expect(await app.value("id:signup-email")).toBe("");
+  expect(app.storage()[DRAFT_KEY]).toBeUndefined();
+  await app.back();
+  await app.waitFor("text:Nothing here yet");
+  await app.waitFor("text:Create account", { state: "gone" });
+});
+
+test("a_failed_settings_save_does_not_say_saved", async () => {
+  const app = await desktop({ [SETTINGS_KEY]: SAVED_SETTINGS });
+  await app.press("text:App settings");
+  await app.waitFor("text:Save settings");
+  await app.press("text:Save settings");
+  await runFor(app, SERVER_ANSWER);
+  await app.waitFor("text:Enter a display name");
+  expect(app.shows("text:Saved")).toBe(false);
+});
+
+test("settings_loads_saves_and_guards", async () => {
+  const storage: Record<string, string> = { [SETTINGS_KEY]: JSON.stringify({ ...JSON.parse(SAVED_SETTINGS), display_name: "Ada" }) };
+  const app = await desktop(storage);
+  await app.press("text:App settings");
+  await app.waitFor("text:Save settings");
+  expect(await app.value("id:settings-name")).toBe("Ada");
+  await app.type("id:settings-name", "Ada Lovelace");
+  await app.press("text:Save settings");
+  await runFor(app, SERVER_ANSWER);
+  await app.waitFor("text:Saved");
+  expect(app.storage()[SETTINGS_KEY]).toContain("Ada Lovelace");
+  await app.type("id:settings-name", "Ada K");
+  app.onDialog((dialog) => {
+    expect(dialog.title).toBe("Discard your changes?");
+    return "Cancel";
+  });
+  await app.back();
+  expect(app.shows("text:Save settings")).toBe(true);
+});

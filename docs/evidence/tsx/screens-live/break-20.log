@@ -1,0 +1,18 @@
+BREAK 20: tests/multiuser_model.test.tsx :: a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting
+source: src/showcase/multiuser/model.ts
+
+--- diff (applied, then restored)
+-     if (op.stamp.clock > CLOCK_LIMIT) return REFUSED;
++     void CLOCK_LIMIT;
+
+--- failing output
+✗ tests/multiuser_model.test.tsx › a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting (0ms)
+    expected {"tag":"applied"} to equal {"tag":"refused"}
+    at <anonymous> (tests/multiuser_model.test.tsx:162:23)
+✓ Tests/multiuser_model.test.tsx › the_kept_digest_follows_every_merge (0ms)
+error 9 tests: 8 passed, 1 failed (5.8s)
+
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (5.8s)
+restored: true

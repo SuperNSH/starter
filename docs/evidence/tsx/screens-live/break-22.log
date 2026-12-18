@@ -1,0 +1,20 @@
+BREAK 22: tests/ai_chat.test.tsx :: a_sent_message_streams_to_completion_on_the_clock
+source: src/showcase/ai_chat/state.ts
+
+--- diff (applied, then restored)
+-     for (let at = 0; at < pieces.length; at++) {
++     for (let at = 0; at < Math.ceil(pieces.length / 2); at++) {
+
+--- failing output
+✗ tests/ai_chat.test.tsx › a_sent_message_streams_to_completion_on_the_clock (5.1s)
+    the condition never held in 5000 ms; on screen: ["Chats", "New chat", "Plan my weekend", "A weekend plan", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Plan my weekend", "Rename", "Delete", "Plan my weekend", "You · 11:46", "Swift (fast) · 11:46", "A weekend plan", "1.", "Friday evening: pack light and check the weather", "2.", "Saturday: a long walk in the morning, a museum ", "Copy", "Regenerate", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"]
+✓ Tests/ai_chat.test.tsx › shift_return_breaks_the_line_and_return_sends (10ms)
+✓ Tests/ai_chat.test.tsx › stop_halts_the_reply_where_it_is (16ms)
+✗ tests/ai_chat.test.tsx › a_code_reply_renders_a_code_block_and_copies_it (5.0s)
+    the condition never held in 5000 ms; on screen: ["Chats", "New chat", "Write a Rust function", "Reversing a string in Rust", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Write a Rust function", "Rename", "Delete", "Write a Rust function", "You · 11:46", "Swift (fast) · 11:46", "Reversing a string in Rust", "Here is a small, safe function. It walks chars, so multi-byte text stays intact:", "rust", "Copy code", "fn reverse(input: &str) -> ", "Copy", "Regenerate", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"]
+✓ Tests/ai_chat.test.tsx › switching_conversations_shows_each_ones_messages (9ms)
+✗ tests/ai_chat.test.tsx › a_failed_reply_offers_retry_which_recovers (5.0s)
+
+--- run summary
+error 9 tests: 6 passed, 3 failed (20.8s)
+restored: true

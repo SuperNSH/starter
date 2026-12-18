@@ -1,0 +1,20 @@
+BREAK 33: tests/ai_chat_logic.test.tsx :: an_error_prompt_fails_once_then_recovers
+source: src/showcase/ai_chat/model.ts
+
+--- diff (applied, then restored)
+-     if (attempt === 0) return { text: FAILING, failsAfter: 12 };
++     if (true) return { text: FAILING, failsAfter: 12 };
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › an_error_prompt_fails_once_then_recovers (0ms)
+    expected 12 to be null
+    at <anonymous> (tests/ai_chat_logic.test.tsx:31:54)
+✓ Tests/ai_chat_logic.test.tsx › an_unknown_model_is_the_default (0ms)
+✓ Tests/ai_chat_logic.test.tsx › inline_markers_style_their_runs (0ms)
+✓ Tests/ai_chat_logic.test.tsx › a_lone_star_and_snake_case_stay_text (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_unclosed_marker_styles_the_rest_while_streaming (0ms)
+✓ Tests/ai_chat_logic.test.tsx › headings_lists_and_paragraphs (0ms)
+
+--- run summary
+error 14 tests: 13 passed, 1 failed (5.7s)
+restored: true

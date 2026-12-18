@@ -1,0 +1,18 @@
+break-49: play with nothing current ignores the queue
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › play_with_nothing_current_starts_the_queue
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     } else if (this.queue.length > 0) {
++     } else if (false) {
+
+failing output for the named test:
+✗ tests/music.test.tsx › play_with_nothing_current_starts_the_queue (0ms)
+    expected null to be 105
+    at <anonymous> (tests/music.test.tsx:304:28)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (38.1s)

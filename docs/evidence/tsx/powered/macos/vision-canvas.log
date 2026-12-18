@@ -1,0 +1,61 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the development host for macOS…
+✓ Built the development host for macOS (2.6s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › the canvas page shows every section (5.0s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › a drag leaves a stroke worth looking at (3.8s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › the charts redraw on new data (10.2s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › the shader pauses and its uniform drift changes (7.1s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › the images and the bundled video show (2.3s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › the infinite board pans, zooms and selects a node (9.0s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › the web view exchange is recorded both ways (6.1s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › the shape editor selects, moves and resizes (9.8s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › the bézier editor shapes the curve and reset restores it (8.7s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/vision/canvas.test.tsx › the node graph moves a node and marquees two (10.5s)
+✗ tests/vision/canvas.test.tsx › the particle field advances on the clock (139ms)
+    open("../.."): [MISSING_EXPORT] "animated" is not exported by "src/shell/Pane.ts".
+        ╭─[ src/shell/Sidebar.tsx:12:10 ]
+        │
+     12 │ import { animated, motion, sidebarOnLeft } from "./Pane";
+        │          ────┬───  
+        │              ╰───── Missing export
+    ────╯
+✗ tests/vision/canvas.test.tsx › the text and image specimens draw (134ms)
+    open("../.."): [MISSING_EXPORT] "animated" is not exported by "src/shell/Pane.ts".
+        ╭─[ src/shell/Sidebar.tsx:12:10 ]
+        │
+     12 │ import { animated, motion, sidebarOnLeft } from "./Pane";
+        │          ────┬───  
+        │              ╰───── Missing export
+    ────╯
+✗ tests/vision/canvas.test.tsx › the shared board shows demo peers and a drag selects a card (132ms)
+    open("../.."): [MISSING_EXPORT] "animated" is not exported by "src/shell/Pane.ts".
+        ╭─[ src/shell/Sidebar.tsx:12:10 ]
+        │
+     12 │ import { animated, motion, sidebarOnLeft } from "./Pane";
+        │          ────┬───  
+        │              ╰───── Missing export
+    ────╯
+error 13 tests: 10 passed, 3 failed (1m 15s)

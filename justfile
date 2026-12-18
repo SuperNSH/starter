@@ -1,35 +1,79 @@
 default:
     @just --list
 
-check:
-    cargo fmt --all -- --check
-    cargo clippy --all-targets -- -D warnings
+nsh := "nsh"
 
-test section='':
+external-warnings := '^warn (nsh-microphone|nsh-secure-storage)/native exports items without a doc comment'
+
+nsh-version:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [ -z "{{section}}" ]; then cargo test; else cargo test --test "{{section}}"; fi
+    version="$({{nsh}} --version)"
+    case "$version" in
+        "nsh 0.10."*) ;;
+        *) echo "nsh 0.10 is required and `{{nsh}} --version` says: $version. Put nsh 0.10 first on PATH (on this Mac: just nsh=\$HOME/.local/bin/nsh <recipe>)" >&2; exit 1 ;;
+    esac
+
+check: nsh-version
+    #!/usr/bin/env bash
+    set -euo pipefail
+    {{nsh}} check
+    log="$(mktemp)"
+    trap 'rm -f "$log"' EXIT
+    {{nsh}} build 2>&1 | tee "$log"
+    own="$(grep -E '^warn ' "$log" | grep -vE '{{external-warnings}}' || true)"
+    if [ -n "$own" ]; then
+        echo "nsh build warned; fix every warning:" >&2
+        echo "$own" >&2
+        exit 1
+    fi
+    for manifest in ext/*/Cargo.toml; do
+        [ -e "$manifest" ] || continue
+        (cd "$(dirname "$manifest")" && cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings)
+    done
+
+test name='': nsh-version
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -z "{{name}}" ]; then {{nsh}} test; else {{nsh}} test "tests/{{name}}.test.tsx"; fi
 
 rules:
-    cargo test --test architecture
+    node scripts/rules.mjs
+
+smoke: nsh-version
+    {{nsh}} test tests/smoke/app.test.tsx
+    {{nsh}} test tests/smoke/pages.test.tsx
+    {{nsh}} test tests/smoke/controls.test.tsx
+    just test-tsx
 
 test-tsx:
     scripts/link-siblings.sh
-    cd packages/remote-screen && nsh check && nsh build && nsh test
+    cd packages/remote-screen && {{nsh}} check && {{nsh}} build && {{nsh}} test
 
-smoke:
-    nsh test tests/smoke/app.test.tsx
-    nsh test tests/smoke/pages.test.tsx
-    just test-tsx
+legacy-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export PATH="$HOME/.nsh/bin:$PATH"
+    case "$(nsh --version)" in
+        "nsh 0.9."*) ;;
+        *) echo "legacy/rust-ui needs nsh 0.9 at $HOME/.nsh/bin; found: $(nsh --version)" >&2; exit 1 ;;
+    esac
+    cd legacy/rust-ui && cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings
+
+legacy-test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export PATH="$HOME/.nsh/bin:$PATH"
+    cd legacy/rust-ui && cargo test --no-fail-fast
 
 collab-server port='8787':
     cargo run --manifest-path tools/collab-server/Cargo.toml --release -- {{port}}
 
 run-macos:
-    nsh run --target macos
+    {{nsh}} run --target macos
 
 run-ios:
-    nsh run --target ios
+    {{nsh}} run --target ios
 
 run-android:
     #!/usr/bin/env bash
@@ -37,16 +81,16 @@ run-android:
     if [ -z "${JAVA_HOME:-}" ] && [ -d "/Applications/Android Studio.app/Contents/jbr/Contents/Home" ]; then
         export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
     fi
-    nsh run --target android
+    {{nsh}} run --target android
 
 run-web:
-    nsh run --target web
+    {{nsh}} run --target web
 
 package:
-    nsh package --target macos
-    nsh package --target ios-simulator
-    nsh package --target android
-    nsh package --target web
+    {{nsh}} package --target macos
+    {{nsh}} package --target ios-simulator
+    {{nsh}} package --target android
+    {{nsh}} package --target web
 
 package-web:
     scripts/release-package.sh web
@@ -105,7 +149,7 @@ update-manifest key notes='':
     fi
     args=(--key "{{key}}" --out .nsh/release)
     if [ -n "{{notes}}" ]; then args+=(--notes "{{notes}}"); fi
-    nsh update-manifest "${args[@]}" "${archives[@]}"
+    {{nsh}} update-manifest "${args[@]}" "${archives[@]}"
     cp "${archives[@]}" .nsh/release/
 
 new-app dir name id:

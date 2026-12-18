@@ -1,0 +1,87 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/store/harness.tsx (491487 B in 33.0 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+task 285 sample started
+task 285 sample cancelled
+✓ Tests/store/tasks.test.ts › task_manager_cancel (91ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+task 285 sample started
+task 285 sample done
+task 293 sample started
+task 295 sample started
+task 293 sample cancelled
+task 295 sample cancelled
+drained 2 tasks
+✓ Tests/store/tasks.test.ts › task_manager_runs_to_done_and_drains (50ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+task 285 sample started
+config saved (app.config) for (unnamed)
+task 285 sample done
+config saved (app.config) for (unnamed)
+✓ Tests/store/tasks.test.ts › a_task_outlives_the_screen_that_started_it (48ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+task 285 sample started
+task 285 sample done
+task 293 sample started
+task 295 sample started
+task 297 sample started
+task 299 sample started
+task 301 sample started
+task 303 sample started
+task 305 sample started
+task 307 sample started
+task 309 sample started
+task 311 sample started
+task 313 sample started
+task 315 sample started
+task 317 sample started
+task 319 sample started
+task 321 sample started
+task 323 sample started
+task 325 sample started
+task 327 sample started
+task 329 sample started
+task 331 sample started
+task 333 sample started
+task 335 sample started
+task 337 sample started
+task 339 sample started
+task 341 sample started
+task 343 sample started
+task 345 sample started
+task 347 sample started
+task 349 sample started
+task 351 sample started
+task 353 sample started
+task 355 sample started
+task 357 sample started
+task 359 sample started
+task 361 sample started
+task 363 sample started
+task 365 sample started
+task 367 sample started
+task 369 sample started
+task 371 sample started
+task 373 sample started
+task 375 sample started
+task 377 sample started
+task 379 sample started
+task 381 sample started
+task 383 sample started
+task 385 sample started
+task 387 sample started
+task 389 sample started
+task 391 sample started
+task 393 sample started
+task 395 sample started
+task 397 sample started
+task 399 sample started
+task 401 sample started
+✓ Tests/store/tasks.test.ts › the_task_log_keeps_fifty_and_drops_the_oldest_finished (61ms)
+✓ 4 tests: 4 passed, 0 failed (5.7s)

@@ -1,0 +1,13 @@
+break 67: limited keeps every item
+test: tests/gallery_units.test.tsx › choices_past_the_limit_are_dropped
+file: src/showcase/gallery/view/pickers_more.tsx
+diff:
+- return next.slice(0, limit);
++ return next;
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › choices_past_the_limit_are_dropped (0ms)
+    expected ["a","b","c","d"] to equal ["a","b","c"]
+    at <anonymous> (tests/gallery_units.test.tsx:58:44)
+✓ Tests/gallery_units.test.tsx › the_band_travels_across_and_off_the_text (0ms)

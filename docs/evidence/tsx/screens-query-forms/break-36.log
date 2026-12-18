@@ -1,0 +1,24 @@
+Break 36: dirty back pops without prompt
+Test: tests/forms.test.tsx › the_dirty_guard_blocks_back_until_discarded
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/forms/signup.tsx
+-     if (dirty()) confirmDiscard("forms.sign_up.discard_title"
++     if (false) confirmDiscard("forms.sign_up.discard_title"
+
+=== nsh output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (501ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.4s)
+✓ Bundled tests/forms_app.tsx (492033 B in 47.5 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/forms.test.tsx › the_dirty_guard_blocks_back_until_discarded (101ms)
+    expected false to be true
+    at <anonymous> (tests/forms.test.tsx:205:49)
+    on screen: "Home", "Nothing here yet"
+error 1 test: 0 passed, 1 failed (6.8s)

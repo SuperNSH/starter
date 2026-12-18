@@ -1,0 +1,23 @@
+# break 3: the_rows_under_the_cards_are_listed
+test file: tests/home.test.tsx
+planned break: {rows.map((row) => ( -> {rows.slice(0, 0).map((row) => (
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/home/view.tsx (original)
++++ src/pages/home/view.tsx (break 3)
+- {rows.map((row) => (
++ {rows.slice(0, 0).map((row) => (
+
+## output (failing lines)
+✓ Built 6 Rust crates (2.1s)
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Bundled App.tsx (1917155 B in 197.8 ms)
+✓ Tests/home.test.tsx › every_page_has_a_card_on_home (318ms)
+✓ Tests/home.test.tsx › a_card_opens_its_page_and_back_returns (29ms)
+✗ tests/home.test.tsx › the_rows_under_the_cards_are_listed (23ms)
+    expected false to be true
+    at <anonymous> (tests/home.test.tsx:36:48)
+    on screen: "Home", "Everything the boilerplate demonstrates, one page each.", "Pages", "UI gallery", "›", "Every control of the app's own library, with its states.", "Native vs app", "›", "Each control as the app draws it and as the system does.", "Forms", "›", "A full sign-up and a settings form on nsh-form.", "Data", "›", "An infinite feed on nsh-query with optimistic likes.", "Query devtool
+error 3 tests: 2 passed, 1 failed (6.6s)

@@ -1,0 +1,14 @@
+break 34: toward ignores t
+test: tests/infinite_canvas_model.test.tsx › a_flight_starts_and_ends_on_its_cameras
+diff:
+- src/store/viewport.ts
+  - const t = Math.min(1, Math.max(0, t0));
+  + const t = 1;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas_model.test.tsx › a_flight_starts_and_ends_on_its_cameras (0ms)
+    expected false to be true
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:72:52)
+
+error 27 tests: 26 passed, 1 failed (6.1s)

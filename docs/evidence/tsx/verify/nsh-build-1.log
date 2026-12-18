@@ -1,0 +1,28 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.5s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+tests/ui_controls_app.tsx(87,9): error TS2322: Type '{ name: string; pages: Element[]; page: Signal<number>; testID: string; class: string; }' is not assignable to type 'CarouselOfProps'.
+  Property 'class' does not exist on type 'CarouselOfProps'.
+warn type errors above (exit status: 1); building anyway: `nsh check` fails on them
+warn src/showcase/analytics/view.tsx:53:20: unknown class `flex-grow`
+warn src/showcase/analytics/view.tsx:61:20: unknown class `flex-grow`
+warn src/showcase/analytics/view.tsx:69:20: unknown class `flex-grow-[2]`
+warn src/showcase/multiuser/conflict.tsx:31:31: ConflictPanel takes its props apart (`{ state }`): each is read once, when ConflictPanel runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/live_panel.tsx:40:27: LivePanel takes its props apart (`{ state }`): each is read once, when LivePanel runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/log.tsx:18:17: LogRow takes its props apart (`{ row }`): each is read once, when LogRow runs, and does not follow changes; take `props` and read `props.row` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/log.tsx:29:23: OpLog takes its props apart (`{ state }`): each is read once, when OpLog runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/network.tsx:25:18: Presets takes its props apart (`{ value, options }`): each is read once, when Presets runs, and does not follow changes; take `props` and read `props.value` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/network.tsx:37:30: NetworkPanel takes its props apart (`{ state }`): each is read once, when NetworkPanel runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/presence.tsx:13:17: Avatar takes its props apart (`{ peer }`): each is read once, when Avatar runs, and does not follow changes; take `props` and read `props.peer` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/presence.tsx:21:19: PeerChip takes its props apart (`{ state, peer }`): each is read once, when PeerChip runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/presence.tsx:56:26: Presence takes its props apart (`{ state }`): each is read once, when Presence runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/toolbar.tsx:17:25: ToolBar takes its props apart (`{ state }`): each is read once, when ToolBar runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/toolbar.tsx:80:29: StatusLines takes its props apart (`{ state }`): each is read once, when StatusLines runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/toolbar.tsx:112:27: Inspector takes its props apart (`{ state }`): each is read once, when Inspector runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/multiuser/replicas.tsx:10:31: ReplicasPanel takes its props apart (`{ state }`): each is read once, when ReplicasPanel runs, and does not follow changes; take `props` and read `props.state` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/analytics/kpis.tsx:46:18: unknown class `flex-grow`
+warn src/showcase/analytics/kpis.tsx:81:22: unknown class `flex-grow`
+warn src/showcase/analytics/charts.tsx:32:19: unknown class `flex-grow`
+warn src/showcase/analytics/charts.tsx:153:23: unknown class `flex-grow`
+✓ Built App.tsx into .nsh/out (1.8 MB js, 5.0 MB bytecode, 4 assets, 350ms)

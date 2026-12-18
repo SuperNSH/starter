@@ -1,0 +1,40 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2.4s)
+✓ Bundled tests/lists_app.tsx (353418 B in 20.2 ms)
+PROBE d=100 screen=295..287 226rendered=false
+PROBE d=200 screen=293..285 226rendered=false
+PROBE d=300 screen=292..284 226rendered=false
+PROBE d=400 screen=290..282 226rendered=false
+PROBE d=500 screen=288..280 226rendered=false
+PROBE d=600 screen=287..279 226rendered=false
+PROBE d=700 screen=285..277 226rendered=false
+PROBE d=800 screen=284..276 226rendered=false
+PROBE d=900 screen=282..274 226rendered=false
+PROBE d=1000 screen=280..272 226rendered=false
+PROBE d=1100 screen=279..271 226rendered=false
+PROBE d=1200 screen=277..269 226rendered=false
+PROBE d=1300 screen=276..267 226rendered=false
+PROBE d=1400 screen=274..266 226rendered=false
+PROBE d=1500 screen=272..264 226rendered=false
+PROBE d=1600 screen=271..263 226rendered=false
+PROBE d=1700 screen=269..261 226rendered=false
+PROBE d=1800 screen=267..259 226rendered=false
+PROBE d=1900 screen=266..258 226rendered=false
+PROBE d=2000 screen=264..256 226rendered=false
+PROBE d=2100 screen=263..255 226rendered=false
+PROBE d=2200 screen=261..253 226rendered=false
+PROBE d=2300 screen=259..251 226rendered=false
+PROBE d=2400 screen=258..250 226rendered=false
+PROBE d=2500 screen=253..245 226rendered=false
+PROBE d=2600 screen=251..243 226rendered=false
+PROBE d=2700 screen=250..242 226rendered=false
+PROBE d=2800 screen=248..240 226rendered=false
+PROBE d=2900 screen=247..239 226rendered=false
+PROBE d=3000 screen=245..237 226rendered=false
+PROBE d=3100 screen=243..235 226rendered=true
+✓ Tests/lists_probe.test.tsx › probe_trigger (182ms)
+✓ 1 test: 1 passed, 0 failed (4.0s)

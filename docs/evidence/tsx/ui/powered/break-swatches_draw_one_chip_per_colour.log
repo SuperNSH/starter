@@ -1,0 +1,13 @@
+BREAK src/ui/Swatches.tsx: of={own.colours as string[]} -> of={(own.colours as string[]).slice(0, 1)}
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2.3s)
+✓ Bundled tests/ui_appearance_app.tsx (341897 B in 18.3 ms)
+✗ tests/ui_appearance.test.tsx › swatches_draw_one_chip_per_colour (40ms)
+    expected 1 to be 3
+    at <anonymous> (tests/ui_appearance.test.tsx:63:39)
+    on screen: "Auto", "Light", "Dark", "Classic", "Glass", "scheme auto", "style classic", "tint on", "Comfortable", "Compact", "pane comfortable", "Hex", "blank "
+error 1 test: 0 passed, 1 failed (3.8s)

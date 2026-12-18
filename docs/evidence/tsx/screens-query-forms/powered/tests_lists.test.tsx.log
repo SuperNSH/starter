@@ -1,0 +1,19 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.7s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2.2s)
+✓ Tests/lists.test.tsx › chat_pages_stay_contiguous_with_the_window (0ms)
+✓ Bundled tests/lists_app.tsx (353407 B in 22.2 ms)
+✓ Tests/lists.test.tsx › sorting_a_column_orders_the_rows (59ms)
+✓ Tests/lists.test.tsx › the_grid_header_counts_cards_from_one_and_a_star_says_it_is_on (14ms)
+✓ Tests/lists.test.tsx › a_scroll_past_the_screen_keeps_the_stars_with_their_cards (60ms)
+✓ Tests/lists.test.tsx › the_start_loader_brings_new_messages_without_jumping (39ms)
+✓ Tests/lists.test.tsx › a_sent_message_brings_the_unloaded_newer_ones_with_it (12ms)
+✗ tests/lists.test.tsx › loading_older_messages_appends_at_the_top (5.0s)
+    `text:msg 226` showing never happened in 5000 ms; on screen: ["Lists", "Tables, a tree, a calendar, a chat and a carousel.", "Orders", "Quotes", "Tree", "Calendar", "Grid", "Chat", "Carousel", "Pages", "Chat", "Inverted, opened mid-history; the ends load and stay put", "Receive", "Latest", "Yes, 2.4 is live on both stores", "msg 241", "Crash rate?", "msg 242", "Flat at 0.02 %", "msg 243", "The list scrolls so much smoother now", "msg 244", "Recycling plus native layout, no JS per frame", "msg 245", "Did the build go out?", "msg 246", "Yes, 2.4 is live on both stores", "msg 247", "Crash rate?", "msg 248", "Flat at 0.02 %", "msg 249", "The list scrolls so much smoother now", "msg 250", "Recycling plus native layout, no JS per frame", "msg 251", "Did the build go out?", "msg 252", "Yes, 2.4 is live on both stores", "msg 253", "Crash rate?", "msg 254", "Flat at 0.02 %", "msg 255", "The list scrolls so much smoother now", "msg 256", "Recycling plus native layout, no JS per frame", "msg 257", "Did the build go out?", "msg 258", "Yes, 2.4 is live on both stores", "msg 259", "Crash rate?", "msg 260", "Flat at 0.02 %", "msg 261", "The list scrolls so much smoother now", "msg 262", "Recycling plus native layout, no JS per frame", "msg 263", "Did the build go out?", "msg 264", "Yes, 2.4 is live on both stores", "msg 265", "Crash rate?", "msg 266", "Flat at 0.02 %", "msg 267", "The list scrolls so much smoother now", "msg 268", "Recycling plus native layout, no JS per frame", "msg 269", "Did the build go out?", "msg 270", "Yes, 2.4 is live on both stores", "msg 271", "Send"]
+✓ Tests/lists.test.tsx › picking_a_day_selects_it_and_weekends_refuse (14ms)
+✓ Tests/lists.test.tsx › choosing_a_page_shows_its_rows (11ms)
+✓ Tests/lists.test.tsx › a_switcher_chip_opens_its_view_by_test_id (11ms)
+error 10 tests: 9 passed, 1 failed (8.8s)

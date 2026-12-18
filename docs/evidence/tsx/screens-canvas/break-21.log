@@ -1,0 +1,25 @@
+break 21: within returns every live note (the index and the rect test are bypassed)
+test: tests/infinite_canvas.test.tsx › culling_draws_only_the_visible_notes_and_fit_shows_them_all
+diff:
+- src/showcase/infinite_canvas/content.ts
+  - return this.index.query(r).filter((id) => {
+  + return [...this.iter()].map(([id]) => id).filter((id) => {
+- src/showcase/infinite_canvas/content.ts
+  - return n !== undefined && intersects(noteRect(n), r);
+  + return n !== undefined;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas.test.tsx › culling_draws_only_the_visible_notes_and_fit_shows_them_all (144ms)
+    expected false to be true
+    at <anonymous> (tests/infinite_canvas.test.tsx:69:47)
+    on screen: "Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Infinite canvas", "1k", "5k", "20k", "64%", "Pan", "Select", "Random note", "Next cluster", "HUD", "5,000 notes · 5,000 visible", "LOD cards · zoom 64%", "frame 2", "center 0, 0", "Drag to pan · Ctrl or ⌘ + scroll to zoom · double-click to add · Shift-drag to select", "nsh-starter", "Infinite canvas", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+error internal: This page failed
+error stopped: a canvas drawing recorded 2249770 values (limit 1000000) and the app was stopped
+    the app threw: a canvas drawing recorded 2249770 values (limit 1000000) and the app was stopped
+
+error 13 tests: 9 passed, 4 failed (20.2s)

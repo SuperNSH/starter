@@ -1,0 +1,15 @@
+nsh.json-102-    },
+nsh.json:103:    "starter-media": {
+nsh.json:104:      "path": "ext/starter-media"
+nsh.json-105-    }
+nsh.json-106-  }
+nsh.json-107-}
+--
+nsh.lock-59-    {
+nsh.lock:60:      "name": "starter-media",
+nsh.lock-61-      "version": "0.1.0",
+nsh.lock:62:      "path": "ext/starter-media",
+nsh.lock:63:      "module": "starter-media"
+nsh.lock-64-    },
+nsh.lock-65-    {
+nsh.lock-66-      "name": "starter-native",

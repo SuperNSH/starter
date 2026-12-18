@@ -1,0 +1,20 @@
+break-41: the numbered pages bind a 10th page (src/shell/Menus.ts)
+file: tests/shell.test.tsx
+test filter: the_tenth_page
+--- src/shell/Menus.ts
+- const NUMBERED = 9;
++ const NUMBERED = 10;
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.9s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.6s)
+✗ tests/shell.test.tsx › the_tenth_page_has_no_shortcut (0ms)
+    expected true to be false
+    at <anonymous> (tests/shell.test.tsx:233:56)
+error 1 test: 0 passed, 1 failed (7.2s)

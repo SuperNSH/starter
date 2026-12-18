@@ -1,0 +1,74 @@
+
+RULE: imports point one way: shell -> pages/showcase -> store -> services; ui and the NSHMs sit below the screens
+FIX:  move what two places share down a layer (two screens share through `store`), or pass it in. The MAY_IMPORT table at the top of scripts/rules.mjs lists what each folder may import.
+
+  src/app/zzProbe.ts:1: `../shell/Shell` names `shell`, which this folder may not import
+  src/pages/home/zzProbe.ts:2: `../items/view` reaches into another screen, `items`
+  src/pages/home/zzProbe.ts:3: `../../showcase/gallery/mod` names `showcase`, which this folder may not import
+  src/pages/home/zzProbe.ts:4: `../../shell/host` names `shell`, which this folder may not import
+
+RULE: no source file is longer than 500 lines
+FIX:  split it by responsibility: turn `x.tsx` into `x/` with an `index.tsx` and move a group of functions into `x/<part>.ts`.
+
+  src/app/zzLong.ts: 502 lines
+
+RULE: Rust lives only under ext/ (the NSHMs), legacy/ and tools/
+FIX:  the UI is TSX; Rust stays as NSHM crates under `ext/` (added with `nsh add --path ext/<name>`), the frozen reference under `legacy/`, and the servers under `tools/`. Move the crate there.
+
+  src/zz.rs
+
+RULE: every screen folder has a mod.tsx with a PAGE record keyed by the folder's name, a view, and tests/<folder>.test.tsx
+FIX:  follow docs/recipes/add-a-page.md; copy the shape of src/pages/diagnostics.
+
+  src/pages/zz: no mod.tsx
+
+RULE: the app's pages take their controls from `ui`, never from `nsh/base`
+FIX:  use the wrapper in src/ui, or add one there when the control has none yet. The showcase is exempt: it demonstrates the base components themselves.
+
+  src/pages/home/zzProbe.ts:1: `nsh/base`
+
+RULE: every language file under locales/ has every key
+FIX:  add the missing key to the file named, translated (docs/recipes/add-a-string.md).
+
+  locales/zz.en.yml: missing `zz.only_in_zh`
+  locales/zz.zh-CN.yml: missing `zz.only_in_en`
+  locales/zz.zh-CN.yml: missing `home.page_title`
+
+RULE: every string key lives in one language pair
+FIX:  keep the key in one pair and read it from there (docs/recipes/add-a-string.md).
+
+  `home.page_title` is in locales/pages.en.yml and locales/zz.en.yml
+
+RULE: AGENTS.md's map names every folder and file directly under src/
+FIX:  add a line to the map in AGENTS.md saying what the new entry is for, or put the code in the folder that already answers that question.
+
+  AGENTS.md does not mention src/app/
+  AGENTS.md does not mention src/zz.rs
+
+RULE: no raw hex, rgb( or hsl( outside themes/theme.json
+FIX:  read the color from the theme (`token("background")`, a `bg-background` / `text-muted-foreground` class), or add a token to themes/theme.json.
+
+  src/app/zzProbe.ts:4: `#4f46e5`
+  src/app/zzProbe.ts:5: `rgb(`
+
+RULE: If and Each are globals
+FIX:  drop them from the import; they are in scope everywhere.
+
+  src/app/zzProbe.ts:2: `If` and `Each` are globals, not exports of "nsh"
+
+10 rule(s) failed.
+RULE: module-level signals live in src/store/, src/app/ or a screen's state.ts
+FIX:  a signal made at a module's top level outlives every screen that reads it and is shared by all of them. Keep it in `src/store/` (shared state), `src/app/` (the launch list) or the screen's own `state.ts`, and reach it through functions.
+
+
+--- rule 3, probed where module signals are forbidden (a screen view file and src/ui) ---
+RULE: module-level signals live in src/store/, src/app/ or a screen's state.ts
+FIX:  a signal made at a module's top level outlives every screen that reads it and is shared by all of them. Keep it in `src/store/` (shared state), `src/app/` (the launch list) or the screen's own `state.ts`, and reach it through functions.
+
+RULE: module-level signals live in src/store/, src/app/ or a screen's state.ts
+FIX:  a signal made at a module's top level outlives every screen that reads it and is shared by all of them. Keep it in `src/store/` (shared state), `src/app/` (the launch list) or the screen's own `state.ts`, and reach it through functions.
+
+  src/pages/home/zzState.ts:2: export const open = signal(false);
+  src/ui/zzState.ts:2: export const title = computed(() => "x");
+  src/ui/zzState.ts:3: const nav = createNavStack([]);
+

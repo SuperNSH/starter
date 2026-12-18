@@ -1,0 +1,26 @@
+break-1
+test: render_time_calls_answer_on_macos_without_a_reactive_runtime (nsh test ext/starter-native/tests/native.test.tsx)
+file: ext/starter-native/src/platform.rs
+diff:
+-     pub fn on_mac_os() -> bool {
+-         mac_os()
++     pub fn on_mac_os() -> bool {
++         false
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Bundled ext/starter-native/tests/native_app.tsx (310614 B in 15.5 ms)
+✗ ext/starter-native/tests/native.test.tsx › render_time_calls_answer_on_macos_without_a_reactive_runtime (24ms)
+    expected ["mac:false ios:false platform:macOS"] to contain "mac:true ios:false platform:macOS"
+    at <anonymous> (ext/starter-native/tests/native.test.tsx:5:23)
+    on screen: "mac:false ios:false platform:macOS"
+error 1 test: 0 passed, 1 failed (5.6s)

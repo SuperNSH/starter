@@ -1,0 +1,18 @@
+break 31: toWorld ignores zoom
+test: tests/infinite_canvas_model.test.tsx › screen_and_world_round_trip
+diff:
+- src/store/viewport.ts
+  - return [s[0] / cam.zoom + cam.x, s[1] / cam.zoom + cam.y];
+  + return [s[0] + cam.x, s[1] + cam.y];
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas_model.test.tsx › screen_and_world_round_trip (0ms)
+    expected false to be true
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:36:39)
+    expected false to be true
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:44:52)
+    expected false to be true
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:63:60)
+
+error 27 tests: 23 passed, 4 failed (6.2s)

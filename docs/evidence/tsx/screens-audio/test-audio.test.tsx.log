@@ -1,0 +1,32 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.4s)
+✓ Bundled tests/audio_app.tsx (375082 B in 34.0 ms)
+✓ Tests/audio.test.tsx › play_moves_the_playhead_on_the_clock_and_stops_at_the_end (983ms)
+✗ tests/audio.test.tsx › the_clip_plays_through_the_speaker_and_the_playhead_follows_it (395ms)
+    expected "close" to be "pause"
+    at <anonymous> (tests/audio.test.tsx:59:28)
+    on screen: "Audio", "A waveform from a min/max/RMS pyramid, a looping clip player, and live input with a meter, a rolling waveform and an FFT spectrum.", "Clip player", "A synthetic voice clip, or an audio file you open, through the speakers: zoom, scroll, select a region, loop it, scrub the playhead", "Open audio…", "Bundled voice clip · 8000 Hz · mono", "Play", "Stop", "Loop", "Clear selection", "−", "+", "Fit", "Zoom to selection", "Scroll", "0.50 s of 6.00 s", "No selection", "Zoom 1× · 6.00 s shown from 0.00 s", "Live input", "A synthetic voice or tone, or the microphone, through one source seam", "Voice", "Tone", "Microphone", "Stop input", "RMS -36.6 · Peak -20.6 · Hold -9.9 dBFS", "No clipping", "Reset", "Input gain", "+0 dB", "Spectrum", "Bars", "Line", "Loudest band near 638 Hz"
+✓ Tests/audio.test.tsx › the_playhead_goes_where_the_speaker_says_it_is (1.3s)
+✓ Tests/audio.test.tsx › without_sound_the_clock_moves_the_playhead (3.0s)
+✓ Tests/audio.test.tsx › a_drag_across_the_waveform_selects_a_region (63ms)
+✓ Tests/audio.test.tsx › a_tap_on_the_waveform_moves_the_playhead (33ms)
+✓ Tests/audio.test.tsx › a_loop_keeps_the_playhead_inside_the_selection (1.2s)
+✓ Tests/audio.test.tsx › the_overview_scrubs_the_playhead_while_held (117ms)
+✓ Tests/audio.test.tsx › zoom_scroll_and_fit_change_the_window (127ms)
+✓ Tests/audio.test.tsx › the_live_meter_moves_on_the_clock_and_holds_when_stopped (55ms)
+✓ Tests/audio.test.tsx › too_much_gain_clips_and_the_latch_resets (471ms)
+✓ Tests/audio.test.tsx › the_spectrum_finds_the_tone_in_bars_and_line (39ms)
+✓ Tests/audio.test.tsx › the_microphone_feeds_the_meter_and_reports_a_refusal (33ms)
+error probe reached EOF at 5 bytes
+✓ Tests/audio.test.tsx › an_opened_file_draws_and_plays_in_pieces_and_a_bad_one_says_why (261ms)
+✓ Tests/audio.test.tsx › playing_runs_to_the_end_and_stops (0ms)
+✓ Tests/audio.test.tsx › a_loop_wraps_inside_the_selection (0ms)
+✓ Tests/audio.test.tsx › a_tiny_selection_clears_and_turns_the_loop_off (0ms)
+✓ Tests/audio.test.tsx › zoom_keeps_the_anchor_in_place_and_clamps (0ms)
+✓ Tests/audio.test.tsx › the_window_follows_the_playhead (0ms)
+✓ Tests/audio.test.tsx › times_format_compactly (0ms)
+error 20 tests: 19 passed, 1 failed (13.2s)

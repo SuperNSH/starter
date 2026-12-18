@@ -1,0 +1,14 @@
+break 52: extent returns the max, not the span
+test: tests/shaders_model.test.tsx › the_extent_spans_every_axis
+diff:
+- src/showcase/shaders/obj.ts
+  - return [0, 1, 2].map((axis) => Math.max((hi[axis] ?? 0) - (lo[axis] ?? 0), 0)) as
+  + return [0, 1, 2].map((axis) => Math.max(hi[axis] ?? 0, 0)) as
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › the_extent_spans_every_axis (0ms)
+    expected [1,1,1] to equal [2,2,2]
+    at <anonymous> (tests/shaders_model.test.tsx:31:32)
+
+error 12 tests: 11 passed, 1 failed (5.5s)

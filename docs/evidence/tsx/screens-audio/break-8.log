@@ -1,0 +1,16 @@
+break-8: overview: move does not scrub
+file: src/showcase/audio/clip.tsx
+expected to fail: tests/audio.test.tsx › the_overview_scrubs_the_playhead_while_held
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- onResponderMove={(event) => scrubTo(event.locationX)}
++ onResponderMove={() => undefined}
+
+failing output for the named test:
+✗ tests/audio.test.tsx › the_overview_scrubs_the_playhead_while_held (5.0s)
+    `text:/^1\.\d\d s of 6\.00 s$/` showing never happened in 5000 ms; on screen: ["Audio", "A waveform from a min/max/RMS pyramid, a looping clip player, and live input with a meter, a rolling waveform and an FFT spectrum.", "Clip player", "A synthetic voice clip, or an audio file you open, through the speakers: zoom, scroll, select a region, loop it, scrub the playhead", "Open audio…", "Bundled voice clip · 8000 Hz · mono", "Play", "Stop", "Loop", "Clear selection", "−", "+", "Fit", "Zoom to selection", "Scroll", "3.00 s of 6.00 s", "No selection", "Zoom 1× · 6.00 s shown from 0.00 s", "Live
+
+run summary:
+error 20 tests: 18 passed, 2 failed (18.0s)

@@ -1,0 +1,12 @@
+BREAK src/ui/Tile.tsx: role="radiogroup" -> role="group"
+✓ Built 6 Rust crates (461ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.0s)
+✓ Bundled tests/ui_appearance_app.tsx (341880 B in 18.1 ms)
+✗ tests/ui_appearance.test.tsx › a_tile_group_is_a_labelled_radio_group (31ms)
+    expected "group" to be "radiogroup"
+    at <anonymous> (tests/ui_appearance.test.tsx:38:22)
+    on screen: "Auto", "Light", "Dark", "Classic", "Glass", "scheme auto", "style classic", "tint on", "Comfortable", "Compact", "pane comfortable", "Hex", "blank "
+error 1 test: 0 passed, 1 failed (5.0s)

@@ -1,0 +1,24 @@
+Break 74: preview not cut
+Test: tests/query_lab_units.test.tsx › a_preview_pretty_prints_json_and_cuts_long_bodies
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/query_lab/http.ts
+- const lines = shown.split("\n").slice(0, PREVIEW_LINES + 1);
++ const lines = shown.split("\n");
+--- src/showcase/query_lab/http.ts
+- if (lines.length > PREVIEW_LINES) lines[PREVIEW_LINES] = "…";
++ 
+
+=== nsh output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (511ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.4s)
+✗ tests/query_lab_units.test.tsx › a_preview_pretty_prints_json_and_cuts_long_bodies (0ms)
+    expected 22 to be 9
+    at <anonymous> (tests/query_lab_units.test.tsx:72:36)
+error 1 test: 0 passed, 1 failed (6.7s)

@@ -1,0 +1,18 @@
+# break 50 (powered): causeLine: includes the top error
+file: src/showcase/errors/structured.tsx
+change: "    .slice(1)\n    .map((error) =>" -> "    .slice(0)\n    .map((error) =>"
+named test: pure: the cause line follows the chain inward
+named test failed: true
+restored: RESTORED
+
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✗ tests/errors.test.tsx › pure: the cause line follows the chain inward (0ms)
+    expected "report.export: Could not export the November report ← storage: The app's storage is full ← io: No space left on device" to be "storage: The app's storage is full ← io: No space left on device"
+    at <anonymous> (tests/errors.test.tsx:216:47)
+error 1 test: 0 passed, 1 failed (5.5s)

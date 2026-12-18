@@ -1,0 +1,19 @@
+# break 8: a_link_to_an_item_that_does_not_exist_says_so
+test file: tests/items.test.tsx
+planned break: map not_found to the failed text
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/items/queries.ts (original)
++++ src/pages/items/queries.ts (break 8)
+- error.kind === "notFound"
++ error.kind === "none"
+
+## output (failing lines)
+✗ tests/items.test.tsx › a_link_to_an_item_that_does_not_exist_says_so (5.0s)
+    `text:Nothing has that id.` showing never happened in 5000 ms; on screen: ["Item 999", "Back to items", "Couldn't load the items", "The request failed. Try again.", "Retry"]
+error 5 tests: 4 passed, 1 failed (12.2s)
+
+## summary
+error 5 tests: 4 passed, 1 failed (12.2s)

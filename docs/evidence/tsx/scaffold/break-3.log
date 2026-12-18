@@ -1,0 +1,33 @@
+break 3: the shell test presses a nav id that does not exist
+test: the shell navigates from Home
+diff:
+--- a/tests/smoke/app.test.tsx
++++ b/tests/smoke/app.test.tsx
+-test("the shell navigates from Home", async () => {
+-  const app = await open("../..", { clock: {} });
+-  await app.press("id:page-settings");
++test("the shell navigates from Home", async () => {
++  const app = await open("../..", { clock: {} });
++  await app.press("id:page-settings-missing");
+
+nsh test tests/smoke/app.test.tsx exit=undefined
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (1m 31s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (1m 9s)
+warn src/showcase/multiuser/log.tsx:20:18: unknown class `flex-props.row`
+✓ Bundled App.tsx (1911179 B in 237.4 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/smoke/app.test.tsx › the root mounts (452ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/smoke/app.test.tsx › the shell navigates from Home (41ms)
+    no pressable view matches `id:page-settings-missing`; on screen: ["Everything the boilerplate demonstrates, one page each.", "Pages", "UI gallery", "›", "Every control of the app's own library, with its states.", "Native vs app", "›", "Each control as the app draws it and as the system does.", "Forms", "›", "A full sign-up and a settings form on nsh-form.", "Data", "›", "An infinite feed on nsh-query with optimistic likes.", "Query devtools", "›", "The query cache: keys, states and timings.", "Lists", "›", "Tables, a tree, a calendar, a chat and a carousel.", "Canvas", "›", "Drawing, charts, shaders, SVG, media and the web view.", "Infinite canvas", "›", "Pan and zoom 20,000 notes, with culling, a minimap and a perf HUD.", "Multiuser canvas", "›", "A shared whiteboard with live peers, cursors and conflict-free edits.", "Shaders", "›", "WGSL shaders driven by time and touch, and a 3D model viewer.", "Image editor", "›", "Brush, shapes, crop, rotate and filters with undo.", "Motion", "›", "Springs, transitions, swipe rows and gestures.", "Overlays", "›", "Dialogs, sheets, menus, toasts and desktop panes.", "Platform", "›", "Safe areas, clipboard, picker, speech and locales.", "Device", "›", "The device, its screen and the environment.", "Remote screen", "›", "A signed TSX package, verified and revocable.", "Analytics", "›", "KPI cards, filters, charts, a sortable table and a detail sheet.", "Music", "›", "Albums, a reorderable playlist, a queue and a now-playing bar.", "Audio", "›", "Waveforms, a level meter, a spectrum and a scrubbable player.", "AI chat", "›", "A streaming assistant chat with conversations and markdown replies.", "Tutorial", "›", "A guided tour that spotlights controls one step at a time.", "Error playground", "›", "Raise every kind of error and watch each surface handle it.", "Query lab", "›", "Every nsh-query feature with knobs: retries, polling, paging, mutations.", "System widgets", "›", "Battery, volume and brightness controls and desktop-style widgets.", "Floating UI", "›", "Tool palettes that float, dock and remember where they were.", "Items", "›", "A list from the fake API; a row opens its item.", "Settings", "›", "Your account, your name, the language, the appearance and telemetry.", "Diagnostics", "›", "Config, capabilities, tasks, events and the log.", "Pushed", "Open item 3", "›", "Sign in", "›", "Open data item 3", "›", "Open a deep link", "›"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/smoke/app.test.tsx › back on Home asks before exiting, on Android (49ms)
+error 3 tests: 2 passed, 1 failed (1m 11s)
+restored byte-identical: true

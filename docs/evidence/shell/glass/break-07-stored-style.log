@@ -1,0 +1,7 @@
+test: the_stored_style (cargo test --test glass)
+break (src/store/appearance.rs):
+-    let style = InterfaceStyle::of(&stored.interface_style).unwrap_or(if os() == Os::MacOs {
++    let style = None.unwrap_or(if os() == Os::MacOs {
+result:
+test the_stored_style_beats_the_system_default ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.13s

@@ -1,0 +1,15 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Tests/store/theme_import.test.ts › ghostty_fixture_parses_its_colours (0ms)
+✓ Tests/store/theme_import.test.ts › iterm_reals_become_hex_colours (0ms)
+✓ Tests/store/theme_import.test.ts › our_json_keeps_name_mode_and_tokens (0ms)
+✓ Tests/store/theme_import.test.ts › a_dark_background_imports_as_dark_mode (0ms)
+✓ Tests/store/theme_import.test.ts › derived_tokens_cover_every_name_and_read_on_their_fills (0ms)
+✓ Tests/store/theme_import.test.ts › a_file_without_a_background_is_refused (0ms)
+✓ Tests/store/theme_import.test.ts › lift_reaches_the_contrast_target (0ms)
+✓ 7 tests: 7 passed, 0 failed (5.1s)

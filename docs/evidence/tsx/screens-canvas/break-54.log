@@ -1,0 +1,15 @@
+break 54: negative indexes are not resolved
+test: tests/shaders_model.test.tsx › slashed_and_negative_indexes_resolve
+diff:
+- src/showcase/shaders/obj.ts
+  - const at = index < 0 ? count + index : index - 1;
+  + const at = index - 1;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › slashed_and_negative_indexes_resolve (0ms)
+    line 4: a face names a vertex that does not exist
+    at meshOf (tests/shaders_model.test.tsx:13:35)
+    at <anonymous> (tests/shaders_model.test.tsx:45:16)
+
+error 12 tests: 11 passed, 1 failed (6.1s)

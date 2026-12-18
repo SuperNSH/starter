@@ -1,0 +1,37 @@
+break-12
+test: the_host_os_falls_back_to_the_build_target (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/platform.rs
+diff:
+-         "macos" => Os::MacOs,
+-         "ios" => Os::Ios,
++         "macos" => Os::Web,
++         "ios" => Os::Ios,
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.41s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test platform::tests::the_host_os_falls_back_to_the_build_target ... FAILED
+
+failures:
+
+---- platform::tests::the_host_os_falls_back_to_the_build_target stdout ----
+
+thread 'platform::tests::the_host_os_falls_back_to_the_build_target' (27653711) panicked at src/platform.rs:96:9:
+assertion `left == right` failed
+  left: Web
+ right: MacOs
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    platform::tests::the_host_os_falls_back_to_the_build_target
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

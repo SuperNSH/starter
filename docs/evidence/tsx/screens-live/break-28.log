@@ -1,0 +1,20 @@
+BREAK 28: tests/ai_chat.test.tsx :: regenerate_answers_again_and_copy_takes_the_reply
+source: src/showcase/ai_chat/state.ts
+
+--- diff (applied, then restored)
+-     messages: [...c.messages.filter((m) => m.id !== last.id), reply],
++     messages: [...c.messages, reply],
+
+--- failing output
+✗ tests/ai_chat.test.tsx › regenerate_answers_again_and_copy_takes_the_reply (63ms)
+    expected true to be false
+    at <anonymous> (tests/ai_chat.test.tsx:108:49)
+    on screen: "Chats", "New chat", "Show me markdown", "Formatting at a glance", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Show me markdown", "Rename", "Delete", "Show me markdown", "You · 11:48", "Swift (fast) · 11:48", "Markdown, rendered", "Replies can use bold, italic and inline code.", "Lists", "•", "bullets for loose points", "•", "numbers for steps", "Code", "text", "Copy code", "fenced blocks keep    their spacing", "Copy", "Swift (fast) · 11:48", "Formatting at a glance", "•", "Bold for the key term", "•", "Italic for a nuance", "•", "code for names you type", "1.", "Headings structure a long answer", "2.", "Lists split it into steps", "Copy", "Regenerate", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"
+✓ Tests/ai_chat.test.tsx › a_conversation_is_renamed_and_deleted (115ms)
+✓ Tests/ai_chat.test.tsx › on_a_phone_the_list_and_the_chat_take_turns (9ms)
+error 9 tests: 7 passed, 2 failed (6.0s)
+
+
+--- run summary
+error 9 tests: 7 passed, 2 failed (6.0s)
+restored: true

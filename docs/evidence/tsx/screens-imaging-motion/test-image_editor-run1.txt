@@ -1,0 +1,76 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.39s
+[2m2026-12-18T11:30:21.807734Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.5s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.29s
+✓ Built the headless runner of 6 crates (4.4s)
+✓ Bundled tests/image_editor_app.tsx (356027 B in 23.0 ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › the_page_opens_on_a_generated_image (63ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › a_brush_stroke_is_a_step_that_undoes_and_redoes (234ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › shapes_and_fill_each_add_a_step (117ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › rotating_swaps_the_sides_and_flips_keep_them (108ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › a_crop_waits_for_apply_then_shrinks_the_document (34ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › a_pending_crop_does_not_survive_a_new_image (73ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › going_back_in_the_history_list_keeps_the_later_steps (65ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › adjustments_preview_compare_and_bake (54ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › undo_and_redo_bring_the_adjustment_controls_with_the_document (92ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › a_slider_drag_sets_an_adjustment (31ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › zoom_buttons_change_the_view_and_fit_restores_it (34ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/image_editor.test.tsx › export_writes_a_png_where_the_save_dialog_points (123ms)
+    expected false to be true
+    at <anonymous> (tests/image_editor.test.tsx:190:45)
+    on screen: "Image editor", "Brush, shapes, crop, rotate and filters with undo.", "Brush", "Eraser", "Line", "Rectangle", "Ellipse", "Fill", "Crop", "Pan", "Size", "Size 6", "Undo", "Redo", "Rotate left", "Rotate right", "Flip H", "Flip V", "Zoom out", "Zoom in", "Fit", "240 × 160 px · zoom 243%", "Saved 240 × 160 PNG (151 KB) to /Users/example/Desktop/edited.png", "Adjustments", "Brightness", "Brightness 0", "Contrast", "Contrast 0", "Saturation", "Saturation 0", "Blur", "Blur 0", "Grayscale", "Sepia", "Invert", "Show before", "Showing after · none", "Apply adjustments", "Reset", "History", "0", "Generated image", "1 of 24 steps kept", "File", "Open image", "Export PNG", "Copy summary", "New image", "Opens PNGs and JPEGs from the photo picker; exports the adjusted image through the save dialog."
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › a_picked_png_opens_and_anything_else_says_why_not (271ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › copy_summary_puts_the_document_on_the_clipboard (49ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/image_editor.test.tsx › picked_jpegs_open_baseline_and_progressive_upright (43ms)
+    filesystem read of `tests/fixtures/photo.jpg` is not granted by capabilities.fs.read
+    at <anonymous> (tests/image_editor.test.tsx:220:41)
+    on screen: "Image editor", "Brush, shapes, crop, rotate and filters with undo.", "Brush", "Eraser", "Line", "Rectangle", "Ellipse", "Fill", "Crop", "Pan", "Size", "Size 6", "Undo", "Redo", "Rotate left", "Rotate right", "Flip H", "Flip V", "Zoom out", "Zoom in", "Fit", "240 × 160 px · zoom 243%", "Generated a 240 × 160 image", "Adjustments", "Brightness", "Brightness 0", "Contrast", "Contrast 0", "Saturation", "Saturation 0", "Blur", "Blur 0", "Grayscale", "Sepia", "Invert", "Show before", "Showing after · none", "Apply adjustments", "Reset", "History", "0", "Generated image", "1 of 24 steps kept", "File", "Open image", "Export PNG", "Copy summary", "New image", "Opens PNGs and JPEGs from the photo picker; exports the adjusted image through the save dialog."
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/image_editor.test.tsx › on_a_phone_the_rows_wrap_and_the_stage_fits_the_width (43ms)
+✓ Tests/image_editor.test.tsx › a_new_edit_drops_the_redo_steps (0ms)
+✓ Tests/image_editor.test.tsx › undo_and_redo_move_between_snapshots (0ms)
+✓ Tests/image_editor.test.tsx › the_oldest_steps_fall_off_past_the_limit (0ms)
+✓ Tests/image_editor.test.tsx › jumping_shows_an_entry_and_keeps_the_rest (0ms)
+error 20 tests: 18 passed, 2 failed (7.2s)

@@ -1,0 +1,17 @@
+BREAK 29: tests/ai_chat.test.tsx :: a_conversation_is_renamed_and_deleted
+source: src/showcase/ai_chat/state.ts
+
+--- diff (applied, then restored)
+-   if (next !== "") editConversation(chat, chat.current(), (c) => ({ ...c, title: next }));
++   if (next !== "") editConversation(chat, chat.current(), (c) => ({ ...c, title: c.title }));
+
+--- failing output
+✗ tests/ai_chat.test.tsx › a_conversation_is_renamed_and_deleted (2.0s)
+    the condition never held in 2000 ms; on screen: ["Chats", "New chat", "New chat", "No messages yet", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Say hello", "Rename", "Delete", "Hello there", "You · 11:48", "Swift (fast) · 11:48", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "Copy", "Regenerate", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"]
+✓ Tests/ai_chat.test.tsx › on_a_phone_the_list_and_the_chat_take_turns (10ms)
+error 9 tests: 8 passed, 1 failed (7.9s)
+
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (7.9s)
+restored: true

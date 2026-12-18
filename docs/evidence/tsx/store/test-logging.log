@@ -1,0 +1,531 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/store/harness.tsx (491487 B in 32.1 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+info line
+warn warn line
+error error line
+✓ Tests/store/logging.test.ts › log_tail_keeps_the_last_lines_and_their_levels (87ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+info line
+warn warn line
+error error line
+✓ Tests/store/logging.test.ts › the_ring_keeps_five_hundred_lines (82ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/store/logging.test.ts › the_engine_log_line_is_parsed (43ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+file line
+✓ Tests/store/logging.test.ts › the_log_file_is_read_back_where_the_host_writes_one (43ms)
+✓ 4 tests: 4 passed, 0 failed (5.6s)

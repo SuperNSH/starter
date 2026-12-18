@@ -1,0 +1,6 @@
+error: unexpected argument 'tests/first_run.test.tsx' found
+
+Usage: nsh test [OPTIONS] [PATH]
+
+For more information, try '--help'.
+exit=0

@@ -42,11 +42,15 @@ async function openFromHome(app: App, id: string): Promise<void> {
   await app.press(`id:${id}`);
 }
 
+const HOME_TEXT = "text:Everything the boilerplate demonstrates, one page each.";
+
 async function home(app: App): Promise<void> {
-  await app.back();
-  await app.wait(400);
-  if (app.count("id:nav-home") > 0) await app.press("id:nav-home >> nth=0");
-  await app.waitFor("text:Home");
+  if (app.count("id:nav-home") > 0) {
+    await app.press("id:nav-home >> nth=0");
+  } else {
+    for (let depth = 0; depth < 3 && app.count(HOME_TEXT) === 0; depth++) await app.back();
+  }
+  await app.waitFor(HOME_TEXT);
 }
 
 for (const desktop of [false, true]) {
@@ -56,7 +60,7 @@ for (const desktop of [false, true]) {
       const app = await openAt(scheme, desktop);
       if (!app) return;
       homeOffset = 0;
-      await app.waitFor("text:Home");
+      await app.waitFor("text:Everything the boilerplate demonstrates, one page each.");
 
       await openFromHome(app, "page-items");
       await app.waitFor("id:items-loading");

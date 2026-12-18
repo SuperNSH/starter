@@ -1,0 +1,13 @@
+break 63: rowsByIndustry drops the header rows
+test: tests/gallery_units.test.tsx › rows_group_the_loaded_matches_under_their_industries
+file: src/showcase/gallery/view/company_list.tsx
+diff:
+- rows.push({ kind: "header", industry });
++ void industry;
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › rows_group_the_loaded_matches_under_their_industries (0ms)
+    expected 0 to be greater than 0
+    at <anonymous> (tests/gallery_units.test.tsx:39:26)
+✓ Tests/gallery_units.test.tsx › a_day_rises_when_it_closes_at_or_above_its_open (0ms)

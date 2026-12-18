@@ -1,0 +1,18 @@
+break-54: every cover has one motif
+file: src/showcase/music/covers.ts
+expected to fail: tests/music.test.tsx › the_library_gets_varied_covers
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- motif: MOTIFS[(h >>> 6) % 4],
++ motif: MOTIFS[0],
+
+failing output for the named test:
+✗ tests/music.test.tsx › the_library_gets_varied_covers (0ms)
+    expected 1 to be greater than 1
+    at <anonymous> (tests/music.test.tsx:331:23)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (35.3s)

@@ -1,0 +1,5 @@
+sign-up sweep and errors, then settings, light, phone
+    `text:Create account` showing never happened in 5000 ms; on screen: ["Sign up"]
+
+sign-up sweep and errors, then settings, dark, phone
+    `text:Create account` showing never happened in 5000 ms; on screen: ["Sign up"]

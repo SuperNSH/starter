@@ -1,0 +1,17 @@
+break-37: time format drops zero padding
+file: src/showcase/music/model.ts
+expected to fail: tests/music.test.tsx › times_format_as_minutes_and_seconds
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- (rest < 10 ? "0" + rest : String(rest))
++ String(rest)
+
+failing output for the named test:
+✗ tests/music.test.tsx › times_format_as_minutes_and_seconds (0ms)
+    expected "0:0" to be "0:00"
+    at <anonymous> (tests/music.test.tsx:184:25)
+
+run summary:
+error 35 tests: 28 passed, 7 failed (43.5s)

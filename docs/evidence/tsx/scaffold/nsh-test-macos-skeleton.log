@@ -1,0 +1,85 @@
+✓ Built 5 Rust crates (1.9s, 20 warnings: -v shows them)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+error these dependencies are built for another nsh; this is nsh 0.10.0:
+        nsh-dev 0.10.1 requires nsh-core ^0.10.1
+      update them to a release for nsh 0.10 (in nsh.json and Cargo.toml)
+      or upgrade this nsh to that release (`nsh upgrade`): building the development host for macOS failed
+   Compiling smallvec v1.16.6
+   Compiling naga-types v30.0.2
+   Compiling naga v30.0.2
+   Compiling wgpu-hal v30.0.2
+   Compiling wgpu-core v30.0.2
+   Compiling phf_shared v0.13.1
+   Compiling litrs v1.1.0
+   Compiling wgpu v30.0.2
+   Compiling ratex-types v0.1.16
+   Compiling thiserror-impl v1.0.69
+   Compiling fancy-regex v0.20.2
+   Compiling objc2-app-kit v0.3.2
+   Compiling wgpu-types v30.0.2
+   Compiling icu_normalizer v2.4.0
+   Compiling parking_lot_core v0.9.12
+   Compiling kurbo v0.13.2
+   Compiling harfrust v0.12.0
+   Compiling parking_lot v0.12.5
+   Compiling idna_adapter v1.2.2
+   Compiling taffy v0.16.1
+   Compiling idna v1.1.0
+   Compiling rust-i18n v4.2.4
+   Compiling svgtypes v0.16.2
+   Compiling document-features v0.2.12
+   Compiling url v2.5.9
+   Compiling phf_generator v0.13.1
+   Compiling string_cache v0.8.9
+   Compiling phf_macros v0.13.1
+   Compiling markup5ever v0.12.1
+   Compiling quickjs-jit-stdlib v0.15.0
+   Compiling usvg v0.48.1
+   Compiling ropey v1.6.1
+   Compiling xml5ever v0.18.1
+   Compiling html5ever v0.27.0
+   Compiling regex-cursor v0.1.5
+   Compiling resvg v0.48.1
+   Compiling markup5ever_rcdom v0.3.0
+   Compiling thiserror v1.0.69
+   Compiling phf v0.13.1
+   Compiling ratex-font v0.1.16
+   Compiling ratex-lexer v0.1.16
+   Compiling ratex-parser v0.1.16
+   Compiling nsh-core v0.10.0
+   Compiling wgpu-naga-bridge v30.0.2
+   Compiling wgpu-core-deps-apple v30.0.2
+   Compiling ratex-layout v0.1.16
+   Compiling nsh-gpu v0.10.0
+   Compiling nsh-js v0.10.0
+   Compiling nsh-base v0.10.0
+   Compiling nsh-secure-storage v0.2.0 (/Users/hmziq/nsh/starter/.nsh/rust/app-crates/nsh-secure-storage)
+   Compiling nsh-extra v0.10.0
+   Compiling nsh-microphone v0.2.0 (/Users/hmziq/nsh/starter/.nsh/rust/app-crates/nsh-microphone)
+   Compiling nsh-oauth2 v0.3.0 (/Users/hmziq/nsh/starter/.nsh/rust/app-crates/nsh-oauth2)
+   Compiling nsh-engine v0.10.0
+   Compiling nsh-platform-apple v0.10.0
+   Compiling nsh-testing v0.10.0
+error[E0004]: non-exhaustive patterns: `TestStep::PressButton { .. }` not covered
+    --> /Users/hmziq/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nsh-testing-0.10.0/src/agent.rs:2146:15
+     |
+2146 |         match step {
+     |               ^^^^ pattern `TestStep::PressButton { .. }` not covered
+     |
+note: `TestStep` defined here
+    --> /Users/hmziq/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nsh-dev-0.10.1/src/protocol.rs:661:0
+    ::: /Users/hmziq/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nsh-dev-0.10.1/src/protocol.rs:687:4
+     |
+     = note: not covered
+     = note: the matched value is of type `TestStep`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+     |
+2355 ~             TestStep::Scene { query } => self.scene_query(query),
+2356 ~             TestStep::PressButton { .. } => todo!(),
+     |
+
+For more information about this error, try `rustc --explain E0004`.
+error: could not compile `nsh-testing` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+exit=1

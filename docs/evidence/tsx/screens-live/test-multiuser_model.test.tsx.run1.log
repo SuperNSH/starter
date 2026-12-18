@@ -1,0 +1,17 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Tests/multiuser_model.test.tsx › random_delivery_orders_converge_on_every_replica (108ms)
+✓ Tests/multiuser_model.test.tsx › concurrent_writes_resolve_by_clock_then_peer (0ms)
+✓ Tests/multiuser_model.test.tsx › edits_to_different_fields_both_survive (0ms)
+✓ Tests/multiuser_model.test.tsx › a_tombstone_hides_the_object_and_a_stale_edit_does_not_revive_it (0ms)
+✓ Tests/multiuser_model.test.tsx › a_write_before_its_create_still_lands (0ms)
+✓ Tests/multiuser_model.test.tsx › the_inverse_undoes_a_local_op (0ms)
+✓ Tests/multiuser_model.test.tsx › a_connector_needs_both_ends (0ms)
+✓ Tests/multiuser_model.test.tsx › a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting (0ms)
+✓ Tests/multiuser_model.test.tsx › the_kept_digest_follows_every_merge (0ms)
+✓ 9 tests: 9 passed, 0 failed (5.7s)

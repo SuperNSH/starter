@@ -1,0 +1,51 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✓ Bundled App.tsx (1917723 B in 170.2 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+skipped sign-up-fresh-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-controls-01-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-controls-02-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-controls-03-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-controls-04-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-errors-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped settings-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+✓ Tests/vision/forms.test.tsx › sign-up sweep and errors, then settings, light, phone (2.3s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+skipped sign-up-fresh-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-controls-01-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-controls-02-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-controls-03-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-controls-04-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-errors-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped settings-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+✓ Tests/vision/forms.test.tsx › sign-up sweep and errors, then settings, dark, phone (2.1s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+skipped sign-up-desktop-fresh-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-desktop-controls-01-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-desktop-controls-02-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-desktop-controls-03-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-desktop-errors-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped settings-desktop-light.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+✓ Tests/vision/forms.test.tsx › sign-up sweep and errors, then settings, light, desktop (2.3s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+skipped sign-up-desktop-fresh-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-desktop-controls-01-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-desktop-controls-02-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-desktop-controls-03-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped sign-up-desktop-errors-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+skipped settings-desktop-dark.png: Error: a screenshot needs a real platform, which draws the app: run the test with `--target`
+✓ Tests/vision/forms.test.tsx › sign-up sweep and errors, then settings, dark, desktop (2.3s)
+✓ 4 tests: 4 passed, 0 failed (14.4s)

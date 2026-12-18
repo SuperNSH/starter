@@ -1,0 +1,26 @@
+break-35
+test: the_native_switch_registers_a_switch_named_by_its_label_and_checked_state (nsh test ext/starter-native/tests/native_switch.test.tsx)
+file: ext/starter-native/src/controls.rs
+diff:
+- .role(AccessibilityRole::Switch)
++ (removed)
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+role registration removed: the native switch has no role, so role:switch[Wi-Fi] matches nothing
+--- output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (1m 6s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.5s)
+✓ Bundled ext/starter-native/tests/native_switch_app.tsx (310012 B in 20.2 ms)
+✗ ext/starter-native/tests/native_switch.test.tsx › the_native_switch_registers_a_switch_named_by_its_label_and_checked_state (33ms)
+    expected 0 to be 1
+    at <anonymous> (ext/starter-native/tests/native_switch.test.tsx:6:43)
+    on screen: "on: true"
+✗ ext/starter-native/tests/native_switch.test.tsx › the_native_switch_press_toggles_it_and_reports_onChange (6ms)
+    no pressable view matches `role:switch[Wi-Fi]`; on screen: ["on: true"]
+error 2 tests: 0 passed, 2 failed (7.2s)

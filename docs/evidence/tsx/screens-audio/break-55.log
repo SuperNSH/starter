@@ -1,0 +1,19 @@
+break-55: grid is one column
+file: src/showcase/music/library.tsx
+expected to fail: tests/music.test.tsx › the_grid_fits_columns_to_the_width
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- const columns = Math.max(Math.floor((width + GAP) / (TILE_MIN + GAP)), 2);
++ const columns = 1;
+
+failing output for the named test:
+✗ tests/music.test.tsx › the_grid_fits_columns_to_the_width (0ms)
+    expected 1 to be greater than or equal to 2
+    at <anonymous> (tests/music.test.tsx:336:19)
+error 35 tests: 32 passed, 3 failed (35.7s)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (35.7s)

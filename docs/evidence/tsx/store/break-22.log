@@ -1,0 +1,23 @@
+break 22 (store plan B21): the nav parse accepts extra segments (src/app/routes.ts parse)
+test: deep_links_parse_into_routes (tests/store/nav.test.ts)
+diff:
+--- a/src/app/routes.ts
++++ b/src/app/routes.ts
+-  const path = segments.join("/");
+-  return STATIC_ROUTES.has(path) ? path : null;
++  const head = segments[0] ?? "";
++  return STATIC_ROUTES.has(head) ? head : null;
+
+nsh test tests/store/nav.test.ts exit=1
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.5s)
+✗ tests/store/nav.test.ts › deep_links_parse_into_routes (0ms)
+    expected "settings" to be null
+    at <anonymous> (tests/store/nav.test.ts:9:40)
+error 1 test: 0 passed, 1 failed (5.9s)
+restored byte-identical: true

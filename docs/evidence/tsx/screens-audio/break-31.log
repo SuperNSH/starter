@@ -1,0 +1,18 @@
+break-31: album source path changed
+file: src/showcase/music/output.ts
+expected to fail: tests/music.test.tsx › a_track_plays_its_albums_loop_through_the_speaker
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- return "music/album-" + album + ".wav";
++ return "album-" + album + ".wav";
+
+failing output for the named test:
+✗ tests/music.test.tsx › a_track_plays_its_albums_loop_through_the_speaker (123ms)
+    expected false to be true
+    at <anonymous> (tests/music.test.tsx:141:56)
+    on screen: "Music", "Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.", "All albums", "Harbor Lights", "The Low Tides · 2019 · Indie · 7 tracks, 24 min", "Play album", "Shuffle", "1", "Intro", "0:30", "2", "Salt Weather", "3:03", "3", "Open Static", "3:56", "4", "Neon Corridor", "4:49", "5", "Silver Tide", "3:02", "6", "Slow Signals", "3:55", "7", "Velvet Distance", "4:48", "Playlist", "6 tracks · 22 min", "Play all", "Salt Weather", "The Low Tides · 3:03", "Winter Distance", "Northbound · 4:16", "Slow Arcade", "Mira Vance · 4:33", "Slow
+
+run summary:
+error 35 tests: 31 passed, 4 failed (36.1s)

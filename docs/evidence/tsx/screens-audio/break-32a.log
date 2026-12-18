@@ -1,0 +1,17 @@
+break-32: music clock: remove playback tick (bar follows)
+file: src/showcase/music/view.tsx
+expected to fail: tests/music.test.tsx › the_bar_follows_where_the_speaker_is
+result: NOT FAILED (break did not trip this test)
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- setInterval(() => music.act((p) => p.tick(TICK_MS)), TICK_MS)
++ setInterval(() => undefined, TICK_MS)
+
+failing output for the named test:
+(test did not fail)
+
+run summary:
+error 35 tests: 29 passed, 6 failed (42.7s)
+
+NOTE: first attempt removed only the playback tick. The test still passed because the engine progress events drive the bar through correctDrift, so this was not the mutation that matters. See break-32.log.

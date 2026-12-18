@@ -1,0 +1,16 @@
+break 16: IMAGE_HEIGHT = 200
+test: tests/canvas_model.test.tsx › the_shipped_height_has_room_for_the_crop
+diff:
+- src/showcase/canvas/text_image.tsx
+  - export const IMAGE_HEIGHT = 300;
+  + export const IMAGE_HEIGHT = 200;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/canvas_model.test.tsx › the_shipped_height_has_room_for_the_crop (0ms)
+    expected false to be true
+    at <anonymous> (tests/canvas_model.test.tsx:13:44)
+error 3 tests: 2 passed, 1 failed (5.3s)
+
+
+error 3 tests: 2 passed, 1 failed (5.3s)

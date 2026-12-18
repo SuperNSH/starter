@@ -1,0 +1,18 @@
+break-30: volume shown on phone width
+file: src/showcase/music/bar.tsx
+expected to fail: tests/music.test.tsx › a_phone_width_keeps_the_bar_and_leaves_volume_to_the_device
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- const VOLUME_MIN_WIDTH = 600;
++ const VOLUME_MIN_WIDTH = 0;
+
+failing output for the named test:
+✗ tests/music.test.tsx › a_phone_width_keeps_the_bar_and_leaves_volume_to_the_device (138ms)
+    expected 1 to be 0
+    at <anonymous> (tests/music.test.tsx:132:40)
+    on screen: "Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.", "All albums", "Harbor Lights", "The Low Tides · 2019 · Indie · 7 tracks, 24 min", "Play album", "Shuffle", "1", "Intro", "0:30", "2", "Salt Weather", "3:03", "3", "Open Static", "3:56", "4", "Neon Corridor", "4:49", "5", "Silver Tide", "3:02", "6", "Slow Signals", "3:55", "7", "Velvet Distance", "4:48", "Playlist", "6 tracks · 22 min", "Play all", "Salt Weather", "The Low Tides · 3:03", "Winter Distance", "Northbound · 4:16", "Slow Arcade", "Mira Vance · 4:33", "Slow Runway",
+
+run summary:
+error 35 tests: 32 passed, 3 failed (36.4s)

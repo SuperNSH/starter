@@ -1,0 +1,14 @@
+BREAK src/ui/Glass.tsx: <If when={shellGround(tint).tint !== null}> -> <If when={true}>
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.4s)
+✓ Bundled tests/ui_appearance_app.tsx (341858 B in 19.1 ms)
+✗ tests/ui_appearance.test.tsx › the_tint_layer_is_drawn_only_while_tint_is_on (33ms)
+    expected 1 to be 0
+    at <anonymous> (tests/ui_appearance.test.tsx:21:38)
+    on screen: "Auto", "Light", "Dark", "Classic", "Glass", "scheme auto", "style classic", "tint off", "Comfortable", "Compact", "pane comfortable", "Hex", "blank "
+error 1 test: 0 passed, 1 failed (5.4s)

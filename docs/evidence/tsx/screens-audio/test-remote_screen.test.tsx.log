@@ -1,0 +1,12 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (4.8s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (7.2s)
+✓ Bundled tests/remote_screen_app.tsx (328326 B in 27.6 ms)
+✓ Tests/remote_screen.test.tsx › the_status_page_reports_the_delivery_and_its_revocation_flips (51ms)
+✓ Tests/remote_screen.test.tsx › a_missing_delivery_record_says_not_built (6ms)
+✓ Tests/remote_screen.test.tsx › shortens_long_hashes_and_keeps_short_ones (0ms)
+✓ 3 tests: 3 passed, 0 failed (9.0s)

@@ -1,0 +1,22 @@
+Break 25: no scroll to first failing row
+Test: tests/forms.test.tsx › a_failed_submit_scrolls_the_first_failing_row_into_view
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/forms/signup.tsx
+-     await revealFirstError(ctx, scroll, offset);
++ 
+
+=== nsh output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (397ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (57.8s)
+✓ Bundled tests/forms_app.tsx (491473 B in 41.9 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/forms.test.tsx › a_failed_submit_scrolls_the_first_failing_row_into_view (1.1s)
+    the condition never held in 1000 ms; on screen: ["Account", "Email", "Enter your email", "Password", "Choose a password", "Confirm password", "Username", "Phone", "Referral code", "Profile", "Birth date", "Pick a date", "▾", "Pick your birth date", "Meeting time", "00", ":", "00", "Region", "Pick a region", "▾", "Interests", "Plan", "Free", "Pro", "Team", "Choose a plan", "Age", "21 years", "Preferences", "Send me the newsletter", "Favorite color", "Daily budget", "Verify", "Verification code", "Enter the 6 digits", "Short bio", "\u{200b}A few words about you", "Write a line or two about you", "I accept the terms", "Accept the terms to continue", "Create account", "App settings"]
+error 1 test: 0 passed, 1 failed (1m 0s)

@@ -1,0 +1,20 @@
+music-seam-ignored-silent: seam ignored: setPlayerFactory does not install the fake (silent mode)
+file: src/showcase/music/state.ts
+test: tests/music.test.tsx --filter "without_sound_the_clock_still_plays_the_album"
+result: FAILED as planned
+restored: true (IDENTICAL)
+
+change (before -> after):
+-   makePlayer = make;
++   void make;
+
+failing output:
+✗ tests/music.test.tsx › without_sound_the_clock_still_plays_the_album (982ms)
+    expected false to be true
+    at expectPlayed (tests/music.test.tsx:24:58)
+    at <anonymous> (tests/music.test.tsx:171:16)
+    on screen: "Music", "Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.", "All albums", "Harbor Lights", "The Low Tides · 2019 · Indie · 7 tracks, 24 min", "Play album", "Shuffle", "1", "Intro", "0:30", "2", "Salt Weather", "3:03", "3", "Open Static", "3:56", "4", "Neon Corridor", "4:49", "5", "Silver Tide", "3:02", "6", "Slow Signals", "3:55", "7", "Velvet Distance", "4:48", "Playlist", "6 tracks · 22 min", "Play all", "Salt Weather", "The Low Tides · 3:03", "Winter Distance", "Northbound · 4:16", "Slow Arcade", "Mira Vance · 4:33", "Slow Runway", "Juniper Lane · 3:11", "Salt Runway", "Ferrous · 3:43", "Coastal Lantern", "Night Cassette · 3:07", "Up next", "Queue empty", "Clear", "Use Play next or Add to queue on a track.", "Next from Harbor Lights", "Salt Weather", "The Low Tides", "Open Static", "The Low Tides", "Neon Corridor", "The Low Tides", "Silver Tide", "The Low Tides", "Slow Signals", "The Low Tides", "Intro", "The Low Tides · Harbor Lights", "80%", "0:02", "-0:28"
+error 1 test: 0 passed, 1 failed (4.7s)
+
+run summary:
+(no summary)

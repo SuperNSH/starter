@@ -1,0 +1,16 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (7.4s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (56.0s)
+✓ Bundled ext/starter-native/tests/probe_switch_app.tsx (310342 B in 15.0 ms)
+LAYOUT [{"type":"modal","frame":{"x":0,"y":0,"width":1000,"height":800},"hidden":false,"clipped":false,"children":[{"type":"view","frame":{"x":0,"y":0,"width":1000,"height":800},"hidden":false,"clipped":false,"children":[{"type":"view","testID":"app-switch","frame":{"x":0,"y":40,"width":1000,"height":0},"hidden":false,"clipped":false,"children":[{"type":"view","frame":{"x":0,"y":40,"width":1000,"height":0},"hidden":false,"clipped":false,"children":[{"type":"view","frame":{"x":0,"y":40,"width":1000,"height":0},"hidden":false,"clipped":false,"children":[]}]}]},{"type":"native","testID":"native-switch-wifi","frame":{"x":0,"y":40,"width":38,"height":22},"hidden":false,"clipped":false,"children":[]},{"type":"text","frame":{"x":0,"y":62,"width":1000,"height":17},"hidden":false,"clipped":false,"children":[]}]}]}]
+LAYOUTSW [null,{"x":0,"y":40,"width":38,"height":22,"hidden":false,"clipped":false}]
+PROBE {"roleAll":1,"roleNamed":1,"label":1,"idNative":1,"idApp":0,"texts":["on: true"]}
+ACC {"name":"","disabled":false,"selected":false,"busy":false,"children":[{"role":"switch","label":"Wi-Fi","name":"Wi-Fi","disabled":false,"selected":false,"checked":"true","busy":false,"children":[]},{"role":"switch","label":"Wi-Fi","name":"Wi-Fi","disabled":false,"selected":false,"checked":"true","busy":false,"children":[]}]}
+✗ ext/starter-native/tests/probe_switch.test.tsx › probe_switch_roles (37ms)
+    expected {"roleAll":1,"roleNamed":1,"label":1,"idNative":1,"idApp":0,"texts":["on: true"]} to equal null
+    at <anonymous> (ext/starter-native/tests/probe_switch.test.tsx:19:26)
+    on screen: "on: true"
+error 1 test: 0 passed, 1 failed (57.6s)

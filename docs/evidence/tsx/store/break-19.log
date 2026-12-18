@@ -1,0 +1,20 @@
+break 19
+test: diagnostics_actions_and_undo_labels (tests/store/undo.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/undo.ts
+- export function record(label: string, change: Change): void {
++ export function record(label: string, change: Change): void {
++   if (label.startsWith("Go to")) return;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/undo.test.ts › diagnostics_actions_and_undo_labels (5.0s)
+    the condition never held in 5000 ms; on screen: ["ready", "v2||system|default|system|off|diagnostics|false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after|app.config", "0 to undo, 0 to redo: ", "diagnostics", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|Off (no probe URL in the config)|Diagnostics", " notRegistered", "unsupported|||0 checks, 0 in
+---
+✗ tests/store/undo.test.ts › undo_walks_back_over_navigation_and_appearance (5.1s)
+    the condition never held in 5000 ms; on screen: ["ready", "v2||dark|gruvbox|classic|off|diagnostics|false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after|app.config|app.config|app.config|app.config|app.config|app.config", "2 to undo, 1 to redo: Palette change, Theme change", "items,diagnostics", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "gruvbox|classic|false|true
+
+SUMMARY LINE
+error 8 tests: 6 passed, 2 failed (16.5s)

@@ -1,0 +1,18 @@
+audio-17: transport: MIN_SELECTION is 0
+file: src/showcase/audio/transport.ts
+test: tests/audio.test.tsx --filter "a_tiny_selection_clears_and_turns_the_loop_off"
+result: FAILED as planned
+restored: true (IDENTICAL)
+
+change (before -> after):
+- const MIN_SELECTION = 0.02;
++ const MIN_SELECTION = 0;
+
+failing output:
+✗ tests/audio.test.tsx › a_tiny_selection_clears_and_turns_the_loop_off (0ms)
+    expected [2,2.01] to be null
+    at <anonymous> (tests/audio.test.tsx:214:23)
+error 1 test: 0 passed, 1 failed (3.7s)
+
+run summary:
+(no summary)

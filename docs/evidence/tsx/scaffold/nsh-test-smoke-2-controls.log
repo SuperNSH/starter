@@ -1,0 +1,13 @@
+✓ Built 5 Rust crates (358ms, 20 warnings: -v shows them)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+✓ Built the headless runner of 5 crates (3.6s, 20 warnings: -v shows them)
+✓ Bundled App.tsx (504366 B in 38.6 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/smoke/controls.test.tsx › forms switch and date picker, overlays sheet, light and dark (60ms)
+    no scroll view matches `id:home-scroll`; on screen: ["Home", "Every page of the boilerplate."]
+error 1 test: 0 passed, 1 failed (3.9s)
+
+real	0m4.461s
+user	0m0.881s
+sys	0m1.671s

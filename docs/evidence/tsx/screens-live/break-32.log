@@ -1,0 +1,20 @@
+BREAK 32: tests/ai_chat_logic.test.tsx :: keywords_pick_the_reply_and_attempts_vary_it
+source: src/showcase/ai_chat/model.ts
+
+--- diff (applied, then restored)
+-   const variant = (texts: readonly [string, string]): string => texts[attempt % 2];
++   const variant = (texts: readonly [string, string]): string => texts[0];
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › keywords_pick_the_reply_and_attempts_vary_it (0ms)
+    expected "## Reversing a string in Rust\n\nHere is a small, **safe** function. It walks `char`s, so multi-byte text stays intact:\n\n```rust\nfn reverse(input: &str) -> String {\n    input.chars().rev().collect()\n}\n```\n\n- `chars()` yields Unicode scalar values\n- `rev()` flips the iterator\n- `collect()` builds the new `String`" not to be
+    at <anonymous> (tests/ai_chat_logic.test.tsx:23:45)
+✓ Tests/ai_chat_logic.test.tsx › an_error_prompt_fails_once_then_recovers (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_unknown_model_is_the_default (0ms)
+✓ Tests/ai_chat_logic.test.tsx › inline_markers_style_their_runs (0ms)
+✓ Tests/ai_chat_logic.test.tsx › a_lone_star_and_snake_case_stay_text (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_unclosed_marker_styles_the_rest_while_streaming (0ms)
+
+--- run summary
+error 14 tests: 13 passed, 1 failed (6.8s)
+restored: true

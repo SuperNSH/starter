@@ -1,0 +1,15 @@
+BREAK src/ui/Tile.tsx:       {...rest}
+      name={own.label} ->       {...rest}
+      disabled={false}
+      name={own.label}
+✓ Built 6 Rust crates (1.9s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2.3s)
+✓ Bundled tests/ui_appearance_app.tsx (341904 B in 18.9 ms)
+✗ tests/ui_appearance.test.tsx › a_disabled_tile_takes_no_press (41ms)
+    expected false to be true
+    at <anonymous> (tests/ui_appearance.test.tsx:44:71)
+    on screen: "Auto", "Light", "Dark", "Classic", "Glass", "scheme auto", "style classic", "tint on", "Comfortable", "Compact", "pane comfortable", "Hex", "blank "
+error 1 test: 0 passed, 1 failed (3.8s)

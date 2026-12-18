@@ -1,0 +1,14 @@
+break 36: expected failing test: the_sheet_opens_as_a_side_panel_on_desktop_width (tests/ui_overlays.test.tsx)
+file: src/ui/Sheet.tsx line 30
+diff:
+- open={props.open()}
++ open={false}
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › the_sheet_opens_as_a_side_panel_on_desktop_width (5.0s)
+    `text:Sheet content` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"]
+✗ tests/ui_overlays.test.tsx › the_sheet_opens_as_a_bottom_sheet_on_phone_width (5.0s)
+    `text:Bottom sheet content` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save"]
+summary:
+error 15 tests: 13 passed, 2 failed (15.8s)

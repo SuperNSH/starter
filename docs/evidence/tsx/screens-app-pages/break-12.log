@@ -1,0 +1,20 @@
+# break 12: an_unconfigured_provider_says_so_and_cannot_be_pressed
+test file: tests/sign_in.test.tsx
+planned break: make the provider always ready
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/sign_in/chooser.tsx (original)
++++ src/pages/sign_in/chooser.tsx (break 12)
+- disabled={reason() !== null || busy()}
++ disabled={busy()}
+
+## output (failing lines)
+✗ tests/sign_in.test.tsx › an_unconfigured_provider_says_so_and_cannot_be_pressed (34ms)
+    expected the promise to reject "is disabled"; it did not
+    on screen: "Sign in", "Your account: an email and password kept on this device, or Google, GitHub or OIDC in the browser.", "Email", "Password", "Try ada@example.com with hunter22, or create an account. Passwords are stored only as Argon2 hashes.", "Sign in", "Create an account", "Or continue with a provider", "This provider is not configured", "Continue with Google", "Not configured: add its client id to src/services/auth/providers.json.", "Continue with GitHub", "Not configured: add its client id to src/services/auth/providers.json.", "Continue with Example ID"
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+
+## summary
+error 7 tests: 6 passed, 1 failed (5.6s)

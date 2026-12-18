@@ -1,0 +1,22 @@
+warn src/showcase/analytics/charts.tsx:32:19: unknown class `flex-grow`
+warn src/showcase/analytics/charts.tsx:153:23: unknown class `flex-grow`
+warn src/showcase/analytics/kpis.tsx:46:18: unknown class `flex-grow`
+warn src/showcase/analytics/kpis.tsx:81:22: unknown class `flex-grow`
+warn src/showcase/analytics/view.tsx:53:20: unknown class `flex-grow`
+warn src/showcase/analytics/view.tsx:61:20: unknown class `flex-grow`
+warn src/showcase/analytics/view.tsx:69:20: unknown class `flex-grow-[2]`
+✓ Checked nsh-microphone (441ms)
+✓ Checked nsh-secure-storage (420ms)
+✓ Checked starter-media (1.5s)
+Checking starter-native…
+✓ Checked starter-native (3.7s)
+Building 6 Rust crates…
+✓ Built 6 Rust crates (49.9s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+src/showcase/gallery/view/theme_colors.tsx(43,22): error TS2345: Argument of type 'string' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(82,24): error TS2345: Argument of type '"native_vs_app.readout.last_pressed"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(120,24): error TS2345: Argument of type '"native_vs_app.readout.last_pressed"' is not assignable to parameter of type 'keyof Translations'.
+tests/ui_controls_app.tsx(87,9): error TS2322: Type '{ name: string; pages: Element[]; page: Signal<number>; testID: string; class: string; }' is not assignable to type 'CarouselOfProps'.
+  Property 'class' does not exist on type 'CarouselOfProps'.
+error type check failed (exit status: 1)

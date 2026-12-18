@@ -1,0 +1,12 @@
+break 34: expected failing test: the_alert_dialog_deletes_the_draft_from_the_flow (tests/ui_overlays.test.tsx)
+file: src/ui/Dialog.tsx line 75
+diff:
+- onAnswer(result.action === "confirm")
++ onAnswer(false)
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › the_alert_dialog_deletes_the_draft_from_the_flow (5.1s)
+    `text:confirmed yes` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed no", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"]
+summary:
+error 15 tests: 14 passed, 1 failed (11.7s)

@@ -1,0 +1,61 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.6s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.1s)
+✓ Bundled App.tsx (1923023 B in 229.3 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+error network: Could not reach the server
+error storage: The app's storage is full
+error internal: Something went wrong on our side
+✓ Tests/errors.test.tsx › an_app_error_shows_in_the_banner_and_dismisses (399ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/errors.test.tsx › a_toast_shows_the_failure_and_times_out (59ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/errors.test.tsx › field_errors_wait_for_validate_then_follow_edits (54ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+error network: Could not reach the server
+✓ Tests/errors.test.tsx › a_panicking_widget_falls_back_and_reset_recovers (56ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/errors.test.tsx › a_failing_load_backs_off_and_then_loads (55ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/errors.test.tsx › a_load_that_always_fails_gives_up_and_offers_retry (65ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/errors.test.tsx › a_short_timeout_fires_and_a_long_one_gets_the_answer (58ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/errors.test.tsx › offline_shows_a_banner_and_holds_sync (53ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+error report.export: Could not export the November report
+✓ Tests/errors.test.tsx › the_structured_error_shows_its_chain_and_raises (50ms)
+
+... [3075 characters truncated] ...
+
+Structured error", "An AppError with its code, context and causes, raised to the banner.", "Error", "report.export", "Could not export the November report", "Context: while writing report-2026-11.csv", "Caused by", "storage", "The app's storage is full", "Context: needed 2.4 MB, 0.3 MB free", "Caused by", "io", "No space left on device", "Context: os error 28", "Raise it", "Error log", "Everything this page raised, newest first.", "1 entry", "Clear log", "00:00:00", "panic", "Test panic on a background thread", "Crash report", "nsh-starter", "Error playground", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/errors.test.tsx › divide_by_zero_and_out_of_bounds_are_caught_by_the_boundary (56ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/errors.test.tsx › a_missing_file_shows_an_app_error_and_its_os_cause (5.1s)
+    `id:errors-fs-chain >> text:entity not found` showing never happened in 5000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Error playground", "Raise every kind of error and watch each surface handle it.", "App error banner", "store::errors queues it; the shell's banner shows the newest.", "Network error", "Storage error", "Internal error", "No errors queued", "Clear all", "Toasts", "Brief failures the user can ignore: ui::toast, gone in 5 s.", "Copy failed", "Save conflict", "Field validation", "Errors stay next to their field, quiet until the first submit.", "Email", "Age", "Validate", "Error boundary", "catch_error swaps a panicking part for a fallback with Reset.", "Crash the widget", "Divide by zero", "Index out of bounds", "Price: $12.00", "Render error", "A panic outside every inner boundary: the page's own swaps it whole.", "The page renders.", "Break the page", "Filesystem error", "A failed read becomes an AppError caused by the OS error.", "Read a missing file", "Error", "settings.load", "Could not load the saved settings", "Context: this platform has no data folder", "Retry with backoff", "The load retries by itself at 0.5, 1 and 2 s, then offers Retry.", "Always fail", "Load report", "Not loaded yet.", "Timeout", "A call raced against a deadline reports the timeout inline.", "Call, 2 s timeout", "Call, 8 s timeout", "The service takes 5 s to answer.", "Offline", "A banner at the page's top while offline; actions say why they wait.", "Simulate offline", "Sync now", "Online. Sync sends your changes now.", "Crash report", "A panic on a background thread: the panic hook writes a report.", "No crash reports on this device.", "Trigger test panic", "Structured error", "An AppError with its code, context and causes, raised to the banner.", "Error", "report.export", "Could not export the November report", "Context: while writing report-2026-11.csv", "Caused by", "storage", "The app's storage is full", "Context: needed 2.4 MB, 0.3 MB free", "Caused by", "io", "No space left on device", "Context: os error 28", "Raise it", "Error log", "Everything this page raised, newest first.", "1 entry", "Clear log", "00:00:00", "settings.load", "Could not load the saved settings", "Inline", "nsh-starter", "Error playground", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/errors.test.tsx › a_render_error_swaps_the_page_and_reload_brings_it_back (54ms)
+✓ Tests/errors.test.tsx › pure: backoff doubles from half a second (0ms)
+✓ Tests/errors.test.tsx › pure: each fault is a real throw and none prices (0ms)
+✓ Tests/errors.test.tsx › pure: the cause line follows the chain inward (0ms)
+✓ Tests/errors.test.tsx › pure: emails need an at and a dotted domain (0ms)
+✓ Tests/errors.test.tsx › pure: ages are whole years in range (0ms)
+✓ Tests/errors.test.tsx › pure: a missing file is an app error caused by the os (0ms)
+error 20 tests: 18 passed, 2 failed (16.5s)

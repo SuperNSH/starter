@@ -1,0 +1,13 @@
+break 70: splitBlocks splits inside a fence
+test: tests/gallery_units.test.tsx › blocks_split_at_blank_lines_outside_fences
+file: src/showcase/gallery/view/stream.tsx
+diff:
+- if (line.trim() === "" && !fenced) {
++ if (line.trim() === "") {
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › blocks_split_at_blank_lines_outside_fences (0ms)
+    expected ["a","b","```\nx","y\n```"] to equal ["a","b","```\nx\n\ny\n```"]
+    at <anonymous> (tests/gallery_units.test.tsx:73:53)
+✓ Tests/gallery_units.test.tsx › chunks_are_five_to_nineteen_characters (0ms)

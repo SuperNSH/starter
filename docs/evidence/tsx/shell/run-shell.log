@@ -1,0 +1,26 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building the headless runner of 6 crates…
+✓ Tests/shell.test.tsx › deep_links_parse_into_routes (0ms)
+✓ Tests/shell.test.tsx › the_back_order_is_overlays_pages_then_the_exit_ask (0ms)
+✓ Tests/shell.test.tsx › the_lifecycle_machine_follows_the_engine_events (0ms)
+✓ Tests/shell.test.tsx › undo_history_is_bounded (0ms)
+✓ Tests/shell.test.tsx › the_sidebar_key_parses_on_every_os (0ms)
+✓ Tests/shell.test.tsx › a_later_launch_carries_its_link_among_other_arguments (0ms)
+✓ Tests/shell.test.tsx › the_initial_is_the_first_letter_upper_case (0ms)
+✓ Tests/shell.test.tsx › only_windows_and_linux_take_the_tray_from_here (0ms)
+✓ Tests/shell.test.tsx › the_numbered_pages_are_the_first_nine (0ms)
+✓ Bundled App.tsx (508180 B in 53.7 ms)
+✗ tests/shell.test.tsx › back_pops_a_page_then_asks_to_exit (82ms)
+    no pressable view matches `id:page-settings`; on screen: ["Home", "Every page of the boilerplate."]
+✗ tests/shell.test.tsx › the_palette_opens_and_navigates (5.0s)
+    `text:Go to` showing never happened in 5000 ms; on screen: ["Home", "Every page of the boilerplate."]
+config saved (app.config) for (unnamed)
+✗ tests/shell.test.tsx › the_desktop_width_takes_the_sidebar (5.0s)
+    `text:Language` showing never happened in 5000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Settings", "Settings", "Your account, your name, the language, the appearance and telemetry.", "nsh-starter", "Settings", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+✗ tests/shell.test.tsx › the_sidebar_collapses_and_comes_back (105ms)
+    no pressable view matches `label:Show sidebar`; on screen: ["Home", "Home", "Every page of the boilerplate.", "nsh-starter", "Home", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+✓ Tests/shell.test.tsx › the_lifecycle_watch_follows_the_environment (68ms)
+config saved (app.config) for (unnamed)
+✗ tests/shell.test.tsx › a_link_of_the_claimed_scheme_opens_its_page (5.1s)
+    `id:settings-name` showing never happened in 5000 ms; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry."]
+exit=0

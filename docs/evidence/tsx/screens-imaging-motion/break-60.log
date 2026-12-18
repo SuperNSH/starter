@@ -1,0 +1,27 @@
+break 60
+test: the_oldest_steps_fall_off_past_the_limit
+file: tests/image_editor.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/image_editor/history.ts
+- if (entries.length > h.limit) {
++ if (entries.length > h.limit + 1) {
+command: nsh test tests/image_editor.test.tsx --filter the_oldest_steps_fall_off_past_the_limit -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+✓ Built the headless runner of 6 crates (2.3s)
+✗ tests/image_editor.test.tsx › the_oldest_steps_fall_off_past_the_limit (1ms)
+    expected 4 to be 3
+    at <anonymous> (tests/image_editor.test.tsx:283:28)
+error 1 test: 0 passed, 1 failed (3.7s)

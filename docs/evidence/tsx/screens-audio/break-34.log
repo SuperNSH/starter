@@ -1,0 +1,23 @@
+break-34: music clock: remove playback tick (without sound)
+file: src/showcase/music/view.tsx
+expected to fail: tests/music.test.tsx › without_sound_the_clock_still_plays_the_album
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- setInterval(() => music.act((p) => p.tick(TICK_MS)), TICK_MS)
++ setInterval(() => undefined, TICK_MS)
+
+failing output for the named test:
+✗ tests/music.test.tsx › without_sound_the_clock_still_plays_the_album (13ms)
+    the app threw: Error: not a constructor
+        at open (../src/showcase/music/output.ts:114:38)
+        at apply (../src/showcase/music/output.ts:84:51)
+        at <anonymous> (../src/showcase/music/output.ts:153:19)
+        at <anonymous> (native)
+        at end (native)
+        at <anonymous> (<listener>:1:18)
+    on screen: "Music", "Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.", "All albums", "Harbor Lights", "The Low Tides · 2019 · Indie · 7 tracks, 24 min", "Play album", "Shuffle", "1", "Intro", "0:30", "2", "Salt Weather", "3:03", "3", "Open Static", "3:56", "4", "Neon Corridor", "4:49", "5", "Silver Tide", "3:02", "6", "Slow Signals", "3:55", "7", "Velvet Distance", "4:48", "Playlist", "6 tracks · 22 min", "Play all", "Salt Weather", "The Low Tides · 3:03", "Winter Distance", "Northbound · 4:16", "Slow Arcade", "Mira Vance · 4:33", "Slow
+
+run summary:
+error 35 tests: 29 passed, 6 failed (1m 37s)

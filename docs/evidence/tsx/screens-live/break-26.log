@@ -1,0 +1,20 @@
+BREAK 26: tests/ai_chat.test.tsx :: switching_conversations_shows_each_ones_messages
+source: src/showcase/ai_chat/state.ts
+
+--- diff (applied, then restored)
+-     chat.current.set(id);
++     void id;
+
+--- failing output
+✗ tests/ai_chat.test.tsx › switching_conversations_shows_each_ones_messages (5.0s)
+    `text:Hello there` showing never happened in 5000 ms; on screen: ["Chats", "New chat", "New chat", "No messages yet", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "New chat", "Rename", "Delete", "How can I help?", "Replies stream from a simulated model on the app clock.", "Write a Rust function", "Plan my weekend", "Show me markdown", "Trigger an error", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"]
+✓ Tests/ai_chat.test.tsx › a_failed_reply_offers_retry_which_recovers (20ms)
+✓ Tests/ai_chat.test.tsx › regenerate_answers_again_and_copy_takes_the_reply (45ms)
+✗ tests/ai_chat.test.tsx › a_conversation_is_renamed_and_deleted (5.1s)
+    `text:How can I help?` showing never happened in 5000 ms; on screen: ["Chats", "New chat", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Say hello", "Rename", "Delete", "Hello there", "You · 11:48", "Swift (fast) · 11:48", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "Copy", "Regenerate", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"]
+✗ tests/ai_chat.test.tsx › on_a_phone_the_list_and_the_chat_take_turns (5.0s)
+    `text:Hello there` showing never happened in 5000 ms; on screen: ["Chats", "New chat", "Rename", "Delete", "How can I help?", "Replies stream from a simulated model on the app clock.", "Write a Rust function", "Plan my weekend", "Show me markdown", "Trigger an error", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"]
+
+--- run summary
+error 9 tests: 6 passed, 3 failed (21.0s)
+restored: true

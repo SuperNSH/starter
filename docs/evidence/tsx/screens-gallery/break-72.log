@@ -1,0 +1,13 @@
+break 72: chart tokens are dropped
+test: tests/gallery_units.test.tsx › the_search_keeps_matching_tokens_under_their_category
+file: src/showcase/gallery/view/theme_colors.tsx
+diff:
+- tokens: group.tokens.filter((name) => matches(query, name, t(group.title))),
++ tokens: group.tokens.filter((name) => matches(query, name, t(group.title)) && !name.startsWith("chart")),
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › the_search_keeps_matching_tokens_under_their_category (0ms)
+    expected 0 to be 1
+    at <anonymous> (tests/gallery_units.test.tsx:85:25)
+✓ Tests/gallery_units.test.tsx › references_become_tokens_and_the_rest_stays_text (0ms)

@@ -1,0 +1,4 @@
+$ cd /Users/hmziq/nsh/starter && /Users/hmziq/Library/Caches/nsh/typescript-7.0.2-darwin-arm64/package/lib/tsc -p tsconfig.json --noEmit
+(battery mode, tsc 7.0.2 from nsh's cache; repo-wide; last run after the TooltipOf edit)
+exit 0
+

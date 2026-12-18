@@ -1,0 +1,4 @@
+the_live_metrics_arrive_every_half_second_where_they_are_read
+    expected 1 to be greater than or equal to 3
+    at <anonymous> (ext/starter-native/tests/system.test.tsx:26:63)
+    on screen: "ticks:3", "samples:1"

@@ -1,0 +1,18 @@
+break 12
+test: the_fake_api_counts_requests_and_fails_on_demand (tests/store/services.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/services/fakeApi.ts
+- fail = !api.offline && api.failEvery > 0 && api.requests % api.failEvery === 0;
++ fail = false;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/services.test.ts › the_fake_api_counts_requests_and_fails_on_demand (44ms)
+    expected "10|1|true|2|ok|offline|notFound|6|0|0" to be "10|1|true|2|failed|offline|notFound|6|1|0"
+    at <anonymous> (tests/store/services.test.ts:102:32)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|fal
+
+SUMMARY LINE
+error 18 tests: 17 passed, 1 failed (6.5s)

@@ -1,0 +1,32 @@
+# break 32: the_interface_style_is_chosen_saved_and_restored
+test file: tests/settings.test.tsx
+planned break: Glass choice is a no-op
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/settings/appearance.tsx (original)
++++ src/pages/settings/appearance.tsx (break 32)
+- onPress={() => appearance.setInterfaceStyle("glass")}
++ onPress={() => undefined}
+
+## output (failing lines)
+✗ tests/settings.test.tsx › the_interface_style_is_chosen_saved_and_restored (5.0s)
+    the condition never held in 5000 ms; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Switch appearance", "Palette", "Default", "▾", "Interface style", "Classic", "Glass", "Glass lets the desktop show through the window on macOS and Windows 11, and frosts popovers and sheets on iOS, Android and the web.", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "iOS and Android apps update through their store, not by replacing themselves"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/settings.test.tsx › the_interface_style_undoes_and_redoes (5.0s)
+    the condition never held in 5000 ms; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Switch appearance", "Palette", "Default", "▾", "Interface style", "Classic", "Glass", "Glass lets the desktop show through the window on macOS and Windows 11, and frosts popovers and sheets on iOS, Android and the web.", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "iOS and Android apps update through their store, not by replacing themselves"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/settings.test.tsx › the_updates_card_walks_every_phase (5.1s)
+    `id:settings-updates >> text:Version 1.0.0` showing never happened in 5000 ms; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Switch appearance", "Palette", "Default", "▾", "Interface style", "Classic", "Glass", "Glass lets the desktop show through the window on macOS and Windows 11, and frosts popovers and sheets on iOS, Android and the web.", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "iOS and Android apps update through their store, not by replacing themselves"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/settings.test.tsx › a_configured_feed_is_checked_at_launch_once_a_day (5.0s)
+    `id:settings-updates-status >> text:Version 1.1.0 is available` showing never happened in 5000 ms; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Switch appearance", "Palette", "Default", "▾", "Interface style", "Classic", "Glass", "Glass lets the desktop show through the window on macOS and Windows 11, and frosts popovers and sheets on iOS, Android and the web.", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "iOS and Android apps update through their store, not by replacing themselves"]
+error 11 tests: 7 passed, 4 failed (27.5s)
+
+
+## summary
+error 11 tests: 7 passed, 4 failed (27.5s)

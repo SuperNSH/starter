@@ -1,0 +1,20 @@
+BREAK 35: tests/ai_chat_logic.test.tsx :: inline_markers_style_their_runs
+source: src/showcase/ai_chat/markdown.ts
+
+--- diff (applied, then restored)
+-     } else if (c === "*" && next === "*") {
++     } else if (false && c === "*" && next === "*") {
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › inline_markers_style_their_runs (0ms)
+    expected [{"text":"a ","style":{"bold":false,"italic":false,"code":false}},{"text":"b** ","style":{"bold":false,"italic":false,"code":false}},{"text":"c","style":{"bold":false,"italic":true,"code":false}},{"text":" ","style":{"bold":false,"italic":false,"code":false}},{"text":"d*e","style":{"bold":false,"italic":false,"code":true}}] to equal [{"text":"a ","style":{"bold":false,"italic":false,"code":false}},{"text":"b","style":{"bold":true,"italic":false,"code":false}},{"text":" ","style":{"bold":false,"italic":false,"code":false}},{"text":"c","style":{"bold":false,"italic":true,"code":false}},{"text":" ","style":{"bold":false,"italic":false,"code":false}},{"text":"d*e","style":{"bold":false,"italic":false,"code":true}}]
+    at <anonymous> (tests/ai_chat_logic.test.tsx:46:5)
+✓ Tests/ai_chat_logic.test.tsx › a_lone_star_and_snake_case_stay_text (0ms)
+✗ tests/ai_chat_logic.test.tsx › an_unclosed_marker_styles_the_rest_while_streaming (0ms)
+    expected [{"text":"so ","style":{"bold":false,"italic":false,"code":false}},{"text":"bol","style":{"bold":false,"italic":false,"code":false}}] to equal [{"text":"so ","style":{"bold":false,"italic":false,"code":false}},{"text":"bol","style":{"bold":true,"italic":false,"code":false}}]
+    at <anonymous> (tests/ai_chat_logic.test.tsx:56:73)
+✓ Tests/ai_chat_logic.test.tsx › headings_lists_and_paragraphs (0ms)
+
+--- run summary
+error 14 tests: 11 passed, 3 failed (5.5s)
+restored: true

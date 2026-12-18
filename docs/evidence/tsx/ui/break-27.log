@@ -1,0 +1,12 @@
+break 27: expected failing test: a_collapsible_section_reveals_its_content (tests/ui_controls.test.tsx)
+file: src/ui/Collapse.tsx line 20
+diff:
+- open={own.open()} reveal
++ open={false} reveal
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_controls.test.tsx › a_collapsible_section_reveals_its_content (5.0s)
+    `text:Hidden content` showing never happened in 5000 ms; on screen: ["Wi-Fi", "wifi on", "✓", "Accept terms", "Select all", "Pick three", "Pick one", "0", "free", "pro", "20", "One", "Two", "Bold", "mirror ", "Choose", "▾", "none", "−", "+", "none", "‹", "1", "2", "3", "…", "12", "›", "page 1", "▸", "src", "·", "a.ts", "·", "b.ts", "file src/a.ts", "Slide one", "Slide two", "‹", "›", "First", "▾", "Answer one", "Second", "▾", "More", "Example", "Edit", "snap off", "Saved", "Home"]
+summary:
+error 17 tests: 16 passed, 1 failed (10.6s)

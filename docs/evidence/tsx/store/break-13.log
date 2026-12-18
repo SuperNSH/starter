@@ -1,0 +1,16 @@
+break 13
+test: the_access_token_refreshes_before_it_ends (tests/store/session.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/services/auth/index.ts
+- export const REFRESH_MARGIN_SECS = 60;
++ export const REFRESH_MARGIN_SECS = 0;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/session.test.ts › the_access_token_refreshes_before_it_ends (5.1s)
+    the condition never held in 5000 ms; on screen: ["ready", "v2||system|default|system|off||true||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after|app.config", "0 to undo, 0 to redo: ", "", "signedIn|ada@example.com|email|900", "Access token ends: 00:15:00 UTC", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "[info] config saved (app.config) for (unnamed)", "no log file", "1|config saved (app.config) for (unnamed)", "{\"auth.demo\":\"{\
+
+SUMMARY LINE
+error 16 tests: 15 passed, 1 failed (12.2s)

@@ -1,0 +1,17 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.5s)
+✓ Bundled tests/platform_app.tsx (357279 B in 23.8 ms)
+✓ Tests/platform.test.tsx › locale_switch_re_renders_strings (39ms)
+✓ Tests/platform.test.tsx › clipboard_roundtrips_through_the_ui (7ms)
+✓ Bundled tests/platform_device_app.tsx (370155 B in 23.1 ms)
+✓ Tests/platform.test.tsx › device_page_renders_its_sections (37ms)
+✓ Tests/platform.test.tsx › picker_shows_the_picked_file_name (112ms)
+✓ Tests/platform.test.tsx › speech_transcribes_a_heard_phrase (213ms)
+✓ Tests/platform.test.tsx › notifications_report_a_platform_that_shows_none (8ms)
+✓ Tests/platform.test.tsx › keyboard_height_updates_the_page (7ms)
+✓ 7 tests: 7 passed, 0 failed (6.3s)

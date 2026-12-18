@@ -1,0 +1,21 @@
+break 21
+test: the_lifecycle_machine_follows_the_engine_events (tests/store/lifecycle.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/lifecycle.ts
+-     case "enteredBackground":
+-       return "backgrounded";
++     case "enteredBackground":
++       return "active";
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/lifecycle.test.ts › the_lifecycle_machine_follows_the_engine_events (0ms)
+    expected "active" to be "backgrounded"
+    at <anonymous> (tests/store/lifecycle.test.ts:7:55)
+error 1 test: 0 passed, 1 failed (5.9s)
+
+
+SUMMARY LINE
+error 1 test: 0 passed, 1 failed (5.9s)

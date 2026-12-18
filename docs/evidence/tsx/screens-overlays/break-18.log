@@ -1,0 +1,28 @@
+break-18
+test: tests/overlays_i18n.test.tsx > the_pages_switch_to_chinese_and_back
+file: tests/overlays_i18n_app.tsx
+expected: the named test fails
+result: FAILED as expected; code restored from copy: true
+
+diff (applied, then reverted):
+--- a/tests/overlays_i18n_app.tsx
++++ b/tests/overlays_i18n_app.tsx
+-setAppLocale("zh-CN")
++setAppLocale("en")
+
+failing output:
+✗ tests/overlays_i18n.test.tsx › the_pages_switch_to_chinese_and_back (5.1s)
+    `text:重命名文件…` showing never happened in 5000 ms; on screen: ["zh", "en", "Overlays", "Dialogs, popups, menus, toasts and desktop surfaces, each in a flow.", "Dialog", "Rename file…", "release-notes.md", "Escape closes", "Escape, the back button and the scrim close it (when allowed); the dialog takes the focus while it is up.", "Closed", "Focus: page", "Alert dialog", "Delete draft…", "Share options…", "The platform draws the alert (an action sheet for Share options); the answer reaches the app's data.", "No alert yet", "Draft: kept", "Sheet", "Notification settings…", "Short", "Half", "Tall", "Push notifications", "Mentions only", "A side panel at desktop width, a bottom sheet with three
+
+error 1 test: 0 passed, 1 failed (10.6s)
+
+full run output (warnings removed):
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/overlays_i18n_app.tsx (397667 B in 31.1 ms)
+✗ tests/overlays_i18n.test.tsx › the_pages_switch_to_chinese_and_back (5.1s)
+    `text:重命名文件…` showing never happened in 5000 ms; on screen: ["zh", "en", "Overlays", "Dialogs, popups, menus, toasts and desktop surfaces, each in a flow.", "Dialog", "Rename file…", "release-notes.md", "Escape closes", "Escape, the back button and the scrim close it (when allowed); the dialog takes the focus while it is up.", "Closed", "Focus: page", "Alert dialog", "Delete draft…", "Share options…", "The platform draws the alert (an action sheet for Share options); the answer reaches the app's data.", "No alert yet", "Draft: kept", "Sheet", "Notification settings…", "Short", "Half", "Tall", "Push notifications", "Mentions only", "A side panel at desktop width, a bottom sheet with three detents and swipe-to-close on the phone; the tall detent reveals rows the shorter ones hide.", "Detent step 1 of 0–2", "Closed", "Popover", "Copy link", "Share the link with the panel, or copy it directly.", "Share", "Anchored, kept inside the safe area; a press outside closes it and still reaches what you hit — try Copy link while it is open.", "Closed", "Menu", "Document actions", "A popup at the trigger with a cascading submenu; a sheet at the bottom on phones. The checkmark and the choice history outlive the menu.", "No choice yet", "Line numbers: on", "Context menu", "quarterly-report.md", "Right-click here, or hold a finger.", "The menu opens where the pointer was; on touch screens it is a sheet.", "No command yet", "Hover card", "@mchen", "MC", "mentioned you in Q3 roadmap", "Opens on a short hover or keyboard focus; moving onto the card keeps it open.", "Closed", "Not following", "Tooltip", "Save", "Toggle hint", "Hover the Save button for the hint; touch screens show it only when the app opens it.", "Hint hidden", "Toasts", "Save the draft", "Sync now", "Announce", "Newest nearest the corner; the queue line reads oldest to newest, each toast with its own timeout — or none, until its action.", "Queue: (empty)", "Dock area", "Reset layout", "Toggle files", "Toggle terminal", "Drag a tab onto another group or a group's edge; the line below is the layout as data, updated by every edit and by Reset.", "Files", "Files", "src/", "src/app.rs", "Readme", "main.rs", "Preview", "Terminal", "Terminal", "$ cargo test", "Showing Terminal", "Layout: row([Readme, main.rs] [Preview])", "Resizable panels", "Wider", "Narrower", "Explorer", "The files of the workspace.", "Viewer", "Takes the rest of the row.", "Handles are adjustable for screen readers: one increment or decrement moves a panel 10 points.", "Drag the divider, or step it by 10 pt.", "Editor", "1", "2", "3", "4", "5", "6", "7", "// The pipeline's retry policy.", "pub fn retries(plan: &Plan) -> usize {", "    match plan.kind {", "        Kind::Interactive => 0,", "        Kind::Nightly => 3,", "    }", "}", "Edits: 0", "Highlighting, folding and the active line come with the editor; the app styles its parts.", "Diff view", "Side by side", "Unified", "1", "2", "", "", "", "3", "4", "5", "6", "7", "// The pipeline's retry policy.", "pub fn retries(plan: &Plan) -> usize {", "    match plan.kind {", "        Kind::Interactive => 0,", "        Kind::Nightly => 3,", "    }", "}", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "// The pipeline's retry policy.", "pub fn retries(plan: &Plan) -> usize {", "    if plan.disabled {", "        return 0;", "    }", "    match plan.kind {", "        Kind::Interactive => 1,", "        Kind::Nightly => 3,", "    }", "}", "+4 −1 in 2 changes", "Changed words are highlighted within the lines; unchanged runs collapse until expanded.", "Text view", "Style guide", "This document exercises the text view: bold, emphasis, inline\ncode, a link, and a list.", "Writing", "1.", "Name the object.", "2.", "Say the consequence.", "3.", "Offer the way back.", "✓", "Ship the dialog", "Review the diff", "A rule with one decision per line reads faster than a paragraph.", "let theme = Theme::of(tokens);", "Surface", "Token", "Popup", "popover", "Card", "card", "i", "Alerts come from GitHub's Markdown, and this one is styled through the alert note part.", "No link …", … (92 more characters, 1 more text)]
+error 1 test: 0 passed, 1 failed (10.6s)

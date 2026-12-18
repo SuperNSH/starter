@@ -1,0 +1,16 @@
+break-1: play moves on clock: remove the playback tick
+file: src/showcase/audio/clip.tsx
+expected to fail: tests/audio.test.tsx › play_moves_the_playhead_on_the_clock_and_stops_at_the_end
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- setInterval(() => transport.update((tr) => advance(tr, TICK_MS / 1000)), TICK_MS)
++ setInterval(() => undefined, TICK_MS)
+
+failing output for the named test:
+✗ tests/audio.test.tsx › play_moves_the_playhead_on_the_clock_and_stops_at_the_end (5.6s)
+    `text:1.00 s of 6.00 s` showing never happened in 5000 ms; on screen: ["Audio", "A waveform from a min/max/RMS pyramid, a looping clip player, and live input with a meter, a rolling waveform and an FFT spectrum.", "Clip player", "A synthetic voice clip, or an audio file you open, through the speakers: zoom, scroll, select a region, loop it, scrub the playhead", "Open audio…", "Bundled voice clip · 8000 Hz · mono", "Pause", "Stop", "Loop", "Clear selection", "−", "+", "Fit", "Zoom to selection", "Scroll", "0.00 s of 6.00 s", "No selection", "Zoom 1× · 6.00 s shown from 0.00 s", "Live input"
+
+run summary:
+error 20 tests: 16 passed, 4 failed (27.0s)

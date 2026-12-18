@@ -1,0 +1,18 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/ai_chat_app.tsx (357337 B in 23.3 ms)
+✓ Tests/ai_chat.test.tsx › a_sent_message_streams_to_completion_on_the_clock (66ms)
+✓ Tests/ai_chat.test.tsx › shift_return_breaks_the_line_and_return_sends (9ms)
+✓ Tests/ai_chat.test.tsx › stop_halts_the_reply_where_it_is (14ms)
+✓ Tests/ai_chat.test.tsx › a_code_reply_renders_a_code_block_and_copies_it (34ms)
+✓ Tests/ai_chat.test.tsx › switching_conversations_shows_each_ones_messages (8ms)
+✓ Tests/ai_chat.test.tsx › a_failed_reply_offers_retry_which_recovers (22ms)
+✓ Tests/ai_chat.test.tsx › regenerate_answers_again_and_copy_takes_the_reply (44ms)
+✓ Tests/ai_chat.test.tsx › a_conversation_is_renamed_and_deleted (116ms)
+✓ Tests/ai_chat.test.tsx › on_a_phone_the_list_and_the_chat_take_turns (9ms)
+✓ 9 tests: 9 passed, 0 failed (5.7s)

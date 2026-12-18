@@ -1,0 +1,15 @@
+✓ Built 5 Rust crates (1.7s, 20 warnings: -v shows them)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+✓ Built the headless runner of 5 crates (2.0s, 20 warnings: -v shows them)
+✓ Tests/app.test.tsx › a link names its route (0ms)
+✓ Tests/app.test.tsx › an item link carries its id and sits on its list (0ms)
+✓ Tests/app.test.tsx › every key is its route's name in snake case (0ms)
+✓ Tests/app.test.tsx › every listed screen opens from its link (0ms)
+✓ Tests/app.test.tsx › every path parses back into its route (0ms)
+✓ Tests/app.test.tsx › a pushed screen has its own record (0ms)
+✓ 6 tests: 6 passed, 0 failed (3.3s)
+
+real	0m5.253s
+user	0m1.134s
+sys	0m2.841s

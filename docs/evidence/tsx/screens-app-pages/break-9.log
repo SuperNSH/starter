@@ -1,0 +1,24 @@
+# break 9: a_bad_email_shows_its_field_error_and_signs_no_one_in
+test file: tests/sign_in.test.tsx
+planned break: remove the email validator
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/sign_in/form.tsx (original)
++++ src/pages/sign_in/form.tsx (break 9)
+- onSubmit: ({ value }) => (emailError(value) === null ? undefined : t("sign_in.email_invalid")),
++ onSubmit: () => undefined,
+--- src/pages/sign_in/form.tsx (original)
++++ src/pages/sign_in/form.tsx (break 9)
+- onDynamic: ({ value }) => (emailError(value) === null ? undefined : t("sign_in.email_invalid")),
++ onDynamic: () => undefined,
+
+## output (failing lines)
+✗ tests/sign_in.test.tsx › a_bad_email_shows_its_field_error_and_signs_no_one_in (5.4s)
+    `text:Enter a valid email address` showing never happened in 5000 ms; on screen: ["Sign in", "Your account: an email and password kept on this device, or Google, GitHub or OIDC in the browser.", "Email", "Password", "Enter your password", "Try ada@example.com with hunter22, or create an account. Passwords are stored only as Argon2 hashes.", "Sign in", "Create an account", "Or continue with a provider", "Continue with Google", "Not configured: add its client id to src/services/auth/providers.json.", "Continue with GitHub", "Not configured: add its client id to src/services/auth/providers.json.", "Continue with Example ID"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+
+## summary
+error 7 tests: 6 passed, 1 failed (11.7s)

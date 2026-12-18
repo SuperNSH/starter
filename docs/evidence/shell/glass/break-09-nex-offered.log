@@ -1,0 +1,6 @@
+test: the_nex_palette_is_picked (cargo test --test settings)
+break (src/store/appearance.rs):
+-    "nex" => "Nex",
+result:
+test the_nex_palette_is_picked_and_becomes_the_ground ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.16s

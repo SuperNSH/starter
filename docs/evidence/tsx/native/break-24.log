@@ -1,0 +1,33 @@
+break-24
+test: only_the_on_state_is_powered (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/native/sys/bluetooth.rs
+diff:
+- state as u32 == BluetoothHCIPowerState::ON.0
++ state as u32 != BluetoothHCIPowerState::OFF.0
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.61s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test native::sys::bluetooth::tests::only_the_on_state_is_powered ... FAILED
+
+failures:
+
+---- native::sys::bluetooth::tests::only_the_on_state_is_powered stdout ----
+
+thread 'native::sys::bluetooth::tests::only_the_on_state_is_powered' (27688697) panicked at src/native/sys/bluetooth.rs:53:9:
+assertion failed: !powered(0xFF)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    native::sys::bluetooth::tests::only_the_on_state_is_powered
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

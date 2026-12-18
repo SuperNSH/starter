@@ -1,0 +1,17 @@
+break 35: Show the banners again does not reopen the banners
+test: tests/gallery_parts.test.tsx › banners_close_and_come_back
+file: src/showcase/gallery/view/alerts.tsx
+diff:
+- onPress={() => open.set([true, true, true, true])}
++ onPress={() => open.set([false, false, false, false])}
+result: FAILED as expected
+restored: true
+summary: error 20 tests: 18 passed, 2 failed (17.3s)
+---- named test output ----
+✗ tests/gallery_parts.test.tsx › banners_close_and_come_back (5.1s)
+    `text:Live updates are disconnected.` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Alerts and hover cards", "Alerts and hover cards", "ℹ", "Scheduled maintenance", "Maintenance starts Friday at 22:00 UTC.", "✓", "Transfer submitted", "It usually settles within one business day.", "!", "Storage almost full", "Free up space to keep syncing.", "✕", "Payment declined", "Unable to process your payment.", "Banners", "Show the banners again", "Alert dialog", "Discard draft…", "Request permission…", "Share options…", "Rename…", "No answer yet", "Hover card timing", "Fast open (200 ms)", "Slow open (1000 ms)"]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

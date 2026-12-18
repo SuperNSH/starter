@@ -1,0 +1,18 @@
+break-46: previous never restarts late
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › previous_restarts_late_and_steps_back_early
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     const restart = this.positionMs > RESTART_AFTER_MS;
++     const restart = false;
+
+failing output for the named test:
+✗ tests/music.test.tsx › previous_restarts_late_and_steps_back_early (0ms)
+    expected 103 to be 104
+    at <anonymous> (tests/music.test.tsx:273:28)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (36.7s)

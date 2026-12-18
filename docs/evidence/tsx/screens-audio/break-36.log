@@ -1,0 +1,17 @@
+break-36: a track is longer than the legacy range
+file: src/showcase/music/model.ts
+expected to fail: tests/music.test.tsx › durations_are_in_range
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- : 130000 + ((index * 37
++ : 400000 + ((index * 37
+
+failing output for the named test:
+✗ tests/music.test.tsx › durations_are_in_range (0ms)
+    expected 453000 to be less than or equal to 290000
+    at <anonymous> (tests/music.test.tsx:179:30)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (37.1s)

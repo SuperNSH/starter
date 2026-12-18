@@ -1,0 +1,101 @@
+=== break-1: a link names its route
+break: src/app/routes.ts: -  if (segments.length === 0) return HOME;  /  +  if (segments.length === 0) return null;
+--- diff of the break (keep -> broken) ---
+63c63
+<   if (segments.length === 0) return HOME;
+---
+>   if (segments.length === 0) return null;
+--- nsh test tests/app.test.tsx ---
+✗ tests/app.test.tsx › a link names its route (0ms)
+    expected null to be ""
+    at <anonymous> (tests/app.test.tsx:43:21)
+✓ Tests/app.test.tsx › an item link carries its id and sits on its list (0ms)
+--
+✗ tests/app.test.tsx › every listed screen opens from its link (0ms)
+    expected null to be ""
+    at <anonymous> (tests/app.test.tsx:70:41)
+✓ Tests/app.test.tsx › every path parses back into its route (0ms)
+--
+error 6 tests: 4 passed, 2 failed (55.7s)
+
+=== break-2: an item link carries its id and sits on its list
+break: src/app/routes.ts: -  return digits === null ? null : Number(digits);  /  +  return digits === null ? null : Number(digits) + 1;
+--- diff of the break (keep -> broken) ---
+48c48
+<   return digits === null ? null : Number(digits);
+---
+>   return digits === null ? null : Number(digits) + 1;
+--- nsh test tests/app.test.tsx ---
+✗ tests/app.test.tsx › an item link carries its id and sits on its list (0ms)
+    expected 5 to be 4
+    at <anonymous> (tests/app.test.tsx:50:25)
+✓ Tests/app.test.tsx › every key is its route's name in snake case (0ms)
+--
+✗ tests/app.test.tsx › every path parses back into its route (0ms)
+    expected 4 to be 3
+    at <anonymous> (tests/app.test.tsx:81:29)
+✗ tests/app.test.tsx › a pushed screen has its own record (0ms)
+    expected "Item 5" to be "Item 4"
+    at <anonymous> (tests/app.test.tsx:91:36)
+error 6 tests: 3 passed, 3 failed (5.0s)
+
+=== break-3: every key is its route's name in snake case
+break: src/app/pages.ts: -  "data/devtools": DATA_DEVTOOLS,  /  +  "data/devtools": DATA_PAGE,
+--- diff of the break (keep -> broken) ---
+75c75
+<   "data/devtools": DATA_DEVTOOLS,
+---
+>   "data/devtools": DATA_PAGE,
+--- nsh test tests/app.test.tsx ---
+✗ tests/app.test.tsx › every key is its route's name in snake case (0ms)
+    expected "data" to be "data_devtools"
+    at <anonymous> (tests/app.test.tsx:62:40)
+✓ Tests/app.test.tsx › every listed screen opens from its link (0ms)
+--
+error 6 tests: 5 passed, 1 failed (3.3s)
+
+=== break-4: every listed screen opens from its link
+break: src/app/pages.ts: -  return [HOME, "forms", "data", "motion", "items"];  /  +  return [HOME, "forms", "data", "motion"];
+--- diff of the break (keep -> broken) ---
+154c154
+<   return [HOME, "forms", "data", "motion", "items"];
+---
+>   return [HOME, "forms", "data", "motion"];
+--- nsh test tests/app.test.tsx ---
+✗ tests/app.test.tsx › every listed screen opens from its link (0ms)
+    expected ["","forms","data","motion"] to equal ["","forms","data","motion","items"]
+    at <anonymous> (tests/app.test.tsx:73:18)
+✓ Tests/app.test.tsx › every path parses back into its route (0ms)
+--
+error 6 tests: 5 passed, 1 failed (3.3s)
+
+=== break-5: every path parses back into its route
+break: src/app/routes.ts: -  "remote_screen",  (removed from STATIC_ROUTES)
+--- diff of the break (keep -> broken) ---
+24c24
+<   "remote_screen",
+---
+> 
+--- nsh test tests/app.test.tsx ---
+✗ tests/app.test.tsx › every listed screen opens from its link (0ms)
+    expected null to be "remote_screen"
+    at <anonymous> (tests/app.test.tsx:70:41)
+✗ tests/app.test.tsx › every path parses back into its route (0ms)
+    expected null to be "remote_screen"
+    at <anonymous> (tests/app.test.tsx:78:41)
+✓ Tests/app.test.tsx › a pushed screen has its own record (0ms)
+error 6 tests: 4 passed, 2 failed (1.6s)
+
+=== break-6: a pushed screen has its own record
+break: src/app/pages.ts: -  "data/item": DATA_ITEM,  /  +  "data/item": DATA_DEVTOOLS,
+--- diff of the break (keep -> broken) ---
+100c100
+<   "data/item": DATA_ITEM,
+---
+>   "data/item": DATA_DEVTOOLS,
+--- nsh test tests/app.test.tsx ---
+✗ tests/app.test.tsx › a pushed screen has its own record (0ms)
+    expected "data_devtools" to be "data_item"
+    at <anonymous> (tests/app.test.tsx:87:35)
+error 6 tests: 5 passed, 1 failed (3.3s)
+

@@ -1,0 +1,21 @@
+Break 56: chat olderPage starts at held
+Test: tests/lists.test.tsx › chat_pages_stay_contiguous_with_the_window
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/lists/chat_data.ts
+- (_, i) => held - 1 - i
++ (_, i) => held - i
+
+=== nsh output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (498ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.4s)
+✗ tests/lists.test.tsx › chat_pages_stay_contiguous_with_the_window (0ms)
+    expected 240 to be 241
+    at <anonymous> (tests/lists.test.tsx:54:89)
+error 1 test: 0 passed, 1 failed (6.7s)

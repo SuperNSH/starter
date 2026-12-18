@@ -1,0 +1,17 @@
+break 62: goToLine accepts line 0
+test: tests/gallery_units.test.tsx › go_to_line_takes_a_line_of_the_text_only
+file: src/showcase/gallery/view/code_editor.tsx
+diff:
+- line >= 1 && line <= lines.length
++ line >= 0 && line <= lines.length
+result: FAILED as expected
+restored: true
+summary: error 16 tests: 15 passed, 1 failed (4.9s)
+---- named test output ----
+✗ tests/gallery_units.test.tsx › go_to_line_takes_a_line_of_the_text_only (0ms)
+    expected {"line":0,"text":undefined} to be null
+    at <anonymous> (tests/gallery_units.test.tsx:33:31)
+✓ Tests/gallery_units.test.tsx › rows_group_the_loaded_matches_under_their_industries (0ms)
+✓ Tests/gallery_units.test.tsx › a_day_rises_when_it_closes_at_or_above_its_open (0ms)
+✓ Tests/gallery_units.test.tsx › every_match_is_marked_ignoring_case (0ms)
+✓ Tests/gallery_units.test.tsx › shortcuts_read_as_the_platform_writes_them (0ms)

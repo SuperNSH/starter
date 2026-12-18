@@ -1,0 +1,19 @@
+break-56: status says revoked whenever revoked is clicked
+file: src/showcase/remote_screen/view.tsx
+expected to fail: tests/remote_screen.test.tsx › the_status_page_reports_the_delivery_and_its_revocation_flips
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- if (revoked() && s.revocation.package_revoked) return t("remote_screen.status.revoked");
++ if (revoked()) return t("remote_screen.status.revoked");
+
+failing output for the named test:
+✗ tests/remote_screen.test.tsx › the_status_page_reports_the_delivery_and_its_revocation_flips (64ms)
+    expected 0 to be 1
+    at <anonymous> (tests/remote_screen.test.tsx:34:68)
+    on screen: "Remote screen", "The signed TSX package in packages/remote-screen", "Delivery status", "Revoked", "Package", "com.example.nshstarter.remote 9.9.9 (build 7)", "SHA-256", "abc123", "Signed by", "release key 0000000000000000", "Trust", "root 1111111111111111, certificate for com.example.nshstarter.* (90 days)", "Verified", "nsh verify --root root.pub: valid, 123456 bytes, for runtime 0.4.0 or newer", "Revocation", "list 4: error revoked: package 0123456789abcdef", "Apply revocation list", "The list does not name this build, so it stays verified.", "Loading this package", "NSH 0.8.
+
+run summary:
+error 3 tests: 2 passed, 1 failed (5.0s)

@@ -1,0 +1,23 @@
+Break 30: server refusal not on its field
+Test: tests/forms.test.tsx › a_server_error_lands_on_its_field_and_clears_on_edit
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/forms/signup_verify.tsx
+- error={props.refused() ? t("forms.sign_up.code_refused") : shownError(field().state.meta.errors, attempts())}
++ error={shownError(field().state.meta.errors, attempts())}
+
+=== nsh output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.6s)
+✓ Bundled tests/forms_app.tsx (492228 B in 47.3 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/forms.test.tsx › a_server_error_lands_on_its_field_and_clears_on_edit (5.1s)
+    `text:That code was rejected. Any six digits work except 000000.` showing never happened in 5000 ms; on screen: ["Sign up", "Account", "Email", "Password", "Confirm password", "Username", "Available", "Phone", "Referral code", "Profile", "Birth date", "2026/10/14", "▾", "Meeting time", "00", ":", "00", "Region", "Pick a region", "▾", "Interests", "Plan", "Free", "Pro", "Team", "Age", "21 years", "Preferences", "Send me the newsletter", "Favorite color", "Daily budget", "Verify", "Verification code", "0", "0", "0", "0", "0", "0", "That code was rejected", "Short bio", "Rustacean.", "✓", "I accept the terms", "Create account", "App settings"]
+error 1 test: 0 passed, 1 failed (12.0s)

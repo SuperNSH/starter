@@ -1,0 +1,20 @@
+# break 5: on_a_wide_window_the_list_presents_the_item_itself
+test file: tests/items.test.tsx
+planned break: phone: the list pushes nothing (wide presentation is the same push, so only the phone path can change)
+named test failed: true (on_a_wide_window_the_list_presents_the_item_itself; the row test is named in the plan)
+restored original: true
+
+## diff
+--- src/pages/items/view.tsx (original)
++++ src/pages/items/view.tsx (break 5)
+- if (!nav.pushChild(`items/${id}`)) nav.push(`items/${id}`);
++ nav.pushChild(`items/${id}`);
+
+## output (failing lines)
+✗ tests/items.test.tsx › on_a_wide_window_the_list_presents_the_item_itself (5.1s)
+    `id:items_detail-body` showing never happened in 5000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Items", "Items", "A list from the fake API; a row opens its item.", "Shipping a Rust shell", "Ada Lovelace · Likes 3", "›", "Why cells recycle", "Grace Hopper · Likes 10", "›", "Signals over snapshots", "Alan Kay · Likes 17", "›", "The five-minute query", "Barbara Liskov · Likes 24", "›", "Pull to refresh, properly", "Dennis Ritchie · Likes 31", "›", "Optimistic hearts", "Margaret Hamilton · Likes 38", "›", "A tracer's notebook", "Ada Lovelace · Likes 5", "›", "Latency you can hold", "Grace Hopper · Likes 12", "›", "The offline banner", "Alan Kay · Likes 19", "›", "Keys keep the state", "Barbara Liskov · Likes 26", "›", "Shipping a Rust shell", "Dennis Ritchie · Likes 33", "›", "Why cells recycle", "Margaret Hamilton · Likes 0", "›", "Signals over snapshots", "Ada Lovelace · Likes 7", "›", "The five-minute query", "Grace Hopper · Likes 14", "›", "Pull to refresh, properly", "Alan Kay · Likes 21", "›", "Optimistic hearts", "Barbara Liskov · Likes 28", "›", "A tracer's notebook", "Dennis Ritchie · Likes 35", "›", "Latency you can hold", "Margaret Hamilton · Likes 2", "›", "The offline banner", "Ada Lovelace · Likes 9", "›", "Keys keep the state", "Grace Hopper · Likes 16", "›", "Shipping a Rust shell", "Alan Kay · Likes 23", "›", "Why cells recycle", "Barbara Liskov · Likes 30", "›", "Signals over snapshots", "Dennis Ritchie · Likes 37", "›", "The five-minute query", "Margaret Hamilton · Likes 4", "›", "Pull to refresh, properly", "Ada Lovelace · Likes 11", "›", "Optimistic hearts", "Grace Hopper · Likes 18", "›", "A tracer's notebook", "Alan Kay · Likes 25", "›", "Latency you can hold", "Barbara Liskov · Likes 32", "›", "The offline banner", "Dennis Ritchie · Likes 39", "›", "Keys keep the state", "Margaret Hamilton · Likes 6", "›", "nsh-starter", "Items", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+✓ Bundled tests/items_app.tsx (528424 B in 46.2 ms)
+✓ Tests/items.test.tsx › a_failed_load_shows_the_error_and_retry_loads_the_list (75ms)
+
+## summary
+error 5 tests: 4 passed, 1 failed (11.0s)

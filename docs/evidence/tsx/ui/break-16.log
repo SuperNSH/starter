@@ -1,0 +1,15 @@
+break 16: expected failing test: a_radio_group_takes_the_choice (tests/ui_controls.test.tsx)
+file: src/ui/Controls.tsx line 183
+diff:
+- checked={on()}
++ checked={false}
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui_controls.test.tsx › a_radio_group_takes_the_choice (8ms)
+    expected "false" to be "true"
+    at <anonymous> (tests/ui_controls.test.tsx:40:57)
+    on screen: "Wi-Fi", "wifi on", "✓", "Accept terms", "Select all", "Pick three", "Pick one", "0", "free", "pro", "20", "One", "Two", "Bold", "", "Choose", "▾", "none", "−", "+", "none", "‹", "1", "2", "3", "…", "12", "›", "page 1", "▸", "src", "·", "a.ts", "·", "b.ts", "file src/a.ts", "Slide one", "Slide two", "‹", "›", "First", "▾", "Answer one", "Second", "▾", "More", "Example", "Edit", "snap off", "Saved", "Home"
+summary:
+error 17 tests: 16 passed, 1 failed (5.8s)

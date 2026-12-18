@@ -1,0 +1,33 @@
+break-4
+test: the_sparkline_maps_each_sample_to_a_bar_and_clamps (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/menubar_chart.rs
+diff:
+- let level = (s.clamp(0.0, 100.0) / 100.0
++ let level = (*s / 100.0
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.38s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test menubar_chart::tests::the_sparkline_maps_each_sample_to_a_bar_and_clamps ... FAILED
+
+failures:
+
+---- menubar_chart::tests::the_sparkline_maps_each_sample_to_a_bar_and_clamps stdout ----
+
+thread 'menubar_chart::tests::the_sparkline_maps_each_sample_to_a_bar_and_clamps' (27633230) panicked at src/menubar_chart.rs:56:13:
+index out of bounds: the len is 8 but the index is 10
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    menubar_chart::tests::the_sparkline_maps_each_sample_to_a_bar_and_clamps
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

@@ -1,0 +1,35 @@
+break 36
+test: clamp_pins_a_panel_wider_than_the_area_to_its_corner
+file: tests/floating.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/floating/geometry.ts
+- const maxX = Math.max(area.w - size.w, 0);
++ const maxX = area.w - size.w;
+--- /Users/hmziq/nsh/starter/src/showcase/floating/geometry.ts
+- const maxY = Math.max(area.h - size.h, 0);
++ const maxY = area.h - size.h;
+command: nsh test tests/floating.test.tsx --filter clamp_pins_a_panel_wider_than_the_area_to_its_corner -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.63s
+[2m2026-12-18T11:45:38.076848Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.7s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.38s
+✓ Built the headless runner of 6 crates (4.7s)
+✗ tests/floating.test.tsx › clamp_pins_a_panel_wider_than_the_area_to_its_corner (0ms)
+    expected {"x":-50,"y":-60} to equal {"x":0,"y":0}
+    at <anonymous> (tests/floating.test.tsx:217:65)
+error 1 test: 0 passed, 1 failed (6.0s)

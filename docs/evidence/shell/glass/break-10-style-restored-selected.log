@@ -1,0 +1,7 @@
+test: the_interface_style_is_chosen (cargo test --test settings)
+break (src/store/appearance.rs):
+-    let style = InterfaceStyle::of(&stored.interface_style).unwrap_or(if os() == Os::MacOs {
++    let style = None.unwrap_or(if os() == Os::MacOs {
+result:
+test the_interface_style_is_chosen_saved_and_restored ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 5.22s

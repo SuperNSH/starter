@@ -1,0 +1,16 @@
+break 17
+test: a_full_batch_flushes_at_once (tests/store/telemetry.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/services/telemetry/index.ts
+- export const BATCH_MAX = 20;
++ export const BATCH_MAX = 40;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/telemetry.test.ts › a_full_batch_flushes_at_once (1.1s)
+    the condition never held in 1000 ms; on screen: ["ready", "v2||system|default|system|remote||false||false||https://httpbin.org/ok|", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "remote|https://httpbin.org/ok|20 queued, 0 sent|", "test_event,test_event,test_event,test_event,test_event", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|Off (no probe URL in the
+
+SUMMARY LINE
+error 4 tests: 3 passed, 1 failed (7.1s)

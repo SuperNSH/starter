@@ -1,0 +1,14 @@
+import type { Page } from "../../app/pages";
+import { OverlaysPage } from "./view";
+
+export const PAGE: Page = {
+  key: "overlays",
+  titleKey: "overlays.page_title",
+  summaryKey: "overlays.page_summary",
+  icon: `<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>`,
+  symbol: "square.stack.3d.up",
+  frame: "scrolls",
+  content: { kind: "plain", component: OverlaysPage },
+};
+
+export { OverlaysPage };

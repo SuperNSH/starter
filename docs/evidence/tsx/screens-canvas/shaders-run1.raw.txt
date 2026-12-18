@@ -1,0 +1,57 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.4s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Bundled App.tsx (1911376 B in 189.2 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › every_demo_compiles_and_shows_its_stage (328ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › the_clock_runs_pauses_and_restarts (46ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › speed_scales_the_clock (39ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › a_slider_drag_changes_a_parameter (38ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › the_fractal_zooms_pans_and_switches_to_julia (42ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › the_ripple_follows_the_touch (41ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › the_model_viewer_counts_each_models_triangles (39ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › dragging_orbits_the_camera (41ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+error unhandled rejection: Error: the app is closed: the test that opened it ended
+error unhandled rejection: Error: the app is closed: the test that opened it ended
+error unhandled rejection: Error: the app is closed: the test that opened it ended
+error unhandled rejection: Error: the app is closed: the test that opened it ended
+✗ tests/shaders.test.tsx › wireframe_draws_every_face_and_auto_rotate_turns (40ms)
+    expected true to be false
+    at <anonymous> (tests/shaders.test.tsx:111:59)
+    on screen: "Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Shaders", "Shaders", "WGSL shaders driven by time and touch, and a 3D model viewer.", "Shader lab", "Four WGSL programs on the `shader` element, their clock and parameters set from Rust", "Plasma", "Fractal", "Ripple", "Raymarch", "Layered sine waves through a palette of the theme's chart colors", "Plasma · WGSL", "Pause", "Restart", "0.25×", "0.5×", "1×", "2×", "4×", "t 0.0 s · 1× · playing", "Scale", "Scale 6", "Swirl", "Swirl 30", "Model viewer", "An OBJ parsed in Rust, projected on the CPU, culled, flat shaded and painter-sorted on a canvas", "Cube", "Icosahedron", "Pyramid", "Open OBJ…", "Cube · 8 vertices · 12 triangles", "bounds 2.00 × 2.00 × 2.00", "0 fps", "drawn 12 · yaw 34° · pitch 23° · distance 4.0", "Wireframe", "Auto-rotate", "Distance", "Distance 4", "Reset camera", "nsh-starter", "Shaders", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › the_distance_slider_moves_the_camera (38ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/shaders.test.tsx › an_opened_obj_shows_its_figures_and_a_bad_one_its_error (245ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+error unhandled rejection: Error: the app is closed: the test that opened it ended
+✗ tests/shaders.test.tsx › the_frame_rate_follows_the_redraws (43ms)
+    expected false to be true
+    at <anonymous> (tests/shaders.test.tsx:150:58)
+    on screen: "Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Shaders", "Shaders", "WGSL shaders driven by time and touch, and a 3D model viewer.", "Shader lab", "Four WGSL programs on the `shader` element, their clock and parameters set from Rust", "Plasma", "Fractal", "Ripple", "Raymarch", "Layered sine waves through a palette of the theme's chart colors", "Plasma · WGSL", "Pause", "Restart", "0.25×", "0.5×", "1×", "2×", "4×", "t 2.3 s · 1× · playing", "Scale", "Scale 6", "Swirl", "Swirl 30", "Model viewer", "An OBJ parsed in Rust, projected on the CPU, culled, flat shaded and painter-sorted on a canvas", "Cube", "Icosahedron", "Pyramid", "Open OBJ…", "Cube · 8 vertices · 12 triangles", "bounds 2.00 × 2.00 × 2.00", "0 fps", "drawn 6 · yaw 34° · pitch 23° · distance 4.0", "Wireframe", "Auto-rotate", "Distance", "Distance 4", "Reset camera", "nsh-starter", "Shaders", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"
+error unhandled rejection: Error: the app is closed: the test that opened it ended
+error 12 tests: 10 passed, 2 failed (6.7s)

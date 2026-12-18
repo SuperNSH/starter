@@ -1,0 +1,20 @@
+# break 27: pure: the card goes below, then above, then inside
+test file: tests/tutorial.test.tsx
+planned break: placeCard margin 0
+named test failed: true (the card test, listed below)
+restored original: true
+
+## diff
+--- src/showcase/tutorial/tour.ts (original)
++++ src/showcase/tutorial/tour.ts (break 27)
+- const x = Math.max(Math.min(hole.x + hole.w / 2 - cardW / 2, w - cardW - margin), margin);
++ const x = Math.max(Math.min(hole.x + hole.w / 2 - cardW / 2, w - cardW - margin), 0);
+
+## output (failing lines)
+✗ tests/tutorial.test.tsx › pure: the card goes below, then above, then inside (0ms)
+    expected {"x":0,"y":538} to equal {"x":16,"y":538}
+    at <anonymous> (tests/tutorial.test.tsx:175:50)
+error 15 tests: 14 passed, 1 failed (8.1s)
+
+## summary
+error 15 tests: 14 passed, 1 failed (8.1s)

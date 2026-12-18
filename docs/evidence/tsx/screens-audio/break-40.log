@@ -1,0 +1,17 @@
+break-40: last track keeps playing with repeat off
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › the_last_track_ends_the_context_with_repeat_off
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-       this.status = "stopped";
++       this.status = "playing";
+
+failing output for the named test:
+✗ tests/music.test.tsx › the_last_track_ends_the_context_with_repeat_off (0ms)
+    expected "playing" to be "stopped"
+    at <anonymous> (tests/music.test.tsx:209:20)
+
+run summary:
+error 35 tests: 31 passed, 4 failed (34.8s)

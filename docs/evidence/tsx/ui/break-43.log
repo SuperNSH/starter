@@ -1,0 +1,12 @@
+break 43: expected failing test: the_tooltip_opens_from_the_app_on_touch (tests/ui_overlays.test.tsx)
+file: src/ui/Popups.tsx line 222
+diff:
+- open={props.open?.()}
++ open={undefined}
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › the_tooltip_opens_from_the_app_on_touch (5.0s)
+    `text:Saves the draft (⌘S)` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint shown", "Save", "Queue"]
+summary:
+error 15 tests: 14 passed, 1 failed (11.0s)

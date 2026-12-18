@@ -1,0 +1,3 @@
+captures the feed, a detail and the devtools
+    a screenshot needs a real platform, which draws the app: run the test with `--target`
+    on screen: "Refresh"

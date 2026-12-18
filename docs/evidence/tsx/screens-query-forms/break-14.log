@@ -1,0 +1,24 @@
+Break 14: loading comments called empty
+Test: tests/data.test.tsx › comments_still_loading_are_not_called_empty
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/data/item.tsx
+- {comments.isSuccess && (comments.data?.length ?? 0) === 0 ?
++ {(comments.data?.length ?? 0) === 0 ?
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (4.4s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.8s)
+✓ Bundled tests/data_app.tsx (683906 B in 74.3 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/data.test.tsx › comments_still_loading_are_not_called_empty (137ms)
+    expected 4 to be 3
+    at <anonymous> (tests/data.test.tsx:70:50)
+    on screen: "Remount feed", "Shipping a Rust shell", "One turn of the app's code becomes one commit, and the commit is what the screen shows.", "Ada Lovelace", "No comments yet", "♥ 3", "Why cells recycle", "A cell is handed another row, and only the bindings that read the position run again.", "Grace Hopper", "1 comment", "♡ 10", "Signals over snapshots", "A value read in a body is a photograph; a closure where a value goes stays current.", "Alan Kay", "2 comments", "♡ 17", "The five-minute query", "Serve yesterday's answer while today's is on its way, and nobody watches a spinner.", "Barbara Liskov", "3 comments", "♡ 24", "Pull to refresh, properly", "The spinner is the platform's; the state is one bool the app owns.", "Dennis Ritchie", "No comments yet", "♡ 31", "Optimistic hearts", "Show the like at once, take it back if the write fails, and never block the tap.", "Margaret Hamilton", "1 comment", "♥ 38", "A tracer's notebook", "Mount items are the honest number: deterministic, small, and easy to defend.", "Ada Lovelace", "2 comments", "♡ 5", "Latency you can hold", "Two hundred milliseconds is enough to see every state a screen can be in.", "Grace Hopper", "3 comments", "♡ 12", "The offline banner", "Gray the feed, say why, and fail the writes fast so the UI can say so too.", "Alan Kay", "No comments yet", "♡ 19", "Keys keep the state", "Identity is a domain id, never a position and never a generated value.", "Barbara Liskov", "1 comment", "♡ 26", "‹", "Loading…", "", "", "♡", "0 comments", "No comments yet", "Add a comment", "Post", "The fake API's knobs and the query cache: keys, states and timings.", "Fake API", "How long every response waits", "0 ms", "100 ms", "400 ms", "Which requests the fake API rejects", "Never", "Every 2nd", "All", "Offline", "Requests fail at once while it is on", "3 requests, 0 failed, 2 in flight", "Query cache", "feed", "loaded", "10 posts, more true", "2s ago", "post, 3", "loading", "post 3", "0s ago, fresh", "comments, 3", "loading", "comments of post 3", "0s ago"
+error 1 test: 0 passed, 1 failed (7.0s)

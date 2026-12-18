@@ -1,0 +1,13 @@
+break 8: expected failing test: a_toast_shows_its_message_and_leaves_after_its_timeout (tests/ui.test.tsx)
+file: src/ui/Toast.tsx line 11
+diff:
+- const TIMEOUT = 5000;
++ const TIMEOUT = 50000;
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › a_toast_shows_its_message_and_leaves_after_its_timeout (5.0s)
+    `text:Saved to disk` gone never happened in 5000 ms; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Saved to disk", "Swipe to dismiss"]
+summary:
+error 13 tests: 12 passed, 1 failed (8.8s)

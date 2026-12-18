@@ -1,0 +1,18 @@
+break-43: queue does not play before context (unit)
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › the_queue_plays_before_the_context_resumes
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     if (this.queue.length > 0) {\n      this.fromQueue = this.queue.shift()?.track ?? null;\n      return;
++     if (false) {\n      this.fromQueue = this.queue.shift()?.track ?? null;\n      return;
+
+failing output for the named test:
+✗ tests/music.test.tsx › the_queue_plays_before_the_context_resumes (0ms)
+    expected 102 to be 106
+    at <anonymous> (tests/music.test.tsx:240:28)
+
+run summary:
+error 35 tests: 31 passed, 4 failed (39.5s)

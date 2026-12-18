@@ -1,0 +1,17 @@
+break-15: transport: stop keeps the position
+file: src/showcase/audio/transport.ts
+expected to fail: tests/audio.test.tsx › playing_runs_to_the_end_and_stops
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- return followView(jumpTo({ ...t, playing: false }, loop !== null ? loop[0] : 0));
++ return followView(jumpTo({ ...t, playing: false }, loop !== null ? loop[0] : t.position));
+
+failing output for the named test:
+✗ tests/audio.test.tsx › playing_runs_to_the_end_and_stops (0ms)
+    expected 6 to be 0
+    at <anonymous> (tests/audio.test.tsx:197:28)
+
+run summary:
+error 20 tests: 17 passed, 3 failed (17.9s)

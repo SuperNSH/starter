@@ -1,0 +1,14 @@
+break 3: expected failing test: the_ground_takes_the_system_material_of_each_desktop (tests/ui.test.tsx)
+file: src/ui/Glass.tsx line 77
+diff:
+- withAlpha(background, TINT_DARK)
++ withAlpha(background, 0.6)
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › the_ground_takes_the_system_material_of_each_desktop (0ms)
+    expected "#0c0e1199" to be "#0c0e11a6"
+    at <anonymous> (tests/ui.test.tsx:43:44)
+summary:
+error 13 tests: 12 passed, 1 failed (5.6s)
