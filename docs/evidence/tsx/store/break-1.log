@@ -1,0 +1,28 @@
+break 1
+test: migrate_maps_schema_zero_fields (tests/store/config.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/config/migrate.ts
+- return fromV0(fields);
++ return newConfig();
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/config.test.ts › config_migration_roundtrip (86ms)
+    expected "v2||system|default|system|off||false||false|||" to contain "v2|Ada|dark|default"
+    at <anonymous> (tests/store/config.test.ts:6:30)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "app.config|before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "[info] config saved (app.config) for (unnamed)", "no log file", "1|config saved (ap
+---
+✗ tests/store/config.test.ts › migrate_maps_schema_zero_fields (42ms)
+    expected "2||system|off" to be "2|Bo|system|off"
+    at <anonymous> (tests/store/config.test.ts:16:66)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|Off (no probe URL in the config)|Diagnostics", " notRegister
+---
+✗ tests/store/config.test.ts › the_config_shapes_that_do_not_fit_are_refused (43ms)
+    expected "invalid|invalid|ok" to be "invalid|invalid|invalid"
+    at <anonymous> (tests/store/config.test.ts:38:66)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|Off (no probe URL in the config)|
+
+SUMMARY LINE
+error 10 tests: 7 passed, 3 failed (5.9s)

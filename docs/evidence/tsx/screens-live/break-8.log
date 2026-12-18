@@ -1,0 +1,20 @@
+BREAK 8: tests/multiuser_units.test.tsx :: a_bad_op_in_the_log_is_skipped_not_fatal
+source: src/showcase/multiuser/wire.ts
+
+--- diff (applied, then restored)
+- const ops = Array.isArray(v.ops) ? v.ops.filter(isOp) : [];
++ const ops = Array.isArray(v.ops) ? (v.ops as Op[]) : [];
+
+--- failing output
+✗ tests/multiuser_units.test.tsx › a_bad_op_in_the_log_is_skipped_not_fatal (0ms)
+    expected {"type":"welcome","peers":[],"ops":[{},{"stamp":{"clock":1,"peer":0,"site":0},"obj":{"clock":1,"peer":0,"site":0},"change":{"tag":"set","field":{"tag":"color","color":1}}},5]} to equal {"type":"welcome","peers":[],"ops":[{"stamp":{"clock":1,"peer":0,"site":0},"obj":{"clock":1,"peer":0,"site":0},"change":{"tag":"set","field":{"tag":"color","color":1}}}]}
+    at <anonymous> (tests/multiuser_units.test.tsx:99:71)
+✓ Tests/multiuser_units.test.tsx › a_pen_stroke_is_stored_relative_to_its_box (0ms)
+✓ Tests/multiuser_units.test.tsx › a_tap_makes_the_default_size_around_the_point_and_a_drag_its_box (0ms)
+✓ Tests/multiuser_units.test.tsx › the_hit_test_takes_the_topmost_and_skips_an_ellipse_corner (0ms)
+✓ Tests/multiuser_units.test.tsx › the_backoff_doubles_up_to_its_cap (0ms)
+error 12 tests: 11 passed, 1 failed (5.7s)
+
+--- run summary
+error 12 tests: 11 passed, 1 failed (5.7s)
+restored: true

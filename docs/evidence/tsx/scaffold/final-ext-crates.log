@@ -1,0 +1,6 @@
+### ext/starter-native: cargo fmt --check
+### ext/starter-native: cargo clippy --all-targets -- -D warnings
+
+error: could not compile `starter-native` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `starter-native` (lib test) due to 2 previous errors

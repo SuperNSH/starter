@@ -1,0 +1,32 @@
+break 37
+test: a_drop_near_an_edge_docks_to_it
+file: tests/floating.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/floating/geometry.ts
+- const h: HEdge | null = at.x <= SNAP_DISTANCE ? "Left" : rightGap <= SNAP_DISTANCE ? "Right" : null;
++ const h: HEdge | null = null;
+command: nsh test tests/floating.test.tsx --filter a_drop_near_an_edge_docks_to_it -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.08s
+[2m2026-12-18T11:45:47.244807Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.22s
+✓ Built the headless runner of 6 crates (4.3s)
+✗ tests/floating.test.tsx › a_drop_near_an_edge_docks_to_it (0ms)
+    expected null to be "Right"
+    at <anonymous> (tests/floating.test.tsx:222:18)
+error 1 test: 0 passed, 1 failed (5.6s)

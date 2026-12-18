@@ -1,0 +1,18 @@
+break 11
+test: a_launch_check_is_due_once_a_day (tests/store/services.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/update.ts
+- return lastMs === null || nowMs - lastMs >= CHECK_EVERY_MS || nowMs < lastMs;
++ return false;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/services.test.ts › a_launch_check_is_due_once_a_day (43ms)
+    expected "not-due|not-due|not-due|not-due" to be "due|not-due|due|due"
+    at <anonymous> (tests/store/services.test.ts:33:70)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|Off (no probe URL in the config)|
+
+SUMMARY LINE
+error 18 tests: 17 passed, 1 failed (6.7s)

@@ -1,0 +1,14 @@
+break 33: fitCam drops the margin
+test: tests/infinite_canvas_model.test.tsx › fit_shows_the_whole_rect_centered
+diff:
+- src/store/viewport.ts
+  - const room: Vec = [Math.max(size[0] - 2 * margin, 1), Math.max(size[1] - 2 * margin, 1)];
+  + const room: Vec = [Math.max(size[0], 1), Math.max(size[1], 1)];
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas_model.test.tsx › fit_shows_the_whole_rect_centered (0ms)
+    expected false to be true
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:62:43)
+
+error 27 tests: 26 passed, 1 failed (6.1s)

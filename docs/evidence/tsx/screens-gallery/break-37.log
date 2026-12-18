@@ -1,0 +1,13 @@
+break 37: hover cards open after the 1000 ms delay
+test: tests/gallery_parts.test.tsx › the_hover_cards_open_after_their_delays
+file: src/showcase/gallery/view/alerts.tsx
+diff:
+- openDelay={ms}
++ openDelay={1000}
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_parts.test.tsx › the_hover_cards_open_after_their_delays (74ms)
+    expected 0 to be 1
+    at <anonymous> (tests/gallery_parts.test.tsx:114:59)
+    on screen: "UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Alerts and hover cards", "Alerts and hover cards", "ℹ", "Scheduled maintenance", "Maintenance starts Friday at 22:00 UTC.", "✓", "Transfer submitted", "It usually settles within one business day.", "!", "Storage almost full", "Free up space to keep syncing.", "✕", "Payment declined", "Unable to process your payment.", "Banners", "A desktop update installs after you restart.", "✕", "All 1,284 records finished importing.", "✕", "Your API key expires in 6 days.", "✕", "Live updates are disconnected.", "✕", "Alert dialog", "Discard draft…", "Request permission…", "Share options…", "Rename…", "No answer yet", "Hover card timing", "Fast open (200 ms)", "Slow open (1000 ms)"

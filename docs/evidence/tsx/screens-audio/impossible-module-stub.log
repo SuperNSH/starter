@@ -1,0 +1,26 @@
+Impossible through modules stubs in nsh 0.10: a class (or plain function) stand-in for AudioPlayer cannot be constructed.
+Tests: tests/music.test.tsx › one_album_failing_leaves_the_next_audible, › without_sound_the_clock_still_plays_the_album.
+Failing output (test run):
+✗ tests/music.test.tsx › one_album_failing_leaves_the_next_audible (21ms)
+    the app threw: Error: not a constructor
+        at open (../src/showcase/music/output.ts:114:38)
+        at apply (../src/showcase/music/output.ts:84:51)
+        at <anonymous> (../src/showcase/music/output.ts:153:19)
+        at <anonymous> (native)
+        at end (native)
+        at <anonymous> (<listener>:1:18)
+    on screen: "Music", "Albums with gene
+✗ tests/music.test.tsx › without_sound_the_clock_still_plays_the_album (20ms)
+    the app threw: Error: not a constructor
+        at open (../src/showcase/music/output.ts:114:38)
+        at apply (../src/showcase/music/output.ts:84:51)
+        at <anonymous> (../src/showcase/music/output.ts:153:19)
+        at <anonymous> (native)
+        at end (native)
+        at <anonymous> (<listener>:1:18)
+    on screen: "Music", "Albums with gene
+Where: src/showcase/music/output.ts:114 (new AudioPlayer(...)) reached from apply (output.ts:84).
+Citations:
+.nsh/types/nsh/test.d.ts:239  modules: "a function answers each of the app's calls, which return a promise even where the export returns at once". The stand-in is wrapped, so "new" on it fails with "not a constructor".
+.nsh/types/nsh/test.d.ts:652  Headless players play, so there is no hook to make AudioPlayer fail.
+Not verified: whether a non-wrapped stand-in exists. If one does, these two tests can run against it.

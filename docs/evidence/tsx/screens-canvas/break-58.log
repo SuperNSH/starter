@@ -1,0 +1,16 @@
+break 58: the projected model is shifted 10 points right of centre
+test: tests/shaders_model.test.tsx › head_on_a_cube_shows_one_side_centered
+diff:
+- src/showcase/shaders/render.ts
+  - [w / 2 + ((v[0] ?? 0) / (v[2] ?? 1)) * focal
+  + [w / 2 + 10 + ((v[0] ?? 0) / (v[2] ?? 1)) * focal
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › head_on_a_cube_shows_one_side_centered (0ms)
+    expected false to be true
+    at <anonymous> (tests/shaders_model.test.tsx:93:43)
+error 12 tests: 11 passed, 1 failed (6.6s)
+
+
+error 12 tests: 11 passed, 1 failed (6.6s)

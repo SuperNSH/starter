@@ -1,0 +1,18 @@
+break 7
+test: the_queue_keeps_five_and_drops_the_oldest (tests/store/errors.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/errors.ts
+- export const ERROR_QUEUE_MAX = 5;
++ export const ERROR_QUEUE_MAX = 6;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/errors.test.ts › the_queue_keeps_five_and_drops_the_oldest (45ms)
+    expected 6 to be 5
+    at <anonymous> (tests/store/errors.test.ts:22:22)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "286:diagnostic:Test error from Diagnostics. Dismiss it when read. (raised to verify the central surface)|289:diagnostic:Test error from Diagnostics. Dismiss it when read. (raised to verify the central surface)|292:diagnostic:Test error from Diagnostics. Dismiss it when read. (raised to verify the central surface)|295:diagnostic:Test error from Diagnostics. Dismiss it when read. (ra
+
+SUMMARY LINE
+error 3 tests: 2 passed, 1 failed (5.6s)

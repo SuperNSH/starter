@@ -1,0 +1,17 @@
+break-16: transport: loop never wraps (unit)
+file: src/showcase/audio/transport.ts
+expected to fail: tests/audio.test.tsx › a_loop_wraps_inside_the_selection
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- if (next.position >= loop[1]) {
++ if (false) {
+
+failing output for the named test:
+✗ tests/audio.test.tsx › a_loop_wraps_inside_the_selection (0ms)
+    expected 3.5 to be less than 3
+    at <anonymous> (tests/audio.test.tsx:205:22)
+
+run summary:
+error 20 tests: 17 passed, 3 failed (19.1s)

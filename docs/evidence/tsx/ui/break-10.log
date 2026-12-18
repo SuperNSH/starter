@@ -1,0 +1,14 @@
+break 10: expected failing test: a_button_shows_its_label_and_a_disabled_one_takes_no_presses (tests/ui.test.tsx)
+file: src/ui/Button.tsx line 96
+diff:
+-       {...rest}\n      accessibilityLabel={own.name ?? undefined}
++       {...rest}\n      disabled={false}\n      accessibilityLabel={own.name ?? undefined}
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › a_button_shows_its_label_and_a_disabled_one_takes_no_presses (5ms)
+    expected the promise to reject with a value matching {"code":"ERR_NSH_TEST_DISABLED"}; it resolved
+    on screen: "Toggle", "Dialog", "Sheet", "Saved -1 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off"
+summary:
+error 13 tests: 12 passed, 1 failed (5.6s)

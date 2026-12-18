@@ -1,0 +1,17 @@
+# break 47 (powered): backoff ignores the attempt: always 500 ms
+file: src/showcase/errors/async_ops.tsx
+change: "return 500 * 2 ** (Math.min(Math.max(n - 1, 0), 8));" -> "return 500;"
+named test: pure: backoff doubles from half a second
+named test failed: true
+restored: RESTORED
+
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (381ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✗ tests/errors.test.tsx › pure: backoff doubles from half a second (0ms)
+    expected [500,500,500,500] to equal [500,1000,2000,4000]
+    at <anonymous> (tests/errors.test.tsx:204:17)
+error 1 test: 0 passed, 1 failed (5.4s)

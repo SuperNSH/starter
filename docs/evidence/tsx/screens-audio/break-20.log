@@ -1,0 +1,18 @@
+break-20: formatSeconds: no zero padding of centiseconds
+file: src/showcase/audio/transport.ts
+expected to fail: tests/audio.test.tsx › times_format_compactly
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- return String(s) + "." + pad2(c) + " s";
++ return String(s) + "." + String(c) + " s";
+
+failing output for the named test:
+✗ tests/audio.test.tsx › times_format_compactly (0ms)
+    expected "0.0 s" to be "0.00 s"
+    at <anonymous> (tests/audio.test.tsx:230:28)
+error 20 tests: 10 passed, 10 failed (54.4s)
+
+run summary:
+error 20 tests: 10 passed, 10 failed (54.4s)

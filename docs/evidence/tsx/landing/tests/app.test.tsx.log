@@ -1,0 +1,14 @@
+✓ Built 6 Rust crates (1.9s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2.3s)
+✓ Tests/app.test.tsx › a link names its route (1ms)
+✓ Tests/app.test.tsx › an item link carries its id and sits on its list (0ms)
+✓ Tests/app.test.tsx › every key is its route's name in snake case (0ms)
+✓ Tests/app.test.tsx › every listed screen opens from its link (0ms)
+✓ Tests/app.test.tsx › every path parses back into its route (0ms)
+✓ Tests/app.test.tsx › a pushed screen has its own record (0ms)
+✓ Tests/app.test.tsx › telemetry reads the config right after the config loads (0ms)
+✓ Tests/app.test.tsx › the appearance screens are pushed from Settings and have records (0ms)
+✓ 8 tests: 8 passed, 0 failed (4.0s)

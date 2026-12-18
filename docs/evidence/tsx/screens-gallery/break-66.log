@@ -1,0 +1,13 @@
+break 66: kbdLabel ignores the apple flag
+test: tests/gallery_units.test.tsx › shortcuts_read_as_the_platform_writes_them
+file: src/showcase/gallery/view/keys_tags.tsx
+diff:
+- return apple ? named.join("") : named.join("+");
++ return named.join("+");
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › shortcuts_read_as_the_platform_writes_them (0ms)
+    expected "⌘+⇧+P" to be "⌘⇧P"
+    at <anonymous> (tests/gallery_units.test.tsx:53:41)
+✓ Tests/gallery_units.test.tsx › choices_past_the_limit_are_dropped (0ms)

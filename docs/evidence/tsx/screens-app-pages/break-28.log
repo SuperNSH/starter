@@ -1,0 +1,20 @@
+# break 28: pure: the bands tile the overlay around the hole
+test file: tests/tutorial.test.tsx
+planned break: hole y off by one in the top-left band
+named test failed: true
+restored original: true
+
+## diff
+--- src/showcase/tutorial/tour.ts (original)
++++ src/showcase/tutorial/tour.ts (break 28)
+- { x: 0, y: hole.y, w: hole.x, h: hole.h },
++ { x: 0, y: hole.y + 1, w: hole.x, h: hole.h },
+
+## output (failing lines)
+✗ tests/tutorial.test.tsx › pure: the bands tile the overlay around the hole (0ms)
+    expected [{"x":0,"y":0,"w":100,"h":20},{"x":0,"y":60,"w":100,"h":140},{"x":0,"y":21,"w":10,"h":40},{"x":40,"y":20,"w":60,"h":40}] to equal [{"x":0,"y":0,"w":100,"h":20},{"x":0,"y":60,"w":100,"h":140},{"x":0,"y":20,"w":10,"h":40},{"x":40,"y":20,"w":60,"h":40}]
+    at <anonymous> (tests/tutorial.test.tsx:173:33)
+✓ Tests/tutorial.test.tsx › pure: the card goes below, then above, then inside (0ms)
+
+## summary
+error 15 tests: 14 passed, 1 failed (8.8s)

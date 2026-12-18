@@ -1,0 +1,25 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.5s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.0s)
+✓ Bundled tests/query_lab_app.tsx (521005 B in 47.4 ms)
+✓ Tests/query_lab.test.tsx › a_fresh_cache_serves_a_remount_and_a_stale_one_loads_again (140ms)
+✓ Tests/query_lab.test.tsx › data_turns_stale_after_its_stale_time (58ms)
+✓ Tests/query_lab.test.tsx › a_retry_recovers_after_n_failures (62ms)
+✓ Tests/query_lab.test.tsx › a_retry_gives_up_after_its_last_attempt (70ms)
+✓ Tests/query_lab.test.tsx › polling_refetches_on_its_interval_until_turned_off (75ms)
+✓ Tests/query_lab.test.tsx › the_dependent_query_waits_for_its_user (52ms)
+✓ Tests/query_lab.test.tsx › pagination_keeps_the_previous_page_while_the_next_loads (52ms)
+✓ Tests/query_lab.test.tsx › the_infinite_query_loads_more_until_the_end (67ms)
+✓ Tests/query_lab.test.tsx › an_optimistic_add_rolls_back_when_the_server_refuses (71ms)
+✓ Tests/query_lab.test.tsx › an_optimistic_add_is_kept_when_the_server_accepts (66ms)
+✓ Tests/query_lab.test.tsx › invalidation_refetches_the_shown_details (60ms)
+✓ Tests/query_lab.test.tsx › a_hover_prefetches_so_the_press_shows_at_once (55ms)
+✓ Tests/query_lab.test.tsx › cancel_drops_a_running_load (52ms)
+✓ Tests/query_lab.test.tsx › the_inspector_lists_keys_and_removes_one (55ms)
+✓ Tests/query_lab.test.tsx › the_devtools_count_filter_and_sort_the_registry (79ms)
+✓ Tests/query_lab.test.tsx › the_devtools_list_mutations_and_the_bulk_actions_clear_them (100ms)
+✓ Tests/query_lab.test.tsx › the_http_card_fetches_through_the_seam_and_shows_failures (63ms)
+✓ 17 tests: 17 passed, 0 failed (5.9s)

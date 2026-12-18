@@ -1,0 +1,18 @@
+BREAK 30: tests/ai_chat.test.tsx :: on_a_phone_the_list_and_the_chat_take_turns
+source: src/showcase/ai_chat/view.tsx
+
+--- diff (applied, then restored)
+-       {width() >= SIDE_BY_SIDE ? (
++       {width() >= 0 ? (
+
+--- failing output
+✗ tests/ai_chat.test.tsx › on_a_phone_the_list_and_the_chat_take_turns (13ms)
+    expected 1 to be 0
+    at <anonymous> (tests/ai_chat.test.tsx:128:49)
+    on screen: "Chats", "New chat", "New chat", "No messages yet", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Rename", "Delete", "How can I help?", "Replies stream from a simulated model on the app clock.", "Write a Rust function", "Plan my weekend", "Show me markdown", "Trigger an error", "Swift (fast)"
+error 9 tests: 8 passed, 1 failed (6.3s)
+
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (6.3s)
+restored: true

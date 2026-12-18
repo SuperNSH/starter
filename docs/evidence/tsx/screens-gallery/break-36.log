@@ -1,0 +1,13 @@
+break 36: the Discard answer does not record its id
+test: tests/gallery_parts.test.tsx › the_alert_dialog_confirms_insists_dismisses_and_takes_text
+file: src/showcase/gallery/view/alerts.tsx
+diff:
+- { id: "discard", label: t("gallery.alerts.discard"), role: "destructive" },
++ { id: "discarx", label: t("gallery.alerts.discard"), role: "destructive" },
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_parts.test.tsx › the_alert_dialog_confirms_insists_dismisses_and_takes_text (5.2s)
+    `text:Answered discard` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Alerts and hover cards", "Alerts and hover cards", "ℹ", "Scheduled maintenance", "Maintenance starts Friday at 22:00 UTC.", "✓", "Transfer submitted", "It usually settles within one business day.", "!", "Storage almost full", "Free up space to keep syncing.", "✕", "Payment declined", "Unable to process your payment.", "Banners", "A desktop update installs after you restart.", "✕", "All 1,284 records finished importing.", "✕", "Your API key expires in 6 days.", "✕", "Live updates are disconnected.", "✕", "Alert dialog", "Discard draft…", "Request permission…", "Share options…", "Rename…", "Answered discarx", "Hover card timing", "Fast open (200 ms)", "Slow open (1000 ms)"]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

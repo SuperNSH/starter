@@ -1,0 +1,27 @@
+break 32: speech_transcribes_a_heard_phrase
+file: src/showcase/platform/speech.tsx
+planned: transcript ignores what was heard
+diff:
+- {heard() === "" ? t("platform.speech.transcript_empty") : heard()}
++ {t("platform.speech.transcript_empty")}
+restored: true
+named test failed: true
+--- nsh test tests/platform.test.tsx output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Bundled tests/platform_app.tsx (356563 B in 25.6 ms)
+✓ Tests/platform.test.tsx › locale_switch_re_renders_strings (41ms)
+✓ Tests/platform.test.tsx › clipboard_roundtrips_through_the_ui (8ms)
+✓ Bundled tests/platform_device_app.tsx (369518 B in 24.2 ms)
+✓ Tests/platform.test.tsx › device_page_renders_its_sections (34ms)
+✓ Tests/platform.test.tsx › picker_shows_the_picked_file_name (112ms)
+✗ tests/platform.test.tsx › speech_transcribes_a_heard_phrase (5.2s)
+    `text:hello nsh` showing never happened in 5000 ms; on screen: ["Safe area", "0 pt", "0 pt", "0 pt", "0 pt", "This box sits inside the insets the page pads.", "The page keeps its content inside every inset; a test pins them.", "Clipboard", "Copy the field, clear it, then paste it back.", "Copy", "Paste", "Picker", "Pick an image", "Nothing picked yet", "Picked files stay local; nothing uploads.", "Speech", "Dictation available", "Start dictation", "Nothing heard yet", "Reading text aloud is not exposed on NSH 0.8.0.", "Notifications", "Notifications unavailable here", "Ask permission", "Send a notification", "", "Shown by the system, outside the app.", "0 unread", "Mark all read", "Clear", "Nothing in the inbox yet.", "File dialogs", "System file dialogs exist on the desktops only.", "Language", "Labels and word values follow the language; the system's numbers and identifiers stay as reported.", "English", "中文", "Current: en", "LTR order", "First", "Second", "Third", "RTL direction", "First", "Second", "Third", "Window and menus", "Window commands and menus exist on the desktops only.", "System tab bar", "Selected: One", "Native on iOS and Android; other platforms show nothing here.", "Keyboard", "Keyboard height", "0 pt", "Type in the field: the page lifts above the keyboard.", "Dismiss keyboard"]
+✓ Tests/platform.test.tsx › notifications_report_a_platform_that_shows_none (9ms)
+✓ Tests/platform.test.tsx › keyboard_height_updates_the_page (7ms)
+error 7 tests: 6 passed, 1 failed (11.0s)

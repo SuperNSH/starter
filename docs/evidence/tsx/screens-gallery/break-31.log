@@ -1,0 +1,17 @@
+break 31: Refresh logs the saved line instead of the refreshed one
+test: tests/gallery_parts.test.tsx › the_toolbar_reports_every_control
+file: src/showcase/gallery/view/toolbar.tsx
+diff:
+- name="Refresh" onPress={did("gallery.toolbar.log.refreshed")}
++ name="Refresh" onPress={did("gallery.toolbar.log.saved")}
+result: FAILED as expected
+restored: true
+summary: error 20 tests: 18 passed, 2 failed (19.1s)
+---- named test output ----
+✗ tests/gallery_parts.test.tsx › the_toolbar_reports_every_control (5.1s)
+    `text:Refreshed · bold · font inter · market all · search “AAPL”` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Toolbar", "Toolbar", "New", "Save", "↺", "↻", "B", "I", "Inter", "▾", "All markets", "▾", "⟳", "Saved · bold · font inter · market all · search “AAPL”"]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

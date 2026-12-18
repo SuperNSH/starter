@@ -1,0 +1,7 @@
+test: the_nex_palette_keeps (cargo test --lib)
+break (themes/presets/nex.json):
+-      "primary": "#1f6feb",
++      "primary": "#2f81f7",
+result:
+test store::appearance::tests::the_nex_palette_keeps_its_text_readable_on_its_fills ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 335 filtered out; finished in 0.05s

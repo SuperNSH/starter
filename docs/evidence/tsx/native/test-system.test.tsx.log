@@ -1,0 +1,11 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.5s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.7s)
+✓ Bundled ext/starter-native/tests/system_app.tsx (310852 B in 38.2 ms)
+✓ Ext/starter-native/tests/system.test.tsx › the_live_reading_ticks_every_second_on_the_manual_clock (1.1s)
+✓ Ext/starter-native/tests/system.test.tsx › the_live_metrics_arrive_every_half_second_where_they_are_read (4.4s)
+✓ 2 tests: 2 passed, 0 failed (13.0s)

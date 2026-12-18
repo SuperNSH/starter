@@ -1,0 +1,13 @@
+break 68: the band never travels
+test: tests/gallery_units.test.tsx › the_band_travels_across_and_off_the_text
+file: src/showcase/gallery/view/shimmer.tsx
+diff:
+- const start = -bandWidth + progress * (width + bandWidth);
++ const start = 0;
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › the_band_travels_across_and_off_the_text (0ms)
+    expected 0 to be -48
+    at <anonymous> (tests/gallery_units.test.tsx:62:28)
+✓ Tests/gallery_units.test.tsx › steps_before_the_current_are_done (0ms)

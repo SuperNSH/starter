@@ -1,0 +1,445 @@
+error these dependencies are built for another nsh; this is nsh 0.10.0:
+        nsh-dev 0.10.1 requires nsh-core ^0.10.1
+      update them to a release for nsh 0.10 (in nsh.json and Cargo.toml)
+      or upgrade this nsh to that release (`nsh upgrade`): building 5 Rust crates failed
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/.nsh/rust/app-crates/starter-native)
+error[E0432]: unresolved imports `super::super::Bluetooth`, `super::super::Paired`
+ --> /Users/hmziq/nsh/starter/ext/starter-native/src/native/sys/bluetooth.rs:7:20
+  |
+7 | use super::super::{Bluetooth, Paired};
+  |                    ^^^^^^^^^  ^^^^^^ no `Paired` in `native`
+  |                    |
+  |                    no `Bluetooth` in `native`
+  |
+  = help: consider importing this struct through its public re-export instead:
+          crate::Bluetooth
+  = help: consider importing this struct through its public re-export instead:
+          crate::Paired
+
+error[E0432]: unresolved import `super::super::FocusAccess`
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/native/sys/focus.rs:10:5
+   |
+10 | use super::super::FocusAccess;
+   |     ^^^^^^^^^^^^^^-----------
+   |                   |
+   |                   no `FocusAccess` in `native`
+   |
+help: consider importing this enum through its public re-export instead
+   |
+10 - use super::super::FocusAccess;
+10 + use crate::FocusAccess;
+   |
+
+error[E0432]: unresolved imports `super::super::Battery`, `super::super::Reading`, `super::super::Value`, `super::super::Volume`, `super::super::Write`
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/native/sys/macos.rs:16:20
+   |
+16 | use super::super::{Battery, Reading, Value, Volume, Write};
+   |                    ^^^^^^^  ^^^^^^^  ^^^^^  ^^^^^^  ^^^^^ no `Write` in `native`
+   |                    |        |        |      |
+   |                    |        |        |      no `Volume` in `native`
+   |                    |        |        no `Value` in `native`
+   |                    |        no `Reading` in `native`
+   |                    no `Battery` in `native`
+   |
+   = help: consider importing one of these items instead:
+           crate::Battery
+           crate::SystemValue::Battery
+   = help: consider importing this struct through its public re-export instead:
+           crate::Reading
+   = help: consider importing this enum through its public re-export instead:
+           crate::native::sys::Value
+   = help: consider importing one of these items instead:
+           crate::SystemValue::Volume
+           crate::Volume
+           crate::system::Write::Volume
+   = help: consider importing one of these items instead:
+           crate::system::Write
+           std::fmt::Write
+           std::io::Write
+           std::net::Shutdown::Write
+           core::fmt::Write
+
+error[E0432]: unresolved import `crate::tint_json`
+ --> /Users/hmziq/nsh/starter/ext/starter-native/src/controls.rs:7:5
+  |
+7 | use crate::tint_json;
+  |     ^^^^^^^---------
+  |            |
+  |            no `tint_json` in the root
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/controls.rs:37:27
+   |
+37 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+27 | pub struct NativeButtonProps<Color> {
+   |                             +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/controls.rs:37:27
+   |
+37 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/controls.rs:76:27
+   |
+76 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+70 | pub struct NativeSwitchProps<Color> {
+   |                             +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/controls.rs:76:27
+   |
+76 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+   --> /Users/hmziq/nsh/starter/ext/starter-native/src/controls.rs:113:27
+    |
+113 |     pub tint: Prop<Option<Color>>,
+    |                           ^^^^^ not found in this scope
+    |
+help: you might be missing a type parameter
+    |
+106 | pub struct NativeSegmentedProps<Color> {
+    |                                +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+   --> /Users/hmziq/nsh/starter/ext/starter-native/src/controls.rs:113:27
+    |
+113 |     pub tint: Prop<Option<Color>>,
+    |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/json.rs:19:39
+   |
+19 | pub(crate) fn tint_json(color: Option<Color>) -> JsonValue {
+   |                                       ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+19 | pub(crate) fn tint_json<Color>(color: Option<Color>) -> JsonValue {
+   |                        +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/json.rs:27:53
+   |
+27 | pub(crate) fn color_json(rgb: &JsonValue) -> Option<Color> {
+   |                                                     ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+27 | pub(crate) fn color_json<Color>(rgb: &JsonValue) -> Option<Color> {
+   |                         +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/fields.rs:17:27
+   |
+17 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+10 | pub struct NativeTextFieldProps<Color> {
+   |                                +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/fields.rs:17:27
+   |
+17 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/fields.rs:57:27
+   |
+57 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+50 | pub struct NativeSearchFieldProps<Color> {
+   |                                  +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/fields.rs:57:27
+   |
+57 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/glass.rs:33:27
+   |
+33 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+24 | pub struct NativeGlassButtonProps<Color> {
+   |                                  +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/glass.rs:33:27
+   |
+33 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/pickers.rs:29:27
+   |
+29 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+20 | pub struct NativeDatePickerProps<Color> {
+   |                                 +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/pickers.rs:29:27
+   |
+29 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/pickers.rs:68:28
+   |
+68 |     pub value: Prop<Option<Color>>,
+   |                            ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+66 | pub struct NativeColorWellProps<Color> {
+   |                                +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/pickers.rs:68:28
+   |
+68 |     pub value: Prop<Option<Color>>,
+   |                            ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/pickers.rs:76:12
+   |
+76 |     Change(Color),
+   |            ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/selection.rs:91:27
+   |
+91 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+83 | pub struct NativePopupProps<Color> {
+   |                            +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/selection.rs:91:27
+   |
+91 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/values.rs:22:27
+   |
+22 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+11 | pub struct NativeSliderProps<Color> {
+   |                             +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/values.rs:22:27
+   |
+22 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/values.rs:67:27
+   |
+67 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+53 | pub struct NativeStepperProps<Color> {
+   |                              +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/values.rs:67:27
+   |
+67 |     pub tint: Prop<Option<Color>>,
+   |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `Color` in this scope
+   --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/values.rs:104:27
+    |
+104 |     pub tint: Prop<Option<Color>>,
+    |                           ^^^^^ not found in this scope
+    |
+help: you might be missing a type parameter
+    |
+ 99 | pub struct NativeProgressProps<Color> {
+    |                               +++++++
+
+error[E0425]: cannot find type `Color` in this scope
+   --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/values.rs:104:27
+    |
+104 |     pub tint: Prop<Option<Color>>,
+    |                           ^^^^^ not found in this scope
+
+error[E0425]: cannot find type `SystemValue` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/native/sys/mod.rs:78:30
+   |
+78 | pub(crate) fn why_not(value: SystemValue) -> &'static str {
+   |                              ^^^^^^^^^^^ not found in this scope
+   |
+help: consider importing this enum through its public re-export
+   |
+24 + use crate::SystemValue;
+   |
+
+error[E0425]: cannot find type `SystemValue` in this scope
+   --> /Users/hmziq/nsh/starter/ext/starter-native/src/native/sys/mod.rs:138:34
+    |
+138 | pub(crate) fn private_api(value: SystemValue) -> Option<&'static str> {
+    |                                  ^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this enum through its public re-export
+    |
+ 24 + use crate::SystemValue;
+    |
+
+error[E0433]: cannot find type `SystemValue` in this scope
+   --> /Users/hmziq/nsh/starter/ext/starter-native/src/native/sys/mod.rs:139:44
+    |
+139 |     (cfg!(target_os = "macos") && value == SystemValue::Brightness).then_some(
+    |                                            ^^^^^^^^^^^ use of undeclared type `SystemValue`
+    |
+help: consider importing this enum through its public re-export
+    |
+ 24 + use crate::SystemValue;
+    |
+
+error[E0603]: struct import `Sample` is private
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/lib.rs:34:55
+   |
+34 |     Battery, Bluetooth, FocusAccess, Paired, Reading, Sample, System, SystemValue, Volume,
+   |                                                       ^^^^^^ private struct import
+   |
+note: the struct import `Sample` is defined here...
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/system/mod.rs:12:24
+   |
+12 | use metrics::{Sampler, Sample};
+   |                        ^^^^^^
+note: ...and refers to the struct `Sample` which is defined here
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/system/metrics.rs:16:1
+   |
+16 | pub struct Sample {
+   | ^^^^^^^^^^^^^^^^^ you could import this directly
+
+warning: unused import: `SystemValue as Value`
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/native/sys/mod.rs:29:54
+   |
+29 | use crate::system::{Bluetooth, FocusAccess, Reading, SystemValue as Value, Write};
+   |                                                      ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0015]: cannot call non-const method `<str as ToOwned>::to_owned` in statics
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/crash.rs:47:53
+   |
+47 | static PHASE: Mutex<String> = Mutex::new("Starting".to_owned());
+   |                                                     ^^^^^^^^^^
+   |
+note: method `to_owned` is not const because trait `ToOwned` is not const
+  --> /Users/hmziq/.local/share/rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/alloc/src/borrow.rs:27:1
+   |
+27 | pub trait ToOwned {
+   | ^^^^^^^^^^^^^^^^^ this trait is not const
+...
+48 |     fn to_owned(&self) -> Self::Owned;
+   |     ---------------------------------- this method is not const
+   = help: const traits are not yet supported on stable Rust
+   = note: calls in statics are limited to constant functions, tuple structs and tuple variants
+   = note: consider wrapping this expression in `std::sync::LazyLock::new(|| ...)`
+
+error[E0277]: the `?` operator can only be used in a closure that returns `Result` or `Option` (or another type that implements `FromResidual`)
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/json.rs:28:42
+   |
+28 |     let channel = |at: usize| rgb.get(at)?.as_f64()?;
+   |                   -----------            ^ cannot use the `?` operator in a closure that returns `f64`
+   |                   |
+   |                   this function should return `Result` or `Option` to accept `?`
+
+error[E0277]: the `?` operator can only be used in a closure that returns `Result` or `Option` (or another type that implements `FromResidual`)
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/json.rs:28:52
+   |
+28 |     let channel = |at: usize| rgb.get(at)?.as_f64()?;
+   |                   -----------                      ^ cannot use the `?` operator in a closure that returns `f64`
+   |                   |
+   |                   this function should return `Result` or `Option` to accept `?`
+
+error[E0433]: cannot find type `Color` in this scope
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/json.rs:29:10
+   |
+29 |     Some(Color::rgba(
+   |          ^^^^^ use of undeclared type `Color`
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/json.rs:30:10
+   |
+30 |         (channel(0)? * 255.0).round() as u8,
+   |          ^^^^^^^^^^^ the `?` operator cannot be applied to type `f64`
+   |
+   = help: the nightly-only, unstable trait `Try` is not implemented for `f64`
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/json.rs:31:10
+   |
+31 |         (channel(1)? * 255.0).round() as u8,
+   |          ^^^^^^^^^^^ the `?` operator cannot be applied to type `f64`
+   |
+   = help: the nightly-only, unstable trait `Try` is not implemented for `f64`
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+  --> /Users/hmziq/nsh/starter/ext/starter-native/src/json.rs:32:10
+   |
+32 |         (channel(2)? * 255.0).round() as u8,
+   |          ^^^^^^^^^^^ the `?` operator cannot be applied to type `f64`
+   |
+   = help: the nightly-only, unstable trait `Try` is not implemented for `f64`
+
+error[E0521]: borrowed data escapes outside of closure
+   --> /Users/hmziq/nsh/starter/ext/starter-native/src/kit/fields.rs:104:32
+    |
+102 |         .on_native_event(move |event: &NativeEvent| {
+    |                                -----  - let's call the lifetime of this reference `'1`
+    |                                |
+    |                                `event` is only valid in the closure body
+103 |             if let Some(text) = event.data["text"].as_str() {
+104 |                 cx.emit(change(SharedString::from(text)));
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |                                |
+    |                                `event` escapes the closure body here
+    |                                argument requires that `'1` must outlive `'static`
+
+Some errors have detailed explanations: E0015, E0277, E0425, E0432, E0433, E0521, E0603.
+For more information about an error, try `rustc --explain E0015`.
+warning: `starter-native` (lib) generated 1 warning
+error: could not compile `starter-native` (lib) due to 43 previous errors; 1 warning emitted
+
+real	0m5.226s
+user	0m2.821s
+sys	0m0.948s

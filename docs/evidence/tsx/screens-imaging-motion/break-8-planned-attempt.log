@@ -1,0 +1,31 @@
+break 8
+test: a_route_flip_leaves_after_the_exit_and_enters
+file: tests/motion.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/motion/transitions.tsx
+- await motion.play(exit);
++ void exit;
+command: nsh test tests/motion.test.tsx --filter a_route_flip_leaves_after_the_exit_and_enters -v
+named test failed: NO
+code restored byte-for-byte: yes
+
+--- nsh output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.11s
+[2m2026-12-18T11:36:14.269685Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.99s
+✓ Built the headless runner of 6 crates (3.9s)
+✓ Bundled tests/motion_app.tsx (359153 B in 22.9 ms)
+✓ Tests/motion.test.tsx › a_route_flip_leaves_after_the_exit_and_enters (43ms)
+✓ 1 test: 1 passed, 0 failed (5.3s)

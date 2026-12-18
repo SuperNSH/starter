@@ -1,0 +1,37 @@
+break 58: the_catalog_offers_what_the_board_lacks
+file: src/showcase/system/catalog.ts
+planned: the board never contains a widget: the catalog offers all
+diff:
+- return board.widgets.some((placed) => placed.kind === kind);
++ return false;
+restored: true
+named test failed: true
+--- nsh test tests/system_logic.test.tsx output ---
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2.5s)
+✓ Tests/system_logic.test.tsx › levels_are_clamped_and_a_nan_is_refused (1ms)
+✓ Tests/system_logic.test.tsx › raising_the_volume_unmutes (0ms)
+✓ Tests/system_logic.test.tsx › the_battery_drains_and_charges_within_its_range (0ms)
+✓ Tests/system_logic.test.tsx › bluetooth_and_dnd_wait_for_the_go_ahead (0ms)
+✓ Tests/system_logic.test.tsx › low_power_is_unavailable_with_a_reason (0ms)
+✓ Tests/system_logic.test.tsx › the_history_stays_full_and_in_range (2ms)
+✓ Tests/system_logic.test.tsx › a_step_moves_the_window_by_one (0ms)
+✓ Tests/system_logic.test.tsx › runs_are_reproducible (0ms)
+✓ Tests/system_logic.test.tsx › a_live_history_fills_from_the_machines_samples (0ms)
+✓ Tests/system_logic.test.tsx › a_tick_without_a_sampler_simulates_one_sample (0ms)
+✓ Tests/system_logic.test.tsx › rates_switch_units_at_a_thousand (0ms)
+✗ tests/system_logic.test.tsx › the_catalog_offers_what_the_board_lacks (0ms)
+    expected ["Clock","Battery","Cpu","Memory","Network","Weather","Calendar"] to equal ["Network"]
+    at <anonymous> (tests/system_logic.test.tsx:106:26)
+✓ Tests/system_logic.test.tsx › moves_are_held_within_the_board (0ms)
+✓ Tests/system_logic.test.tsx › a_resize_sticks_and_a_round_trip_keeps_it (0ms)
+✓ Tests/system_logic.test.tsx › a_stored_duplicate_is_dropped (0ms)
+✓ Tests/system_logic.test.tsx › the_month_grid_starts_on_monday (0ms)
+✓ Tests/system_logic.test.tsx › the_weather_swings_over_the_day (0ms)
+✓ Tests/system_logic.test.tsx › the_time_of_day_wraps_at_midnight (0ms)
+✓ Tests/system_logic.test.tsx › the_hands_point_where_a_clock_does (0ms)
+error 19 tests: 18 passed, 1 failed (3.9s)

@@ -1,0 +1,18 @@
+audio-19: transport: window never follows the playhead
+file: src/showcase/audio/transport.ts
+test: tests/audio.test.tsx --filter "the_window_follows_the_playhead"
+result: FAILED as planned
+restored: true (IDENTICAL)
+
+change (before -> after):
+- function followView(t: Transport): Transport {
++ function followView(t: Transport): Transport {\n  return t;
+
+failing output:
+✗ tests/audio.test.tsx › the_window_follows_the_playhead (0ms)
+    expected 0 to be greater than 0
+    at <anonymous> (tests/audio.test.tsx:230:23)
+error 1 test: 0 passed, 1 failed (5.4s)
+
+run summary:
+(no summary)

@@ -1,0 +1,13 @@
+break 57: the vertical carousel has one slide
+test: tests/gallery_reading.test.tsx › the_carousels_go_down_and_loop_round
+file: src/showcase/gallery/view/tab_styles.tsx
+diff:
+- pages={verticalSlides}
++ pages={verticalSlides.slice(0, 1)}
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_reading.test.tsx › the_carousels_go_down_and_loop_round (69ms)
+    `id:carousel-vertical >> role:button[Next]` is disabled; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Tab styles and carousels", "Tab styles", "Underline", "Overview", "Activity", "Settings", "Selected: Overview", "Pill", "Overview", "Activity", "Settings", "Selected: Overview", "Outline", "Overview", "Activity", "Settings", "Selected: Overview", "Segmented", "Overview", "Activity", "Settings", "Selected: Overview", "Vertical carousel", "Vertical slide 1", "‹", "›", "Looping carousel", "Looping slide 1: Mountains", "Looping slide 2: Coast", "Looping slide 3: Desert", "‹", "›"]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

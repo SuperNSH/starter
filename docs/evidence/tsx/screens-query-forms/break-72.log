@@ -1,0 +1,20 @@
+Break 72: ages round
+Test: tests/query_lab_units.test.tsx › ages_read_in_whole_seconds
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/query_lab/parts.tsx
+- Math.floor((now - at) / 1000)
++ Math.round((now - at) / 1000)
+
+=== nsh output ===
+✓ Built 6 Rust crates (837ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.4s)
+✗ tests/query_lab_units.test.tsx › ages_read_in_whole_seconds (0ms)
+    expected "10 s ago" to be "9 s ago"
+    at <anonymous> (tests/query_lab_units.test.tsx:59:30)
+error 1 test: 0 passed, 1 failed (7.0s)

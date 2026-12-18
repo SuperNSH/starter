@@ -1,0 +1,75 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled App.tsx (1918022 B in 167.4 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › the_size_picker_switches_the_field (511ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › a_drag_on_the_empty_board_pans (120ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › the_zoom_buttons_step_the_zoom_and_reset_returns_home (253ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › culling_draws_only_the_visible_notes_and_fit_shows_them_all (894ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › fit_all_shows_every_note_of_the_largest_field (1.9s)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › a_tap_selects_a_note_into_the_editor_and_delete_removes_it (280ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › a_double_tap_and_the_button_add_notes (114ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › a_drag_on_a_note_moves_it_and_not_the_camera (330ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › keys_on_the_focused_board_zoom_and_pan (245ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › control_wheel_zooms_about_the_pointer_and_the_wheel_pans (91ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › a_press_on_the_minimap_moves_the_camera (90ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✓ Tests/infinite_canvas.test.tsx › next_cluster_frames_a_cluster_and_the_hud_toggles (238ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+✗ tests/infinite_canvas.test.tsx › select_mode_drags_out_a_box_that_selects_notes (5.1s)
+    `text:/^([2-9]|[1-9]\d+) notes selected$/` showing never happened in 5000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Infinite canvas", "1k", "5k", "20k", "33%", "Pan", "Select", "Random note", "Next cluster", "HUD", "5,000 notes · 95 visible", "LOD titles · zoom 33%", "frame 5", "center 0, 0", "Drag to pan · Ctrl or ⌘ + scroll to zoom · double-click to add · Shift-drag to select", "nsh-starter", "Infinite canvas", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+error 13 tests: 12 passed, 1 failed (15.6s)

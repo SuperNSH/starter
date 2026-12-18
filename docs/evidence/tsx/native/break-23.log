@@ -1,0 +1,35 @@
+break-23
+test: levels_are_clamped_and_refusals_carry_their_reason (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/native/sys/display.rs
+diff:
+- Ok(percent.clamp(0.0, 100.0) / 100.0)
++ Ok(percent / 100.0)
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.30s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test native::sys::display::tests::levels_are_clamped_and_refusals_carry_their_reason ... FAILED
+
+failures:
+
+---- native::sys::display::tests::levels_are_clamped_and_refusals_carry_their_reason stdout ----
+
+thread 'native::sys::display::tests::levels_are_clamped_and_refusals_carry_their_reason' (27686802) panicked at src/native/sys/display.rs:156:9:
+assertion `left == right` failed
+  left: Ok(1.4)
+ right: Ok(1.0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    native::sys::display::tests::levels_are_clamped_and_refusals_carry_their_reason
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

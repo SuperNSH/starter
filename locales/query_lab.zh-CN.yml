@@ -1,0 +1,3 @@
+query_lab.retries.log_failed: "第 %{n} 次尝试失败，用时 %{s} 秒"
+query_lab.retries.log_ok: "第 %{n} 次尝试成功，用时 %{s} 秒"
+query_lab.retries.result_ok: "第 %{n} 次尝试成功"

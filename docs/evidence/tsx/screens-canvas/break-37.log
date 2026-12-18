@@ -1,0 +1,14 @@
+break 37: Board.generate is not deterministic (seed from Math.random), so the same size gives different notes
+test: tests/infinite_canvas_model.test.tsx › a_size_gives_that_many_notes_the_same_every_time
+diff:
+- src/showcase/infinite_canvas/content.ts
+  - const rng = new Rng(SEED ^ BigInt(count));
+  + const rng = new Rng(BigInt(Math.floor(Math.random() * 1e9)));
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas_model.test.tsx › a_size_gives_that_many_notes_the_same_every_time (195ms)
+    expected {"x":2556.991970539093,"y":-3349.4281232357025,"w":169.9745545387268,"h":137.96650314331055,"tint":0,"title":"Quiet harbor","body":"Ship behind a flag first"} to equal {"x":-841.3713431358337,"y":-2462.6723206043243,"w":140.17451000213623,"h":103.8634843826294,"tint":1,"title":"Rough review","body":"Blocked on the API contract"}
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:121:32)
+
+error 27 tests: 26 passed, 1 failed (6.1s)

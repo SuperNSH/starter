@@ -1,0 +1,2 @@
+tests/settings.test.tsx(249,36): error TS2559: Type '{ params: { support: string; current: string; }; }' has no properties in common with type 'OpenOptions'.
+tests/settings.test.tsx(255,48): error TS2559: Type '{ params: { support: string; current: string; }; }' has no properties in common with type 'OpenOptions'.

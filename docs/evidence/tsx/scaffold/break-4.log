@@ -1,0 +1,26 @@
+break 4: STARTUP without storeTelemetry.restore (the telemetry gate stays off at launch)
+test: telemetry reads the config right after the config loads (tests/app.test.tsx)
+diff:
+--- a/src/app/startup.tsx
++++ b/src/app/startup.tsx
+-  storeTelemetry.restore,
+
+nsh test tests/app.test.tsx exit=1
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Tests/app.test.tsx › a link names its route (0ms)
+✓ Tests/app.test.tsx › an item link carries its id and sits on its list (0ms)
+✓ Tests/app.test.tsx › every key is its route's name in snake case (0ms)
+✓ Tests/app.test.tsx › every listed screen opens from its link (0ms)
+✓ Tests/app.test.tsx › every path parses back into its route (0ms)
+✓ Tests/app.test.tsx › a pushed screen has its own record (0ms)
+✗ tests/app.test.tsx › telemetry reads the config right after the config loads (0ms)
+    expected -1 to be greater than -1
+    at <anonymous> (tests/app.test.tsx:100:14)
+error 7 tests: 6 passed, 1 failed (5.9s)
+restored byte-identical: true

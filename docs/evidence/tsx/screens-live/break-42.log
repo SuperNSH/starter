@@ -1,0 +1,19 @@
+BREAK 42: tests/ai_chat_logic.test.tsx :: seven_hashes_or_no_space_is_not_a_heading
+source: src/showcase/ai_chat/markdown.ts
+
+--- diff (applied, then restored)
+-   return rest.startsWith(" ") ? { level, rest: rest.slice(1) } : null;
++   return { level, rest: rest.replace(/^ /, "") };
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › seven_hashes_or_no_space_is_not_a_heading (0ms)
+    expected {"kind":"heading","level":1,"spans":[{"text":"tag","style":{"bold":false,"italic":false,"code":false}}]} to match object {"kind":"paragraph"}
+    at <anonymous> (tests/ai_chat_logic.test.tsx:89:28)
+✓ Tests/ai_chat_logic.test.tsx › titles_come_from_the_first_line_cut_at_a_word (0ms)
+✓ Tests/ai_chat_logic.test.tsx › clock_time_reads_hours_and_minutes (0ms)
+error 14 tests: 13 passed, 1 failed (5.6s)
+
+
+--- run summary
+error 14 tests: 13 passed, 1 failed (5.6s)
+restored: true

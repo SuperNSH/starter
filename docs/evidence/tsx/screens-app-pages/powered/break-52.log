@@ -1,0 +1,18 @@
+# break 52 (powered): ageProblem: 121 years accepted
+file: src/showcase/errors/surfaces.tsx
+change: "years >= 1 && years <= 120" -> "years >= 1 && years <= 121"
+named test: pure: ages are whole years in range
+named test failed: true
+restored: RESTORED
+
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✗ tests/errors.test.tsx › pure: ages are whole years in range (0ms)
+    expected null not to be null
+    at <anonymous> (tests/errors.test.tsx:229:33)
+error 1 test: 0 passed, 1 failed (5.1s)

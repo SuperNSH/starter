@@ -1,0 +1,14 @@
+BREAK src/ui/Segmented.tsx: selected={on()} -> selected={false}
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/ui_appearance_app.tsx (341858 B in 18.6 ms)
+✗ tests/ui_appearance.test.tsx › a_segmented_control_selects_the_option_its_test_id_names (31ms)
+    expected false to be true
+    at <anonymous> (tests/ui_appearance.test.tsx:70:72)
+    on screen: "Auto", "Light", "Dark", "Classic", "Glass", "scheme auto", "style classic", "tint on", "Comfortable", "Compact", "pane compact", "Hex", "blank "
+error 1 test: 0 passed, 1 failed (5.4s)

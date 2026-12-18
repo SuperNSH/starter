@@ -1,0 +1,83 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.6s)
+warn the app calls `host.call` or `host.post` and nsh.json declares no `capabilities.host`: every call is refused (list the host's functions it calls, prefixes ending in `*`, or `true`)
+✓ Bundled tests/settings_app.tsx (1991302 B in 177.2 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for Ada
+config saved (app.config) for Ada
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for Ada
+✓ Tests/settings.test.tsx › the_name_saves_and_the_language_switches (350ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/settings.test.tsx › the_appearance_survives_a_relaunch (81ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/settings.test.tsx › a_palette_is_picked_saved_and_restored (82ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › the_nex_palette_is_picked_and_becomes_the_ground (46ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › the_interface_style_is_chosen_saved_and_restored (79ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › the_interface_style_undoes_and_redoes (45ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › telemetry_consent_starts_off_and_saves_each_choice (41ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for Bo
+✓ Tests/settings.test.tsx › the_old_telemetry_switch_migrates_to_local (36ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › appearance_and_palette_changes_undo_and_redo (62ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+task 2 Update check started
+task 2 Update check done
+task 7 Update check started
+task 7 Update check done
+task 10 Update download started
+task 10 Update download done
+task 13 Update install started
+task 13 Update install done
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+task 2 Update check started
+task 2 Update check done
+✓ Tests/settings.test.tsx › the_updates_card_walks_every_phase (115ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+task 1 Update check started
+task 1 Update check done
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/settings.test.tsx › a_configured_feed_is_checked_at_launch_once_a_day (73ms)
+✓ 11 tests: 11 passed, 0 failed (7.0s)

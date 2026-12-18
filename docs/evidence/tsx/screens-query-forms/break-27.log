@@ -1,0 +1,22 @@
+Break 27: ALT (planned removal of "ada" did not fail: the test types "grace"): usernameTaken always false
+Test: tests/forms.test.tsx › a_taken_username_reports_after_the_check
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/forms/rules.ts
+- return TAKEN_USERNAMES.includes(name.trim().toLowerCase());
++ return false;
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.7s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.1s)
+✓ Bundled tests/forms_app.tsx (492165 B in 47.8 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/forms.test.tsx › a_taken_username_reports_after_the_check (5.1s)
+    `text:That username is taken` showing never happened in 5000 ms; on screen: ["Sign up", "Account", "Email", "Password", "Confirm password", "Username", "Available", "Phone", "Referral code", "Profile", "Birth date", "Pick a date", "▾", "Meeting time", "00", ":", "00", "Region", "Pick a region", "▾", "Interests", "Plan", "Free", "Pro", "Team", "Age", "21 years", "Preferences", "Send me the newsletter", "Favorite color", "Daily budget", "Verify", "Verification code", "Short bio", "\u{200b}A few words about you", "I accept the terms", "Create account", "App settings"]
+error 1 test: 0 passed, 1 failed (9.8s)

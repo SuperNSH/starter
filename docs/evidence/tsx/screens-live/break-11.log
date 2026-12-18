@@ -1,0 +1,18 @@
+BREAK 11: tests/multiuser_units.test.tsx :: the_hit_test_takes_the_topmost_and_skips_an_ellipse_corner
+source: src/showcase/multiuser/board_logic.ts
+
+--- diff (applied, then restored)
+-   for (let k = items.length - 1; k >= 0; k--) {
++   for (let k = 0; k < items.length; k++) {
+
+--- failing output
+✗ tests/multiuser_units.test.tsx › the_hit_test_takes_the_topmost_and_skips_an_ellipse_corner (0ms)
+    expected {"clock":3,"peer":0,"site":4233098990} to equal {"clock":4,"peer":0,"site":4233098990}
+    at <anonymous> (tests/multiuser_units.test.tsx:120:42)
+✓ Tests/multiuser_units.test.tsx › the_backoff_doubles_up_to_its_cap (0ms)
+error 12 tests: 11 passed, 1 failed (5.4s)
+
+
+--- run summary
+error 12 tests: 11 passed, 1 failed (5.4s)
+restored: true

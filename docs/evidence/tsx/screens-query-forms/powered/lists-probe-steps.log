@@ -1,0 +1,23 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/lists_app.tsx (353418 B in 20.9 ms)
+PROBE start 280 253 28
+PROBE step 0 max 300 min 273 n 28 has226 false
+PROBE step 1 max 299 min 271 n 29 has226 false
+PROBE step 2 max 296 min 268 n 29 has226 false
+PROBE step 3 max 292 min 264 n 29 has226 false
+PROBE step 4 max 289 min 261 n 29 has226 false
+PROBE step 5 max 286 min 258 n 29 has226 false
+PROBE step 6 max 283 min 255 n 29 has226 false
+PROBE step 7 max 279 min 251 n 29 has226 false
+PROBE step 8 max 276 min 248 n 29 has226 false
+PROBE step 9 max 273 min 245 n 29 has226 false
+PROBE step 10 max 270 min 242 n 29 has226 false
+PROBE step 11 max 262 min 234 n 29 has226 false
+✓ Tests/lists_probe.test.tsx › probe_older (50ms)
+✓ 1 test: 1 passed, 0 failed (5.5s)

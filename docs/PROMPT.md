@@ -16,6 +16,26 @@ Read `gpui-starter` before designing anything, at `~/ps/torii/gpui-starter`. Its
 
 The source layout named above (`app`, `shell`, `features`, `ui`, `services`, `state`, `platform`, `foundation`) was replaced on 2026-11-25 by the one in `AGENTS.md`: `pages`, `showcase`, `shell`, `store`, `services`, `ui`, `native`. The areas below keep their meaning; `AGENTS.md` says which files each owns now. Everything else in this brief stands.
 
+## TSX and NSHM (amended 2026-12-18)
+
+The user moved the app to TSX on NSH 0.10. Where this section disagrees with the sections below, this section wins.
+
+- **The app is TSX.** `App.tsx` and `src/` hold the shell and every screen, on nsh 0.10. Rust stays only in NSHMs (NSH modules) under `ext/`: crates with `#[native_module]` that export components, modules and classes, which TSX imports with types generated from the Rust. They are added with `nsh add --path ext/<name>`.
+  - `ext/starter-native` holds the AppKit and UIKit views, the system readers and the crash hook.
+  - `ext/starter-media` holds the DSP, codecs, synth and image kernels.
+  - Sibling NSHMs (secure storage, microphone, auth, query, form) come from `../<repo>` by path.
+- **The Rust UI is frozen** in `legacy/rust-ui/` on nsh 0.9 as the reference spec. It builds and tests on its own (`PATH=$HOME/.nsh/bin:$PATH`) and is in no gate of the root app.
+- **The gate:**
+  - `nsh check`;
+  - `nsh build` with every warning fixed;
+  - `nsh test`;
+  - the TSX architecture rules (`just rules`);
+  - for each `ext/` crate, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test`.
+- **Never invent an API.** Look it up in the generated `.nsh/types` and the nsh 0.10 crate sources.
+- **nsh-query and nsh-form** are used through their TypeScript packages.
+- **Tests and evidence rules are unchanged.** The Rust headless tests in `legacy/rust-ui/tests` are ported to TSX `nsh test` suites with the same behaviour, and each is seen failing once.
+- **Nex is reference only.** The Nex app (github.com/huacnlee/nex) is the visual reference for the glass and appearance work. It has no licence, so its code is never copied, and the Rex theme palettes it bundles are not used.
+
 ## Architecture
 
 - A Rust app (`nsh init . --template rust`, `"rust"` and `"root"` in `nsh.json`) is the shell and most features, since the official guidance prefers Rust for an app shipped in its binary.

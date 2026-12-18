@@ -1,0 +1,14 @@
+break 47: expected failing test: body_and_text_clamp_their_lines (tests/ui_requests.test.tsx)
+file: src/ui/Text.tsx line 12
+diff:
+- return count === undefined ? {} : { numberOfLines: count };
++ return {};
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_requests.test.tsx › body_and_text_clamp_their_lines (29ms)
+    expected 80 to be less than 80
+    at <anonymous> (tests/ui_requests.test.tsx:15:39)
+    on screen: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.", "Open sheet", "Rows", "rows focused 0", "count 0"
+summary:
+error 4 tests: 3 passed, 1 failed (6.2s)

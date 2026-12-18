@@ -1,0 +1,35 @@
+break-6
+test: writes_lists_and_deletes_reports (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/crash.rs
+diff:
+- std::fs::remove_file(reports_dir(data_dir).join(format!("{id}.json")))
++ { let _ = reports_dir(data_dir); Ok(()) }
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.57s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test crash::tests::writes_lists_and_deletes_reports ... FAILED
+
+failures:
+
+---- crash::tests::writes_lists_and_deletes_reports stdout ----
+
+thread 'crash::tests::writes_lists_and_deletes_reports' (27636470) panicked at src/crash.rs:311:9:
+assertion `left == right` failed
+  left: 2
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    crash::tests::writes_lists_and_deletes_reports
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

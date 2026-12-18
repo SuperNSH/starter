@@ -1,0 +1,24 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.57s
+[2m2026-12-18T11:19:39.486397Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.7s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.32s
+✓ Built the headless runner of 6 crates (4.7s)
+✓ Bundled App.tsx (1910202 B in 196.2 ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ info js config saved (app.config) for (unnamed)
+ info js COUNT 123
+ info js MATCH ["Motion","Springs, tweens, layout animations and native gestures","Reduced motion","The calm path swaps springs for instant states and keeps every end state","Calm motion on this page","reduce_motion()","Motions on both sides of the flip","motion().entering / play","The pan is native; the drop lands in the data and springs home"]
+ info js FIRST ["Motion","Springs, tweens, layout animations and native gestures","Reduced motion","The calm path swaps springs for instant states and keeps every end state"]
+✓ Tests/motion_diag.test.tsx › diag motion open (328ms)
+✓ 1 test: 1 passed, 0 failed (6.4s)

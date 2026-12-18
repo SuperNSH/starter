@@ -1,0 +1,25 @@
+break 31
+test: a_collapsed_palette_is_its_title_bar
+file: tests/floating.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/floating/state.ts
+- h: p.collapsed ? TITLE_BAR : TITLE_BAR + body.h
++ h: TITLE_BAR + body.h
+command: nsh test tests/floating.test.tsx --filter a_collapsed_palette_is_its_title_bar -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.91s
+[2m2026-12-18T11:44:28.798755Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.97s
+✓ Built the headless runner of 6 crates (4.1s)
+✗ tests/floating.test.tsx › a_collapsed_palette_is_its_title_bar (0ms)
+    expected 168 to be 36
+    at <anonymous> (tests/floating.test.tsx:175:52)
+error 1 test: 0 passed, 1 failed (5.4s)

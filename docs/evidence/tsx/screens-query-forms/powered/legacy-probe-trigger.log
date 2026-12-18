@@ -1,0 +1,27 @@
+   Compiling nsh-starter v1.1.0 (/private/tmp/claude-501/s/326086890418/scratchpad/legacy-copy)
+  |
+
+warning: `nsh-starter` (bin "nsh-starter") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.38s
+     Running tests/lists.rs (/Users/hmziq/nsh/starter/legacy/rust-ui/target/debug/build/nsh-starter/54e34e944dd85ff1/out/lists-54e34e944dd85ff1)
+
+running 1 test
+PROBE d=100 min=Some(254) max=Some(291) n=38 226=false
+PROBE d=200 min=Some(252) max=Some(289) n=38 226=false
+PROBE d=300 min=Some(251) max=Some(288) n=38 226=false
+PROBE d=400 min=Some(249) max=Some(286) n=38 226=false
+PROBE d=500 min=Some(247) max=Some(284) n=38 226=false
+PROBE d=600 min=Some(246) max=Some(283) n=38 226=false
+PROBE d=700 min=Some(244) max=Some(281) n=38 226=false
+PROBE d=800 min=Some(242) max=Some(280) n=39 226=false
+PROBE d=900 min=Some(241) max=Some(280) n=39 226=false
+PROBE d=1000 min=Some(236) max=Some(274) n=39 226=false
+PROBE d=1100 min=Some(234) max=Some(274) n=39 226=false
+PROBE d=1200 min=Some(232) max=Some(274) n=39 226=false
+PROBE d=1300 min=Some(231) max=Some(274) n=39 226=false
+PROBE d=1400 min=Some(229) max=Some(268) n=39 226=false
+PROBE d=1500 min=Some(228) max=Some(268) n=39 226=false
+PROBE d=1600 min=Some(226) max=Some(268) n=39 226=true
+test probe_trigger ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.08s

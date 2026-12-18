@@ -1,0 +1,20 @@
+BREAK 39: tests/ai_chat_logic.test.tsx :: fenced_code_keeps_its_lines_and_language
+source: src/showcase/ai_chat/markdown.ts
+
+--- diff (applied, then restored)
+-       blocks.push({ kind: "code", lang, code: code.join("\n"), closed });
++       blocks.push({ kind: "code", lang: "", code: code.join("\n"), closed });
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › fenced_code_keeps_its_lines_and_language (0ms)
+    expected {"kind":"code","lang":"","code":"fn a() {\n    *b\n}","closed":true} to equal {"kind":"code","lang":"rust","code":"fn a() {\n    *b\n}","closed":true}
+    at <anonymous> (tests/ai_chat_logic.test.tsx:73:21)
+✓ Tests/ai_chat_logic.test.tsx › an_open_fence_is_a_code_block_still_arriving (0ms)
+✓ Tests/ai_chat_logic.test.tsx › a_preview_is_the_first_block_without_markers (0ms)
+✓ Tests/ai_chat_logic.test.tsx › seven_hashes_or_no_space_is_not_a_heading (0ms)
+✓ Tests/ai_chat_logic.test.tsx › titles_come_from_the_first_line_cut_at_a_word (0ms)
+✓ Tests/ai_chat_logic.test.tsx › clock_time_reads_hours_and_minutes (0ms)
+
+--- run summary
+error 14 tests: 13 passed, 1 failed (5.6s)
+restored: true

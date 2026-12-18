@@ -1,0 +1,21 @@
+Break 66: items start at 0
+Test: tests/query_lab_units.test.tsx › pages_number_their_items_in_order
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/query_lab/api.ts
+- (page - 1) * perPage + i + 1
++ (page - 1) * perPage + i
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.7s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.3s)
+✗ tests/query_lab_units.test.tsx › pages_number_their_items_in_order (1ms)
+    expected "Row 0" to be "Row 1"
+    at <anonymous> (tests/query_lab_units.test.tsx:21:30)
+error 1 test: 0 passed, 1 failed (5.0s)

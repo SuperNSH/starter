@@ -1,0 +1,17 @@
+break 61: LARGE_LINES is 9999
+test: tests/gallery_units.test.tsx › the_large_text_has_its_lines
+file: src/showcase/gallery/view/code_editor.tsx
+diff:
+- export const LARGE_LINES = 10000;
++ export const LARGE_LINES = 9999;
+result: FAILED as expected
+restored: true
+summary: error 16 tests: 15 passed, 1 failed (4.8s)
+---- named test output ----
+✗ tests/gallery_units.test.tsx › the_large_text_has_its_lines (1ms)
+    expected 9999 to be 10000
+    at <anonymous> (tests/gallery_units.test.tsx:28:42)
+✓ Tests/gallery_units.test.tsx › go_to_line_takes_a_line_of_the_text_only (0ms)
+✓ Tests/gallery_units.test.tsx › rows_group_the_loaded_matches_under_their_industries (0ms)
+✓ Tests/gallery_units.test.tsx › a_day_rises_when_it_closes_at_or_above_its_open (0ms)
+✓ Tests/gallery_units.test.tsx › every_match_is_marked_ignoring_case (0ms)

@@ -1,0 +1,23 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.5s)
+✓ Tests/ui.test.tsx › every_custom_token_is_declared (1ms)
+✓ Tests/ui.test.tsx › the_ground_is_opaque_without_glass_or_without_a_window_material (0ms)
+✓ Tests/ui.test.tsx › the_ground_takes_the_system_material_of_each_desktop (0ms)
+✓ Tests/ui.test.tsx › overlays_frost_where_something_blurs_behind_them (0ms)
+✓ Tests/ui.test.tsx › the_window_material_follows_the_style_and_windows_only_moves_its_backdrop (0ms)
+✓ Bundled tests/ui_app.tsx (317930 B in 23.6 ms)
+✓ Tests/ui.test.tsx › the_shell_root_paints_the_ground_of_its_style (63ms)
+✓ Tests/ui.test.tsx › on_macos_26_the_ground_is_liquid_glass (8ms)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/ui.test.tsx › a_toast_shows_its_message_and_leaves_after_its_timeout (37ms)
+warn a signal was written in a component body: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/ui.test.tsx › a_toast_action_runs_and_dismisses_the_toast (9ms)
+✓ Tests/ui.test.tsx › a_button_shows_its_label_and_a_disabled_one_takes_no_presses (8ms)
+✓ Tests/ui.test.tsx › a_dialog_card_shows_while_open_and_escape_cancels_it (9ms)
+✓ Tests/ui.test.tsx › a_sheet_closes_from_its_back_button (10ms)
+✓ Tests/ui.test.tsx › a_dropdown_menu_opens_and_its_entry_is_chosen (10ms)
+✓ 13 tests: 13 passed, 0 failed (5.3s)

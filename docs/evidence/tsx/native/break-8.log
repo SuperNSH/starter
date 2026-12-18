@@ -1,0 +1,41 @@
+break-8
+test: every_export_has_a_doc_comment (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/command_bar/mod.rs
+diff:
+(transform: remove the doc comment of CommandBar)
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+warning: missing documentation for a struct
+  --> src/command_bar/mod.rs:49:1
+   |
+49 | #[component]
+   | ^^^^^^^^^^^^
+   |
+   = note: requested on the command line with `-W missing-docs`
+   = note: this warning originates in the attribute macro `component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `starter-native` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.07s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test tests::every_export_has_a_doc_comment ... FAILED
+
+failures:
+
+---- tests::every_export_has_a_doc_comment stdout ----
+
+thread 'tests::every_export_has_a_doc_comment' (27642526) panicked at src/lib.rs:98:9:
+undocumented: ["CommandBar"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::every_export_has_a_doc_comment
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

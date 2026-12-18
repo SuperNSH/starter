@@ -1,0 +1,21 @@
+✓ Built 5 Rust crates (1.7s, 20 warnings: -v shows them)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+✓ Built the headless runner of 5 crates (2.0s, 20 warnings: -v shows them)
+✓ Bundled App.tsx (504366 B in 40.2 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/smoke/app.test.tsx › the root mounts (60ms)
+    expected ["Home","Every page of the boilerplate."] to contain "Everything the boilerplate demonstrates, one page each."
+    at <anonymous> (tests/smoke/app.test.tsx:6:23)
+    on screen: "Home", "Every page of the boilerplate."
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/smoke/app.test.tsx › the shell navigates from Home (6ms)
+    no pressable view matches `id:page-settings`; on screen: ["Home", "Every page of the boilerplate."]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/smoke/app.test.tsx › back on Home asks before exiting, on Android (7ms)
+    no pressable view matches `id:page-settings`; on screen: ["Home", "Every page of the boilerplate.", "Home", "Forms", "Data", "Motion", "Items"]
+error 3 tests: 0 passed, 3 failed (3.4s)
+
+real	0m5.300s
+user	0m1.178s
+sys	0m2.899s

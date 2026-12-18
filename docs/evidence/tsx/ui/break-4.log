@@ -1,0 +1,14 @@
+break 4: expected failing test: overlays_frost_where_something_blurs_behind_them (tests/ui.test.tsx)
+file: src/ui/Glass.tsx line 96
+diff:
+- radius: 28
++ radius: 20
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › overlays_frost_where_something_blurs_behind_them (0ms)
+    expected {"radius":20,"saturate":1.7} to equal {"radius":28,"saturate":1.7}
+    at <anonymous> (tests/ui.test.tsx:80:23)
+summary:
+error 13 tests: 12 passed, 1 failed (6.2s)

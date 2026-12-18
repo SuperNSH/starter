@@ -1,0 +1,14 @@
+break 48: expected failing test: a_button_takes_an_accessor_label_and_keeps_its_label_style (tests/ui_requests.test.tsx)
+file: src/ui/Button.tsx line 105
+diff:
+- typeof own.children === "number" || typeof own.children === "function" ?
++ typeof own.children === "number" ?
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_requests.test.tsx › a_button_takes_an_accessor_label_and_keeps_its_label_style (4ms)
+    expected 400 to be 500
+    at <anonymous> (tests/ui_requests.test.tsx:21:52)
+    on screen: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.", "Open sheet", "Rows", "rows focused 0", "count 0"
+summary:
+error 4 tests: 3 passed, 1 failed (5.7s)

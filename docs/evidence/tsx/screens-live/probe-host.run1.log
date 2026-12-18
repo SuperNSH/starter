@@ -1,0 +1,22 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+warn the app calls `host.call` or `host.post` and nsh.json declares no `capabilities.host`: every call is refused (list the host's functions it calls, prefixes ending in `*`, or `true`)
+✓ Bundled tests/probe_host_app.tsx (310483 B in 15.0 ms)
+✓ Tests/probe_host.test.tsx › A nsh host.call member (24ms)
+warn nsh/host: `relay` is not granted: add it to capabilities.host in nsh.json
+✗ tests/probe_host.test.tsx › B nsh/host member (5.0s)
+    `text:relay-ok` showing never happened in 5000 ms; on screen: ["error nsh/host: `relay` is not granted: add it to capabilities.host in nsh.json"]
+warn nsh/host: `relay` is not granted: add it to capabilities.host in nsh.json
+✗ tests/probe_host.test.tsx › C nsh/host call export (5.0s)
+    `text:relay-ok` showing never happened in 5000 ms; on screen: ["error nsh/host: `relay` is not granted: add it to capabilities.host in nsh.json"]
+error bundle failed: Error: not a function
+          at <anonymous> (probe_host_app.tsx:6:4)
+✗ tests/probe_host.test.tsx › D nsh host object (4ms)
+    the app threw: Error: not a function
+        at <anonymous> (probe_host_app.tsx:6:4)
+error 4 tests: 1 passed, 3 failed (15.6s)

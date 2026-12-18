@@ -1,0 +1,12 @@
+break 26: expected failing test: an_accordion_opens_the_pressed_item_and_closes_the_other (tests/ui_controls.test.tsx)
+file: src/ui/Collapse.tsx line 51
+diff:
+- own.value.set(e.value)
++ own.value.set(["q1"])
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_controls.test.tsx › an_accordion_opens_the_pressed_item_and_closes_the_other (5.0s)
+    `text:Answer two` showing never happened in 5000 ms; on screen: ["Wi-Fi", "wifi on", "✓", "Accept terms", "Select all", "Pick three", "Pick one", "0", "free", "pro", "20", "One", "Two", "Bold", "mirror ", "Choose", "▾", "none", "−", "+", "none", "‹", "1", "2", "3", "…", "12", "›", "page 1", "▸", "src", "·", "a.ts", "·", "b.ts", "file src/a.ts", "Slide one", "Slide two", "‹", "›", "First", "▾", "Answer one", "Second", "▾", "More", "Example", "Edit", "snap off", "Saved", "Home"]
+summary:
+error 17 tests: 16 passed, 1 failed (10.6s)

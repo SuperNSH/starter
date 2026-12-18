@@ -1,0 +1,43 @@
+break-13: page boundary removed: a panic propagates
+file: tests/shell.test.tsx
+test filter: a_panicking
+--- src/shell/PageBoundary.tsx
+-     <ErrorBoundary fallback={(error, reset) => <PageFailed error={error} reset={reset} />}>
+-       {props.children}
+-     </ErrorBoundary>
++     <View>{props.children}</View>
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✓ Bundled tests/fixtures/shell/guarded.tsx (313538 B in 18.5 ms)
+error bundle failed: Error: the page read a missing field
+          at Content (guarded.tsx:8:32)
+          at component (native)
+          at get children (guarded.tsx:18:11)
+          at <anonymous> (../../../src/shell/PageBoundary.tsx:9:12)
+          at <anonymous> (native)
+          at insert (native)
+          at <anonymous> (../../../src/shell/PageBoundary.tsx:9:5)
+          at PageBoundary (../../../src/shell/PageBoundary.tsx:9:33)
+          at component (native)
+          at <anonymous> (guarded.tsx:14:5)
+✗ tests/shell.test.tsx › a_panicking_page_shows_the_boundary_and_tries_again (26ms)
+    the app threw: Error: the page read a missing field
+        at Content (guarded.tsx:8:32)
+        at component (native)
+        at get children (guarded.tsx:18:11)
+        at <anonymous> (../../../src/shell/PageBoundary.tsx:9:12)
+        at <anonymous> (native)
+        at insert (native)
+        at <anonymous> (../../../src/shell/PageBoundary.tsx:9:5)
+        at PageBoundary (../../../src/shell/PageBoundary.tsx:9:33)
+        at component (native)
+        at <anonymous> (guarded.tsx:14:5)
+error 1 test: 0 passed, 1 failed (5.8s)

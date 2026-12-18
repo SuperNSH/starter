@@ -1,0 +1,22 @@
+break 61: the light vector is negated
+test: tests/shaders_model.test.tsx › faces_toward_the_light_are_brighter
+diff:
+- src/showcase/shaders/render.ts
+  - -forward[0] + 0.6 * up[0]
+  + forward[0] + 0.6 * up[0]
+- src/showcase/shaders/render.ts
+  - -forward[1] + 0.6 * up[1]
+  + forward[1] + 0.6 * up[1]
+- src/showcase/shaders/render.ts
+  - -forward[2] + 0.6 * up[2]
+  + forward[2] + 0.6 * up[2]
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › faces_toward_the_light_are_brighter (0ms)
+    expected false to be true
+    at <anonymous> (tests/shaders_model.test.tsx:116:29)
+error 12 tests: 11 passed, 1 failed (6.5s)
+
+
+error 12 tests: 11 passed, 1 failed (6.5s)

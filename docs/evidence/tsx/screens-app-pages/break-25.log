@@ -1,0 +1,28 @@
+# break 25: progress
+test file: tests/tutorial.test.tsx
+planned break: nextProgress never ends
+named test failed: true
+restored original: true
+
+## diff
+--- src/showcase/tutorial/tour.ts (original)
++++ src/showcase/tutorial/tour.ts (break 25)
+- return isLast(p) ? null : { at: p.at + 1, total: p.total };
++ return { at: p.at + 1, total: p.total };
+
+## output (failing lines)
+✗ tests/tutorial.test.tsx › the_last_step_scrolls_its_target_into_view_and_finishes (46ms)
+    the app threw: Error: cannot read property 'title' of undefined
+        at go (src/showcase/tutorial/state.ts:56:41)
+        at next (src/showcase/tutorial/state.ts:37:11)
+✗ tests/tutorial.test.tsx › every_step_spotlights_its_own_target (62ms)
+    the app threw: Error: cannot read property 'title' of undefined
+        at go (src/showcase/tutorial/state.ts:56:41)
+        at next (src/showcase/tutorial/state.ts:37:11)
+✗ tests/tutorial.test.tsx › pure: progress saturates and ends after the last (0ms)
+    expected {"at":2,"total":2} to be null
+    at <anonymous> (tests/tutorial.test.tsx:155:30)
+✓ Tests/tutorial.test.tsx › pure: every step names a target (0ms)
+
+## summary
+error 15 tests: 12 passed, 3 failed (1m 22s)

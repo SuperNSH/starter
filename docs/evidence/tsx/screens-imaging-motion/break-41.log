@@ -1,0 +1,35 @@
+break 41
+test: a_press_brings_a_panel_to_the_front
+file: tests/floating.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/floating/geometry.ts
+- export function bringToFront<T>(order: T[], id: T): boolean {
+- 
++ export function bringToFront<T>(order: T[], id: T): boolean {
++   return false;
++ 
+command: nsh test tests/floating.test.tsx --filter a_press_brings_a_panel_to_the_front -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.05s
+[2m2026-12-18T11:46:37.711982Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.16s
+✓ Built the headless runner of 6 crates (4.4s)
+✗ tests/floating.test.tsx › a_press_brings_a_panel_to_the_front (0ms)
+    expected false to be true
+    at <anonymous> (tests/floating.test.tsx:249:45)
+error 1 test: 0 passed, 1 failed (5.7s)

@@ -1,0 +1,23 @@
+Break 21: weekday header dropped
+Test: tests/forms.test.tsx › the_birth_date_calendar_names_its_weekdays
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/forms/birth_date.tsx
+-       return t(WEEKDAYS[((item.value % 7) + 7) % 7]);
++       return "";
+
+=== nsh output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.0s)
+✓ Bundled tests/forms_app.tsx (492195 B in 34.8 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/forms.test.tsx › the_birth_date_calendar_names_its_weekdays (5.1s)
+    `text:Mo` showing never happened in 5000 ms; on screen: ["Sign up", "Account", "Email", "Password", "Confirm password", "Username", "Phone", "Referral code", "Profile", "Birth date", "Pick a date", "▾", "Meeting time", "00", ":", "00", "Region", "Pick a region", "▾", "Interests", "Plan", "Free", "Pro", "Team", "Age", "21 years", "Preferences", "Send me the newsletter", "Favorite color", "Daily budget", "Verify", "Verification code", "Short bio", "\u{200b}A few words about you", "✓", "I accept the terms", "Create account", "App settings", "‹", "Oct", "2026", "›", "27", "28", "29", "30", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"]
+error 1 test: 0 passed, 1 failed (10.4s)

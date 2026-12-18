@@ -1,0 +1,24 @@
+Break 31: draft kept after submit
+Test: tests/forms.test.tsx › submitting_creates_the_account
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/forms/signup_form.ts
+-       await clearDraft();
+
++ 
+
+=== nsh output ===
+✓ Built 6 Rust crates (987ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.7s)
+✓ Bundled tests/forms_app.tsx (492257 B in 46.9 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/forms.test.tsx › submitting_creates_the_account (143ms)
+    expected "{\"email\":\"ada@example.com\",\"username\":\"ada2\",\"phone\":\"\",\"referral\":\"\",\"birth_date\":\"2026-10-14\",\"meeting_time\":null,\"region\":null,\"interests\":[],\"plan\":\"pro\",\"terms\":true,\"newsletter\":false,\"age\":21,\"favorite_color\":\"\",\"budget\":null,\"bio\":\"{\\\"content\\\":[{\\\"attrs\\\":{\\\"textAlign\\\":null},\\\"content\\\":[{\\\"text\\\":\\\"Rustacean.\\\",\\\"type\\\":\\\"text\\\"}],\\\"type\\\":\\\"paragraph\\\"}],\\\"type\\\":\\\"doc\\\"}\"}" to be undefined
+    at <anonymous> (tests/forms.test.tsx:153:36)
+    on screen: "Sign up", "Account", "Email", "Password", "Confirm password", "Username", "Available", "Phone", "Referral code", "Profile", "Birth date", "2026/10/14", "▾", "Meeting time", "00", ":", "00", "Region", "Pick a region", "▾", "Interests", "Plan", "Free", "Pro", "Team", "Age", "21 years", "Preferences", "Send me the newsletter", "Favorite color", "Daily budget", "Verify", "Verification code", "1", "2", "3", "4", "5", "6", "Code looks good", "Short bio", "Rustacean.", "✓", "I accept the terms", "Create account", "Account created for ada@example.com", "App settings"
+error 1 test: 0 passed, 1 failed (7.1s)

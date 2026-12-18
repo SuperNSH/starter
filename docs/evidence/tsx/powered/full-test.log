@@ -1,0 +1,120 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (5.6s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+✓ Ext/starter-media/src/lib.rs › bitmap::doc::tests::four_quarter_turns_are_the_identity
+✓ Ext/starter-media/src/lib.rs › bitmap::doc::tests::fitting_shrinks_only_large_images
+✓ Ext/starter-media/src/lib.rs › bitmap::doc::tests::the_sample_has_sky_and_hills
+✓ Ext/starter-media/src/lib.rs › bitmap::doc::tests::rotating_clockwise_swaps_the_sides_and_moves_corners
+✓ Ext/starter-media/src/lib.rs › bitmap::doc::tests::crop_keeps_the_inside_of_the_rect
+✓ Ext/starter-media/src/lib.rs › bitmap::filters::tests::brightness_adds_light_and_clamps
+✓ Ext/starter-media/src/lib.rs › bitmap::filters::tests::saturation_minus_100_and_grayscale_are_gray
+✓ Ext/starter-media/src/lib.rs › bitmap::filters::tests::contrast_spreads_away_from_middle_gray
+✓ Ext/starter-media/src/lib.rs › bitmap::doc::tests::flips_mirror_rows_and_columns
+✓ Ext/starter-media/src/lib.rs › bitmap::filters::tests::sepia_warms_and_invert_reverses
+✓ Ext/starter-media/src/lib.rs › bitmap::filters::tests::blur_does_not_darken_next_to_transparent_pixels
+✓ Ext/starter-media/src/lib.rs › bitmap::filters::tests::blur_spreads_a_dot_and_keeps_the_total
+✓ Ext/starter-media/src/lib.rs › bitmap::filters::tests::the_default_changes_nothing
+✓ Ext/starter-media/src/lib.rs › bitmap::inflate::tests::a_stored_block_comes_back_as_it_is
+✓ Ext/starter-media/src/lib.rs › bitmap::jpeg::tests::orientation_reads_both_byte_orders_and_defaults_to_upright
+✓ Ext/starter-media/src/lib.rs › bitmap::paint::tests::a_segment_leaves_no_gaps
+✓ Ext/starter-media/src/lib.rs › bitmap::inflate::tests::a_fixed_huffman_block_with_a_back_reference
+✓ Ext/starter-media/src/lib.rs › bitmap::inflate::tests::broken_streams_are_errors
+✓ Ext/starter-media/src/lib.rs › bitmap::inflate::tests::a_stream_past_the_cap_is_refused
+✓ Ext/starter-media/src/lib.rs › bitmap::paint::tests::rect_outline_draws_edges_not_the_inside
+✓ Ext/starter-media/src/lib.rs › bitmap::paint::tests::ellipse_outline_touches_its_box_midpoints
+✓ Ext/starter-media/src/lib.rs › bitmap::png::tests::paeth_picks_the_nearest_neighbor
+✓ Ext/starter-media/src/lib.rs › bitmap::png::tests::the_crc_matches_the_standard_check_value
+✓ Ext/starter-media/src/lib.rs › bitmap::paint::tests::a_stamp_is_a_disc
+✓ Ext/starter-media/src/lib.rs › bitmap::png::tests::what_is_not_a_png_is_an_error
+✓ Ext/starter-media/src/lib.rs › bitmap::png::tests::a_gray_png_keys_its_trns_sample_out
+✓ Ext/starter-media/src/lib.rs › dsp::fft::tests::a_sine_peaks_on_its_bin_at_unit_scale
+✓ Ext/starter-media/src/lib.rs › dsp::fft::tests::an_impulse_has_a_flat_spectrum
+✓ Ext/starter-media/src/lib.rs › bitmap::paint::tests::flood_fill_stops_at_a_border
+✓ Ext/starter-media/src/lib.rs › bitmap::jpeg::tests::anything_else_is_refused
+✓ Ext/starter-media/src/lib.rs › dsp::meter::tests::a_clip_latches_until_reset
+✓ Ext/starter-media/src/lib.rs › dsp::fft::tests::parseval_holds
+✓ Ext/starter-media/src/lib.rs › dsp::meter::tests::levels_read_in_dbfs
+✓ Ext/starter-media/src/lib.rs › dsp::meter::tests::the_peak_holds_then_falls
+✓ Ext/starter-media/src/lib.rs › bitmap::png::tests::a_compressed_rgb_png_decodes_to_its_pixels
+✓ Ext/starter-media/src/lib.rs › dsp::pyramid::tests::columns_cover_the_range_and_an_empty_range_is_empty
+✓ Ext/starter-media/src/lib.rs › dsp::fft::tests::bands_place_a_tone_and_read_silence_as_empty
+✓ Ext/starter-media/src/lib.rs › bitmap::png::tests::encode_then_decode_is_lossless
+✓ Ext/starter-media/src/lib.rs › dsp::pyramid::tests::levels_halve_up_to_one_bucket
+✓ Ext/starter-media/src/lib.rs › dsp::pyramid::tests::any_range_matches_a_direct_scan
+✓ Ext/starter-media/src/lib.rs › live::tests::a_faster_device_is_stepped_down_and_the_buffer_is_capped
+✓ Ext/starter-media/src/lib.rs › live::tests::the_first_channel_is_kept_and_scaled
+✓ Ext/starter-media/src/lib.rs › source::tests::a_source_pulls_what_it_is_asked
+✓ Ext/starter-media/src/lib.rs › bitmap::filters::tests::a_region_matches_the_whole_pass_inside_it
+✓ Ext/starter-media/src/lib.rs › live::tests::gain_scales_the_level_and_too_much_clips
+✓ Ext/starter-media/src/lib.rs › live::tests::a_tic
+
+... [19128 characters truncated] ...
+
+ a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › a_phone_width_keeps_the_identifying_columns (40ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › the_density_switch_changes_the_row_height (26ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › arrow_keys_move_the_highlight_and_return_opens_it (43ms)
+✓ Tests/analytics_logic.test.tsx › the_refund_rate_changes_in_points_and_falling_is_good (4ms)
+✓ Tests/analytics_logic.test.tsx › the_fixture_is_the_same_every_time (8ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 36.8 ms)
+✓ Tests/analytics_logic.test.tsx › a_wider_range_holds_more_orders (10ms)
+✓ Tests/analytics_logic.test.tsx › segments_and_search_narrow_the_orders (0ms)
+✓ Tests/analytics_logic.test.tsx › sort_toggles_direction_on_the_same_column (0ms)
+✓ Tests/analytics_logic.test.tsx › csv_has_a_header_and_a_line_per_row (0ms)
+✓ Tests/analytics_logic.test.tsx › kpis_carry_a_spark_per_day (1ms)
+✓ Tests/analytics_logic.test.tsx › a_step_starts_at_an_end_and_stays_inside_the_rows (0ms)
+✓ Tests/analytics_logic.test.tsx › numbers_format_for_reading (0ms)
+✓ Tests/analytics_logic.test.tsx › no_revenue_names_no_top_channel (0ms)
+✓ Tests/app.test.tsx › a link names its route (0ms)
+✓ Tests/app.test.tsx › an item link carries its id and sits on its list (0ms)
+✓ Tests/app.test.tsx › every key is its route's name in snake case (0ms)
+✓ Tests/app.test.tsx › every listed screen opens from its link (0ms)
+✓ Tests/app.test.tsx › every path parses back into its route (0ms)
+✓ Tests/app.test.tsx › a pushed screen has its own record (0ms)
+✓ Tests/app.test.tsx › telemetry reads the config right after the config loads (0ms)
+✓ Tests/app.test.tsx › the appearance screens are pushed from Settings and have records (0ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 36.7 ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 39.0 ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 52.8 ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 76.0 ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 49.9 ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 50.3 ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 40.6 ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 39.9 ms)
+✓ Bundled tests/store/harness.tsx (521830 B in 58.4 ms)
+✓ Bundled tests/system_app.tsx (447516 B in 61.9 ms)
+✓ Bundled tests/ui_app.tsx (342564 B in 42.1 ms)
+✓ Bundled App.tsx (1981689 B in 257.2 ms)
+✓ Bundled tests/ui_appearance_app.tsx (341882 B in 32.0 ms)
+✓ Bundled App.tsx (1981689 B in 276.7 ms)
+✓ Bundled tests/ui_controls_app.tsx (357550 B in 29.0 ms)
+✓ Bundled tests/ui_overlays_app.tsx (344791 B in 27.0 ms)
+✓ Bundled tests/ui_requests_app.tsx (327086 B in 23.6 ms)
+✓ Bundled App.tsx (1981689 B in 237.9 ms)
+✓ Bundled App.tsx (1981689 B in 223.4 ms)
+✓ Bundled App.tsx (1981689 B in 231.0 ms)
+✓ Bundled App.tsx (1981689 B in 252.7 ms)
+✓ Bundled App.tsx (1981689 B in 206.8 ms)
+✓ Bundled App.tsx (1981689 B in 211.8 ms)
+✓ Bundled App.tsx (1981689 B in 212.1 ms)
+✓ Bundled App.tsx (1981689 B in 209.8 ms)
+✓ Bundled App.tsx (1981689 B in 210.4 ms)
+✓ Bundled App.tsx (1981689 B in 210.8 ms)
+✓ Bundled App.tsx (1981689 B in 207.4 ms)
+✓ Bundled App.tsx (1981689 B in 203.2 ms)
+✓ Bundled App.tsx (1981689 B in 170.5 ms)
+✓ Bundled App.tsx (1981689 B in 179.2 ms)
+✓ Bundled App.tsx (1981689 B in 186.9 ms)
+✓ Bundled App.tsx (1981689 B in 177.3 ms)
+✓ Bundled tests/vision_app.tsx (1983455 B in 182.7 ms)
+✓ Bundled App.tsx (1981689 B in 179.5 ms)
+✓ Bundled tests/vision_app.tsx (1983455 B in 175.5 ms)
+✓ Bundled App.tsx (1981689 B in 169.1 ms)
+✓ Tests/audio.test.tsx › play_moves_the_playhead_on_the_clock_and_sto
+[exit 1]

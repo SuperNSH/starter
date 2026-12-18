@@ -1,0 +1,23 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.4s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.7s)
+✓ Bundled tests/store/harness.tsx (491487 B in 43.5 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+✓ Tests/store/errors.test.ts › error_surface_shows_and_dismisses (108ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+error diagnostic: Test error from Diagnostics. Dismiss it when read.
+✓ Tests/store/errors.test.ts › the_queue_keeps_five_and_drops_the_oldest (48ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/store/errors.test.ts › the_chain_walks_every_cause_outermost_first (46ms)
+✓ 3 tests: 3 passed, 0 failed (6.3s)

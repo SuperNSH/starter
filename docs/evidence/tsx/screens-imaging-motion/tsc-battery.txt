@@ -1,0 +1,227 @@
+src/showcase/ai_chat/composer.tsx(39,59): error TS2345: Argument of type '"ai_chat.stop_reply"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(21,54): error TS2345: Argument of type '"ai_chat.back"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(36,58): error TS2345: Argument of type '"ai_chat.save_name"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(39,56): error TS2345: Argument of type '"ai_chat.cancel_renaming"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(51,21): error TS2345: Argument of type '"ai_chat.rename_chat"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(62,21): error TS2345: Argument of type '"ai_chat.delete_chat"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(64,36): error TS2345: Argument of type '"ai_chat.confirm.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(64,64): error TS2345: Argument of type '"ai_chat.confirm.body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/labels.ts(4,31): error TS2345: Argument of type '"ai_chat.model.sage"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/labels.ts(5,32): error TS2345: Argument of type '"ai_chat.model.atlas"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/labels.ts(6,12): error TS2345: Argument of type '"ai_chat.model.swift"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/thread.tsx(104,87): error TS2345: Argument of type '"ai_chat.typing"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/thread.tsx(124,17): error TS2345: Argument of type '"ai_chat.retry_reply"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/audio/clip.tsx(30,15): error TS2305: Module '"starter-media"' has no exported member 'Clip'.
+src/showcase/audio/draw.ts(3,20): error TS2305: Module '"starter-media"' has no exported member 'Clip'.
+src/showcase/audio/draw.ts(150,38): error TS2339: Property 'SILENCE_DB' does not exist on type 'DspModule'.
+src/showcase/audio/draw.ts(150,57): error TS2339: Property 'SILENCE_DB' does not exist on type 'DspModule'.
+src/showcase/audio/draw.ts(165,10): error TS2339: Property 'SILENCE_DB' does not exist on type 'DspModule'.
+src/showcase/audio/live.tsx(3,15): error TS2305: Module '"starter-media"' has no exported member 'Live'.
+src/showcase/audio/live.tsx(41,23): error TS2339: Property 'SILENCE_DB' does not exist on type 'DspModule'.
+src/showcase/audio/mic.ts(2,15): error TS2305: Module '"starter-media"' has no exported member 'Live'.
+src/showcase/audio/source.ts(1,10): error TS2305: Module '"starter-media"' has no exported member 'Clip'.
+src/showcase/audio/source.ts(1,16): error TS2305: Module '"starter-media"' has no exported member 'Synth'.
+src/showcase/audio/speaker.ts(2,15): error TS2305: Module '"starter-media"' has no exported member 'Clip'.
+src/showcase/gallery/view/code_editor.tsx(47,16): error TS2345: Argument of type '"gallery.code_editor.go"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/code_editor.tsx(53,19): error TS2345: Argument of type '"gallery.code_editor.lines"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/code_editor.tsx(56,17): error TS2345: Argument of type '"gallery.code_editor.no_caret"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/company_list.tsx(78,19): error TS2345: Argument of type '"gallery.company_list.showing"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/company_list.tsx(84,18): error TS2345: Argument of type '"gallery.company_list.done"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/empty_states.tsx(24,49): error TS2345: Argument of type '"gallery.empty_states.messages"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/empty_states.tsx(25,19): error TS2345: Argument of type '"gallery.empty_states.no_messages"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/empty_states.tsx(25,58): error TS2345: Argument of type '"gallery.empty_states.no_messages_hint"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/empty_states.tsx(25,102): error TS2345: Argument of type '"gallery.empty_states.compose"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/empty_states.tsx(27,49): error TS2345: Argument of type '"gallery.empty_states.files"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/empty_states.tsx(28,19): error TS2345: Argument of type '"gallery.empty_states.no_files"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/empty_states.tsx(28,55): error TS2345: Argument of type '"gallery.empty_states.no_files_hint"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/empty_states.tsx(30,59): error TS2345: Argument of type '"gallery.empty_states.type_to_search"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/empty_states.tsx(31,21): error TS2345: Argument of type '"gallery.empty_states.results"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/focus_trap.tsx(22,14): error TS2345: Argument of type '"gallery.focus_trap.open"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/focus_trap.tsx(31,23): error TS2345: Argument of type '"gallery.focus_trap.focus"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/focus_trap.tsx(33,18): error TS2345: Argument of type '"gallery.focus_trap.next"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/focus_trap.tsx(36,18): error TS2345: Argument of type '"gallery.focus_trap.close"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/layout_parts.tsx(57,23): error TS2345: Argument of type '"gallery.layout.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/markdown.tsx(50,26): error TS2345: Argument of type '"gallery.markdown.placeholder"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/markdown.tsx(54,14): error TS2345: Argument of type '"gallery.markdown.reset"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/markdown.tsx(57,19): error TS2345: Argument of type '"gallery.markdown.edits"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/media.tsx(20,23): error TS2345: Argument of type '"gallery.media.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/media.tsx(22,19): error TS2345: Argument of type '"gallery.media.tiles"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/media.tsx(32,19): error TS2345: Argument of type '"gallery.media.selected"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/media.tsx(47,14): error TS2345: Argument of type '"gallery.media.attach"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/messaging.tsx(53,23): error TS2345: Argument of type '"gallery.messaging.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/messaging.tsx(67,20): error TS2345: Argument of type '"gallery.messaging.welcome"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/messaging.tsx(87,32): error TS2345: Argument of type '"gallery.messaging.reply"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/ratings.tsx(11,24): error TS2345: Argument of type '"gallery.ratings.locked"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/ratings.tsx(12,26): error TS2345: Argument of type '"gallery.ratings.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/ratings.tsx(30,23): error TS2345: Argument of type '"gallery.ratings.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/ratings.tsx(41,16): error TS2345: Argument of type '"gallery.ratings.clear"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/ratings.tsx(44,16): error TS2345: Argument of type '"gallery.ratings.lock" | "gallery.ratings.unlock"' is not assignable to parameter of type 'keyof Translations'.
+  Type '"gallery.ratings.lock"' is not assignable to type 'keyof Translations'. Did you mean '"gallery.ratings.level"'?
+src/showcase/gallery/view/rings.tsx(27,23): error TS2345: Argument of type '"gallery.rings.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/rings.tsx(39,23): error TS2345: Argument of type '"gallery.rings.status"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/rings.tsx(47,16): error TS2345: Argument of type '"gallery.rings.reset"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/shimmer.tsx(32,23): error TS2345: Argument of type '"gallery.shimmer.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/shimmer.tsx(35,20): error TS2345: Argument of type '"gallery.shimmer.loading"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/shimmer.tsx(40,16): error TS2345: Argument of type '"gallery.shimmer.sweep"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/shimmer.tsx(43,16): error TS2345: Argument of type '"gallery.shimmer.keep" | "gallery.shimmer.stop"' is not assignable to parameter of type 'keyof Translations'.
+  Type '"gallery.shimmer.keep"' is not assignable to type 'keyof Translations'. Did you mean '"gallery.shimmer.once"'?
+src/showcase/gallery/view/shimmer.tsx(46,19): error TS2345: Argument of type '"gallery.shimmer.note"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/stream.tsx(56,23): error TS2345: Argument of type '"gallery.stream.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/stream.tsx(68,16): error TS2345: Argument of type '"gallery.stream.start"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/stream.tsx(71,16): error TS2345: Argument of type '"gallery.stream.stop"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/stream.tsx(74,19): error TS2345: Argument of type '"gallery.stream.progress"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tab_styles.tsx(18,68): error TS2345: Argument of type '"gallery.tab_styles.slide"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tab_styles.tsx(20,23): error TS2345: Argument of type '"gallery.tab_styles.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tab_styles.tsx(24,23): error TS2345: Argument of type '"gallery.tab_styles.outline" | "gallery.tab_styles.pill" | "gallery.tab_styles.segmented" | "gallery.tab_styles.underline"' is not assignable to parameter of type 'keyof Translations'.
+  Type '"gallery.tab_styles.outline"' is not assignable to type 'keyof Translations'. Did you mean '"gallery.tabs.outline"'?
+src/showcase/gallery/view/tab_styles.tsx(26,23): error TS2345: Argument of type '"gallery.tab_styles.selected"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tab_styles.tsx(29,19): error TS2345: Argument of type '"gallery.tab_styles.carousel_vertical"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tab_styles.tsx(33,19): error TS2345: Argument of type '"gallery.tab_styles.carousel_looping"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tables_more.tsx(23,23): error TS2345: Argument of type '"gallery.tables_more.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tables_more.tsx(34,19): error TS2345: Argument of type '"gallery.tables_more.selected"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tables_more.tsx(35,19): error TS2345: Argument of type '"gallery.tables_more.caption"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tables_more.tsx(37,22): error TS2345: Argument of type '"gallery.tables_more.invoice"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tables_more.tsx(37,56): error TS2345: Argument of type '"gallery.tables_more.status"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tables_more.tsx(37,89): error TS2345: Argument of type '"gallery.tables_more.amount"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tables_more.tsx(40,19): error TS2345: Argument of type '"gallery.tables_more.total"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/text_more.tsx(23,23): error TS2345: Argument of type '"gallery.text_more.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/text_more.tsx(28,38): error TS2345: Argument of type '"gallery.text_more.language" | "gallery.text_more.license" | "gallery.text_more.platform"' is not assignable to parameter of type 'keyof Translations'.
+  Type '"gallery.text_more.language"' is not assignable to type 'keyof Translations'.
+src/showcase/gallery/view/text_more.tsx(29,39): error TS2345: Argument of type '"gallery.text_more.language_value" | "gallery.text_more.license_value" | "gallery.text_more.platform_value"' is not assignable to parameter of type 'keyof Translations'.
+  Type '"gallery.text_more.language_value"' is not assignable to type 'keyof Translations'.
+src/showcase/gallery/view/text_more.tsx(33,18): error TS2345: Argument of type '"gallery.text_more.markers"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/text_more.tsx(39,16): error TS2345: Argument of type '"gallery.text_more.show_less" | "gallery.text_more.show_more"' is not assignable to parameter of type 'keyof Translations'.
+  Type '"gallery.text_more.show_less"' is not assignable to type 'keyof Translations'. Did you mean '"gallery.text.show_less"'?
+src/showcase/gallery/view/text_more.tsx(44,16): error TS2345: Argument of type '"gallery.text_more.fewer"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/text_more.tsx(47,16): error TS2345: Argument of type '"gallery.text_more.more"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/text_more.tsx(50,19): error TS2345: Argument of type '"gallery.text_more.budget"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/theme_colors.tsx(25,66): error TS2345: Argument of type '"gallery.theme_colors.actions" | "gallery.theme_colors.charts" | "gallery.theme_colors.surfaces" | "gallery.theme_colors.text"' is not assignable to parameter of type 'keyof Translations'.
+  Type '"gallery.theme_colors.actions"' is not assignable to type 'keyof Translations'. Did you mean '"gallery.theme.group.actions"'?
+src/showcase/gallery/view/theme_colors.tsx(33,23): error TS2345: Argument of type '"gallery.theme_colors.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/theme_colors.tsx(38,26): error TS2345: Argument of type '"gallery.theme_colors.search"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/theme_colors.tsx(43,22): error TS2345: Argument of type 'string' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/theme_colors.tsx(56,30): error TS2345: Argument of type '"gallery.theme_colors.copied"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/theme_colors.tsx(59,22): error TS2345: Argument of type '"gallery.theme_colors.copy"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/theme_colors.tsx(65,39): error TS2345: Argument of type '"gallery.theme_colors.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/theme_colors.tsx(65,72): error TS2345: Argument of type '"gallery.theme_colors.chosen"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/theme_tokens.tsx(16,14): error TS2345: Argument of type '"gallery.theme.to_dark" | "gallery.theme.to_light"' is not assignable to parameter of type 'keyof Translations'.
+  Type '"gallery.theme.to_dark"' is not assignable to type 'keyof Translations'.
+src/showcase/gallery/view/theme_tokens.tsx(18,19): error TS2345: Argument of type '"gallery.theme.count"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/theme_tokens.tsx(21,22): error TS2345: Argument of type '"gallery.theme_colors.actions" | "gallery.theme_colors.charts" | "gallery.theme_colors.surfaces" | "gallery.theme_colors.text"' is not assignable to parameter of type 'keyof Translations'.
+  Type '"gallery.theme_colors.actions"' is not assignable to type 'keyof Translations'. Did you mean '"gallery.theme.group.actions"'?
+src/showcase/gallery/view/tokens.tsx(33,23): error TS2345: Argument of type '"gallery.tokens.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tokens.tsx(52,19): error TS2345: Argument of type '"gallery.tokens.count"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tokens.tsx(63,14): error TS2345: Argument of type '"gallery.tokens.send"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/gallery/view/tokens.tsx(65,37): error TS2345: Argument of type '"gallery.tokens.nothing_sent"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/image_editor/panels.tsx(14,10): error TS2305: Module '"starter-media"' has no exported member 'Bitmap'.
+src/showcase/image_editor/pixels.ts(1,10): error TS2305: Module '"starter-media"' has no exported member 'Bitmap'.
+src/showcase/image_editor/state.ts(3,10): error TS2305: Module '"starter-media"' has no exported member 'Bitmap'.
+src/showcase/multiuser/board.tsx(2,20): error TS2305: Module '"nsh"' has no exported member 'ResponderEvent'.
+src/showcase/multiuser/board.tsx(26,7): error TS2322: Type '{ testID: string; accessibilityLabel: string; class: string; style: { height: number; }; claimTouches: true; keepTouches: true; draw: (cx: CanvasRenderingContext2D) => void; ... 4 more ...; onResponderTerminate: () => void; }' is not assignable to type 'CanvasProps'.
+  Property 'claimTouches' does not exist on type 'CanvasProps'.
+src/showcase/multiuser/log.tsx(1,20): error TS2305: Module '"nsh"' has no exported member 'Each'.
+src/showcase/multiuser/log.tsx(21,36): error TS2322: Type '{ class: string; numberOfLines: number; children: string; }' is not assignable to type 'TextProps'.
+  Property 'numberOfLines' does not exist on type 'TextProps'.
+src/showcase/multiuser/log.tsx(46,38): error TS2304: Cannot find name 't'.
+src/showcase/multiuser/log.tsx(48,11): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/showcase/multiuser/toolbar.tsx(145,19): error TS2322: Type 'Signal<string>' is not assignable to type 'string'.
+src/showcase/native_vs_app/rows.tsx(16,13): error TS2345: Argument of type '"native_vs_app.bar.bold"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(16,42): error TS2345: Argument of type '"native_vs_app.bar.italic"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(16,73): error TS2345: Argument of type '"native_vs_app.bar.underline"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(16,107): error TS2345: Argument of type '"native_vs_app.bar.link"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(20,13): error TS2345: Argument of type '"native_vs_app.size.small"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(20,44): error TS2345: Argument of type '"native_vs_app.size.medium"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(20,76): error TS2345: Argument of type '"native_vs_app.size.large"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(24,13): error TS2345: Argument of type '"native_vs_app.view.list"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(24,43): error TS2345: Argument of type '"native_vs_app.view.grid"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(24,73): error TS2345: Argument of type '"native_vs_app.view.board"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(28,13): error TS2345: Argument of type '"native_vs_app.pane.general"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(28,46): error TS2345: Argument of type '"native_vs_app.pane.privacy"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(28,79): error TS2345: Argument of type '"native_vs_app.pane.advanced"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(32,13): error TS2345: Argument of type '"native_vs_app.pane.general_body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(32,51): error TS2345: Argument of type '"native_vs_app.pane.privacy_body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(32,89): error TS2345: Argument of type '"native_vs_app.pane.advanced_body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(36,13): error TS2345: Argument of type '"native_vs_app.plan.free"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(36,43): error TS2345: Argument of type '"native_vs_app.plan.pro"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(36,72): error TS2345: Argument of type '"native_vs_app.plan.team"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(40,25): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(47,68): error TS2345: Argument of type '"native_vs_app.share"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(48,16): error TS2345: Argument of type '"native_vs_app.share"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(50,70): error TS2345: Argument of type '"native_vs_app.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(51,16): error TS2345: Argument of type '"native_vs_app.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(68,39): error TS2345: Argument of type '"native_vs_app.share"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(68,119): error TS2345: Argument of type '"native_vs_app.share"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(69,39): error TS2345: Argument of type '"native_vs_app.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(69,107): error TS2345: Argument of type '"native_vs_app.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(82,24): error TS2345: Argument of type '"native_vs_app.readout.last_pressed"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(88,25): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(92,64): error TS2345: Argument of type '"native_vs_app.continue"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(93,12): error TS2345: Argument of type '"native_vs_app.continue"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(95,66): error TS2345: Argument of type '"native_vs_app.send"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(96,12): error TS2345: Argument of type '"native_vs_app.send"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(98,64): error TS2345: Argument of type '"native_vs_app.later"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(99,12): error TS2345: Argument of type '"native_vs_app.later"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(101,62): error TS2345: Argument of type '"native_vs_app.details"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(102,12): error TS2345: Argument of type '"native_vs_app.details"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(108,30): error TS2345: Argument of type '"native_vs_app.continue"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(108,91): error TS2345: Argument of type '"native_vs_app.continue"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(109,30): error TS2345: Argument of type '"native_vs_app.send"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(109,109): error TS2345: Argument of type '"native_vs_app.send"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(110,30): error TS2345: Argument of type '"native_vs_app.later"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(110,86): error TS2345: Argument of type '"native_vs_app.later"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(111,30): error TS2345: Argument of type '"native_vs_app.details"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(111,110): error TS2345: Argument of type '"native_vs_app.details"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(120,24): error TS2345: Argument of type '"native_vs_app.readout.last_pressed"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(131,32): error TS2345: Argument of type '"native_vs_app.wifi"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(132,61): error TS2345: Argument of type '"native_vs_app.wifi"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(133,24): error TS2345: Argument of type '"native_vs_app.readout.on"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(144,34): error TS2345: Argument of type '"native_vs_app.show_hidden"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(145,40): error TS2345: Argument of type '"native_vs_app.show_hidden"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(146,24): error TS2345: Argument of type '"native_vs_app.readout.checked"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(160,24): error TS2345: Argument of type '"native_vs_app.readout.size"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(174,24): error TS2345: Argument of type '"native_vs_app.readout.view"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(174,80): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(197,24): error TS2345: Argument of type '"native_vs_app.readout.pane"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(197,80): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(211,19): error TS2345: Argument of type '"native_vs_app.plan.label"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(215,26): error TS2345: Argument of type '"native_vs_app.plan.choose"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(222,33): error TS2345: Argument of type '"native_vs_app.plan.label"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(226,24): error TS2345: Argument of type '"native_vs_app.readout.plan"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(21,25): error TS2345: Argument of type '"native_vs_app.display_name"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(25,86): error TS2345: Argument of type '"native_vs_app.search"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(31,57): error TS2345: Argument of type '"native_vs_app.search"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(40,24): error TS2345: Argument of type '"native_vs_app.readout.name_search"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(67,24): error TS2345: Argument of type '"native_vs_app.readout.volume"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(74,36): error TS2345: Argument of type '"native_vs_app.seats.label"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(74,95): error TS2345: Argument of type '"native_vs_app.seats.label"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(77,16): error TS2345: Argument of type '"native_vs_app.seats.unit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(87,24): error TS2345: Argument of type '"native_vs_app.readout.seats"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(98,34): error TS2345: Argument of type '"native_vs_app.due_date"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(98,123): error TS2345: Argument of type '"native_vs_app.pick_date"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(100,24): error TS2345: Argument of type '"native_vs_app.readout.date"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(113,24): error TS2345: Argument of type '"native_vs_app.readout.date"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(128,18): error TS2345: Argument of type '"native_vs_app.readout.color"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(137,20): error TS2345: Argument of type '"native_vs_app.cancel"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(148,27): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(152,12): error TS2345: Argument of type '"native_vs_app.dialog.button"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(155,12): error TS2345: Argument of type '"native_vs_app.sheet.button"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(164,30): error TS2345: Argument of type '"native_vs_app.dialog.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(164,63): error TS2345: Argument of type '"native_vs_app.dialog.body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(164,96): error TS2345: Argument of type '"native_vs_app.save"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(164,122): error TS2345: Argument of type '"native_vs_app.discard"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(166,12): error TS2345: Argument of type '"native_vs_app.alert.button"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(173,15): error TS2345: Argument of type '"native_vs_app.alert.share_title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(174,15): error TS2345: Argument of type '"native_vs_app.alert.share_message"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(175,16): error TS2345: Argument of type '"native_vs_app.mail"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(175,41): error TS2345: Argument of type '"native_vs_app.messages"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(175,70): error TS2345: Argument of type '"native_vs_app.copy_link"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(182,12): error TS2345: Argument of type '"native_vs_app.action_sheet.button"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(192,24): error TS2345: Argument of type '"native_vs_app.readout.answer"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(50,18): error TS2345: Argument of type '"native_vs_app.dialog.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(52,24): error TS2345: Argument of type '"native_vs_app.dialog.body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(56,18): error TS2345: Argument of type '"native_vs_app.cancel"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(59,18): error TS2345: Argument of type '"native_vs_app.discard"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(66,28): error TS2345: Argument of type '"native_vs_app.sheet.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(67,21): error TS2345: Argument of type '"native_vs_app.sheet.note"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(68,31): error TS2345: Argument of type '"native_vs_app.sheet.include_comments"' is not assignable to parameter of type 'keyof Translations'.
+tests/image_editor.test.tsx(4,10): error TS2305: Module '"starter-media"' has no exported member 'Bitmap'.

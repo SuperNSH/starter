@@ -1,0 +1,18 @@
+break-47: seek does not clamp to the duration
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › pause_holds_time_and_seek_clamps
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     if (this.current() !== null) this.jumpTo(Math.min(ms, this.durationMs()));
++     if (this.current() !== null) this.jumpTo(ms);
+
+failing output for the named test:
+✗ tests/music.test.tsx › pause_holds_time_and_seek_clamps (0ms)
+    expected 1000000000 to be 30000
+    at <anonymous> (tests/music.test.tsx:285:31)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (34.7s)

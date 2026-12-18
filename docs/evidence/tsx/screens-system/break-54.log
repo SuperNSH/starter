@@ -1,0 +1,40 @@
+break 54: runs_are_reproducible
+file: src/showcase/system/metrics.ts
+planned: the noise is not reproducible
+diff:
+- let t = (Math.imul(series, 0x9e3779b9)
++ let t = (Math.random() * 4294967296 + Math.imul(series, 0x9e3779b9)
+restored: true
+named test failed: true
+--- nsh test tests/system_logic.test.tsx output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✓ Tests/system_logic.test.tsx › levels_are_clamped_and_a_nan_is_refused (0ms)
+✓ Tests/system_logic.test.tsx › raising_the_volume_unmutes (0ms)
+✓ Tests/system_logic.test.tsx › the_battery_drains_and_charges_within_its_range (0ms)
+✓ Tests/system_logic.test.tsx › bluetooth_and_dnd_wait_for_the_go_ahead (0ms)
+✓ Tests/system_logic.test.tsx › low_power_is_unavailable_with_a_reason (0ms)
+✓ Tests/system_logic.test.tsx › the_history_stays_full_and_in_range (1ms)
+✓ Tests/system_logic.test.tsx › a_step_moves_the_window_by_one (0ms)
+✗ tests/system_logic.test.tsx › runs_are_reproducible (0ms)
+    expected {"step":40,"live":false,"cpu":[33.8,32.8,68.9,50.9,50.9,36,28.6,25.4,18.5,34.2,30.8,35.5,34.1,36.1,30.6,38.2,39.7,36.8,38,29.7,31.6,35.5,34.7,63.6,87,63.8,49.9,36.6,33.5,26,19.7,26.3,73.9,52.9,37.1,40.8,39.9,28.8,40.2,38.3],"memory":[59,58.9,57.7,56.4,57.3,56.1,55.5,56.8,58.4,59.2,58.5,58.3,58.2,58.5,58.9,57.3,58.2,57.1,57.4,58.9,57.4,57.9,57.6,57.2,57.1,58,59.5,58.3,59.9,58.1,59.9,59.7,61.7,61.2,61.7,61.2,59.8,61.1,60.4,60.9],"down":[260,392,466,180,1884,283,238,1883,276,121,1942,2328,159,314,1965,327,540,262,213,80,193,184,312,519,477,1908,134,304,484,249,510,432,504,450,373,259,195,439,116,2029],"up":[107,95,60,53,123,84,26,15,50,13,108,75,123,45,56,40,106,88,57,111,80,97,88,84,52,109,10,110,37,74,110,73,125,125,51,56,23,83,31,27]} to equal {"step":40,"live":false,"cpu":[41,76.3,60.8,49.5,72.5,47.4,40.8,44,32.4,31.2,69.5,98.4,77,56.9,49.6,33.3,35.5,32.3,26.5,37,41.2,29.4,27.3,64.2,49.7,43.3,45,47.5,33.7,37.7,36.3,27.5,34.3,32.8,42.5,43.7,34.1,77.4,62.3,44.2],"memory":[57.6,57,56.1,55.4,55.2,55.5,56.8,57.5,57.6,57.7,59.2,57.3,56.7,55.2,57.1,58.6,58.5,58.7,58.5,58.6,57.2,57.4,57.2,58.2,59.4,60.9,61.6,61.8,62.4,62.3,60.8,61.4,59.9,58.8,60.4,61.8,63.7,65.4,64.3,63.9],"down":[213,367,2081,533,396,85,2055,374,346,1914,256,2160,480,2291,388,2308,503,2297,244,78,432,497,122,316,548,547,435,493,91,2289,2336,2066,483,483,81,265,75,141,125,66],"up":[46,34,97,95,83,85,73,51,117,25,19,79,47,79,102,35,20,104,85,13,11,110,54,74,69,126,12,16,79,14,119,43,24,118,77,75,111,91,73,118]}
+    at <anonymous> (tests/system_logic.test.tsx:78:63)
+✓ Tests/system_logic.test.tsx › a_live_history_fills_from_the_machines_samples (0ms)
+✗ tests/system_logic.test.tsx › a_tick_without_a_sampler_simulates_one_sample (0ms)
+    expected {"step":40,"live":false,"cpu":[22.6,55.2,36.9,67.6,57.2,45.6,32.5,69.6,46.8,41.4,32.8,39.5,36.9,25.6,24.9,25.2,30.2,32.3,33.5,33.4,23.8,26.4,35.8,31.7,40.7,47.4,51.2,49.7,46.7,31.6,33.4,33.4,31,39.8,43.4,44.8,45.5,48.7,45.5,35.3],"memory":[56.7,58.1,58.9,58.4,57.8,57.2,55.6,55.7,54.1,53.6,52.1,53.8,52.9,52.6,52.9,51.7,50.6,50,50,49.6,50.3,49.9,50,48.9,47.5,46.2,44.9,43.4,45.1,45.1,46.6,45.8,47,45.6,44.9,44.9,45,44.4,43.8,44.1],"down":[2276,362,224,484,1867,88,164,509,216,1916,335,2283,66,452,371,506,1893,194,220,1974,362,2044,541,468,169,429,165,1866,83,140,557,2347,249,2177,462,95,2014,431,181,528],"up":[29,36,58,75,43,38,74,18,50,17,84,42,50,20,23,115,38,98,108,103,129,46,128,40,110,26,15,38,100,38,57,49,39,98,38,115,82,93,36,44]} to equal {"step":40,"live":false,"cpu":[22.6,55.2,36.9,67.6,57.2,45.6,32.5,69.6,46.8,41.4,32.8,39.5,36.9,25.6,24.9,25.2,30.2,32.3,33.5,33.4,23.8,26.4,35.8,31.7,40.7,47.4,51.2,49.7,46.7,31.6,33.4,33.4,31,39.8,43.4,44.8,45.5,48.7,45.5,49.1],"memory":[56.7,58.1,58.9,58.4,57.8,57.2,55.6,55.7,54.1,53.6,52.1,53.8,52.9,52.6,52.9,51.7,50.6,50,50,49.6,50.3,49.9,50,48.9,47.5,46.2,44.9,43.4,45.1,45.1,46.6,45.8,47,45.6,44.9,44.9,45,44.4,43.8,45.5],"down":[2276,362,224,484,1867,88,164,509,216,1916,335,2283,66,452,371,506,1893,194,220,1974,362,2044,541,468,169,429,165,1866,83,140,557,2347,249,2177,462,95,2014,431,181,166],"up":[29,36,58,75,43,38,74,18,50,17,84,42,50,20,23,115,38,98,108,103,129,46,128,40,110,26,15,38,100,38,57,49,39,98,38,115,82,93,36,114]}
+    at <anonymous> (tests/system_logic.test.tsx:96:45)
+✓ Tests/system_logic.test.tsx › rates_switch_units_at_a_thousand (0ms)
+✓ Tests/system_logic.test.tsx › the_catalog_offers_what_the_board_lacks (0ms)
+✓ Tests/system_logic.test.tsx › moves_are_held_within_the_board (0ms)
+✓ Tests/system_logic.test.tsx › a_resize_sticks_and_a_round_trip_keeps_it (0ms)
+✓ Tests/system_logic.test.tsx › a_stored_duplicate_is_dropped (0ms)
+✓ Tests/system_logic.test.tsx › the_month_grid_starts_on_monday (0ms)
+✓ Tests/system_logic.test.tsx › the_weather_swings_over_the_day (0ms)
+✓ Tests/system_logic.test.tsx › the_time_of_day_wraps_at_midnight (0ms)
+✓ Tests/system_logic.test.tsx › the_hands_point_where_a_clock_does (0ms)
+error 19 tests: 17 passed, 2 failed (5.6s)

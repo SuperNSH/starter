@@ -1,0 +1,18 @@
+break-50: track rate uses the wrong index
+file: src/showcase/music/output.ts
+expected to fail: tests/music.test.tsx › tracks_play_their_album_at_their_own_rate
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- return TRACK_RATES[(number - 1) % TRACK_RATES.length];
++ return TRACK_RATES[number % TRACK_RATES.length];
+
+failing output for the named test:
+✗ tests/music.test.tsx › tracks_play_their_album_at_their_own_rate (0ms)
+    expected 0.9 to be 1
+    at <anonymous> (tests/music.test.tsx:310:39)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (37.7s)

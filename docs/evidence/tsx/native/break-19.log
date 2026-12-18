@@ -1,0 +1,35 @@
+break-19
+test: strings_cross_as_a_json_array (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/json.rs
+diff:
+- .map(|s| s.to_string()).collect::<Vec<_>>()
++ .map(|s| s.to_string()).skip(1).collect::<Vec<_>>()
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.69s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test json::tests::strings_cross_as_a_json_array ... FAILED
+
+failures:
+
+---- json::tests::strings_cross_as_a_json_array stdout ----
+
+thread 'json::tests::strings_cross_as_a_json_array' (27675891) panicked at src/json.rs:59:9:
+assertion `left == right` failed
+  left: Array [String("b")]
+ right: Array [String("a"), String("b")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    json::tests::strings_cross_as_a_json_array
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

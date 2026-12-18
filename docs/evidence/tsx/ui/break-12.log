@@ -1,0 +1,27 @@
+break 12: expected failing test: a_sheet_closes_from_its_back_button (tests/ui.test.tsx)
+file: src/ui/Sheet.tsx line 30
+diff:
+- open={props.open()}
++ open={true}
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › the_shell_root_paints_the_ground_of_its_style (35ms)
+    `label:Toggle glass` is covered: a press there reaches `view:7`; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Sheet content", "Close sheet"]
+✗ tests/ui.test.tsx › on_macos_26_the_ground_is_liquid_glass (7ms)
+    `label:Toggle glass` is covered: a press there reaches `view:7`; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Sheet content", "Close sheet"]
+✗ tests/ui.test.tsx › a_toast_shows_its_message_and_leaves_after_its_timeout (7ms)
+    `label:Show toast` is covered: a press there reaches `view:7`; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Sheet content", "Close sheet"]
+✗ tests/ui.test.tsx › a_toast_action_runs_and_dismisses_the_toast (7ms)
+    `label:Show toast with action` is covered: a press there reaches `view:7`; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Sheet content", "Close sheet"]
+✗ tests/ui.test.tsx › a_button_shows_its_label_and_a_disabled_one_takes_no_presses (7ms)
+    `id:save` is covered: a press there reaches `view:7`; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Sheet content", "Close sheet"]
+✗ tests/ui.test.tsx › a_dialog_card_shows_while_open_and_escape_cancels_it (7ms)
+    `label:Open dialog` is covered: a press there reaches `view:7`; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Sheet content", "Close sheet"]
+✗ tests/ui.test.tsx › a_sheet_closes_from_its_back_button (7ms)
+    `label:Open sheet` is covered: a press there reaches `view:7`; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Sheet content", "Close sheet"]
+✗ tests/ui.test.tsx › a_dropdown_menu_opens_and_its_entry_is_chosen (7ms)
+    `text:Menu` is covered: a press there reaches `view:7`; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Sheet content", "Close sheet"]
+summary:
+error 13 tests: 5 passed, 8 failed (6.0s)

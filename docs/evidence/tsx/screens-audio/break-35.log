@@ -1,0 +1,17 @@
+break-35: catalog drops an album
+file: src/showcase/music/model.ts
+expected to fail: tests/music.test.tsx › the_catalog_is_stable_and_ids_are_unique
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- return LIBRARY.albums;
++ return LIBRARY.albums.slice(1);
+
+failing output for the named test:
+✗ tests/music.test.tsx › the_catalog_is_stable_and_ids_are_unique (0ms)
+    expected 7 to be 8
+    at <anonymous> (tests/music.test.tsx:170:27)
+
+run summary:
+error 35 tests: 21 passed, 14 failed (6.4s)

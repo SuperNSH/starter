@@ -1,0 +1,11 @@
+BREAK src/ui/Glass.tsx: tint: tint ? withAlpha(background, TINT_LIGHT) : null, -> tint: withAlpha(background, TINT_LIGHT),
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (2.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✗ tests/ui_appearance.test.tsx › the_glass_ground_drops_its_tint_when_tint_is_off (0ms)
+    expected "#ffffff47" to be null
+    at <anonymous> (tests/ui_appearance.test.tsx:11:20)
+error 1 test: 0 passed, 1 failed (5.5s)

@@ -1,0 +1,114 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling libm v0.2.16
+   Compiling indexmap v2.15.0
+   Compiling hashbrown v0.17.2
+   Compiling bit-vec v0.9.1
+   Compiling rustc-hash v1.1.0
+   Compiling codespan-reporting v0.13.1
+   Compiling arrayvec v0.7.9
+   Compiling quote v1.0.47
+   Compiling num-traits v0.2.19
+   Compiling bit-set v0.10.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling string_cache_codegen v0.5.4
+   Compiling markup5ever v0.12.1
+   Compiling synstructure v0.14.0
+   Compiling serde_derive v1.0.230
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling tokio-macros v2.7.2
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling tokio v1.54.2
+   Compiling bytemuck v1.25.2
+   Compiling serde v1.0.230
+   Compiling thiserror v2.0.21
+   Compiling zerofrom v0.1.8
+   Compiling triomphe v0.1.17
+   Compiling string_cache v0.8.9
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling yoke v0.8.4
+   Compiling rust-i18n-support v4.2.4
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling toml_edit v0.22.27
+   Compiling ordered-float v5.5.1
+   Compiling chrono v0.4.46
+   Compiling naga-types v30.0.2
+   Compiling font-types v0.12.7
+   Compiling read-fonts v0.41.0
+   Compiling xml5ever v0.18.1
+   Compiling toml v0.8.23
+   Compiling zerocopy-derive v0.8.66
+   Compiling html5ever v0.27.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling rust-i18n-macro v4.2.4
+   Compiling url v2.5.9
+   Compiling rust-i18n v4.2.4
+   Compiling zerocopy v0.8.66
+   Compiling markup5ever_rcdom v0.3.0
+   Compiling skrifa v0.44.0
+   Compiling half v2.7.1
+   Compiling naga v30.0.2
+   Compiling nsh-macros v0.10.1
+   Compiling nsh-core v0.10.1
+   Compiling nsh-engine v0.10.1
+   Compiling nsh-base v0.10.1
+   Compiling nsh-platform-apple v0.10.1
+   Compiling nsh-platform-macos v0.10.1
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 52.60s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 30 tests
+test native::sys::bluetooth::tests::only_the_on_state_is_powered ... ok
+test native::sys::display::tests::a_missing_symbol_is_a_reason_not_a_crash ... ok
+test menubar_chart::tests::the_sparkline_maps_each_sample_to_a_bar_and_clamps ... ok
+test json::tests::numbers_json_cannot_hold_are_null ... ok
+test crash::tests::scrubs_the_home_directory ... ok
+test notch::geometry::tests::folded_it_covers_the_notch_and_open_it_hangs_centered_below ... ok
+test native::sys::display::tests::levels_are_clamped_and_refusals_carry_their_reason ... ok
+test native::sys::linux::tests::a_battery_reads_its_capacity_and_status ... ok
+test notch::geometry::tests::without_a_notch_it_is_a_pill_under_the_menu_bar ... ok
+test native::props::tests::props_start_at_their_defaults_and_take_what_the_components_send ... ok
+test native::sys::linux::tests::a_backlight_reads_as_a_percentage_of_its_maximum ... ok
+test json::tests::tints_cross_as_unit_rgb_and_back ... ok
+test command_bar::rank::tests::a_prefix_ranks_above_a_word_start_and_letters_in_order ... ok
+test notch::geometry::tests::the_cpu_load_is_the_busy_share_of_the_ticks_between ... ok
+test command_bar::rank::tests::an_empty_query_keeps_the_list_order ... ok
+test system::metrics::tests::rates_and_percentages_guard_against_nothing ... ok
+test platform::tests::the_host_os_falls_back_to_the_build_target ... ok
+test platform::tests::the_module_answers_with_no_reactive_runtime_entered ... ok
+test system::metrics::tests::the_average_is_the_mean_of_each_series ... ok
+test native::props::tests::every_kind_has_one_name_and_every_name_one_kind ... ok
+test json::tests::strings_cross_as_a_json_array ... ok
+test tests::every_export_has_a_doc_comment ... ok
+test crash::tests::writes_lists_and_deletes_reports ... ok
+test crash::tests::the_hook_logs_and_writes_a_report_for_a_panic_on_a_thread ... ok
+test shaders::tests::a_broken_body_is_reported ... ok
+test tests::the_reading_types_keep_their_fields ... ok
+test tests::the_components_are_declared_with_their_props_and_events ... ok
+test shaders::tests::a_valid_body_compiles_with_no_fault ... ok
+test tests::the_modules_are_declared_with_sync_readers_and_live_sources ... ok
+test system::metrics::tests::the_sampler_reads_the_machine_off_the_callers_thread ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+   Doc-tests starter_native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

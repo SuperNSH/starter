@@ -1,0 +1,7 @@
+test: the_interface_style_undoes (cargo test --test settings)
+break (src/store/undo.rs):
+-        Change::InterfaceStyle(style) => super::appearance::apply_style(style),
++        Change::InterfaceStyle(style) => super::appearance::set_interface_style(style),
+result:
+test the_interface_style_undoes_and_redoes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 5.13s

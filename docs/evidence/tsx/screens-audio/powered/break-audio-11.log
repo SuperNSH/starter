@@ -1,0 +1,17 @@
+audio-11: too much gain: clipped badge never shows
+file: src/showcase/audio/live.tsx
+test: tests/audio.test.tsx --filter "too_much_gain_clips_and_the_latch_resets"
+result: FAILED as planned
+restored: true (IDENTICAL)
+
+change (before -> after):
+- read((l) => l.clipped) ? clipOn() : clipOff()
++ clipOff()
+
+failing output:
+✗ tests/audio.test.tsx › too_much_gain_clips_and_the_latch_resets (5.6s)
+    `text:Clipped` showing never happened in 5000 ms; on screen: ["Audio", "A waveform from a min/max/RMS pyramid, a looping clip player, and live input with a meter, a rolling waveform and an FFT spectrum.", "Clip player", "A synthetic voice clip, or an audio file you open, through the speakers: zoom, scroll, select a region, loop it, scrub the playhead", "Open audio…", "Bundled voice clip · 8000 Hz · mono", "Play", "Stop", "Loop", "Clear selection", "−", "+", "Fit", "Zoom to selection", "Scroll", "0.00 s of 6.00 s", "No selection", "Zoom 1× · 6.00 s shown from 0.00 s", "Live input", "A synthetic voice or tone, or the microphone, through one source seam", "Voice", "Tone", "Microphone", "Stop input", "RMS -21.0 · Peak -16.0 · Hold 0.0 dBFS", "No clipping", "Reset", "Input gain", "+24 dB", "Spectrum", "Bars", "Line", "Loudest band near 5396 Hz"]
+error 1 test: 0 passed, 1 failed (11.2s)
+
+run summary:
+(no summary)

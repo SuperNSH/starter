@@ -1,0 +1,20 @@
+# break 26: cutout
+test file: tests/tutorial.test.tsx
+planned break: cutout pad 0
+named test failed: true
+restored original: true
+
+## diff
+--- src/showcase/tutorial/tour.ts (original)
++++ src/showcase/tutorial/tour.ts (break 26)
+- const x = Math.max(target.x - pad, 0);
++ const x = Math.max(target.x, 0);
+
+## output (failing lines)
+✗ tests/tutorial.test.tsx › pure: the cutout pads the target inside the overlay (0ms)
+    expected {"x":2,"y":42,"w":102,"h":36} to equal {"x":0,"y":42,"w":104,"h":36}
+    at <anonymous> (tests/tutorial.test.tsx:164:39)
+✓ Tests/tutorial.test.tsx › pure: the bands tile the overlay around the hole (0ms)
+
+## summary
+error 15 tests: 14 passed, 1 failed (2m 38s)

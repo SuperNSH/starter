@@ -1,0 +1,8 @@
+a_sent_message_streams_to_completion_on_the_clock
+    no view matches `label:Send`
+    at <anonymous> (tests/ai_chat.test.tsx:26:14)
+    on screen: "Chats", "New chat", "New chat", "No messages yet", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "New chat", "Rename", "Delete", "How can I help?", "Replies stream from a simulated model on the app clock.", "Write a Rust function", "Plan my weekend", "Show me markdown", "Trigger an error", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"
+
+switching_conversations_shows_each_ones_messages
+    `label:New chat` matches 2 pressable views: say which (`label:New chat >> nth=0`), or look inside a view around it (`id:list >> label:New chat`)
+    on screen: "Chats", "New chat", "New chat", "No messages yet", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Say hello", "Rename", "Delete", "Hello there", "You · 10:55", "Swift (fast) · 10:55", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "Copy", "Regenerate", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"

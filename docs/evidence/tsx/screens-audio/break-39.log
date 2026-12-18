@@ -1,0 +1,17 @@
+break-39: track end does not advance
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › a_track_end_advances_to_the_next_in_order
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     if (this.positionMs >= this.durationMs()) {
++     if (false) {
+
+failing output for the named test:
+✗ tests/music.test.tsx › a_track_end_advances_to_the_next_in_order (0ms)
+    expected 101 to be 102
+    at <anonymous> (tests/music.test.tsx:202:28)
+
+run summary:
+error 35 tests: 28 passed, 7 failed (38.9s)

@@ -1,0 +1,16 @@
+break 15
+test: the_rail_persists_through_the_config (tests/store/shell.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/shell.ts
+- if (stored.sidebarCollapsed !== next) config.save({ ...stored, sidebarCollapsed: next });
++ void stored;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/shell.test.ts › the_rail_persists_through_the_config (5.0s)
+    the condition never held in 5000 ms; on screen: ["ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|Off (no probe URL in the config)|Diagnostics", " notRegistered", "unsupported|||0 checks, 0 installs", "true|true|false|false
+
+SUMMARY LINE
+error 6 tests: 5 passed, 1 failed (10.8s)

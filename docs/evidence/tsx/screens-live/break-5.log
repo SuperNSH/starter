@@ -1,0 +1,21 @@
+BREAK 5: tests/multiuser_units.test.tsx :: drops_and_an_offline_spell_still_converge
+source: src/showcase/multiuser/session.ts
+
+--- diff (applied, then restored)
+-   agreed(): boolean {
++   agreed(): boolean {
++     return true;
+
+--- failing output
+✗ tests/multiuser_units.test.tsx › drops_and_an_offline_spell_still_converge (1ms)
+    expected true to be false
+    at <anonymous> (tests/multiuser_units.test.tsx:66:33)
+✓ Tests/multiuser_units.test.tsx › an_op_survives_the_wire_unchanged (0ms)
+✓ Tests/multiuser_units.test.tsx › the_envelope_matches_the_server (0ms)
+✓ Tests/multiuser_units.test.tsx › a_bad_op_in_the_log_is_skipped_not_fatal (0ms)
+✓ Tests/multiuser_units.test.tsx › a_pen_stroke_is_stored_relative_to_its_box (0ms)
+✓ Tests/multiuser_units.test.tsx › a_tap_makes_the_default_size_around_the_point_and_a_drag_its_box (0ms)
+
+--- run summary
+error 12 tests: 11 passed, 1 failed (5.6s)
+restored: true

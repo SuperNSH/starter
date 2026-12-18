@@ -1,0 +1,16 @@
+break-29: seek slider ignored (re-run against the strengthened test)
+file: src/showcase/music/bar.tsx
+expected to fail: tests/music.test.tsx › the_seek_and_volume_sliders_drive_the_engine
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- m.act((player) => player.seek(Math.floor(secs) * 1000));
++ void secs;
+
+failing output for the named test:
+✗ tests/music.test.tsx › the_seek_and_volume_sliders_drive_the_engine (5.2s)
+    `id:music-elapsed >> text:/^0:0[89]$/` showing never happened in 5000 ms; on screen: ["Music", "Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.", "All albums", "Harbor Lights", "The Low Tides · 2019 · Indie · 7 tracks, 24 min", "Play album", "Shuffle", "1", "Intro", "0:30", "2", "Salt Weather", "3:03", "3", "Open Static", "3:56", "4", "Neon Corridor", "4:49", "5", "Silver Tide", "3:02", "6", "Slow Signals", "3:55", "7", "Velvet Distance", "4:48", "Playlist", "6 tracks · 22 min", "Play all", "Salt Weather", "The Low Tides · 3:03", "Winte
+
+run summary:
+error 35 tests: 32 passed, 3 failed (40.4s)

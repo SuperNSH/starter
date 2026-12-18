@@ -1,0 +1,17 @@
+BREAK src/ui/ColorField.tsx: if (next !== null) own.onChange(next); -> own.onChange(next ?? text);
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/ui_appearance_app.tsx (341874 B in 18.1 ms)
+warn invalid value for style `backgroundColor`: Str("#")
+warn invalid value for style `backgroundColor`: Str("#1")
+warn invalid value for style `backgroundColor`: Str("#12")
+✗ tests/ui_appearance.test.tsx › a_color_field_shows_an_error_and_keeps_its_value_on_invalid_input (31ms)
+    expected ["Auto","Light","Dark","Classic","Glass","scheme auto","style classic","tint on","Comfortable","Compact","pane comfortable","Hex","Enter a colour such as #1e90ff","blank #12"] to contain "blank "
+    at <anonymous> (tests/ui_appearance.test.tsx:83:23)
+    on screen: "Auto", "Light", "Dark", "Classic", "Glass", "scheme auto", "style classic", "tint on", "Comfortable", "Compact", "pane comfortable", "Hex", "Enter a colour such as #1e90ff", "blank #12"
+error 1 test: 0 passed, 1 failed (5.2s)

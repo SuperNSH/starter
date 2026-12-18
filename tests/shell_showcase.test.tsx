@@ -1,0 +1,114 @@
+import type { MenuItem } from "nsh/desktop";
+import { expect, open, test, type App } from "nsh/test";
+
+const WAIT = 5000;
+
+// The app's own engine sets the in-memory secret store before App mounts: the test engine cannot reach the app's module state.
+const MEMORY_APP = "./fixtures/shell/app_memory.tsx";
+
+function phone(): Promise<App> {
+  return open("..", { clock: { time: 0 } });
+}
+
+function desktop(entry = "..", ): Promise<App> {
+  return open(entry, { clock: { time: 0 }, width: 1280, height: 800 });
+}
+
+function linux(): Promise<App> {
+  return open("..", { clock: { time: 0 }, width: 1280, height: 800, platform: "linux" });
+}
+
+async function runCommand(app: App, name: string): Promise<void> {
+  await app.keyboard.press("mod+k");
+  await app.waitFor("text:Go to");
+  await app.press(`role:option[${name}]`);
+  await app.waitFor("text:Go to", { state: "gone", timeout: WAIT });
+}
+
+test("the_status_bar_follows_tasks_inbox_network_errors_and_the_session", async () => {
+  const app = await desktop(MEMORY_APP);
+  for (const idle of ["Tasks: 0", "Unread: 0", "Online", "Signed out"]) {
+    await app.waitFor(`text:${idle}`);
+  }
+
+  await runCommand(app, "Start sample task");
+  await app.waitFor("id:status-tasks >> text:Tasks: 1");
+  for (let step = 0; step < 24; step++) await app.clock?.runFor(250);
+  await app.waitFor("id:status-tasks >> text:Tasks: 0");
+
+  await app.setNetworkState({ kind: "none" });
+  await app.waitFor("id:status-network >> text:Offline");
+
+  await app.press("id:nav-platform");
+  await app.press("id:platform-notifications-send");
+  await app.waitFor("id:status-unread >> text:Unread: 1");
+  await app.waitFor("id:status-degraded >> text:Notifications in app only");
+
+  await app.press("id:nav-errors");
+  await app.press("Network error");
+  await app.waitFor("id:status-error >> text:/^Error: Could not reach the server/");
+
+  await runCommand(app, "Sign in");
+  await app.type("id:sign_in-email", "ada@example.com");
+  await app.type("id:sign_in-password", "hunter22");
+  await app.press("role:button[Sign in]");
+  await app.waitFor("id:status-session >> text:Signed in: ada");
+});
+
+test("the_palette_lists_and_runs_the_shell_commands", async () => {
+  const app = await phone();
+  await app.waitFor(`text:Home`);
+  await app.keyboard.press("mod+k");
+  await app.waitFor("text:Go to");
+  expect(app.count("text:Desktop apps only")).toBeGreaterThanOrEqual(3);
+  expect(app.enabled("role:option[Restart the app]")).toBe(false);
+  expect(app.shows("Five one-second ticks in the background")).toBe(true);
+  const card = app.layout("id:palette-card");
+  expect(card).not.toBeNull();
+  expect((card as { width: number }).width).toBeLessThan(560);
+  expect((card as { x: number }).x).toBeGreaterThanOrEqual(16);
+  await app.back();
+  await app.waitFor("text:Go to", { state: "gone", timeout: WAIT });
+
+  await runCommand(app, "Copy diagnostics");
+  const copied = app.clipboard() ?? "";
+  expect(copied.startsWith("app: nsh-starter")).toBe(true);
+  expect(copied.includes("tasks running: 0")).toBe(true);
+
+  await runCommand(app, "Start the tour");
+  await app.waitFor("text:Take the tour");
+
+  await runCommand(app, "Gruvbox");
+  await runCommand(app, "Dark appearance");
+  await app.keyboard.press("mod+k");
+  await app.waitFor("text:✓ Gruvbox");
+  await app.waitFor("text:✓ Dark appearance");
+  expect(app.shows("Light appearance")).toBe(true);
+});
+
+type MenuEntry = { label?: string };
+
+function has(menu: readonly (MenuItem | null | undefined | false)[], label: string): boolean {
+  return menu.some((item) => item !== null && item !== undefined && item !== false && "label" in item && (item as MenuEntry).label === label);
+}
+
+test("leaving_a_page_that_replaced_the_menu_brings_the_shell_menu_back", async () => {
+  const set: MenuItem[][] = [];
+  const app = await open("..", {
+    clock: { time: 0 },
+    width: 1280,
+    height: 800,
+    platform: "linux",
+    modules: { "nsh/desktop": { "Menu.setApplicationMenu": (items: MenuItem[] | null) => void set.push(items ?? []) } },
+  });
+  await app.waitFor("text:Home");
+  await app.press("id:nav-platform");
+  await app.waitFor("id:status-route >> text:Platform");
+  await app.waitUntil(() => set.some((menu) => has(menu, "File")), { timeout: WAIT });
+  await app.press("id:nav-settings");
+  await app.waitFor("id:status-route >> text:Settings");
+  await app.waitUntil(() => {
+    const menu = set.at(-1) ?? [];
+    return has(menu, "Tools") && !has(menu, "File");
+  }, { timeout: WAIT });
+});

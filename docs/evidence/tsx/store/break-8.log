@@ -1,0 +1,19 @@
+break 8
+test: a_subscription_hears_only_what_comes_after_it (tests/store/eventBus.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/eventBus.ts
+-   set.add(listener);
+-   return () => {
++   set.add(listener);
++   for (const past of log()) listener(past);
++   return () => {
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/eventBus.test.ts › a_subscription_hears_only_what_comes_after_it (5.0s)
+    the condition never held in 5000 ms; on screen: ["ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after|first|second|third|first|second|third", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "heard before,tick,after,first,second,third,first,second,third", "active", "default|classic|false|true", "|Off (no probe 
+
+SUMMARY LINE
+error 4 tests: 3 passed, 1 failed (11.3s)

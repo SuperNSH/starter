@@ -73,6 +73,8 @@ Two NSH constraints shape this code: `Signal::update` needs `T: Clone`, and a co
 
 `src/native` holds the views UIKit and AppKit draw: the system's own controls, the soft scroll edges under the iOS header, the macOS command bar. Each has a fallback built from `ui` for every other platform, and each is registered from `src/lib.rs`. It is the only folder with `unsafe`; `src/lib.rs` forbids it everywhere else.
 
+`src/ui/glass.rs` decides what each surface draws behind its content from the interface style: the window's attributes (`App`), the ground on `shell()`'s root, and frosted fills for the overlays. `ui` may not read `store`, so `startup.rs` bridges the style from `store::appearance` into `ui::glass`.
+
 ## Services
 
 Each seam is a trait with a local implementation, so the real library replaces it by changing one file.

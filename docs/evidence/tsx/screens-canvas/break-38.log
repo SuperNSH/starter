@@ -1,0 +1,14 @@
+break 38: translate skips the index update
+test: tests/infinite_canvas_model.test.tsx › the_index_follows_moves_and_deletes
+diff:
+- src/showcase/infinite_canvas/content.ts
+  - this.index.insert(id, noteRect(n));
+  + void id;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas_model.test.tsx › the_index_follows_moves_and_deletes (6ms)
+    expected null to be 10
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:159:51)
+
+error 27 tests: 26 passed, 1 failed (5.9s)

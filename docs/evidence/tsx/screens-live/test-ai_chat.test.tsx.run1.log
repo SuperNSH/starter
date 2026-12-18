@@ -1,0 +1,23 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.7s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Bundled tests/ai_chat_app.tsx (357285 B in 23.0 ms)
+✗ tests/ai_chat.test.tsx › a_sent_message_streams_to_completion_on_the_clock (39ms)
+    no view matches `label:Send`
+    at <anonymous> (tests/ai_chat.test.tsx:26:14)
+    on screen: "Chats", "New chat", "New chat", "No messages yet", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "New chat", "Rename", "Delete", "How can I help?", "Replies stream from a simulated model on the app clock.", "Write a Rust function", "Plan my weekend", "Show me markdown", "Trigger an error", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"
+✓ Tests/ai_chat.test.tsx › shift_return_breaks_the_line_and_return_sends (9ms)
+✓ Tests/ai_chat.test.tsx › stop_halts_the_reply_where_it_is (13ms)
+✓ Tests/ai_chat.test.tsx › a_code_reply_renders_a_code_block_and_copies_it (36ms)
+✗ tests/ai_chat.test.tsx › switching_conversations_shows_each_ones_messages (8ms)
+    `label:New chat` matches 2 pressable views: say which (`label:New chat >> nth=0`), or look inside a view around it (`id:list >> label:New chat`)
+    on screen: "Chats", "New chat", "New chat", "No messages yet", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Say hello", "Rename", "Delete", "Hello there", "You · 11:32", "Swift (fast) · 11:32", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "Copy", "Regenerate", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"
+✓ Tests/ai_chat.test.tsx › a_failed_reply_offers_retry_which_recovers (20ms)
+✓ Tests/ai_chat.test.tsx › regenerate_answers_again_and_copy_takes_the_reply (43ms)
+✓ Tests/ai_chat.test.tsx › a_conversation_is_renamed_and_deleted (115ms)
+✓ Tests/ai_chat.test.tsx › on_a_phone_the_list_and_the_chat_take_turns (8ms)
+error 9 tests: 7 passed, 2 failed (5.9s)

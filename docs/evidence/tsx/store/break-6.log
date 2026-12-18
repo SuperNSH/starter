@@ -1,0 +1,18 @@
+break 6
+test: scrubs_the_home_directory (tests/store/crash.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/services/crashReport.ts
+- return home === "" ? text : text.split(home).join("~");
++ return text;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/crash.test.ts › scrubs_the_home_directory (87ms)
+    expected "/Users/ada/src/main.rs:1:1|/x" to be "~/src/main.rs:1:1|/x"
+    at <anonymous> (tests/store/crash.test.ts:22:68)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|Off (no probe URL in the config)|Diagnostics", 
+
+SUMMARY LINE
+error 2 tests: 1 passed, 1 failed (5.8s)

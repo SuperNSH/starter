@@ -1,0 +1,18 @@
+break-52: drift does not take the short way round
+file: src/showcase/music/output.ts
+expected to fail: tests/music.test.tsx › drift_takes_the_short_way_round_the_loop
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- return wrapped - LOOP_MS / 2;
++ return d;
+
+failing output for the named test:
+✗ tests/music.test.tsx › drift_takes_the_short_way_round_the_loop (0ms)
+    expected 7800 to be -200
+    at <anonymous> (tests/music.test.tsx:321:32)
+
+run summary:
+error 35 tests: 31 passed, 4 failed (38.1s)

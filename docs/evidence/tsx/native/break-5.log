@@ -1,0 +1,39 @@
+break-5
+test: scrubs_the_home_directory (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/crash.rs
+diff:
+- text.replace(home, "~")
++ text.to_owned()
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.22s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test crash::tests::scrubs_the_home_directory ... FAILED
+
+failures:
+
+---- crash::tests::scrubs_the_home_directory stdout ----
+
+thread 'crash::tests::scrubs_the_home_directory' (27635016) panicked at src/crash.rs:276:9:
+assertion `left == right` failed
+  left: "/Users/ada/src/main.rs:1:1"
+ right: "~/src/main.rs:1:1"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    crash::tests::scrubs_the_home_directory
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

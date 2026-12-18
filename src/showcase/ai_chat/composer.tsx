@@ -1,0 +1,50 @@
+import { platform, View } from "nsh";
+import type { JSX } from "nsh";
+import { t } from "nsh/i18n";
+import { Button } from "../../ui/Button";
+import { MultilineField } from "../../ui/Field";
+import { choice, SelectField } from "../../ui/Select";
+import { Muted } from "../../ui/Text";
+import { modelTitle } from "./labels";
+import { MODELS } from "./model";
+import { send, stop } from "./state";
+import type { Chat } from "./state";
+
+export function Composer(props: { chat: Chat }): JSX.Element {
+  const streaming = (): boolean => props.chat.busy() !== null;
+  const empty = (): boolean => props.chat.draft().trim() === "";
+  return (
+    <View class="gap-2 px-4 pt-3 pb-4 border-t border-border">
+      <MultilineField
+        testID="ai_chat-draft"
+        value={props.chat.draft()}
+        onChange={(text) => props.chat.draft.set(text)}
+        placeholder={t("ai_chat.placeholder")}
+        submitBehavior="submit"
+        onSubmit={() => send(props.chat)}
+        class="min-h-[48px] max-h-[160px]"
+      />
+      <View class="flex-row items-center gap-2">
+        <View class="w-[180px]">
+          <SelectField
+            name={t("ai_chat.model")}
+            items={MODELS.map((m) => choice(m.id, modelTitle(m.id)))}
+            value={props.chat.model}
+            onChange={(next) => props.chat.model.set(next)}
+            placeholder={t("ai_chat.model")}
+          />
+        </View>
+        <View class="flex-1">{platform.desktop ? <Muted>{t("ai_chat.send_hint")}</Muted> : null}</View>
+        {streaming() ? (
+          <Button variant="outline" size="medium" name={t("ai_chat.stop_reply")} onPress={() => stop(props.chat)}>
+            {t("ai_chat.stop")}
+          </Button>
+        ) : (
+          <Button variant="primary" size="medium" name={t("ai_chat.send")} disabled={empty()} onPress={() => send(props.chat)}>
+            {t("ai_chat.send")}
+          </Button>
+        )}
+      </View>
+    </View>
+  );
+}

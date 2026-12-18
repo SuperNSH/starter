@@ -1,0 +1,13 @@
+break 28: Save does not record Saved
+test: tests/gallery_parts.test.tsx › the_split_button_saves_or_opens_its_menu
+file: src/showcase/gallery/view/button_groups.tsx
+diff:
+- onPress={did("gallery.button_groups.did_save")}
++ onPress={did("gallery.button_groups.did_nothing")}
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_parts.test.tsx › the_split_button_saves_or_opens_its_menu (5.3s)
+    `text:Last action: Saved the document` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Layout", "Button menus and groups", "Layout parts", "Home", "/", "Projects", "/", "NSH starter", "/", "Settings", "At Settings", "Notifications", "Email digests", "Compact rows", "or", "Edit", "Share", "Archive", "Revenue", "$48.2k", "Users", "2,340", "Churn", "1.8 %", "NPS", "62", "Inbox", "The list pane: it keeps 220 pt at least.", "Message", "The detail pane takes twice the room, and wraps under the list on a phone.", "Button menus and groups", "Split button", "Save", "More save options", "Export", "Last action: Nothing yet", "Groups", "Day", "Week", "Month", "Top", "Middle", "Bottom", "Single and multiple selection", "Left", "Center", "Right", "Bold", "Italic", "Underline", "Aligned left · marks Bold"]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

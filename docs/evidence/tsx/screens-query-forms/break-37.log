@@ -1,0 +1,22 @@
+Break 37: ALT (planned save-anyway in catch did not fail): the Saved label ignores the save state
+Test: tests/forms.test.tsx › a_failed_settings_save_does_not_say_saved
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/forms/settings.tsx
+- savedOk() && !dirty() ? t("forms.settings.saved")
++ true ? t("forms.settings.saved")
+
+=== nsh output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (529ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.4s)
+✓ Bundled tests/forms_app.tsx (492229 B in 47.4 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/forms.test.tsx › a_failed_settings_save_does_not_say_saved (5.1s)
+    `text:Save settings` showing never happened in 5000 ms; on screen: ["Settings", "Account", "Display name", "Reading", "Start page", "Feed", "▾", "Editor style", "Markdown", "Plain text", "Text size", "1.0×", "Delivery", "Push notifications", "Weekly digest", "Saved"]
+error 1 test: 0 passed, 1 failed (11.8s)

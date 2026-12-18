@@ -1,0 +1,25 @@
+break 2: expected failing test: the_ground_is_opaque_without_glass_or_without_a_window_material (tests/ui.test.tsx)
+file: src/ui/Glass.tsx line 73
+diff:
+- !active
++ active
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › the_ground_is_opaque_without_glass_or_without_a_window_material (0ms)
+    expected {"fill":"#111111a8","glass":true,"tint":"#111111a6","blur":null,"macosBackdrop":null} to equal {"fill":"#111111","glass":false,"tint":null,"blur":null,"macosBackdrop":null}
+    at <anonymous> (tests/ui.test.tsx:31:74)
+✗ tests/ui.test.tsx › the_ground_takes_the_system_material_of_each_desktop (0ms)
+    expected false to be true
+    at <anonymous> (tests/ui.test.tsx:42:86)
+✗ tests/ui.test.tsx › the_shell_root_paints_the_ground_of_its_style (65ms)
+    expected "#ffffffff" to be "#ffffffcc"
+    at <anonymous> (tests/ui.test.tsx:108:33)
+    on screen: "Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass on"
+✗ tests/ui.test.tsx › on_macos_26_the_ground_is_liquid_glass (14ms)
+    expected "#ffffffff" to be "#ffffff8f"
+    at <anonymous> (tests/ui.test.tsx:120:62)
+    on screen: "Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass on"
+summary:
+error 13 tests: 9 passed, 4 failed (2m 6s)

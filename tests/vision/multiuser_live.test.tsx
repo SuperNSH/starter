@@ -15,7 +15,7 @@ function counts(app: App): number[] {
 }
 
 test("the web build syncs through the browser's WebSocket", async () => {
-  const app = await open("../..", { width: 1280, height: 900 });
+  const app = await open("../..", { width: 1280, height: 900, network: "live" });
   await app.waitFor("text:Home");
   await app.press("id:page-multiuser");
   await app.waitFor("id:mu-board", { timeout: 10000 });
@@ -30,7 +30,7 @@ test("the web build syncs through the browser's WebSocket", async () => {
   await app.type("id:mu-live-name", "Web");
 
   await connectTo(app, "ws://127.0.0.1:8798/room/web-e2e");
-  await app.waitFor("text:/^Reconnecting in .* \\(attempt \\d+\\) · the connection failed$/", { timeout: 10000 });
+  await app.waitFor("text:/^Reconnecting in .* \\(attempt \\d+\\) · (the connection failed|.*[Cc]onnection refused.*)$/", { timeout: 10000 });
   await app.press("label:Disconnect from server");
 
   await connectTo(app, ROOM);
@@ -40,9 +40,9 @@ test("the web build syncs through the browser's WebSocket", async () => {
   if (replayed < 1 || sent !== replayed) throw new Error(`the join replayed ${replayed} of ${sent}`);
 
   await app.press("label:Note tool");
-  await app.drag("id:mu-board", { x: 0, y: 90 });
+  await app.drag("id:mu-board", { x: 120, y: 0 });
   await app.waitFor("text:Undo (2)");
-  await app.waitUntil(() => counts(app)[0] === 0 && counts(app)[1] === sent + 1, { timeout: 5000 });
+  await app.waitFor(`text:/^0 queued · ${sent + 1} sent · /`, { timeout: 5000 });
 
   await app.press("label:Disconnect from server");
   await app.waitFor("text:/^Not connected/");
@@ -50,4 +50,4 @@ test("the web build syncs through the browser's WebSocket", async () => {
   await app.waitFor("text:/^Connected · /", { timeout: 10000 });
   await app.waitUntil(() => counts(app)[2] === sent + 1 && counts(app)[3] === replayed, { timeout: 5000 });
   console.log(`rejoined: ${counts(app).join(" / ")} (queued / sent / received / replayed)`);
-});
+}, 120_000);

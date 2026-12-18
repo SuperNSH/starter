@@ -1,0 +1,193 @@
+import { expect, open, test, type App, type StubRequest, type StubResponse } from "nsh/test";
+import { pkceFromVerifier } from "../src/services/auth/pkce";
+
+const ISSUER = "https://localhost";
+
+const revoked: StubRequest[] = [];
+const exchanged: StubRequest[] = [];
+
+function field(body: string | null | undefined, name: string): string | null {
+  return new URLSearchParams(body ?? "").get(name);
+}
+
+function issuerNetwork(): Record<string, StubResponse | ((request: StubRequest) => StubResponse)> {
+  return {
+    [`GET ${ISSUER}/.well-known/openid-configuration`]: {
+      body: {
+        issuer: ISSUER,
+        authorization_endpoint: `${ISSUER}/authorize`,
+        token_endpoint: `${ISSUER}/token`,
+        userinfo_endpoint: `${ISSUER}/userinfo`,
+        revocation_endpoint: `${ISSUER}/revoke`,
+      },
+    },
+    [`POST ${ISSUER}/token`]: (request) => {
+      exchanged.push(request);
+      if (field(request.body, "code") === "good-code") {
+        return { body: { access_token: "oidc-access", refresh_token: "oidc-refresh", expires_in: 3600, token_type: "Bearer" } };
+      }
+      return { status: 400, body: { error: "invalid_grant" } };
+    },
+    [`GET ${ISSUER}/userinfo`]: (request) =>
+      (request.headers.authorization ?? request.headers.Authorization) === "Bearer oidc-access"
+        ? { body: { sub: "77", email: "grace@id.example.com", name: "Grace Hopper" } }
+        : { status: 401, body: {} },
+    [`POST ${ISSUER}/revoke`]: (request) => {
+      revoked.push(request);
+      return { body: "" };
+    },
+  };
+}
+
+function app(): Promise<App> {
+  exchanged.length = 0;
+  revoked.length = 0;
+  return open("./sign_in_app.tsx", { clock: { time: 0 }, network: issuerNetwork() });
+}
+
+async function openSignIn(opened: App): Promise<void> {
+  await opened.waitFor("text:Everything the boilerplate demonstrates, one page each.");
+  await opened.press("id:page-settings");
+  await opened.waitFor("text:You are not signed in.");
+  await opened.press("role:button[Sign in]");
+  await opened.waitFor("id:sign_in-email");
+}
+
+async function signIn(opened: App, email: string, password: string): Promise<void> {
+  await opened.type("id:sign_in-email", email);
+  await opened.type("id:sign_in-password", password);
+  await opened.press("role:button[Sign in]");
+}
+
+async function startOidc(opened: App): Promise<string> {
+  const before = opened.openedUrls().length;
+  await opened.press("role:button[Continue with Example ID]");
+  await opened.waitFor("text:Waiting for Example ID…");
+  const urls = opened.openedUrls().slice(before);
+  expect(urls.length).toBe(1);
+  return urls[0];
+}
+
+test("a_bad_email_shows_its_field_error_and_signs_no_one_in", async () => {
+  const opened = await app();
+  await openSignIn(opened);
+  await opened.type("id:sign_in-email", "not-an-email");
+  expect(opened.shows("Enter a valid email address")).toBe(false);
+  await opened.press("role:button[Sign in]");
+  await opened.waitFor("text:Enter a valid email address");
+  await opened.waitFor("text:Enter your password");
+  expect(opened.count("id:sign_in-account")).toBe(0);
+  await opened.type("id:sign_in-password", "secret");
+  await opened.waitFor("text:Enter your password", { state: "gone", timeout: 1000 });
+  expect(opened.shows("Enter a valid email address")).toBe(true);
+});
+
+test("a_new_account_signs_up_then_signs_in_and_a_wrong_password_is_refused", async () => {
+  const opened = await app();
+  await openSignIn(opened);
+  await opened.press("role:button[Create an account]");
+  await opened.waitFor("id:sign_in-confirm");
+  await opened.type("id:sign_in-email", "lin@example.com");
+  await opened.type("id:sign_in-password", "short");
+  await opened.type("id:sign_in-confirm", "other");
+  await opened.press("role:button[Create account]");
+  await opened.waitFor("text:Use at least 8 characters");
+  await opened.waitFor("text:Passwords do not match");
+  await opened.clear("id:sign_in-password");
+  await opened.type("id:sign_in-password", "longenough");
+  await opened.clear("id:sign_in-confirm");
+  await opened.type("id:sign_in-confirm", "longenough");
+  await opened.press("role:button[Create account]");
+  await opened.waitFor("id:sign_in-account");
+  expect(opened.shows("lin@example.com")).toBe(true);
+  expect(opened.shows("Signed in with Email and password")).toBe(true);
+
+  await opened.press("role:button[Sign out]");
+  await opened.waitFor("id:sign_in-email");
+  await signIn(opened, "lin@example.com", "not-the-password");
+  await opened.waitFor("text:Wrong email or password");
+  expect(opened.count("id:sign_in-account")).toBe(0);
+
+  await opened.clear("id:sign_in-password");
+  await opened.type("id:sign_in-password", "longenough");
+  await opened.press("role:button[Sign in]");
+  await opened.waitFor("id:sign_in-account");
+  expect(opened.shows("lin@example.com")).toBe(true);
+});
+
+test("an_email_that_has_an_account_cannot_sign_up_again", async () => {
+  const opened = await app();
+  await openSignIn(opened);
+  await opened.press("role:button[Create an account]");
+  await opened.waitFor("id:sign_in-confirm");
+  await opened.type("id:sign_in-email", "ada@example.com");
+  await opened.type("id:sign_in-password", "longenough");
+  await opened.type("id:sign_in-confirm", "longenough");
+  await opened.press("role:button[Create account]");
+  await opened.waitFor("text:An account with this email already exists");
+  expect(opened.count("id:sign_in-account")).toBe(0);
+});
+
+test("an_unconfigured_provider_says_so_and_cannot_be_pressed", async () => {
+  const opened = await app();
+  await openSignIn(opened);
+  await opened.waitFor("id:sign_in-provider-google");
+  expect(opened.shows("Continue with Google")).toBe(true);
+  expect(opened.shows("Continue with GitHub")).toBe(true);
+  expect(opened.shows("Continue with Example ID")).toBe(true);
+  expect(opened.count("text:Not configured: add its client id to src/services/auth/providers.json.")).toBe(2);
+  await expect(opened.press("role:button[Continue with Google]")).rejects.toThrow("is disabled");
+  expect(opened.openedUrls()).toEqual([]);
+});
+
+test("the_oidc_flow_signs_in_with_pkce_and_revokes_on_sign_out", async () => {
+  const opened = await app();
+  await openSignIn(opened);
+  const authorize = await startOidc(opened);
+  expect(authorize.startsWith(`${ISSUER}/authorize?`)).toBe(true);
+  const query = new URL(authorize).searchParams;
+  expect(query.get("client_id")).toBe("starter-client");
+  expect(query.get("code_challenge_method")).toBe("S256");
+  const state = query.get("state") ?? "";
+  const challenge = query.get("code_challenge") ?? "";
+
+  await opened.openWithUrl(`nsh-starter://auth/callback?code=good-code&state=${state}`);
+  await opened.waitFor("id:sign_in-account");
+  expect(opened.shows("Grace Hopper")).toBe(true);
+  expect(opened.shows("Signed in with Example ID")).toBe(true);
+
+  const sent = exchanged.map((request) => request.body ?? "").find((body) => field(body, "code") === "good-code");
+  expect(sent).toBeDefined();
+  expect(pkceFromVerifier(field(sent, "code_verifier") ?? "").challenge).toBe(challenge);
+  expect(field(sent, "redirect_uri")).toBe("nsh-starter://auth/callback");
+
+  await opened.press("role:button[Sign out]");
+  await opened.waitFor("id:sign_in-email");
+  await opened.waitUntil(() => revoked.some((request) => field(request.body, "token") === "oidc-refresh"), { timeout: 30000 });
+});
+
+test("a_callback_with_another_state_is_refused", async () => {
+  const opened = await app();
+  await openSignIn(opened);
+  await startOidc(opened);
+  await opened.openWithUrl("nsh-starter://auth/callback?code=good-code&state=forged");
+  await opened.waitFor("text:The sign-in answer did not match the request, so it was refused.");
+  expect(opened.count("id:sign_in-account")).toBe(0);
+  expect(opened.shows("Continue with Example ID")).toBe(true);
+});
+
+test("settings_shows_the_provider_expiry_and_token_store_and_signs_out", async () => {
+  const opened = await app();
+  await openSignIn(opened);
+  await signIn(opened, "ada@example.com", "hunter22");
+  await opened.waitFor("id:sign_in-account");
+
+  await opened.back();
+  await opened.waitFor("id:settings-account");
+  await opened.waitFor("text:ada");
+  expect(opened.shows("Provider: Email and password")).toBe(true);
+  expect(opened.shows("Access token ends: 00:15:00 UTC")).toBe(true);
+  expect(opened.shows("Tokens kept in: memory (tests)")).toBe(true);
+  await opened.press("role:button[Sign out]");
+  await opened.waitFor("text:You are not signed in.");
+});

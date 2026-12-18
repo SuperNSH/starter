@@ -1,0 +1,23 @@
+BREAK 27: tests/ai_chat.test.tsx :: a_failed_reply_offers_retry_which_recovers
+source: src/showcase/ai_chat/thread.tsx
+
+--- diff (applied, then restored)
+-         name={t("ai_chat.retry_reply")}
+-         disabled={props.chat.busy() !== null}
+-         onPress={() => regenerate(props.chat)}
++         name={t("ai_chat.retry_reply")}
++         disabled={props.chat.busy() !== null}
++         onPress={() => void props.chat}
+
+--- failing output
+✗ tests/ai_chat.test.tsx › a_failed_reply_offers_retry_which_recovers (5.0s)
+    the condition never held in 5000 ms; on screen: ["Chats", "New chat", "Trigger an error", "Let me look into that. First I will check the connection, then ", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Trigger an error", "Rename", "Delete", "Trigger an error", "You · 11:49", "Swift (fast) · 11:49", "Let me look into that. First I will check the connection, then ", "The connection dropped before the reply finished.", "Retry", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"]
+✓ Tests/ai_chat.test.tsx › regenerate_answers_again_and_copy_takes_the_reply (50ms)
+✓ Tests/ai_chat.test.tsx › a_conversation_is_renamed_and_deleted (118ms)
+✓ Tests/ai_chat.test.tsx › on_a_phone_the_list_and_the_chat_take_turns (10ms)
+error 9 tests: 8 passed, 1 failed (11.9s)
+
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (11.9s)
+restored: true

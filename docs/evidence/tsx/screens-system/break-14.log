@@ -1,0 +1,35 @@
+break 14: the_simulated_metrics_say_so_and_move_on_the_clock
+file: src/showcase/system/state.ts
+planned: tick skips the metrics step
+diff:
+-       metrics.update(stepMetrics);
++       metrics.update((m) => m);
+restored: true
+named test failed: true
+--- nsh test tests/system.test.tsx output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✓ Bundled tests/system_app.tsx (435150 B in 30.7 ms)
+✓ Tests/system.test.tsx › the_panel_runs_on_the_simulated_source_and_says_so (54ms)
+✓ Tests/system.test.tsx › the_sliders_change_the_volume_and_brightness_readouts (32ms)
+✓ Tests/system.test.tsx › mute_and_the_radio_switches_change_their_readouts (14ms)
+✓ Tests/system.test.tsx › bluetooth_and_focus_read_nothing_until_their_button_is_pressed (16ms)
+✓ Tests/system.test.tsx › the_bluetooth_choice_is_remembered (10ms)
+✓ Tests/system.test.tsx › the_battery_drains_and_charges_on_the_clock (25ms)
+✓ Tests/system.test.tsx › the_clock_advances_with_the_manual_clock (68ms)
+✓ Tests/system.test.tsx › a_widget_is_added_from_the_catalog_and_removed_in_edit_mode (21ms)
+✓ Tests/system.test.tsx › a_widget_moves_and_resizes_in_edit_mode (25ms)
+✓ Tests/system.test.tsx › a_saved_board_is_restored (10ms)
+✓ Tests/system.test.tsx › the_menu_bar_item_opens_the_charts (12ms)
+✓ Tests/system.test.tsx › the_floaters_say_where_they_run (10ms)
+✓ Tests/system.test.tsx › the_desktop_clock_opens_and_closes_its_own_window (13ms)
+✗ tests/system.test.tsx › the_simulated_metrics_say_so_and_move_on_the_clock (15ms)
+    expected false to be true
+    at <anonymous> (tests/system.test.tsx:190:51)
+    on screen: "Battery, volume and brightness controls and desktop-style widgets.", "Controls", "No platform source here, so these run on a simulated one behind the same interface. Appearance and reduced motion are real.", "Source", "Simulated", "Battery", "Simulated", "71%", "Plugged in", "Volume", "Simulated", "60%", "Mute", "Brightness", "Simulated", "70%", "Wi-Fi", "Simulated", "On", "Wi-Fi", "Bluetooth", "Needs access", "Not read", "Show Bluetooth", "The system asks for Bluetooth access on the first read; nothing is read before you press.", "Do not disturb", "Needs access", "Not read", "Allow Focus status", "The system asks once; the row then follows your Focus, read every second.", "Low power mode", "Unavailable", "–", "No system API reports power mode, and it has no stand-in", "Appearance", "Supported", "Light", "Read from the environment; follows the system live.", "Reduce motion", "Supported", "Off", "Read from the environment's accessibility settings.", "Widgets", "Add, remove, reorder and resize widgets; the board is saved for your next visit.", "Edit widgets", "Reset board", "6 widgets", "Add", "Network", "Clock", "00:00:05", "UTC", "Battery", "71%", "CPU", "50%", "Simulated", "Memory", "64%", "Simulated", "Weather", "11°", "Clear night · simulated forecast", "01h", "10°", "02h", "9°", "03h", "9°", "04h", "9°", "Calendar", "January 1, 1970", "M", "T", "W", "T", "F", "S", "S", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "Order: Clock M, Battery S, CPU S, Memory S, Weather M, Calendar M", "Floaters", "The notch floater is an AppKit panel: macOS only.", "The menu bar chart is a status item of its own: macOS only.", "The desktop clock is a window of its own: desktops only.", "Menu bar", "A preview of a menu bar status item: press it for the CPU and memory charts.", "File", "Edit", "View", "CPU 50%"
+error 14 tests: 13 passed, 1 failed (5.9s)

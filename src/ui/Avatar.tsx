@@ -1,0 +1,57 @@
+import { Avatar, AvatarGroup } from "nsh/base";
+import type { AvatarGroupProps } from "nsh/base";
+import { split, token } from "nsh";
+import type { JSX, ViewStyle } from "nsh";
+
+export interface AvatarImageProps {
+  src: string | null;
+  name: string;
+  size: number;
+  testID?: string;
+}
+
+function muted(fill: boolean): ViewStyle {
+  return {
+    width: "100%",
+    height: "100%",
+    borderRadius: 999,
+    backgroundColor: token("muted"),
+    alignItems: "center",
+    justifyContent: "center",
+    ...(fill ? { objectFit: "cover" as const } : {}),
+  };
+}
+
+export function AvatarImage(props: AvatarImageProps): JSX.Element {
+  return (
+    <Avatar
+      src={props.src}
+      name={props.name}
+      testID={props.testID}
+      style={{ width: props.size, height: props.size }}
+      imageStyle={muted(true)}
+      fallbackClass="text-muted-foreground"
+      fallbackStyle={muted(false)}
+    />
+  );
+}
+
+export interface AvatarGroupOfProps extends AvatarGroupProps {
+  limit: number;
+}
+
+export function AvatarGroupOf(props: AvatarGroupOfProps): JSX.Element {
+  const [own, rest] = split(props, ["limit", "children"] as const);
+  return (
+    <AvatarGroup
+      limit={own.limit}
+      {...rest}
+      class="flex-row items-center"
+      overflowClass="text-muted-foreground"
+      overflowStyle={{ ...muted(false), width: 32, height: 32 }}
+    >
+      {own.children}
+    </AvatarGroup>
+  );
+}
+

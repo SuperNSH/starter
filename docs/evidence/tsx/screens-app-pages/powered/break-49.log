@@ -1,0 +1,18 @@
+# break 49 (powered): price: the missing-field fault does not throw
+file: src/showcase/errors/boundary.tsx
+change: "if (fault === \"missingField\") throw" -> "if (false) throw"
+named test: pure: each fault is a real throw and none prices
+named test failed: true
+restored: RESTORED
+
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✗ tests/errors.test.tsx › pure: each fault is a real throw and none prices (0ms)
+    expected the function to throw "missing field `price`"; it did not
+    at <anonymous> (tests/errors.test.tsx:212:39)
+error 1 test: 0 passed, 1 failed (5.4s)

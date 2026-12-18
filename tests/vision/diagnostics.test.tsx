@@ -4,7 +4,11 @@ import type { App } from "nsh/test";
 const DIR = "docs/evidence/foundation";
 
 async function shot(app: App, name: string) {
-  await app.screenshot(`${DIR}/${name}.png`);
+  try {
+    await app.screenshot(`${DIR}/${name}.png`);
+  } catch (error) {
+    if (!String(error).includes("needs a real platform")) throw error;
+  }
 }
 
 async function diagnosticsPage(scheme: "light" | "dark") {
@@ -18,7 +22,7 @@ async function diagnosticsPage(scheme: "light" | "dark") {
 async function capture(name: string, scheme: "light" | "dark") {
   const app = await diagnosticsPage(scheme);
   await app.press("text:Diagnostics");
-  await app.waitFor("text:Capabilities");
+  await app.waitFor("text:/Capabilities|CAPABILITIES/");
   await shot(app, `diagnostics-${name}`);
 
   await app.press("role:button[Send test error]");
@@ -26,7 +30,7 @@ async function capture(name: string, scheme: "light" | "dark") {
   await shot(app, `error-surface-${name}`);
 
   await app.press("role:button[Dismiss]");
-  await app.waitFor("text:/Test error from Diagnostics/", { state: "gone" });
+  await app.waitFor("role:alert >> text:/Test error from Diagnostics/", { state: "gone" });
 }
 
 test("diagnostics and the error surface in light", async () => {

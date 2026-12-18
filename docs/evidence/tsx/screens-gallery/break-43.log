@@ -1,0 +1,13 @@
+break 43: the Frameworks limit is larger than 3
+test: tests/gallery_parts.test.tsx › the_combobox_stops_at_three_and_the_select_groups_its_items
+file: src/showcase/gallery/view/pickers_more.tsx
+diff:
+- const LIMIT = 3;
++ const LIMIT = 9;
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_parts.test.tsx › the_combobox_stops_at_three_and_the_select_groups_its_items (5.1s)
+    `text:1 of 3 chosen: astro` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Choices from a list", "More pickers", "Choices from a list", "Fruit", "Pick a fruit", "▾", "Tags", "Fruit  tags ", "More pickers", "Frameworks (up to 3)", "1 of 9 chosen: astro", "Groceries", "Pick one", "▾", "Groceries: none"]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

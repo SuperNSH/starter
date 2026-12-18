@@ -1,0 +1,59 @@
+import { signal, Text, View } from "nsh";
+import type { JSX } from "nsh";
+import { t } from "nsh/i18n";
+import { Button } from "../../../ui/Button";
+import { Section } from "../../../ui/Layout";
+import { Body, Label, Muted } from "../../../ui/Text";
+import { SwitchRow } from "../../../ui/Controls";
+
+const FACTS = [
+  { term: "gallery.text_more.platform", detail: "gallery.text_more.platform_value" },
+  { term: "gallery.text_more.language", detail: "gallery.text_more.language_value" },
+  { term: "gallery.text_more.license", detail: "gallery.text_more.license_value" },
+] as const;
+
+const PARAGRAPH = `The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump. Sphinx of black quartz, judge my vow. The five boxing wizards jump quickly. Crazy Fredrick bought many very exotic items.`;
+
+export function TextMoreSection(): JSX.Element {
+  const lines = signal(2);
+  const expanded = signal(false);
+  const stacked = signal(false);
+  const total = 20;
+  return (
+    <Section title={t("gallery.text_more.title")}>
+      <View class="flex-col gap-4">
+        <SwitchRow label={t("gallery.text_more.stacked")} name="Stacked" checked={stacked} onChange={(next: boolean) => stacked.set(next)} />
+        <View class="gap-2" testID="fact-list">
+          {FACTS.map((fact, at) => (
+            <View class={stacked() ? "flex-col gap-1 px-3 py-2" : "flex-row gap-4 px-3 py-2"}>
+              <View style={stacked() ? {} : { width: 140, flexShrink: 0 }}>
+                <Label>{t(fact.term)}</Label>
+              </View>
+              <View class="flex-1" testID={`fact-${at}`}>
+                <Body>{t(fact.detail)}</Body>
+              </View>
+            </View>
+          ))}
+        </View>
+        <Body>{t("gallery.text_more.markers")}</Body>
+        <View class="gap-1" testID="clamped-text">
+          <If when={expanded()} else={<Text style={{ numberOfLines: lines() }}>{PARAGRAPH}</Text>}>
+            <Text>{PARAGRAPH}</Text>
+          </If>
+          <Button variant="ghost" size="small" name="Show more text" onPress={() => expanded.update((on) => !on)}>
+            {t(expanded() ? "gallery.text_more.show_less" : "gallery.text_more.show_more")}
+          </Button>
+        </View>
+        <View class="flex-row gap-2">
+          <Button variant="outline" size="small" disabled={lines() <= 1} name="Fewer lines" onPress={() => lines.update((n) => Math.max(1, n - 1))}>
+            {t("gallery.text_more.fewer")}
+          </Button>
+          <Button variant="outline" size="small" disabled={lines() >= total} name="More lines" onPress={() => lines.update((n) => Math.min(total, n + 1))}>
+            {t("gallery.text_more.more")}
+          </Button>
+        </View>
+        <Muted>{t("gallery.text_more.budget", { lines: lines() })}</Muted>
+      </View>
+    </Section>
+  );
+}

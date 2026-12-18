@@ -1,0 +1,18 @@
+break 57: culling keeps back faces
+test: tests/shaders_model.test.tsx › a_cube_seen_from_a_corner_shows_three_sides
+diff:
+- src/showcase/shaders/render.ts
+  - if (cull && !front) continue;
+  + if (false && !front) continue;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › a_cube_seen_from_a_corner_shows_three_sides (0ms)
+    expected 12 to be 6
+    at <anonymous> (tests/shaders_model.test.tsx:83:24)
+    expected 12 to be 2
+    at <anonymous> (tests/shaders_model.test.tsx:90:24)
+error 12 tests: 10 passed, 2 failed (5.6s)
+
+
+error 12 tests: 10 passed, 2 failed (5.6s)

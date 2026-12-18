@@ -98,5 +98,20 @@ test("every page opens from the shell", async () => {
     await goHome(app);
   }
 
+  await app.press("id:page-settings");
+  await app.waitFor("id:settings-themes-open");
+  await app.press("id:settings-themes-open");
+  await app.waitFor("id:settings_themes-light");
+  await app.press("id:settings_themes-new-light");
+  await app.waitFor("id:settings_theme-name");
+  try {
+    await app.screenshot("docs/evidence/shell/smoke/settings_theme.png");
+  } catch (error) {
+    if (!String(error).includes("needs a real platform")) throw error;
+  }
+  await app.back();
+  await app.back();
+  await goHome(app);
+
   await app.waitFor("text:Home");
 }, 900_000);

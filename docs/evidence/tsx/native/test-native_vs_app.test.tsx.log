@@ -1,0 +1,10 @@
+✓ Built 6 Rust crates (728ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.5s)
+✓ Bundled tests/native_vs_app_app.tsx (373770 B in 31.3 ms)
+✓ Tests/native_vs_app.test.tsx › every_comparison_shows_both_sides (64ms)
+✓ Tests/native_vs_app.test.tsx › both_sides_share_one_value (22ms)
+✓ Tests/native_vs_app.test.tsx › the_pickers_start_on_the_engines_today (18ms)
+✓ 3 tests: 3 passed, 0 failed (7.0s)

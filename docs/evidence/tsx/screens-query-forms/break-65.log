@@ -1,0 +1,21 @@
+Break 65: quotes chip loses its test id
+Test: tests/lists.test.tsx › a_switcher_chip_opens_its_view_by_test_id
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/lists/view.tsx
+- testID={`lists-tab-${tab.key}`} 
++ 
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (5.4s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.2s)
+✓ Bundled tests/lists_app.tsx (346619 B in 40.5 ms)
+✗ tests/lists.test.tsx › a_switcher_chip_opens_its_view_by_test_id (86ms)
+    no pressable view matches `id:lists-tab-quotes`; on screen: ["Lists", "Tables, a tree, a calendar, a chat and a carousel.", "Orders", "Quotes", "Tree", "Calendar", "Grid", "Chat", "Carousel", "Pages", "Orders", "Table parts with a table's semantics", "Recent orders", "Order 1042 · Desk lamp", "Shipped", "$89.00", "Order 1041 · Standing desk", "Pending", "$549.00", "Order 1040 · Monitor arm", "Shipped", "$129.50", "Order 1039 · Cable set", "Cancelled", "$24.00", "Order 1038 · Herman chair", "Shipped", "$312.00", "Order 1037 · Footrest", "Pending", "$45.00", "Order 1036 · Desk mat", "Shipped", "$39.00", "Order 1035 · Herman desk shelf", "Shipped", "$78.00", "8 orders · $1265.50"]
+error 1 test: 0 passed, 1 failed (7.4s)

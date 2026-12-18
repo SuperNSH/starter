@@ -1,0 +1,16 @@
+break 59: the sort is ascending
+test: tests/shaders_model.test.tsx › faces_are_sorted_far_to_near
+diff:
+- src/showcase/shaders/render.ts
+  - return faces.sort((p, q) => q.depth - p.depth);
+  + return faces.sort((p, q) => p.depth - q.depth);
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › faces_are_sorted_far_to_near (0ms)
+    expected false to be true
+    at <anonymous> (tests/shaders_model.test.tsx:98:88)
+error 12 tests: 11 passed, 1 failed (5.9s)
+
+
+error 12 tests: 11 passed, 1 failed (5.9s)

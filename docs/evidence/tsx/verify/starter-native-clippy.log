@@ -1,0 +1,48 @@
+    Blocking waiting for file lock on package cache
+     Locking 15 packages to highest Rust 1.100.1 compatible versions
+      Adding arrayvec v0.7.9
+      Adding bit-set v0.10.0
+      Adding bit-vec v0.9.1
+      Adding cfg_aliases v0.2.2
+      Adding codespan-reporting v0.13.1
+      Adding crunchy v0.2.4
+      Adding half v2.7.1
+      Adding libm v0.2.16
+      Adding naga v30.0.2
+      Adding naga-types v30.0.2
+      Adding rustc-hash v1.1.0
+      Adding thiserror v2.0.21
+      Adding thiserror-impl v2.0.21
+      Adding zerocopy v0.8.66
+      Adding zerocopy-derive v0.8.66
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling libm v0.2.16
+   Compiling num-traits v0.2.19
+   Compiling thiserror v2.0.21
+   Compiling zerocopy v0.8.66
+    Checking hashbrown v0.17.2
+   Compiling zerocopy-derive v0.8.66
+   Compiling thiserror-impl v2.0.21
+    Checking equivalent v1.0.3
+   Compiling cfg_aliases v0.2.2
+    Checking bit-vec v0.9.1
+    Checking rustc-hash v1.1.0
+    Checking codespan-reporting v0.13.1
+    Checking arrayvec v0.7.9
+    Checking unicode-ident v1.0.27
+   Compiling naga v30.0.2
+    Checking bit-set v0.10.0
+    Checking indexmap v2.15.0
+    Checking naga-types v30.0.2
+    Checking ordered-float v5.5.1
+    Checking chrono v0.4.46
+    Checking half v2.7.1
+    Checking nsh-core v0.10.1
+    Checking nsh-engine v0.10.1
+    Checking nsh-base v0.10.1
+    Checking nsh-platform-apple v0.10.1
+    Checking nsh-platform-macos v0.10.1
+    Checking starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.26s

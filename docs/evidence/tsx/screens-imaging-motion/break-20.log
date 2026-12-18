@@ -1,0 +1,34 @@
+NOTE: Planned break (SNAP_DISTANCE 0) did not fail this test, because the clamped x is 0 and 0 <= 0 still docks left (break-20-planned-attempt.log). This break uses SNAP_DISTANCE -1, which the test "docked left" assertion catches.
+break 20
+test: a_drag_moves_a_palette_and_clamps_it_to_the_workspace
+file: tests/floating.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/floating/geometry.ts
+- export const SNAP_DISTANCE = 24;
++ export const SNAP_DISTANCE = -1;
+command: nsh test tests/floating.test.tsx --filter a_drag_moves_a_palette_and_clamps_it_to_the_workspace -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.02s
+[2m2026-12-18T11:47:32.520681Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.04s
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/floating_app.tsx (355316 B in 22.8 ms)
+✗ tests/floating.test.tsx › a_drag_moves_a_palette_and_clamps_it_to_the_workspace (5.0s)
+    `text:Tools: at 8, 158 · docked left` showing never happened in 5000 ms; on screen: ["Floating UI", "Tool palettes that float, dock and remember where they were.", "Workspace", "Drag a palette by its title; drop it near an edge to dock it. Pick a tool, a color and a layer, then draw.", "Tools", "Colors", "Layers", "Reset layout", "Colors", "Color: Indigo", "Layers", "●", "Details", "0", "●", "Sketch", "0", "●", "Background", "0", "Drawing on Sketch", "Tools", "Pen", "Brush", "Rectangle", "Eraser", "Clear canvas", "x – · y –", "0 repaints/s", "Pen · Indigo · on Sketch · 0 marks", "Palettes", "Tools: at 0, 158", "Colors: at 796, 8 · docked top right", "Layers: at 776, 328 · docked bottom right", "Front: Tools", "Positions are saved, so the palettes are where you left them next time. On a desktop, Pop out opens a palette in a window of its own that floats above the app.", "Popped-out windows", "Click-through", "Always on top", "Popped-out windows: take presses, above this app", "A click-through window cannot be pressed, so switch it back here to use its palette again."]
+    on screen: "Floating UI", "Tool palettes that float, dock and remember where they were.", "Workspace", "Drag a palette by its title; drop it near an edge to dock it. Pick a tool, a color and a layer, then draw.", "Tools", "Colors", "Layers", "Reset layout", "Colors", "Color: Indigo", "Layers", "●", "Details", "0", "●", "Sketch", "0", "●", "Background", "0", "Drawing on Sketch", "Tools", "Pen", "Brush", "Rectangle", "Eraser", "Clear canvas", "x – · y –", "0 repaints/s", "Pen · Indigo · on Sketch · 0 marks", "Palettes", "Tools: at 0, 158", "Colors: at 796, 8 · docked top right", "Layers: at 776, 328 · docked bottom right", "Front: Tools", "Positions are saved, so the palettes are where you left them next time. On a desktop, Pop out opens a palette in a window of its own that floats above the app.", "Popped-out windows", "Click-through", "Always on top", "Popped-out windows: take presses, above this app", "A click-through window cannot be pressed, so switch it back here to use its palette again."
+error 1 test: 0 passed, 1 failed (10.4s)

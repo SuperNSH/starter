@@ -1,0 +1,29 @@
+break 34
+test: the_eraser_removes_only_the_current_layers_marks
+file: tests/floating.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/floating/state.ts
+- m.layer !== layer || !touches(m, at, TOOL_WIDTH.eraser / 2)
++ !touches(m, at, TOOL_WIDTH.eraser / 2)
+command: nsh test tests/floating.test.tsx --filter the_eraser_removes_only_the_current_layers_marks -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.07s
+[2m2026-12-18T11:45:10.854013Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.21s
+✓ Built the headless runner of 6 crates (4.3s)
+✗ tests/floating.test.tsx › the_eraser_removes_only_the_current_layers_marks (0ms)
+    expected 0 to be 1
+    at <anonymous> (tests/floating.test.tsx:207:29)
+error 1 test: 0 passed, 1 failed (5.7s)

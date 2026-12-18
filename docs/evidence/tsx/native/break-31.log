@@ -1,0 +1,35 @@
+break-31
+test: an_empty_query_keeps_the_list_order (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/command_bar/rank.rs
+diff:
+- .then(a.1.cmp(&b.1))
++ .then(b.1.cmp(&a.1))
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.76s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test command_bar::rank::tests::an_empty_query_keeps_the_list_order ... FAILED
+
+failures:
+
+---- command_bar::rank::tests::an_empty_query_keeps_the_list_order stdout ----
+
+thread 'command_bar::rank::tests::an_empty_query_keeps_the_list_order' (27704538) panicked at src/command_bar/rank.rs:74:9:
+assertion `left == right` failed
+  left: [1, 0]
+ right: [0, 1]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    command_bar::rank::tests::an_empty_query_keeps_the_list_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

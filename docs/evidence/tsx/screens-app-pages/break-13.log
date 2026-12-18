@@ -1,0 +1,20 @@
+# break 13: a_callback_with_another_state_is_refused
+test file: tests/sign_in.test.tsx
+planned break: accept any callback state
+named test failed: true
+restored original: true
+
+## diff
+--- src/services/auth/wire.ts (original)
++++ src/services/auth/wire.ts (break 13)
+- if (param(parsed, "state") !== state.expose()) {
++ if (false) {
+
+## output (failing lines)
+✗ tests/sign_in.test.tsx › a_callback_with_another_state_is_refused (5.1s)
+    `text:The sign-in answer did not match the request, so it was refused.` showing never happened in 5000 ms; on screen: ["Sign in", "Your account: an email and password kept on this device, or Google, GitHub or OIDC in the browser.", "Signed in as", "Grace Hopper", "grace@id.example.com", "Signed in with Example ID", "Sign out"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+
+## summary
+error 7 tests: 6 passed, 1 failed (13.4s)

@@ -1,0 +1,19 @@
+BREAK 19: tests/multiuser_model.test.tsx :: a_connector_needs_both_ends
+source: src/showcase/multiuser/model.ts
+
+--- diff (applied, then restored)
+-     if (fixed.ends && (!this.live(fixed.ends[0]) || !this.live(fixed.ends[1]))) return null;
++     void fixed;
+
+--- failing output
+✗ tests/multiuser_model.test.tsx › a_connector_needs_both_ends (0ms)
+    expected {"id":{"clock":3,"peer":1,"site":0},"kind":"connector","pos":[0,0],"size":[0,0],"text":"","color":1,"points":[],"ends":[{"clock":1,"peer":1,"site":0},{"clock":2,"peer":1,"site":0}]} to be null
+    at <anonymous> (tests/multiuser_model.test.tsx:154:28)
+✓ Tests/multiuser_model.test.tsx › a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting (0ms)
+✓ Tests/multiuser_model.test.tsx › the_kept_digest_follows_every_merge (0ms)
+error 9 tests: 8 passed, 1 failed (5.6s)
+
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (5.6s)
+restored: true

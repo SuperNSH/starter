@@ -1,0 +1,22 @@
+# break 6: a_failed_load_shows_the_error_and_retry_loads_the_list
+test file: tests/items.test.tsx
+planned break: remove the retry Button in ErrorState
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/items/parts.tsx (original)
++++ src/pages/items/parts.tsx (break 6)
+- onPress={props.onRetry}
++ onPress={() => undefined}
+
+## output (failing lines)
+✗ tests/items.test.tsx › a_failed_load_shows_the_error_and_retry_loads_the_list (5.1s)
+    `id:items-row-1` showing never happened in 5000 ms; on screen: ["Fail all", "Fail none", "Empty", "Reload", "A list from the fake API; a row opens its item.", "Couldn't load the items", "The request failed. Try again.", "Retry"]
+✗ tests/items.test.tsx › an_empty_answer_shows_the_empty_state (5.0s)
+    `id:items-empty` showing never happened in 5000 ms; on screen: ["Fail all", "Fail none", "Empty", "Reload", "A list from the fake API; a row opens its item.", "Couldn't load the items", "The request failed. Try again.", "Retry"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+
+## summary
+error 5 tests: 3 passed, 2 failed (14.1s)

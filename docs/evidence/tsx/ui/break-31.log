@@ -1,0 +1,15 @@
+break 31: expected failing test: the_dialog_closes_on_escape_and_returns_focus (tests/ui_overlays.test.tsx) [two edits]
+diff:
+- closeOnEscape={props.closeOnEscape}
++ closeOnEscape={false}   (src/ui/Dialog.tsx)
+-       onCancel={props.onCancel}\n      class=
++       onCancel={() => {}}\n      class=   (src/ui/Dialog.tsx)
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › the_dialog_closes_on_escape_and_returns_focus (5.0s)
+    `id:dialog-card` gone never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete the draft?", "Delete the draft?", "Cancel", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"]
+✗ tests/ui_overlays.test.tsx › the_dialog_keeps_escape_out_when_the_prop_says_so (5.0s)
+    `text:Escape ignored (close_on_escape is off)` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete the draft?", "Delete the draft?", "Cancel", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"]
+summary:
+error 15 tests: 13 passed, 2 failed (15.9s)

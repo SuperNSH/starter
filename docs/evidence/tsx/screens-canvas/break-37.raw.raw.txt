@@ -1,0 +1,37 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Tests/infinite_canvas_model.test.tsx › screen_and_world_round_trip (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › zoom_keeps_the_point_under_the_pointer (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › zoom_clamps_to_the_limits (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › a_pan_moves_the_world_with_the_finger (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › fit_shows_the_whole_rect_centered (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › a_flight_starts_and_ends_on_its_cameras (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › lod_follows_the_zoom (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › the_grid_keeps_its_lines_apart_at_every_zoom (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › rects_intersect_and_contain (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › a_rename_keeps_the_layout_stamp_and_a_move_changes_it (14ms)
+✗ tests/infinite_canvas_model.test.tsx › a_size_gives_that_many_notes_the_same_every_time (195ms)
+    expected {"x":2556.991970539093,"y":-3349.4281232357025,"w":169.9745545387268,"h":137.96650314331055,"tint":0,"title":"Quiet harbor","body":"Ship behind a flag first"} to equal {"x":-841.3713431358337,"y":-2462.6723206043243,"w":140.17451000213623,"h":103.8634843826294,"tint":1,"title":"Rough review","body":"Blocked on the API contract"}
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:121:32)
+✓ Tests/infinite_canvas_model.test.tsx › notes_vary_and_connectors_join_live_notes (7ms)
+✓ Tests/infinite_canvas_model.test.tsx › a_cluster_is_framed_where_its_notes_are_now (7ms)
+✓ Tests/infinite_canvas_model.test.tsx › the_origin_is_clear_so_a_drag_there_pans (174ms)
+✓ Tests/infinite_canvas_model.test.tsx › the_index_follows_moves_and_deletes (7ms)
+✓ Tests/infinite_canvas_model.test.tsx › culling_returns_only_what_the_rect_touches (36ms)
+✓ Tests/infinite_canvas_model.test.tsx › an_added_note_is_found_where_it_was_put (6ms)
+✓ Tests/infinite_canvas_model.test.tsx › thousands_groups_digits (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › a_query_finds_what_overlaps_and_skips_the_rest (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › remove_takes_an_id_out_of_every_bucket (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › a_hit_picks_the_topmost_note_under_the_point (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › projection_round_trips_and_fits_the_frame (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › density_counts_every_note_once (8ms)
+✓ Tests/infinite_canvas_model.test.tsx › the_map_world_grows_to_hold_a_far_view (7ms)
+✓ Tests/infinite_canvas_model.test.tsx › zoom_prints_as_a_whole_percent (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › clip_keeps_short_text_and_ellipsizes_long (0ms)
+✓ Tests/infinite_canvas_model.test.tsx › a_mouse_wheel_pans_unless_a_zoom_key_is_held (0ms)
+error 27 tests: 26 passed, 1 failed (6.1s)

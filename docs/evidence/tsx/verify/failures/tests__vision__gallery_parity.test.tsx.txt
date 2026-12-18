@@ -1,0 +1,7 @@
+gallery parity sections, light, phone
+    a screenshot needs a real platform, which draws the app: run the test with `--target`
+    on screen: "Appearance", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Keys and tags", "Keys and tags", "Kbd", "⌘⇧P", "⌘⌃T", "⌘-", "⌘+", "Esc", "⌫", "↩", "Outlined: an edge alone, for emphasis on dense surfaces.", "⌘⇧P", "⌘⌃T", "↩", "Tags", "Tag", "Secondary", "Danger", "Success", "Warning", "Info", "Outline", "Tag", "Secondary", "Danger", "Success", "Warning", "Info", "Rounded", "Tag", "Secondary", "Danger", "Success", "Warning", "Info", "Square", "Tag", "Secondary", "Danger", "Success", "Warning", "Info", "Colors", "Design", "Research", "Platform", "Growth", "Support"
+
+gallery parity sections, dark, phone
+    a screenshot needs a real platform, which draws the app: run the test with `--target`
+    on screen: "Appearance", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Keys and tags", "Keys and tags", "Kbd", "⌘⇧P", "⌘⌃T", "⌘-", "⌘+", "Esc", "⌫", "↩", "Outlined: an edge alone, for emphasis on dense surfaces.", "⌘⇧P", "⌘⌃T", "↩", "Tags", "Tag", "Secondary", "Danger", "Success", "Warning", "Info", "Outline", "Tag", "Secondary", "Danger", "Success", "Warning", "Info", "Rounded", "Tag", "Secondary", "Danger", "Success", "Warning", "Info", "Square", "Tag", "Secondary", "Danger", "Success", "Warning", "Info", "Colors", "Design", "Research", "Platform", "Growth", "Support"

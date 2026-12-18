@@ -1,0 +1,18 @@
+warn src/showcase/analytics/charts.tsx:32:19: unknown class `flex-grow`
+warn src/showcase/analytics/charts.tsx:153:23: unknown class `flex-grow`
+warn src/showcase/analytics/kpis.tsx:46:18: unknown class `flex-grow`
+warn src/showcase/analytics/kpis.tsx:81:22: unknown class `flex-grow`
+warn src/showcase/analytics/view.tsx:53:20: unknown class `flex-grow`
+warn src/showcase/analytics/view.tsx:61:20: unknown class `flex-grow`
+warn src/showcase/analytics/view.tsx:69:20: unknown class `flex-grow-[2]`
+✓ Checked nsh-microphone (217ms)
+✓ Checked nsh-secure-storage (201ms)
+✓ Checked starter-media (608ms)
+✓ Checked starter-native (1.5s)
+Building 6 Rust crates…
+✓ Built 6 Rust crates (5.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+tests/ui_controls_app.tsx(87,9): error TS2322: Type '{ name: string; pages: Element[]; page: Signal<number>; testID: string; class: string; }' is not assignable to type 'CarouselOfProps'.
+  Property 'class' does not exist on type 'CarouselOfProps'.
+error type check failed (exit status: 1)

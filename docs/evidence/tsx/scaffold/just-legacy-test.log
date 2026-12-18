@@ -1,0 +1,676 @@
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `nsh-starter` (lib test) generated 1 warning
+warning: `nsh-starter` (test "i18n_gallery-1") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "i18n_pages") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "showcase") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "gallery") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "session") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "diagnostics") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "i18n_gallery-2") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "shell") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "glass") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "sign_in") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "items") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "settings") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (bin "nsh-starter") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "shell_showcase") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "home") generated 1 warning (1 duplicate)
+warning: `nsh-starter` (test "remote_screen") generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.79s
+     Running unittests src/lib.rs (target/debug/build/nsh-starter/dc11bf6892decb51/out/nsh_starter-dc11bf6892decb51)
+
+running 336 tests
+test native::system::metrics::tests::rates_and_percentages_guard_against_nothing ... ok
+test native::system::bluetooth::tests::only_the_on_state_is_powered ... ok
+test native::notch::geometry::tests::folded_it_covers_the_notch_and_open_it_hangs_centered_below ... ok
+test native::notch::geometry::tests::without_a_notch_it_is_a_pill_under_the_menu_bar ... ok
+test native::system::display::tests::a_missing_symbol_is_a_reason_not_a_crash ... ok
+test native::notch::geometry::tests::the_cpu_load_is_the_busy_share_of_the_ticks_between ... ok
+test native::system::metrics::tests::the_average_is_the_mean_of_each_series ... ok
+test native::system::linux::tests::a_battery_reads_its_capacity_and_status ... ok
+test native::system::linux::tests::a_backlight_reads_as_a_percentage_of_its_maximum ... ok
+test native::system::display::tests::levels_are_clamped_and_refusals_carry_their_reason ... ok
+test routes::tests::a_link_names_its_route ... ok
+test routes::tests::an_item_link_carries_its_id_and_sits_on_its_list ... ok
+test services::auth::config::tests::nothing_is_configured_by_default_and_blanks_do_not_count ... ok
+test services::auth::token::tests::refresh_is_due_inside_the_margin ... ok
+test error::tests::the_chain_walks_every_cause_outermost_first ... ok
+test services::auth::pkce::tests::matches_the_rfc_7636_vectors ... ok
+test pages::tests::every_listed_screen_opens_from_its_link ... ok
+test services::auth::oauth::wire::tests::token_responses_and_errors ... ok
+test services::auth::oauth::wire::tests::discovery_must_name_its_issuer ... ok
+test services::auth::token::tests::debug_never_prints_a_token ... ok
+test services::auth::pkce::tests::fresh_values_are_43_url_safe_characters_and_differ ... ok
+test services::auth::oauth::wire::tests::a_callback_with_another_state_is_refused ... ok
+test services::auth::token::tests::the_store_round_trips_a_set ... ok
+test services::id::tests::counter_ids_increase ... ok
+test services::time::tests::formats_utc_wall_time ... ok
+test services::capabilities::tests::the_manifest_grants_the_window_the_desktop_app_opens ... ok
+test services::capabilities::tests::the_manifest_is_read_as_declared ... ok
+test services::crash_report::tests::scrubs_the_home_directory ... ok
+test services::updater::tests::the_starter_ships_with_no_feed ... ok
+test services::validation::tests::strength_scores_length_kinds ... ok
+test services::validation::tests::email_rules_match_what_forms_need ... ok
+test services::validation::tests::password_and_phone_have_floors ... ok
+test shell::deep_link::tests::a_later_launch_carries_its_link_among_other_arguments ... ok
+test shell::tray::tests::only_windows_and_linux_take_the_tray_from_here ... ok
+test services::auth::oauth::wire::tests::users_from_oidc_github_and_id_tokens ... ok
+test shell::menus::tests::the_numbered_pages_are_the_first_nine ... ok
+test shell::account::tests::the_initial_is_the_first_letter_upper_case ... ok
+test services::capabilities::tests::every_known_key_is_listed_once ... ok
+test pages::tests::every_key_is_its_routes_name_in_snake_case ... ok
+test showcase::ai_chat::markdown::tests::an_unclosed_marker_styles_the_rest_while_streaming ... ok
+test showcase::ai_chat::markdown::tests::a_lone_star_and_snake_case_stay_text ... ok
+test showcase::ai_chat::markdown::tests::inline_markers_style_their_runs ... ok
+test services::telemetry::otlp::tests::encodes_a_batch_as_otlp_logs ... ok
+test services::auth::email::tests::tokens_are_deterministic_signed_and_expire ... ok
+test showcase::ai_chat::markdown::tests::an_open_fence_is_a_code_block_still_arriving ... ok
+test native::command_bar::rank::tests::a_prefix_ranks_above_a_word_start_and_letters_in_order ... ok
+test services::logging::tests::init_file_creates_its_folder ... ok
+test native::command_bar::rank::tests::an_empty_query_keeps_the_list_order ... ok
+test showcase::ai_chat::model::tests::an_unknown_model_is_the_default ... ok
+test showcase::ai_chat::markdown::tests::seven_hashes_or_no_space_is_not_a_heading ... ok
+test showcase::ai_chat::model::tests::an_error_prompt_fails_once_then_recovers ... ok
+test services::updater::tests::a_feed_needs_https_and_a_key ... ok
+test showcase::ai_chat::markdown::tests::fenced_code_keeps_its_lines_and_language ... ok
+test showcase::ai_chat::state::tests::clock_time_reads_hours_and_minutes ... ok
+test showcase::ai_chat::model::tests::tokens_join_back_into_the_text ... ok
+test showcase::analytics::format::tests::numbers_format_for_reading ... ok
+test showcase::ai_chat::state::tests::titles_come_from_the_first_line_cut_at_a_word ... ok
+test showcase::ai_chat::markdown::tests::a_preview_is_the_first_block_without_markers ... ok
+test showcase::ai_chat::markdown::tests::headings_lists_and_paragraphs ... ok
+test showcase::ai_chat::model::tests::keywords_pick_the_reply_and_attempts_vary_it ... ok
+test showcase::analytics::model::tests::a_wider_range_holds_more_orders ... ok
+test showcase::analytics::model::tests::segments_and_search_narrow_the_orders ... ok
+test showcase::analytics::state::tests::a_step_starts_at_an_end_and_stays_inside_the_rows ... ok
+test showcase::analytics::model::tests::the_fixture_is_the_same_every_time ... ok
+test showcase::analytics::model::tests::sort_toggles_direction_on_the_same_column ... ok
+test showcase::audio::dsp::meter::tests::a_clip_latches_until_reset ... ok
+test showcase::audio::dsp::meter::tests::levels_read_in_dbfs ... ok
+test showcase::audio::dsp::meter::tests::the_peak_holds_then_falls ... ok
+test showcase::audio::dsp::fft::tests::an_impulse_has_a_flat_spectrum ... ok
+test showcase::audio::dsp::fft::tests::parseval_holds ... ok
+test showcase::audio::dsp::fft::tests::a_sine_peaks_on_its_bin_at_unit_scale ... ok
+test services::crash_report::tests::writes_lists_and_deletes_reports ... ok
+test showcase::analytics::model::tests::kpis_carry_a_spark_per_day ... ok
+test showcase::audio::dsp::fft::tests::bands_place_a_tone_and_read_silence_as_empty ... ok
+test showcase::audio::dsp::pyramid::tests::levels_halve_up_to_one_bucket ... ok
+test showcase::audio::dsp::pyramid::tests::columns_cover_the_range_and_an_empty_range_is_empty ... ok
+test showcase::analytics::model::tests::the_refund_rate_changes_in_points_and_falling_is_good ... ok
+test showcase::audio::dsp::pyramid::tests::any_range_matches_a_direct_scan ... ok
+test showcase::audio::source::tests::a_source_pulls_what_it_is_asked ... ok
+test showcase::audio::mic::tests::the_first_channel_is_kept_and_scaled ... ok
+test showcase::audio::mic::tests::a_faster_device_is_stepped_down_and_the_buffer_is_capped ... ok
+test showcase::audio::speaker::tests::rewrite_clip_asset ... ignored, writes the committed asset
+test showcase::audio::live::tests::a_tick_fills_the_history_and_the_spectrum ... ok
+test showcase::audio::decode::tests::what_is_not_audio_says_so ... ok
+test showcase::audio::live::tests::gain_scales_the_level_and_too_much_clips ... ok
+test showcase::analytics::model::tests::csv_has_a_header_and_a_line_per_row ... ok
+test showcase::audio::transport::tests::a_loop_wraps_inside_the_selection ... ok
+test showcase::audio::decode::tests::stereo_mixes_down_to_one_channel ... ok
+test showcase::audio::transport::tests::a_tiny_selection_clears_and_turns_the_loop_off ... ok
+test showcase::audio::transport::tests::jumps_count_cues_and_the_speaker_moves_the_playhead_quietly ... ok
+test showcase::audio::transport::tests::playing_runs_to_the_end_and_stops ... ok
+test showcase::audio::transport::tests::the_window_follows_the_playhead ... ok
+test showcase::audio::transport::tests::times_format_compactly ... ok
+test showcase::audio::decode::tests::a_wav_decodes_to_its_samples ... ok
+test showcase::audio::transport::tests::zoom_keeps_the_anchor_in_place_and_clamps ... ok
+test showcase::analytics::charts::tests::no_revenue_names_no_top_channel ... ok
+test showcase::audio::view::draw::tests::the_grid_keeps_about_ten_lines ... ok
+test showcase::canvas::canvas_image::tests::the_shipped_height_has_room_for_the_crop ... ok
+test showcase::canvas::canvas_text::tests::the_shipped_height_has_room_for_the_outline ... ok
+test showcase::canvas::node_graph::tests::a_marquee_selects_a_node_it_only_crosses ... ok
+test showcase::errors::fs::tests::a_missing_file_is_an_app_error_caused_by_the_os ... ok
+test showcase::errors::async_ops::tests::backoff_doubles_from_half_a_second ... ok
+test showcase::errors::structured::tests::the_cause_line_follows_the_chain_inward ... ok
+test showcase::errors::surfaces::tests::ages_are_whole_years_in_range ... ok
+test showcase::errors::surfaces::tests::emails_need_an_at_and_a_dotted_domain ... ok
+test showcase::floating::geometry::tests::a_docked_panel_follows_its_edge_when_the_area_resizes ... ok
+test showcase::floating::geometry::tests::a_drop_near_an_edge_docks_to_it ... ok
+test showcase::floating::geometry::tests::clamp_keeps_the_panel_inside ... ok
+test showcase::floating::geometry::tests::a_press_brings_a_panel_to_the_front ... ok
+test showcase::floating::geometry::tests::clamp_pins_a_panel_wider_than_the_area_to_its_corner ... ok
+test showcase::audio::speaker::tests::an_opened_file_plays_in_pieces_the_next_loaded_ahead ... ok
+test showcase::audio::speaker::tests::a_seek_loads_from_the_new_position_and_a_pause_drops_the_pieces ... ok
+test showcase::floating::geometry::tests::a_drop_in_the_middle_stays_free ... ok
+test showcase::floating::state::tests::a_collapsed_palette_is_its_title_bar ... ok
+test showcase::floating::geometry::tests::a_drop_in_a_corner_docks_both_axes ... ok
+test showcase::gallery::markdown::tests::an_unclosed_fence_runs_to_the_end ... ok
+test showcase::floating::state::tests::the_eraser_removes_only_the_current_layers_marks ... ok
+test showcase::gallery::markdown::tests::inline_marks_split_into_runs ... ok
+test showcase::floating::state::tests::a_rectangle_keeps_two_corners ... ok
+test showcase::gallery::view::charts::tests::a_day_rises_when_it_closes_at_or_above_its_open ... ok
+test showcase::floating::state::tests::marks_take_the_current_swatch_and_layer ... ok
+test showcase::gallery::view::code_editor::tests::go_to_line_takes_a_line_of_the_text_only ... ok
+test showcase::gallery::view::focus_trap::tests::the_focus_wraps_at_both_ends ... ok
+test showcase::gallery::markdown::tests::emphasis_needs_flanking_marks ... ok
+test showcase::gallery::view::keys_tags::tests::shortcuts_read_as_the_platform_writes_them ... ok
+test showcase::gallery::view::navigator::tests::every_query_word_must_match_the_title_or_words ... ok
+test showcase::gallery::view::rings::tests::the_arc_covers_its_share_of_the_circle ... ok
+test showcase::gallery::view::company_list::tests::rows_group_the_loaded_matches_under_their_industries ... ok
+test showcase::gallery::view::shimmer::tests::the_band_travels_across_and_off_the_text ... ok
+test showcase::gallery::view::stepper::tests::steps_before_the_current_are_done ... ok
+test showcase::gallery::view::stream::tests::blocks_split_at_blank_lines_outside_fences ... ok
+test showcase::gallery::view::stream::tests::chunks_are_five_to_nineteen_characters ... ok
+test showcase::gallery::view::pickers_more::tests::choices_past_the_limit_are_dropped ... ok
+test showcase::image_editor::doc::tests::a_dragged_rect_is_normalized_and_clamped ... ok
+test showcase::gallery::markdown::tests::blocks_are_read_in_order ... ok
+test showcase::gallery::view::tokens::tests::references_become_tokens_and_the_rest_stays_text ... ok
+test showcase::gallery::view::theme_colors::tests::the_search_keeps_matching_tokens_under_their_category ... ok
+test showcase::image_editor::doc::tests::crop_keeps_the_inside_of_the_rect ... ok
+test showcase::image_editor::doc::tests::four_quarter_turns_are_the_identity ... ok
+test showcase::image_editor::doc::tests::flips_mirror_rows_and_columns ... ok
+test showcase::image_editor::doc::tests::rotating_clockwise_swaps_the_sides_and_moves_corners ... ok
+test showcase::floating::state::tests::a_layout_survives_a_round_trip_and_a_missing_palette_is_repaired ... ok
+test showcase::image_editor::doc::tests::the_sample_has_sky_and_hills ... ok
+test showcase::image_editor::filters::tests::brightness_adds_light_and_clamps ... ok
+test showcase::image_editor::filters::tests::contrast_spreads_away_from_middle_gray ... ok
+test showcase::image_editor::doc::tests::fitting_shrinks_only_large_images ... ok
+test showcase::gallery::view::icons_labels::tests::every_match_is_marked_ignoring_case ... ok
+test showcase::image_editor::filters::tests::blur_does_not_darken_next_to_transparent_pixels ... ok
+test showcase::image_editor::filters::tests::blur_spreads_a_dot_and_keeps_the_total ... ok
+test showcase::image_editor::filters::tests::saturation_minus_100_and_grayscale_are_gray ... ok
+test showcase::image_editor::filters::tests::sepia_warms_and_invert_reverses ... ok
+test showcase::image_editor::filters::tests::the_default_changes_nothing ... ok
+test showcase::image_editor::filters::tests::the_summary_names_what_is_on ... ok
+test showcase::image_editor::history::tests::a_new_edit_drops_the_redo_steps ... ok
+test showcase::image_editor::history::tests::jumping_shows_an_entry_and_keeps_the_rest ... ok
+test showcase::image_editor::history::tests::undo_and_redo_move_between_snapshots ... ok
+test showcase::image_editor::history::tests::the_oldest_steps_fall_off_past_the_limit ... ok
+test showcase::image_editor::inflate::tests::a_fixed_huffman_block_with_a_back_reference ... ok
+test showcase::image_editor::inflate::tests::a_stream_past_the_cap_is_refused ... ok
+test showcase::image_editor::inflate::tests::broken_streams_are_errors ... ok
+test showcase::image_editor::inflate::tests::a_stored_block_comes_back_as_it_is ... ok
+test showcase::image_editor::jpeg::tests::orientation_reads_both_byte_orders_and_defaults_to_upright ... ok
+test showcase::gallery::view::code_editor::tests::the_large_text_has_its_lines ... ok
+test showcase::image_editor::paint::tests::a_stamp_is_a_disc ... ok
+test showcase::image_editor::paint::tests::a_segment_leaves_no_gaps ... ok
+test showcase::image_editor::paint::tests::ellipse_outline_touches_its_box_midpoints ... ok
+test showcase::image_editor::paint::tests::rect_outline_draws_edges_not_the_inside ... ok
+test showcase::image_editor::jpeg::tests::anything_else_is_refused ... ok
+test showcase::image_editor::png::tests::a_gray_png_keys_its_trns_sample_out ... ok
+test showcase::image_editor::paint::tests::flood_fill_stops_at_a_border ... ok
+test showcase::image_editor::png::tests::paeth_picks_the_nearest_neighbor ... ok
+test showcase::image_editor::jpeg::tests::a_baseline_jpeg_decodes_to_its_pixels ... ok
+test showcase::image_editor::png::tests::the_crc_matches_the_standard_check_value ... ok
+test showcase::image_editor::png::tests::a_compressed_rgb_png_decodes_to_its_pixels ... ok
+test showcase::image_editor::png::tests::what_is_not_a_png_is_an_error ... ok
+test showcase::infinite_canvas::board::tests::a_mouse_wheel_pans_unless_a_zoom_key_is_held ... ok
+test showcase::image_editor::filters::tests::a_region_matches_the_whole_pass_inside_it ... ok
+test showcase::image_editor::png::tests::encode_then_decode_is_lossless ... ok
+test services::auth::email::tests::a_hash_checks_its_password_only ... ok
+test showcase::infinite_canvas::content::tests::an_added_note_is_found_where_it_was_put ... ok
+test showcase::image_editor::jpeg::tests::a_progressive_jpeg_decodes_and_turns_upright ... ok
+test showcase::infinite_canvas::content::tests::the_index_follows_moves_and_deletes ... ok
+test showcase::infinite_canvas::content::tests::a_rename_keeps_the_layout_stamp_and_a_move_changes_it ... ok
+test showcase::infinite_canvas::content::tests::a_cluster_is_framed_where_its_notes_are_now ... ok
+test showcase::infinite_canvas::content::tests::notes_vary_and_connectors_join_live_notes ... ok
+test showcase::infinite_canvas::content::tests::thousands_groups_digits ... ok
+test showcase::infinite_canvas::content::tests::culling_returns_only_what_the_rect_touches ... ok
+test showcase::infinite_canvas::draw::tests::clip_keeps_short_text_and_ellipsizes_long ... ok
+test showcase::infinite_canvas::index::tests::a_hit_picks_the_topmost_note_under_the_point ... ok
+test showcase::infinite_canvas::index::tests::a_query_finds_what_overlaps_and_skips_the_rest ... ok
+test showcase::infinite_canvas::index::tests::remove_takes_an_id_out_of_every_bucket ... ok
+test showcase::infinite_canvas::minimap::tests::projection_round_trips_and_fits_the_frame ... ok
+test showcase::infinite_canvas::perf::tests::zoom_prints_as_a_whole_percent ... ok
+test showcase::infinite_canvas::viewport::tests::a_flight_starts_and_ends_on_its_cameras ... ok
+test showcase::infinite_canvas::viewport::tests::a_pan_moves_the_world_with_the_finger ... ok
+test showcase::infinite_canvas::viewport::tests::fit_shows_the_whole_rect_centered ... ok
+test showcase::infinite_canvas::viewport::tests::lod_follows_the_zoom ... ok
+test showcase::infinite_canvas::viewport::tests::rects_intersect_and_contain ... ok
+test showcase::infinite_canvas::viewport::tests::screen_and_world_round_trip ... ok
+test showcase::infinite_canvas::viewport::tests::the_grid_keeps_its_lines_apart_at_every_zoom ... ok
+test showcase::infinite_canvas::viewport::tests::zoom_clamps_to_the_limits ... ok
+test showcase::infinite_canvas::viewport::tests::zoom_keeps_the_point_under_the_pointer ... ok
+test showcase::motion::drag_drop::tests::a_cancelled_drag_moves_no_row ... ok
+test showcase::multiuser::live::tests::the_backoff_doubles_up_to_its_cap ... ok
+test showcase::motion::swipe::tests::a_cancelled_pan_recovers_whatever_its_fling ... ok
+test showcase::multiuser::model::tests::a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting ... ok
+test showcase::infinite_canvas::minimap::tests::the_map_world_grows_to_hold_a_far_view ... ok
+test showcase::multiuser::model::tests::a_connector_needs_both_ends ... ok
+test showcase::infinite_canvas::minimap::tests::density_counts_every_note_once ... ok
+test showcase::multiuser::model::tests::a_write_before_its_create_still_lands ... ok
+test showcase::multiuser::model::tests::concurrent_writes_resolve_by_clock_then_peer ... ok
+test showcase::multiuser::model::tests::edits_to_different_fields_both_survive ... ok
+test showcase::multiuser::model::tests::a_tombstone_hides_the_object_and_a_stale_edit_does_not_revive_it ... ok
+test showcase::multiuser::model::tests::the_inverse_undoes_a_local_op ... ok
+test showcase::multiuser::model::tests::the_kept_digest_follows_every_merge ... ok
+test showcase::multiuser::net::tests::a_packet_arrives_after_the_latency ... ok
+test showcase::multiuser::net::tests::dropped_ops_are_resent_until_they_arrive ... ok
+test showcase::multiuser::net::tests::offline_queues_and_reconnect_replays ... ok
+test showcase::multiuser::peers::tests::drops_and_an_offline_spell_still_converge ... ok
+test showcase::multiuser::peers::tests::the_peers_edit_and_every_replica_converges_once_quiet ... ok
+test showcase::multiuser::view::board::tests::a_pen_stroke_is_stored_relative_to_its_box ... ok
+test showcase::multiuser::view::board::tests::a_tap_makes_the_default_size_around_the_point_and_a_drag_its_box ... ok
+test showcase::multiuser::view::board::tests::the_hit_test_takes_the_topmost_and_skips_an_ellipse_corner ... ok
+test showcase::music::covers::tests::a_cover_is_stable_per_id ... ok
+test showcase::music::model::tests::durations_are_in_range ... ok
+test showcase::music::covers::tests::the_library_gets_varied_covers ... ok
+test showcase::multiuser::live::wire::tests::the_envelope_matches_the_server ... ok
+test showcase::music::model::tests::the_catalog_is_stable_and_ids_are_unique ... ok
+test showcase::music::model::tests::times_format_as_minutes_and_seconds ... ok
+test showcase::image_editor::png::tests::a_large_image_spans_several_stored_blocks ... ok
+test showcase::music::output::tests::a_track_position_maps_onto_its_loop_at_its_rate ... ok
+test showcase::music::output::tests::drift_takes_the_short_way_round_the_loop ... ok
+test showcase::multiuser::live::wire::tests::an_op_survives_the_wire_unchanged ... ok
+test showcase::music::output::tests::tracks_play_their_album_at_their_own_rate ... ok
+test showcase::music::player::tests::a_track_end_advances_to_the_next_in_order ... ok
+test showcase::music::player::tests::pause_holds_time_and_seek_clamps ... ok
+test showcase::music::player::tests::jumps_count_cues_and_time_and_corrections_do_not ... ok
+test showcase::music::player::tests::play_with_nothing_current_starts_the_queue ... ok
+test showcase::music::player::tests::play_after_the_end_takes_the_queue_then_starts_over ... ok
+test showcase::music::player::tests::previous_restarts_late_and_steps_back_early ... ok
+test showcase::music::player::tests::repeat_all_wraps_and_repeat_one_replays ... ok
+test showcase::music::player::tests::the_last_track_ends_the_context_with_repeat_off ... ok
+test showcase::multiuser::live::wire::tests::a_bad_op_in_the_log_is_skipped_not_fatal ... ok
+test showcase::music::player::tests::shuffle_is_deterministic ... ok
+test showcase::music::player::tests::the_queue_plays_before_the_context_resumes ... ok
+test showcase::music::state::tests::an_entry_moves_and_clamps_at_the_ends ... ok
+test showcase::music::synth::tests::rewrite_music_assets ... ignored, writes the committed assets
+test showcase::music::player::tests::shuffle_keeps_the_current_track_and_covers_every_track ... ok
+test showcase::audio::source::tests::the_voice_is_deterministic_bounded_and_pauses ... ok
+test showcase::audio::dsp::pyramid::tests::a_sweep_of_ranges_matches_a_direct_scan ... ok
+test showcase::music::synth::tests::wav_writes_a_mono_16_bit_header_and_clamps ... ok
+test showcase::music::view::library::tests::the_grid_fits_columns_to_the_width ... ok
+test showcase::query_lab::api::tests::the_price_walk_is_deterministic_and_near_100 ... ok
+test showcase::query_lab::api::tests::pages_number_their_items_in_order ... ok
+test showcase::query_lab::api::tests::each_user_has_their_own_projects ... ok
+test showcase::query_lab::parts::tests::ages_read_in_whole_seconds ... ok
+test showcase::query_lab::registry::tests::the_filter_keeps_one_status_and_loading_covers_both ... ok
+test showcase::query_lab::registry::tests::the_registry_sorts_by_each_column ... ok
+test showcase::query_lab::registry::tests::the_summary_counts_the_prefix_only ... ok
+test showcase::routes::tests::every_path_parses_back_into_its_route ... ok
+test showcase::shaders::obj::tests::bad_input_names_its_line ... ok
+test showcase::query_lab::parts::tests::lab_keys_share_one_prefix ... ok
+test showcase::shaders::obj::tests::every_built_in_model_winds_outward ... ok
+test showcase::shaders::obj::tests::quads_fan_into_triangles ... ok
+test showcase::shaders::obj::tests::slashed_and_negative_indexes_resolve ... ok
+test showcase::shaders::obj::tests::the_extent_spans_every_axis ... ok
+test showcase::shaders::render::tests::a_cube_seen_from_a_corner_shows_three_sides ... ok
+test showcase::shaders::render::tests::faces_are_sorted_far_to_near ... ok
+test showcase::shaders::render::tests::faces_toward_the_light_are_brighter ... ok
+test showcase::shaders::render::tests::head_on_a_cube_shows_one_side_centered ... ok
+test showcase::shaders::render::tests::moving_closer_draws_the_model_larger ... ok
+test showcase::system::catalog::tests::a_stored_duplicate_is_dropped ... ok
+test showcase::system::catalog::tests::moves_are_held_within_the_board ... ok
+test showcase::system::catalog::tests::the_catalog_offers_what_the_board_lacks ... ok
+test showcase::system::catalog::tests::a_resize_sticks_and_a_round_trip_keeps_it ... ok
+test showcase::system::clock::tests::the_hands_point_where_a_clock_does ... ok
+test showcase::system::clock::tests::the_time_of_day_wraps_at_midnight ... ok
+test showcase::query_lab::http::tests::a_preview_pretty_prints_json_and_cuts_long_bodies ... ok
+test showcase::system::metrics::tests::a_live_history_fills_from_the_machines_samples ... ok
+test showcase::system::metrics::tests::a_step_moves_the_window_by_one ... ok
+test showcase::system::metrics::tests::rates_switch_units_at_a_thousand ... ok
+test showcase::system::metrics::tests::a_tick_without_a_sampler_simulates_one_sample ... ok
+test showcase::system::metrics::tests::runs_are_reproducible ... ok
+test showcase::system::platform::tests::focus_refusals_and_a_missing_api_say_why ... ok
+test showcase::system::platform::tests::reported_values_are_supported_and_the_rest_say_why_not ... ok
+test showcase::system::metrics::tests::the_history_stays_full_and_in_range ... ok
+test showcase::system::platform::tests::the_prompting_reads_wait_for_the_go_ahead ... ok
+test showcase::system::platform::tests::writes_reach_the_machine_and_refusals_carry_their_reason ... ok
+test showcase::system::platform::tests::a_value_the_machine_does_not_report_does_not_move ... ok
+test showcase::system::source::tests::bluetooth_and_dnd_wait_for_the_go_ahead ... ok
+test showcase::system::source::tests::levels_are_clamped_and_a_nan_is_refused ... ok
+test showcase::system::source::tests::low_power_is_unavailable_with_a_reason ... ok
+test showcase::system::source::tests::raising_the_volume_unmutes ... ok
+test showcase::system::source::tests::the_battery_drains_and_charges_within_its_range ... ok
+test showcase::system::widgets::tests::the_weather_swings_over_the_day ... ok
+test showcase::tests::a_pushed_screen_has_its_own_record ... ok
+test showcase::tutorial::tour::tests::every_step_names_a_target ... ok
+test showcase::system::widgets::tests::the_month_grid_starts_on_monday ... ok
+test showcase::tutorial::tour::tests::progress_saturates_and_ends_after_the_last ... ok
+test showcase::tutorial::tour::tests::the_bands_tile_the_overlay_around_the_hole ... ok
+test showcase::tutorial::tour::tests::the_card_goes_below_then_above_then_inside ... ok
+test showcase::tutorial::tour::tests::the_cutout_pads_the_target_inside_the_overlay ... ok
+test store::appearance::tests::a_palette_overrides_the_base_where_it_sets_a_token ... ok
+test store::config::tests::a_newer_schema_is_refused ... ok
+test showcase::audio::speaker::tests::the_bundled_clip_is_the_voice_the_waveform_draws ... ok
+test store::config::tests::a_partial_document_reads_real_defaults ... ok
+test store::config::validation::tests::flags_empty_and_oversized_names ... ok
+test store::config::validation::tests::flags_unknown_keys_and_bad_values ... ok
+test store::event_bus::tests::topics_are_stable_names ... ok
+test store::config::tests::schema_one_telemetry_never_becomes_remote ... ok
+test store::inbox::tests::the_newest_is_first_and_the_cap_drops_the_oldest ... ok
+test store::undo::tests::mixed_entries_keep_labels_and_inverse_states ... ok
+test store::undo::tests::the_stack_is_bounded ... ok
+test store::update::tests::a_launch_check_is_due_once_a_day ... ok
+test store::update::tests::each_support_starts_in_its_phase ... ok
+test store::undo::tests::undo_returns_to_the_recorded_state ... ok
+test store::update::tests::only_running_steps_are_busy ... ok
+test ui::glass::tests::the_ground_is_opaque_without_glass_or_without_a_window_material ... ok
+test ui::glass::tests::overlays_frost_where_something_blurs_behind_them ... ok
+test ui::glass::tests::the_window_material_follows_the_style_and_windows_only_moves_its_backdrop ... ok
+test ui::glass::tests::the_ground_takes_the_system_material_of_each_desktop ... ok
+test ui::tokens::tests::every_custom_token_is_declared ... ok
+test showcase::shaders::demos::tests::a_broken_body_is_reported ... ok
+test showcase::infinite_canvas::content::tests::a_size_gives_that_many_notes_the_same_every_time ... ok
+test showcase::infinite_canvas::content::tests::the_origin_is_clear_so_a_drag_there_pans ... ok
+test store::appearance::tests::the_nex_palette_keeps_its_text_readable_on_its_fills ... ok
+test showcase::audio::live::tests::stopped_input_holds_still_and_history_is_bounded ... ok
+test showcase::multiuser::model::tests::random_delivery_orders_converge_on_every_replica ... ok
+test showcase::shaders::demos::tests::every_demo_compiles_with_the_shared_uniforms ... ok
+test store::appearance::tests::every_palette_reads_as_a_theme_and_keeps_the_app_tokens ... ok
+test showcase::errors::boundary::tests::each_fault_is_a_real_panic_and_none_prices ... ok
+test services::logging::tests::truncates_the_file_back_to_a_bound ... ok
+test native::system::metrics::tests::the_sampler_reads_the_machine_off_the_callers_thread ... ok
+test showcase::music::synth::tests::the_bundled_loops_match_the_generator ... ok
+test showcase::music::synth::tests::albums_differ_in_tempo_and_sound ... ok
+test showcase::music::synth::tests::every_album_loops_eight_loud_seconds_the_same_on_every_run ... ok
+
+test result: ok. 334 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+     Running unittests src/main.rs (target/debug/build/nsh-starter/fd3522c7d3f0eb0d/out/nsh_starter-fd3522c7d3f0eb0d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ai_chat.rs (target/debug/build/nsh-starter/ad847f3b20d58eb7/out/ai_chat-ad847f3b20d58eb7)
+
+running 9 tests
+test switching_conversations_shows_each_ones_messages ... ok
+test on_a_phone_the_list_and_the_chat_take_turns ... ok
+test shift_return_breaks_the_line_and_return_sends ... ok
+test a_conversation_is_renamed_and_deleted ... ok
+test stop_halts_the_reply_where_it_is ... ok
+test a_code_reply_renders_a_code_block_and_copies_it ... ok
+test a_sent_message_streams_to_completion_on_the_clock ... ok
+test a_failed_reply_offers_retry_which_recovers ... ok
+test regenerate_answers_again_and_copy_takes_the_reply ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running tests/analytics.rs (target/debug/build/nsh-starter/8dea24f72c9200a2/out/analytics-8dea24f72c9200a2)
+
+running 12 tests
+test the_page_opens_with_the_default_range ... ok
+test search_narrows_the_kpis_and_the_table ... ok
+test a_phone_width_keeps_the_identifying_columns ... ok
+test a_row_press_opens_its_detail_sheet ... ok
+test a_range_change_recomputes_the_kpis ... ok
+test export_copies_the_filtered_rows_as_csv ... ok
+test a_header_press_sorts_and_a_second_flips_the_order ... ok
+test the_pager_moves_through_the_rows ... ok
+test the_density_switch_changes_the_row_height ... ok
+test an_empty_result_offers_to_clear_the_filters ... ok
+test the_previews_force_loading_and_error_and_retry_recovers ... ok
+test arrow_keys_move_the_highlight_and_return_opens_it ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/architecture.rs (target/debug/build/nsh-starter/f55601dde597ca98/out/architecture-f55601dde597ca98)
+
+running 12 tests
+test the_color_reader_finds_raw_colors_only ... ok
+test the_path_reader_reads_grouped_imports ... ok
+test the_map_names_every_folder ... ok
+test every_screen_folder_has_the_same_shape ... ok
+test the_apps_pages_draw_with_ui ... ok
+test every_string_key_lives_in_one_pair ... ok
+test every_language_has_every_string ... ok
+test no_file_is_longer_than_the_limit ... ok
+test imports_point_one_way ... ok
+test every_global_has_a_type_of_its_own ... ok
+test colors_come_from_the_theme ... ok
+test unsafe_stays_in_native ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/audio.rs (target/debug/build/nsh-starter/44b41aea35476ba1/out/audio-44b41aea35476ba1)
+
+running 14 tests
+test the_playhead_goes_where_the_speaker_says_it_is ... ok
+test a_tap_on_the_waveform_moves_the_playhead ... ok
+test a_drag_across_the_waveform_selects_a_region ... ok
+test the_microphone_feeds_the_meter_and_reports_a_refusal ... ok
+test the_clip_plays_through_the_speaker_and_the_playhead_follows_it ... ok
+test the_spectrum_finds_the_tone_in_bars_and_line ... ok
+test the_overview_scrubs_the_playhead_while_held ... ok
+test the_live_meter_moves_on_the_clock_and_holds_when_stopped ... ok
+test zoom_scroll_and_fit_change_the_window ... ok
+test a_loop_keeps_the_playhead_inside_the_selection ... ok
+test an_opened_file_draws_and_plays_in_pieces_and_a_bad_one_says_why ... ok
+test without_sound_the_clock_moves_the_playhead ... ok
+test play_moves_the_playhead_on_the_clock_and_stops_at_the_end ... ok
+test too_much_gain_clips_and_the_latch_resets ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+     Running tests/canvas.rs (target/debug/build/nsh-starter/34487fc4ecdb6b86/out/canvas-34487fc4ecdb6b86)
+
+running 15 tests
+test the_text_and_image_specimens_draw_and_report_their_canvas ... ok
+test posting_to_the_web_view_page_records_the_message ... ok
+test the_shader_compiles_and_its_children_draw_over_it ... ok
+test the_charts_redraw_when_the_data_changes ... ok
+test the_bezier_editor_drags_a_control_point_and_reset_restores_it ... ok
+test the_drawing_survives_a_re_layout ... ok
+test a_dragged_stroke_stays_and_undo_removes_it ... ok
+test a_drag_off_the_bezier_handles_scrolls_the_page ... ok
+test the_shape_editor_selects_moves_and_resizes ... ok
+test zooming_past_the_limit_keeps_the_center_on_its_world_point ... ok
+test the_world_board_pans_zooms_and_selects_a_node_at_zoom ... ok
+test the_node_graph_moves_a_node_and_marquee_selects_two ... ok
+test the_particle_field_advances_on_the_clock_and_a_pause_holds_it ... ok
+test the_frame_loop_advances_on_the_manual_clock_and_a_pause_holds_it ... ok
+test the_shared_board_peers_ride_the_clock_and_a_drag_selects_a_card ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/data.rs (target/debug/build/nsh-starter/e4339a32dc38e876/out/data-e4339a32dc38e876)
+
+running 9 tests
+test the_feed_banner_shows_when_the_device_is_offline ... ok
+test comments_still_loading_are_not_called_empty ... ok
+test the_offline_banner_shows_and_writes_fail_while_offline ... ok
+test the_devtools_list_the_keys_the_feature_loaded ... ok
+test an_optimistic_like_rolls_back_when_the_write_fails ... ok
+test posting_a_comment_invalidates_the_detail_queries ... ok
+test a_stale_detail_serves_its_cache_and_then_revalidates ... ok
+test retry_recovers_a_failed_feed ... ok
+test pagination_loads_more_pages ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/diagnostics.rs (target/debug/build/nsh-starter/b14c9762285b9187/out/diagnostics-b14c9762285b9187)
+
+running 12 tests
+test migrate_maps_schema_zero_fields ... ok
+test event_bus_ordering ... ok
+test config_migration_roundtrip ... ok
+test error_surface_shows_and_dismisses ... ok
+test diagnostics_actions_and_undo_labels ... ok
+test config_quarantine_and_lints ... ok
+test task_manager_cancel ... ok
+test a_task_outlives_the_screen_that_started_it ... ok
+test task_manager_runs_to_done_and_drains ... ok
+test connectivity_follows_the_network_and_the_probe ... ok
+test telemetry_modes_gate_and_export ... ok
+test crash_reports_across_launches ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/errors.rs (target/debug/build/nsh-starter/62ac08aa8e18f711/out/errors-62ac08aa8e18f711)
+
+running 14 tests
+test the_structured_error_shows_its_chain_and_raises ... ok
+test a_missing_file_shows_an_app_error_and_its_os_cause ... ok
+test the_log_lists_newest_first_and_clears ... ok
+test a_test_panic_writes_a_crash_report_and_the_app_runs_on ... ok
+test offline_shows_a_banner_and_holds_sync ... ok
+test a_render_error_swaps_the_page_and_reload_brings_it_back ... ok
+test a_panicking_widget_falls_back_and_reset_recovers ... ok
+test field_errors_wait_for_validate_then_follow_edits ... ok
+test an_app_error_shows_in_the_banner_and_dismisses ... ok
+test divide_by_zero_and_out_of_bounds_are_caught_by_the_boundary ... ok
+test a_failing_load_backs_off_and_then_loads ... ok
+test a_toast_shows_the_failure_and_times_out ... ok
+test a_short_timeout_fires_and_a_long_one_gets_the_answer ... ok
+test a_load_that_always_fails_gives_up_and_offers_retry ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/first_run.rs (target/debug/build/nsh-starter/e882b39f4847cb3d/out/first_run-e882b39f4847cb3d)
+
+running 2 tests
+test first_run_keeps_the_rest_of_the_config ... ok
+test first_run_once_only ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/floating.rs (target/debug/build/nsh-starter/c261bb082f10c570/out/floating-c261bb082f10c570)
+
+running 11 tests
+test a_phone_has_no_window_switches ... ok
+test a_saved_layout_is_where_the_palettes_open ... ok
+test the_page_opens_with_the_palettes_docked ... ok
+test a_press_brings_a_palette_to_the_front ... ok
+test at_phone_width_a_palette_opens_as_a_bottom_sheet ... ok
+test the_hud_counts_the_canvas_repaints ... ok
+test a_popped_out_window_switches_click_through_and_level ... ok
+test a_palette_collapses_closes_and_reopens_from_the_toolbar ... ok
+test the_palettes_choose_what_the_canvas_draws ... ok
+test a_drop_near_the_bottom_edge_snaps_and_docks ... ok
+test a_drag_moves_a_palette_and_clamps_it_to_the_workspace ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/forms.rs (target/debug/build/nsh-starter/062946ce8e7e731e/out/forms-062946ce8e7e731e)
+
+running 18 tests
+test submitting_focuses_the_first_invalid_field ... ok
+test a_failed_submit_scrolls_the_first_failing_row_into_view ... ok
+test a_swatch_picks_its_color ... ok
+test the_birth_date_sheet_spans_the_phone_screen ... ok
+test return_in_a_field_moves_on_instead_of_submitting ... ok
+test a_taken_answer_shows_while_the_field_keeps_focus ... ok
+test the_birth_date_calendar_names_its_weekdays ... ok
+test a_reverted_edit_rewrites_the_draft ... ok
+test the_dirty_guard_blocks_back_until_discarded ... ok
+test a_taken_username_reports_after_the_check ... ok
+test a_failed_settings_save_does_not_say_saved ... ok
+test settings_loads_saves_and_guards ... ok
+test the_seeded_draft_restores_the_pickers ... ok
+test the_username_check_debounces_and_drops_stale_answers ... ok
+test errors_wait_for_submit_then_follow_edits ... ok
+test the_draft_autosaves_and_restores ... ok
+test submitting_creates_the_account ... ok
+test a_server_error_lands_on_its_field_and_clears_on_edit ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/gallery.rs (target/debug/build/nsh-starter/e2fa4688cb932c2a/out/gallery-e2fa4688cb932c2a)
+
+running 58 tests
+test feedback::the_color_browser_filters_its_tree_and_shows_the_chosen_token ... ok
+test inputs::the_input_groups_edit_through_their_add_ons ... ok
+test buttons::the_selection_groups_pick_one_or_several ... ok
+test buttons::labels_highlight_the_search_and_the_balance_unmasks ... ok
+test buttons::the_toolbar_reports_every_control ... ok
+test feedback::banners_close_and_come_back ... ok
+test feedback::the_alert_dialog_confirms_insists_dismisses_and_takes_text ... ok
+test feedback::the_empty_states_offer_the_step_that_fills_them ... ok
+test a_nav_row_press_selects_it ... ok
+test feedback::the_hover_cards_open_after_their_delays ... ok
+test inputs::the_combobox_stops_at_three_and_the_select_groups_its_items ... ok
+test buttons::the_split_button_saves_or_opens_its_menu ... ok
+test a_checkbox_shows_its_mark_only_while_checked ... ok
+test feedback::the_shimmer_sweeps_on_the_clock_and_once_stops ... ok
+test marks::keys_read_in_the_platforms_notation_and_tags_show_every_tone ... ok
+test a_press_flips_the_switch ... ok
+test inputs::the_token_input_counts_references_and_sends ... ok
+test inputs::the_stepper_walks_forward_and_back_within_its_steps ... ok
+test inputs::the_rating_sets_and_clears_and_the_locked_one_holds ... ok
+test media_selects_a_tile_and_removes_an_attachment ... ok
+test marks::the_ring_follows_its_value_and_the_install_runs_on_the_clock ... ok
+test navigator::a_chip_reveals_its_section ... ok
+test reading::the_description_list_stacks_and_the_marker_retries ... ok
+test tables::the_invoices_table_has_its_total_and_caption ... ok
+test reading::the_focus_trap_keeps_tab_inside_while_it_is_on ... ok
+test reading::go_to_line_moves_the_caret_in_ten_thousand_lines ... ok
+test inputs::the_range_and_vertical_sliders_follow_drags ... ok
+test reading::the_line_budget_clamps_the_text_until_show_more ... ok
+test tables::the_tree_moves_with_the_arrow_keys ... ok
+test the_added_sections_render ... ok
+test navigator::the_search_keeps_only_the_matching_sections ... ok
+test messaging_marks_read_reacts_and_gets_a_reply ... ok
+test tabs_move_the_selection ... ok
+test tables::the_company_list_filters_and_loads_its_next_page ... ok
+test the_gallery_renders_at_desktop_width ... ok
+test loading_states_resolve_on_the_clock ... ok
+test the_inline_palette_does_not_take_the_focus ... ok
+test the_gallery_sections_render ... ok
+test the_breadcrumb_walks_back_up_the_path ... ok
+test the_multiline_field_keeps_its_four_line_floor ... ok
+test the_primary_button_counts_its_presses ... ok
+test the_native_controls_fall_back_to_the_apps_own ... ok
+test the_markdown_sample_renders_every_block_and_follows_edits ... ok
+test reading::the_markdown_streams_on_the_clock_fading_the_block_being_written ... ok
+test the_theme_section_names_every_token_and_follows_the_appearance ... ok
+test typing_reaches_the_text_field ... ok
+test pagination_moves_the_page ... ok
+test views::every_tab_style_moves_the_one_selection ... ok
+test a_notify_shows_a_toast_that_times_out ... ok
+test the_context_menu_opens_on_a_right_click ... ok
+test the_radio_group_picks_one ... ok
+test the_tri_state_checkbox_selects_all_or_none ... ok
+test the_dialog_card_opens_and_cancels ... ok
+test the_full_dialog_closes_from_its_own_button ... ok
+test the_page_sheet_opens_and_closes_on_back ... ok
+test the_dialog_card_confirms_the_deletion ... ok
+test views::the_charts_draw_and_sum_their_data ... ok
+test views::the_carousels_go_down_and_loop_round ... ok
+
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.70s
+
+     Running tests/glass.rs (target/debug/build/nsh-starter/719707448055b64a/out/glass-719707448055b64a)
+
+running 9 tests
+test the_stored_style_beats_the_system_default ... ok
+test macos_before_26_blurs_what_is_behind_the_window ... ok
+test zz_probe ... ok
+test windows_glass_is_acrylic_under_a_wash_that_follows_the_setting ... FAILED
+test classic_keeps_the_window_opaque ... FAILED
+test high_contrast_forces_classic_and_linux_offers_no_glass ... ok
+test glass_frosts_the_palette_in_app_on_android_and_web ... FAILED
+test glass_frosts_the_dialog_card_on_macos ... ok
+test macos_opens_transparent_and_from_26_takes_liquid_glass ... FAILED
+
+failures:
+
+---- windows_glass_is_acrylic_under_a_wash_that_follows_the_setting stdout ----
+
+thread 'windows_glass_is_acrylic_under_a_wash_that_follows_the_setting' (26704565) panicked at tests/glass.rs:419:53:
+shell-pane
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- classic_keeps_the_window_opaque stdout ----
+
+thread 'classic_keeps_the_window_opaque' (26704558) panicked at tests/glass.rs:289:68:
+shell-pane
+
+---- glass_frosts_the_palette_in_app_on_android_and_web stdout ----
+
+thread 'glass_frosts_the_palette_in_app_on_android_and_web' (26704560) panicked at tests/glass.rs:468:68:
+shell-pane
+
+---- macos_opens_transparent_and_from_26_takes_liquid_glass stdout ----
+
+thread 'macos_opens_transparent_and_from_26_takes_liquid_glass' (26704563) panicked at tests/glass.rs:101:6:
+called `Result::unwrap()` on an `Err` value: "the pane card never happened in 5000 ms; on screen: [\"Pages\", \"Home\", \"UI gallery\", \"Native vs app\", \"Forms\", \"Data\", \"Query devtools\", \"Lists\", \"Canvas\", \"Infinite canvas\", \"Multiuser canvas\", \"Shaders\", \"Image editor\", \"Motion\", \"Overlays\", \"Platform\", \"Device\", \"Remote screen\", \"Analytics\", \"Music\", \"Audio\", \"AI chat\", \"Tutorial\", \"Error playground\", \"Query lab\", \"System widgets\", \"Floating UI\", \"Items\", \"Settings\", \"Diagnostics\", \"Collapse sidebar\", \"Home\", \"Everything the boilerplate demonstrates, one page each.\", \"Pages\", \"UI gallery\", \"›\", \"Every control of the app's own library, with its states.\", \"Native vs app\", \"›\", \"Each control as the app draws it and as the system does.\", \"Forms\", \"›\", \"A full sign-up and a settings form on nsh-form.\", \"Data\", \"›\", \"An infinite feed on nsh-query with optimistic likes.\", \"Query devtools\", \"›\", \"The query cache: keys, states and timings.\", \"Lists\", \"›\", \"Tables, a tree, a calendar, a chat and a carousel.\", \"Canvas\", \"›\", \"Drawing, charts, shaders, SVG, media and the web view.\", \"Infinite canvas\", \"›\", \"Pan and zoom 20,000 notes, with culling, a minimap and a perf HUD.\", \"Multiuser canvas\", \"›\", \"A shared whiteboard with live peers, cursors and conflict-free edits.\", \"Shaders\", \"›\", \"WGSL shaders driven by time and touch, and a 3D model viewer.\", \"Image editor\", \"›\", \"Brush, shapes, crop, rotate and filters with undo.\", \"Motion\", \"›\", \"Springs, transitions, swipe rows and gestures.\", \"Overlays\", \"›\", \"Dialogs, sheets, menus, toasts and desktop panes.\", \"Platform\", \"›\", \"Safe areas, clipboard, picker, speech and locales.\", \"Device\", \"›\", \"The device, its screen and the environment.\", \"Remote screen\", \"›\", \"A signed TSX package, verified and revocable.\", \"Analytics\", \"›\", \"KPI cards, filters, charts, a sortable table and a detail sheet.\", \"Music\", \"›\", \"Albums, a reorderable playlist, a queue and a now-playing bar.\", \"Audio\", \"›\", \"Waveforms, a level meter, a spectrum and a scrubbable player.\", \"AI chat\", \"›\", \"A streaming assistant chat with conversations and markdown replies.\", \"Tutorial\", \"›\", \"A guided tour that spotlights controls one step at a time.\", \"Error playground\", \"›\", \"Raise every kind of error and watch each surface handle it.\", \"Query lab\", \"›\", \"Every nsh-query feature with knobs: retries, polling, paging, mutations.\", \"System widgets\", \"›\", \"Battery, volume and brightness controls and desktop-style widgets.\", \"Floating UI\", \"›\", \"Tool palettes that float, dock and remember where they were.\", \"Items\", \"›\", \"A list from the fake API; a row opens its item.\", \"Settings\", \"›\", \"Your account, your name, the language, the appearance and telemetry.\", \"Diagnostics\", \"›\", \"Config, capabilities, tasks, events and the log.\", \"Pushed\", \"Open item 3\", \"›\", \"Sign in\", \"›\", \"Open data item 3\", \"›\", \"Open a deep link\", \"›\", \"nsh-starter\", \"Home\", \"Tasks: 0\", \"Unread: 0\", \"Online\", \"\", \"Signed out\", \"Active\"]"
+
+
+failures:
+    classic_keeps_the_window_opaque
+    glass_frosts_the_palette_in_app_on_android_and_web
+    macos_opens_transparent_and_from_26_takes_liquid_glass
+    windows_glass_is_acrylic_under_a_wash_that_follows_the_setting
+
+test result: FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.24s
+
+error: test failed, to rerun pass `--test glass`
+error: Recipe `legacy-test` failed with exit code 101
+exit=101

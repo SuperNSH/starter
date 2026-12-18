@@ -1,0 +1,24 @@
+# break 46 (powered): check button is a no-op
+file: src/pages/settings/updates.tsx
+change: "onPress={() => update.check()}" -> "onPress={() => undefined}"
+named test: the_updates_card_walks_every_phase
+named test failed: true
+restored: /Users/hmziq/.config/zsh/.zshenv: line 8: typeset: -U: invalid option
+typeset: usage: typeset [-afFirtx] [-p] name[=value] ...
+RESTORED
+
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (371ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+warn the app calls `host.call` or `host.post` and nsh.json declares no `capabilities.host`: every call is refused (list the host's functions it calls, prefixes ending in `*`, or `true`)
+✓ Bundled tests/settings_app.tsx (1984730 B in 170.0 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/settings.test.tsx › the_updates_card_walks_every_phase (5.3s)
+    `id:settings-updates-status >> text:/The update failed: The check failed/` showing never happened in 5000 ms; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Color scheme", "Auto", "Light", "Dark", "Palette", "Default", "▾", "Light theme", "Default", "▾", "Dark theme", "Default", "▾", "Each colour scheme uses its own theme. A palette sets both at once.", "Manage themes", "Interface style", "Classic", "Glass", "Tint with theme", "Only Glass has a tint: choose Glass to change it.", "Pane style", "Comfortable", "Compact", "Animation", "Snappy", "Natural", "Off", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.0.0", "Not checked yet", "Check for updates"]
+error 1 test: 0 passed, 1 failed (10.8s)

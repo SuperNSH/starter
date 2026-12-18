@@ -1,0 +1,53 @@
+the_birth_date_calendar_names_its_weekdays
+    no pressable view matches `text:Pick a date`; on screen: []
+
+the_birth_date_sheet_spans_the_phone_screen
+    no pressable view matches `text:Pick a date`; on screen: ["Sign up", "Account", "Email", "Password", "Confirm password", "Username", "Phone", "Referral code", "Profile", "Birth date", "Birth date", "▾", "Meeting time", "00", ":", "00", "Region", "Pick a region", "▾", "Interests", "Plan", "Free", "Pro", "Team", "Age", "21 years", "Preferences", "Send me the newsletter", "Favorite color", "Daily budget", "Verify", "Verification code", "Short bio", "\u{200b}A few words about you", "✓", "I accept the terms", "Create account", "App settings"]
+
+errors_wait_for_submit_then_follow_edits
+    no input matches `id:signup-email`; on screen: []
+
+return_in_a_field_moves_on_instead_of_submitting
+    no input matches `id:signup-email`; on screen: []
+
+a_failed_submit_scrolls_the_first_failing_row_into_view
+    `id:signup-email` showing never happened in 5000 ms; on screen: []
+
+the_username_check_debounces_and_drops_stale_answers
+    no input matches `id:signup-username`; on screen: []
+
+a_taken_username_reports_after_the_check
+    no input matches `id:signup-username`; on screen: []
+
+submitting_focuses_the_first_invalid_field
+    no pressable view matches `text:Create account`; on screen: []
+
+a_taken_answer_shows_while_the_field_keeps_focus
+    no input matches `id:signup-username`; on screen: []
+
+a_server_error_lands_on_its_field_and_clears_on_edit
+    no pressable view matches `text:Pick a date`; on screen: []
+
+submitting_creates_the_account
+    no pressable view matches `text:Pick a date`; on screen: []
+
+a_reverted_edit_rewrites_the_draft
+    no input matches `id:signup-email`; on screen: []
+
+a_swatch_picks_its_color
+    no pressable view matches `label:Swatch 1`; on screen: []
+
+the_draft_autosaves_and_restores
+    no pressable view matches `text:Pick a date`; on screen: []
+
+the_seeded_draft_restores_the_pickers
+    `text:2011/11/11` showing never happened in 5000 ms; on screen: []
+
+the_dirty_guard_blocks_back_until_discarded
+    no input matches `id:signup-email`; on screen: []
+
+a_failed_settings_save_does_not_say_saved
+    no pressable view matches `text:App settings`; on screen: []
+
+settings_loads_saves_and_guards
+    no pressable view matches `text:App settings`; on screen: []

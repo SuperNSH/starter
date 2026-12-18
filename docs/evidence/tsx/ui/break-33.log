@@ -1,0 +1,14 @@
+break 33: expected failing test: the_dialog_closes_on_a_scrim_press (tests/ui_overlays.test.tsx)
+file: src/ui/Dialog.tsx line 45
+diff:
+-       backdropTestID={props.backdropTestID}\n
++ 
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › the_dialog_closes_on_a_scrim_press (7ms)
+    cannot read property 'width' of null
+    at <anonymous> (tests/ui_overlays.test.tsx:45:55)
+    on screen: "Open dialog", "Escape closes", "", "Delete the draft?", "Delete the draft?", "Cancel", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"
+summary:
+error 15 tests: 14 passed, 1 failed (5.7s)

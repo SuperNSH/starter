@@ -1,0 +1,38 @@
+break-7
+test: the_hook_logs_and_writes_a_report_for_a_panic_on_a_thread (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/crash.rs
+diff:
+- if let Some(dir) = dir {
++ if let Some(dir) = dir.filter(|_| false) {
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.22s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test crash::tests::the_hook_logs_and_writes_a_report_for_a_panic_on_a_thread ... FAILED
+
+failures:
+
+---- crash::tests::the_hook_logs_and_writes_a_report_for_a_panic_on_a_thread stdout ----
+
+thread 'crash-test' (27638047) panicked at src/crash.rs:107:27:
+Test panic from the app (background thread)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'crash::tests::the_hook_logs_and_writes_a_report_for_a_panic_on_a_thread' (27638046) panicked at src/crash.rs:331:9:
+assertion `left == right` failed: one report per test panic
+  left: 0
+ right: 1
+
+
+failures:
+    crash::tests::the_hook_logs_and_writes_a_report_for_a_panic_on_a_thread
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

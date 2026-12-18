@@ -1,0 +1,7 @@
+$ cd /Users/hmziq/nsh/starter && /Users/hmziq/Library/Caches/nsh/typescript-7.0.2-darwin-arm64/package/lib/tsc -p tsconfig.json --noEmit
+src/ui/Carousel.tsx(29,45): error TS2339: Property 'class' does not exist on type 'Omit<CarouselOfProps, "name" | "page" | "pages" | "testID">'.
+src/ui/Collapse.tsx(52,45): error TS2339: Property 'class' does not exist on type 'Omit<AccordionOfProps, "entries" | "multiple" | "testID" | "value">'.
+src/ui/Dock.tsx(30,40): error TS2339: Property 'class' does not exist on type 'Omit<DockWorkspaceProps, "layout" | "panels">'.
+tests/ui_controls_app.tsx(87,9): error TS2322: Type '{ name: string; pages: Element[]; page: Signal<number>; testID: string; class: string; }' is not assignable to type 'CarouselOfProps'.
+  Property 'class' does not exist on type 'CarouselOfProps'.
+(exit: errors listed above; none in src/shell, tests/shell*, tests/home, tests/first_run, tests/fixtures/shell)

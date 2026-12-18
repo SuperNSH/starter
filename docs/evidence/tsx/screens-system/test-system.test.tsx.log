@@ -1,0 +1,23 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.6s)
+✓ Bundled tests/system_app.tsx (435153 B in 45.0 ms)
+✓ Tests/system.test.tsx › the_panel_runs_on_the_simulated_source_and_says_so (83ms)
+✓ Tests/system.test.tsx › the_sliders_change_the_volume_and_brightness_readouts (62ms)
+✓ Tests/system.test.tsx › mute_and_the_radio_switches_change_their_readouts (27ms)
+✓ Tests/system.test.tsx › bluetooth_and_focus_read_nothing_until_their_button_is_pressed (32ms)
+✓ Tests/system.test.tsx › the_bluetooth_choice_is_remembered (21ms)
+✓ Tests/system.test.tsx › the_battery_drains_and_charges_on_the_clock (63ms)
+✓ Tests/system.test.tsx › the_clock_advances_with_the_manual_clock (164ms)
+✓ Tests/system.test.tsx › a_widget_is_added_from_the_catalog_and_removed_in_edit_mode (40ms)
+✓ Tests/system.test.tsx › a_widget_moves_and_resizes_in_edit_mode (51ms)
+✓ Tests/system.test.tsx › a_saved_board_is_restored (19ms)
+✓ Tests/system.test.tsx › the_menu_bar_item_opens_the_charts (24ms)
+✓ Tests/system.test.tsx › the_floaters_say_where_they_run (18ms)
+✓ Tests/system.test.tsx › the_desktop_clock_opens_and_closes_its_own_window (23ms)
+✓ Tests/system.test.tsx › the_simulated_metrics_say_so_and_move_on_the_clock (35ms)
+✓ 14 tests: 14 passed, 0 failed (7.9s)

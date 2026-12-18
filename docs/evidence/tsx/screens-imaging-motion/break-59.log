@@ -1,0 +1,25 @@
+break 59
+test: a_new_edit_drops_the_redo_steps
+file: tests/image_editor.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/image_editor/history.ts
+- let entries = [...h.entries.slice(0, h.at + 1), { label, image, adjust }];
++ let entries = [...h.entries.slice(), { label, image, adjust }];
+command: nsh test tests/image_editor.test.tsx --filter a_new_edit_drops_the_redo_steps -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+[2m2026-12-18T11:52:34.228691Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (610ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.99s
+✓ Built the headless runner of 6 crates (4.1s)
+✗ tests/image_editor.test.tsx › a_new_edit_drops_the_redo_steps (0ms)
+    expected ["Open","A","B","C"] to equal ["Open","A","C"]
+    at <anonymous> (tests/image_editor.test.tsx:260:41)
+error 1 test: 0 passed, 1 failed (5.4s)

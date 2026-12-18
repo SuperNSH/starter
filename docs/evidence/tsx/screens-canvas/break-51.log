@@ -1,0 +1,14 @@
+break 51: the header drops zoom
+test: tests/shaders_model.test.tsx › every_demo_compiles_with_the_shared_uniforms
+diff:
+- src/showcase/shaders/demos.ts
+  - zoom: f32,\n}
+  + }
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › every_demo_compiles_with_the_shared_uniforms (0ms)
+    expected false to be true
+    at <anonymous> (tests/shaders_model.test.tsx:22:31)
+
+error 12 tests: 10 passed, 2 failed (5.4s)

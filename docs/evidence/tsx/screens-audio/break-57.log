@@ -1,0 +1,17 @@
+break-57: missing delivery record reads as a delivery
+file: src/showcase/remote_screen/queries.ts
+expected to fail: tests/remote_screen.test.tsx › a_missing_delivery_record_says_not_built
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-   } catch {\n    return null;\n  }
++   } catch {\n    return { package: { id: "x", name: "", version: "1", build: 1, sha256: "", bytes: 0, path: "" }, signature: { release_key_id: "", root_key_id: "", certified_apps: "", cert_days: 0, min_runtime: "" }, revocation: { sequence: 0, package_revoked: false, verify_error: "" } } as DeliveryState;\n  }
+
+failing output for the named test:
+✗ tests/remote_screen.test.tsx › a_missing_delivery_record_says_not_built (5.0s)
+    `id:remote-screen-status >> text:Not built` showing never happened in 5000 ms; on screen: ["Remote screen", "The signed TSX package in packages/remote-screen", "Delivery status", "Verified", "Package", "x 1 (build 1)", "SHA-256", "", "Signed by", "release key ", "Trust", "root , certificate for  (0 days)", "Verified", "nsh verify --root root.pub: valid, 0 bytes, for runtime  or newer", "Revocation", "list 0: ", "Apply revocation list", "Applying the list is what a host does before opening a package, having fetched it separately from the app.", "Loading this package", "NSH 0.8.0 runs a veri
+
+run summary:
+error 3 tests: 2 passed, 1 failed (10.9s)

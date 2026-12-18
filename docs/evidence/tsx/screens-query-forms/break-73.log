@@ -1,0 +1,21 @@
+Break 73: lab prefix dropped
+Test: tests/query_lab_units.test.tsx › lab_keys_share_one_prefix
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/query_lab/parts.tsx
+- return labKey(...parts);
++ return labKey(...parts.slice(1));
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.9s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.0s)
+✗ tests/query_lab_units.test.tsx › lab_keys_share_one_prefix (0ms)
+    expected 1 to be 2
+    at <anonymous> (tests/query_lab_units.test.tsx:64:33)
+error 1 test: 0 passed, 1 failed (4.7s)

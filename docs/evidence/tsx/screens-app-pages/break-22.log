@@ -1,0 +1,20 @@
+# break 22: the_search_and_the_switch_narrow_the_orders
+test file: tests/tutorial.test.tsx
+planned break: ignore the query
+named test failed: true
+restored original: true
+
+## diff
+--- src/showcase/tutorial/dashboard.tsx (original)
++++ src/showcase/tutorial/dashboard.tsx (break 22)
+- rows={matching(query(), active())}
++ rows={matching("", active())}
+
+## output (failing lines)
+✗ tests/tutorial.test.tsx › the_search_and_the_switch_narrow_the_orders (1.1s)
+    `text:Ada Lovelace` gone never happened in 1000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Tutorial", "A guided tour that spotlights controls one step at a time.", "Take the tour", "7 days", "30 days", "90 days", "Revenue", "$38.3k", "+12%", "Active users", "1284", "+4%", "Churn", "2.1%", "-0.3 pt", "Daily revenue", "Only active customers", "Export", "Recent orders", "Order", "Customer", "Total", "#1042", "Ada Lovelace", "$420.00", "#1041", "Grace Hopper", "$88.50", "#1040", "Alan Turing", "$1,204.10", "#1039", "Edsger Dijkstra", "$64.00", "#1038", "Barbara Liskov", "$310.75", "#1037", "Donald Knuth", "$999.99", "Restart tour", "Shows each part of this page again.", "nsh-starter", "Tutorial", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+
+## summary
+error 15 tests: 14 passed, 1 failed (6.8s)

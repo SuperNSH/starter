@@ -1,0 +1,34 @@
+break 25
+test: the_hud_counts_the_canvas_repaints
+file: tests/floating.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/floating/paint.tsx
+-         f.repaints.count += 1;
+- 
++ 
+command: nsh test tests/floating.test.tsx --filter the_hud_counts_the_canvas_repaints -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.02s
+[2m2026-12-18T11:42:10.884262Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.06s
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/floating_app.tsx (355290 B in 20.8 ms)
+✗ tests/floating.test.tsx › the_hud_counts_the_canvas_repaints (5.0s)
+    `text:/^[1-9]\d* repaints\/s$/` showing never happened in 5000 ms; on screen: ["Floating UI", "Tool palettes that float, dock and remember where they were.", "Workspace", "Drag a palette by its title; drop it near an edge to dock it. Pick a tool, a color and a layer, then draw.", "Tools", "Colors", "Layers", "Reset layout", "Tools", "Pen", "Brush", "Rectangle", "Eraser", "Clear canvas", "Colors", "Color: Indigo", "Layers", "●", "Details", "0", "●", "Sketch", "1", "●", "Background", "0", "Drawing on Sketch", "x 575 · y 299", "0 repaints/s", "Pen · Indigo · on Sketch · 1 marks · last in Indigo", "Palettes", "Tools: at 8, 8 · docked top left", "Colors: at 796, 8 · docked top right", "Layers: at 776, 328 · docked bottom right", "Front: Layers", "Positions are saved, so the palettes are where you left them next time. On a desktop, Pop out opens a palette in a window of its own that floats above the app.", "Popped-out windows", "Click-through", "Always on top", "Popped-out windows: take presses, above this app", "A click-through window cannot be pressed, so switch it back here to use its palette again."]
+    on screen: "Floating UI", "Tool palettes that float, dock and remember where they were.", "Workspace", "Drag a palette by its title; drop it near an edge to dock it. Pick a tool, a color and a layer, then draw.", "Tools", "Colors", "Layers", "Reset layout", "Tools", "Pen", "Brush", "Rectangle", "Eraser", "Clear canvas", "Colors", "Color: Indigo", "Layers", "●", "Details", "0", "●", "Sketch", "1", "●", "Background", "0", "Drawing on Sketch", "x 575 · y 299", "0 repaints/s", "Pen · Indigo · on Sketch · 1 marks · last in Indigo", "Palettes", "Tools: at 8, 8 · docked top left", "Colors: at 796, 8 · docked top right", "Layers: at 776, 328 · docked bottom right", "Front: Layers", "Positions are saved, so the palettes are where you left them next time. On a desktop, Pop out opens a palette in a window of its own that floats above the app.", "Popped-out windows", "Click-through", "Always on top", "Popped-out windows: take presses, above this app", "A click-through window cannot be pressed, so switch it back here to use its palette again."
+error 1 test: 0 passed, 1 failed (10.4s)

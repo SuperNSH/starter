@@ -1,0 +1,18 @@
+break-26: playlist drop does not move the row
+file: src/showcase/music/playlist.tsx
+expected to fail: tests/music.test.tsx › a_dragged_playlist_row_lands_in_its_new_place
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- if (steps !== 0 && !event.cancelled) props.music.moveEntry(props.entry.id, steps);
++ if (false) props.music.moveEntry(props.entry.id, steps);
+
+failing output for the named test:
+✗ tests/music.test.tsx › a_dragged_playlist_row_lands_in_its_new_place (11ms)
+    expected 24 to be less than 22
+    at <anonymous> (tests/music.test.tsx:94:60)
+    on screen: "Music", "Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.", "Albums", "Harbor Lights", "The Low Tides · 2019", "Paper Satellites", "Mira Vance · 2021", "Cold Weather Songs", "Northbound · 2016", "Velvet Static", "Night Cassette · 2023", "Iron & Ivy", "Ferrous · 2018", "Slow Orbit", "Sable Choir · 2015", "Glasshouse", "Juniper Lane · 2020", "Vacancy Loops", "Pale Motel · 2022", "Playlist", "6 tracks · 22 min", "Play all", "Salt Weather", "The Low Tides · 3:03", "Winter Distance", "Northbound · 4:16", "Slow Arcade", "Mira Vance
+
+run summary:
+error 35 tests: 32 passed, 3 failed (33.9s)

@@ -1,0 +1,13 @@
+break 42: @ references are not counted
+test: tests/gallery_parts.test.tsx › the_token_input_counts_references_and_sends
+file: src/showcase/gallery/view/tokens.tsx
+diff:
+- (@[A-Za-z][\w-]*|
++ (
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_parts.test.tsx › the_token_input_counts_references_and_sends (5.1s)
+    `text:2 references` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Token input", "Token input", "Ask @alice to review ", "[Image 1]", " 🙂 ", "1 references", "Insert command", "Send", "Nothing sent yet."]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

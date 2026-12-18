@@ -1,0 +1,64 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.7s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (7.0s)
+warn the app calls `host.call` or `host.post` and nsh.json declares no `capabilities.host`: every call is refused (list the host's functions it calls, prefixes ending in `*`, or `true`)
+✓ Bundled tests/probe_host_app.tsx (312019 B in 28.9 ms)
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+✓ Tests/probe_host.test.tsx › I sync socket default wait (47ms)
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+hub socket-1 ws://127.0.0.1:8787/room/p 0 false
+✗ tests/probe_host.test.tsx › J second app (5.0s)
+    `text:socket open` showing never happened in 5000 ms; on screen: ["waiting"]
+error 2 tests: 1 passed, 1 failed (13.9s)

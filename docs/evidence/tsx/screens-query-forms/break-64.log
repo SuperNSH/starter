@@ -1,0 +1,21 @@
+Break 64: page rows ignore the page
+Test: tests/lists.test.tsx › choosing_a_page_shows_its_rows
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/lists/pager.tsx
+- `Archive ${first + i}`
++ `Archive ${i + 1}`
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.9s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.6s)
+✓ Bundled tests/lists_app.tsx (346660 B in 27.2 ms)
+✗ tests/lists.test.tsx › choosing_a_page_shows_its_rows (5.1s)
+    `text:Archive 21` showing never happened in 5000 ms; on screen: ["Lists", "Tables, a tree, a calendar, a chat and a carousel.", "Orders", "Quotes", "Tree", "Calendar", "Grid", "Chat", "Carousel", "Pages", "Pages", "500 entries, 10 a page", "Page 3 of 50", "Archive 1", "Archive 2", "Archive 3", "Archive 4", "Archive 5", "Archive 6", "Archive 7", "Archive 8", "Archive 9", "Archive 10", "‹", "1", "2", "3", "4", "…", "50", "›"]
+error 1 test: 0 passed, 1 failed (10.5s)

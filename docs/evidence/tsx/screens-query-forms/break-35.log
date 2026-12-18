@@ -1,0 +1,24 @@
+Break 35: ALT (planned plan ignore did not fail): meeting time not restored from the draft
+Test: tests/forms.test.tsx › the_seeded_draft_restores_the_pickers
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/forms/draft.ts
+- meetingTime: draft.meeting_time ?? null,
++ meetingTime: null,
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.6s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.0s)
+✓ Bundled tests/forms_app.tsx (492258 B in 47.4 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/forms.test.tsx › the_seeded_draft_restores_the_pickers (92ms)
+    expected false to be true
+    at <anonymous> (tests/forms.test.tsx:193:37)
+    on screen: "Sign up", "Account", "Email", "Password", "Confirm password", "Username", "Phone", "Referral code", "Profile", "Birth date", "2011/11/11", "▾", "Meeting time", "00", ":", "00", "Region", "Pick a region", "▾", "Interests", "Plan", "Free", "Pro", "Team", "Age", "21 years", "Preferences", "Send me the newsletter", "Favorite color", "Daily budget", "Verify", "Verification code", "Short bio", "\u{200b}A few words about you", "I accept the terms", "Create account", "App settings"
+error 1 test: 0 passed, 1 failed (4.7s)

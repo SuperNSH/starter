@@ -1,0 +1,60 @@
+break 23: export_copies_the_filtered_rows_as_csv
+file: src/showcase/analytics/model.ts
+planned: csv drops its last row
+diff:
+- export function csv(rows: readonly Order[]): string {
++ export function csv(rows: readonly Order[]): string {
++   rows = rows.slice(0, -1);
+restored: true
+named test failed: true
+--- nsh test tests/analytics.test.tsx output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+✓ Bundled tests/analytics_app.tsx (372256 B in 23.4 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › the_page_opens_with_the_default_range (54ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › a_range_change_recomputes_the_kpis (45ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › search_narrows_the_kpis_and_the_table (39ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › a_header_press_sorts_and_a_second_flips_the_order (33ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › the_pager_moves_through_the_rows (31ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › a_row_press_opens_its_detail_sheet (21ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › the_previews_force_loading_and_error_and_retry_recovers (27ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › an_empty_result_offers_to_clear_the_filters (33ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/analytics.test.tsx › export_copies_the_filtered_rows_as_csv (23ms)
+    expected 35 to be 36
+    at <anonymous> (tests/analytics.test.tsx:126:77)
+    on screen: "Revenue, orders and customers across regions and channels.", "7d", "30d", "90d", "All regions", "▾", "All channels", "▾", "Export CSV", "Preview", "Loading", "Empty", "Error", "Revenue", "$55,124", "▲ +2.6%", "vs prior period", "Orders", "35", "▲ +2.9%", "vs prior period", "Average order", "$1,778", "▲ +5.9%", "vs prior period", "Refund rate", "2.9%", "▼ −0.1 pp", "vs prior period", "Revenue", "$55,124", "Nov 20 – Nov 26", "By channel", "Top: Web", "Web", "Mobile", "Partner", "Retail", "By region", "4 regions", "North America 55%", "Europe 20%", "Asia Pacific 15%", "Latin America 10%", "Orders", "Copied 35 rows as CSV", "Compact", "Comfortable", "Order", "Date ↓", "Customer", "Region", "Channel", "Amount", "Status", "#11440", "Nov 26", "Kestrel Air", "North America", "Web", "$2,944.10", "Paid", "#11439", "Nov 26", "Birch & Co", "Europe", "Web", "$647.90", "Refunded", "#11438", "Nov 26", "Juniper Bank", "North America", "Mobile", "$4,137.50", "Paid", "#11437", "Nov 26", "Ember Studio", "North America", "Mobile", "$3,004.60", "Paid", "#11436", "Nov 26", "Birch & Co", "North America", "Retail", "$1,993.30", "Paid", "#11435", "Nov 26", "Kestrel Air", "North America", "Retail", "$1,378.20", "Paid", "#11434", "Nov 25", "Cobalt Labs", "Latin America", "Retail", "$2,592.90", "Paid", "#11433", "Nov 25", "Maple Retail", "Asia Pacific", "Partner", "$1,940.40", "Paid", "Showing 1–8 of 35", "Previous", "Page 1 of 5", "Next"
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › a_phone_width_keeps_the_identifying_columns (34ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › the_density_switch_changes_the_row_height (19ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✓ Tests/analytics.test.tsx › arrow_keys_move_the_highlight_and_return_opens_it (26ms)
+error 12 tests: 11 passed, 1 failed (5.8s)

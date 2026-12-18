@@ -1,0 +1,18 @@
+break 7: expected failing test: on_macos_26_the_ground_is_liquid_glass (tests/ui.test.tsx)
+file: src/ui/Glass.tsx line 80
+diff:
+- WASH_LIGHT),
++ 0.5),
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › the_ground_takes_the_system_material_of_each_desktop (0ms)
+    expected "#fbfbfc80" to be "#fbfbfc8f"
+    at <anonymous> (tests/ui.test.tsx:49:70)
+✗ tests/ui.test.tsx › on_macos_26_the_ground_is_liquid_glass (6ms)
+    expected "#ffffff80" to be "#ffffff8f"
+    at <anonymous> (tests/ui.test.tsx:120:62)
+    on screen: "Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass on"
+summary:
+error 13 tests: 11 passed, 2 failed (4.6s)

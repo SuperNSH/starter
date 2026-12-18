@@ -1,0 +1,316 @@
+import { expect, open, test } from "nsh/test";
+import type { App } from "nsh/test";
+
+async function start(width = 900, height = 2400): Promise<App> {
+  return open("./gallery_app.tsx", { platform: "macos", width, height, clock: {} });
+}
+
+async function startTall(): Promise<App> {
+  return start(1200, 16000);
+}
+
+async function flick(app: App, points: number): Promise<void> {
+  await app.scroll("id:gallery-scroll", points);
+}
+
+async function gone(app: App, selector: string): Promise<void> {
+  await app.waitFor(selector, { state: "gone", timeout: 1000 });
+}
+
+test("the_gallery_sections_render", async () => {
+  const app = await start();
+  for (const section of ["Buttons", "Fields", "Controls", "Choices from a list", "Pickers", "Overlays", "Data views", "Surfaces"]) {
+    await app.waitFor(`text:${section}`);
+  }
+});
+
+test("the_native_controls_fall_back_to_the_apps_own", async () => {
+  const app = await open("./gallery_app.tsx", { platform: "web", width: 900, height: 2400, clock: {} });
+  await app.waitFor("text:Native presses: 0");
+  await app.press("role:button[Continue]");
+  await app.waitFor("text:Native presses: 1");
+  await app.press("role:button[Send] >> nth=0");
+  await app.waitFor("text:Native presses: 2");
+  await app.waitFor("text:Airplane mode off · range Week");
+  await app.press("role:switch[Airplane mode]");
+  await app.press("id:gallery-section-native-controls >> role:button[Month]");
+  await app.waitFor("text:Airplane mode on · range Month");
+});
+
+test("a_press_flips_the_switch", async () => {
+  const app = await start();
+  await app.waitFor("text:Wi-Fi is on");
+  await flick(app, 1100);
+  await app.press("role:switch[Wi-Fi]");
+  await app.waitFor("text:Wi-Fi is off");
+  await app.press("role:switch[Wi-Fi]");
+  await app.waitFor("text:Wi-Fi is on");
+});
+
+test("tabs_move_the_selection", async () => {
+  const app = await start();
+  await app.waitFor("text:Showing Overview");
+  await app.press("id:selection-tabs >> role:tab[Activity]");
+  await app.waitFor("text:Showing Activity");
+  await app.press("id:selection-tabs >> role:tab[Logs]");
+  await app.waitFor("text:Showing Logs");
+});
+
+test("the_radio_group_picks_one", async () => {
+  const app = await start();
+  await app.waitFor("text:2 of 2 selected, plan Standard");
+  await flick(app, 1200);
+  await app.press("role:radio[Pro]");
+  await app.waitFor("text:2 of 2 selected, plan Pro");
+});
+
+test("the_tri_state_checkbox_selects_all_or_none", async () => {
+  const app = await start();
+  await app.waitFor("text:2 of 2 selected, plan Standard");
+  await flick(app, 1200);
+  await app.press("role:checkbox[Select all]");
+  await app.waitFor("text:0 of 2 selected, plan Standard");
+});
+
+test("the_inline_palette_does_not_take_the_focus", async () => {
+  const app = await start();
+  await app.waitFor("id:gallery-palette");
+  await app.waitFor("text:Type a command…");
+  await app.keyboard.press("q");
+  expect(app.value("text:Type a command…")).toBe("");
+});
+
+test("a_checkbox_shows_its_mark_only_while_checked", async () => {
+  const app = await start();
+  await app.waitFor("text:2 of 2 selected, plan Standard");
+  await flick(app, 1200);
+  const before = app.count("text:✓");
+  await app.press("role:checkbox[Subscribe to the changelog]");
+  const after = app.count("text:✓");
+  expect(Math.abs(before - after)).toBe(1);
+});
+
+test("the_dialog_card_opens_and_cancels", async () => {
+  const app = await start();
+  await app.waitFor("text:Overlays");
+  await flick(app, 2400);
+  await app.press("role:button[Open dialog]");
+  await app.waitFor("text:Delete the draft?");
+  await app.press("role:button[Cancel]");
+  await gone(app, "text:Delete the draft?");
+  await app.press("role:button[Open dialog]");
+  await app.waitFor("text:Delete the draft?");
+  await app.keyboard.press("Escape");
+  await gone(app, "text:Delete the draft?");
+  await app.press("role:button[Open dialog]");
+  await app.waitFor("text:Delete the draft?");
+});
+
+test("the_dialog_card_confirms_the_deletion", async () => {
+  const app = await start();
+  await app.waitFor("text:Overlays");
+  await flick(app, 2400);
+  expect(app.enabled("role:button[Delete draft…]")).toBe(false);
+  await app.press("role:button[Open dialog]");
+  await app.waitFor("text:Delete the draft?");
+  await app.press("role:button[Delete]");
+  await gone(app, "text:Delete the draft?");
+  expect(app.enabled("role:button[Delete draft…]")).toBe(true);
+  app.onDialog(() => "Delete");
+  await app.press("role:button[Delete draft…]");
+  await app.waitFor("text:Draft deleted");
+});
+
+test("the_primary_button_counts_its_presses", async () => {
+  const app = await start();
+  await app.waitFor("text:Primary pressed 0 times");
+  await app.press("role:button[Primary]");
+  await app.waitFor("text:Primary pressed 1 times");
+});
+
+test("a_notify_shows_a_toast_that_times_out", async () => {
+  const app = await start();
+  await app.waitFor("text:Overlays");
+  await flick(app, 2400);
+  await app.press("role:button[Notify]");
+  await app.waitFor("text:Copied to the clipboard");
+  await app.wait(6000);
+  await gone(app, "text:Copied to the clipboard");
+});
+
+test("pagination_moves_the_page", async () => {
+  const app = await start();
+  await app.waitFor("text:Page 2 of 12");
+  await flick(app, 4200);
+  await app.press("role:button[3]");
+  await app.waitFor("text:Page 3 of 12");
+});
+
+test("typing_reaches_the_text_field", async () => {
+  const app = await start();
+  await app.waitFor("text:Display name");
+  await app.type("text:Ada Lovelace", "Mira Ortega");
+  await app.waitUntil(() => app.texts().some((text) => text.startsWith("Mira Ortega ")), { timeout: 2000 });
+});
+
+test("the_page_sheet_opens_and_closes_on_back", async () => {
+  const app = await start();
+  await app.waitFor("text:Overlays");
+  await flick(app, 2400);
+  await app.press("role:button[Open page sheet]");
+  await app.waitFor("text:Invite a teammate");
+  await app.back();
+  await gone(app, "text:Invite a teammate");
+});
+
+test("the_filters_sheet_opens_from_its_button_and_closes_on_back", async () => {
+  const app = await start();
+  await app.waitFor("text:Overlays");
+  await flick(app, 2400);
+  await app.press("role:button[Filters sheet]");
+  await app.waitFor("role:switch[Only unread]");
+  await app.back();
+  await gone(app, "role:switch[Only unread]");
+});
+
+test("the_context_menu_opens_on_a_right_click", async () => {
+  const app = await start();
+  await app.waitFor("text:Right-click (or hold) this card for its commands.");
+  await flick(app, 2400);
+  await app.rightClick("text:Right-click (or hold) this card for its commands.");
+  await app.waitFor("text:Duplicate card");
+});
+
+test("the_full_dialog_closes_from_its_own_button", async () => {
+  const app = await start();
+  await app.waitFor("text:Overlays");
+  await flick(app, 2400);
+  await app.press("role:button[Open full dialog]");
+  await app.waitFor("text:Review required");
+  await app.press("role:button[Done]");
+  await gone(app, "text:Review required");
+  await app.press("role:button[Open full dialog]");
+  await app.waitFor("text:Review required");
+  await app.keyboard.press("Escape");
+  await gone(app, "text:Review required");
+  await app.press("role:button[Open full dialog]");
+  await app.waitFor("text:Review required");
+});
+
+test("a_nav_row_press_selects_it", async () => {
+  const app = await start();
+  await app.waitFor("text:Navigation rows");
+  await app.waitFor("text:Home row selected");
+  await app.press("id:nav-inbox");
+  await app.waitFor("text:Inbox row selected");
+  await app.press("id:nav-reports");
+  await app.waitFor("text:Reports row selected");
+  await app.press("role:button[Quarterly report]");
+  await app.waitFor("text:Record row selected");
+});
+
+test("the_gallery_renders_at_desktop_width", async () => {
+  const app = await start(1200, 800);
+  await app.waitFor("id:gallery-scroll");
+  for (const section of ["Buttons", "Controls", "Overlays", "Surfaces", "Data views"]) {
+    await app.waitFor(`text:${section}`);
+  }
+  await app.waitUntil(() => app.texts().some((text) => text.startsWith("Every control of the app's own library")));
+});
+
+test("the_added_sections_render", async () => {
+  const app = await startTall();
+  for (const section of ["Layout", "Loading", "Messaging", "Media", "Markdown", "Theme"]) {
+    await app.waitFor(`text:${section}`);
+  }
+});
+
+test("loading_states_resolve_on_the_clock", async () => {
+  const app = await startTall();
+  await app.waitFor("text:Loading profile…");
+  await app.waitFor("id:loading-skeleton");
+  await app.press("label:Save changes");
+  await app.waitFor("text:Saving…");
+  await app.press("text:Start upload");
+  await app.wait(2500);
+  await app.waitFor("text:Saved 1×");
+  await app.waitFor("text:Upload complete");
+  await app.waitFor("text:Profile loaded");
+  await app.waitFor("text:Rear admiral · compilers");
+  await app.press("text:Reload profile");
+  await app.waitFor("text:Loading profile…");
+  await app.press("text:Run a report");
+  await app.waitFor("text:1 report ready");
+});
+
+test("the_markdown_sample_renders_every_block_and_follows_edits", async () => {
+  const app = await startTall();
+  for (const shown of ["Release notes", "Highlights", "Recycled rows keep their state by id", "Run the tests", "Measure before you cache.", "let rows = list(count, row);", "Platform", "Shipped", "Thanks to everyone who filed issues."]) {
+    await app.waitFor(`id:markdown-preview >> text:${shown}`);
+  }
+  await app.press("id:markdown-preview >> text:NSH docs");
+  expect(app.openedUrls()).toContain("https://nsh.dev");
+  await app.clear("id:markdown-source");
+  await app.type("id:markdown-source", "## Fresh title\n\n- one item");
+  await app.waitFor("id:markdown-preview >> text:Fresh title");
+  await app.waitFor("id:markdown-preview >> text:one item");
+  await gone(app, "id:markdown-preview >> text:Highlights");
+});
+
+test("the_theme_section_names_every_token_and_follows_the_appearance", async () => {
+  const app = await startTall();
+  for (const token of ["background", "primary-foreground", "destructive-foreground", "success", "chart-5", "sidebar-ring"]) {
+    await app.waitFor(`text:${token}`);
+  }
+  await app.waitFor("text:Showing the light values");
+  await app.press("text:Toggle appearance");
+  await app.waitFor("text:Showing the dark values");
+  await app.waitUntil(() => app.texts().some((text) => text.startsWith("2xl · 24 pt")));
+});
+
+test("messaging_marks_read_reacts_and_gets_a_reply", async () => {
+  const app = await startTall();
+  await app.waitFor("text:9+");
+  await app.waitFor("text:Ada Lovelace · 15 unread in all");
+  await app.press("label:Design");
+  await app.waitFor("text:Design · 3 unread in all");
+  await gone(app, "text:9+");
+  await app.press("label:Like message 1");
+  await app.waitFor("text:👍 2");
+  await app.type("text:Write a message", "Hello team");
+  await app.press("id:messaging-thread >> text:Send");
+  await app.waitFor("id:messaging-thread >> text:Hello team");
+  await app.waitFor("text:Ada is typing…");
+  await app.wait(2000);
+  await app.waitFor("text:Got it, thanks!");
+  await gone(app, "text:Ada is typing…");
+});
+
+test("media_selects_a_tile_and_removes_an_attachment", async () => {
+  const app = await startTall();
+  await app.waitFor("text:Showing Square · 1 of 6 · ratio 1.00");
+  await app.press("label:Wide 16:9");
+  await app.waitFor("text:Showing Wide 16:9 · 3 of 6 · ratio 1.78");
+  await app.waitFor("text:3 attachments");
+  await app.press("label:Remove hero.png");
+  await app.waitFor("text:2 attachments");
+  await gone(app, "text:hero.png");
+});
+
+test("the_breadcrumb_walks_back_up_the_path", async () => {
+  const app = await startTall();
+  await app.waitFor("text:At Settings");
+  await app.press("id:layout-breadcrumb >> label:Projects");
+  await app.waitFor("text:At Projects");
+  await app.press("id:layout-breadcrumb >> label:Home");
+  await app.waitFor("text:At Home");
+  await app.waitFor("id:layout-grid >> text:$48.2k");
+});
+
+test("the_multiline_field_keeps_its_four_line_floor", async () => {
+  const app = await start();
+  await app.waitFor("id:gallery-multiline");
+  const field = app.layout("id:gallery-multiline");
+  expect(field).not.toBeNull();
+  expect(field!.height).toBeGreaterThanOrEqual(96);
+});

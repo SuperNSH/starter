@@ -1,0 +1,23 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (511ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.6s)
+✓ Tests/gallery_units.test.tsx › every_query_word_must_match_the_title_or_words (0ms)
+✓ Tests/gallery_units.test.tsx › the_focus_wraps_at_both_ends (0ms)
+✓ Tests/gallery_units.test.tsx › the_large_text_has_its_lines (1ms)
+✓ Tests/gallery_units.test.tsx › go_to_line_takes_a_line_of_the_text_only (0ms)
+✓ Tests/gallery_units.test.tsx › rows_group_the_loaded_matches_under_their_industries (0ms)
+✓ Tests/gallery_units.test.tsx › a_day_rises_when_it_closes_at_or_above_its_open (0ms)
+✓ Tests/gallery_units.test.tsx › every_match_is_marked_ignoring_case (0ms)
+✓ Tests/gallery_units.test.tsx › shortcuts_read_as_the_platform_writes_them (0ms)
+✓ Tests/gallery_units.test.tsx › choices_past_the_limit_are_dropped (0ms)
+✓ Tests/gallery_units.test.tsx › the_band_travels_across_and_off_the_text (0ms)
+✓ Tests/gallery_units.test.tsx › steps_before_the_current_are_done (0ms)
+✓ Tests/gallery_units.test.tsx › blocks_split_at_blank_lines_outside_fences (0ms)
+✓ Tests/gallery_units.test.tsx › chunks_are_five_to_nineteen_characters (0ms)
+✓ Tests/gallery_units.test.tsx › the_search_keeps_matching_tokens_under_their_category (0ms)
+✓ Tests/gallery_units.test.tsx › references_become_tokens_and_the_rest_stays_text (0ms)
+✓ Tests/gallery_units.test.tsx › the_arc_covers_its_share_of_the_circle (0ms)
+✓ 16 tests: 16 passed, 0 failed (7.3s)

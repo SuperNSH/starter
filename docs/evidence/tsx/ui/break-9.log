@@ -1,0 +1,15 @@
+break 9: expected failing test: a_toast_action_runs_and_dismisses_the_toast (tests/ui.test.tsx)
+file: src/ui/Toast.tsx line 92
+diff:
+-               manager.dismiss(entry().id);\n            }}
++             }}
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui.test.tsx › a_toast_action_runs_and_dismisses_the_toast (7ms)
+    expected true to be false
+    at <anonymous> (tests/ui.test.tsx:142:49)
+    on screen: "Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 1", "Menu", "glass off", "Undo available", "Swipe to dismiss", "Undo"
+summary:
+error 13 tests: 12 passed, 1 failed (5.6s)

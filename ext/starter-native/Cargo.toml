@@ -1,0 +1,42 @@
+[package]
+name = "starter-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "The nsh-starter showcase's native side, imported from `starter-native`: UIKit and AppKit views, the system readers and the crash hook."
+
+[workspace]
+
+[dependencies]
+nsh-core = { version = "0.10.1", features = ["shader"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
+sysinfo = { version = "0.40.5", default-features = false, features = ["system", "network"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nsh-platform-macos = { version = "0.10.1", default-features = false }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFArray", "CFDictionary", "CFNumber", "CFString"] }
+objc2-intents = { version = "0.3.2", default-features = false, features = ["std", "block2", "INFocusStatus", "INFocusStatusCenter"] }
+objc2-io-bluetooth = { version = "0.3.2", default-features = false, features = ["std", "objc2", "objc2-foundation", "Bluetooth", "IOBluetoothDevice", "IOBluetoothHostController", "IOBluetoothObject"] }
+objc2-io-kit = { version = "0.3.2", default-features = false, features = ["std", "ps"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+block2 = "0.6"
+nsh-platform-ios = { version = "0.10.1", default-features = false }
+objc2 = "0.6.5"
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFCGTypes"] }
+objc2-intents = { version = "0.3.2", default-features = false, features = ["std", "block2", "INFocusStatus", "INFocusStatusCenter"] }
+objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["std", "UIResponder", "UIView", "UIWindow", "UIScrollView", "UIGeometry"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Power"] }
+
+[dev-dependencies]
+nsh-core = { version = "0.10.1", features = ["declarations"] }
+
+[lints.rust]
+missing_docs = "warn"

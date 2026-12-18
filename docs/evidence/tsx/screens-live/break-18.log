@@ -1,0 +1,20 @@
+BREAK 18: tests/multiuser_model.test.tsx :: the_inverse_undoes_a_local_op
+source: src/showcase/multiuser/model.ts
+
+--- diff (applied, then restored)
+-     if (change.tag === "create") return { tag: "set", field: { tag: "deleted", deleted: true } };
++     if (change.tag === "create") return null;
+
+--- failing output
+✗ tests/multiuser_model.test.tsx › the_inverse_undoes_a_local_op (0ms)
+    cannot read property 'tag' of null
+    at apply (src/showcase/multiuser/model.ts:170:9)
+    at local (src/showcase/multiuser/model.ts:157:16)
+    at <anonymous> (tests/multiuser_model.test.tsx:141:23)
+✓ Tests/multiuser_model.test.tsx › a_connector_needs_both_ends (0ms)
+✓ Tests/multiuser_model.test.tsx › a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting (0ms)
+✓ Tests/multiuser_model.test.tsx › the_kept_digest_follows_every_merge (0ms)
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (5.4s)
+restored: true

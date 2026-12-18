@@ -1,0 +1,12 @@
+break 49: expected failing test: a_sheet_closing_returns_the_focus_to_the_rows (tests/ui_requests.test.tsx)
+file: src/ui/Focus.ts line 9
+diff:
+- untracked(() => target()?.focus());
++ untracked(() => target());
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_requests.test.tsx › a_sheet_closing_returns_the_focus_to_the_rows (5.0s)
+    `text:rows focused 1` showing never happened in 5000 ms; on screen: ["Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.", "Open sheet", "Rows", "rows focused 0", "count 0"]
+summary:
+error 4 tests: 3 passed, 1 failed (11.2s)

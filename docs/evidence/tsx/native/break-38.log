@@ -1,0 +1,43 @@
+break 38: choices (segmented, popup, tabs)
+expected to fail: segmented, popup, tabs
+mutations:
+  controls.rs: AccessibilityRole::Radiogroup -> AccessibilityRole::Button
+  kit/selection.rs: AccessibilityRole::Combobox -> AccessibilityRole::Button
+  kit/selection.rs: AccessibilityRole::Tablist -> AccessibilityRole::Tab
+
+--- nsh test output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.8s)
+✓ Bundled ext/starter-native/tests/native_controls_app.tsx (315073 B in 20.3 ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_switch_registers_a_switch_named_by_its_label_and_checked_state (34ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_switch_press_toggles_it_and_reports_onChange (7ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_checkbox_is_a_checkbox_named_by_its_title_and_a_press_toggles_it (6ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_radio_group_is_a_radiogroup_and_a_choice_reports_onChange (7ms)
+✗ ext/starter-native/tests/native_controls.test.tsx › the_native_segmented_control_is_a_radiogroup_and_a_choice_reports_onChange (6ms)
+    expected 0 to be 1
+    at <anonymous> (ext/starter-native/tests/native_controls.test.tsx:53:47)
+    on screen: "wifi: true", "notify: false", "size: 0", "range: 0", "colour: 0", "view: 0", "count: 2", "volume: 0.25", "due: 0", "accent: ", "name: ", "find: ", "saved: 0", "sidebar: 0", "action: -1"
+✗ ext/starter-native/tests/native_controls.test.tsx › the_native_popup_is_a_combobox_and_a_choice_reports_onChange (6ms)
+    expected 0 to be 1
+    at <anonymous> (ext/starter-native/tests/native_controls.test.tsx:62:46)
+    on screen: "wifi: true", "notify: false", "size: 0", "range: 0", "colour: 0", "view: 0", "count: 2", "volume: 0.25", "due: 0", "accent: ", "name: ", "find: ", "saved: 0", "sidebar: 0", "action: -1"
+✗ ext/starter-native/tests/native_controls.test.tsx › the_native_tabs_are_a_tablist_and_a_tab_reports_onChange (6ms)
+    expected 0 to be 1
+    at <anonymous> (ext/starter-native/tests/native_controls.test.tsx:71:44)
+    on screen: "wifi: true", "notify: false", "size: 0", "range: 0", "colour: 0", "view: 0", "count: 2", "volume: 0.25", "due: 0", "accent: ", "name: ", "find: ", "saved: 0", "sidebar: 0", "action: -1"
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_stepper_is_a_spinbutton_and_a_step_reports_onChange (6ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_slider_is_adjustable_and_a_move_reports_onChange (7ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_progress_bar_is_a_progressbar_with_a_size (6ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_date_picker_is_named_by_its_label_and_a_pick_reports_onChange (7ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_color_well_is_a_button_and_a_pick_reports_onChange (6ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_text_field_is_a_textbox_and_an_edit_reports_onChange (6ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_search_field_is_a_search_and_an_edit_reports_onChange (6ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_glass_button_is_a_button_named_by_its_title_and_a_press_reports_onPress (6ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_icon_button_is_a_button_named_by_its_text_and_a_press_reports_onPress (7ms)
+✓ Ext/starter-native/tests/native_controls.test.tsx › the_native_glass_bar_is_a_toolbar_and_a_button_press_reports_onChange (7ms)
+error 17 tests: 14 passed, 3 failed (7.5s)

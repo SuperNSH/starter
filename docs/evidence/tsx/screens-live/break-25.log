@@ -1,0 +1,20 @@
+BREAK 25: tests/ai_chat.test.tsx :: a_code_reply_renders_a_code_block_and_copies_it
+source: src/showcase/ai_chat/render.tsx
+
+--- diff (applied, then restored)
+-             void Clipboard.writeText(props.code);
++             void props.code;
+
+--- failing output
+✗ tests/ai_chat.test.tsx › a_code_reply_renders_a_code_block_and_copies_it (34ms)
+    expected false to be true
+    at <anonymous> (tests/ai_chat.test.tsx:74:90)
+    on screen: "Chats", "New chat", "Write a Rust function", "Reversing a string in Rust", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "Write a Rust function", "Rename", "Delete", "Write a Rust function", "You · 11:47", "Swift (fast) · 11:47", "Reversing a string in Rust", "Here is a small, safe function. It walks chars, so multi-byte text stays intact:", "rust", "Copy code", "fn reverse(input: &str) -> String {\n    input.chars().rev().collect()\n}", "•", "chars() yields Unicode scalar values", "•", "rev() flips the iterator", "•", "collect() builds the new String", "Copy", "Regenerate", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"
+✓ Tests/ai_chat.test.tsx › switching_conversations_shows_each_ones_messages (8ms)
+✓ Tests/ai_chat.test.tsx › a_failed_reply_offers_retry_which_recovers (19ms)
+✓ Tests/ai_chat.test.tsx › regenerate_answers_again_and_copy_takes_the_reply (43ms)
+✓ Tests/ai_chat.test.tsx › a_conversation_is_renamed_and_deleted (114ms)
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (5.8s)
+restored: true

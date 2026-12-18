@@ -1,0 +1,22 @@
+break-18: saving the name resets the palette
+file: tests/first_run.test.tsx
+test filter: first_run_keeps
+--- src/shell/FirstRun.tsx
+- { ...config, displayName }
++ { ...config, displayName, palette: "default" }
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✓ Bundled tests/fixtures/shell/gate.tsx (335715 B in 20.1 ms)
+✗ tests/first_run.test.tsx › first_run_keeps_the_rest_of_the_config (32ms)
+    expected false to be true
+    at <anonymous> (tests/first_run.test.tsx:33:55)
+    on screen: "Past the welcome"
+error 1 test: 0 passed, 1 failed (5.6s)

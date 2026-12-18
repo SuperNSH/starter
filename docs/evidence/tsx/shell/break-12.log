@@ -1,0 +1,24 @@
+break-12: sign-out entry removed from the account menu (now reached through the memory-secrets entry)
+file: tests/shell.test.tsx
+test filter: the_account_menu
+--- src/shell/AccountMenu.tsx
+-       <MenuEntry onSelect={() => run("action:sign_out")}>{t("shell.command.sign_out")}</MenuEntry>
+- 
++ 
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Bundled tests/fixtures/shell/app_memory.tsx (1922144 B in 168.7 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✗ tests/shell.test.tsx › the_account_menu_signs_in_and_out (319ms)
+    no pressable view matches `role:menuitem[Sign out]`; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Sign in", "A", "Your account: an email and password kept on this device, or Google, GitHub or OIDC in the browser.", "Signed in as", "ada", "ada@example.com", "Signed in with Email and password", "Sign out", "nsh-starter", "Sign in", "Tasks: 0", "Unread: 0", "Online", "", "Signed in: ada", "Active", "ada", "ada@example.com", "Settings"]
+error 1 test: 0 passed, 1 failed (6.2s)

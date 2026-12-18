@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A Glass interface style (Settings ▸ Appearance ▸ Interface style). On macOS the desktop shows through the window (Liquid Glass on macOS 26 and later, an under-window blur before) and on Windows 11 Acrylic does; popovers, sheets, dialogs, toasts and the palette frost in place on macOS, iOS, Android and the web. The setting is saved, restored and undoable; "system" picks Glass on macOS and Classic elsewhere, and the high-contrast palette forces Classic.
+- The Nex palette (`themes/presets/nex.json`): Primer-like roles whose text meets AA on its fills.
+
+### Changed
+
+- The command palette follows the interface style: opaque in Classic. It was always translucent, which is unreadable where no backdrop filter is drawn, as on Linux.
+- Under Glass the sidebar and the page header sit on the window's ground instead of painting their own fill.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

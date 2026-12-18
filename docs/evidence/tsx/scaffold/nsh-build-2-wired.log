@@ -1,0 +1,11 @@
+✓ Built 5 Rust crates (1.7s, 20 warnings: -v shows them)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+src/shell/FirstRun.tsx(10,27): error TS2307: Cannot find module '../ui/Field' or its corresponding type declarations.
+src/shell/FirstRun.tsx(69,26): error TS7006: Parameter 'text' implicitly has an 'any' type.
+warn type errors above (exit status: 1); building anyway: `nsh check` fails on them
+✓ Built App.tsx into .nsh/out (492.2 KB js, 873.9 KB bytecode, 48ms)
+
+real	0m1.979s
+user	0m0.671s
+sys	0m1.404s

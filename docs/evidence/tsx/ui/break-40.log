@@ -1,0 +1,12 @@
+break 40: expected failing test: the_context_menu_opens_on_a_right_click (tests/ui_overlays.test.tsx)
+file: src/ui/Popups.tsx line 176
+diff:
+- <ContextMenu {...popupSurfaceProps()} {...popupMotion()} trigger={props.trigger}>
++ <ContextMenu {...popupSurfaceProps()} {...popupMotion()} trigger={<View />}>
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › the_context_menu_opens_on_a_right_click (7ms)
+    no view matches `id:file-card`; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"]
+summary:
+error 15 tests: 14 passed, 1 failed (6.0s)

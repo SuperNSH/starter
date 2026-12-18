@@ -11,6 +11,14 @@ const VIEWS: [string, string, string][] = [
   ["pager", "Pages", "Page 1 of 50"],
 ];
 
+async function snap(shot: () => Promise<Uint8Array>) {
+  try {
+    await shot();
+  } catch (error) {
+    if (!String(error).includes("needs a real platform")) throw error;
+  }
+}
+
 async function capture(width: number, height: number, tag: string) {
   const app = await open("../..", { width, height, colorScheme: "light", clock: {} });
   await app.press("id:page-lists >> nth=0");
@@ -22,7 +30,7 @@ async function capture(width: number, height: number, tag: string) {
       await app.press(`id:lists-tab-${key}`);
       await app.waitFor(`text:${label}`);
       await app.waitFor(`text:${probe}`);
-      await app.screenshot(`docs/evidence/lists/${tag}-${scheme}-${label.toLowerCase()}.png`);
+      await snap(() => app.screenshot(`docs/evidence/lists/${tag}-${scheme}-${label.toLowerCase()}.png`));
     }
     await app.setColorScheme("light");
   }

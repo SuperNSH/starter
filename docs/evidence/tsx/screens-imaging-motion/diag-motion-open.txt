@@ -1,0 +1,25 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.74s
+[2m2026-12-18T11:19:07.749628Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.8s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.03s
+✓ Built the headless runner of 6 crates (6.3s)
+ warn nsh::build src/showcase/multiuser/log.tsx:20:18: unknown class `flex-props.row`
+✓ Bundled App.tsx (1911305 B in 235.9 ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ info js config saved (app.config) for (unnamed)
+ info js AFTER-PRESS ["Springs, tweens, layout animations and native gestures","Reduced motion","The calm path swaps springs for instant states and keeps every end state","Calm motion on this page","Drawer","Reveal the drawer","Idle","Checked beside the page's own preference","reduce_motion()","Spring and tween","One value drives the knob; the UI thread does every frame","Gentle","Wobbly","Stiff","250 ms","700 ms","Spring","Tween","Play to 240","Idle at 0","A value, its end heard","AnimatedValue::spring / timing","Composites","Groups of steps play as one, each step starting as the last ends","3","Stagger","Sequence","Pulse ×2","Idle","Steps as data, run as one","Animation::sequence / stagger / keyframes","Transitions","The exit is awaited before the route flips; the entrance plays on mount","Route A — alpha","Tap to leave through the left","Motions on both sides of the flip","motion().entering / play","Layout animations","Frames, inserts and removals of the next commit animate","Spring","Ease in out","Linear","1","2","3","4","5","Reverse","Shuffle","Idle","Set right before the change","animate_layout","Swipe to dismiss","The pan writes the value natively; its end projects to a snap point","Delete","Alpha","Delete","Beta","Delete","Gamma","Delete","Delta","Nothing swiped yet","Only x is bound, so vertical drags scroll","pan_values(Some(&x), None) + on_pan_end","Pan, pinch and rotation","Three recognizers on one card, driven natively","Drag me","Drag 0 pt · scale 1.00× · angle 0°","Reset","Pinch an
+ info js SHOWS-TITLE false
+ info js SHOWS-SUMMARY true
+✓ Tests/motion_diag.test.tsx › diag motion open (368ms)
+✓ 1 test: 1 passed, 0 failed (8.2s)

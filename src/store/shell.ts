@@ -1,0 +1,91 @@
+import { signal } from "nsh";
+import * as config from "./config";
+
+const open = signal(true);
+
+export function sidebarOpen(): boolean {
+  return open();
+}
+
+export function toggleSidebar(): void {
+  open.update((value) => !value);
+}
+
+const rail = signal(false);
+
+export function sidebarRail(): boolean {
+  return rail();
+}
+
+export function toggleRail(): void {
+  const next = !rail();
+  rail.set(next);
+  const stored = config.peek();
+  if (stored.sidebarCollapsed !== next) config.save({ ...stored, sidebarCollapsed: next });
+}
+
+export function restoreRail(): void {
+  rail.set(config.peek().sidebarCollapsed);
+}
+
+const palette = signal(false);
+
+export function paletteOpen(): boolean {
+  return palette();
+}
+
+export function openPalette(): void {
+  palette.set(true);
+}
+
+export function closePalette(): void {
+  palette.set(false);
+}
+
+const exitPrompt = signal(false);
+
+export function exitPromptOpen(): boolean {
+  return exitPrompt();
+}
+
+export function showExitPrompt(): void {
+  exitPrompt.set(true);
+}
+
+export function hideExitPrompt(): void {
+  exitPrompt.set(false);
+}
+
+const armed = signal(false);
+
+export function exitArmed(): boolean {
+  return armed();
+}
+
+export function armExit(on: boolean): void {
+  armed.set(on);
+}
+
+const requests = signal(0);
+
+export function commandBarRequests(): number {
+  return requests();
+}
+
+export function requestCommandBar(): void {
+  requests.update((count) => count + 1);
+}
+
+const settingsWin = signal(false);
+
+export function settingsWindowOpen(): boolean {
+  return settingsWin();
+}
+
+export function openSettingsWindow(): void {
+  settingsWin.set(true);
+}
+
+export function closeSettingsWindow(): void {
+  settingsWin.set(false);
+}

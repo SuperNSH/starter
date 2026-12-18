@@ -1,0 +1,9 @@
+export_writes_a_png_where_the_save_dialog_points
+    expected false to be true
+    at <anonymous> (tests/image_editor.test.tsx:190:45)
+    on screen: "Image editor", "Brush, shapes, crop, rotate and filters with undo.", "Brush", "Eraser", "Line", "Rectangle", "Ellipse", "Fill", "Crop", "Pan", "Size", "Size 6", "Undo", "Redo", "Rotate left", "Rotate right", "Flip H", "Flip V", "Zoom out", "Zoom in", "Fit", "240 × 160 px · zoom 243%", "Saved 240 × 160 PNG (151 KB) to /Users/example/Desktop/edited.png", "Adjustments", "Brightness", "Brightness 0", "Contrast", "Contrast 0", "Saturation", "Saturation 0", "Blur", "Blur 0", "Grayscale", "Sepia", "Invert", "Show before", "Showing after · none", "Apply adjustments", "Reset", "History", "0", "Generated image", "1 of 24 steps kept", "File", "Open image", "Export PNG", "Copy summary", "New image", "Opens PNGs and JPEGs from the photo picker; exports the adjusted image through the save dialog."
+
+picked_jpegs_open_baseline_and_progressive_upright
+    filesystem read of `tests/fixtures/photo.jpg` is not granted by capabilities.fs.read
+    at <anonymous> (tests/image_editor.test.tsx:220:41)
+    on screen: "Image editor", "Brush, shapes, crop, rotate and filters with undo.", "Brush", "Eraser", "Line", "Rectangle", "Ellipse", "Fill", "Crop", "Pan", "Size", "Size 6", "Undo", "Redo", "Rotate left", "Rotate right", "Flip H", "Flip V", "Zoom out", "Zoom in", "Fit", "240 × 160 px · zoom 243%", "Generated a 240 × 160 image", "Adjustments", "Brightness", "Brightness 0", "Contrast", "Contrast 0", "Saturation", "Saturation 0", "Blur", "Blur 0", "Grayscale", "Sepia", "Invert", "Show before", "Showing after · none", "Apply adjustments", "Reset", "History", "0", "Generated image", "1 of 24 steps kept", "File", "Open image", "Export PNG", "Copy summary", "New image", "Opens PNGs and JPEGs from the photo picker; exports the adjusted image through the save dialog."

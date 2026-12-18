@@ -1,0 +1,34 @@
+Diff in /Users/hmziq/nsh/starter/legacy/rust-ui/tests/glass.rs:564:
+ 
+ #[test]
+ fn zz_probe() {
+[31m-    for (os, version) in [(Os::MacOs, (26, 0)), (Os::Windows, (10, 0)), (Os::Android, (31, 0))] {
+(B[m[32m+    for (os, version) in [
+(B[m[32m+        (Os::MacOs, (26, 0)),
+(B[m[32m+        (Os::Windows, (10, 0)),
+(B[m[32m+        (Os::Android, (31, 0)),
+(B[m[32m+    ] {
+(B[m         let (app, _) = start(os, version, &[]);
+         let screen = app.screen();
+[31m-        eprintln!("== {os:?} {version:?}: {} layout nodes, {} matches id:shell-pane", screen.layout_nodes().len(), screen.count("id:shell-pane").unwrap_or(999));
+(B[m[32m+        eprintln!(
+(B[m[32m+            "== {os:?} {version:?}: {} layout nodes, {} matches id:shell-pane",
+(B[m[32m+            screen.layout_nodes().len(),
+(B[m[32m+            screen.count("id:shell-pane").unwrap_or(999)
+(B[m[32m+        );
+(B[m         let mut n = 0;
+         for node in screen.layout_nodes() {
+             if let Some(id) = &node.test_id {
+Diff in /Users/hmziq/nsh/starter/legacy/rust-ui/tests/glass.rs:574:
+                 n += 1;
+                 if n < 14 {
+[31m-                    eprintln!("  {:?} {:?} parent {:?} {:?}", node.id, id, node.parent, node.bounds);
+(B[m[32m+                    eprintln!(
+(B[m[32m+                        "  {:?} {:?} parent {:?} {:?}",
+(B[m[32m+                        node.id, id, node.parent, node.bounds
+(B[m[32m+                    );
+(B[m                 }
+             }
+         }
+error: Recipe `legacy-check` failed with exit code 1
+exit=1

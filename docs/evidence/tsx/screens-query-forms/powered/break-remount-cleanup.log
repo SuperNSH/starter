@@ -1,0 +1,23 @@
+Break remount-cleanup: the placeholder is not removed in the card cleanup (remounts pile up idle rows)
+Test: tests/query_lab.test.tsx › a_remounted_mutation_card_leaves_one_idle_row
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/query_lab/mutation.tsx
+-       if (placeholder !== null) labClient.getMutationCache().remove(placeholder);
+
++ 
+
+=== nsh output ===
+✓ Built 6 Rust crates (2.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.7s)
+✓ Bundled tests/query_lab_remount_app.tsx (493538 B in 30.2 ms)
+✗ tests/query_lab.test.tsx › a_remounted_mutation_card_leaves_one_idle_row (50ms)
+    expected 0 to be 1
+    at <anonymous> (tests/query_lab.test.tsx:272:21)
+    on screen: "Toggle card", "Cache devtools", "Every lab key the client holds, live: status, policy, hits, retries, age and observers.", "Queries", "1", "Fetching", "0", "Failed", "0", "Cache entries", "1", "Mutations", "1", "0 cache hits · 0 retries · 0 requests served", "Status", "All", "Success", "Loading", "Failed", "Cancelled", "Sort", "Key", "Status", "Age", "Hits", "lab::todos", "Success", "0 hits · 0 retries", "fresh · data 0 s ago · 0 observers", "Invalidate", "Remove", "Mutations", "anonymous: idle, 0 retries", "Invalidate all", "Cancel all", "Remove all", "Reset all"
+error 1 test: 0 passed, 1 failed (5.0s)

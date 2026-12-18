@@ -1,0 +1,21 @@
+BREAK 17: tests/multiuser_model.test.tsx :: a_write_before_its_create_still_lands
+source: src/showcase/multiuser/model.ts
+
+--- diff (applied, then restored)
+-     const change = op.change;
++     const change = op.change;
++     if (change.tag === "set" && !object.fixed) return REFUSED;
+
+--- failing output
+✗ tests/multiuser_model.test.tsx › a_write_before_its_create_still_lands (0ms)
+    expected {"tag":"refused"} to equal {"tag":"applied"}
+    at <anonymous> (tests/multiuser_model.test.tsx:125:26)
+✓ Tests/multiuser_model.test.tsx › the_inverse_undoes_a_local_op (0ms)
+✓ Tests/multiuser_model.test.tsx › a_connector_needs_both_ends (0ms)
+✓ Tests/multiuser_model.test.tsx › a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting (0ms)
+✓ Tests/multiuser_model.test.tsx › the_kept_digest_follows_every_merge (0ms)
+error 9 tests: 7 passed, 2 failed (5.5s)
+
+--- run summary
+error 9 tests: 7 passed, 2 failed (5.5s)
+restored: true

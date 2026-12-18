@@ -1,0 +1,18 @@
+BREAK 43: tests/ai_chat_logic.test.tsx :: titles_come_from_the_first_line_cut_at_a_word
+source: src/showcase/ai_chat/state.ts
+
+--- diff (applied, then restored)
+-   const head = space >= 0 ? cut.slice(0, space) : cut;
++   const head = cut;
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › titles_come_from_the_first_line_cut_at_a_word (0ms)
+    expected "Write a Rust function that rever…" to be "Write a Rust function that…"
+    at <anonymous> (tests/ai_chat_logic.test.tsx:94:77)
+✓ Tests/ai_chat_logic.test.tsx › clock_time_reads_hours_and_minutes (0ms)
+error 14 tests: 13 passed, 1 failed (7.5s)
+
+
+--- run summary
+error 14 tests: 13 passed, 1 failed (7.5s)
+restored: true

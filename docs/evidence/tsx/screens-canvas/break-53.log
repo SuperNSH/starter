@@ -1,0 +1,14 @@
+break 53: the fan order is reversed
+test: tests/shaders_model.test.tsx › quads_fan_into_triangles
+diff:
+- src/showcase/shaders/obj.ts
+  - for (let i = 1; i < corners.length - 1; i++) {
+  + for (let i = corners.length - 2; i >= 1; i--) {
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › quads_fan_into_triangles (0ms)
+    expected [4,6,7] to equal [4,5,6]
+    at <anonymous> (tests/shaders_model.test.tsx:40:29)
+
+error 12 tests: 11 passed, 1 failed (5.5s)

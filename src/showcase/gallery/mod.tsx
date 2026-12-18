@@ -1,0 +1,16 @@
+import type { Page } from "../../app/pages";
+import { toggle } from "../../store/appearance";
+import { GalleryPage } from "./view";
+
+export const PAGE: Page = {
+  key: "gallery",
+  titleKey: "gallery.page_title",
+  summaryKey: "gallery.page_summary",
+  icon: `<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>`,
+  symbol: "square.grid.2x2",
+  frame: "scrolls",
+  action: { testId: "gallery-appearance", labelKey: "gallery.action.appearance", symbol: "circle.lefthalf.filled", run: toggle },
+  content: { kind: "plain", component: GalleryPage },
+};
+
+export { GalleryPage };

@@ -1,0 +1,21 @@
+Break 67: ALT (planned ±50 wobble did not fail: price(42)=109.8 is still in 90..110): wobble shifted to -80 so price(42)=79.8
+Test: tests/query_lab_units.test.tsx › the_price_walk_is_deterministic_and_near_100
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/query_lab/api.ts
+- ((n * 7919) % 200) / 10 - 10
++ ((n * 7919) % 1000) / 10 - 80
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.6s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.0s)
+✗ tests/query_lab_units.test.tsx › the_price_walk_is_deterministic_and_near_100 (0ms)
+    expected 79.8 to be greater than or equal to 90
+    at <anonymous> (tests/query_lab_units.test.tsx:27:21)
+error 1 test: 0 passed, 1 failed (4.7s)

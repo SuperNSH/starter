@@ -1,0 +1,6 @@
+$ cargo clippy --all-targets -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking starter-media v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-media)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.81s
+exit 0

@@ -1,0 +1,17 @@
+break-29: seek slider ignored
+file: src/showcase/music/bar.tsx
+expected to fail: tests/music.test.tsx › the_seek_and_volume_sliders_drive_the_engine
+result: NOT FAILED (break did not trip this test)
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- m.act((player) => player.seek(Math.floor(secs) * 1000));
++ void secs;
+
+failing output for the named test:
+(test did not fail)
+
+run summary:
+error 35 tests: 33 passed, 2 failed (35.7s)
+
+NOTE: first attempt. The test asserted only 0:0[1-9], which the clock alone satisfies during waitFor, so this break survived. The test was strengthened afterwards; see break-29.log.

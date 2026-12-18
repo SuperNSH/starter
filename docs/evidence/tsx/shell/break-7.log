@@ -1,0 +1,20 @@
+break-7: sidebar key on Apple platforms malformed
+file: tests/shell.test.tsx
+test filter: the_sidebar_key
+--- src/shell/host.ts
+- return os === "macos" || os === "ios" ? "ctrl+mod+s" : "ctrl+alt+s";
++ return os === "macos" || os === "ios" ? "ctrl+mod+" : "ctrl+alt+s";
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.1s)
+✗ tests/shell.test.tsx › the_sidebar_key_parses_on_every_os (0ms)
+    expected the function not to throw; it threw TypeError "keymap.label: invalid keystroke \"ctrl+mod+\": no key after the modifiers"
+    at <anonymous> (tests/shell.test.tsx:104:41)
+error 1 test: 0 passed, 1 failed (7.0s)

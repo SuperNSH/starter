@@ -1,0 +1,20 @@
+# break 4: a_row_opens_its_item_and_back_returns_to_the_list
+test file: tests/items.test.tsx
+planned break: remove the Back button (onBack)
+named test failed: false
+restored original: true
+
+## diff
+--- src/pages/items/detail.tsx (original)
++++ src/pages/items/detail.tsx (break 4)
+- <If when={props.onBack !== undefined}>
++ <If when={false}>
+
+## output (failing lines)
+✗ tests/items.test.tsx › on_a_wide_window_the_list_presents_the_item_itself (5.1s)
+    `role:button[Back to items]` showing never happened in 5000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Item 2", "Why cells recycle", "By Grace Hopper", "A cell is handed another row, and only the bindings that read the position run again.", "Likes 10", "Comments 1", "nsh-starter", "Item 2", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+✓ Bundled tests/items_app.tsx (528367 B in 33.1 ms)
+✓ Tests/items.test.tsx › a_failed_load_shows_the_error_and_retry_loads_the_list (56ms)
+
+## summary
+error 5 tests: 4 passed, 1 failed (9.0s)

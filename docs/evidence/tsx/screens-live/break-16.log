@@ -1,0 +1,20 @@
+BREAK 16: tests/multiuser_model.test.tsx :: a_tombstone_hides_the_object_and_a_stale_edit_does_not_revive_it
+source: src/showcase/multiuser/model.ts
+
+--- diff (applied, then restored)
+- if (!object || !fixed || object.deleted.value) return null;
++ if (!object || !fixed) return null;
+
+--- failing output
+✗ tests/multiuser_model.test.tsx › a_tombstone_hides_the_object_and_a_stale_edit_does_not_revive_it (0ms)
+    expected {"id":{"clock":1,"peer":1,"site":0},"kind":"note","pos":[0,0],"size":[120,80],"text":"late","color":0,"points":[],"ends":null} to be null
+    at <anonymous> (tests/multiuser_model.test.tsx:115:30)
+✓ Tests/multiuser_model.test.tsx › a_write_before_its_create_still_lands (0ms)
+✗ tests/multiuser_model.test.tsx › the_inverse_undoes_a_local_op (0ms)
+    expected [{"id":{"clock":1,"peer":0,"site":0},"kind":"note","pos":[0,0],"size":[120,80],"text":"","color":0,"points":[],"ends":null}] to equal []
+    at <anonymous> (tests/multiuser_model.test.tsx:142:21)
+✓ Tests/multiuser_model.test.tsx › a_connector_needs_both_ends (0ms)
+
+--- run summary
+error 9 tests: 7 passed, 2 failed (6.7s)
+restored: true

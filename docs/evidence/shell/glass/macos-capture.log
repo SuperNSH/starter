@@ -1,0 +1,10 @@
+✓ built 5 Rust crates (312ms)
+warn nsh-starter/native exports one item without a doc comment, which TSX sees in its declarations: App
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+✓ built the development host for macOS (359ms, 1 warning: -v shows it)
+palette skipped: Error: no context menu is open
+✓ .audit/glass/glass.test.tsx › glass on macOS, dark (39.2s)
+palette skipped: Error: no context menu is open
+✓ .audit/glass/glass.test.tsx › glass on macOS, light (36.4s)
+✓ 2 tests: 2 passed, 0 failed (1m 15s)

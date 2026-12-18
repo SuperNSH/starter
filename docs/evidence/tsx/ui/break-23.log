@@ -1,0 +1,12 @@
+break 23: expected failing test: a_pagination_moves_the_page (tests/ui_controls.test.tsx)
+file: src/ui/Pagination.tsx line 27
+diff:
+- props.page.set(e.page)
++ props.page.set(1)
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_controls.test.tsx › a_pagination_moves_the_page (5.0s)
+    `text:page 3` showing never happened in 5000 ms; on screen: ["Wi-Fi", "wifi on", "✓", "Accept terms", "Select all", "Pick three", "Pick one", "0", "free", "pro", "20", "One", "Two", "Bold", "mirror ", "Choose", "▾", "none", "−", "+", "none", "‹", "1", "2", "3", "…", "12", "›", "page 1", "▸", "src", "·", "a.ts", "·", "b.ts", "file src/a.ts", "Slide one", "Slide two", "‹", "›", "First", "▾", "Answer one", "Second", "▾", "More", "Example", "Edit", "snap off", "Saved", "Home"]
+summary:
+error 17 tests: 16 passed, 1 failed (13.1s)

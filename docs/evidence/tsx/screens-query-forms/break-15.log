@@ -1,0 +1,24 @@
+Break 15: comment does not invalidate
+Test: tests/data.test.tsx › posting_a_comment_invalidates_the_detail_queries
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/data/item.tsx
+-         void dataClient.invalidateQueries({ queryKey: postKey(id) });
+        void dataClient.invalidateQueries({ queryKey: commentsKey(id) });
+
++ 
+
+=== nsh output ===
+✓ Built 6 Rust crates (1.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.6s)
+✓ Bundled tests/data_app.tsx (683803 B in 46.0 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/data.test.tsx › posting_a_comment_invalidates_the_detail_queries (5.1s)
+    `text:Nice post` showing never happened in 5000 ms; on screen: ["Remount feed", "Shipping a Rust shell", "One turn of the app's code becomes one commit, and the commit is what the screen shows.", "Ada Lovelace", "No comments yet", "♥ 3", "Why cells recycle", "A cell is handed another row, and only the bindings that read the position run again.", "Grace Hopper", "1 comment", "♡ 10", "Signals over snapshots", "A value read in a body is a photograph; a closure where a value goes stays current.", "Alan Kay", "2 comments", "♡ 17", "The five-minute query", "Serve yesterday's answer while today's is on its way, and nobody watches a spinner.", "Barbara Liskov", "3 comments", "♡ 24", "Pull to refresh, properly", "The spinner is the platform's; the state is one bool the app owns.", "Dennis Ritchie", "No comments yet", "♡ 31", "Optimistic hearts", "Show the like at once, take it back if the write fails, and never block the tap.", "Margaret Hamilton", "1 comment", "♥ 38", "A tracer's notebook", "Mount items are the honest number: deterministic, small, and easy to defend.", "Ada Lovelace", "2 comments", "♡ 5", "Latency you can hold", "Two hundred milliseconds is enough to see every state a screen can be in.", "Grace Hopper", "3 comments", "♡ 12", "The offline banner", "Gray the feed, say why, and fail the writes fast so the UI can say so too.", "Alan Kay", "No comments yet", "♡ 19", "Keys keep the state", "Identity is a domain id, never a position and never a generated value.", "Barbara Liskov", "1 comment", "♡ 26", "‹", "Signals over snapshots", "By Alan Kay", "A value read in a body is a photograph; a closure where a value goes stays current.", "♡ 17", "revision 1", "2 comments", "Alan Kay", "Filed a trace for our feed: flat nodes.", "Barbara Liskov", "Would read a whole post on this.", "Add a comment", "Post", "The fake API's knobs and the query cache: keys, states and timings.", "Fake API", "How long every response waits", "0 ms", "100 ms", "400 ms", "Which requests the fake API rejects", "Never", "Every 2nd", "All", "Offline", "Requests fail at once while it is on", "4 requests, 0 failed, 0 in flight", "Query cache", "feed", "loaded", "10 posts, more true", "8s ago", "post, 3", "loaded", "rev 1, 17 likes — Signals over snapshots by Alan Kay, rev 1", "6s ago, stale", "comments, 3", "loaded", "2 comments", "6s ago"]
+error 1 test: 0 passed, 1 failed (11.1s)

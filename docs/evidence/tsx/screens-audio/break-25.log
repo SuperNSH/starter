@@ -1,0 +1,16 @@
+break-25: advance ignores the queue
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › the_queue_plays_before_the_album_continues
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     if (this.queue.length > 0) {\n      this.fromQueue = this.queue.shift()?.track ?? null;\n      return;
++     if (false) {\n      this.fromQueue = this.queue.shift()?.track ?? null;\n      return;
+
+failing output for the named test:
+✗ tests/music.test.tsx › the_queue_plays_before_the_album_continues (5.2s)
+    `id:music-bar >> text:Silver Tide` showing never happened in 5000 ms; on screen: ["Music", "Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.", "All albums", "Harbor Lights", "The Low Tides · 2019 · Indie · 7 tracks, 24 min", "Play album", "Shuffle", "1", "Intro", "0:30", "2", "Salt Weather", "3:03", "3", "Open Static", "3:56", "4", "Neon Corridor", "4:49", "5", "Silver Tide", "3:02", "6", "Slow Signals", "3:55", "7", "Velvet Distance", "4:48", "Playlist", "6 tracks · 22 min", "Play all", "Salt Weather", "The Low Tides · 3:03", "Winter Di
+
+run summary:
+error 35 tests: 31 passed, 4 failed (40.5s)

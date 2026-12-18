@@ -1,0 +1,12 @@
+break 44: expected failing test: toasts_queue_in_order_and_dismiss_on_the_clock (tests/ui_overlays.test.tsx)
+file: src/ui/Toast.tsx line 11
+diff:
+- const TIMEOUT = 5000;
++ const TIMEOUT = 50000;
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › toasts_queue_in_order_and_dismiss_on_the_clock (5.0s)
+    `text:First` gone never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue", "First", "Swipe to dismiss", "Second", "Swipe to dismiss"]
+summary:
+error 15 tests: 14 passed, 1 failed (10.7s)

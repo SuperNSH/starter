@@ -1,0 +1,23 @@
+Break 59: stars not shown (keyed by nothing)
+Test: tests/lists.test.tsx › a_scroll_past_the_screen_keeps_the_stars_with_their_cards
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/lists/grid.tsx
+- {starred().has(id()) ? "★" : "☆"}
++ {"☆"}
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.8s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.3s)
+✓ Bundled tests/lists_app.tsx (346648 B in 29.0 ms)
+✗ tests/lists.test.tsx › a_scroll_past_the_screen_keeps_the_stars_with_their_cards (59ms)
+    expected 0 to be 1
+    at <anonymous> (tests/lists.test.tsx:100:31)
+    on screen: "Lists", "Tables, a tree, a calendar, a chat and a carousel.", "Orders", "Quotes", "Tree", "Calendar", "Grid", "Chat", "Carousel", "Pages", "Grid", "Recycled cells; stars live in the data", "Cards 1–12", "1 starred", "Jump to card 1500", "Back to the top", "Card 1", "☆", "Card 2", "☆", "Card 3", "☆", "Card 4", "☆", "Card 5", "☆", "Card 6", "☆", "Card 7", "☆", "Card 8", "☆", "Card 9", "☆", "Card 10", "☆", "Card 11", "☆", "Card 12", "☆", "Card 13", "☆", "Card 14", "☆", "Card 15", "☆", "Card 16", "☆", "Card 17", "☆", "Card 18", "☆", "Card 19", "☆", "Card 20", "☆", "Card 21", "☆", "Card 22", "☆", "Card 23", "☆", "Card 24", "☆", "Card 25", "☆", "Card 26", "☆", "Card 27", "☆", "Card 28", "☆", "Card 29", "☆", "Card 30", "☆", "Card 31", "☆", "Card 32", "☆", "Card 33", "☆", "Card 34", "☆", "Card 35", "☆", "Card 36", "☆"
+error 1 test: 0 passed, 1 failed (6.7s)

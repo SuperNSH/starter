@@ -1,0 +1,54 @@
+break-29
+test: the_sampler_reads_the_machine_off_the_callers_thread (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/system/metrics.rs
+diff:
+- .spawn(move || sample_until(&out, &stopped))
++ .spawn(move || { let _ = (&out, &stopped); })
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+warning: constant `INTERVAL` is never used
+   --> src/system/metrics.rs:103:7
+    |
+103 | const INTERVAL: Duration = Duration::from_millis(500);
+    |       ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `KEEP` is never used
+   --> src/system/metrics.rs:106:7
+    |
+106 | const KEEP: usize = 120;
+    |       ^^^^
+
+warning: function `sample_until` is never used
+   --> src/system/metrics.rs:150:4
+    |
+150 | fn sample_until(out: &Mutex<Vec<Sample>>, stop: &AtomicBool) {
+    |    ^^^^^^^^^^^^
+
+warning: `starter-native` (lib test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.67s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test system::metrics::tests::the_sampler_reads_the_machine_off_the_callers_thread ... FAILED
+
+failures:
+
+---- system::metrics::tests::the_sampler_reads_the_machine_off_the_callers_thread stdout ----
+
+thread 'system::metrics::tests::the_sampler_reads_the_machine_off_the_callers_thread' (27699164) panicked at src/system/metrics.rs:237:13:
+no sample within 5 s
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    system::metrics::tests::the_sampler_reads_the_machine_off_the_callers_thread
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 5.02s
+
+error: test failed, to rerun pass `--lib`

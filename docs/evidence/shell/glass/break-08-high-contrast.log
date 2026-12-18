@@ -1,0 +1,7 @@
+test: high_contrast (cargo test --test glass)
+break (src/store/appearance.rs):
+-    palette() != HIGH_CONTRAST && os() != Os::Linux
++    os() != Os::Linux
+result:
+test high_contrast_forces_classic_and_linux_offers_no_glass ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.13s

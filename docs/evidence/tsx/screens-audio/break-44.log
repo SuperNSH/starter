@@ -1,0 +1,18 @@
+break-44: shuffle does not keep the current track first
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › shuffle_keeps_the_current_track_and_covers_every_track
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     this.order = [current, ...rest];
++     this.order = [...rest, current];
+
+failing output for the named test:
+✗ tests/music.test.tsx › shuffle_keeps_the_current_track_and_covers_every_track (0ms)
+    expected 107 to be 103
+    at <anonymous> (tests/music.test.tsx:249:28)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (36.4s)

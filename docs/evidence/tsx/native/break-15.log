@@ -1,0 +1,37 @@
+break-15
+test: without_a_notch_it_is_a_pill_under_the_menu_bar (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/notch/geometry.rs
+diff:
+-             w: PILL_W,
+-             h: 28.0,
++             w: PILL_W,
++             h: 0.0,
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.99s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test notch::geometry::tests::without_a_notch_it_is_a_pill_under_the_menu_bar ... FAILED
+
+failures:
+
+---- notch::geometry::tests::without_a_notch_it_is_a_pill_under_the_menu_bar stdout ----
+
+thread 'notch::geometry::tests::without_a_notch_it_is_a_pill_under_the_menu_bar' (27659989) panicked at src/notch/geometry.rs:108:9:
+assertion `left == right` failed
+  left: 930.0
+ right: 958.0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    notch::geometry::tests::without_a_notch_it_is_a_pill_under_the_menu_bar
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

@@ -1,0 +1,25 @@
+break-23: palette card loses its frosted ground
+file: tests/shell_glass.test.tsx
+test filter: glass_frosts_the
+--- src/shell/Palette.tsx
+- style={[popoverGround(), { maxWidth
++ style={[{ maxWidth
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✓ Bundled App.tsx (1917455 B in 166.0 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✗ tests/shell_glass.test.tsx › glass_frosts_the_palette_in_app_on_android_and_web (286ms)
+    expected 0 to be 1
+    at <anonymous> (tests/shell_glass.test.tsx:178:43)
+    on screen: "Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Switch appearance", "Palette", "Default", "▾", "Interface style", "Classic", "Glass", "Glass lets the desktop show through the window on macOS and Windows 11, and frosts popovers and sheets on iOS, Android and the web.", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "iOS and Android apps update through their store, not by replacing themselves", "nsh-starter", "Settings", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active", "Go to", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Actions", "Undo", "Ctrl+Z", "Redo", "Ctrl+Shift+Z", "Start sample task", "Five one-second ticks in the background", "Copy diagnostics", "The app's state as text, for a bug report", "Open logs folder", "Desktop apps only", "Open config folder", "Desktop apps only", "Restart the app", "Desktop apps only", "Start the tour", "A guided walk through the controls", "Sign in", "Sign out", "Not signed in", "Appearance", "✓ Light appearance", "Dark appearance", "Themes", "✓ Default", "Palette", "Adventure", "Palette", "Alduin", "Palette", "Asciinema", "Palette", "Ayu", "Palette", "Catppuccin", "Palette", "Crush", "Palette", "Everforest", "Palette", "Fahrenheit", "Palette", "Flexoki", "Palette", "Gruvbox", "Palette", "Harper", "Palette", "High contrast", "Palette", "Hybrid", "Palette", "Jellybeans", "Palette", "Kibble", "Palette", "macOS Classic", "Palette", "Matrix", "Palette", "Mellifluous", "Palette", "Molokai", "Palette", "Nex", "Palette", "Solarized", "Palette", "Spaceduck", "Palette", "Tokyo Night", "Palette", "Twilight", "Palette"
+error 1 test: 0 passed, 1 failed (5.8s)

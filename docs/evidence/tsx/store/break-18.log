@@ -1,0 +1,18 @@
+break 18
+test: the_stack_is_bounded (tests/store/undo.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/undo.ts
+- export const LIMIT = 50;
++ export const LIMIT = 1000;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/undo.test.ts › the_stack_is_bounded (43ms)
+    expected "60|0" to be "50|10"
+    at <anonymous> (tests/store/undo.test.ts:12:67)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|Off (no probe URL in the config)|Diagnostics", " notRegistered", "unsupported|||0 checks, 0 in
+
+SUMMARY LINE
+error 8 tests: 7 passed, 1 failed (6.0s)

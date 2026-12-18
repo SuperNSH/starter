@@ -1,0 +1,12 @@
+break 42: expected failing test: the_hover_card_opens_on_a_hover (tests/ui_overlays.test.tsx)
+file: src/ui/Popups.tsx line 211
+diff:
+-       {props.children}\n    </HoverCard>
++       null\n    </HoverCard>
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › the_hover_card_opens_on_a_hover (5.0s)
+    `text:Hover card body` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"]
+summary:
+error 15 tests: 14 passed, 1 failed (10.9s)

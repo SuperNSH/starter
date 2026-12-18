@@ -1,0 +1,13 @@
+break 69: earlier steps report upcoming
+test: tests/gallery_units.test.tsx › steps_before_the_current_are_done
+file: src/showcase/gallery/view/stepper.tsx
+diff:
+- if (at < current) return "done";
++ if (at < current) return "upcoming";
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › steps_before_the_current_are_done (0ms)
+    expected "upcoming" to be "done"
+    at <anonymous> (tests/gallery_units.test.tsx:67:23)
+✓ Tests/gallery_units.test.tsx › blocks_split_at_blank_lines_outside_fences (0ms)

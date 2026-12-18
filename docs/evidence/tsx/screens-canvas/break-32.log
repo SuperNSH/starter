@@ -1,0 +1,14 @@
+break 32: zoomedAt drops the zoom clamp
+test: tests/infinite_canvas_model.test.tsx › zoom_clamps_to_the_limits
+diff:
+- src/store/viewport.ts
+  - const zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, cam.zoom * factor));
+  + const zoom = cam.zoom * factor;
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas_model.test.tsx › zoom_clamps_to_the_limits (0ms)
+    expected false to be true
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:50:64)
+
+error 27 tests: 26 passed, 1 failed (5.9s)

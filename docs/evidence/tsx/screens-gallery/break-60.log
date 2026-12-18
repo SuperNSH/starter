@@ -1,0 +1,13 @@
+break 60: nextFocus stops at the last field
+test: tests/gallery_units.test.tsx › the_focus_wraps_at_both_ends
+file: src/showcase/gallery/view/focus_trap.tsx
+diff:
+- return backward ? (current - 1 + count) % count : (current + 1) % count;
++ return backward ? (current - 1 + count) % count : Math.min(current + 1, count - 1);
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › the_focus_wraps_at_both_ends (0ms)
+    expected 2 to be 0
+    at <anonymous> (tests/gallery_units.test.tsx:23:34)
+✓ Tests/gallery_units.test.tsx › the_large_text_has_its_lines (1ms)

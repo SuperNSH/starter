@@ -1,0 +1,33 @@
+break-34
+test: a_broken_body_is_reported (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/shaders.rs
+diff:
+- line: f64::from(error.line),
++ line: 0.0 * f64::from(error.line),
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.33s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test shaders::tests::a_broken_body_is_reported ... FAILED
+
+failures:
+
+---- shaders::tests::a_broken_body_is_reported stdout ----
+
+thread 'shaders::tests::a_broken_body_is_reported' (27710636) panicked at src/shaders.rs:50:9:
+ShaderFault { message: "automatic conversions cannot convert `{AbstractInt}` to `vec4<f32>`", line: 0.0, column: 1.0 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shaders::tests::a_broken_body_is_reported
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

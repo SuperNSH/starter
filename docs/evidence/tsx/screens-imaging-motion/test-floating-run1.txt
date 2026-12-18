@@ -1,0 +1,36 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Bundled tests/floating_app.tsx (355871 B in 22.2 ms)
+✓ Tests/floating.test.tsx › the_page_opens_with_the_palettes_docked (39ms)
+✓ Tests/floating.test.tsx › a_drag_moves_a_palette_and_clamps_it_to_the_workspace (16ms)
+✓ Tests/floating.test.tsx › a_drop_near_the_bottom_edge_snaps_and_docks (11ms)
+✓ Tests/floating.test.tsx › a_palette_collapses_closes_and_reopens_from_the_toolbar (11ms)
+✓ Tests/floating.test.tsx › a_press_brings_a_palette_to_the_front (9ms)
+✓ Tests/floating.test.tsx › the_palettes_choose_what_the_canvas_draws (14ms)
+✓ Tests/floating.test.tsx › the_hud_counts_the_canvas_repaints (12ms)
+✓ Tests/floating.test.tsx › a_saved_layout_is_where_the_palettes_open (8ms)
+✓ Tests/floating.test.tsx › at_phone_width_a_palette_opens_as_a_bottom_sheet (8ms)
+✗ tests/floating.test.tsx › a_popped_out_window_switches_click_through_and_level (5.0s)
+    `label:Pop out Tools` showing never happened in 5000 ms; on screen: []
+✗ tests/floating.test.tsx › a_phone_has_no_window_switches (7ms)
+    expected 1 to be 0
+    at <anonymous> (tests/floating.test.tsx:153:51)
+    on screen: "Floating UI", "Tool palettes that float, dock and remember where they were.", "Workspace", "Drag a palette by its title; drop it near an edge to dock it. Pick a tool, a color and a layer, then draw.", "Tools", "Colors", "Layers", "Reset layout", "Tools", "Pen", "Brush", "Rectangle", "Eraser", "Clear canvas", "Colors", "Color: Indigo", "Layers", "●", "Details", "0", "●", "Sketch", "0", "●", "Background", "0", "Drawing on Sketch", "x – · y –", "0 repaints/s", "Pen · Indigo · on Sketch · 0 marks", "Palettes", "Tools: at 8, 8 · docked top left", "Colors: at 796, 8 · docked top right", "Layers: at 776, 328 · docked bottom right", "Front: Layers", "Positions are saved, so the palettes are where you left them next time. On a desktop, Pop out opens a palette in a window of its own that floats above the app.", "Popped-out windows", "Click-through", "Always on top", "Popped-out windows: take presses, above this app", "A click-through window cannot be pressed, so switch it back here to use its palette again."
+✓ Tests/floating.test.tsx › a_layout_survives_a_round_trip_and_a_missing_palette_is_repaired (0ms)
+✓ Tests/floating.test.tsx › a_collapsed_palette_is_its_title_bar (0ms)
+✓ Tests/floating.test.tsx › marks_take_the_current_swatch_and_layer (0ms)
+✓ Tests/floating.test.tsx › a_rectangle_keeps_two_corners (0ms)
+✓ Tests/floating.test.tsx › the_eraser_removes_only_the_current_layers_marks (0ms)
+✓ Tests/floating.test.tsx › clamp_keeps_the_panel_inside (0ms)
+✓ Tests/floating.test.tsx › clamp_pins_a_panel_wider_than_the_area_to_its_corner (0ms)
+✓ Tests/floating.test.tsx › a_drop_near_an_edge_docks_to_it (0ms)
+✓ Tests/floating.test.tsx › a_drop_in_a_corner_docks_both_axes (0ms)
+✓ Tests/floating.test.tsx › a_drop_in_the_middle_stays_free (0ms)
+✓ Tests/floating.test.tsx › a_docked_panel_follows_its_edge_when_the_area_resizes (0ms)
+✓ Tests/floating.test.tsx › a_press_brings_a_panel_to_the_front (0ms)
+error 23 tests: 21 passed, 2 failed (10.8s)

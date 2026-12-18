@@ -1,0 +1,87 @@
+--- /tmp/legacy-before/glass.rs	2026-12-18 13:28:34
++++ legacy/rust-ui/tests/glass.rs	2026-12-18 14:42:30
+@@ -68,7 +68,7 @@
+ }
+ 
+ fn mounted_style(screen: &Screen, styles: &Styles, test_id: &str) -> Option<ViewStyle> {
+-    style_of(screen, styles, node_of(screen, test_id)?)
++    style_of(styles, node_of(screen, test_id)?)
+ }
+ 
+ /// The style of the first view from `test_id` up that has a style, so a
+@@ -244,23 +244,25 @@
+         && blurs(style).is_empty()
+ }
+ 
+-fn pane_card(style: &ViewStyle) -> bool {
+-    style.border_radius.0 == PANE_RADIUS
+-        && style.border_width == [Some(Points(1.0)); 2]
++fn border_width(style: &ViewStyle, width: f32) -> bool {
++    style.borders.widths.to_array() == [Points(width); 4]
++}
++
++fn edge(style: &ViewStyle) -> bool {
++    border_width(style, 1.0)
+         && style
+-            .border_color
++            .borders
++            .colors
+             .iter()
+-            .all(|c| c.is_some_and(|c| c.0 & 0xff != 0))
+-        && opaque(style)
++            .all(|color| !color.is_transparent())
++}
++
++fn pane_card(style: &ViewStyle) -> bool {
++    style.border_radius.0 == PANE_RADIUS && edge(style) && opaque(style)
+ }
+ 
+ fn pane_plain(style: &ViewStyle) -> bool {
+-    style.border_radius.0 == 0.0
+-        && style
+-            .border_width
+-            .iter()
+-            .all(|w| w.is_none_or(|w| w.0 == 0.0))
+-        && alpha(style) == 0.0
++    style.border_radius.0 == 0.0 && border_width(style, 0.0) && alpha(style) == 0.0
+ }
+ 
+ fn under_window() -> MacOsBackdrop {
+@@ -385,11 +387,7 @@
+         |style| {
+             style.border_radius.0 == 15.0
+                 && style.glass_effect == GlassEffect::None
+-                && style.border_width == [Some(Points(1.0)); 2]
+-                && style
+-                    .border_color
+-                    .iter()
+-                    .all(|c| c.is_some_and(|c| c.0 & 0xff != 0))
++                && edge(style)
+                 && alpha(style) > 0.0
+                 && blurs(style).is_empty()
+         },
+--- /tmp/legacy-before/remote_screen.rs	2026-12-18 13:28:34
++++ legacy/rust-ui/tests/remote_screen.rs	2026-12-18 13:28:45
+@@ -68,7 +68,10 @@
+     ]);
+     assert!(certified.contains("certified by root"), "{certified}");
+ 
+-    let package_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("packages/remote-screen");
++    let package_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
++        .join("../../packages/remote-screen")
++        .canonicalize()
++        .expect("packages/remote-screen sits at the repo root, two levels above the crate");
+     let modules = package_dir.join("node_modules");
+     std::fs::create_dir_all(&modules).unwrap();
+     for name in ["nsh-query", "nsh-form"] {
+--- /tmp/legacy-before/delivery.rs	2026-12-18 13:28:34
++++ legacy/rust-ui/src/showcase/remote_screen/delivery.rs	2026-12-18 13:28:45
+@@ -37,7 +37,7 @@
+ 
+ pub fn state_path() -> PathBuf {
+     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+-        .join("packages/remote-screen/.nsh/delivery/state.json")
++        .join("../../packages/remote-screen/.nsh/delivery/state.json")
+ }
+ 
+ pub fn read_delivery_state() -> Option<DeliveryState> {

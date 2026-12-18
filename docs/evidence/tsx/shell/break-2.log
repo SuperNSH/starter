@@ -1,0 +1,20 @@
+break-2: exit and ask swapped when armed
+file: tests/shell.test.tsx
+test filter: the_back_order
+--- src/shell/backOrder.ts
+- return armed ? "exit" : "askExit";
++ return armed ? "askExit" : "exit";
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.4s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.6s)
+✗ tests/shell.test.tsx › the_back_order_is_overlays_pages_then_the_exit_ask (0ms)
+    expected "exit" to be "askExit"
+    at <anonymous> (tests/shell.test.tsx:72:30)
+error 1 test: 0 passed, 1 failed (6.2s)

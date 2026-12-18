@@ -1,0 +1,23 @@
+break 3
+test: a_newer_schema_is_refused (tests/store/config.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/config/migrate.ts
+- if (version !== null && version > SCHEMA_VERSION) {
++ if (false) {
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/config.test.ts › a_newer_schema_is_refused (42ms)
+    expected "invalid|The config has no known shape|schema_version, name and dark are missing" to be "invalid|The config is from a newer build|schema 99 is newer than this build's 2"
+    at <anonymous> (tests/store/config.test.ts:33:65)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no
+---
+✗ tests/store/config.test.ts › config_quarantine_and_lints (43ms)
+    expected "unreadable=true quarantined=schema_version, name and dark are missing lints=info: No display name is set (display_name)" to be "unreadable=true quarantined=schema 99 is newer than this build's 2 lints=info: No display name is set (display_name)"
+    at <anonymous> (tests/store/config.test.ts:44:29)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=true quarantined=schema_version, name and dark are missing lints=info: No display name is set (display_name)", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "O
+
+SUMMARY LINE
+error 10 tests: 8 passed, 2 failed (5.9s)

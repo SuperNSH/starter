@@ -1,0 +1,35 @@
+break-18
+test: numbers_json_cannot_hold_are_null (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/json.rs
+diff:
+- map_or(JsonValue::Null, JsonValue::Number)
++ map_or(JsonValue::from(0.0), JsonValue::Number)
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.63s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test json::tests::numbers_json_cannot_hold_are_null ... FAILED
+
+failures:
+
+---- json::tests::numbers_json_cannot_hold_are_null stdout ----
+
+thread 'json::tests::numbers_json_cannot_hold_are_null' (27670641) panicked at src/json.rs:52:9:
+assertion `left == right` failed
+  left: Number(0.0)
+ right: Null
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    json::tests::numbers_json_cannot_hold_are_null
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

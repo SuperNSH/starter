@@ -1,0 +1,19 @@
+break 16
+test: task_manager_cancel (tests/store/tasks.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- src/store/tasks.ts
+-   running.controller.abort();
+-   record(id, "cancelled", taskName(id));
++   record(id, "cancelled", taskName(id));
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/tasks.test.ts › task_manager_cancel (92ms)
+    expected 5 to be 0
+    at <anonymous> (tests/store/tasks.test.ts:16:72)
+    on screen: "ready", "v2||system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=info: No display name is set (display_name)", "", "", "#285 sample cancelled", "before|tick|after|running sample|cancelled sample|sample tick|sample tick|sample tick|sample tick|sample tick", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "0 waiting|idle|attempt 0|0 uploaded|", "", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|
+
+SUMMARY LINE
+error 4 tests: 3 passed, 1 failed (6.3s)

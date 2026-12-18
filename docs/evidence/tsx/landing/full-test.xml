@@ -1,0 +1,1221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="nsh test" tests="998" failures="6" errors="0" skipped="1" time="90.350">
+  <testsuite name="ext/starter-media/src/lib.rs" tests="60" failures="0" errors="0" skipped="1" time="0.000">
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::filters::tests::contrast_spreads_away_from_middle_gray" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::filters::tests::brightness_adds_light_and_clamps" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::filters::tests::saturation_minus_100_and_grayscale_are_gray" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::filters::tests::sepia_warms_and_invert_reverses" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::doc::tests::crop_keeps_the_inside_of_the_rect" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::filters::tests::the_default_changes_nothing" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::doc::tests::rotating_clockwise_swaps_the_sides_and_moves_corners" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::doc::tests::flips_mirror_rows_and_columns" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::doc::tests::four_quarter_turns_are_the_identity" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::doc::tests::the_sample_has_sky_and_hills" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::filters::tests::blur_spreads_a_dot_and_keeps_the_total" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::doc::tests::fitting_shrinks_only_large_images" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::paint::tests::a_segment_leaves_no_gaps" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::jpeg::tests::orientation_reads_both_byte_orders_and_defaults_to_upright" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::filters::tests::blur_does_not_darken_next_to_transparent_pixels" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::inflate::tests::a_stored_block_comes_back_as_it_is" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::inflate::tests::a_fixed_huffman_block_with_a_back_reference" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::inflate::tests::a_stream_past_the_cap_is_refused" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::paint::tests::a_stamp_is_a_disc" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::paint::tests::rect_outline_draws_edges_not_the_inside" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::paint::tests::ellipse_outline_touches_its_box_midpoints" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::inflate::tests::broken_streams_are_errors" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::png::tests::paeth_picks_the_nearest_neighbor" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::png::tests::the_crc_matches_the_standard_check_value" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::png::tests::what_is_not_a_png_is_an_error" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::png::tests::a_gray_png_keys_its_trns_sample_out" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::jpeg::tests::anything_else_is_refused" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::fft::tests::an_impulse_has_a_flat_spectrum" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::fft::tests::a_sine_peaks_on_its_bin_at_unit_scale" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::paint::tests::flood_fill_stops_at_a_border" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::fft::tests::parseval_holds" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::meter::tests::a_clip_latches_until_reset" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::meter::tests::levels_read_in_dbfs" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::meter::tests::the_peak_holds_then_falls" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::fft::tests::bands_place_a_tone_and_read_silence_as_empty" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::pyramid::tests::columns_cover_the_range_and_an_empty_range_is_empty" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::pyramid::tests::any_range_matches_a_direct_scan" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::pyramid::tests::levels_halve_up_to_one_bucket" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::png::tests::a_compressed_rgb_png_decodes_to_its_pixels" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="live::tests::a_faster_device_is_stepped_down_and_the_buffer_is_capped" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::png::tests::encode_then_decode_is_lossless" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="live::tests::the_first_channel_is_kept_and_scaled" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="source::tests::a_source_pulls_what_it_is_asked" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::filters::tests::a_region_matches_the_whole_pass_inside_it" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="live::tests::gain_scales_the_level_and_too_much_clips" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::jpeg::tests::a_baseline_jpeg_decodes_to_its_pixels" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="synth::tests::rewrite_music_assets" time="0.000">
+      <skipped/>
+    </testcase>
+    <testcase classname="ext/starter-media/src/lib.rs" name="clip::decode::tests::what_is_not_audio_says_so" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="live::tests::a_tick_fills_the_history_and_the_spectrum" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="synth::tests::wav_writes_a_mono_16_bit_header_and_clamps" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="clip::decode::tests::stereo_mixes_down_to_one_channel" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="clip::decode::tests::a_wav_decodes_to_its_samples" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::jpeg::tests::a_progressive_jpeg_decodes_and_turns_upright" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="bitmap::png::tests::a_large_image_spans_several_stored_blocks" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="source::tests::the_voice_is_deterministic_bounded_and_pauses" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="dsp::pyramid::tests::a_sweep_of_ranges_matches_a_direct_scan" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="live::tests::stopped_input_holds_still_and_history_is_bounded" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="synth::tests::the_bundled_loops_match_the_generator" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="synth::tests::albums_differ_in_tempo_and_sound" time="0.000"/>
+    <testcase classname="ext/starter-media/src/lib.rs" name="synth::tests::every_album_loops_eight_loud_seconds_the_same_on_every_run" time="0.000"/>
+  </testsuite>
+  <testsuite name="ext/starter-native/src/lib.rs" tests="30" failures="0" errors="0" skipped="0" time="0.000">
+    <testcase classname="ext/starter-native/src/lib.rs" name="native::sys::bluetooth::tests::only_the_on_state_is_powered" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="native::sys::display::tests::a_missing_symbol_is_a_reason_not_a_crash" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="crash::tests::scrubs_the_home_directory" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="native::sys::display::tests::levels_are_clamped_and_refusals_carry_their_reason" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="menubar_chart::tests::the_sparkline_maps_each_sample_to_a_bar_and_clamps" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="json::tests::numbers_json_cannot_hold_are_null" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="notch::geometry::tests::folded_it_covers_the_notch_and_open_it_hangs_centered_below" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="notch::geometry::tests::without_a_notch_it_is_a_pill_under_the_menu_bar" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="notch::geometry::tests::the_cpu_load_is_the_busy_share_of_the_ticks_between" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="native::sys::linux::tests::a_battery_reads_its_capacity_and_status" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="native::sys::linux::tests::a_backlight_reads_as_a_percentage_of_its_maximum" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="native::props::tests::props_start_at_their_defaults_and_take_what_the_components_send" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="platform::tests::the_host_os_falls_back_to_the_build_target" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="platform::tests::the_module_answers_with_no_reactive_runtime_entered" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="system::metrics::tests::rates_and_percentages_guard_against_nothing" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="command_bar::rank::tests::an_empty_query_keeps_the_list_order" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="command_bar::rank::tests::a_prefix_ranks_above_a_word_start_and_letters_in_order" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="system::metrics::tests::the_average_is_the_mean_of_each_series" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="json::tests::tints_cross_as_unit_rgb_and_back" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="native::props::tests::every_kind_has_one_name_and_every_name_one_kind" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="json::tests::strings_cross_as_a_json_array" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="crash::tests::writes_lists_and_deletes_reports" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="tests::every_export_has_a_doc_comment" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="crash::tests::the_hook_logs_and_writes_a_report_for_a_panic_on_a_thread" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="tests::the_reading_types_keep_their_fields" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="tests::the_components_are_declared_with_their_props_and_events" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="shaders::tests::a_broken_body_is_reported" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="tests::the_modules_are_declared_with_sync_readers_and_live_sources" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="shaders::tests::a_valid_body_compiles_with_no_fault" time="0.000"/>
+    <testcase classname="ext/starter-native/src/lib.rs" name="system::metrics::tests::the_sampler_reads_the_machine_off_the_callers_thread" time="0.000"/>
+  </testsuite>
+  <testsuite name="ext/starter-native/tests/native.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="0.030">
+    <testcase classname="ext/starter-native/tests/native.test.tsx" name="render_time_calls_answer_on_macos_without_a_reactive_runtime" time="0.030"/>
+  </testsuite>
+  <testsuite name="ext/starter-native/tests/native_controls.test.tsx" tests="17" failures="0" errors="0" skipped="0" time="0.163">
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_switch_registers_a_switch_named_by_its_label_and_checked_state" time="0.034"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_switch_press_toggles_it_and_reports_onChange" time="0.009"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_checkbox_is_a_checkbox_named_by_its_title_and_a_press_toggles_it" time="0.011"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_radio_group_is_a_radiogroup_and_a_choice_reports_onChange" time="0.015"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_segmented_control_is_a_radiogroup_and_a_choice_reports_onChange" time="0.007"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_popup_is_a_combobox_and_a_choice_reports_onChange" time="0.006"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_tabs_are_a_tablist_and_a_tab_reports_onChange" time="0.009"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_stepper_is_a_spinbutton_and_a_step_reports_onChange" time="0.009"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_slider_is_adjustable_and_a_move_reports_onChange" time="0.007"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_progress_bar_is_a_progressbar_with_a_size" time="0.006"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_date_picker_is_named_by_its_label_and_a_pick_reports_onChange" time="0.008"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_color_well_is_a_button_and_a_pick_reports_onChange" time="0.008"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_text_field_is_a_textbox_and_an_edit_reports_onChange" time="0.008"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_search_field_is_a_search_and_an_edit_reports_onChange" time="0.006"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_glass_button_is_a_button_named_by_its_title_and_a_press_reports_onPress" time="0.006"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_icon_button_is_a_button_named_by_its_text_and_a_press_reports_onPress" time="0.008"/>
+    <testcase classname="ext/starter-native/tests/native_controls.test.tsx" name="the_native_glass_bar_is_a_toolbar_and_a_button_press_reports_onChange" time="0.006"/>
+  </testsuite>
+  <testsuite name="ext/starter-native/tests/system.test.tsx" tests="2" failures="0" errors="0" skipped="0" time="5.520">
+    <testcase classname="ext/starter-native/tests/system.test.tsx" name="the_live_reading_ticks_every_second_on_the_manual_clock" time="1.113"/>
+    <testcase classname="ext/starter-native/tests/system.test.tsx" name="the_live_metrics_arrive_every_half_second_where_they_are_read" time="4.407"/>
+  </testsuite>
+  <testsuite name="packages/remote-screen/App.test.tsx" tests="9" failures="0" errors="0" skipped="0" time="0.138">
+    <testcase classname="packages/remote-screen/App.test.tsx" name="the dashboard loads its metrics over the stubbed API" time="0.070"/>
+    <testcase classname="packages/remote-screen/App.test.tsx" name="refresh reloads the dashboard" time="0.007"/>
+    <testcase classname="packages/remote-screen/App.test.tsx" name="a failed load shows an error and Retry recovers" time="0.005"/>
+    <testcase classname="packages/remote-screen/App.test.tsx" name="an empty name stays unregistered and shows the rule error" time="0.010"/>
+    <testcase classname="packages/remote-screen/App.test.tsx" name="a name the server already has lands on the field" time="0.008"/>
+    <testcase classname="packages/remote-screen/App.test.tsx" name="registering a screen invalidates the dashboard" time="0.013"/>
+    <testcase classname="packages/remote-screen/App.test.tsx" name="pinging the host answers through the host channel" time="0.011"/>
+    <testcase classname="packages/remote-screen/App.test.tsx" name="a host without a handler for the name rejects the ping" time="0.007"/>
+    <testcase classname="packages/remote-screen/App.test.tsx" name="no host at all is a different failure" time="0.008"/>
+  </testsuite>
+  <testsuite name="tests/ai_chat.test.tsx" tests="9" failures="0" errors="0" skipped="0" time="0.539">
+    <testcase classname="tests/ai_chat.test.tsx" name="a_sent_message_streams_to_completion_on_the_clock" time="0.163"/>
+    <testcase classname="tests/ai_chat.test.tsx" name="shift_return_breaks_the_line_and_return_sends" time="0.016"/>
+    <testcase classname="tests/ai_chat.test.tsx" name="stop_halts_the_reply_where_it_is" time="0.030"/>
+    <testcase classname="tests/ai_chat.test.tsx" name="a_code_reply_renders_a_code_block_and_copies_it" time="0.059"/>
+    <testcase classname="tests/ai_chat.test.tsx" name="switching_conversations_shows_each_ones_messages" time="0.011"/>
+    <testcase classname="tests/ai_chat.test.tsx" name="a_failed_reply_offers_retry_which_recovers" time="0.049"/>
+    <testcase classname="tests/ai_chat.test.tsx" name="regenerate_answers_again_and_copy_takes_the_reply" time="0.077"/>
+    <testcase classname="tests/ai_chat.test.tsx" name="a_conversation_is_renamed_and_deleted" time="0.123"/>
+    <testcase classname="tests/ai_chat.test.tsx" name="on_a_phone_the_list_and_the_chat_take_turns" time="0.011"/>
+  </testsuite>
+  <testsuite name="tests/ai_chat_logic.test.tsx" tests="14" failures="0" errors="0" skipped="0" time="0.005">
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="tokens_join_back_into_the_text" time="0.004"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="keywords_pick_the_reply_and_attempts_vary_it" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="an_error_prompt_fails_once_then_recovers" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="an_unknown_model_is_the_default" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="inline_markers_style_their_runs" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="a_lone_star_and_snake_case_stay_text" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="an_unclosed_marker_styles_the_rest_while_streaming" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="headings_lists_and_paragraphs" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="fenced_code_keeps_its_lines_and_language" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="an_open_fence_is_a_code_block_still_arriving" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="a_preview_is_the_first_block_without_markers" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="seven_hashes_or_no_space_is_not_a_heading" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="titles_come_from_the_first_line_cut_at_a_word" time="0.000"/>
+    <testcase classname="tests/ai_chat_logic.test.tsx" name="clock_time_reads_hours_and_minutes" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/analytics.test.tsx" tests="12" failures="0" errors="0" skipped="0" time="0.477">
+    <testcase classname="tests/analytics.test.tsx" name="the_page_opens_with_the_default_range" time="0.077"/>
+    <testcase classname="tests/analytics.test.tsx" name="a_range_change_recomputes_the_kpis" time="0.053"/>
+    <testcase classname="tests/analytics.test.tsx" name="search_narrows_the_kpis_and_the_table" time="0.049"/>
+    <testcase classname="tests/analytics.test.tsx" name="a_header_press_sorts_and_a_second_flips_the_order" time="0.041"/>
+    <testcase classname="tests/analytics.test.tsx" name="the_pager_moves_through_the_rows" time="0.033"/>
+    <testcase classname="tests/analytics.test.tsx" name="a_row_press_opens_its_detail_sheet" time="0.025"/>
+    <testcase classname="tests/analytics.test.tsx" name="the_previews_force_loading_and_error_and_retry_recovers" time="0.033"/>
+    <testcase classname="tests/analytics.test.tsx" name="an_empty_result_offers_to_clear_the_filters" time="0.040"/>
+    <testcase classname="tests/analytics.test.tsx" name="export_copies_the_filtered_rows_as_csv" time="0.028"/>
+    <testcase classname="tests/analytics.test.tsx" name="a_phone_width_keeps_the_identifying_columns" time="0.038"/>
+    <testcase classname="tests/analytics.test.tsx" name="the_density_switch_changes_the_row_height" time="0.023"/>
+    <testcase classname="tests/analytics.test.tsx" name="arrow_keys_move_the_highlight_and_return_opens_it" time="0.037"/>
+  </testsuite>
+  <testsuite name="tests/analytics_logic.test.tsx" tests="10" failures="0" errors="0" skipped="0" time="0.018">
+    <testcase classname="tests/analytics_logic.test.tsx" name="the_refund_rate_changes_in_points_and_falling_is_good" time="0.004"/>
+    <testcase classname="tests/analytics_logic.test.tsx" name="the_fixture_is_the_same_every_time" time="0.010"/>
+    <testcase classname="tests/analytics_logic.test.tsx" name="a_wider_range_holds_more_orders" time="0.000"/>
+    <testcase classname="tests/analytics_logic.test.tsx" name="segments_and_search_narrow_the_orders" time="0.001"/>
+    <testcase classname="tests/analytics_logic.test.tsx" name="sort_toggles_direction_on_the_same_column" time="0.001"/>
+    <testcase classname="tests/analytics_logic.test.tsx" name="csv_has_a_header_and_a_line_per_row" time="0.001"/>
+    <testcase classname="tests/analytics_logic.test.tsx" name="kpis_carry_a_spark_per_day" time="0.001"/>
+    <testcase classname="tests/analytics_logic.test.tsx" name="a_step_starts_at_an_end_and_stays_inside_the_rows" time="0.000"/>
+    <testcase classname="tests/analytics_logic.test.tsx" name="numbers_format_for_reading" time="0.000"/>
+    <testcase classname="tests/analytics_logic.test.tsx" name="no_revenue_names_no_top_channel" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/app.test.tsx" tests="8" failures="0" errors="0" skipped="0" time="0.001">
+    <testcase classname="tests/app.test.tsx" name="a link names its route" time="0.000"/>
+    <testcase classname="tests/app.test.tsx" name="an item link carries its id and sits on its list" time="0.000"/>
+    <testcase classname="tests/app.test.tsx" name="every key is its route&apos;s name in snake case" time="0.000"/>
+    <testcase classname="tests/app.test.tsx" name="every listed screen opens from its link" time="0.000"/>
+    <testcase classname="tests/app.test.tsx" name="every path parses back into its route" time="0.000"/>
+    <testcase classname="tests/app.test.tsx" name="a pushed screen has its own record" time="0.000"/>
+    <testcase classname="tests/app.test.tsx" name="telemetry reads the config right after the config loads" time="0.000"/>
+    <testcase classname="tests/app.test.tsx" name="the appearance screens are pushed from Settings and have records" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/audio.test.tsx" tests="20" failures="0" errors="0" skipped="0" time="17.233">
+    <testcase classname="tests/audio.test.tsx" name="play_moves_the_playhead_on_the_clock_and_stops_at_the_end" time="3.851"/>
+    <testcase classname="tests/audio.test.tsx" name="the_clip_plays_through_the_speaker_and_the_playhead_follows_it" time="1.020"/>
+    <testcase classname="tests/audio.test.tsx" name="the_playhead_goes_where_the_speaker_says_it_is" time="1.386"/>
+    <testcase classname="tests/audio.test.tsx" name="without_sound_the_clock_moves_the_playhead" time="3.031"/>
+    <testcase classname="tests/audio.test.tsx" name="a_drag_across_the_waveform_selects_a_region" time="0.366"/>
+    <testcase classname="tests/audio.test.tsx" name="a_tap_on_the_waveform_moves_the_playhead" time="0.232"/>
+    <testcase classname="tests/audio.test.tsx" name="a_loop_keeps_the_playhead_inside_the_selection" time="2.335"/>
+    <testcase classname="tests/audio.test.tsx" name="the_overview_scrubs_the_playhead_while_held" time="0.499"/>
+    <testcase classname="tests/audio.test.tsx" name="zoom_scroll_and_fit_change_the_window" time="0.850"/>
+    <testcase classname="tests/audio.test.tsx" name="the_live_meter_moves_on_the_clock_and_holds_when_stopped" time="1.183"/>
+    <testcase classname="tests/audio.test.tsx" name="too_much_gain_clips_and_the_latch_resets" time="0.895"/>
+    <testcase classname="tests/audio.test.tsx" name="the_spectrum_finds_the_tone_in_bars_and_line" time="0.671"/>
+    <testcase classname="tests/audio.test.tsx" name="the_microphone_feeds_the_meter_and_reports_a_refusal" time="0.560"/>
+    <testcase classname="tests/audio.test.tsx" name="an_opened_file_draws_and_plays_in_pieces_and_a_bad_one_says_why" time="0.352"/>
+    <testcase classname="tests/audio.test.tsx" name="playing_runs_to_the_end_and_stops" time="0.000"/>
+    <testcase classname="tests/audio.test.tsx" name="a_loop_wraps_inside_the_selection" time="0.000"/>
+    <testcase classname="tests/audio.test.tsx" name="a_tiny_selection_clears_and_turns_the_loop_off" time="0.000"/>
+    <testcase classname="tests/audio.test.tsx" name="zoom_keeps_the_anchor_in_place_and_clamps" time="0.000"/>
+    <testcase classname="tests/audio.test.tsx" name="the_window_follows_the_playhead" time="0.000"/>
+    <testcase classname="tests/audio.test.tsx" name="times_format_compactly" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/canvas.test.tsx" tests="15" failures="0" errors="0" skipped="0" time="1.126">
+    <testcase classname="tests/canvas.test.tsx" name="a_dragged_stroke_stays_and_undo_removes_it" time="0.375"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_drawing_survives_a_re_layout" time="0.073"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_charts_redraw_when_the_data_changes" time="0.042"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_frame_loop_advances_on_the_manual_clock_and_a_pause_holds_it" time="0.086"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_shader_compiles_and_its_children_draw_over_it" time="0.041"/>
+    <testcase classname="tests/canvas.test.tsx" name="posting_to_the_web_view_page_records_the_message" time="0.041"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_world_board_pans_zooms_and_selects_a_node_at_zoom" time="0.056"/>
+    <testcase classname="tests/canvas.test.tsx" name="zooming_past_the_limit_keeps_the_center_on_its_world_point" time="0.050"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_shape_editor_selects_moves_and_resizes" time="0.051"/>
+    <testcase classname="tests/canvas.test.tsx" name="a_drag_off_the_bezier_handles_scrolls_the_page" time="0.047"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_bezier_editor_drags_a_control_point_and_reset_restores_it" time="0.044"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_node_graph_moves_a_node_and_marquee_selects_two" time="0.054"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_particle_field_advances_on_the_clock_and_a_pause_holds_it" time="0.062"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_text_and_image_specimens_draw_and_report_their_canvas" time="0.037"/>
+    <testcase classname="tests/canvas.test.tsx" name="the_shared_board_peers_ride_the_clock_and_a_drag_selects_a_card" time="0.067"/>
+  </testsuite>
+  <testsuite name="tests/canvas_model.test.tsx" tests="3" failures="0" errors="0" skipped="0" time="0.002">
+    <testcase classname="tests/canvas_model.test.tsx" name="a_marquee_selects_a_node_it_only_crosses" time="0.001"/>
+    <testcase classname="tests/canvas_model.test.tsx" name="the_shipped_height_has_room_for_the_crop" time="0.000"/>
+    <testcase classname="tests/canvas_model.test.tsx" name="the_shipped_height_has_room_for_the_outline" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/data.test.tsx" tests="10" failures="0" errors="0" skipped="0" time="0.515">
+    <testcase classname="tests/data.test.tsx" name="pagination_loads_more_pages" time="0.208"/>
+    <testcase classname="tests/data.test.tsx" name="an_optimistic_like_rolls_back_when_the_write_fails" time="0.031"/>
+    <testcase classname="tests/data.test.tsx" name="the_offline_banner_shows_and_writes_fail_while_offline" time="0.026"/>
+    <testcase classname="tests/data.test.tsx" name="comments_still_loading_are_not_called_empty" time="0.027"/>
+    <testcase classname="tests/data.test.tsx" name="posting_a_comment_invalidates_the_detail_queries" time="0.040"/>
+    <testcase classname="tests/data.test.tsx" name="a_stale_detail_serves_its_cache_and_then_revalidates" time="0.038"/>
+    <testcase classname="tests/data.test.tsx" name="retry_recovers_a_failed_feed" time="0.030"/>
+    <testcase classname="tests/data.test.tsx" name="the_devtools_list_the_keys_the_feature_loaded" time="0.025"/>
+    <testcase classname="tests/data.test.tsx" name="the_feed_banner_shows_when_the_device_is_offline" time="0.062"/>
+    <testcase classname="tests/data.test.tsx" name="a_pull_to_refresh_refetches_the_feed" time="0.029"/>
+  </testsuite>
+  <testsuite name="tests/diagnostics.test.tsx" tests="12" failures="1" errors="0" skipped="0" time="6.012">
+    <testcase classname="tests/diagnostics.test.tsx" name="config_migration_roundtrip" time="0.365"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="migrate_maps_schema_zero_fields" time="0.000"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="event_bus_ordering" time="0.037"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="task_manager_cancel" time="0.052"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="task_manager_runs_to_done_and_drains" time="0.069"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="error_surface_shows_and_dismisses" time="0.039"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="telemetry_modes_gate_and_export" time="0.138"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="connectivity_follows_the_network_and_the_probe" time="0.114"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="config_quarantine_and_lints" time="0.074"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="diagnostics_actions_and_undo_labels" time="0.042"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="a_task_outlives_the_screen_that_started_it" time="0.045"/>
+    <testcase classname="tests/diagnostics.test.tsx" name="crash_reports_across_launches" time="5.036">
+      <failure message="`text:Test panic from the app (background thread)` showing never happened in 5000 ms; on screen: [&quot;Diagnostics&quot;, &quot;Config, capabilities, tasks, events and the log.&quot;, &quot;ACTIONS&quot;, &quot;Copy all diagnostics&quot;, &quot;Reset first-run&quot;, &quot;Trigger test panic&quot;, &quot;Dismiss latest error&quot;, &quot;A background thread panicked; see Crash reports&quot;, &quot;APP&quot;, &quot;Name&quot;, &quot;nsh-starter&quot;, &quot;Id&quot;, &quot;com.example.nshstarter&quot;, &quot;Version&quot;, &quot;1.1.0&quot;, &quot;FOLDERS&quot;, &quot;Data&quot;, &quot;None on this platform&quot;, &quot;Config&quot;, &quot;None on this platform (key app.config)&quot;, &quot;Crash reports&quot;, &quot;None on this platform&quot;, &quot;Logs&quot;, &quot;None on this platform&quot;, &quot;Cache&quot;, &quot;Kept by the engine (no app path)&quot;, &quot;CONFIG&quot;, &quot;Schema&quot;, &quot;v2&quot;, &quot;Display name&quot;, &quot;Ada&quot;, &quot;Theme&quot;, &quot;system&quot;, &quot;Palette&quot;, &quot;default&quot;, &quot;Lints&quot;, &quot;None&quot;, &quot;CRASH REPORTS&quot;, &quot;Pending&quot;, &quot;None&quot;, &quot;Upload to&quot;, &quot;No endpoint: reports stay on this device&quot;, &quot;Upload&quot;, &quot;Idle&quot;, &quot;Upload reports&quot;, &quot;Refresh reports&quot;, &quot;TELEMETRY&quot;, &quot;Mode&quot;, &quot;off&quot;, &quot;Collector&quot;, &quot;None set&quot;, &quot;Queue&quot;, &quot;0 queued, 0 sent&quot;, &quot;Recent&quot;, &quot;Nothing kept&quot;, &quot;Send test event&quot;, &quot;Flush telemetry&quot;, &quot;Refresh telemetry&quot;, &quot;CONNECTIVITY&quot;, &quot;Status&quot;, &quot;Online&quot;, &quot;Network&quot;, &quot;Unknown&quot;, &quot;Probe&quot;, &quot;Not checked&quot;, &quot;Check connectivity&quot;, &quot;PLATFORM&quot;, &quot;Notifications&quot;, &quot;unavailable&quot;, &quot;Secure storage&quot;, &quot;Not checked&quot;, &quot;Global shortcut&quot;, &quot;Not registered on this platform&quot;, &quot;Undo&quot;, &quot;1 to undo, 0 to redo&quot;, &quot;Undo labels&quot;, &quot;Go to Diagnostics&quot;, &quot;Check secure storage&quot;, &quot;CAPABILITIES&quot;, &quot;windows&quot;, &quot;Enabled&quot;, &quot;network&quot;, &quot;Enabled&quot;, &quot;webview&quot;, &quot;Enabled&quot;, &quot;statusBar&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;clipboard&quot;, &quot;Enabled&quot;, &quot;picker&quot;, &quot;Enabled&quot;, &quot;share&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;speech&quot;, &quot;Enabled&quot;, &quot;notifications&quot;, &quot;Enabled&quot;, &quot;audio&quot;, &quot;Enabled&quot;, &quot;mediaLibrary&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;application&quot;, &quot;Enabled&quot;, &quot;homeDir&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;openUrl&quot;, &quot;Enabled&quot;, &quot;process&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;fs&quot;, &quot;Enabled&quot;, &quot;host&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;TASKS&quot;, &quot;No tasks yet&quot;, &quot;Start sample task&quot;, &quot;Cancel all&quot;, &quot;EVENTS&quot;, &quot;00:00:00 · app.config&quot;, &quot;app.config&quot;, &quot;Publish test events&quot;, &quot;Send test error&quot;, &quot;LOG&quot;, &quot;&quot;, &quot;The log is empty&quot;, &quot;Clear log&quot;]">`text:Test panic from the app (background thread)` showing never happened in 5000 ms; on screen: [&quot;Diagnostics&quot;, &quot;Config, capabilities, tasks, events and the log.&quot;, &quot;ACTIONS&quot;, &quot;Copy all diagnostics&quot;, &quot;Reset first-run&quot;, &quot;Trigger test panic&quot;, &quot;Dismiss latest error&quot;, &quot;A background thread panicked; see Crash reports&quot;, &quot;APP&quot;, &quot;Name&quot;, &quot;nsh-starter&quot;, &quot;Id&quot;, &quot;com.example.nshstarter&quot;, &quot;Version&quot;, &quot;1.1.0&quot;, &quot;FOLDERS&quot;, &quot;Data&quot;, &quot;None on this platform&quot;, &quot;Config&quot;, &quot;None on this platform (key app.config)&quot;, &quot;Crash reports&quot;, &quot;None on this platform&quot;, &quot;Logs&quot;, &quot;None on this platform&quot;, &quot;Cache&quot;, &quot;Kept by the engine (no app path)&quot;, &quot;CONFIG&quot;, &quot;Schema&quot;, &quot;v2&quot;, &quot;Display name&quot;, &quot;Ada&quot;, &quot;Theme&quot;, &quot;system&quot;, &quot;Palette&quot;, &quot;default&quot;, &quot;Lints&quot;, &quot;None&quot;, &quot;CRASH REPORTS&quot;, &quot;Pending&quot;, &quot;None&quot;, &quot;Upload to&quot;, &quot;No endpoint: reports stay on this device&quot;, &quot;Upload&quot;, &quot;Idle&quot;, &quot;Upload reports&quot;, &quot;Refresh reports&quot;, &quot;TELEMETRY&quot;, &quot;Mode&quot;, &quot;off&quot;, &quot;Collector&quot;, &quot;None set&quot;, &quot;Queue&quot;, &quot;0 queued, 0 sent&quot;, &quot;Recent&quot;, &quot;Nothing kept&quot;, &quot;Send test event&quot;, &quot;Flush telemetry&quot;, &quot;Refresh telemetry&quot;, &quot;CONNECTIVITY&quot;, &quot;Status&quot;, &quot;Online&quot;, &quot;Network&quot;, &quot;Unknown&quot;, &quot;Probe&quot;, &quot;Not checked&quot;, &quot;Check connectivity&quot;, &quot;PLATFORM&quot;, &quot;Notifications&quot;, &quot;unavailable&quot;, &quot;Secure storage&quot;, &quot;Not checked&quot;, &quot;Global shortcut&quot;, &quot;Not registered on this platform&quot;, &quot;Undo&quot;, &quot;1 to undo, 0 to redo&quot;, &quot;Undo labels&quot;, &quot;Go to Diagnostics&quot;, &quot;Check secure storage&quot;, &quot;CAPABILITIES&quot;, &quot;windows&quot;, &quot;Enabled&quot;, &quot;network&quot;, &quot;Enabled&quot;, &quot;webview&quot;, &quot;Enabled&quot;, &quot;statusBar&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;clipboard&quot;, &quot;Enabled&quot;, &quot;picker&quot;, &quot;Enabled&quot;, &quot;share&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;speech&quot;, &quot;Enabled&quot;, &quot;notifications&quot;, &quot;Enabled&quot;, &quot;audio&quot;, &quot;Enabled&quot;, &quot;mediaLibrary&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;application&quot;, &quot;Enabled&quot;, &quot;homeDir&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;openUrl&quot;, &quot;Enabled&quot;, &quot;process&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;fs&quot;, &quot;Enabled&quot;, &quot;host&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;TASKS&quot;, &quot;No tasks yet&quot;, &quot;Start sample task&quot;, &quot;Cancel all&quot;, &quot;EVENTS&quot;, &quot;00:00:00 · app.config&quot;, &quot;app.config&quot;, &quot;Publish test events&quot;, &quot;Send test error&quot;, &quot;LOG&quot;, &quot;&quot;, &quot;The log is empty&quot;, &quot;Clear log&quot;]&#10;on screen: &quot;Diagnostics&quot;, &quot;Config, capabilities, tasks, events and the log.&quot;, &quot;ACTIONS&quot;, &quot;Copy all diagnostics&quot;, &quot;Reset first-run&quot;, &quot;Trigger test panic&quot;, &quot;Dismiss latest error&quot;, &quot;A background thread panicked; see Crash reports&quot;, &quot;APP&quot;, &quot;Name&quot;, &quot;nsh-starter&quot;, &quot;Id&quot;, &quot;com.example.nshstarter&quot;, &quot;Version&quot;, &quot;1.1.0&quot;, &quot;FOLDERS&quot;, &quot;Data&quot;, &quot;None on this platform&quot;, &quot;Config&quot;, &quot;None on this platform (key app.config)&quot;, &quot;Crash reports&quot;, &quot;None on this platform&quot;, &quot;Logs&quot;, &quot;None on this platform&quot;, &quot;Cache&quot;, &quot;Kept by the engine (no app path)&quot;, &quot;CONFIG&quot;, &quot;Schema&quot;, &quot;v2&quot;, &quot;Display name&quot;, &quot;Ada&quot;, &quot;Theme&quot;, &quot;system&quot;, &quot;Palette&quot;, &quot;default&quot;, &quot;Lints&quot;, &quot;None&quot;, &quot;CRASH REPORTS&quot;, &quot;Pending&quot;, &quot;None&quot;, &quot;Upload to&quot;, &quot;No endpoint: reports stay on this device&quot;, &quot;Upload&quot;, &quot;Idle&quot;, &quot;Upload reports&quot;, &quot;Refresh reports&quot;, &quot;TELEMETRY&quot;, &quot;Mode&quot;, &quot;off&quot;, &quot;Collector&quot;, &quot;None set&quot;, &quot;Queue&quot;, &quot;0 queued, 0 sent&quot;, &quot;Recent&quot;, &quot;Nothing kept&quot;, &quot;Send test event&quot;, &quot;Flush telemetry&quot;, &quot;Refresh telemetry&quot;, &quot;CONNECTIVITY&quot;, &quot;Status&quot;, &quot;Online&quot;, &quot;Network&quot;, &quot;Unknown&quot;, &quot;Probe&quot;, &quot;Not checked&quot;, &quot;Check connectivity&quot;, &quot;PLATFORM&quot;, &quot;Notifications&quot;, &quot;unavailable&quot;, &quot;Secure storage&quot;, &quot;Not checked&quot;, &quot;Global shortcut&quot;, &quot;Not registered on this platform&quot;, &quot;Undo&quot;, &quot;1 to undo, 0 to redo&quot;, &quot;Undo labels&quot;, &quot;Go to Diagnostics&quot;, &quot;Check secure storage&quot;, &quot;CAPABILITIES&quot;, &quot;windows&quot;, &quot;Enabled&quot;, &quot;network&quot;, &quot;Enabled&quot;, &quot;webview&quot;, &quot;Enabled&quot;, &quot;statusBar&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;clipboard&quot;, &quot;Enabled&quot;, &quot;picker&quot;, &quot;Enabled&quot;, &quot;share&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;speech&quot;, &quot;Enabled&quot;, &quot;notifications&quot;, &quot;Enabled&quot;, &quot;audio&quot;, &quot;Enabled&quot;, &quot;mediaLibrary&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;application&quot;, &quot;Enabled&quot;, &quot;homeDir&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;openUrl&quot;, &quot;Enabled&quot;, &quot;process&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;fs&quot;, &quot;Enabled&quot;, &quot;host&quot;, &quot;Not declared in nsh.json Not declared&quot;, &quot;TASKS&quot;, &quot;No tasks yet&quot;, &quot;Start sample task&quot;, &quot;Cancel all&quot;, &quot;EVENTS&quot;, &quot;00:00:00 · app.config&quot;, &quot;app.config&quot;, &quot;Publish test events&quot;, &quot;Send test error&quot;, &quot;LOG&quot;, &quot;&quot;, &quot;The log is empty&quot;, &quot;Clear log&quot;</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests/errors.test.tsx" tests="20" failures="2" errors="0" skipped="0" time="11.175">
+    <testcase classname="tests/errors.test.tsx" name="an_app_error_shows_in_the_banner_and_dismisses" time="0.382"/>
+    <testcase classname="tests/errors.test.tsx" name="a_toast_shows_the_failure_and_times_out" time="0.069"/>
+    <testcase classname="tests/errors.test.tsx" name="field_errors_wait_for_validate_then_follow_edits" time="0.061"/>
+    <testcase classname="tests/errors.test.tsx" name="a_panicking_widget_falls_back_and_reset_recovers" time="0.058"/>
+    <testcase classname="tests/errors.test.tsx" name="a_failing_load_backs_off_and_then_loads" time="0.063"/>
+    <testcase classname="tests/errors.test.tsx" name="a_load_that_always_fails_gives_up_and_offers_retry" time="0.085"/>
+    <testcase classname="tests/errors.test.tsx" name="a_short_timeout_fires_and_a_long_one_gets_the_answer" time="0.073"/>
+    <testcase classname="tests/errors.test.tsx" name="offline_shows_a_banner_and_holds_sync" time="0.058"/>
+    <testcase classname="tests/errors.test.tsx" name="the_structured_error_shows_its_chain_and_raises" time="0.054"/>
+    <testcase classname="tests/errors.test.tsx" name="the_log_lists_newest_first_and_clears" time="0.055"/>
+    <testcase classname="tests/errors.test.tsx" name="a_test_panic_writes_a_crash_report_and_the_app_runs_on" time="5.054">
+      <failure message="`text:/^[1-9][0-9]* crash reports on this device \(see Diagnostics\)\.$/` showing never happened in 5000 ms; on screen: [&quot;Home&quot;, &quot;Controls and data&quot;, &quot;UI gallery&quot;, &quot;Native vs app&quot;, &quot;Forms&quot;, &quot;Data&quot;, &quot;Query devtools&quot;, &quot;Lists&quot;, &quot;Graphics&quot;, &quot;Canvas&quot;, &quot;Infinite canvas&quot;, &quot;Multiuser canvas&quot;, &quot;Shaders&quot;, &quot;Image editor&quot;, &quot;Motion&quot;, &quot;Platform&quot;, &quot;Overlays&quot;, &quot;Platform&quot;, &quot;Device&quot;, &quot;Remote screen&quot;, &quot;Sample apps&quot;, &quot;Analytics&quot;, &quot;Music&quot;, &quot;Audio&quot;, &quot;AI chat&quot;, &quot;Playgrounds&quot;, &quot;Tutorial&quot;, &quot;Error playground&quot;, &quot;Query lab&quot;, &quot;System widgets&quot;, &quot;Floating UI&quot;, &quot;App&quot;, &quot;Items&quot;, &quot;Settings&quot;, &quot;Diagnostics&quot;, &quot;Collapse sidebar&quot;, &quot;Error playground&quot;, &quot;￼&quot;, &quot;Raise every kind of error and watch each surface handle it.&quot;, &quot;App error banner&quot;, &quot;store::errors queues it; the shell&apos;s banner shows the newest.&quot;, &quot;Network error&quot;, &quot;Storage error&quot;, &quot;Internal error&quot;, &quot;No errors queued&quot;, &quot;Clear all&quot;, &quot;Toasts&quot;, &quot;Brief failures the user can ignore: ui::toast, gone in 5 s.&quot;, &quot;Copy failed&quot;, &quot;Save conflict&quot;, &quot;Field validation&quot;, &quot;Errors stay next to their field, quiet until the first submit.&quot;, &quot;Email&quot;, &quot;Age&quot;, &quot;Validate&quot;, &quot;Error boundary&quot;, &quot;catch_error swaps a panicking part for a fallback with Reset.&quot;, &quot;Crash the widget&quot;, &quot;Divide by zero&quot;, &quot;Index out of bounds&quot;, &quot;Price: $12.00&quot;, &quot;Render error&quot;, &quot;A panic outside every inner boundary: the page&apos;s own swaps it whole.&quot;, &quot;The page renders.&quot;, &quot;Break the page&quot;, &quot;Filesystem error&quot;, &quot;A failed read becomes an AppError caused by the OS error.&quot;, &quot;Read a missing file&quot;, &quot;Nothing read yet.&quot;, &quot;Retry with backoff&quot;, &quot;The load retries by itself at 0.5, 1 and 2 s, then offers Retry.&quot;, &quot;Always fail&quot;, &quot;Load report&quot;, &quot;Not loaded yet.&quot;, &quot;Timeout&quot;, &quot;A call raced against a deadline reports the timeout inline.&quot;, &quot;Call, 2 s timeout&quot;, &quot;Call, 8 s timeout&quot;, &quot;The service takes 5 s to answer.&quot;, &quot;Offline&quot;, &quot;A banner at the page&apos;s top while offline; actions say why they wait.&quot;, &quot;Simulate offline&quot;, &quot;Sync now&quot;, &quot;Online. Sync sends your changes now.&quot;, &quot;Crash report&quot;, &quot;A panic on a background thread: the panic hook writes a report.&quot;, &quot;No crash reports on this device.&quot;, &quot;Trigger test panic&quot;, &quot;Structured error&quot;, &quot;An AppError with its code, context and causes, raised to the banner.&quot;, &quot;Error&quot;, &quot;report.export&quot;, &quot;Could not export the November report&quot;, &quot;Context: while writing report-2026-11.csv&quot;, &quot;Caused by&quot;, &quot;storage&quot;, &quot;The app&apos;s storage is full&quot;, &quot;Context: needed 2.4 MB, 0.3 MB free&quot;, &quot;Caused by&quot;, &quot;io&quot;, &quot;No space left on device&quot;, &quot;Context: os error 28&quot;, &quot;Raise it&quot;, &quot;Error log&quot;, &quot;Everything this page raised, newest first.&quot;, &quot;1 entry&quot;, &quot;Clear log&quot;, &quot;00:00:00&quot;, &quot;panic&quot;, &quot;Test panic on a background thread&quot;, &quot;Crash report&quot;, &quot;nsh-starter&quot;, &quot;Error playground&quot;, &quot;Tasks: 0&quot;, &quot;Unread: 0&quot;, &quot;Online&quot;, &quot;&quot;, &quot;Signed out&quot;, &quot;Active&quot;]">`text:/^[1-9][0-9]* crash reports on this device \(see Diagnostics\)\.$/` showing never happened in 5000 ms; on screen: [&quot;Home&quot;, &quot;Controls and data&quot;, &quot;UI gallery&quot;, &quot;Native vs app&quot;, &quot;Forms&quot;, &quot;Data&quot;, &quot;Query devtools&quot;, &quot;Lists&quot;, &quot;Graphics&quot;, &quot;Canvas&quot;, &quot;Infinite canvas&quot;, &quot;Multiuser canvas&quot;, &quot;Shaders&quot;, &quot;Image editor&quot;, &quot;Motion&quot;, &quot;Platform&quot;, &quot;Overlays&quot;, &quot;Platform&quot;, &quot;Device&quot;, &quot;Remote screen&quot;, &quot;Sample apps&quot;, &quot;Analytics&quot;, &quot;Music&quot;, &quot;Audio&quot;, &quot;AI chat&quot;, &quot;Playgrounds&quot;, &quot;Tutorial&quot;, &quot;Error playground&quot;, &quot;Query lab&quot;, &quot;System widgets&quot;, &quot;Floating UI&quot;, &quot;App&quot;, &quot;Items&quot;, &quot;Settings&quot;, &quot;Diagnostics&quot;, &quot;Collapse sidebar&quot;, &quot;Error playground&quot;, &quot;￼&quot;, &quot;Raise every kind of error and watch each surface handle it.&quot;, &quot;App error banner&quot;, &quot;store::errors queues it; the shell&apos;s banner shows the newest.&quot;, &quot;Network error&quot;, &quot;Storage error&quot;, &quot;Internal error&quot;, &quot;No errors queued&quot;, &quot;Clear all&quot;, &quot;Toasts&quot;, &quot;Brief failures the user can ignore: ui::toast, gone in 5 s.&quot;, &quot;Copy failed&quot;, &quot;Save conflict&quot;, &quot;Field validation&quot;, &quot;Errors stay next to their field, quiet until the first submit.&quot;, &quot;Email&quot;, &quot;Age&quot;, &quot;Validate&quot;, &quot;Error boundary&quot;, &quot;catch_error swaps a panicking part for a fallback with Reset.&quot;, &quot;Crash the widget&quot;, &quot;Divide by zero&quot;, &quot;Index out of bounds&quot;, &quot;Price: $12.00&quot;, &quot;Render error&quot;, &quot;A panic outside every inner boundary: the page&apos;s own swaps it whole.&quot;, &quot;The page renders.&quot;, &quot;Break the page&quot;, &quot;Filesystem error&quot;, &quot;A failed read becomes an AppError caused by the OS error.&quot;, &quot;Read a missing file&quot;, &quot;Nothing read yet.&quot;, &quot;Retry with backoff&quot;, &quot;The load retries by itself at 0.5, 1 and 2 s, then offers Retry.&quot;, &quot;Always fail&quot;, &quot;Load report&quot;, &quot;Not loaded yet.&quot;, &quot;Timeout&quot;, &quot;A call raced against a deadline reports the timeout inline.&quot;, &quot;Call, 2 s timeout&quot;, &quot;Call, 8 s timeout&quot;, &quot;The service takes 5 s to answer.&quot;, &quot;Offline&quot;, &quot;A banner at the page&apos;s top while offline; actions say why they wait.&quot;, &quot;Simulate offline&quot;, &quot;Sync now&quot;, &quot;Online. Sync sends your changes now.&quot;, &quot;Crash report&quot;, &quot;A panic on a background thread: the panic hook writes a report.&quot;, &quot;No crash reports on this device.&quot;, &quot;Trigger test panic&quot;, &quot;Structured error&quot;, &quot;An AppError with its code, context and causes, raised to the banner.&quot;, &quot;Error&quot;, &quot;report.export&quot;, &quot;Could not export the November report&quot;, &quot;Context: while writing report-2026-11.csv&quot;, &quot;Caused by&quot;, &quot;storage&quot;, &quot;The app&apos;s storage is full&quot;, &quot;Context: needed 2.4 MB, 0.3 MB free&quot;, &quot;Caused by&quot;, &quot;io&quot;, &quot;No space left on device&quot;, &quot;Context: os error 28&quot;, &quot;Raise it&quot;, &quot;Error log&quot;, &quot;Everything this page raised, newest first.&quot;, &quot;1 entry&quot;, &quot;Clear log&quot;, &quot;00:00:00&quot;, &quot;panic&quot;, &quot;Test panic on a background thread&quot;, &quot;Crash report&quot;, &quot;nsh-starter&quot;, &quot;Error playground&quot;, &quot;Tasks: 0&quot;, &quot;Unread: 0&quot;, &quot;Online&quot;, &quot;&quot;, &quot;Signed out&quot;, &quot;Active&quot;]&#10;on screen: &quot;Home&quot;, &quot;Controls and data&quot;, &quot;UI gallery&quot;, &quot;Native vs app&quot;, &quot;Forms&quot;, &quot;Data&quot;, &quot;Query devtools&quot;, &quot;Lists&quot;, &quot;Graphics&quot;, &quot;Canvas&quot;, &quot;Infinite canvas&quot;, &quot;Multiuser canvas&quot;, &quot;Shaders&quot;, &quot;Image editor&quot;, &quot;Motion&quot;, &quot;Platform&quot;, &quot;Overlays&quot;, &quot;Platform&quot;, &quot;Device&quot;, &quot;Remote screen&quot;, &quot;Sample apps&quot;, &quot;Analytics&quot;, &quot;Music&quot;, &quot;Audio&quot;, &quot;AI chat&quot;, &quot;Playgrounds&quot;, &quot;Tutorial&quot;, &quot;Error playground&quot;, &quot;Query lab&quot;, &quot;System widgets&quot;, &quot;Floating UI&quot;, &quot;App&quot;, &quot;Items&quot;, &quot;Settings&quot;, &quot;Diagnostics&quot;, &quot;Collapse sidebar&quot;, &quot;Error playground&quot;, &quot;￼&quot;, &quot;Raise every kind of error and watch each surface handle it.&quot;, &quot;App error banner&quot;, &quot;store::errors queues it; the shell&apos;s banner shows the newest.&quot;, &quot;Network error&quot;, &quot;Storage error&quot;, &quot;Internal error&quot;, &quot;No errors queued&quot;, &quot;Clear all&quot;, &quot;Toasts&quot;, &quot;Brief failures the user can ignore: ui::toast, gone in 5 s.&quot;, &quot;Copy failed&quot;, &quot;Save conflict&quot;, &quot;Field validation&quot;, &quot;Errors stay next to their field, quiet until the first submit.&quot;, &quot;Email&quot;, &quot;Age&quot;, &quot;Validate&quot;, &quot;Error boundary&quot;, &quot;catch_error swaps a panicking part for a fallback with Reset.&quot;, &quot;Crash the widget&quot;, &quot;Divide by zero&quot;, &quot;Index out of bounds&quot;, &quot;Price: $12.00&quot;, &quot;Render error&quot;, &quot;A panic outside every inner boundary: the page&apos;s own swaps it whole.&quot;, &quot;The page renders.&quot;, &quot;Break the page&quot;, &quot;Filesystem error&quot;, &quot;A failed read becomes an AppError caused by the OS error.&quot;, &quot;Read a missing file&quot;, &quot;Nothing read yet.&quot;, &quot;Retry with backoff&quot;, &quot;The load retries by itself at 0.5, 1 and 2 s, then offers Retry.&quot;, &quot;Always fail&quot;, &quot;Load report&quot;, &quot;Not loaded yet.&quot;, &quot;Timeout&quot;, &quot;A call raced against a deadline reports the timeout inline.&quot;, &quot;Call, 2 s timeout&quot;, &quot;Call, 8 s timeout&quot;, &quot;The service takes 5 s to answer.&quot;, &quot;Offline&quot;, &quot;A banner at the page&apos;s top while offline; actions say why they wait.&quot;, &quot;Simulate offline&quot;, &quot;Sync now&quot;, &quot;Online. Sync sends your changes now.&quot;, &quot;Crash report&quot;, &quot;A panic on a background thread: the panic hook writes a report.&quot;, &quot;No crash reports on this device.&quot;, &quot;Trigger test panic&quot;, &quot;Structured error&quot;, &quot;An AppError with its code, context and causes, raised to the banner.&quot;, &quot;Error&quot;, &quot;report.export&quot;, &quot;Could not export the November report&quot;, &quot;Context: while writing report-2026-11.csv&quot;, &quot;Caused by&quot;, &quot;storage&quot;, &quot;The app&apos;s storage is full&quot;, &quot;Context: needed 2.4 MB, 0.3 MB free&quot;, &quot;Caused by&quot;, &quot;io&quot;, &quot;No space left on device&quot;, &quot;Context: os error 28&quot;, &quot;Raise it&quot;, &quot;Error log&quot;, &quot;Everything this page raised, newest first.&quot;, &quot;1 entry&quot;, &quot;Clear log&quot;, &quot;00:00:00&quot;, &quot;panic&quot;, &quot;Test panic on a background thread&quot;, &quot;Crash report&quot;, &quot;nsh-starter&quot;, &quot;Error playground&quot;, &quot;Tasks: 0&quot;, &quot;Unread: 0&quot;, &quot;Online&quot;, &quot;&quot;, &quot;Signed out&quot;, &quot;Active&quot;</failure>
+    </testcase>
+    <testcase classname="tests/errors.test.tsx" name="divide_by_zero_and_out_of_bounds_are_caught_by_the_boundary" time="0.053"/>
+    <testcase classname="tests/errors.test.tsx" name="a_missing_file_shows_an_app_error_and_its_os_cause" time="5.059">
+      <failure message="`id:errors-fs-chain &gt;&gt; text:entity not found` showing never happened in 5000 ms; on screen: [&quot;Home&quot;, &quot;Controls and data&quot;, &quot;UI gallery&quot;, &quot;Native vs app&quot;, &quot;Forms&quot;, &quot;Data&quot;, &quot;Query devtools&quot;, &quot;Lists&quot;, &quot;Graphics&quot;, &quot;Canvas&quot;, &quot;Infinite canvas&quot;, &quot;Multiuser canvas&quot;, &quot;Shaders&quot;, &quot;Image editor&quot;, &quot;Motion&quot;, &quot;Platform&quot;, &quot;Overlays&quot;, &quot;Platform&quot;, &quot;Device&quot;, &quot;Remote screen&quot;, &quot;Sample apps&quot;, &quot;Analytics&quot;, &quot;Music&quot;, &quot;Audio&quot;, &quot;AI chat&quot;, &quot;Playgrounds&quot;, &quot;Tutorial&quot;, &quot;Error playground&quot;, &quot;Query lab&quot;, &quot;System widgets&quot;, &quot;Floating UI&quot;, &quot;App&quot;, &quot;Items&quot;, &quot;Settings&quot;, &quot;Diagnostics&quot;, &quot;Collapse sidebar&quot;, &quot;Error playground&quot;, &quot;￼&quot;, &quot;Raise every kind of error and watch each surface handle it.&quot;, &quot;App error banner&quot;, &quot;store::errors queues it; the shell&apos;s banner shows the newest.&quot;, &quot;Network error&quot;, &quot;Storage error&quot;, &quot;Internal error&quot;, &quot;No errors queued&quot;, &quot;Clear all&quot;, &quot;Toasts&quot;, &quot;Brief failures the user can ignore: ui::toast, gone in 5 s.&quot;, &quot;Copy failed&quot;, &quot;Save conflict&quot;, &quot;Field validation&quot;, &quot;Errors stay next to their field, quiet until the first submit.&quot;, &quot;Email&quot;, &quot;Age&quot;, &quot;Validate&quot;, &quot;Error boundary&quot;, &quot;catch_error swaps a panicking part for a fallback with Reset.&quot;, &quot;Crash the widget&quot;, &quot;Divide by zero&quot;, &quot;Index out of bounds&quot;, &quot;Price: $12.00&quot;, &quot;Render error&quot;, &quot;A panic outside every inner boundary: the page&apos;s own swaps it whole.&quot;, &quot;The page renders.&quot;, &quot;Break the page&quot;, &quot;Filesystem error&quot;, &quot;A failed read becomes an AppError caused by the OS error.&quot;, &quot;Read a missing file&quot;, &quot;Error&quot;, &quot;settings.load&quot;, &quot;Could not load the saved settings&quot;, &quot;Context: this platform has no data folder&quot;, &quot;Retry with backoff&quot;, &quot;The load retries by itself at 0.5, 1 and 2 s, then offers Retry.&quot;, &quot;Always fail&quot;, &quot;Load report&quot;, &quot;Not loaded yet.&quot;, &quot;Timeout&quot;, &quot;A call raced against a deadline reports the timeout inline.&quot;, &quot;Call, 2 s timeout&quot;, &quot;Call, 8 s timeout&quot;, &quot;The service takes 5 s to answer.&quot;, &quot;Offline&quot;, &quot;A banner at the page&apos;s top while offline; actions say why they wait.&quot;, &quot;Simulate offline&quot;, &quot;Sync now&quot;, &quot;Online. Sync sends your changes now.&quot;, &quot;Crash report&quot;, &quot;A panic on a background thread: the panic hook writes a report.&quot;, &quot;No crash reports on this device.&quot;, &quot;Trigger test panic&quot;, &quot;Structured error&quot;, &quot;An AppError with its code, context and causes, raised to the banner.&quot;, &quot;Error&quot;, &quot;report.export&quot;, &quot;Could not export the November report&quot;, &quot;Context: while writing report-2026-11.csv&quot;, &quot;Caused by&quot;, &quot;storage&quot;, &quot;The app&apos;s storage is full&quot;, &quot;Context: needed 2.4 MB, 0.3 MB free&quot;, &quot;Caused by&quot;, &quot;io&quot;, &quot;No space left on device&quot;, &quot;Context: os error 28&quot;, &quot;Raise it&quot;, &quot;Error log&quot;, &quot;Everything this page raised, newest first.&quot;, &quot;1 entry&quot;, &quot;Clear log&quot;, &quot;00:00:00&quot;, &quot;settings.load&quot;, &quot;Could not load the saved settings&quot;, &quot;Inline&quot;, &quot;nsh-starter&quot;, &quot;Error playground&quot;, &quot;Tasks: 0&quot;, &quot;Unread: 0&quot;, &quot;Online&quot;, &quot;&quot;, &quot;Signed out&quot;, &quot;Active&quot;]">`id:errors-fs-chain &gt;&gt; text:entity not found` showing never happened in 5000 ms; on screen: [&quot;Home&quot;, &quot;Controls and data&quot;, &quot;UI gallery&quot;, &quot;Native vs app&quot;, &quot;Forms&quot;, &quot;Data&quot;, &quot;Query devtools&quot;, &quot;Lists&quot;, &quot;Graphics&quot;, &quot;Canvas&quot;, &quot;Infinite canvas&quot;, &quot;Multiuser canvas&quot;, &quot;Shaders&quot;, &quot;Image editor&quot;, &quot;Motion&quot;, &quot;Platform&quot;, &quot;Overlays&quot;, &quot;Platform&quot;, &quot;Device&quot;, &quot;Remote screen&quot;, &quot;Sample apps&quot;, &quot;Analytics&quot;, &quot;Music&quot;, &quot;Audio&quot;, &quot;AI chat&quot;, &quot;Playgrounds&quot;, &quot;Tutorial&quot;, &quot;Error playground&quot;, &quot;Query lab&quot;, &quot;System widgets&quot;, &quot;Floating UI&quot;, &quot;App&quot;, &quot;Items&quot;, &quot;Settings&quot;, &quot;Diagnostics&quot;, &quot;Collapse sidebar&quot;, &quot;Error playground&quot;, &quot;￼&quot;, &quot;Raise every kind of error and watch each surface handle it.&quot;, &quot;App error banner&quot;, &quot;store::errors queues it; the shell&apos;s banner shows the newest.&quot;, &quot;Network error&quot;, &quot;Storage error&quot;, &quot;Internal error&quot;, &quot;No errors queued&quot;, &quot;Clear all&quot;, &quot;Toasts&quot;, &quot;Brief failures the user can ignore: ui::toast, gone in 5 s.&quot;, &quot;Copy failed&quot;, &quot;Save conflict&quot;, &quot;Field validation&quot;, &quot;Errors stay next to their field, quiet until the first submit.&quot;, &quot;Email&quot;, &quot;Age&quot;, &quot;Validate&quot;, &quot;Error boundary&quot;, &quot;catch_error swaps a panicking part for a fallback with Reset.&quot;, &quot;Crash the widget&quot;, &quot;Divide by zero&quot;, &quot;Index out of bounds&quot;, &quot;Price: $12.00&quot;, &quot;Render error&quot;, &quot;A panic outside every inner boundary: the page&apos;s own swaps it whole.&quot;, &quot;The page renders.&quot;, &quot;Break the page&quot;, &quot;Filesystem error&quot;, &quot;A failed read becomes an AppError caused by the OS error.&quot;, &quot;Read a missing file&quot;, &quot;Error&quot;, &quot;settings.load&quot;, &quot;Could not load the saved settings&quot;, &quot;Context: this platform has no data folder&quot;, &quot;Retry with backoff&quot;, &quot;The load retries by itself at 0.5, 1 and 2 s, then offers Retry.&quot;, &quot;Always fail&quot;, &quot;Load report&quot;, &quot;Not loaded yet.&quot;, &quot;Timeout&quot;, &quot;A call raced against a deadline reports the timeout inline.&quot;, &quot;Call, 2 s timeout&quot;, &quot;Call, 8 s timeout&quot;, &quot;The service takes 5 s to answer.&quot;, &quot;Offline&quot;, &quot;A banner at the page&apos;s top while offline; actions say why they wait.&quot;, &quot;Simulate offline&quot;, &quot;Sync now&quot;, &quot;Online. Sync sends your changes now.&quot;, &quot;Crash report&quot;, &quot;A panic on a background thread: the panic hook writes a report.&quot;, &quot;No crash reports on this device.&quot;, &quot;Trigger test panic&quot;, &quot;Structured error&quot;, &quot;An AppError with its code, context and causes, raised to the banner.&quot;, &quot;Error&quot;, &quot;report.export&quot;, &quot;Could not export the November report&quot;, &quot;Context: while writing report-2026-11.csv&quot;, &quot;Caused by&quot;, &quot;storage&quot;, &quot;The app&apos;s storage is full&quot;, &quot;Context: needed 2.4 MB, 0.3 MB free&quot;, &quot;Caused by&quot;, &quot;io&quot;, &quot;No space left on device&quot;, &quot;Context: os error 28&quot;, &quot;Raise it&quot;, &quot;Error log&quot;, &quot;Everything this page raised, newest first.&quot;, &quot;1 entry&quot;, &quot;Clear log&quot;, &quot;00:00:00&quot;, &quot;settings.load&quot;, &quot;Could not load the saved settings&quot;, &quot;Inline&quot;, &quot;nsh-starter&quot;, &quot;Error playground&quot;, &quot;Tasks: 0&quot;, &quot;Unread: 0&quot;, &quot;Online&quot;, &quot;&quot;, &quot;Signed out&quot;, &quot;Active&quot;]&#10;on screen: &quot;Home&quot;, &quot;Controls and data&quot;, &quot;UI gallery&quot;, &quot;Native vs app&quot;, &quot;Forms&quot;, &quot;Data&quot;, &quot;Query devtools&quot;, &quot;Lists&quot;, &quot;Graphics&quot;, &quot;Canvas&quot;, &quot;Infinite canvas&quot;, &quot;Multiuser canvas&quot;, &quot;Shaders&quot;, &quot;Image editor&quot;, &quot;Motion&quot;, &quot;Platform&quot;, &quot;Overlays&quot;, &quot;Platform&quot;, &quot;Device&quot;, &quot;Remote screen&quot;, &quot;Sample apps&quot;, &quot;Analytics&quot;, &quot;Music&quot;, &quot;Audio&quot;, &quot;AI chat&quot;, &quot;Playgrounds&quot;, &quot;Tutorial&quot;, &quot;Error playground&quot;, &quot;Query lab&quot;, &quot;System widgets&quot;, &quot;Floating UI&quot;, &quot;App&quot;, &quot;Items&quot;, &quot;Settings&quot;, &quot;Diagnostics&quot;, &quot;Collapse sidebar&quot;, &quot;Error playground&quot;, &quot;￼&quot;, &quot;Raise every kind of error and watch each surface handle it.&quot;, &quot;App error banner&quot;, &quot;store::errors queues it; the shell&apos;s banner shows the newest.&quot;, &quot;Network error&quot;, &quot;Storage error&quot;, &quot;Internal error&quot;, &quot;No errors queued&quot;, &quot;Clear all&quot;, &quot;Toasts&quot;, &quot;Brief failures the user can ignore: ui::toast, gone in 5 s.&quot;, &quot;Copy failed&quot;, &quot;Save conflict&quot;, &quot;Field validation&quot;, &quot;Errors stay next to their field, quiet until the first submit.&quot;, &quot;Email&quot;, &quot;Age&quot;, &quot;Validate&quot;, &quot;Error boundary&quot;, &quot;catch_error swaps a panicking part for a fallback with Reset.&quot;, &quot;Crash the widget&quot;, &quot;Divide by zero&quot;, &quot;Index out of bounds&quot;, &quot;Price: $12.00&quot;, &quot;Render error&quot;, &quot;A panic outside every inner boundary: the page&apos;s own swaps it whole.&quot;, &quot;The page renders.&quot;, &quot;Break the page&quot;, &quot;Filesystem error&quot;, &quot;A failed read becomes an AppError caused by the OS error.&quot;, &quot;Read a missing file&quot;, &quot;Error&quot;, &quot;settings.load&quot;, &quot;Could not load the saved settings&quot;, &quot;Context: this platform has no data folder&quot;, &quot;Retry with backoff&quot;, &quot;The load retries by itself at 0.5, 1 and 2 s, then offers Retry.&quot;, &quot;Always fail&quot;, &quot;Load report&quot;, &quot;Not loaded yet.&quot;, &quot;Timeout&quot;, &quot;A call raced against a deadline reports the timeout inline.&quot;, &quot;Call, 2 s timeout&quot;, &quot;Call, 8 s timeout&quot;, &quot;The service takes 5 s to answer.&quot;, &quot;Offline&quot;, &quot;A banner at the page&apos;s top while offline; actions say why they wait.&quot;, &quot;Simulate offline&quot;, &quot;Sync now&quot;, &quot;Online. Sync sends your changes now.&quot;, &quot;Crash report&quot;, &quot;A panic on a background thread: the panic hook writes a report.&quot;, &quot;No crash reports on this device.&quot;, &quot;Trigger test panic&quot;, &quot;Structured error&quot;, &quot;An AppError with its code, context and causes, raised to the banner.&quot;, &quot;Error&quot;, &quot;report.export&quot;, &quot;Could not export the November report&quot;, &quot;Context: while writing report-2026-11.csv&quot;, &quot;Caused by&quot;, &quot;storage&quot;, &quot;The app&apos;s storage is full&quot;, &quot;Context: needed 2.4 MB, 0.3 MB free&quot;, &quot;Caused by&quot;, &quot;io&quot;, &quot;No space left on device&quot;, &quot;Context: os error 28&quot;, &quot;Raise it&quot;, &quot;Error log&quot;, &quot;Everything this page raised, newest first.&quot;, &quot;1 entry&quot;, &quot;Clear log&quot;, &quot;00:00:00&quot;, &quot;settings.load&quot;, &quot;Could not load the saved settings&quot;, &quot;Inline&quot;, &quot;nsh-starter&quot;, &quot;Error playground&quot;, &quot;Tasks: 0&quot;, &quot;Unread: 0&quot;, &quot;Online&quot;, &quot;&quot;, &quot;Signed out&quot;, &quot;Active&quot;</failure>
+    </testcase>
+    <testcase classname="tests/errors.test.tsx" name="a_render_error_swaps_the_page_and_reload_brings_it_back" time="0.051"/>
+    <testcase classname="tests/errors.test.tsx" name="pure: backoff doubles from half a second" time="0.000"/>
+    <testcase classname="tests/errors.test.tsx" name="pure: each fault is a real throw and none prices" time="0.000"/>
+    <testcase classname="tests/errors.test.tsx" name="pure: the cause line follows the chain inward" time="0.000"/>
+    <testcase classname="tests/errors.test.tsx" name="pure: emails need an at and a dotted domain" time="0.000"/>
+    <testcase classname="tests/errors.test.tsx" name="pure: ages are whole years in range" time="0.000"/>
+    <testcase classname="tests/errors.test.tsx" name="pure: a missing file is an app error caused by the os" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/first_run.test.tsx" tests="2" failures="0" errors="0" skipped="0" time="0.080">
+    <testcase classname="tests/first_run.test.tsx" name="first_run_once_only" time="0.072"/>
+    <testcase classname="tests/first_run.test.tsx" name="first_run_keeps_the_rest_of_the_config" time="0.007"/>
+  </testsuite>
+  <testsuite name="tests/floating.test.tsx" tests="23" failures="0" errors="0" skipped="0" time="0.229">
+    <testcase classname="tests/floating.test.tsx" name="the_page_opens_with_the_palettes_docked" time="0.053"/>
+    <testcase classname="tests/floating.test.tsx" name="a_drag_moves_a_palette_and_clamps_it_to_the_workspace" time="0.045"/>
+    <testcase classname="tests/floating.test.tsx" name="a_drop_near_the_bottom_edge_snaps_and_docks" time="0.029"/>
+    <testcase classname="tests/floating.test.tsx" name="a_palette_collapses_closes_and_reopens_from_the_toolbar" time="0.016"/>
+    <testcase classname="tests/floating.test.tsx" name="a_press_brings_a_palette_to_the_front" time="0.011"/>
+    <testcase classname="tests/floating.test.tsx" name="the_palettes_choose_what_the_canvas_draws" time="0.022"/>
+    <testcase classname="tests/floating.test.tsx" name="the_hud_counts_the_canvas_repaints" time="0.013"/>
+    <testcase classname="tests/floating.test.tsx" name="a_saved_layout_is_where_the_palettes_open" time="0.009"/>
+    <testcase classname="tests/floating.test.tsx" name="at_phone_width_a_palette_opens_as_a_bottom_sheet" time="0.012"/>
+    <testcase classname="tests/floating.test.tsx" name="a_popped_out_window_switches_click_through_and_level" time="0.012"/>
+    <testcase classname="tests/floating.test.tsx" name="a_phone_has_no_window_switches" time="0.006"/>
+    <testcase classname="tests/floating.test.tsx" name="a_layout_survives_a_round_trip_and_a_missing_palette_is_repaired" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="a_collapsed_palette_is_its_title_bar" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="marks_take_the_current_swatch_and_layer" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="a_rectangle_keeps_two_corners" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="the_eraser_removes_only_the_current_layers_marks" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="clamp_keeps_the_panel_inside" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="clamp_pins_a_panel_wider_than_the_area_to_its_corner" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="a_drop_near_an_edge_docks_to_it" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="a_drop_in_a_corner_docks_both_axes" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="a_drop_in_the_middle_stays_free" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="a_docked_panel_follows_its_edge_when_the_area_resizes" time="0.000"/>
+    <testcase classname="tests/floating.test.tsx" name="a_press_brings_a_panel_to_the_front" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/forms.test.tsx" tests="18" failures="0" errors="0" skipped="0" time="0.996">
+    <testcase classname="tests/forms.test.tsx" name="the_birth_date_calendar_names_its_weekdays" time="0.090"/>
+    <testcase classname="tests/forms.test.tsx" name="the_birth_date_sheet_spans_the_phone_screen" time="0.027"/>
+    <testcase classname="tests/forms.test.tsx" name="errors_wait_for_submit_then_follow_edits" time="0.037"/>
+    <testcase classname="tests/forms.test.tsx" name="return_in_a_field_moves_on_instead_of_submitting" time="0.026"/>
+    <testcase classname="tests/forms.test.tsx" name="a_failed_submit_scrolls_the_first_failing_row_into_view" time="0.027"/>
+    <testcase classname="tests/forms.test.tsx" name="the_username_check_debounces_and_drops_stale_answers" time="0.034"/>
+    <testcase classname="tests/forms.test.tsx" name="a_taken_username_reports_after_the_check" time="0.026"/>
+    <testcase classname="tests/forms.test.tsx" name="submitting_focuses_the_first_invalid_field" time="0.023"/>
+    <testcase classname="tests/forms.test.tsx" name="a_taken_answer_shows_while_the_field_keeps_focus" time="0.033"/>
+    <testcase classname="tests/forms.test.tsx" name="a_server_error_lands_on_its_field_and_clears_on_edit" time="0.077"/>
+    <testcase classname="tests/forms.test.tsx" name="submitting_creates_the_account" time="0.072"/>
+    <testcase classname="tests/forms.test.tsx" name="a_reverted_edit_rewrites_the_draft" time="0.023"/>
+    <testcase classname="tests/forms.test.tsx" name="a_swatch_picks_its_color" time="0.021"/>
+    <testcase classname="tests/forms.test.tsx" name="the_draft_autosaves_and_restores" time="0.058"/>
+    <testcase classname="tests/forms.test.tsx" name="the_seeded_draft_restores_the_pickers" time="0.018"/>
+    <testcase classname="tests/forms.test.tsx" name="the_dirty_guard_blocks_back_until_discarded" time="0.241"/>
+    <testcase classname="tests/forms.test.tsx" name="a_failed_settings_save_does_not_say_saved" time="0.025"/>
+    <testcase classname="tests/forms.test.tsx" name="settings_loads_saves_and_guards" time="0.137"/>
+  </testsuite>
+  <testsuite name="tests/gallery.test.tsx" tests="28" failures="0" errors="0" skipped="0" time="2.695">
+    <testcase classname="tests/gallery.test.tsx" name="the_gallery_sections_render" time="0.176"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_native_controls_fall_back_to_the_apps_own" time="0.118"/>
+    <testcase classname="tests/gallery.test.tsx" name="a_press_flips_the_switch" time="0.092"/>
+    <testcase classname="tests/gallery.test.tsx" name="tabs_move_the_selection" time="0.097"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_radio_group_picks_one" time="0.085"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_tri_state_checkbox_selects_all_or_none" time="0.081"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_inline_palette_does_not_take_the_focus" time="0.065"/>
+    <testcase classname="tests/gallery.test.tsx" name="a_checkbox_shows_its_mark_only_while_checked" time="0.082"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_dialog_card_opens_and_cancels" time="0.138"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_dialog_card_confirms_the_deletion" time="0.222"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_primary_button_counts_its_presses" time="0.070"/>
+    <testcase classname="tests/gallery.test.tsx" name="a_notify_shows_a_toast_that_times_out" time="0.086"/>
+    <testcase classname="tests/gallery.test.tsx" name="pagination_moves_the_page" time="0.082"/>
+    <testcase classname="tests/gallery.test.tsx" name="typing_reaches_the_text_field" time="0.063"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_page_sheet_opens_and_closes_on_back" time="0.080"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_filters_sheet_opens_from_its_button_and_closes_on_back" time="0.084"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_context_menu_opens_on_a_right_click" time="0.076"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_full_dialog_closes_from_its_own_button" time="0.122"/>
+    <testcase classname="tests/gallery.test.tsx" name="a_nav_row_press_selects_it" time="0.089"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_gallery_renders_at_desktop_width" time="0.072"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_added_sections_render" time="0.070"/>
+    <testcase classname="tests/gallery.test.tsx" name="loading_states_resolve_on_the_clock" time="0.109"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_markdown_sample_renders_every_block_and_follows_edits" time="0.107"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_theme_section_names_every_token_and_follows_the_appearance" time="0.090"/>
+    <testcase classname="tests/gallery.test.tsx" name="messaging_marks_read_reacts_and_gets_a_reply" time="0.106"/>
+    <testcase classname="tests/gallery.test.tsx" name="media_selects_a_tile_and_removes_an_attachment" time="0.081"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_breadcrumb_walks_back_up_the_path" time="0.090"/>
+    <testcase classname="tests/gallery.test.tsx" name="the_multiline_field_keeps_its_four_line_floor" time="0.063"/>
+  </testsuite>
+  <testsuite name="tests/gallery_parts.test.tsx" tests="20" failures="1" errors="0" skipped="0" time="7.187">
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_split_button_saves_or_opens_its_menu" time="0.184"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_selection_groups_pick_one_or_several" time="0.087"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="labels_highlight_the_search_and_the_balance_unmasks" time="0.084"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_toolbar_reports_every_control" time="0.086"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_color_browser_filters_its_tree_and_shows_the_chosen_token" time="0.090"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_shimmer_sweeps_on_the_clock_and_once_stops" time="0.101"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_empty_states_offer_the_step_that_fills_them" time="0.072"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="banners_close_and_come_back" time="0.080"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_alert_dialog_confirms_insists_dismisses_and_takes_text" time="5.522">
+      <failure message="`text:Answered rename with “Annual report”` showing never happened in 5000 ms; on screen: [&quot;UI gallery&quot;, &quot;Every control of the app&apos;s own library, with its states. Hover, press, focus and disable each one.&quot;, &quot;Search sections&quot;, &quot;Alerts and hover cards&quot;, &quot;Alerts and hover cards&quot;, &quot;ℹ&quot;, &quot;Scheduled maintenance&quot;, &quot;Maintenance starts Friday at 22:00 UTC.&quot;, &quot;✓&quot;, &quot;Transfer submitted&quot;, &quot;It usually settles within one business day.&quot;, &quot;!&quot;, &quot;Storage almost full&quot;, &quot;Free up space to keep syncing.&quot;, &quot;✕&quot;, &quot;Payment declined&quot;, &quot;Unable to process your payment.&quot;, &quot;Banners&quot;, &quot;A desktop update installs after you restart.&quot;, &quot;✕&quot;, &quot;All 1,284 records finished importing.&quot;, &quot;✕&quot;, &quot;Your API key expires in 6 days.&quot;, &quot;✕&quot;, &quot;Live updates are disconnected.&quot;, &quot;✕&quot;, &quot;Alert dialog&quot;, &quot;Discard draft…&quot;, &quot;Request permission…&quot;, &quot;Share options…&quot;, &quot;Rename…&quot;, &quot;Answered rename with “Quarterly report”&quot;, &quot;Hover card timing&quot;, &quot;Fast open (200 ms)&quot;, &quot;Slow open (1000 ms)&quot;]">`text:Answered rename with “Annual report”` showing never happened in 5000 ms; on screen: [&quot;UI gallery&quot;, &quot;Every control of the app&apos;s own library, with its states. Hover, press, focus and disable each one.&quot;, &quot;Search sections&quot;, &quot;Alerts and hover cards&quot;, &quot;Alerts and hover cards&quot;, &quot;ℹ&quot;, &quot;Scheduled maintenance&quot;, &quot;Maintenance starts Friday at 22:00 UTC.&quot;, &quot;✓&quot;, &quot;Transfer submitted&quot;, &quot;It usually settles within one business day.&quot;, &quot;!&quot;, &quot;Storage almost full&quot;, &quot;Free up space to keep syncing.&quot;, &quot;✕&quot;, &quot;Payment declined&quot;, &quot;Unable to process your payment.&quot;, &quot;Banners&quot;, &quot;A desktop update installs after you restart.&quot;, &quot;✕&quot;, &quot;All 1,284 records finished importing.&quot;, &quot;✕&quot;, &quot;Your API key expires in 6 days.&quot;, &quot;✕&quot;, &quot;Live updates are disconnected.&quot;, &quot;✕&quot;, &quot;Alert dialog&quot;, &quot;Discard draft…&quot;, &quot;Request permission…&quot;, &quot;Share options…&quot;, &quot;Rename…&quot;, &quot;Answered rename with “Quarterly report”&quot;, &quot;Hover card timing&quot;, &quot;Fast open (200 ms)&quot;, &quot;Slow open (1000 ms)&quot;]&#10;on screen: &quot;UI gallery&quot;, &quot;Every control of the app&apos;s own library, with its states. Hover, press, focus and disable each one.&quot;, &quot;Search sections&quot;, &quot;Alerts and hover cards&quot;, &quot;Alerts and hover cards&quot;, &quot;ℹ&quot;, &quot;Scheduled maintenance&quot;, &quot;Maintenance starts Friday at 22:00 UTC.&quot;, &quot;✓&quot;, &quot;Transfer submitted&quot;, &quot;It usually settles within one business day.&quot;, &quot;!&quot;, &quot;Storage almost full&quot;, &quot;Free up space to keep syncing.&quot;, &quot;✕&quot;, &quot;Payment declined&quot;, &quot;Unable to process your payment.&quot;, &quot;Banners&quot;, &quot;A desktop update installs after you restart.&quot;, &quot;✕&quot;, &quot;All 1,284 records finished importing.&quot;, &quot;✕&quot;, &quot;Your API key expires in 6 days.&quot;, &quot;✕&quot;, &quot;Live updates are disconnected.&quot;, &quot;✕&quot;, &quot;Alert dialog&quot;, &quot;Discard draft…&quot;, &quot;Request permission…&quot;, &quot;Share options…&quot;, &quot;Rename…&quot;, &quot;Answered rename with “Quarterly report”&quot;, &quot;Hover card timing&quot;, &quot;Fast open (200 ms)&quot;, &quot;Slow open (1000 ms)&quot;</failure>
+    </testcase>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_hover_cards_open_after_their_delays" time="0.074"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_rating_sets_and_clears_and_the_locked_one_holds" time="0.078"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_range_and_vertical_sliders_follow_drags" time="0.066"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_input_groups_edit_through_their_add_ons" time="0.071"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_stepper_walks_forward_and_back_within_its_steps" time="0.070"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_token_input_counts_references_and_sends" time="0.070"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_combobox_stops_at_three_and_the_select_groups_its_items" time="0.069"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="keys_read_in_the_platforms_notation_and_tags_show_every_tone" time="0.060"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_ring_follows_its_value_and_the_install_runs_on_the_clock" time="0.078"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="the_search_keeps_only_the_matching_sections" time="0.176"/>
+    <testcase classname="tests/gallery_parts.test.tsx" name="a_chip_reveals_its_section" time="0.069"/>
+  </testsuite>
+  <testsuite name="tests/gallery_reading.test.tsx" tests="11" failures="0" errors="0" skipped="0" time="1.076">
+    <testcase classname="tests/gallery_reading.test.tsx" name="the_description_list_stacks_and_the_marker_retries" time="0.185"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="the_line_budget_clamps_the_text_until_show_more" time="0.079"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="the_focus_trap_keeps_tab_inside_while_it_is_on" time="0.084"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="go_to_line_moves_the_caret_in_ten_thousand_lines" time="0.093"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="the_markdown_streams_on_the_clock_fading_the_block_being_written" time="0.099"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="the_company_list_filters_and_loads_its_next_page" time="0.106"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="the_tree_moves_with_the_arrow_keys" time="0.081"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="the_invoices_table_has_its_total_and_caption" time="0.068"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="every_tab_style_moves_the_one_selection" time="0.128"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="the_carousels_go_down_and_loop_round" time="0.080"/>
+    <testcase classname="tests/gallery_reading.test.tsx" name="the_charts_draw_and_sum_their_data" time="0.073"/>
+  </testsuite>
+  <testsuite name="tests/gallery_units.test.tsx" tests="16" failures="0" errors="0" skipped="0" time="0.004">
+    <testcase classname="tests/gallery_units.test.tsx" name="every_query_word_must_match_the_title_or_words" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="the_focus_wraps_at_both_ends" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="the_large_text_has_its_lines" time="0.001"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="go_to_line_takes_a_line_of_the_text_only" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="rows_group_the_loaded_matches_under_their_industries" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="a_day_rises_when_it_closes_at_or_above_its_open" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="every_match_is_marked_ignoring_case" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="shortcuts_read_as_the_platform_writes_them" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="choices_past_the_limit_are_dropped" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="the_band_travels_across_and_off_the_text" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="steps_before_the_current_are_done" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="blocks_split_at_blank_lines_outside_fences" time="0.001"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="chunks_are_five_to_nineteen_characters" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="the_search_keeps_matching_tokens_under_their_category" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="references_become_tokens_and_the_rest_stays_text" time="0.000"/>
+    <testcase classname="tests/gallery_units.test.tsx" name="the_arc_covers_its_share_of_the_circle" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/home.test.tsx" tests="4" failures="0" errors="0" skipped="0" time="0.463">
+    <testcase classname="tests/home.test.tsx" name="every_page_has_a_card_on_home" time="0.355"/>
+    <testcase classname="tests/home.test.tsx" name="a_card_opens_its_page_and_back_returns" time="0.037"/>
+    <testcase classname="tests/home.test.tsx" name="the_rows_under_the_cards_are_listed" time="0.032"/>
+    <testcase classname="tests/home.test.tsx" name="the_cards_sit_under_their_section_in_order" time="0.039"/>
+  </testsuite>
+  <testsuite name="tests/image_editor.test.tsx" tests="20" failures="0" errors="0" skipped="0" time="1.498">
+    <testcase classname="tests/image_editor.test.tsx" name="the_page_opens_on_a_generated_image" time="0.061"/>
+    <testcase classname="tests/image_editor.test.tsx" name="a_brush_stroke_is_a_step_that_undoes_and_redoes" time="0.215"/>
+    <testcase classname="tests/image_editor.test.tsx" name="shapes_and_fill_each_add_a_step" time="0.109"/>
+    <testcase classname="tests/image_editor.test.tsx" name="rotating_swaps_the_sides_and_flips_keep_them" time="0.100"/>
+    <testcase classname="tests/image_editor.test.tsx" name="a_crop_waits_for_apply_then_shrinks_the_document" time="0.033"/>
+    <testcase classname="tests/image_editor.test.tsx" name="a_pending_crop_does_not_survive_a_new_image" time="0.073"/>
+    <testcase classname="tests/image_editor.test.tsx" name="going_back_in_the_history_list_keeps_the_later_steps" time="0.062"/>
+    <testcase classname="tests/image_editor.test.tsx" name="adjustments_preview_compare_and_bake" time="0.049"/>
+    <testcase classname="tests/image_editor.test.tsx" name="undo_and_redo_bring_the_adjustment_controls_with_the_document" time="0.082"/>
+    <testcase classname="tests/image_editor.test.tsx" name="a_slider_drag_sets_an_adjustment" time="0.029"/>
+    <testcase classname="tests/image_editor.test.tsx" name="zoom_buttons_change_the_view_and_fit_restores_it" time="0.029"/>
+    <testcase classname="tests/image_editor.test.tsx" name="export_writes_a_png_where_the_save_dialog_points" time="0.097"/>
+    <testcase classname="tests/image_editor.test.tsx" name="a_picked_png_opens_and_anything_else_says_why_not" time="0.245"/>
+    <testcase classname="tests/image_editor.test.tsx" name="copy_summary_puts_the_document_on_the_clipboard" time="0.028"/>
+    <testcase classname="tests/image_editor.test.tsx" name="picked_jpegs_open_baseline_and_progressive_upright" time="0.257"/>
+    <testcase classname="tests/image_editor.test.tsx" name="on_a_phone_the_rows_wrap_and_the_stage_fits_the_width" time="0.028"/>
+    <testcase classname="tests/image_editor.test.tsx" name="a_new_edit_drops_the_redo_steps" time="0.000"/>
+    <testcase classname="tests/image_editor.test.tsx" name="undo_and_redo_move_between_snapshots" time="0.000"/>
+    <testcase classname="tests/image_editor.test.tsx" name="the_oldest_steps_fall_off_past_the_limit" time="0.000"/>
+    <testcase classname="tests/image_editor.test.tsx" name="jumping_shows_an_entry_and_keeps_the_rest" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/infinite_canvas.test.tsx" tests="13" failures="0" errors="0" skipped="0" time="5.637">
+    <testcase classname="tests/infinite_canvas.test.tsx" name="the_size_picker_switches_the_field" time="0.623"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="a_drag_on_the_empty_board_pans" time="0.138"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="the_zoom_buttons_step_the_zoom_and_reset_returns_home" time="0.275"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="culling_draws_only_the_visible_notes_and_fit_shows_them_all" time="0.915"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="fit_all_shows_every_note_of_the_largest_field" time="1.975"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="a_tap_selects_a_note_into_the_editor_and_delete_removes_it" time="0.302"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="a_double_tap_and_the_button_add_notes" time="0.128"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="a_drag_on_a_note_moves_it_and_not_the_camera" time="0.352"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="keys_on_the_focused_board_zoom_and_pan" time="0.258"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="control_wheel_zooms_about_the_pointer_and_the_wheel_pans" time="0.099"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="a_press_on_the_minimap_moves_the_camera" time="0.099"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="next_cluster_frames_a_cluster_and_the_hud_toggles" time="0.252"/>
+    <testcase classname="tests/infinite_canvas.test.tsx" name="select_mode_drags_out_a_box_that_selects_notes" time="0.222"/>
+  </testsuite>
+  <testsuite name="tests/infinite_canvas_model.test.tsx" tests="27" failures="0" errors="0" skipped="0" time="0.473">
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="screen_and_world_round_trip" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="zoom_keeps_the_point_under_the_pointer" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="zoom_clamps_to_the_limits" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="a_pan_moves_the_world_with_the_finger" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="fit_shows_the_whole_rect_centered" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="a_flight_starts_and_ends_on_its_cameras" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="lod_follows_the_zoom" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="the_grid_keeps_its_lines_apart_at_every_zoom" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="rects_intersect_and_contain" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="a_rename_keeps_the_layout_stamp_and_a_move_changes_it" time="0.014"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="a_size_gives_that_many_notes_the_same_every_time" time="0.198"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="notes_vary_and_connectors_join_live_notes" time="0.007"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="a_cluster_is_framed_where_its_notes_are_now" time="0.007"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="the_origin_is_clear_so_a_drag_there_pans" time="0.178"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="the_index_follows_moves_and_deletes" time="0.007"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="culling_returns_only_what_the_rect_touches" time="0.037"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="an_added_note_is_found_where_it_was_put" time="0.007"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="thousands_groups_digits" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="a_query_finds_what_overlaps_and_skips_the_rest" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="remove_takes_an_id_out_of_every_bucket" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="a_hit_picks_the_topmost_note_under_the_point" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="projection_round_trips_and_fits_the_frame" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="density_counts_every_note_once" time="0.008"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="the_map_world_grows_to_hold_a_far_view" time="0.008"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="zoom_prints_as_a_whole_percent" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="clip_keeps_short_text_and_ellipsizes_long" time="0.000"/>
+    <testcase classname="tests/infinite_canvas_model.test.tsx" name="a_mouse_wheel_pans_unless_a_zoom_key_is_held" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/items.test.tsx" tests="5" failures="0" errors="0" skipped="0" time="0.540">
+    <testcase classname="tests/items.test.tsx" name="a_row_opens_its_item_and_back_returns_to_the_list" time="0.356"/>
+    <testcase classname="tests/items.test.tsx" name="on_a_wide_window_the_list_presents_the_item_itself" time="0.069"/>
+    <testcase classname="tests/items.test.tsx" name="a_failed_load_shows_the_error_and_retry_loads_the_list" time="0.062"/>
+    <testcase classname="tests/items.test.tsx" name="an_empty_answer_shows_the_empty_state" time="0.013"/>
+    <testcase classname="tests/items.test.tsx" name="a_link_to_an_item_that_does_not_exist_says_so" time="0.040"/>
+  </testsuite>
+  <testsuite name="tests/lists.test.tsx" tests="10" failures="1" errors="0" skipped="0" time="5.429">
+    <testcase classname="tests/lists.test.tsx" name="chat_pages_stay_contiguous_with_the_window" time="0.000"/>
+    <testcase classname="tests/lists.test.tsx" name="sorting_a_column_orders_the_rows" time="0.078"/>
+    <testcase classname="tests/lists.test.tsx" name="the_grid_header_counts_cards_from_one_and_a_star_says_it_is_on" time="0.026"/>
+    <testcase classname="tests/lists.test.tsx" name="a_scroll_past_the_screen_keeps_the_stars_with_their_cards" time="0.132"/>
+    <testcase classname="tests/lists.test.tsx" name="the_start_loader_brings_new_messages_without_jumping" time="0.086"/>
+    <testcase classname="tests/lists.test.tsx" name="a_sent_message_brings_the_unloaded_newer_ones_with_it" time="0.023"/>
+    <testcase classname="tests/lists.test.tsx" name="loading_older_messages_appends_at_the_top" time="5.048">
+      <failure message="`text:msg 226` showing never happened in 5000 ms; on screen: [&quot;Lists&quot;, &quot;Tables, a tree, a calendar, a chat and a carousel.&quot;, &quot;Orders&quot;, &quot;Quotes&quot;, &quot;Tree&quot;, &quot;Calendar&quot;, &quot;Grid&quot;, &quot;Chat&quot;, &quot;Carousel&quot;, &quot;Pages&quot;, &quot;Chat&quot;, &quot;Inverted, opened mid-history; the ends load and stay put&quot;, &quot;Receive&quot;, &quot;Latest&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 241&quot;, &quot;Crash rate?&quot;, &quot;msg 242&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 243&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 244&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 245&quot;, &quot;Did the build go out?&quot;, &quot;msg 246&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 247&quot;, &quot;Crash rate?&quot;, &quot;msg 248&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 249&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 250&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 251&quot;, &quot;Did the build go out?&quot;, &quot;msg 252&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 253&quot;, &quot;Crash rate?&quot;, &quot;msg 254&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 255&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 256&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 257&quot;, &quot;Did the build go out?&quot;, &quot;msg 258&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 259&quot;, &quot;Crash rate?&quot;, &quot;msg 260&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 261&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 262&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 263&quot;, &quot;Did the build go out?&quot;, &quot;msg 264&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 265&quot;, &quot;Crash rate?&quot;, &quot;msg 266&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 267&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 268&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 269&quot;, &quot;Did the build go out?&quot;, &quot;msg 270&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 271&quot;, &quot;Send&quot;]">`text:msg 226` showing never happened in 5000 ms; on screen: [&quot;Lists&quot;, &quot;Tables, a tree, a calendar, a chat and a carousel.&quot;, &quot;Orders&quot;, &quot;Quotes&quot;, &quot;Tree&quot;, &quot;Calendar&quot;, &quot;Grid&quot;, &quot;Chat&quot;, &quot;Carousel&quot;, &quot;Pages&quot;, &quot;Chat&quot;, &quot;Inverted, opened mid-history; the ends load and stay put&quot;, &quot;Receive&quot;, &quot;Latest&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 241&quot;, &quot;Crash rate?&quot;, &quot;msg 242&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 243&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 244&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 245&quot;, &quot;Did the build go out?&quot;, &quot;msg 246&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 247&quot;, &quot;Crash rate?&quot;, &quot;msg 248&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 249&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 250&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 251&quot;, &quot;Did the build go out?&quot;, &quot;msg 252&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 253&quot;, &quot;Crash rate?&quot;, &quot;msg 254&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 255&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 256&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 257&quot;, &quot;Did the build go out?&quot;, &quot;msg 258&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 259&quot;, &quot;Crash rate?&quot;, &quot;msg 260&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 261&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 262&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 263&quot;, &quot;Did the build go out?&quot;, &quot;msg 264&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 265&quot;, &quot;Crash rate?&quot;, &quot;msg 266&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 267&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 268&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 269&quot;, &quot;Did the build go out?&quot;, &quot;msg 270&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 271&quot;, &quot;Send&quot;]&#10;on screen: &quot;Lists&quot;, &quot;Tables, a tree, a calendar, a chat and a carousel.&quot;, &quot;Orders&quot;, &quot;Quotes&quot;, &quot;Tree&quot;, &quot;Calendar&quot;, &quot;Grid&quot;, &quot;Chat&quot;, &quot;Carousel&quot;, &quot;Pages&quot;, &quot;Chat&quot;, &quot;Inverted, opened mid-history; the ends load and stay put&quot;, &quot;Receive&quot;, &quot;Latest&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 241&quot;, &quot;Crash rate?&quot;, &quot;msg 242&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 243&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 244&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 245&quot;, &quot;Did the build go out?&quot;, &quot;msg 246&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 247&quot;, &quot;Crash rate?&quot;, &quot;msg 248&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 249&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 250&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 251&quot;, &quot;Did the build go out?&quot;, &quot;msg 252&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 253&quot;, &quot;Crash rate?&quot;, &quot;msg 254&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 255&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 256&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 257&quot;, &quot;Did the build go out?&quot;, &quot;msg 258&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 259&quot;, &quot;Crash rate?&quot;, &quot;msg 260&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 261&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 262&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 263&quot;, &quot;Did the build go out?&quot;, &quot;msg 264&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 265&quot;, &quot;Crash rate?&quot;, &quot;msg 266&quot;, &quot;Flat at 0.02 %&quot;, &quot;msg 267&quot;, &quot;The list scrolls so much smoother now&quot;, &quot;msg 268&quot;, &quot;Recycling plus native layout, no JS per frame&quot;, &quot;msg 269&quot;, &quot;Did the build go out?&quot;, &quot;msg 270&quot;, &quot;Yes, 2.4 is live on both stores&quot;, &quot;msg 271&quot;, &quot;Send&quot;</failure>
+    </testcase>
+    <testcase classname="tests/lists.test.tsx" name="picking_a_day_selects_it_and_weekends_refuse" time="0.014"/>
+    <testcase classname="tests/lists.test.tsx" name="choosing_a_page_shows_its_rows" time="0.012"/>
+    <testcase classname="tests/lists.test.tsx" name="a_switcher_chip_opens_its_view_by_test_id" time="0.012"/>
+  </testsuite>
+  <testsuite name="tests/motion.test.tsx" tests="18" failures="0" errors="0" skipped="0" time="0.350">
+    <testcase classname="tests/motion.test.tsx" name="the_page_shows_every_section" time="0.058"/>
+    <testcase classname="tests/motion.test.tsx" name="a_spring_settles_at_its_target_and_stays" time="0.074"/>
+    <testcase classname="tests/motion.test.tsx" name="a_tween_reports_the_same_settled_position" time="0.014"/>
+    <testcase classname="tests/motion.test.tsx" name="a_swipe_recovers_and_a_fling_dismisses_the_row" time="0.018"/>
+    <testcase classname="tests/motion.test.tsx" name="restoring_brings_the_dismissed_rows_back" time="0.013"/>
+    <testcase classname="tests/motion.test.tsx" name="a_drop_moves_the_item_in_the_data" time="0.019"/>
+    <testcase classname="tests/motion.test.tsx" name="the_layout_section_records_its_new_order" time="0.012"/>
+    <testcase classname="tests/motion.test.tsx" name="a_route_flip_leaves_after_the_exit_and_enters" time="0.017"/>
+    <testcase classname="tests/motion.test.tsx" name="the_transform_readout_follows_the_drag_and_resets" time="0.014"/>
+    <testcase classname="tests/motion.test.tsx" name="the_header_demo_scrolls_to_rest_and_back" time="0.013"/>
+    <testcase classname="tests/motion.test.tsx" name="pan_activation_hands_the_scrubber_the_horizontal_drag" time="0.015"/>
+    <testcase classname="tests/motion.test.tsx" name="the_shared_card_swaps_its_two_ends" time="0.018"/>
+    <testcase classname="tests/motion.test.tsx" name="a_composite_stagger_runs_to_its_end" time="0.021"/>
+    <testcase classname="tests/motion.test.tsx" name="calm_motion_makes_the_composites_instant" time="0.017"/>
+    <testcase classname="tests/motion.test.tsx" name="reduced_motion_swaps_the_springs_for_instant_states" time="0.013"/>
+    <testcase classname="tests/motion.test.tsx" name="the_calm_preference_swaps_the_springs_without_the_system_setting" time="0.013"/>
+    <testcase classname="tests/motion.test.tsx" name="a_cancelled_pan_recovers_whatever_its_fling" time="0.000"/>
+    <testcase classname="tests/motion.test.tsx" name="a_cancelled_drag_moves_no_row" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/multiuser.test.tsx" tests="20" failures="0" errors="0" skipped="0" time="1.816">
+    <testcase classname="tests/multiuser.test.tsx" name="the_page_opens_with_the_seeded_board_and_everyone_present" time="0.067"/>
+    <testcase classname="tests/multiuser.test.tsx" name="a_note_tap_adds_a_note_and_undo_takes_it_back" time="0.019"/>
+    <testcase classname="tests/multiuser.test.tsx" name="the_move_tool_moves_by_world_units_and_undo_moves_back" time="0.039"/>
+    <testcase classname="tests/multiuser.test.tsx" name="the_inspector_edits_text_color_and_deletes" time="0.027"/>
+    <testcase classname="tests/multiuser.test.tsx" name="the_pen_and_connector_make_ops_and_delete_leaves_a_tombstone" time="0.053"/>
+    <testcase classname="tests/multiuser.test.tsx" name="the_demo_peers_draw_on_the_clock_and_their_ops_reach_the_log" time="0.180"/>
+    <testcase classname="tests/multiuser.test.tsx" name="latency_delays_the_peers_copies_until_it_passes" time="0.052"/>
+    <testcase classname="tests/multiuser.test.tsx" name="offline_edits_queue_and_merge_on_reconnect" time="0.094"/>
+    <testcase classname="tests/multiuser.test.tsx" name="packet_loss_is_resent_and_the_replicas_still_converge" time="0.150"/>
+    <testcase classname="tests/multiuser.test.tsx" name="the_conflict_demo_resolves_the_same_way_everywhere" time="0.025"/>
+    <testcase classname="tests/multiuser.test.tsx" name="following_a_peer_moves_the_view_and_a_drag_stops_it" time="0.068"/>
+    <testcase classname="tests/multiuser.test.tsx" name="the_page_works_at_phone_width" time="0.016"/>
+    <testcase classname="tests/multiuser.test.tsx" name="two_instances_in_one_room_see_each_others_edits_and_cursors" time="0.075"/>
+    <testcase classname="tests/multiuser.test.tsx" name="a_late_joiner_catches_up_from_the_room_log" time="0.061"/>
+    <testcase classname="tests/multiuser.test.tsx" name="an_outage_queues_edits_backs_off_and_replays_them" time="0.095"/>
+    <testcase classname="tests/multiuser.test.tsx" name="a_host_missing_from_the_capabilities_is_refused" time="0.029"/>
+    <testcase classname="tests/multiuser.test.tsx" name="work_offline_closes_the_live_socket_until_it_is_off" time="0.083"/>
+    <testcase classname="tests/multiuser.test.tsx" name="a_silent_server_is_dropped_and_a_stuck_join_times_out" time="0.354"/>
+    <testcase classname="tests/multiuser.test.tsx" name="undo_leaves_a_newer_remote_edit_alone" time="0.093"/>
+    <testcase classname="tests/multiuser.test.tsx" name="the_demo_peers_edits_stay_on_this_board" time="0.237"/>
+  </testsuite>
+  <testsuite name="tests/multiuser_model.test.tsx" tests="9" failures="0" errors="0" skipped="0" time="0.113">
+    <testcase classname="tests/multiuser_model.test.tsx" name="random_delivery_orders_converge_on_every_replica" time="0.113"/>
+    <testcase classname="tests/multiuser_model.test.tsx" name="concurrent_writes_resolve_by_clock_then_peer" time="0.000"/>
+    <testcase classname="tests/multiuser_model.test.tsx" name="edits_to_different_fields_both_survive" time="0.000"/>
+    <testcase classname="tests/multiuser_model.test.tsx" name="a_tombstone_hides_the_object_and_a_stale_edit_does_not_revive_it" time="0.000"/>
+    <testcase classname="tests/multiuser_model.test.tsx" name="a_write_before_its_create_still_lands" time="0.000"/>
+    <testcase classname="tests/multiuser_model.test.tsx" name="the_inverse_undoes_a_local_op" time="0.000"/>
+    <testcase classname="tests/multiuser_model.test.tsx" name="a_connector_needs_both_ends" time="0.000"/>
+    <testcase classname="tests/multiuser_model.test.tsx" name="a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting" time="0.000"/>
+    <testcase classname="tests/multiuser_model.test.tsx" name="the_kept_digest_follows_every_merge" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/multiuser_units.test.tsx" tests="12" failures="0" errors="0" skipped="0" time="0.011">
+    <testcase classname="tests/multiuser_units.test.tsx" name="a_packet_arrives_after_the_latency" time="0.000"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="offline_queues_and_reconnect_replays" time="0.000"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="dropped_ops_are_resent_until_they_arrive" time="0.000"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="the_peers_edit_and_every_replica_converges_once_quiet" time="0.007"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="drops_and_an_offline_spell_still_converge" time="0.003"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="an_op_survives_the_wire_unchanged" time="0.000"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="the_envelope_matches_the_server" time="0.000"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="a_bad_op_in_the_log_is_skipped_not_fatal" time="0.000"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="a_pen_stroke_is_stored_relative_to_its_box" time="0.000"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="a_tap_makes_the_default_size_around_the_point_and_a_drag_its_box" time="0.000"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="the_hit_test_takes_the_topmost_and_skips_an_ellipse_corner" time="0.000"/>
+    <testcase classname="tests/multiuser_units.test.tsx" name="the_backoff_doubles_up_to_its_cap" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/music.test.tsx" tests="35" failures="0" errors="0" skipped="0" time="30.508">
+    <testcase classname="tests/music.test.tsx" name="an_album_opens_and_a_track_plays_in_the_bar" time="0.160"/>
+    <testcase classname="tests/music.test.tsx" name="time_moves_on_the_clock_and_a_track_end_plays_the_next" time="12.959"/>
+    <testcase classname="tests/music.test.tsx" name="pause_holds_the_position" time="0.549"/>
+    <testcase classname="tests/music.test.tsx" name="repeat_one_replays_the_track_and_next_skips_it" time="13.090"/>
+    <testcase classname="tests/music.test.tsx" name="the_queue_plays_before_the_album_continues" time="0.223"/>
+    <testcase classname="tests/music.test.tsx" name="a_dragged_playlist_row_lands_in_its_new_place" time="0.012"/>
+    <testcase classname="tests/music.test.tsx" name="playlist_rows_are_added_removed_and_played" time="0.128"/>
+    <testcase classname="tests/music.test.tsx" name="shuffle_repeat_and_like_toggle_their_state" time="0.437"/>
+    <testcase classname="tests/music.test.tsx" name="the_seek_and_volume_sliders_drive_the_engine" time="0.187"/>
+    <testcase classname="tests/music.test.tsx" name="a_phone_width_keeps_the_bar_and_leaves_volume_to_the_device" time="0.122"/>
+    <testcase classname="tests/music.test.tsx" name="a_track_plays_its_albums_loop_through_the_speaker" time="0.115"/>
+    <testcase classname="tests/music.test.tsx" name="the_bar_follows_where_the_speaker_is" time="2.488"/>
+    <testcase classname="tests/music.test.tsx" name="one_album_failing_leaves_the_next_audible" time="0.017"/>
+    <testcase classname="tests/music.test.tsx" name="without_sound_the_clock_still_plays_the_album" time="0.020"/>
+    <testcase classname="tests/music.test.tsx" name="the_catalog_is_stable_and_ids_are_unique" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="durations_are_in_range" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="times_format_as_minutes_and_seconds" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="an_entry_moves_and_clamps_at_the_ends" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="a_track_end_advances_to_the_next_in_order" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="the_last_track_ends_the_context_with_repeat_off" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="play_after_the_end_takes_the_queue_then_starts_over" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="repeat_all_wraps_and_repeat_one_replays" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="the_queue_plays_before_the_context_resumes" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="shuffle_keeps_the_current_track_and_covers_every_track" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="shuffle_is_deterministic" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="previous_restarts_late_and_steps_back_early" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="pause_holds_time_and_seek_clamps" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="jumps_count_cues_and_time_and_corrections_do_not" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="play_with_nothing_current_starts_the_queue" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="tracks_play_their_album_at_their_own_rate" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="a_track_position_maps_onto_its_loop_at_its_rate" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="drift_takes_the_short_way_round_the_loop" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="a_cover_is_stable_per_id" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="the_library_gets_varied_covers" time="0.000"/>
+    <testcase classname="tests/music.test.tsx" name="the_grid_fits_columns_to_the_width" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/native_vs_app.test.tsx" tests="3" failures="0" errors="0" skipped="0" time="0.075">
+    <testcase classname="tests/native_vs_app.test.tsx" name="every_comparison_shows_both_sides" time="0.046"/>
+    <testcase classname="tests/native_vs_app.test.tsx" name="both_sides_share_one_value" time="0.017"/>
+    <testcase classname="tests/native_vs_app.test.tsx" name="the_pickers_start_on_the_engines_today" time="0.013"/>
+  </testsuite>
+  <testsuite name="tests/overlays.test.tsx" tests="17" failures="0" errors="0" skipped="0" time="0.607">
+    <testcase classname="tests/overlays.test.tsx" name="the_dialog_closes_on_escape_and_returns_focus" time="0.054"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_dialog_keeps_escape_out_when_the_prop_says_so" time="0.021"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_dialog_closes_on_a_scrim_press" time="0.020"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_alert_dialog_deletes_the_draft_from_the_flow" time="0.127"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_action_sheet_reports_the_cancel_answer" time="0.127"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_sheet_opens_as_a_side_panel_on_desktop_width" time="0.018"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_sheet_opens_as_a_bottom_sheet_on_phone_width" time="0.026"/>
+    <testcase classname="tests/overlays.test.tsx" name="an_invite_adds_the_address_once" time="0.024"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_popover_closes_on_a_press_outside" time="0.019"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_menu_selects_items_and_toggles_the_checkable_one" time="0.022"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_context_menu_opens_on_a_right_click" time="0.017"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_menu_opens_as_a_sheet_on_a_phone" time="0.019"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_hover_card_opens_on_a_hover" time="0.019"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_tooltip_opens_from_the_app_on_touch" time="0.019"/>
+    <testcase classname="tests/overlays.test.tsx" name="toasts_queue_in_order_and_dismiss_on_the_clock" time="0.039"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_dock_drag_lands_in_the_layout_data" time="0.019"/>
+    <testcase classname="tests/overlays.test.tsx" name="the_resizable_panel_steps_from_the_keyboard_path" time="0.018"/>
+  </testsuite>
+  <testsuite name="tests/overlays_i18n.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="0.062">
+    <testcase classname="tests/overlays_i18n.test.tsx" name="the_pages_switch_to_chinese_and_back" time="0.062"/>
+  </testsuite>
+  <testsuite name="tests/platform.test.tsx" tests="7" failures="0" errors="0" skipped="0" time="0.431">
+    <testcase classname="tests/platform.test.tsx" name="locale_switch_re_renders_strings" time="0.040"/>
+    <testcase classname="tests/platform.test.tsx" name="clipboard_roundtrips_through_the_ui" time="0.008"/>
+    <testcase classname="tests/platform.test.tsx" name="device_page_renders_its_sections" time="0.035"/>
+    <testcase classname="tests/platform.test.tsx" name="picker_shows_the_picked_file_name" time="0.110"/>
+    <testcase classname="tests/platform.test.tsx" name="speech_transcribes_a_heard_phrase" time="0.221"/>
+    <testcase classname="tests/platform.test.tsx" name="notifications_report_a_platform_that_shows_none" time="0.009"/>
+    <testcase classname="tests/platform.test.tsx" name="keyboard_height_updates_the_page" time="0.007"/>
+  </testsuite>
+  <testsuite name="tests/query_lab.test.tsx" tests="18" failures="0" errors="0" skipped="0" time="1.014">
+    <testcase classname="tests/query_lab.test.tsx" name="a_fresh_cache_serves_a_remount_and_a_stale_one_loads_again" time="0.102"/>
+    <testcase classname="tests/query_lab.test.tsx" name="data_turns_stale_after_its_stale_time" time="0.046"/>
+    <testcase classname="tests/query_lab.test.tsx" name="a_retry_recovers_after_n_failures" time="0.052"/>
+    <testcase classname="tests/query_lab.test.tsx" name="a_retry_gives_up_after_its_last_attempt" time="0.057"/>
+    <testcase classname="tests/query_lab.test.tsx" name="polling_refetches_on_its_interval_until_turned_off" time="0.062"/>
+    <testcase classname="tests/query_lab.test.tsx" name="the_dependent_query_waits_for_its_user" time="0.041"/>
+    <testcase classname="tests/query_lab.test.tsx" name="pagination_keeps_the_previous_page_while_the_next_loads" time="0.042"/>
+    <testcase classname="tests/query_lab.test.tsx" name="the_infinite_query_loads_more_until_the_end" time="0.056"/>
+    <testcase classname="tests/query_lab.test.tsx" name="an_optimistic_add_rolls_back_when_the_server_refuses" time="0.057"/>
+    <testcase classname="tests/query_lab.test.tsx" name="an_optimistic_add_is_kept_when_the_server_accepts" time="0.057"/>
+    <testcase classname="tests/query_lab.test.tsx" name="invalidation_refetches_the_shown_details" time="0.048"/>
+    <testcase classname="tests/query_lab.test.tsx" name="a_hover_prefetches_so_the_press_shows_at_once" time="0.048"/>
+    <testcase classname="tests/query_lab.test.tsx" name="cancel_drops_a_running_load" time="0.044"/>
+    <testcase classname="tests/query_lab.test.tsx" name="the_inspector_lists_keys_and_removes_one" time="0.045"/>
+    <testcase classname="tests/query_lab.test.tsx" name="the_devtools_count_filter_and_sort_the_registry" time="0.069"/>
+    <testcase classname="tests/query_lab.test.tsx" name="the_devtools_list_mutations_and_the_bulk_actions_clear_them" time="0.082"/>
+    <testcase classname="tests/query_lab.test.tsx" name="the_http_card_fetches_through_the_seam_and_shows_failures" time="0.050"/>
+    <testcase classname="tests/query_lab.test.tsx" name="a_remounted_mutation_card_leaves_one_idle_row" time="0.054"/>
+  </testsuite>
+  <testsuite name="tests/query_lab_units.test.tsx" tests="9" failures="0" errors="0" skipped="0" time="0.000">
+    <testcase classname="tests/query_lab_units.test.tsx" name="pages_number_their_items_in_order" time="0.000"/>
+    <testcase classname="tests/query_lab_units.test.tsx" name="the_price_walk_is_deterministic_and_near_100" time="0.000"/>
+    <testcase classname="tests/query_lab_units.test.tsx" name="each_user_has_their_own_projects" time="0.000"/>
+    <testcase classname="tests/query_lab_units.test.tsx" name="the_registry_sorts_by_each_column" time="0.000"/>
+    <testcase classname="tests/query_lab_units.test.tsx" name="the_filter_keeps_one_status_and_loading_covers_both" time="0.000"/>
+    <testcase classname="tests/query_lab_units.test.tsx" name="the_summary_counts_the_prefix_only" time="0.000"/>
+    <testcase classname="tests/query_lab_units.test.tsx" name="ages_read_in_whole_seconds" time="0.000"/>
+    <testcase classname="tests/query_lab_units.test.tsx" name="lab_keys_share_one_prefix" time="0.000"/>
+    <testcase classname="tests/query_lab_units.test.tsx" name="a_preview_pretty_prints_json_and_cuts_long_bodies" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/remote_screen.test.tsx" tests="3" failures="0" errors="0" skipped="0" time="0.047">
+    <testcase classname="tests/remote_screen.test.tsx" name="the_status_page_reports_the_delivery_and_its_revocation_flips" time="0.041"/>
+    <testcase classname="tests/remote_screen.test.tsx" name="a_missing_delivery_record_says_not_built" time="0.005"/>
+    <testcase classname="tests/remote_screen.test.tsx" name="shortens_long_hashes_and_keeps_short_ones" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/settings.test.tsx" tests="11" failures="0" errors="0" skipped="0" time="1.023">
+    <testcase classname="tests/settings.test.tsx" name="the_name_saves_and_the_language_switches" time="0.343"/>
+    <testcase classname="tests/settings.test.tsx" name="the_appearance_survives_a_relaunch" time="0.082"/>
+    <testcase classname="tests/settings.test.tsx" name="a_palette_is_picked_saved_and_restored" time="0.085"/>
+    <testcase classname="tests/settings.test.tsx" name="the_nex_palette_is_picked_and_becomes_the_ground" time="0.046"/>
+    <testcase classname="tests/settings.test.tsx" name="the_interface_style_is_chosen_saved_and_restored" time="0.079"/>
+    <testcase classname="tests/settings.test.tsx" name="the_interface_style_undoes_and_redoes" time="0.047"/>
+    <testcase classname="tests/settings.test.tsx" name="telemetry_consent_starts_off_and_saves_each_choice" time="0.043"/>
+    <testcase classname="tests/settings.test.tsx" name="the_old_telemetry_switch_migrates_to_local" time="0.038"/>
+    <testcase classname="tests/settings.test.tsx" name="appearance_and_palette_changes_undo_and_redo" time="0.065"/>
+    <testcase classname="tests/settings.test.tsx" name="the_updates_card_walks_every_phase" time="0.120"/>
+    <testcase classname="tests/settings.test.tsx" name="a_configured_feed_is_checked_at_launch_once_a_day" time="0.075"/>
+  </testsuite>
+  <testsuite name="tests/settings_appearance.test.tsx" tests="5" failures="0" errors="0" skipped="0" time="0.561">
+    <testcase classname="tests/settings_appearance.test.tsx" name="the_color_scheme_is_chosen_saved_and_restored" time="0.350"/>
+    <testcase classname="tests/settings_appearance.test.tsx" name="the_tint_pane_and_animation_choices_are_saved" time="0.054"/>
+    <testcase classname="tests/settings_appearance.test.tsx" name="the_sidebar_side_is_chosen_and_saved" time="0.044"/>
+    <testcase classname="tests/settings_appearance.test.tsx" name="a_theme_is_chosen_for_each_mode" time="0.058"/>
+    <testcase classname="tests/settings_appearance.test.tsx" name="manage_themes_opens_the_themes_screen" time="0.056"/>
+  </testsuite>
+  <testsuite name="tests/settings_themes.test.tsx" tests="7" failures="0" errors="0" skipped="0" time="0.998">
+    <testcase classname="tests/settings_themes.test.tsx" name="the_themes_screen_lists_each_mode_and_marks_the_active_theme" time="0.310"/>
+    <testcase classname="tests/settings_themes.test.tsx" name="a_built_in_theme_is_chosen_for_its_mode" time="0.063"/>
+    <testcase classname="tests/settings_themes.test.tsx" name="a_hovered_theme_previews_and_the_preview_ends_when_the_mouse_leaves" time="0.069"/>
+    <testcase classname="tests/settings_themes.test.tsx" name="a_new_light_theme_is_named_saved_and_listed" time="0.082"/>
+    <testcase classname="tests/settings_themes.test.tsx" name="a_built_in_theme_is_duplicated_and_saved" time="0.089"/>
+    <testcase classname="tests/settings_themes.test.tsx" name="an_imported_theme_is_added_to_the_themes" time="0.176"/>
+    <testcase classname="tests/settings_themes.test.tsx" name="a_custom_theme_is_deleted_after_confirming" time="0.210"/>
+  </testsuite>
+  <testsuite name="tests/shaders.test.tsx" tests="12" failures="0" errors="0" skipped="0" time="1.140">
+    <testcase classname="tests/shaders.test.tsx" name="every_demo_compiles_and_shows_its_stage" time="0.314"/>
+    <testcase classname="tests/shaders.test.tsx" name="the_clock_runs_pauses_and_restarts" time="0.056"/>
+    <testcase classname="tests/shaders.test.tsx" name="speed_scales_the_clock" time="0.051"/>
+    <testcase classname="tests/shaders.test.tsx" name="a_slider_drag_changes_a_parameter" time="0.053"/>
+    <testcase classname="tests/shaders.test.tsx" name="the_fractal_zooms_pans_and_switches_to_julia" time="0.056"/>
+    <testcase classname="tests/shaders.test.tsx" name="the_ripple_follows_the_touch" time="0.052"/>
+    <testcase classname="tests/shaders.test.tsx" name="the_model_viewer_counts_each_models_triangles" time="0.052"/>
+    <testcase classname="tests/shaders.test.tsx" name="dragging_orbits_the_camera" time="0.051"/>
+    <testcase classname="tests/shaders.test.tsx" name="wireframe_draws_every_face_and_auto_rotate_turns" time="0.058"/>
+    <testcase classname="tests/shaders.test.tsx" name="the_distance_slider_moves_the_camera" time="0.050"/>
+    <testcase classname="tests/shaders.test.tsx" name="an_opened_obj_shows_its_figures_and_a_bad_one_its_error" time="0.272"/>
+    <testcase classname="tests/shaders.test.tsx" name="the_frame_rate_follows_the_redraws" time="0.076"/>
+  </testsuite>
+  <testsuite name="tests/shaders_model.test.tsx" tests="12" failures="0" errors="0" skipped="0" time="0.004">
+    <testcase classname="tests/shaders_model.test.tsx" name="every_demo_compiles_with_the_shared_uniforms" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="the_extent_spans_every_axis" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="quads_fan_into_triangles" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="slashed_and_negative_indexes_resolve" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="bad_input_names_its_line" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="every_built_in_model_winds_outward" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="a_cube_seen_from_a_corner_shows_three_sides" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="head_on_a_cube_shows_one_side_centered" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="faces_are_sorted_far_to_near" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="moving_closer_draws_the_model_larger" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="faces_toward_the_light_are_brighter" time="0.000"/>
+    <testcase classname="tests/shaders_model.test.tsx" name="a_broken_body_is_reported" time="0.002"/>
+  </testsuite>
+  <testsuite name="tests/shell.test.tsx" tests="21" failures="0" errors="0" skipped="0" time="1.119">
+    <testcase classname="tests/shell.test.tsx" name="deep_links_parse_into_routes" time="0.000"/>
+    <testcase classname="tests/shell.test.tsx" name="the_back_order_is_overlays_pages_then_the_exit_ask" time="0.000"/>
+    <testcase classname="tests/shell.test.tsx" name="the_lifecycle_machine_follows_the_engine_events" time="0.000"/>
+    <testcase classname="tests/shell.test.tsx" name="undo_history_is_bounded" time="0.000"/>
+    <testcase classname="tests/shell.test.tsx" name="the_sidebar_key_parses_on_every_os" time="0.000"/>
+    <testcase classname="tests/shell.test.tsx" name="a_later_launch_carries_its_link_among_other_arguments" time="0.000"/>
+    <testcase classname="tests/shell.test.tsx" name="the_initial_is_the_first_letter_upper_case" time="0.000"/>
+    <testcase classname="tests/shell.test.tsx" name="only_windows_and_linux_take_the_tray_from_here" time="0.000"/>
+    <testcase classname="tests/shell.test.tsx" name="the_numbered_pages_are_the_first_nine" time="0.000"/>
+    <testcase classname="tests/shell.test.tsx" name="back_pops_a_page_then_asks_to_exit" time="0.304"/>
+    <testcase classname="tests/shell.test.tsx" name="the_palette_opens_and_navigates" time="0.039"/>
+    <testcase classname="tests/shell.test.tsx" name="the_desktop_width_takes_the_sidebar" time="0.084"/>
+    <testcase classname="tests/shell.test.tsx" name="the_sidebar_collapses_and_comes_back" time="0.054"/>
+    <testcase classname="tests/shell.test.tsx" name="the_lifecycle_watch_follows_the_environment" time="0.040"/>
+    <testcase classname="tests/shell.test.tsx" name="a_link_of_the_claimed_scheme_opens_its_page" time="0.036"/>
+    <testcase classname="tests/shell.test.tsx" name="desktop_commands_are_offered_where_they_work" time="0.047"/>
+    <testcase classname="tests/shell.test.tsx" name="mod_and_a_digit_open_the_first_sidebar_pages" time="0.053"/>
+    <testcase classname="tests/shell.test.tsx" name="the_tenth_page_has_no_shortcut" time="0.040"/>
+    <testcase classname="tests/shell.test.tsx" name="the_application_menu_has_edit_language_theme_tools_and_diagnostics" time="0.056"/>
+    <testcase classname="tests/shell.test.tsx" name="the_account_menu_signs_in_and_out" time="0.337"/>
+    <testcase classname="tests/shell.test.tsx" name="a_panicking_page_shows_the_boundary_and_tries_again" time="0.029"/>
+  </testsuite>
+  <testsuite name="tests/shell_glass.test.tsx" tests="7" failures="0" errors="0" skipped="0" time="0.898">
+    <testcase classname="tests/shell_glass.test.tsx" name="classic_keeps_the_window_opaque" time="0.342"/>
+    <testcase classname="tests/shell_glass.test.tsx" name="macos_opens_transparent_and_from_26_takes_liquid_glass" time="0.071"/>
+    <testcase classname="tests/shell_glass.test.tsx" name="macos_before_26_blurs_what_is_behind_the_window" time="0.066"/>
+    <testcase classname="tests/shell_glass.test.tsx" name="windows_glass_is_acrylic_under_a_wash_that_follows_the_setting" time="0.064"/>
+    <testcase classname="tests/shell_glass.test.tsx" name="glass_frosts_the_palette_in_app_on_android_and_web" time="0.145"/>
+    <testcase classname="tests/shell_glass.test.tsx" name="the_stored_style_beats_the_system_default" time="0.085"/>
+    <testcase classname="tests/shell_glass.test.tsx" name="high_contrast_forces_classic_and_linux_offers_no_glass" time="0.124"/>
+  </testsuite>
+  <testsuite name="tests/shell_layout.test.tsx" tests="10" failures="0" errors="0" skipped="0" time="1.118">
+    <testcase classname="tests/shell_layout.test.tsx" name="the_comfortable_pane_is_inset_by_default" time="0.295"/>
+    <testcase classname="tests/shell_layout.test.tsx" name="the_compact_pane_is_edge_to_edge" time="0.063"/>
+    <testcase classname="tests/shell_layout.test.tsx" name="the_sidebar_is_on_the_left_by_default" time="0.044"/>
+    <testcase classname="tests/shell_layout.test.tsx" name="the_sidebar_moves_to_the_right_and_the_pane_follows" time="0.071"/>
+    <testcase classname="tests/shell_layout.test.tsx" name="the_sidebar_on_the_right_keeps_a_compact_pane_edge_to_edge" time="0.074"/>
+    <testcase classname="tests/shell_layout.test.tsx" name="the_motion_off_collapses_the_sidebar_without_an_animation" time="0.314"/>
+    <testcase classname="tests/shell_layout.test.tsx" name="the_natural_motion_animates_the_collapse_over_its_duration" time="0.065"/>
+    <testcase classname="tests/shell_layout.test.tsx" name="the_snappy_motion_animates_the_collapse_sooner" time="0.065"/>
+    <testcase classname="tests/shell_layout.test.tsx" name="the_tint_switch_reaches_the_shell_root" time="0.070"/>
+    <testcase classname="tests/shell_layout.test.tsx" name="the_sidebar_lists_the_pages_under_their_sections" time="0.058"/>
+  </testsuite>
+  <testsuite name="tests/shell_showcase.test.tsx" tests="3" failures="0" errors="0" skipped="0" time="0.762">
+    <testcase classname="tests/shell_showcase.test.tsx" name="the_status_bar_follows_tasks_inbox_network_errors_and_the_session" time="0.361"/>
+    <testcase classname="tests/shell_showcase.test.tsx" name="the_palette_lists_and_runs_the_shell_commands" time="0.346"/>
+    <testcase classname="tests/shell_showcase.test.tsx" name="leaving_a_page_that_replaced_the_menu_brings_the_shell_menu_back" time="0.055"/>
+  </testsuite>
+  <testsuite name="tests/sign_in.test.tsx" tests="7" failures="0" errors="0" skipped="0" time="0.889">
+    <testcase classname="tests/sign_in.test.tsx" name="a_bad_email_shows_its_field_error_and_signs_no_one_in" time="0.311"/>
+    <testcase classname="tests/sign_in.test.tsx" name="a_new_account_signs_up_then_signs_in_and_a_wrong_password_is_refused" time="0.102"/>
+    <testcase classname="tests/sign_in.test.tsx" name="an_email_that_has_an_account_cannot_sign_up_again" time="0.064"/>
+    <testcase classname="tests/sign_in.test.tsx" name="an_unconfigured_provider_says_so_and_cannot_be_pressed" time="0.043"/>
+    <testcase classname="tests/sign_in.test.tsx" name="the_oidc_flow_signs_in_with_pkce_and_revokes_on_sign_out" time="0.155"/>
+    <testcase classname="tests/sign_in.test.tsx" name="a_callback_with_another_state_is_refused" time="0.147"/>
+    <testcase classname="tests/sign_in.test.tsx" name="settings_shows_the_provider_expiry_and_token_store_and_signs_out" time="0.068"/>
+  </testsuite>
+  <testsuite name="tests/smoke/app.test.tsx" tests="3" failures="0" errors="0" skipped="0" time="0.372">
+    <testcase classname="tests/smoke/app.test.tsx" name="the root mounts" time="0.297"/>
+    <testcase classname="tests/smoke/app.test.tsx" name="the shell navigates from Home" time="0.036"/>
+    <testcase classname="tests/smoke/app.test.tsx" name="back on Home asks before exiting, on Android" time="0.039"/>
+  </testsuite>
+  <testsuite name="tests/smoke/controls.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="0.389">
+    <testcase classname="tests/smoke/controls.test.tsx" name="forms switch and date picker, overlays sheet, light and dark" time="0.389"/>
+  </testsuite>
+  <testsuite name="tests/smoke/pages.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="1.354">
+    <testcase classname="tests/smoke/pages.test.tsx" name="every page opens from the shell" time="1.354"/>
+  </testsuite>
+  <testsuite name="tests/store/appearance.test.ts" tests="1" failures="0" errors="0" skipped="0" time="0.000">
+    <testcase classname="tests/store/appearance.test.ts" name="the_nex_palette_keeps_its_text_readable_on_its_fills" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/store/appearance_modes.test.ts" tests="6" failures="0" errors="0" skipped="0" time="0.319">
+    <testcase classname="tests/store/appearance_modes.test.ts" name="the_scheme_choice_drives_the_effective_mode" time="0.092"/>
+    <testcase classname="tests/store/appearance_modes.test.ts" name="a_preset_with_one_mode_is_listed_under_that_mode_only" time="0.045"/>
+    <testcase classname="tests/store/appearance_modes.test.ts" name="setting_a_theme_for_one_mode_leaves_the_other" time="0.046"/>
+    <testcase classname="tests/store/appearance_modes.test.ts" name="a_preview_applies_without_saving" time="0.046"/>
+    <testcase classname="tests/store/appearance_modes.test.ts" name="tint_pane_sidebar_and_motion_persist" time="0.046"/>
+    <testcase classname="tests/store/appearance_modes.test.ts" name="undo_restores_the_previous_scheme" time="0.046"/>
+  </testsuite>
+  <testsuite name="tests/store/config.test.ts" tests="10" failures="0" errors="0" skipped="0" time="0.534">
+    <testcase classname="tests/store/config.test.ts" name="config_migration_roundtrip" time="0.089"/>
+    <testcase classname="tests/store/config.test.ts" name="migrate_maps_schema_zero_fields" time="0.045"/>
+    <testcase classname="tests/store/config.test.ts" name="schema_one_telemetry_never_becomes_remote" time="0.044"/>
+    <testcase classname="tests/store/config.test.ts" name="a_partial_document_reads_real_defaults" time="0.044"/>
+    <testcase classname="tests/store/config.test.ts" name="a_newer_schema_is_refused" time="0.044"/>
+    <testcase classname="tests/store/config.test.ts" name="the_config_shapes_that_do_not_fit_are_refused" time="0.044"/>
+    <testcase classname="tests/store/config.test.ts" name="config_quarantine_and_lints" time="0.089"/>
+    <testcase classname="tests/store/config.test.ts" name="flags_unknown_keys_and_bad_values" time="0.044"/>
+    <testcase classname="tests/store/config.test.ts" name="flags_empty_and_oversized_names" time="0.044"/>
+    <testcase classname="tests/store/config.test.ts" name="a_write_goes_through_to_storage_and_the_bus" time="0.045"/>
+  </testsuite>
+  <testsuite name="tests/store/connectivity.test.ts" tests="2" failures="0" errors="0" skipped="0" time="0.226">
+    <testcase classname="tests/store/connectivity.test.ts" name="connectivity_follows_the_network_and_the_probe" time="0.180"/>
+    <testcase classname="tests/store/connectivity.test.ts" name="a_probe_result_does_not_survive_a_network_change" time="0.045"/>
+  </testsuite>
+  <testsuite name="tests/store/crash.test.ts" tests="2" failures="0" errors="0" skipped="0" time="0.456">
+    <testcase classname="tests/store/crash.test.ts" name="scrubs_the_home_directory" time="0.090"/>
+    <testcase classname="tests/store/crash.test.ts" name="crash_reports_across_launches" time="0.367"/>
+  </testsuite>
+  <testsuite name="tests/store/custom_themes.test.ts" tests="6" failures="0" errors="0" skipped="0" time="0.320">
+    <testcase classname="tests/store/custom_themes.test.ts" name="a_new_theme_is_saved_under_a_unique_name" time="0.091"/>
+    <testcase classname="tests/store/custom_themes.test.ts" name="a_custom_theme_can_be_chosen_for_its_mode" time="0.046"/>
+    <testcase classname="tests/store/custom_themes.test.ts" name="deleting_the_chosen_theme_falls_back_to_default" time="0.047"/>
+    <testcase classname="tests/store/custom_themes.test.ts" name="an_imported_terminal_theme_joins_the_list" time="0.046"/>
+    <testcase classname="tests/store/custom_themes.test.ts" name="a_bad_import_is_refused_with_its_error" time="0.045"/>
+    <testcase classname="tests/store/custom_themes.test.ts" name="saved_themes_load_at_launch" time="0.045"/>
+  </testsuite>
+  <testsuite name="tests/store/errors.test.ts" tests="3" failures="0" errors="0" skipped="0" time="0.180">
+    <testcase classname="tests/store/errors.test.ts" name="error_surface_shows_and_dismisses" time="0.090"/>
+    <testcase classname="tests/store/errors.test.ts" name="the_queue_keeps_five_and_drops_the_oldest" time="0.047"/>
+    <testcase classname="tests/store/errors.test.ts" name="the_chain_walks_every_cause_outermost_first" time="0.044"/>
+  </testsuite>
+  <testsuite name="tests/store/eventBus.test.ts" tests="4" failures="0" errors="0" skipped="0" time="0.224">
+    <testcase classname="tests/store/eventBus.test.ts" name="topics_are_stable_names" time="0.088"/>
+    <testcase classname="tests/store/eventBus.test.ts" name="event_bus_ordering" time="0.045"/>
+    <testcase classname="tests/store/eventBus.test.ts" name="a_subscription_hears_only_what_comes_after_it" time="0.046"/>
+    <testcase classname="tests/store/eventBus.test.ts" name="the_log_keeps_the_last_hundred_events" time="0.045"/>
+  </testsuite>
+  <testsuite name="tests/store/lifecycle.test.ts" tests="1" failures="0" errors="0" skipped="0" time="0.000">
+    <testcase classname="tests/store/lifecycle.test.ts" name="the_lifecycle_machine_follows_the_engine_events" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/store/logging.test.ts" tests="4" failures="0" errors="0" skipped="0" time="0.278">
+    <testcase classname="tests/store/logging.test.ts" name="log_tail_keeps_the_last_lines_and_their_levels" time="0.090"/>
+    <testcase classname="tests/store/logging.test.ts" name="the_ring_keeps_five_hundred_lines" time="0.100"/>
+    <testcase classname="tests/store/logging.test.ts" name="the_engine_log_line_is_parsed" time="0.044"/>
+    <testcase classname="tests/store/logging.test.ts" name="the_log_file_is_read_back_where_the_host_writes_one" time="0.045"/>
+  </testsuite>
+  <testsuite name="tests/store/nav.test.ts" tests="1" failures="0" errors="0" skipped="0" time="0.000">
+    <testcase classname="tests/store/nav.test.ts" name="deep_links_parse_into_routes" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/store/services.test.ts" tests="18" failures="0" errors="0" skipped="0" time="0.898">
+    <testcase classname="tests/store/services.test.ts" name="formats_utc_wall_time" time="0.087"/>
+    <testcase classname="tests/store/services.test.ts" name="counter_ids_increase" time="0.045"/>
+    <testcase classname="tests/store/services.test.ts" name="every_known_key_is_listed_once" time="0.045"/>
+    <testcase classname="tests/store/services.test.ts" name="the_manifest_is_read_as_declared" time="0.044"/>
+    <testcase classname="tests/store/services.test.ts" name="the_manifest_grants_the_window_the_desktop_app_opens" time="0.044"/>
+    <testcase classname="tests/store/services.test.ts" name="a_launch_check_is_due_once_a_day" time="0.045"/>
+    <testcase classname="tests/store/services.test.ts" name="only_running_steps_are_busy" time="0.044"/>
+    <testcase classname="tests/store/services.test.ts" name="each_support_starts_in_its_phase" time="0.044"/>
+    <testcase classname="tests/store/services.test.ts" name="the_starter_ships_with_no_feed" time="0.090"/>
+    <testcase classname="tests/store/services.test.ts" name="the_update_flow_runs_through_its_phases" time="0.048"/>
+    <testcase classname="tests/store/services.test.ts" name="a_failed_step_says_why_and_retries" time="0.047"/>
+    <testcase classname="tests/store/services.test.ts" name="the_newest_is_first_and_the_cap_drops_the_oldest" time="0.045"/>
+    <testcase classname="tests/store/services.test.ts" name="email_rules_match_what_forms_need" time="0.045"/>
+    <testcase classname="tests/store/services.test.ts" name="password_and_phone_have_floors" time="0.045"/>
+    <testcase classname="tests/store/services.test.ts" name="strength_scores_length_kinds" time="0.045"/>
+    <testcase classname="tests/store/services.test.ts" name="the_fake_api_counts_requests_and_fails_on_demand" time="0.045"/>
+    <testcase classname="tests/store/services.test.ts" name="the_memory_sinks_keep_their_bounds" time="0.045"/>
+    <testcase classname="tests/store/services.test.ts" name="the_microphone_recorder_starts_idle" time="0.046"/>
+  </testsuite>
+  <testsuite name="tests/store/session.test.ts" tests="16" failures="0" errors="0" skipped="0" time="0.923">
+    <testcase classname="tests/store/session.test.ts" name="a_session_survives_a_relaunch_until_sign_out" time="0.197"/>
+    <testcase classname="tests/store/session.test.ts" name="the_access_token_refreshes_before_it_ends" time="0.065"/>
+    <testcase classname="tests/store/session.test.ts" name="a_wrong_password_is_refused_without_a_session" time="0.062"/>
+    <testcase classname="tests/store/session.test.ts" name="sign_up_checks_the_password_and_takes_the_account" time="0.063"/>
+    <testcase classname="tests/store/session.test.ts" name="a_hash_checks_its_password_only" time="0.045"/>
+    <testcase classname="tests/store/session.test.ts" name="tokens_are_deterministic_signed_and_expire" time="0.045"/>
+    <testcase classname="tests/store/session.test.ts" name="debug_never_prints_a_token" time="0.046"/>
+    <testcase classname="tests/store/session.test.ts" name="refresh_is_due_inside_the_margin" time="0.044"/>
+    <testcase classname="tests/store/session.test.ts" name="the_store_round_trips_a_set" time="0.045"/>
+    <testcase classname="tests/store/session.test.ts" name="matches_the_rfc_7636_vectors" time="0.046"/>
+    <testcase classname="tests/store/session.test.ts" name="fresh_values_are_43_url_safe_characters_and_differ" time="0.045"/>
+    <testcase classname="tests/store/session.test.ts" name="a_callback_with_another_state_is_refused" time="0.045"/>
+    <testcase classname="tests/store/session.test.ts" name="token_responses_and_errors" time="0.044"/>
+    <testcase classname="tests/store/session.test.ts" name="discovery_must_name_its_issuer" time="0.044"/>
+    <testcase classname="tests/store/session.test.ts" name="users_from_oidc_github_and_id_tokens" time="0.045"/>
+    <testcase classname="tests/store/session.test.ts" name="nothing_is_configured_by_default_and_blanks_do_not_count" time="0.045"/>
+  </testsuite>
+  <testsuite name="tests/store/shell.test.ts" tests="6" failures="0" errors="0" skipped="0" time="0.451">
+    <testcase classname="tests/store/shell.test.ts" name="the_shell_state_toggles_and_counts" time="0.090"/>
+    <testcase classname="tests/store/shell.test.ts" name="the_rail_persists_through_the_config" time="0.091"/>
+    <testcase classname="tests/store/shell.test.ts" name="lifecycle_follows_the_system" time="0.045"/>
+    <testcase classname="tests/store/shell.test.ts" name="hotkey_status_round_trips" time="0.045"/>
+    <testcase classname="tests/store/shell.test.ts" name="locale_switch_persists_and_translates" time="0.090"/>
+    <testcase classname="tests/store/shell.test.ts" name="the_last_route_is_saved_and_restored" time="0.090"/>
+  </testsuite>
+  <testsuite name="tests/store/tasks.test.ts" tests="4" failures="0" errors="0" skipped="0" time="0.275">
+    <testcase classname="tests/store/tasks.test.ts" name="task_manager_cancel" time="0.095"/>
+    <testcase classname="tests/store/tasks.test.ts" name="task_manager_runs_to_done_and_drains" time="0.058"/>
+    <testcase classname="tests/store/tasks.test.ts" name="a_task_outlives_the_screen_that_started_it" time="0.051"/>
+    <testcase classname="tests/store/tasks.test.ts" name="the_task_log_keeps_fifty_and_drops_the_oldest_finished" time="0.072"/>
+  </testsuite>
+  <testsuite name="tests/store/telemetry.test.ts" tests="4" failures="0" errors="0" skipped="0" time="0.372">
+    <testcase classname="tests/store/telemetry.test.ts" name="telemetry_modes_gate_and_export" time="0.231"/>
+    <testcase classname="tests/store/telemetry.test.ts" name="a_full_batch_flushes_at_once" time="0.051"/>
+    <testcase classname="tests/store/telemetry.test.ts" name="encodes_a_batch_as_otlp_logs" time="0.044"/>
+    <testcase classname="tests/store/telemetry.test.ts" name="the_mode_is_saved_with_the_config" time="0.045"/>
+  </testsuite>
+  <testsuite name="tests/store/theme_import.test.ts" tests="7" failures="0" errors="0" skipped="0" time="0.002">
+    <testcase classname="tests/store/theme_import.test.ts" name="ghostty_fixture_parses_its_colours" time="0.000"/>
+    <testcase classname="tests/store/theme_import.test.ts" name="iterm_reals_become_hex_colours" time="0.001"/>
+    <testcase classname="tests/store/theme_import.test.ts" name="our_json_keeps_name_mode_and_tokens" time="0.000"/>
+    <testcase classname="tests/store/theme_import.test.ts" name="a_dark_background_imports_as_dark_mode" time="0.000"/>
+    <testcase classname="tests/store/theme_import.test.ts" name="derived_tokens_cover_every_name_and_read_on_their_fills" time="0.001"/>
+    <testcase classname="tests/store/theme_import.test.ts" name="a_file_without_a_background_is_refused" time="0.000"/>
+    <testcase classname="tests/store/theme_import.test.ts" name="lift_reaches_the_contrast_target" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/store/undo.test.ts" tests="8" failures="0" errors="0" skipped="0" time="0.457">
+    <testcase classname="tests/store/undo.test.ts" name="undo_returns_to_the_recorded_state" time="0.087"/>
+    <testcase classname="tests/store/undo.test.ts" name="the_stack_is_bounded" time="0.044"/>
+    <testcase classname="tests/store/undo.test.ts" name="mixed_entries_keep_labels_and_inverse_states" time="0.045"/>
+    <testcase classname="tests/store/undo.test.ts" name="diagnostics_actions_and_undo_labels" time="0.046"/>
+    <testcase classname="tests/store/undo.test.ts" name="undo_walks_back_over_navigation_and_appearance" time="0.053"/>
+    <testcase classname="tests/store/undo.test.ts" name="the_theme_and_palette_are_saved_with_the_change" time="0.091"/>
+    <testcase classname="tests/store/undo.test.ts" name="every_palette_reads_as_a_theme_and_keeps_the_app_tokens" time="0.045"/>
+    <testcase classname="tests/store/undo.test.ts" name="a_palette_overrides_the_base_where_it_sets_a_token" time="0.046"/>
+  </testsuite>
+  <testsuite name="tests/system.test.tsx" tests="14" failures="0" errors="0" skipped="0" time="0.422">
+    <testcase classname="tests/system.test.tsx" name="the_panel_runs_on_the_simulated_source_and_says_so" time="0.051"/>
+    <testcase classname="tests/system.test.tsx" name="the_sliders_change_the_volume_and_brightness_readouts" time="0.034"/>
+    <testcase classname="tests/system.test.tsx" name="mute_and_the_radio_switches_change_their_readouts" time="0.014"/>
+    <testcase classname="tests/system.test.tsx" name="bluetooth_and_focus_read_nothing_until_their_button_is_pressed" time="0.017"/>
+    <testcase classname="tests/system.test.tsx" name="the_bluetooth_choice_is_remembered" time="0.011"/>
+    <testcase classname="tests/system.test.tsx" name="the_battery_drains_and_charges_on_the_clock" time="0.040"/>
+    <testcase classname="tests/system.test.tsx" name="the_clock_advances_with_the_manual_clock" time="0.129"/>
+    <testcase classname="tests/system.test.tsx" name="a_widget_is_added_from_the_catalog_and_removed_in_edit_mode" time="0.023"/>
+    <testcase classname="tests/system.test.tsx" name="a_widget_moves_and_resizes_in_edit_mode" time="0.031"/>
+    <testcase classname="tests/system.test.tsx" name="a_saved_board_is_restored" time="0.011"/>
+    <testcase classname="tests/system.test.tsx" name="the_menu_bar_item_opens_the_charts" time="0.014"/>
+    <testcase classname="tests/system.test.tsx" name="the_floaters_say_where_they_run" time="0.011"/>
+    <testcase classname="tests/system.test.tsx" name="the_desktop_clock_opens_and_closes_its_own_window" time="0.014"/>
+    <testcase classname="tests/system.test.tsx" name="the_simulated_metrics_say_so_and_move_on_the_clock" time="0.022"/>
+  </testsuite>
+  <testsuite name="tests/system_logic.test.tsx" tests="19" failures="0" errors="0" skipped="0" time="0.004">
+    <testcase classname="tests/system_logic.test.tsx" name="levels_are_clamped_and_a_nan_is_refused" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="raising_the_volume_unmutes" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="the_battery_drains_and_charges_within_its_range" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="bluetooth_and_dnd_wait_for_the_go_ahead" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="low_power_is_unavailable_with_a_reason" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="the_history_stays_full_and_in_range" time="0.002"/>
+    <testcase classname="tests/system_logic.test.tsx" name="a_step_moves_the_window_by_one" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="runs_are_reproducible" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="a_live_history_fills_from_the_machines_samples" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="a_tick_without_a_sampler_simulates_one_sample" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="rates_switch_units_at_a_thousand" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="the_catalog_offers_what_the_board_lacks" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="moves_are_held_within_the_board" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="a_resize_sticks_and_a_round_trip_keeps_it" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="a_stored_duplicate_is_dropped" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="the_month_grid_starts_on_monday" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="the_weather_swings_over_the_day" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="the_time_of_day_wraps_at_midnight" time="0.000"/>
+    <testcase classname="tests/system_logic.test.tsx" name="the_hands_point_where_a_clock_does" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/trace/data.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="0.313">
+    <testcase classname="tests/trace/data.test.tsx" name="a like tap and a feed scroll stay cheap" time="0.313"/>
+  </testsuite>
+  <testsuite name="tests/tutorial.test.tsx" tests="15" failures="0" errors="0" skipped="0" time="0.808">
+    <testcase classname="tests/tutorial.test.tsx" name="the_tour_starts_on_the_first_target" time="0.298"/>
+    <testcase classname="tests/tutorial.test.tsx" name="next_and_back_move_the_spotlight" time="0.052"/>
+    <testcase classname="tests/tutorial.test.tsx" name="arrows_step_and_escape_closes" time="0.049"/>
+    <testcase classname="tests/tutorial.test.tsx" name="the_last_step_scrolls_its_target_into_view_and_finishes" time="0.040"/>
+    <testcase classname="tests/tutorial.test.tsx" name="skip_closes_and_restart_begins_again" time="0.052"/>
+    <testcase classname="tests/tutorial.test.tsx" name="dont_show_again_keeps_the_tour_closed_on_the_next_visit" time="0.067"/>
+    <testcase classname="tests/tutorial.test.tsx" name="dont_show_again_survives_a_relaunch" time="0.098"/>
+    <testcase classname="tests/tutorial.test.tsx" name="the_search_and_the_switch_narrow_the_orders" time="0.053"/>
+    <testcase classname="tests/tutorial.test.tsx" name="every_step_spotlights_its_own_target" time="0.053"/>
+    <testcase classname="tests/tutorial.test.tsx" name="the_page_under_the_tour_takes_no_input_until_it_closes" time="0.047"/>
+    <testcase classname="tests/tutorial.test.tsx" name="pure: progress saturates and ends after the last" time="0.000"/>
+    <testcase classname="tests/tutorial.test.tsx" name="pure: every step names a target" time="0.000"/>
+    <testcase classname="tests/tutorial.test.tsx" name="pure: the cutout pads the target inside the overlay" time="0.000"/>
+    <testcase classname="tests/tutorial.test.tsx" name="pure: the bands tile the overlay around the hole" time="0.000"/>
+    <testcase classname="tests/tutorial.test.tsx" name="pure: the card goes below, then above, then inside" time="0.000"/>
+  </testsuite>
+  <testsuite name="tests/ui.test.tsx" tests="13" failures="0" errors="0" skipped="0" time="0.090">
+    <testcase classname="tests/ui.test.tsx" name="every_custom_token_is_declared" time="0.000"/>
+    <testcase classname="tests/ui.test.tsx" name="the_ground_is_opaque_without_glass_or_without_a_window_material" time="0.000"/>
+    <testcase classname="tests/ui.test.tsx" name="the_ground_takes_the_system_material_of_each_desktop" time="0.000"/>
+    <testcase classname="tests/ui.test.tsx" name="overlays_frost_where_something_blurs_behind_them" time="0.000"/>
+    <testcase classname="tests/ui.test.tsx" name="the_window_material_follows_the_style_and_windows_only_moves_its_backdrop" time="0.000"/>
+    <testcase classname="tests/ui.test.tsx" name="the_shell_root_paints_the_ground_of_its_style" time="0.029"/>
+    <testcase classname="tests/ui.test.tsx" name="on_macos_26_the_ground_is_liquid_glass" time="0.006"/>
+    <testcase classname="tests/ui.test.tsx" name="a_toast_shows_its_message_and_leaves_after_its_timeout" time="0.014"/>
+    <testcase classname="tests/ui.test.tsx" name="a_toast_action_runs_and_dismisses_the_toast" time="0.008"/>
+    <testcase classname="tests/ui.test.tsx" name="a_button_shows_its_label_and_a_disabled_one_takes_no_presses" time="0.006"/>
+    <testcase classname="tests/ui.test.tsx" name="a_dialog_card_shows_while_open_and_escape_cancels_it" time="0.007"/>
+    <testcase classname="tests/ui.test.tsx" name="a_sheet_closes_from_its_back_button" time="0.009"/>
+    <testcase classname="tests/ui.test.tsx" name="a_dropdown_menu_opens_and_its_entry_is_chosen" time="0.010"/>
+  </testsuite>
+  <testsuite name="tests/ui_appearance.test.tsx" tests="10" failures="0" errors="0" skipped="0" time="0.083">
+    <testcase classname="tests/ui_appearance.test.tsx" name="the_glass_ground_drops_its_tint_when_tint_is_off" time="0.000"/>
+    <testcase classname="tests/ui_appearance.test.tsx" name="the_tint_layer_is_drawn_only_while_tint_is_on" time="0.030"/>
+    <testcase classname="tests/ui_appearance.test.tsx" name="a_tile_is_a_radio_that_reports_its_checked_state" time="0.007"/>
+    <testcase classname="tests/ui_appearance.test.tsx" name="a_tile_group_is_a_labelled_radio_group" time="0.006"/>
+    <testcase classname="tests/ui_appearance.test.tsx" name="a_disabled_tile_takes_no_press" time="0.006"/>
+    <testcase classname="tests/ui_appearance.test.tsx" name="the_art_fills_its_tile" time="0.006"/>
+    <testcase classname="tests/ui_appearance.test.tsx" name="swatches_draw_one_chip_per_colour" time="0.006"/>
+    <testcase classname="tests/ui_appearance.test.tsx" name="a_segmented_control_selects_the_option_its_test_id_names" time="0.007"/>
+    <testcase classname="tests/ui_appearance.test.tsx" name="a_color_field_reports_a_valid_hex" time="0.007"/>
+    <testcase classname="tests/ui_appearance.test.tsx" name="a_color_field_shows_an_error_and_keeps_its_value_on_invalid_input" time="0.007"/>
+  </testsuite>
+  <testsuite name="tests/ui_controls.test.tsx" tests="17" failures="0" errors="0" skipped="0" time="0.189">
+    <testcase classname="tests/ui_controls.test.tsx" name="a_switch_row_reports_the_new_value" time="0.037"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_checkbox_row_and_its_tri_state_follow_presses" time="0.012"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_radio_group_takes_the_choice" time="0.009"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_slider_follows_a_drag_of_its_thumb" time="0.011"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_tab_bar_selects_the_pressed_tab" time="0.009"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_toggle_control_flips_its_pressed_state" time="0.009"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_text_field_passes_its_text_to_on_change" time="0.009"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_select_field_chooses_an_item_and_shows_its_title" time="0.010"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_number_field_steps_with_its_buttons" time="0.009"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_pagination_moves_the_page" time="0.010"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_tree_selects_and_collapses_its_items" time="0.010"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_carousel_moves_with_its_arrows" time="0.010"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="an_accordion_opens_the_pressed_item_and_closes_the_other" time="0.009"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_collapsible_section_reveals_its_content" time="0.009"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_link_opens_its_url" time="0.008"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_checkable_menu_entry_flips_its_mark_and_keeps_the_menu_open" time="0.010"/>
+    <testcase classname="tests/ui_controls.test.tsx" name="a_badge_and_a_nav_row_take_their_look_from_the_theme" time="0.009"/>
+  </testsuite>
+  <testsuite name="tests/ui_overlays.test.tsx" tests="15" failures="0" errors="0" skipped="0" time="0.375">
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_dialog_closes_on_escape_and_returns_focus" time="0.030"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_dialog_keeps_escape_out_when_the_prop_says_so" time="0.009"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_dialog_closes_on_a_scrim_press" time="0.009"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_alert_dialog_deletes_the_draft_from_the_flow" time="0.111"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_action_sheet_reports_the_cancel_answer" time="0.116"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_sheet_opens_as_a_side_panel_on_desktop_width" time="0.008"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_sheet_opens_as_a_bottom_sheet_on_phone_width" time="0.007"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_popover_closes_on_a_press_outside" time="0.010"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_menu_selects_items_and_toggles_the_checkable_one" time="0.009"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_context_menu_opens_on_a_right_click" time="0.008"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_menu_opens_as_a_sheet_on_a_phone" time="0.008"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_hover_card_opens_on_a_hover" time="0.010"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="the_tooltip_opens_from_the_app_on_touch" time="0.008"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="toasts_queue_in_order_and_dismiss_on_the_clock" time="0.016"/>
+    <testcase classname="tests/ui_overlays.test.tsx" name="glass_frosts_the_dialog_card_on_macos" time="0.017"/>
+  </testsuite>
+  <testsuite name="tests/ui_requests.test.tsx" tests="4" failures="0" errors="0" skipped="0" time="0.039">
+    <testcase classname="tests/ui_requests.test.tsx" name="menu_groups_keep_their_submenus" time="0.000"/>
+    <testcase classname="tests/ui_requests.test.tsx" name="body_and_text_clamp_their_lines" time="0.026"/>
+    <testcase classname="tests/ui_requests.test.tsx" name="a_button_takes_an_accessor_label_and_keeps_its_label_style" time="0.005"/>
+    <testcase classname="tests/ui_requests.test.tsx" name="a_sheet_closing_returns_the_focus_to_the_rows" time="0.008"/>
+  </testsuite>
+  <testsuite name="tests/vision/canvas.test.tsx" tests="13" failures="0" errors="0" skipped="0" time="0.838">
+    <testcase classname="tests/vision/canvas.test.tsx" name="the canvas page shows every section" time="0.319"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="a drag leaves a stroke worth looking at" time="0.047"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the charts redraw on new data" time="0.037"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the shader pauses and its uniform drift changes" time="0.046"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the images and the bundled video show" time="0.037"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the infinite board pans, zooms and selects a node" time="0.047"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the web view exchange is recorded both ways" time="0.036"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the shape editor selects, moves and resizes" time="0.044"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the bézier editor shapes the curve and reset restores it" time="0.039"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the node graph moves a node and marquees two" time="0.049"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the particle field advances on the clock" time="0.049"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the text and image specimens draw" time="0.035"/>
+    <testcase classname="tests/vision/canvas.test.tsx" name="the shared board shows demo peers and a drag selects a card" time="0.051"/>
+  </testsuite>
+  <testsuite name="tests/vision/data.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="0.315">
+    <testcase classname="tests/vision/data.test.tsx" name="captures the feed, a detail and the devtools" time="0.315"/>
+  </testsuite>
+  <testsuite name="tests/vision/diagnostics.test.tsx" tests="2" failures="0" errors="0" skipped="0" time="0.331">
+    <testcase classname="tests/vision/diagnostics.test.tsx" name="diagnostics and the error surface in light" time="0.295"/>
+    <testcase classname="tests/vision/diagnostics.test.tsx" name="diagnostics and the error surface in dark" time="0.036"/>
+  </testsuite>
+  <testsuite name="tests/vision/forms.test.tsx" tests="4" failures="0" errors="0" skipped="0" time="10.015">
+    <testcase classname="tests/vision/forms.test.tsx" name="sign-up sweep and errors, then settings, light, phone" time="2.596"/>
+    <testcase classname="tests/vision/forms.test.tsx" name="sign-up sweep and errors, then settings, dark, phone" time="2.265"/>
+    <testcase classname="tests/vision/forms.test.tsx" name="sign-up sweep and errors, then settings, light, desktop" time="2.571"/>
+    <testcase classname="tests/vision/forms.test.tsx" name="sign-up sweep and errors, then settings, dark, desktop" time="2.583"/>
+  </testsuite>
+  <testsuite name="tests/vision/gallery.test.tsx" tests="4" failures="0" errors="0" skipped="0" time="80.298">
+    <testcase classname="tests/vision/gallery.test.tsx" name="gallery sweep, light, phone" time="20.097"/>
+    <testcase classname="tests/vision/gallery.test.tsx" name="gallery sweep, light, desktop" time="19.833"/>
+    <testcase classname="tests/vision/gallery.test.tsx" name="gallery sweep, dark, phone" time="20.131"/>
+    <testcase classname="tests/vision/gallery.test.tsx" name="gallery sweep, dark, desktop" time="20.238"/>
+  </testsuite>
+  <testsuite name="tests/vision/gallery_native.test.tsx" tests="2" failures="0" errors="0" skipped="0" time="2.610">
+    <testcase classname="tests/vision/gallery_native.test.tsx" name="native controls, light, desktop" time="1.482"/>
+    <testcase classname="tests/vision/gallery_native.test.tsx" name="native controls, dark, desktop" time="1.128"/>
+  </testsuite>
+  <testsuite name="tests/vision/gallery_parity.test.tsx" tests="2" failures="0" errors="0" skipped="0" time="16.963">
+    <testcase classname="tests/vision/gallery_parity.test.tsx" name="gallery parity sections, light, phone" time="8.560"/>
+    <testcase classname="tests/vision/gallery_parity.test.tsx" name="gallery parity sections, dark, phone" time="8.402"/>
+  </testsuite>
+  <testsuite name="tests/vision/home.test.tsx" tests="4" failures="0" errors="0" skipped="0" time="0.396">
+    <testcase classname="tests/vision/home.test.tsx" name="home, light, desktop" time="0.296"/>
+    <testcase classname="tests/vision/home.test.tsx" name="home, dark, desktop" time="0.040"/>
+    <testcase classname="tests/vision/home.test.tsx" name="home, light, phone" time="0.030"/>
+    <testcase classname="tests/vision/home.test.tsx" name="home, dark, phone" time="0.031"/>
+  </testsuite>
+  <testsuite name="tests/vision/image_editor.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="1.841">
+    <testcase classname="tests/vision/image_editor.test.tsx" name="phone width: the rows wrap and the stage fits" time="1.841"/>
+  </testsuite>
+  <testsuite name="tests/vision/items.test.tsx" tests="4" failures="0" errors="0" skipped="0" time="0.488">
+    <testcase classname="tests/vision/items.test.tsx" name="items, light, phone" time="0.294"/>
+    <testcase classname="tests/vision/items.test.tsx" name="items, dark, phone" time="0.045"/>
+    <testcase classname="tests/vision/items.test.tsx" name="items, light, desktop" time="0.077"/>
+    <testcase classname="tests/vision/items.test.tsx" name="items, dark, desktop" time="0.071"/>
+  </testsuite>
+  <testsuite name="tests/vision/lists.test.tsx" tests="2" failures="0" errors="0" skipped="0" time="0.411">
+    <testcase classname="tests/vision/lists.test.tsx" name="the lists page at phone width, light and dark" time="0.318"/>
+    <testcase classname="tests/vision/lists.test.tsx" name="the lists page at desktop width, light and dark" time="0.093"/>
+  </testsuite>
+  <testsuite name="tests/vision/motion.test.tsx" tests="20" failures="0" errors="0" skipped="0" time="1.132">
+    <testcase classname="tests/vision/motion.test.tsx" name="the spring and tween demo settles at its target" time="0.288"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="the route flip lands on the entering route" time="0.036"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="the layout reorder records its new order" time="0.035"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="a swipe dismisses its row" time="0.037"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="a drop reorders the list" time="0.038"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="the transform card follows a drag" time="0.038"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="the scroll-linked header hides and the list rests" time="0.034"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="the scrubber keeps its playhead where the release left it" time="0.037"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="the calm path ends in the same states" time="0.037"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="desktop: the spring and tween demo settles" time="0.063"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="desktop: a swipe dismisses its row" time="0.060"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="desktop: a drop reorders the list" time="0.062"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="desktop: the scroll-linked header hides and the list rests" time="0.061"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="desktop: the scrubber keeps its playhead" time="0.062"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="dark desktop: the spring and tween demo settles" time="0.065"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="dark: the spring and tween demo settles" time="0.036"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="dark: a swipe dismisses its row" time="0.035"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="dark: a drop reorders the list" time="0.037"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="dark: the scroll-linked header hides and the list rests" time="0.034"/>
+    <testcase classname="tests/vision/motion.test.tsx" name="dark: the transform card follows a drag" time="0.035"/>
+  </testsuite>
+  <testsuite name="tests/vision/multiuser_live.test.tsx" tests="1" failures="1" errors="0" skipped="0" time="50.518">
+    <testcase classname="tests/vision/multiuser_live.test.tsx" name="the web build syncs through the browser&apos;s WebSocket" time="50.518">
+      <failure message="`text:/^Connected · /` showing never happened in 10000 ms; on screen: [&quot;Home&quot;, &quot;Controls and data&quot;, &quot;UI gallery&quot;, &quot;Native vs app&quot;, &quot;Forms&quot;, &quot;Data&quot;, &quot;Query devtools&quot;, &quot;Lists&quot;, &quot;Graphics&quot;, &quot;Canvas&quot;, &quot;Infinite canvas&quot;, &quot;Multiuser canvas&quot;, &quot;Shaders&quot;, &quot;Image editor&quot;, &quot;Motion&quot;, &quot;Platform&quot;, &quot;Overlays&quot;, &quot;Platform&quot;, &quot;Device&quot;, &quot;Remote screen&quot;, &quot;Sample apps&quot;, &quot;Analytics&quot;, &quot;Music&quot;, &quot;Audio&quot;, &quot;AI chat&quot;, &quot;Playgrounds&quot;, &quot;Tutorial&quot;, &quot;Error playground&quot;, &quot;Query lab&quot;, &quot;System widgets&quot;, &quot;Floating UI&quot;, &quot;App&quot;, &quot;Items&quot;, &quot;Settings&quot;, &quot;Diagnostics&quot;, &quot;Collapse sidebar&quot;, &quot;Multiuser canvas&quot;, &quot;￼&quot;, &quot;A shared whiteboard with live peers, cursors and conflict-free edits.&quot;, &quot;Y&quot;, &quot;You&quot;, &quot;You · idle&quot;, &quot;A&quot;, &quot;Ada&quot;, &quot;Ada · idle&quot;, &quot;Follow&quot;, &quot;B&quot;, &quot;Ben&quot;, &quot;Ben · idle&quot;, &quot;Follow&quot;, &quot;C&quot;, &quot;Cy&quot;, &quot;Cy · idle&quot;, &quot;Follow&quot;, &quot;Follow a peer to keep their cursor in view.&quot;, &quot;Select&quot;, &quot;Move&quot;, &quot;Note&quot;, &quot;Rect&quot;, &quot;Ellipse&quot;, &quot;Pen&quot;, &quot;Connect&quot;, &quot;Delete&quot;, &quot;Undo (1)&quot;, &quot;−&quot;, &quot;+&quot;, &quot;Reset view&quot;, &quot;5 objects · Note tool · view 0, 0 at 80%&quot;, &quot;selected: note “New note” at -60, -40&quot;, &quot;&quot;, &quot;Selected object&quot;, &quot;Apply text&quot;, &quot;Smaller&quot;, &quot;Larger&quot;, &quot;Delete&quot;, &quot;Each change is one op: it applies here at once and reaches the peers after the network&apos;s latency.&quot;, &quot;Live sync&quot;, &quot;Live mode&quot;, &quot;Connect&quot;, &quot;Disconnect&quot;, &quot;Reconnecting in 0.3 s (attempt 5) · IO error: Connection refused (os error 61)&quot;, &quot;0 queued · 0 sent · 0 received · 0 replayed&quot;, &quot;Open this page in a second app window on the same room: edits and cursors cross live. The demo peers keep running in this window only: their edits never reach the room. Switch them off under Network.&quot;, &quot;Conflict demo&quot;, &quot;Run conflict demo&quot;, &quot;Ada and Ben edit one note at the same moment.&quot;, &quot;Network&quot;, &quot;Latency 120 ms&quot;, &quot;0 ms&quot;, &quot;120 ms&quot;, &quot;600 ms&quot;, &quot;1500 ms&quot;, &quot;Packet loss 0 %&quot;, &quot;No loss&quot;, &quot;10 % loss&quot;, &quot;30 % loss&quot;, &quot;Work offline&quot;, &quot;Demo peers live&quot;, &quot;Online · 0 messages in flight&quot;, &quot;3 sent · 3 delivered · 0 dropped and resent · 0 duplicates ignored · 0 replayed&quot;, &quot;Replicas&quot;, &quot;All 4 replicas agree&quot;, &quot;You: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Ada: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Ben: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Cy: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Each peer merges ops into its own copy. Same ops, any order: the same board.&quot;, &quot;Op log&quot;, &quot;You added a note “New note”&quot;, &quot;L3·p0&quot;, &quot;applied&quot;, &quot;nsh-starter&quot;, &quot;Multiuser canvas&quot;, &quot;Tasks: 0&quot;, &quot;Unread: 0&quot;, &quot;Online&quot;, &quot;&quot;, &quot;Signed out&quot;, &quot;Active&quot;]">`text:/^Connected · /` showing never happened in 10000 ms; on screen: [&quot;Home&quot;, &quot;Controls and data&quot;, &quot;UI gallery&quot;, &quot;Native vs app&quot;, &quot;Forms&quot;, &quot;Data&quot;, &quot;Query devtools&quot;, &quot;Lists&quot;, &quot;Graphics&quot;, &quot;Canvas&quot;, &quot;Infinite canvas&quot;, &quot;Multiuser canvas&quot;, &quot;Shaders&quot;, &quot;Image editor&quot;, &quot;Motion&quot;, &quot;Platform&quot;, &quot;Overlays&quot;, &quot;Platform&quot;, &quot;Device&quot;, &quot;Remote screen&quot;, &quot;Sample apps&quot;, &quot;Analytics&quot;, &quot;Music&quot;, &quot;Audio&quot;, &quot;AI chat&quot;, &quot;Playgrounds&quot;, &quot;Tutorial&quot;, &quot;Error playground&quot;, &quot;Query lab&quot;, &quot;System widgets&quot;, &quot;Floating UI&quot;, &quot;App&quot;, &quot;Items&quot;, &quot;Settings&quot;, &quot;Diagnostics&quot;, &quot;Collapse sidebar&quot;, &quot;Multiuser canvas&quot;, &quot;￼&quot;, &quot;A shared whiteboard with live peers, cursors and conflict-free edits.&quot;, &quot;Y&quot;, &quot;You&quot;, &quot;You · idle&quot;, &quot;A&quot;, &quot;Ada&quot;, &quot;Ada · idle&quot;, &quot;Follow&quot;, &quot;B&quot;, &quot;Ben&quot;, &quot;Ben · idle&quot;, &quot;Follow&quot;, &quot;C&quot;, &quot;Cy&quot;, &quot;Cy · idle&quot;, &quot;Follow&quot;, &quot;Follow a peer to keep their cursor in view.&quot;, &quot;Select&quot;, &quot;Move&quot;, &quot;Note&quot;, &quot;Rect&quot;, &quot;Ellipse&quot;, &quot;Pen&quot;, &quot;Connect&quot;, &quot;Delete&quot;, &quot;Undo (1)&quot;, &quot;−&quot;, &quot;+&quot;, &quot;Reset view&quot;, &quot;5 objects · Note tool · view 0, 0 at 80%&quot;, &quot;selected: note “New note” at -60, -40&quot;, &quot;&quot;, &quot;Selected object&quot;, &quot;Apply text&quot;, &quot;Smaller&quot;, &quot;Larger&quot;, &quot;Delete&quot;, &quot;Each change is one op: it applies here at once and reaches the peers after the network&apos;s latency.&quot;, &quot;Live sync&quot;, &quot;Live mode&quot;, &quot;Connect&quot;, &quot;Disconnect&quot;, &quot;Reconnecting in 0.3 s (attempt 5) · IO error: Connection refused (os error 61)&quot;, &quot;0 queued · 0 sent · 0 received · 0 replayed&quot;, &quot;Open this page in a second app window on the same room: edits and cursors cross live. The demo peers keep running in this window only: their edits never reach the room. Switch them off under Network.&quot;, &quot;Conflict demo&quot;, &quot;Run conflict demo&quot;, &quot;Ada and Ben edit one note at the same moment.&quot;, &quot;Network&quot;, &quot;Latency 120 ms&quot;, &quot;0 ms&quot;, &quot;120 ms&quot;, &quot;600 ms&quot;, &quot;1500 ms&quot;, &quot;Packet loss 0 %&quot;, &quot;No loss&quot;, &quot;10 % loss&quot;, &quot;30 % loss&quot;, &quot;Work offline&quot;, &quot;Demo peers live&quot;, &quot;Online · 0 messages in flight&quot;, &quot;3 sent · 3 delivered · 0 dropped and resent · 0 duplicates ignored · 0 replayed&quot;, &quot;Replicas&quot;, &quot;All 4 replicas agree&quot;, &quot;You: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Ada: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Ben: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Cy: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Each peer merges ops into its own copy. Same ops, any order: the same board.&quot;, &quot;Op log&quot;, &quot;You added a note “New note”&quot;, &quot;L3·p0&quot;, &quot;applied&quot;, &quot;nsh-starter&quot;, &quot;Multiuser canvas&quot;, &quot;Tasks: 0&quot;, &quot;Unread: 0&quot;, &quot;Online&quot;, &quot;&quot;, &quot;Signed out&quot;, &quot;Active&quot;]&#10;on screen: &quot;Home&quot;, &quot;Controls and data&quot;, &quot;UI gallery&quot;, &quot;Native vs app&quot;, &quot;Forms&quot;, &quot;Data&quot;, &quot;Query devtools&quot;, &quot;Lists&quot;, &quot;Graphics&quot;, &quot;Canvas&quot;, &quot;Infinite canvas&quot;, &quot;Multiuser canvas&quot;, &quot;Shaders&quot;, &quot;Image editor&quot;, &quot;Motion&quot;, &quot;Platform&quot;, &quot;Overlays&quot;, &quot;Platform&quot;, &quot;Device&quot;, &quot;Remote screen&quot;, &quot;Sample apps&quot;, &quot;Analytics&quot;, &quot;Music&quot;, &quot;Audio&quot;, &quot;AI chat&quot;, &quot;Playgrounds&quot;, &quot;Tutorial&quot;, &quot;Error playground&quot;, &quot;Query lab&quot;, &quot;System widgets&quot;, &quot;Floating UI&quot;, &quot;App&quot;, &quot;Items&quot;, &quot;Settings&quot;, &quot;Diagnostics&quot;, &quot;Collapse sidebar&quot;, &quot;Multiuser canvas&quot;, &quot;￼&quot;, &quot;A shared whiteboard with live peers, cursors and conflict-free edits.&quot;, &quot;Y&quot;, &quot;You&quot;, &quot;You · idle&quot;, &quot;A&quot;, &quot;Ada&quot;, &quot;Ada · idle&quot;, &quot;Follow&quot;, &quot;B&quot;, &quot;Ben&quot;, &quot;Ben · idle&quot;, &quot;Follow&quot;, &quot;C&quot;, &quot;Cy&quot;, &quot;Cy · idle&quot;, &quot;Follow&quot;, &quot;Follow a peer to keep their cursor in view.&quot;, &quot;Select&quot;, &quot;Move&quot;, &quot;Note&quot;, &quot;Rect&quot;, &quot;Ellipse&quot;, &quot;Pen&quot;, &quot;Connect&quot;, &quot;Delete&quot;, &quot;Undo (1)&quot;, &quot;−&quot;, &quot;+&quot;, &quot;Reset view&quot;, &quot;5 objects · Note tool · view 0, 0 at 80%&quot;, &quot;selected: note “New note” at -60, -40&quot;, &quot;&quot;, &quot;Selected object&quot;, &quot;Apply text&quot;, &quot;Smaller&quot;, &quot;Larger&quot;, &quot;Delete&quot;, &quot;Each change is one op: it applies here at once and reaches the peers after the network&apos;s latency.&quot;, &quot;Live sync&quot;, &quot;Live mode&quot;, &quot;Connect&quot;, &quot;Disconnect&quot;, &quot;Reconnecting in 0.3 s (attempt 5) · IO error: Connection refused (os error 61)&quot;, &quot;0 queued · 0 sent · 0 received · 0 replayed&quot;, &quot;Open this page in a second app window on the same room: edits and cursors cross live. The demo peers keep running in this window only: their edits never reach the room. Switch them off under Network.&quot;, &quot;Conflict demo&quot;, &quot;Run conflict demo&quot;, &quot;Ada and Ben edit one note at the same moment.&quot;, &quot;Network&quot;, &quot;Latency 120 ms&quot;, &quot;0 ms&quot;, &quot;120 ms&quot;, &quot;600 ms&quot;, &quot;1500 ms&quot;, &quot;Packet loss 0 %&quot;, &quot;No loss&quot;, &quot;10 % loss&quot;, &quot;30 % loss&quot;, &quot;Work offline&quot;, &quot;Demo peers live&quot;, &quot;Online · 0 messages in flight&quot;, &quot;3 sent · 3 delivered · 0 dropped and resent · 0 duplicates ignored · 0 replayed&quot;, &quot;Replicas&quot;, &quot;All 4 replicas agree&quot;, &quot;You: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Ada: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Ben: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Cy: 5 objects · 5 ops merged&quot;, &quot;in sync&quot;, &quot;Each peer merges ops into its own copy. Same ops, any order: the same board.&quot;, &quot;Op log&quot;, &quot;You added a note “New note”&quot;, &quot;L3·p0&quot;, &quot;applied&quot;, &quot;nsh-starter&quot;, &quot;Multiuser canvas&quot;, &quot;Tasks: 0&quot;, &quot;Unread: 0&quot;, &quot;Online&quot;, &quot;&quot;, &quot;Signed out&quot;, &quot;Active&quot;</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests/vision/native_vs_app.test.tsx" tests="2" failures="0" errors="0" skipped="0" time="15.959">
+    <testcase classname="tests/vision/native_vs_app.test.tsx" name="native vs app, light, desktop" time="8.132"/>
+    <testcase classname="tests/vision/native_vs_app.test.tsx" name="native vs app, dark, desktop" time="7.827"/>
+  </testsuite>
+  <testsuite name="tests/vision/overlays.test.tsx" tests="10" failures="0" errors="0" skipped="0" time="6.792">
+    <testcase classname="tests/vision/overlays.test.tsx" name="dialog and alerts open, in light at desktop width" time="0.549"/>
+    <testcase classname="tests/vision/overlays.test.tsx" name="sheet, popover and menus open, in light at desktop width" time="0.371"/>
+    <testcase classname="tests/vision/overlays.test.tsx" name="hover card, tooltip and toasts open, in light at desktop width" time="1.856"/>
+    <testcase classname="tests/vision/overlays.test.tsx" name="dock, resizable panels and code surfaces, in light at desktop width" time="0.062"/>
+    <testcase classname="tests/vision/overlays.test.tsx" name="sheet and popovers at phone width, in light" time="0.626"/>
+    <testcase classname="tests/vision/overlays.test.tsx" name="dialog and alerts open, in dark at desktop width" time="0.297"/>
+    <testcase classname="tests/vision/overlays.test.tsx" name="sheet, popover and menus open, in dark at desktop width" time="0.368"/>
+    <testcase classname="tests/vision/overlays.test.tsx" name="hover card, tooltip and toasts open, in dark at desktop width" time="1.869"/>
+    <testcase classname="tests/vision/overlays.test.tsx" name="dock, resizable panels and code surfaces, in dark at desktop width" time="0.167"/>
+    <testcase classname="tests/vision/overlays.test.tsx" name="sheet and popovers at phone width, in dark" time="0.628"/>
+  </testsuite>
+  <testsuite name="tests/vision/platform.test.tsx" tests="3" failures="0" errors="0" skipped="0" time="3.621">
+    <testcase classname="tests/vision/platform.test.tsx" name="phone width, light: both pages, plus the cards the fold hides" time="3.509"/>
+    <testcase classname="tests/vision/platform.test.tsx" name="desktop width, dark and light: both pages" time="0.063"/>
+    <testcase classname="tests/vision/platform.test.tsx" name="phone width in Chinese, dark and light: both pages" time="0.048"/>
+  </testsuite>
+  <testsuite name="tests/vision/remote_screen.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="0.287">
+    <testcase classname="tests/vision/remote_screen.test.tsx" name="the remote screen page in both appearances" time="0.287"/>
+  </testsuite>
+  <testsuite name="tests/vision/settings.test.tsx" tests="4" failures="0" errors="0" skipped="0" time="28.840">
+    <testcase classname="tests/vision/settings.test.tsx" name="settings, light, phone" time="7.401"/>
+    <testcase classname="tests/vision/settings.test.tsx" name="settings, dark, phone" time="7.227"/>
+    <testcase classname="tests/vision/settings.test.tsx" name="settings, light, desktop" time="7.144"/>
+    <testcase classname="tests/vision/settings.test.tsx" name="settings, dark, desktop" time="7.068"/>
+  </testsuite>
+  <testsuite name="tests/vision/showcase_light.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="0.972">
+    <testcase classname="tests/vision/showcase_light.test.tsx" name="the parity screens open in the light appearance" time="0.972"/>
+  </testsuite>
+  <testsuite name="tests/vision/sign_in.test.tsx" tests="4" failures="0" errors="0" skipped="0" time="17.530">
+    <testcase classname="tests/vision/sign_in.test.tsx" name="sign in, light, phone" time="4.861"/>
+    <testcase classname="tests/vision/sign_in.test.tsx" name="sign in, dark, phone" time="4.666"/>
+    <testcase classname="tests/vision/sign_in.test.tsx" name="sign in, light, desktop" time="4.078"/>
+    <testcase classname="tests/vision/sign_in.test.tsx" name="sign in, dark, desktop" time="3.925"/>
+  </testsuite>
+  <testsuite name="tests/vision/system.test.tsx" tests="1" failures="0" errors="0" skipped="0" time="6.939">
+    <testcase classname="tests/vision/system.test.tsx" name="the system page reads the machine and its floaters open and close" time="6.939"/>
+  </testsuite>
+</testsuites>

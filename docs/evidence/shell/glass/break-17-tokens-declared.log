@@ -1,0 +1,7 @@
+test: every_custom_token_is_declared (cargo test --lib)
+break (themes/theme.json):
+-      "glass-rim": "#0000001a",
+-      "glass-rim": "#ffffff1f",
+result:
+test ui::tokens::tests::every_custom_token_is_declared ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 335 filtered out; finished in 0.04s

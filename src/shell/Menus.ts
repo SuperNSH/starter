@@ -1,0 +1,107 @@
+import { colorScheme, keymap, type OS } from "nsh";
+import type { MenuItem } from "nsh/desktop";
+import { t } from "nsh/i18n";
+import { sidebar, title as routeTitle } from "../app/pages";
+import { parse, type Route } from "../app/routes";
+import { PALETTES, palette, setPalette, toggle } from "../store/appearance";
+import { CHOICES, appLocale, setAppLocale } from "../store/locale";
+import * as nav from "../store/nav";
+import { toggleSidebar } from "../store/shell";
+import { redo, undo } from "../store/undo";
+import { actions, run } from "./Commands";
+import { togglePalette } from "./Palette";
+import { pageKey, sidebarKey } from "./host";
+
+const NUMBERED = 9;
+const NOT_TOOLS = ["action:undo", "action:redo", "action:light", "action:dark"];
+
+export function numberedPages(): [number, Route][] {
+  return sidebar().slice(0, NUMBERED).map((route, at) => [at + 1, route]);
+}
+
+function currentLocale(): string {
+  const code = appLocale();
+  return code === "" ? "en" : code;
+}
+
+function separator(): MenuItem {
+  return { type: "separator" };
+}
+
+function goItems(): MenuItem[] {
+  const numbered = numberedPages();
+  return sidebar().map((route) => {
+    const found = numbered.find(([, r]) => r === route);
+    const label = found === undefined ? routeTitle(route) : `${routeTitle(route)}  ${keymap.label(pageKey(found[0]))}`;
+    return { label, onSelect: () => nav.open(route) };
+  });
+}
+
+function toolItems(): MenuItem[] {
+  return actions()
+    .filter((c) => c.id.startsWith("action:") && !NOT_TOOLS.includes(c.id))
+    .map((c) => ({ label: c.title, disabled: c.reason !== null, onSelect: () => run(c.id) }));
+}
+
+export function menus(): MenuItem[] {
+  const dark = colorScheme() === "dark";
+  const language = currentLocale();
+  const theme = palette();
+  const diagnostics = parse(["diagnostics"]);
+  return [
+    {
+      label: t("app.name"),
+      submenu: [
+        { role: "about" },
+        separator(),
+        { label: `${t("shell.menu.app.palette")}  ${keymap.label("mod+k")}`, onSelect: togglePalette },
+        { label: `${t("shell.command.undo")}  ${keymap.label("mod+z")}`, onSelect: undo },
+        { label: `${t("shell.command.redo")}  ${keymap.label("mod+shift+z")}`, onSelect: redo },
+        separator(),
+        { label: t("shell.menu.app.appearance"), checked: dark, onSelect: toggle },
+        separator(),
+        { role: "quit" },
+      ],
+    },
+    {
+      label: t("shell.menu.edit"),
+      submenu: [
+        { role: "undo" },
+        { role: "redo" },
+        separator(),
+        { role: "cut" },
+        { role: "copy" },
+        { role: "paste" },
+        separator(),
+        { role: "selectAll" },
+      ],
+    },
+    {
+      label: t("shell.menu.view"),
+      submenu: [
+        { label: `${t("shell.menu.view.sidebar")}  ${keymap.label(sidebarKey())}`, onSelect: toggleSidebar },
+        separator(),
+        {
+          label: t("shell.menu.language"),
+          submenu: CHOICES.map(([code, name]) => ({ label: name, checked: code === language, onSelect: () => setAppLocale(code) })),
+        },
+        {
+          label: t("shell.menu.theme"),
+          submenu: PALETTES.map((p) => ({ label: p.name, checked: p.key === theme, onSelect: () => setPalette(p.key) })),
+        },
+      ],
+    },
+    { label: t("shell.menu.go"), submenu: goItems() },
+    { label: t("shell.menu.tools"), submenu: toolItems() },
+    {
+      label: t("shell.menu.window"),
+      submenu: [
+        { role: "minimize" },
+        { role: "zoom" },
+        { role: "toggleFullScreen" },
+        separator(),
+        { label: t("shell.menu.diagnostics"), onSelect: () => diagnostics !== null && nav.open(diagnostics) },
+      ],
+    },
+  ];
+}

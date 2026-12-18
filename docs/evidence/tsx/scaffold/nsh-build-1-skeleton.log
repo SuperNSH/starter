@@ -1,0 +1,46 @@
+✓ Built 5 Rust crates (14.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+src/shell/Back.ts(3,22): error TS2307: Cannot find module '../store/nav' or its corresponding type declarations.
+src/shell/Back.ts(4,68): error TS2307: Cannot find module '../store/shell' or its corresponding type declarations.
+src/shell/Chrome.ts(3,22): error TS2307: Cannot find module '../store/nav' or its corresponding type declarations.
+src/shell/Commands.ts(6,26): error TS2307: Cannot find module '../services/error' or its corresponding type declarations.
+src/shell/Commands.ts(7,26): error TS2307: Cannot find module '../services/logging' or its corresponding type declarations.
+src/shell/Commands.ts(8,27): error TS2307: Cannot find module '../services/manifest' or its corresponding type declarations.
+src/shell/Commands.ts(9,29): error TS2307: Cannot find module '../store/appearance' or its corresponding type declarations.
+src/shell/Commands.ts(10,25): error TS2307: Cannot find module '../store/errors' or its corresponding type declarations.
+src/shell/Commands.ts(11,27): error TS2307: Cannot find module '../store/eventBus' or its corresponding type declarations.
+src/shell/Commands.ts(12,25): error TS2307: Cannot find module '../store/hotkey' or its corresponding type declarations.
+src/shell/Commands.ts(13,24): error TS2307: Cannot find module '../store/inbox' or its corresponding type declarations.
+src/shell/Commands.ts(14,27): error TS2307: Cannot find module '../store/locale' or its corresponding type declarations.
+src/shell/Commands.ts(15,22): error TS2307: Cannot find module '../store/nav' or its corresponding type declarations.
+src/shell/Commands.ts(16,26): error TS2307: Cannot find module '../store/session' or its corresponding type declarations.
+src/shell/Commands.ts(17,34): error TS2307: Cannot find module '../store/tasks' or its corresponding type declarations.
+src/shell/Commands.ts(18,23): error TS2307: Cannot find module '../store/undo' or its corresponding type declarations.
+src/shell/Commands.ts(125,35): error TS7006: Parameter 'palette' implicitly has an 'any' type.
+src/shell/Commands.ts(165,37): error TS7006: Parameter 'task' implicitly has an 'any' type.
+src/shell/Commands.ts(178,42): error TS7006: Parameter 'line' implicitly has an 'any' type.
+src/shell/DeepLink.ts(4,22): error TS2307: Cannot find module '../store/nav' or its corresponding type declarations.
+src/shell/Menus.ts(6,55): error TS2307: Cannot find module '../store/appearance' or its corresponding type declarations.
+src/shell/Menus.ts(7,50): error TS2307: Cannot find module '../store/locale' or its corresponding type declarations.
+src/shell/Menus.ts(8,22): error TS2307: Cannot find module '../store/nav' or its corresponding type declarations.
+src/shell/Menus.ts(9,31): error TS2307: Cannot find module '../store/shell' or its corresponding type declarations.
+src/shell/Menus.ts(10,28): error TS2307: Cannot find module '../store/undo' or its corresponding type declarations.
+src/shell/Menus.ts(12,31): error TS2307: Cannot find module './Palette' or its corresponding type declarations.
+src/shell/Menus.ts(90,34): error TS7031: Binding element 'code' implicitly has an 'any' type.
+src/shell/Menus.ts(90,40): error TS7031: Binding element 'name' implicitly has an 'any' type.
+src/shell/Menus.ts(94,34): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/shell/Shutdown.ts(2,22): error TS2307: Cannot find module '../store/nav' or its corresponding type declarations.
+src/shell/Shutdown.ts(3,26): error TS2307: Cannot find module '../store/session' or its corresponding type declarations.
+src/shell/Shutdown.ts(4,23): error TS2307: Cannot find module '../store/tasks' or its corresponding type declarations.
+src/shell/Shutdown.ts(9,24): error TS7006: Parameter 'task' implicitly has an 'any' type.
+src/ui/Layout.tsx(48,111): error TS2554: Expected 1-2 arguments, but got 3.
+warn type errors above (exit status: 1); building anyway: `nsh check` fails on them
+warn src/pages/items/detail.tsx:4:33: ItemsDetailPage takes its props apart (`{ id }`): each is read once, when ItemsDetailPage runs, and does not follow changes; take `props` and read `props.id` where it is used (`split(props, [...])` to pass the rest on)
+warn src/showcase/data/item.tsx:4:30: DataItemPage takes its props apart (`{ id }`): each is read once, when DataItemPage runs, and does not follow changes; take `props` and read `props.id` where it is used (`split(props, [...])` to pass the rest on)
+warn src/app/Placeholder.tsx:3:29: Placeholder takes its props apart (`{ title, summary }`): each is read once, when Placeholder runs, and does not follow changes; take `props` and read `props.title` where it is used (`split(props, [...])` to pass the rest on)
+✓ Built App.tsx into .nsh/out (304.2 KB js, 478.4 KB bytecode, 291ms)
+
+real	0m15.424s
+user	0m1.653s
+sys	0m4.039s

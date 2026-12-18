@@ -1,0 +1,28 @@
+# break 30: the_name_saves_and_the_language_switches
+test file: tests/settings.test.tsx
+planned break: skip config.update in the save handler
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/settings/view.tsx (original)
++++ src/pages/settings/view.tsx (break 30)
+- config.update((current) => ({ ...current, displayName: trimmed }));
++ void trimmed;
+
+## output (failing lines)
+✗ tests/settings.test.tsx › the_name_saves_and_the_language_switches (383ms)
+    expected "{\"schema_version\":2,\"display_name\":\"\",\"theme\":\"system\",\"palette\":\"default\",\"remember_session\":false,\"tutorial_dismissed\":false,\"telemetry_mode\":\"off\",\"telemetry_endpoint\":\"\",\"crash_report_endpoint\":\"\",\"connectivity_probe_url\":\"\",\"locale\":\"\",\"last_route\":\"settings\",\"sidebar_collapsed\":false,\"interface_style\":\"system\"}" to contain "\"display_name\":\"Ada\""
+    at <anonymous> (tests/settings.test.tsx:49:25)
+    on screen: "Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Saved", "Language", "English", "中文", "Appearance", "The app is light.", "Switch appearance", "Palette", "Default", "▾", "Interface style", "Classic", "Glass", "Glass lets the desktop show through the window on macOS and Windows 11, and frosts popovers and sheets on iOS, Android and the web.", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "iOS and Android apps update through their store, not by replacing themselves"
+✗ tests/settings.test.tsx › the_updates_card_walks_every_phase (5.1s)
+    `id:settings-updates >> text:Version 1.0.0` showing never happened in 5000 ms; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Switch appearance", "Palette", "Default", "▾", "Interface style", "Classic", "Glass", "Glass lets the desktop show through the window on macOS and Windows 11, and frosts popovers and sheets on iOS, Android and the web.", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "iOS and Android apps update through their store, not by replacing themselves"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/settings.test.tsx › a_configured_feed_is_checked_at_launch_once_a_day (5.0s)
+    `id:settings-updates-status >> text:Version 1.1.0 is available` showing never happened in 5000 ms; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Switch appearance", "Palette", "Default", "▾", "Interface style", "Classic", "Glass", "Glass lets the desktop show through the window on macOS and Windows 11, and frosts popovers and sheets on iOS, Android and the web.", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "iOS and Android apps update through their store, not by replacing themselves"]
+error 11 tests: 8 passed, 3 failed (18.7s)
+
+
+## summary
+error 11 tests: 8 passed, 3 failed (18.7s)

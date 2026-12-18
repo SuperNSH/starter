@@ -1,0 +1,15 @@
+$ nsh test tests/ui_requests.test.tsx
+(restored code, after the break pass)
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.4s)
+✓ Tests/ui_requests.test.tsx › menu_groups_keep_their_submenus (0ms)
+✓ Bundled tests/ui_requests_app.tsx (320263 B in 16.5 ms)
+✓ Tests/ui_requests.test.tsx › body_and_text_clamp_their_lines (26ms)
+✓ Tests/ui_requests.test.tsx › a_button_takes_an_accessor_label_and_keeps_its_label_style (4ms)
+✓ Tests/ui_requests.test.tsx › a_sheet_closing_returns_the_focus_to_the_rows (6ms)
+✓ 4 tests: 4 passed, 0 failed (5.7s)

@@ -1,0 +1,24 @@
+# break 18: the_last_step_scrolls_its_target_into_view_and_finishes
+test file: tests/tutorial.test.tsx
+planned break: no reveal call
+named test failed: true
+restored original: true
+
+## diff
+--- src/showcase/tutorial/state.ts (original)
++++ src/showcase/tutorial/state.ts (break 18)
+- refs.targets[step.target]?.reveal({ vertical: "center", animated: true });
++ 
+
+## output (failing lines)
+✗ tests/tutorial.test.tsx › the_last_step_scrolls_its_target_into_view_and_finishes (37ms)
+    no pressable view matches `role:button[Next]`; on screen: ["Tutorial", "A guided tour that spotlights controls one step at a time.", "Take the tour", "7 days", "30 days", "90 days", "Revenue", "$38.3k", "+12%", "Active users", "1284", "+4%", "Churn", "2.1%", "-0.3 pt", "Daily revenue", "Only active customers", "Export", "Recent orders", "Order", "Customer", "Total", "#1042", "Ada Lovelace", "$420.00", "#1041", "Grace Hopper", "$88.50", "#1039", "Edsger Dijkstra", "$64.00", "#1038", "Barbara Liskov", "$310.75", "Restart tour", "Shows each part of this page again.", "Step 5 of 6", "Narrow it down", "Filters apply to the whole dashboard; Export saves what you see.", "Don't show again"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/tutorial.test.tsx › every_step_spotlights_its_own_target (5.1s)
+    the condition never held in 5000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Tutorial", "A guided tour that spotlights controls one step at a time.", "Take the tour", "7 days", "30 days", "90 days", "Revenue", "$38.3k", "+12%", "Active users", "1284", "+4%", "Churn", "2.1%", "-0.3 pt", "Daily revenue", "Only active customers", "Export", "Recent orders", "Order", "Customer", "Total", "#1042", "Ada Lovelace", "$420.00", "#1041", "Grace Hopper", "$88.50", "#1039", "Edsger Dijkstra", "$64.00", "#1038", "Barbara Liskov", "$310.75", "Restart tour", "Shows each part of this page again.", "Step 6 of 6", "Come back any time", "nsh-starter", "Tutorial", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+
+## summary
+error 15 tests: 13 passed, 2 failed (10.8s)

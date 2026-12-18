@@ -1,0 +1,13 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (391ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.5s)
+✓ Bundled tests/lists_app.tsx (353418 B in 20.4 ms)
+PROBE list 16,208,568x588 m280 20,780,55x16 m270 525,146,55x16 m253 20,-930,55x16
+PROBE v0 max/min 280 253
+PROBE after1200 max/min 271 243 n 29 list 16,208,568x588
+PROBE 226? false 239? false m226 layout null m239 null
+✓ Tests/lists_probe.test.tsx › probe_geo (48ms)
+✓ 1 test: 1 passed, 0 failed (5.9s)

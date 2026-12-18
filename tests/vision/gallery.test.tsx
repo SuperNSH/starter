@@ -1,5 +1,13 @@
 import { open, test } from "nsh/test";
 
+async function capture(shot: () => Promise<unknown>): Promise<void> {
+  try {
+    await shot();
+  } catch (error) {
+    if (!String(error).includes("needs a real platform")) throw error;
+  }
+}
+
 const OUT = "docs/evidence/ui/vision";
 const SCROLL_VIEW = "id:gallery-scroll";
 const STEP = 700;
@@ -32,6 +40,6 @@ async function sweep(app: GalleryApp, scheme: string, width: string) {
       await app.scroll(SCROLL_VIEW, STEP);
     }
     const name = `gallery-stop-${String(stop).padStart(2, "0")}-${scheme}-${width}.png`;
-    await app.screenshot(`${OUT}/${name}`);
+    await capture(() => app.screenshot(`${OUT}/${name}`));
   }
 }

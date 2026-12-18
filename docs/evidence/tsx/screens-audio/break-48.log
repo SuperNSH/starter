@@ -1,0 +1,18 @@
+break-48: correction moves the cue
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › jumps_count_cues_and_time_and_corrections_do_not
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     this.positionMs = Math.min(Math.max(this.positionMs + deltaMs, 0), this.durationMs());
++     this.positionMs = Math.min(Math.max(this.positionMs + deltaMs, 0), this.durationMs());\n    this.cue += 1;
+
+failing output for the named test:
+✗ tests/music.test.tsx › jumps_count_cues_and_time_and_corrections_do_not (0ms)
+    expected 3 to be 2
+    at <anonymous> (tests/music.test.tsx:297:22)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (37.7s)

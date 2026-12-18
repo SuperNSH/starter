@@ -1,0 +1,19 @@
+   Compiling unicode-properties v0.1.5
+   Compiling httpdate v1.0.4
+   Compiling unicode-linebreak v0.1.5
+   Compiling rustc-hash v2.1.5
+   Compiling digest v0.11.3
+   Compiling idna_adapter v1.2.2
+   Compiling sha2 v0.11.3
+   Compiling idna v1.1.0
+   Compiling skrifa v0.44.0
+   Compiling url v2.5.9
+   Compiling nsh-macros v0.10.0
+   Compiling nsh-core v0.10.0
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 42.54s
+[2m2026-12-18T08:24:31.580931Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mworkspace changed during Cargo command
+
+real	0m42.626s
+user	1m30.025s
+sys	0m9.451s

@@ -1,0 +1,17 @@
+BREAK 44: tests/ai_chat_logic.test.tsx :: clock_time_reads_hours_and_minutes
+source: src/showcase/ai_chat/state.ts
+
+--- diff (applied, then restored)
+-   return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
++   return `${String(hours).padStart(2, "0")}:00`;
+
+--- failing output
+✗ tests/ai_chat_logic.test.tsx › clock_time_reads_hours_and_minutes (0ms)
+    expected "13:00" to be "13:05"
+    at <anonymous> (tests/ai_chat_logic.test.tsx:99:44)
+error 14 tests: 13 passed, 1 failed (6.8s)
+
+
+--- run summary
+error 14 tests: 13 passed, 1 failed (6.8s)
+restored: true

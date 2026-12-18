@@ -1,0 +1,1 @@
+Planned break (retry: 0 on the feed query) run against retry_recovers_a_failed_feed: NOT failing (the test presses Retry, which refetches regardless of the retry count).

@@ -1,0 +1,7 @@
+test: the_ground_takes_the_system (cargo test --lib)
+break (src/ui/glass.rs):
+-            fill: background.opacity(GROUND_WINDOWS),
++            fill: background,
+result:
+test ui::glass::tests::the_ground_takes_the_system_material_of_each_desktop ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 335 filtered out; finished in 0.04s

@@ -1,0 +1,13 @@
+break 73: dollar references are text
+test: tests/gallery_units.test.tsx › references_become_tokens_and_the_rest_stays_text
+file: src/showcase/gallery/view/tokens.tsx
+diff:
+- \$[A-Za-z][\w-]*|
++ 
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › references_become_tokens_and_the_rest_stays_text (0ms)
+    expected ["@ada"] to equal ["@ada","$x"]
+    at <anonymous> (tests/gallery_units.test.tsx:91:71)
+✓ Tests/gallery_units.test.tsx › the_arc_covers_its_share_of_the_circle (0ms)

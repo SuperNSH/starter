@@ -1,0 +1,18 @@
+break-2: clip speaker: never opens the bundled player
+file: src/showcase/audio/speaker.ts
+expected to fail: tests/audio.test.tsx › the_clip_plays_through_the_speaker_and_the_playhead_follows_it
+result: FAILED as planned
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- const fresh = this.player === null;\n    if (fresh) this.player = this.openPlayer();
++ const fresh = this.player === null;\n    if (fresh) { this.player = null; return; }
+
+failing output for the named test:
+✗ tests/audio.test.tsx › the_clip_plays_through_the_speaker_and_the_playhead_follows_it (40ms)
+    cannot read property 'command' of undefined
+    at <anonymous> (tests/audio.test.tsx:57:10)
+    on screen: "Audio", "A waveform from a min/max/RMS pyramid, a looping clip player, and live input with a meter, a rolling waveform and an FFT spectrum.", "Clip player", "A synthetic voice clip, or an audio file you open, through the speakers: zoom, scroll, select a region, loop it, scrub the playhead", "Open audio…", "Bundled voice clip · 8000 Hz · mono", "Play", "Stop", "Loop", "Clear selection", "−", "+", "Fit", "Zoom to selection", "Scroll", "0.50 s of 6.00 s", "No selection", "Zoom 1× · 6.00 s shown from 0.00 s", "Live input", "A synthetic voice or tone, or the microphone, through one 
+
+run summary:
+error 20 tests: 19 passed, 1 failed (7.3s)

@@ -1,0 +1,74 @@
+import { mount, platform, signal, Text, token, View } from "nsh";
+import type { JSX } from "nsh";
+import { DialogCard } from "../src/ui/Dialog";
+import { Button, IconSvgButton } from "../src/ui/Button";
+import { ground, paint, popoverGround, ShellRoot, useGlass } from "../src/ui/Glass";
+import { SEARCH } from "../src/ui/Icons";
+import { SheetOf } from "../src/ui/Sheet";
+import { DropdownMenu, MenuEntry } from "../src/ui/Popups";
+import { ToastHost, notify, notifyWithAction } from "../src/ui/Toast";
+
+function Probe(): JSX.Element {
+  const glass = useGlass();
+  return <Text testID="probe">glass {glass() ? "on" : "off"}</Text>;
+}
+
+function App(): JSX.Element {
+  const glass = signal(false);
+  const saved = signal(0);
+  const dialog = signal(false);
+  const sheet = signal(false);
+  const searched = signal(0);
+  const chosen = signal(0);
+  return (
+    <ShellRoot glass={glass} testID="shell-root" class="flex-1 gap-4 p-4">
+      <View testID="toggle" role="button" accessibilityLabel="Toggle glass" onPress={() => glass.set(!glass())} class="bg-card">
+        <Text>Toggle</Text>
+      </View>
+      <View testID="dialog-toggle" role="button" accessibilityLabel="Open dialog" onPress={() => dialog.set(true)} class="bg-card">
+        <Text>Dialog</Text>
+      </View>
+      <View testID="sheet-toggle" role="button" accessibilityLabel="Open sheet" onPress={() => sheet.set(true)} class="bg-card">
+        <Text>Sheet</Text>
+      </View>
+      <Button testID="save" name="Save" onPress={() => saved.set(saved() + 1)}>
+        {`Saved ${saved()} times`}
+      </Button>
+      <Button testID="no" name="No" disabled onPress={() => saved.set(-1)}>
+        No
+      </Button>
+      <IconSvgButton testID="search" svg={SEARCH} name="Search" onPress={() => searched.set(searched() + 1)} />
+      <Text testID="searched">searched {searched()}</Text>
+      <View testID="toast" role="button" accessibilityLabel="Show toast" onPress={() => notify("Saved to disk")} class="bg-card">
+        <Text>Toast</Text>
+      </View>
+      <View testID="toast-action" role="button" accessibilityLabel="Show toast with action" onPress={() => notifyWithAction("Undo available", "Undo", () => chosen.set(chosen() + 1))} class="bg-card">
+        <Text>Toast action</Text>
+      </View>
+      <Text testID="chosen">chosen {chosen()}</Text>
+      <DropdownMenu triggerLabel="Menu">
+        <MenuEntry onSelect={() => chosen.set(1)}>First</MenuEntry>
+        <MenuEntry onSelect={() => chosen.set(2)}>Second</MenuEntry>
+      </DropdownMenu>
+      <View testID="painted" class="h-4" style={paint(() => ground(token("card"), true, useGlass()(), platform.os, 0, false))} />
+      <View testID="popover" class="h-4" style={popoverGround()} />
+      <Probe />
+      <ToastHost />
+      <DialogCard
+        open={dialog}
+        title="Delete?"
+        onCancel={() => dialog.set(false)}
+        body={<Text>Delete the item?</Text>}
+        actions={<Button name="Confirm" onPress={() => dialog.set(false)}>Confirm</Button>}
+      />
+      <SheetOf open={sheet} side="right">
+        <Text>Sheet content</Text>
+        <Button name="Close sheet" onPress={() => sheet.set(false)}>
+          Close sheet
+        </Button>
+      </SheetOf>
+    </ShellRoot>
+  );
+}
+
+mount(App);

@@ -1,0 +1,18 @@
+break-41: toggle ignores the queue when context ended
+file: src/showcase/music/player.ts
+expected to fail: tests/music.test.tsx › play_after_the_end_takes_the_queue_then_starts_over
+result: NOT FAILED (break did not trip this test)
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+-     } else if (this.queue.length > 0) {
++     } else if (false) {
+
+failing output for the named test:
+(test did not fail)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (37.5s)
+
+NOTE: first attempt mutated the else-if branch, which play_after_the_end never reaches (toggle takes the stopped-with-current branch). See break-41.log.

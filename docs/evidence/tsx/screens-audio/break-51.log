@@ -1,0 +1,18 @@
+break-51: loop position does not wrap
+file: src/showcase/music/output.ts
+expected to fail: tests/music.test.tsx › a_track_position_maps_onto_its_loop_at_its_rate
+result: FAILED as planned
+attempts: 1
+code restored byte-for-byte: true
+
+diff (applied, then reverted):
+- return Math.round(ms * rate) % LOOP_MS;
++ return Math.round(ms * rate);
+
+failing output for the named test:
+✗ tests/music.test.tsx › a_track_position_maps_onto_its_loop_at_its_rate (0ms)
+    expected 8500 to be 500
+    at <anonymous> (tests/music.test.tsx:316:44)
+
+run summary:
+error 35 tests: 32 passed, 3 failed (36.0s)

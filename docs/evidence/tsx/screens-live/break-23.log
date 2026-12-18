@@ -1,0 +1,20 @@
+BREAK 23: tests/ai_chat.test.tsx :: shift_return_breaks_the_line_and_return_sends
+source: src/showcase/ai_chat/composer.tsx
+
+--- diff (applied, then restored)
+-         submitBehavior="submit"
++         submitBehavior="newline"
+
+--- failing output
+✗ tests/ai_chat.test.tsx › shift_return_breaks_the_line_and_return_sends (9ms)
+    expected "hello\nthere\n" to be ""
+    at <anonymous> (tests/ai_chat.test.tsx:49:41)
+    on screen: "Chats", "New chat", "New chat", "No messages yet", "›", "Say hello", "Hello! I am a simulated assistant: my replies stream token by token on the app clock. Ask me for code, a plan or some markdown.", "›", "New chat", "Rename", "Delete", "How can I help?", "Replies stream from a simulated model on the app clock.", "Write a Rust function", "Plan my weekend", "Show me markdown", "Trigger an error", "Swift (fast)", "▾", "Return to send, Shift+Return for a new line", "Send"
+✓ Tests/ai_chat.test.tsx › stop_halts_the_reply_where_it_is (15ms)
+✓ Tests/ai_chat.test.tsx › a_code_reply_renders_a_code_block_and_copies_it (39ms)
+✓ Tests/ai_chat.test.tsx › switching_conversations_shows_each_ones_messages (8ms)
+✓ Tests/ai_chat.test.tsx › a_failed_reply_offers_retry_which_recovers (20ms)
+
+--- run summary
+error 9 tests: 7 passed, 2 failed (11.4s)
+restored: true

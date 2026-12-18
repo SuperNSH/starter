@@ -1,0 +1,6 @@
+    Checking nsh-starter v1.1.0 (/Users/hmziq/nsh/starter/legacy/rust-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.90s
+
+real	0m12.095s
+user	0m21.148s
+sys	0m13.840s

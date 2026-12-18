@@ -1,0 +1,21 @@
+Break 70: loading filter keeps one status
+Test: tests/query_lab_units.test.tsx › the_filter_keeps_one_status_and_loading_covers_both
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/query_lab/registry.ts
+- if (filter === "loadingWithData") return status === "loadingWithData" || status === "loadingEmpty";
++ if (filter === "loadingWithData") return status === "loadingWithData";
+
+=== nsh output ===
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.6s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.0s)
+✗ tests/query_lab_units.test.tsx › the_filter_keeps_one_status_and_loading_covers_both (0ms)
+    expected "lab::c" to be "lab::c lab::d"
+    at <anonymous> (tests/query_lab_units.test.tsx:48:35)
+error 1 test: 0 passed, 1 failed (4.7s)

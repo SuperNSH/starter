@@ -1,0 +1,35 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.1s)
+warn the app calls `host.call` or `host.post` and nsh.json declares no `capabilities.host`: every call is refused (list the host's functions it calls, prefixes ending in `*`, or `true`)
+✓ Bundled tests/settings_app.tsx (1984331 B in 178.4 ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✗ tests/settings_appearance.test.tsx › the_color_scheme_is_chosen_saved_and_restored (5.3s)
+    `text:The app is dark.` showing never happened in 5000 ms; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Color scheme", "Auto", "Light", "Dark", "Palette", "Default", "▾", "Light theme", "Default", "▾", "Dark theme", "Default", "▾", "Each colour scheme uses its own theme. A palette sets both at once.", "Manage themes", "Interface style", "Classic", "Glass", "Tint with theme", "Only Glass has a tint: choose Glass to change it.", "Pane style", "Comfortable", "Compact", "Animation", "Snappy", "Natural", "Off", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.0.0", "Updates not configured", "Add \"updater\" with the feed's url and publicKey to nsh.json: docs/releasing.md says how."]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings_appearance.test.tsx › the_tint_pane_and_animation_choices_are_saved (89ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+✗ tests/settings_appearance.test.tsx › the_sidebar_side_is_chosen_and_saved (36ms)
+    no pressable view matches `id:settings-sidebar-right`; on screen: ["Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "You are not signed in.", "Sign in", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Color scheme", "Auto", "Light", "Dark", "Palette", "Default", "▾", "Light theme", "Default", "▾", "Dark theme", "Default", "▾", "Each colour scheme uses its own theme. A palette sets both at once.", "Manage themes", "Interface style", "Classic", "Glass", "Tint with theme", "Only Glass has a tint: choose Glass to change it.", "Pane style", "Comfortable", "Compact", "Animation", "Snappy", "Natural", "Off", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.0.0", "Updates not configured", "Add \"updater\" with the feed's url and publicKey to nsh.json: docs/releasing.md says how."]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings_appearance.test.tsx › a_theme_is_chosen_for_each_mode (73ms)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings_appearance.test.tsx › manage_themes_opens_the_themes_screen (97ms)
+error 5 tests: 3 passed, 2 failed (11.2s)

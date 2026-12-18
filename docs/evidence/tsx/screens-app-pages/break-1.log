@@ -1,0 +1,24 @@
+# break 1: every_page_has_a_card_on_home
+test file: tests/home.test.tsx
+planned break: testID={`page-${found.key}`} -> testID={`card-${found.key}`}
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/home/view.tsx (original)
++++ src/pages/home/view.tsx (break 1)
+- testID={`page-${found.key}`}
++ testID={`card-${found.key}`}
+
+## output (failing lines)
+✓ Built 6 Rust crates (1.2s)
+✓ Built the headless runner of 6 crates (4.6s)
+✓ Bundled App.tsx (1915598 B in 219.0 ms)
+✗ tests/home.test.tsx › every_page_has_a_card_on_home (362ms)
+    expected 0 to be 1
+    at <anonymous> (tests/home.test.tsx:17:32)
+    on screen: "Home", "Everything the boilerplate demonstrates, one page each.", "Pages", "UI gallery", "›", "Every control of the app's own library, with its states.", "Native vs app", "›", "Each control as the app draws it and as the system does.", "Forms", "›", "A full sign-up and a settings form on nsh-form.", "Data", "›", "An infinite feed on nsh-query with optimistic likes.", "Query devtool
+✗ tests/home.test.tsx › a_card_opens_its_page_and_back_returns (28ms)
+    no pressable view matches `id:page-diagnostics`; on screen: ["Home", "Everything the boilerplate demonstrates, one page each.", "Pages", "UI gallery", "›", "Every control of the app's own library, with its states.", "Native vs app", "›", "Each control as the app draws it and as the system does.", "Forms", "›", "A full sign-up and a settings form on nsh-form.", "Data", "›", "An infinite feed on
+✓ Tests/home.test.tsx › the_rows_under_the_cards_are_listed (26ms)
+error 3 tests: 1 passed, 2 failed (6.7s)

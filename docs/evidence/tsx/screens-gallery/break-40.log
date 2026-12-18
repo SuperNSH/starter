@@ -1,0 +1,13 @@
+break 40: the site field drops its onChange
+test: tests/gallery_parts.test.tsx › the_input_groups_edit_through_their_add_ons
+file: src/showcase/gallery/view/input_groups.tsx
+diff:
+- onChange={(event) => site.set(event.value)}
++ onChange={() => {}}
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_parts.test.tsx › the_input_groups_edit_through_their_add_ons (5.1s)
+    `text:https://example.com · $12.50 · copied 1× · password shown` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Input groups and steps", "Input groups and steps", "Input group", "https://", ".com", "$", "USD", "⌕", "⌘K", "Hide", "API key", "Copy", "https://nsh.dev.com · $12.50 · copied 1× · password shown", "Stepper", "✓", "2", "3", "4", "Step 2 of 4: Shipping", "Back", "Next", "✓", "Order details", "What you are buying.", "2", "Shipping", "Where it goes.", "3", "Preview", "Check before you pay.", "4", "Finish", "Confirmation and receipt.", "Back", "Next"]
+warn Calendar.value: expected an ISO date (`2026-10-28`) or null, got ""
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)

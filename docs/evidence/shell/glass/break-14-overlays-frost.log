@@ -1,0 +1,7 @@
+test: overlays_frost (cargo test --lib)
+break (src/ui/glass.rs):
+-            fill: fill.opacity(IN_APP),
++            fill,
+result:
+test ui::glass::tests::overlays_frost_where_something_blurs_behind_them ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 335 filtered out; finished in 0.06s

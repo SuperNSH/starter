@@ -1,0 +1,22 @@
+BREAK 14: tests/multiuser_model.test.tsx :: concurrent_writes_resolve_by_clock_then_peer
+source: src/showcase/multiuser/model.ts
+
+--- diff (applied, then restored)
+-   return a.clock - b.clock || a.peer - b.peer || a.site - b.site;
++   return a.clock - b.clock || b.peer - a.peer || a.site - b.site;
+
+--- failing output
+✗ tests/multiuser_model.test.tsx › concurrent_writes_resolve_by_clock_then_peer (0ms)
+    expected {"tag":"superseded","by":{"clock":2,"peer":1,"site":0}} to equal {"tag":"applied"}
+    at <anonymous> (tests/multiuser_model.test.tsx:84:26)
+✓ Tests/multiuser_model.test.tsx › edits_to_different_fields_both_survive (0ms)
+✓ Tests/multiuser_model.test.tsx › a_tombstone_hides_the_object_and_a_stale_edit_does_not_revive_it (0ms)
+✓ Tests/multiuser_model.test.tsx › a_write_before_its_create_still_lands (0ms)
+✓ Tests/multiuser_model.test.tsx › the_inverse_undoes_a_local_op (0ms)
+✓ Tests/multiuser_model.test.tsx › a_connector_needs_both_ends (0ms)
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (6.0s)
+restored: true
+
+NOTE: the planned break (compareStamps compares peer before clock) cannot fail this test: both stamps have equal clocks, so peer-first gives the same order. Applied instead: the peer tie-break reversed.

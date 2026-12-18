@@ -1,0 +1,15 @@
+break 19: expected failing test: a_toggle_control_flips_its_pressed_state (tests/ui_controls.test.tsx)
+file: src/ui/Tabs.tsx line 58
+diff:
+- pressed={own.pressed()}
++ pressed={false}
+restored from copy: true
+result: CONFIRMED: named test failed
+exit 1
+failing output:
+✗ tests/ui_controls.test.tsx › a_toggle_control_flips_its_pressed_state (10ms)
+    expected "false" to be "true"
+    at <anonymous> (tests/ui_controls.test.tsx:64:49)
+    on screen: "Wi-Fi", "wifi on", "✓", "Accept terms", "Select all", "Pick three", "Pick one", "0", "free", "pro
+summary:
+error 17 tests: 16 passed, 1 failed (7.3s)

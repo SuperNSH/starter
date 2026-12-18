@@ -1,0 +1,37 @@
+break-20
+test: props_start_at_their_defaults_and_take_what_the_components_send (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/native/props.rs
+diff:
+-             max: 1.0,
+-             step: 1.0,
++             max: 2.0,
++             step: 1.0,
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.39s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test native::props::tests::props_start_at_their_defaults_and_take_what_the_components_send ... FAILED
+
+failures:
+
+---- native::props::tests::props_start_at_their_defaults_and_take_what_the_components_send stdout ----
+
+thread 'native::props::tests::props_start_at_their_defaults_and_take_what_the_components_send' (27680534) panicked at src/native/props.rs:144:9:
+assertion `left == right` failed
+  left: (2.0, 1.0, -1)
+ right: (1.0, 1.0, -1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    native::props::tests::props_start_at_their_defaults_and_take_what_the_components_send
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

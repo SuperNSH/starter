@@ -1,0 +1,29 @@
+break 30: device_page_renders_its_sections
+file: src/showcase/platform/device.tsx
+planned: bottom inset row shows 0 pt (device page, not safe_area.tsx)
+diff:
+- value={() => `${Math.round(insets().bottom)} pt`}
++ value={() => "0 pt"}
+restored: true
+named test failed: true
+--- nsh test tests/platform.test.tsx output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.4s)
+✓ Bundled tests/platform_app.tsx (356642 B in 24.4 ms)
+✓ Tests/platform.test.tsx › locale_switch_re_renders_strings (40ms)
+✓ Tests/platform.test.tsx › clipboard_roundtrips_through_the_ui (8ms)
+✓ Bundled tests/platform_device_app.tsx (369489 B in 22.9 ms)
+✗ tests/platform.test.tsx › device_page_renders_its_sections (32ms)
+    expected false to be true
+    at <anonymous> (tests/platform.test.tsx:47:43)
+    on screen: "Device", "OS", "ios", "OS version", "0.0", "Idiom", "Phone", "Locale", "en-US", "Appearance", "light", "Text size", "1.00×", "Pixel ratio", "1.00×", "Screen reader", "no", "Reduce motion", "no", "Lifecycle", "active", "Window", "1024 × 3600 pt", "Mac Catalyst", "no", "Safe area", "Top inset", "47 pt", "Right inset", "0 pt", "Bottom inset", "0 pt", "Left inset", "0 pt", "The page keeps its content inside every inset; a test pins them.", "Not exposed on 0.8.0", "Model", "not exposed on NSH 0.8.0"
+✓ Tests/platform.test.tsx › picker_shows_the_picked_file_name (113ms)
+✓ Tests/platform.test.tsx › speech_transcribes_a_heard_phrase (216ms)
+✓ Tests/platform.test.tsx › notifications_report_a_platform_that_shows_none (10ms)
+✓ Tests/platform.test.tsx › keyboard_height_updates_the_page (7ms)
+error 7 tests: 6 passed, 1 failed (6.1s)

@@ -1,0 +1,13 @@
+break 58: the candlestick rising count is off by one
+test: tests/gallery_reading.test.tsx › the_charts_draw_and_sum_their_data
+file: src/showcase/gallery/view/charts.tsx
+diff:
+- rising: risingDays(CANDLES)
++ rising: risingDays(CANDLES) + 1
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_reading.test.tsx › the_charts_draw_and_sum_their_data (5.1s)
+    `text:6 of 10 days closed higher` showing never happened in 5000 ms; on screen: ["UI gallery", "Every control of the app's own library, with its states. Hover, press, focus and disable each one.", "Search sections", "Charts", "Charts", "Candlestick", "7 of 10 days closed higher", "Radar", "Speed 82", "Design 74", "Docs 61", "Tests 90", "Access 68", "Size 77", "Scores 75 on average · best: Tests", "Stacked bars", "Desktop", "Mobile", "Tablet", "Feb leads with 565 visits"]
+error 11 tests: 10 passed, 1 failed (11.8s)
+

@@ -1,0 +1,22 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.3s)
+✓ Tests/ai_chat_logic.test.tsx › tokens_join_back_into_the_text (0ms)
+✓ Tests/ai_chat_logic.test.tsx › keywords_pick_the_reply_and_attempts_vary_it (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_error_prompt_fails_once_then_recovers (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_unknown_model_is_the_default (0ms)
+✓ Tests/ai_chat_logic.test.tsx › inline_markers_style_their_runs (0ms)
+✓ Tests/ai_chat_logic.test.tsx › a_lone_star_and_snake_case_stay_text (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_unclosed_marker_styles_the_rest_while_streaming (0ms)
+✓ Tests/ai_chat_logic.test.tsx › headings_lists_and_paragraphs (0ms)
+✓ Tests/ai_chat_logic.test.tsx › fenced_code_keeps_its_lines_and_language (0ms)
+✓ Tests/ai_chat_logic.test.tsx › an_open_fence_is_a_code_block_still_arriving (0ms)
+✓ Tests/ai_chat_logic.test.tsx › a_preview_is_the_first_block_without_markers (0ms)
+✓ Tests/ai_chat_logic.test.tsx › seven_hashes_or_no_space_is_not_a_heading (0ms)
+✓ Tests/ai_chat_logic.test.tsx › titles_come_from_the_first_line_cut_at_a_word (0ms)
+✓ Tests/ai_chat_logic.test.tsx › clock_time_reads_hours_and_minutes (0ms)
+✓ 14 tests: 14 passed, 0 failed (5.6s)

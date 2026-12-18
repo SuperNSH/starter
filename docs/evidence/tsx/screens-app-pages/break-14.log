@@ -1,0 +1,20 @@
+# break 14: settings_shows_the_provider_expiry_and_token_store_and_signs_out
+test file: tests/sign_in.test.tsx
+planned break: remove the expiry row in settings/account.tsx
+named test failed: true
+restored original: true
+
+## diff
+--- src/pages/settings/account.tsx (original)
++++ src/pages/settings/account.tsx (break 14)
+- <Muted>{`${t("settings.account.expires")}: ${expires()}`}</Muted>
++ 
+
+## output (failing lines)
+✗ tests/sign_in.test.tsx › settings_shows_the_provider_expiry_and_token_store_and_signs_out (64ms)
+    expected false to be true
+    at <anonymous> (tests/sign_in.test.tsx:189:64)
+    on screen: "Settings", "Your account, your name, the language, the appearance and telemetry.", "Account", "ada", "Provider: Email and password", "Tokens kept in: memory (tests)", "Sign out", "Your name", "Save", "Language", "English", "中文", "Appearance", "The app is light.", "Switch appearance", "Palette", "Default", "▾", "Interface style", "Classic", "Glass", "Glass lets the desktop show through the window on macOS and Windows 11, and frosts popovers and sheets on iOS, Android and the web.", "Telemetry", "What may the app record about how you use it? Nothing until you choose.", "Off", "On this device", "Send", "Nothing is recorded: no usage events, no error reports.", "Updates", "Version 1.1.0", "iOS and Android apps update through their store, not by replacing themselves"
+
+## summary
+error 7 tests: 6 passed, 1 failed (5.9s)

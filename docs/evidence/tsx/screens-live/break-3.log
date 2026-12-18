@@ -1,0 +1,20 @@
+BREAK 3: tests/multiuser_units.test.tsx :: dropped_ops_are_resent_until_they_arrive
+source: src/showcase/multiuser/net.ts
+
+--- diff (applied, then restored)
+-       this.inFlight.push(resend);
++       void resend;
+
+--- failing output
+✗ tests/multiuser_units.test.tsx › dropped_ops_are_resent_until_they_arrive (0ms)
+    expected 13 to be 26
+    at <anonymous> (tests/multiuser_units.test.tsx:47:41)
+✓ Tests/multiuser_units.test.tsx › the_peers_edit_and_every_replica_converges_once_quiet (7ms)
+✗ tests/multiuser_units.test.tsx › drops_and_an_offline_spell_still_converge (2ms)
+    expected false to be true
+    at <anonymous> (tests/multiuser_units.test.tsx:70:33)
+✓ Tests/multiuser_units.test.tsx › an_op_survives_the_wire_unchanged (0ms)
+
+--- run summary
+error 12 tests: 10 passed, 2 failed (5.5s)
+restored: true

@@ -1,0 +1,20 @@
+BREAK 10: tests/multiuser_units.test.tsx :: a_tap_makes_the_default_size_around_the_point_and_a_drag_its_box
+source: src/showcase/multiuser/board_logic.ts
+
+--- diff (applied, then restored)
+- const w = moved ? Math.max(Math.abs(a[0] - b[0]), 16) : 120;
++ const w = moved ? Math.max(Math.abs(a[0] - b[0]), 16) : 100;
+
+--- failing output
+✗ tests/multiuser_units.test.tsx › a_tap_makes_the_default_size_around_the_point_and_a_drag_its_box (0ms)
+    expected [[-50,-40],[100,80]] to equal [[-60,-40],[120,80]]
+    at <anonymous> (tests/multiuser_units.test.tsx:110:37)
+✗ tests/multiuser_units.test.tsx › the_hit_test_takes_the_topmost_and_skips_an_ellipse_corner (0ms)
+    expected null to equal {"clock":3,"peer":0,"site":2926740463}
+    at <anonymous> (tests/multiuser_units.test.tsx:121:46)
+✓ Tests/multiuser_units.test.tsx › the_backoff_doubles_up_to_its_cap (0ms)
+error 12 tests: 10 passed, 2 failed (5.4s)
+
+--- run summary
+error 12 tests: 10 passed, 2 failed (5.4s)
+restored: true

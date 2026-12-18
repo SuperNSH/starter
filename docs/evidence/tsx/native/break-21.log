@@ -1,0 +1,44 @@
+break-21
+test: every_kind_has_one_name_and_every_name_one_kind (cargo test, crate ext/starter-native)
+file: ext/starter-native/src/native/props.rs
+diff:
+- (KIT_CHECKBOX, Kind::Checkbox),
++ (KIT_SLIDER, Kind::Checkbox),
+
+expected: the named test FAILS
+result: FAILED as expected
+restored to original: true
+--- output ---
+   Compiling starter-native v0.1.0 (/Users/hmziq/nsh/starter/ext/starter-native)
+warning: unused import: `KIT_CHECKBOX`
+ --> src/native/props.rs:7:5
+  |
+7 |     KIT_CHECKBOX, KIT_COLOR, KIT_DATE, KIT_GLASS_BAR, KIT_GLASS_BUTTON, KIT_MATERIAL, KIT_POPUP,
+  |     ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `starter-native` (lib test) generated 1 warning (run `cargo fix --lib -p starter-native --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.63s
+     Running unittests src/lib.rs (target/debug/build/starter-native/72f77cb5008edd2f/out/starter_native-72f77cb5008edd2f)
+
+running 1 test
+test native::props::tests::every_kind_has_one_name_and_every_name_one_kind ... FAILED
+
+failures:
+
+---- native::props::tests::every_kind_has_one_name_and_every_name_one_kind stdout ----
+
+thread 'native::props::tests::every_kind_has_one_name_and_every_name_one_kind' (27683153) panicked at src/native/props.rs:171:9:
+assertion `left == right` failed: a name serves two kinds
+  left: ["starter.kit-color", "starter.kit-date", "starter.kit-glass-bar", "starter.kit-glass-button", "starter.kit-material", "starter.kit-popup", "starter.kit-progress", "starter.kit-radio", "starter.kit-search", "starter.kit-slider", "starter.kit-spinner", "starter.kit-stepper", "starter.kit-tabs", "starter.kit-text"]
+ right: ["starter.kit-color", "starter.kit-date", "starter.kit-glass-bar", "starter.kit-glass-button", "starter.kit-material", "starter.kit-popup", "starter.kit-progress", "starter.kit-radio", "starter.kit-search", "starter.kit-slider", "starter.kit-slider", "starter.kit-spinner", "starter.kit-stepper", "starter.kit-tabs", "starter.kit-text"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    native::props::tests::every_kind_has_one_name_and_every_name_one_kind
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

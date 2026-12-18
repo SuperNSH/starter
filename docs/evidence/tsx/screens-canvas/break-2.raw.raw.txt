@@ -1,0 +1,173 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.7s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (6.8s)
+✗ tests/canvas.test.tsx › a_dragged_stroke_stays_and_undo_removes_it (181ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_drawing_survives_a_re_layout (167ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_charts_redraw_when_the_data_changes (206ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_frame_loop_advances_on_the_manual_clock_and_a_pause_holds_it (194ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_shader_compiles_and_its_children_draw_over_it (203ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › posting_to_the_web_view_page_records_the_message (270ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_world_board_pans_zooms_and_selects_a_node_at_zoom (192ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › zooming_past_the_limit_keeps_the_center_on_its_world_point (166ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_shape_editor_selects_moves_and_resizes (257ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › a_drag_off_the_bezier_handles_scrolls_the_page (231ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_bezier_editor_drags_a_control_point_and_reset_restores_it (268ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_node_graph_moves_a_node_and_marquee_selects_two (216ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_particle_field_advances_on_the_clock_and_a_pause_holds_it (232ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_text_and_image_specimens_draw_and_report_their_canvas (216ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+✗ tests/canvas.test.tsx › the_shared_board_peers_ride_the_clock_and_a_drag_selects_a_card (230ms)
+    building App.tsx failed
+    src/pages/diagnostics/cards.tsx
+    
+      x <View> names nothing in scope: add `import { View } from "nsh"`
+        ,-[97:10]
+     96 |       {tasks.tasks().map((task) => (
+     97 |         <View class="flex-row items-center justify-between gap-2">
+        :          ^^^^
+     98 |           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
+        `----
+error 15 tests: 0 passed, 15 failed (11.9s)

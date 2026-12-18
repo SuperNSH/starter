@@ -1,0 +1,13 @@
+break 65: highlight compares case-sensitively
+test: tests/gallery_units.test.tsx › every_match_is_marked_ignoring_case
+file: src/showcase/gallery/view/icons_labels.tsx
+diff:
+- const fold = (c: string) => c.toLowerCase();
++ const fold = (c: string) => c;
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › every_match_is_marked_ignoring_case (0ms)
+    expected [["Doc",false]] to equal [["Doc",true]]
+    at <anonymous> (tests/gallery_units.test.tsx:49:35)
+✓ Tests/gallery_units.test.tsx › shortcuts_read_as_the_platform_writes_them (0ms)

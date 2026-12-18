@@ -1,0 +1,16 @@
+break 5
+test: crash_reports_across_launches (tests/store/crash.test.ts)
+named test failed: true
+nsh exit: 1
+
+DIFF (applied, then reverted)
+--- tests/store/crashStub.ts
+- list.splice(index, 1);
++ void index;
+
+FAILING OUTPUT (every ✗ block)
+✗ tests/store/crash.test.ts › crash_reports_across_launches (5.2s)
+    the condition never held in 5000 ms; on screen: ["ready", "v2|Ada|system|default|system|off||false||false|||", "unreadable=false quarantined=- lints=", "", "", "", "before|tick|after", "0 to undo, 0 to redo: ", "", "signedOut|||", "none", "", "off||0 queued, 0 sent|", "", "Online|Unknown|{\"kind\":\"notChecked\"}", "1 waiting|idle|attempt 0|0 uploaded|", "crash-1000-1-1@Earlier crash@main@1.0", "0 entries, 0 unread: ", "", "no log file", "0|", "", "active", "default|classic|false|true", "|Off (no probe URL in the config)|Diagnostics", " notRegistered", "unsupported|||0 checks, 0 installs", "true|false|false|false|false|0"
+
+SUMMARY LINE
+error 2 tests: 1 passed, 1 failed (10.9s)

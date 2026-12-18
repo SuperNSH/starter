@@ -1,0 +1,24 @@
+BREAK 15: tests/multiuser_model.test.tsx :: edits_to_different_fields_both_survive
+source: src/showcase/multiuser/model.ts
+
+--- diff (applied, then restored)
+-       case "color":
+-         return merge(object.color, field.color, at);
++       case "color":
++         return merge(object.pos, [field.color, 0] as never, at);
+
+--- failing output
+✗ tests/multiuser_model.test.tsx › edits_to_different_fields_both_survive (0ms)
+    expected [3,0] to equal [40,10]
+    at <anonymous> (tests/multiuser_model.test.tsx:101:21)
+✓ Tests/multiuser_model.test.tsx › a_tombstone_hides_the_object_and_a_stale_edit_does_not_revive_it (0ms)
+✓ Tests/multiuser_model.test.tsx › a_write_before_its_create_still_lands (0ms)
+✓ Tests/multiuser_model.test.tsx › the_inverse_undoes_a_local_op (0ms)
+✓ Tests/multiuser_model.test.tsx › a_connector_needs_both_ends (0ms)
+✓ Tests/multiuser_model.test.tsx › a_clock_past_the_limit_is_refused_and_the_local_clock_keeps_counting (0ms)
+
+--- run summary
+error 9 tests: 8 passed, 1 failed (6.5s)
+restored: true
+
+NOTE: planned break ("one register per object") applied as: a color set writes into the pos register, so the colour is never stored.

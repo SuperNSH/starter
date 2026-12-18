@@ -1,0 +1,21 @@
+break 23: the Delete key is not handled
+test: tests/infinite_canvas.test.tsx › a_tap_selects_a_note_into_the_editor_and_delete_removes_it
+diff:
+- src/showcase/infinite_canvas/state.ts
+  - case "Delete":
+  + case "DeleteOff":
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas.test.tsx › a_tap_selects_a_note_into_the_editor_and_delete_removes_it (5.3s)
+    `text:/^4,999 notes · /` showing never happened in 5000 ms; on screen: ["Pages", "Home", "UI gallery", "Native vs app", "Forms", "Data", "Query devtools", "Lists", "Canvas", "Infinite canvas", "Multiuser canvas", "Shaders", "Image editor", "Motion", "Overlays", "Platform", "Device", "Remote screen", "Analytics", "Music", "Audio", "AI chat", "Tutorial", "Error playground", "Query lab", "System widgets", "Floating UI", "Items", "Settings", "Diagnostics", "Collapse sidebar", "Infinite canvas", "1k", "5k", "20k", "64%", "Pan", "Select", "Random note", "Next cluster", "HUD", "5,000 notes · 37 visible", "LOD cards · zoom 64%", "frame 53", "center 2257, 6147", "Note #4488", "Delete", "Title", "nsh-starter", "Infinite canvas", "Tasks: 0", "Unread: 0", "Online", "", "Signed out", "Active"]
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+warn a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+warn captureKeys: invalid keystroke "+": write the plus key as "plus": "plus"
+warn captureKeys: invalid keystroke "_": '_' is typed with Shift: write "shift+-"
+config saved (app.config) for (unnamed)
+
+error 13 tests: 12 passed, 1 failed (16.0s)

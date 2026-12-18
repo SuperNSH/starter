@@ -1,0 +1,37 @@
+break 53
+test: export_writes_a_png_where_the_save_dialog_points
+file: tests/image_editor.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/image_editor/queries.ts
+-   await writeFile(path, bytes);
++   void path;
++   void bytes;
+command: nsh test tests/image_editor.test.tsx --filter export_writes_a_png_where_the_save_dialog_points -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.22s
+[2m2026-12-18T11:51:32.882666Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.14s
+✓ Built the headless runner of 6 crates (4.2s)
+✓ Bundled tests/image_editor_app.tsx (355970 B in 21.6 ms)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+ warn core::reactive a signal was written in an effect: it makes the graph run again from inside a run. For a value that follows another use `computed` or `linked_signal` (TS: `linkedSignal`); for a reaction to an event write it in the listener (reported in debug builds only)
+✗ tests/image_editor.test.tsx › export_writes_a_png_where_the_save_dialog_points (70ms)
+    expected 0 to be 1
+    at <anonymous> (tests/image_editor.test.tsx:187:24)
+    on screen: "Image editor", "Brush, shapes, crop, rotate and filters with undo.", "Brush", "Eraser", "Line", "Rectangle", "Ellipse", "Fill", "Crop", "Pan", "Size", "Size 6", "Undo", "Redo", "Rotate left", "Rotate right", "Flip H", "Flip V", "Zoom out", "Zoom in", "Fit", "240 × 160 px · zoom 243%", "Saved 240 × 160 PNG (151 KB) to /Users/example/Desktop/edited.png", "Adjustments", "Brightness", "Brightness 0", "Contrast", "Contrast 0", "Saturation", "Saturation 0", "Blur", "Blur 0", "Grayscale", "Sepia", "Invert", "Show before", "Showing after · none", "Apply adjustments", "Reset", "History", "0", "Generated image", "1 of 24 steps kept", "File", "Open image", "Export PNG", "Copy summary", "New image", "Opens PNGs and JPEGs from the photo picker; exports the adjusted image through the save dialog."
+error 1 test: 0 passed, 1 failed (5.6s)

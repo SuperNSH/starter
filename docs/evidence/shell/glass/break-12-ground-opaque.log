@@ -1,0 +1,7 @@
+test: the_ground_is_opaque (cargo test --lib)
+break (src/ui/glass.rs):
+-            fill: background,
++            fill: background.opacity(0.5),
+result:
+test ui::glass::tests::the_ground_is_opaque_without_glass_or_without_a_window_material ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 335 filtered out; finished in 0.04s

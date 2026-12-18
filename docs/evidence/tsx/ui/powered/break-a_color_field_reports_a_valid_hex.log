@@ -1,0 +1,12 @@
+BREAK src/ui/ColorField.tsx: /^#?([0-9a-fA-F]{6})$/ -> /^#?([0-9a-fA-F]{7})$/
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.2s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.0s)
+✓ Bundled tests/ui_appearance_app.tsx (341885 B in 18.4 ms)
+✗ tests/ui_appearance.test.tsx › a_color_field_reports_a_valid_hex (5.0s)
+    `text:blank #ff0000` showing never happened in 5000 ms; on screen: ["Auto", "Light", "Dark", "Classic", "Glass", "scheme auto", "style classic", "tint on", "Comfortable", "Compact", "pane comfortable", "Hex", "Enter a colour such as #1e90ff", "blank "]
+error 1 test: 0 passed, 1 failed (10.4s)

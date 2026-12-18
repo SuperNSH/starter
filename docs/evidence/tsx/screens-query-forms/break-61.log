@@ -1,0 +1,24 @@
+Break 61: send skips the first newer load
+Test: tests/lists.test.tsx › a_sent_message_brings_the_unloaded_newer_ones_with_it
+Failed as planned: true
+Code restored: true
+
+Diff:
+--- src/showcase/lists/chat.tsx
+-     loadNewer(received());
+    received.set(received() + 1);
+    loadNewer(received());
++     received.set(received() + 1);
+    loadNewer(received());
+
+=== nsh output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (523ms)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (5.4s)
+✓ Bundled tests/lists_app.tsx (346653 B in 28.7 ms)
+✗ tests/lists.test.tsx › a_sent_message_brings_the_unloaded_newer_ones_with_it (5.1s)
+    `text:msg 301` showing never happened in 5000 ms; on screen: ["Lists", "Tables, a tree, a calendar, a chat and a carousel.", "Orders", "Quotes", "Tree", "Calendar", "Grid", "Chat", "Carousel", "Pages", "Chat", "Inverted, opened mid-history; the ends load and stay put", "Receive", "Latest", "The list scrolls so much smoother now", "msg 268", "Recycling plus native layout, no JS per frame", "msg 269", "Did the build go out?", "msg 270", "Yes, 2.4 is live on both stores", "msg 271", "Crash rate?", "msg 272", "Flat at 0.02 %", "msg 273", "The list scrolls so much smoother now", "msg 274", "Recycling plus native layout, no JS per frame", "msg 275", "Did the build go out?", "msg 276", "Yes, 2.4 is live on both stores", "msg 277", "Crash rate?", "msg 278", "Flat at 0.02 %", "msg 279", "The list scrolls so much smoother now", "msg 280", "Recycling plus native layout, no JS per frame", "msg 281", "Did the build go out?", "msg 282", "Yes, 2.4 is live on both stores", "msg 283", "Crash rate?", "msg 284", "Flat at 0.02 %", "msg 285", "The list scrolls so much smoother now", "msg 286", "Recycling plus native layout, no JS per frame", "msg 287", "Did the build go out?", "msg 288", "Yes, 2.4 is live on both stores", "msg 289", "Crash rate?", "msg 290", "Flat at 0.02 %", "msg 291", "The list scrolls so much smoother now", "msg 292", "Recycling plus native layout, no JS per frame", "msg 293", "Did the build go out?", "msg 294", "Yes, 2.4 is live on both stores", "msg 295", "Send"]
+error 1 test: 0 passed, 1 failed (11.8s)

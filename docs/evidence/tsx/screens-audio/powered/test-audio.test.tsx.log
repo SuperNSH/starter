@@ -1,0 +1,30 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (2.5s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (2m 23s)
+✓ Bundled tests/audio_app.tsx (426976 B in 26.7 ms)
+✓ Tests/audio.test.tsx › play_moves_the_playhead_on_the_clock_and_stops_at_the_end (3.8s)
+✓ Tests/audio.test.tsx › the_clip_plays_through_the_speaker_and_the_playhead_follows_it (1.0s)
+✓ Tests/audio.test.tsx › the_playhead_goes_where_the_speaker_says_it_is (1.4s)
+✓ Tests/audio.test.tsx › without_sound_the_clock_moves_the_playhead (3.0s)
+✓ Tests/audio.test.tsx › a_drag_across_the_waveform_selects_a_region (374ms)
+✓ Tests/audio.test.tsx › a_tap_on_the_waveform_moves_the_playhead (235ms)
+✓ Tests/audio.test.tsx › a_loop_keeps_the_playhead_inside_the_selection (2.4s)
+✓ Tests/audio.test.tsx › the_overview_scrubs_the_playhead_while_held (524ms)
+✓ Tests/audio.test.tsx › zoom_scroll_and_fit_change_the_window (846ms)
+✓ Tests/audio.test.tsx › the_live_meter_moves_on_the_clock_and_holds_when_stopped (1.2s)
+✓ Tests/audio.test.tsx › too_much_gain_clips_and_the_latch_resets (904ms)
+✓ Tests/audio.test.tsx › the_spectrum_finds_the_tone_in_bars_and_line (675ms)
+✓ Tests/audio.test.tsx › the_microphone_feeds_the_meter_and_reports_a_refusal (569ms)
+error probe reached EOF at 5 bytes
+✓ Tests/audio.test.tsx › an_opened_file_draws_and_plays_in_pieces_and_a_bad_one_says_why (358ms)
+✓ Tests/audio.test.tsx › playing_runs_to_the_end_and_stops (0ms)
+✓ Tests/audio.test.tsx › a_loop_wraps_inside_the_selection (0ms)
+✓ Tests/audio.test.tsx › a_tiny_selection_clears_and_turns_the_loop_off (0ms)
+✓ Tests/audio.test.tsx › zoom_keeps_the_anchor_in_place_and_clamps (0ms)
+✓ Tests/audio.test.tsx › the_window_follows_the_playhead (0ms)
+✓ Tests/audio.test.tsx › times_format_compactly (0ms)
+✓ 20 tests: 20 passed, 0 failed (2m 42s)

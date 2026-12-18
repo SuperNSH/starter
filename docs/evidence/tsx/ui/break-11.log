@@ -1,0 +1,13 @@
+break 11: expected failing test: a_dialog_card_shows_while_open_and_escape_cancels_it (tests/ui.test.tsx) [two edits]
+diff:
+- closeOnEscape={props.closeOnEscape}
++ closeOnEscape={false}   (src/ui/Dialog.tsx)
+-       onCancel={props.onCancel}\n      class="items-center justify-center p-4"
++       class="items-center justify-center p-4"   (src/ui/Dialog.tsx)
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui.test.tsx › a_dialog_card_shows_while_open_and_escape_cancels_it (5.0s)
+    `id:dialog-card` gone never happened in 5000 ms; on screen: ["Toggle", "Dialog", "Sheet", "Saved 0 times", "No", "searched 0", "Toast", "Toast action", "chosen 0", "Menu", "glass off", "Delete?", "Delete the item?", "Confirm"]
+summary:
+error 13 tests: 12 passed, 1 failed (13.3s)

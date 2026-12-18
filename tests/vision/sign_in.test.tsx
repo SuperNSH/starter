@@ -14,9 +14,9 @@ async function capture(app: App, name: string): Promise<void> {
 }
 
 async function openAt(scheme: "light" | "dark", desktop: boolean): Promise<App | null> {
-  if (!desktop) return open("../..", { colorScheme: scheme });
+  if (!desktop) return open("../vision_app.tsx", { colorScheme: scheme });
   try {
-    return await open("../..", { colorScheme: scheme, width: 1280, height: 800 });
+    return await open("../vision_app.tsx", { colorScheme: scheme, width: 1280, height: 800 });
   } catch (error) {
     if ((error as { code?: string }).code !== "ERR_NSH_TEST_UNSUPPORTED") throw error;
     console.log("skipped: this target has no desktop width");
@@ -25,7 +25,7 @@ async function openAt(scheme: "light" | "dark", desktop: boolean): Promise<App |
 }
 
 async function openSignIn(app: App): Promise<void> {
-  await app.waitFor("text:Home");
+  await app.waitFor("text:Everything the boilerplate demonstrates, one page each.");
   try {
     await app.scroll("id:home-scroll", 16 * 90 - 250);
   } catch {

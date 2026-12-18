@@ -1,0 +1,19 @@
+break-27: numbered pages are ten
+file: tests/shell.test.tsx
+test filter: the_numbered_pages
+--- src/shell/Menus.ts
+- return sidebar().slice(0, NUMBERED).map
++ return sidebar().slice(0, NUMBERED + 1).map
+code restored: true
+
+=== nsh test output ===
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Built 6 Rust crates (2.0s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (4.2s)
+✗ tests/shell.test.tsx › the_numbered_pages_are_the_first_nine (0ms)
+    expected 10 to be 9
+    at <anonymous> (tests/shell.test.tsx:129:41)
+error 1 test: 0 passed, 1 failed (5.7s)

@@ -1,0 +1,14 @@
+break 59: matches accepts any query
+test: tests/gallery_units.test.tsx › every_query_word_must_match_the_title_or_words
+file: src/showcase/gallery/view/format.ts
+diff:
+- export function matches(query: string, title: string, words: string): boolean {
++ export function matches(query: string, title: string, words: string): boolean {
+  return true;
+result: FAILED as expected
+restored: true
+---- named test output ----
+✗ tests/gallery_units.test.tsx › every_query_word_must_match_the_title_or_words (0ms)
+    expected true to be false
+    at <anonymous> (tests/gallery_units.test.tsx:19:63)
+✓ Tests/gallery_units.test.tsx › the_focus_wraps_at_both_ends (0ms)

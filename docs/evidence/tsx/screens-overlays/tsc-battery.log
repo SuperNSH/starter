@@ -1,0 +1,205 @@
+# tsc -p tsconfig.json --noEmit (battery, not nsh check). Errors listed are in other areas; none in src/showcase/overlays or tests/overlays*.
+src/showcase/ai_chat/composer.tsx(39,59): error TS2345: Argument of type '"ai_chat.stop_reply"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(21,54): error TS2345: Argument of type '"ai_chat.back"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(36,58): error TS2345: Argument of type '"ai_chat.save_name"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(39,56): error TS2345: Argument of type '"ai_chat.cancel_renaming"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(51,21): error TS2345: Argument of type '"ai_chat.rename_chat"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(62,21): error TS2345: Argument of type '"ai_chat.delete_chat"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(64,36): error TS2345: Argument of type '"ai_chat.confirm.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/header.tsx(64,64): error TS2345: Argument of type '"ai_chat.confirm.body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/labels.ts(4,31): error TS2345: Argument of type '"ai_chat.model.sage"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/labels.ts(5,32): error TS2345: Argument of type '"ai_chat.model.atlas"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/labels.ts(6,12): error TS2345: Argument of type '"ai_chat.model.swift"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/thread.tsx(104,87): error TS2345: Argument of type '"ai_chat.typing"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/ai_chat/thread.tsx(124,17): error TS2345: Argument of type '"ai_chat.retry_reply"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/audio/clip.tsx(30,15): error TS2305: Module '"starter-media"' has no exported member 'Clip'.
+src/showcase/audio/draw.ts(3,20): error TS2305: Module '"starter-media"' has no exported member 'Clip'.
+src/showcase/audio/draw.ts(150,38): error TS2339: Property 'SILENCE_DB' does not exist on type 'DspModule'.
+src/showcase/audio/draw.ts(150,57): error TS2339: Property 'SILENCE_DB' does not exist on type 'DspModule'.
+src/showcase/audio/draw.ts(165,10): error TS2339: Property 'SILENCE_DB' does not exist on type 'DspModule'.
+src/showcase/audio/live.tsx(3,15): error TS2305: Module '"starter-media"' has no exported member 'Live'.
+src/showcase/audio/live.tsx(41,23): error TS2339: Property 'SILENCE_DB' does not exist on type 'DspModule'.
+src/showcase/audio/mic.ts(2,15): error TS2305: Module '"starter-media"' has no exported member 'Live'.
+src/showcase/audio/source.ts(1,10): error TS2305: Module '"starter-media"' has no exported member 'Clip'.
+src/showcase/audio/source.ts(1,16): error TS2305: Module '"starter-media"' has no exported member 'Synth'.
+src/showcase/audio/speaker.ts(2,15): error TS2305: Module '"starter-media"' has no exported member 'Clip'.
+src/showcase/gallery/view/alerts.tsx(1,10): error TS2305: Module '"nsh"' has no exported member 'HoverCard'.
+src/showcase/gallery/view/alerts.tsx(46,7): error TS2322: Type '{ accessibilityRole: string; class: string; style: { borderColor: string; backgroundColor: string; }; children: Element[]; }' is not assignable to type 'ViewProps'.
+  Property 'accessibilityRole' does not exist on type 'ViewProps'. Did you mean 'accessibilityValue'?
+src/showcase/gallery/view/charts.tsx(98,34): error TS2322: Type '{ y: number[]; stroke: string; }' is not assignable to type 'GridProps'.
+  Property 'stroke' does not exist on type 'GridProps'.
+src/showcase/gallery/view/charts.tsx(99,39): error TS2322: Type '{ value: "high"; base: "low"; stroke: string; }' is not assignable to type 'RuleProps<{ high: any; } & { low: any; }>'.
+  Property 'stroke' does not exist on type 'RuleProps<{ high: any; } & { low: any; }>'.
+src/showcase/gallery/view/charts.tsx(100,44): error TS2322: Type '{ value: "upClose"; base: "upOpen"; fill: string; }' is not assignable to type 'BarProps<{ upClose: any; } & { upOpen: any; }>'.
+  Property 'fill' does not exist on type 'BarProps<{ upClose: any; } & { upOpen: any; }>'.
+src/showcase/gallery/view/charts.tsx(101,48): error TS2322: Type '{ value: "downClose"; base: "downOpen"; fill: string; }' is not assignable to type 'BarProps<{ downClose: any; } & { downOpen: any; }>'.
+  Property 'fill' does not exist on type 'BarProps<{ downClose: any; } & { downOpen: any; }>'.
+src/showcase/gallery/view/charts.tsx(116,56): error TS2322: Type '{ rings: number[]; spokes: true; stroke: string; }' is not assignable to type 'RadialGridProps'.
+  Property 'stroke' does not exist on type 'RadialGridProps'.
+src/showcase/gallery/view/charts.tsx(117,49): error TS2322: Type '{ radius: "score"; closed: true; dot: true; fill: string; stroke: string; strokeWidth: number; }' is not assignable to type 'RadialLineProps<{ score: any; }>'.
+  Property 'fill' does not exist on type 'RadialLineProps<{ score: any; }>'.
+src/showcase/gallery/view/charts.tsx(152,42): error TS2322: Type '{ y: number[]; stroke: string; }' is not assignable to type 'GridProps'.
+  Property 'stroke' does not exist on type 'GridProps'.
+src/showcase/gallery/view/charts.tsx(155,51): error TS2322: Type '{ value: "desktop" | "mobile" | "tablet"; stack: string; fill: string; }' is not assignable to type 'BarProps<{ desktop: any; } & { mobile: any; } & { tablet: any; }>'.
+  Property 'fill' does not exist on type 'BarProps<{ desktop: any; } & { mobile: any; } & { tablet: any; }>'.
+src/showcase/gallery/view/input_groups.tsx(10,10): error TS2305: Module '"./keys_tags"' has no exported member 'KBD_CMD_K'.
+src/showcase/gallery/view/input_groups.tsx(43,13): error TS2322: Type '(next: string) => void' is not assignable to type '(e: { value: string; }) => void'.
+  Types of parameters 'next' and 'e' are incompatible.
+    Type '{ value: string; }' is not assignable to type 'string'.
+src/showcase/gallery/view/input_groups.tsx(60,13): error TS2322: Type '(next: string) => void' is not assignable to type '(e: { value: string; }) => void'.
+  Types of parameters 'next' and 'e' are incompatible.
+    Type '{ value: string; }' is not assignable to type 'string'.
+src/showcase/gallery/view/input_groups.tsx(74,13): error TS2322: Type '(next: string) => void' is not assignable to type '(e: { value: string; }) => void'.
+  Types of parameters 'next' and 'e' are incompatible.
+    Type '{ value: string; }' is not assignable to type 'string'.
+src/showcase/gallery/view/navigator.tsx(7,31): error TS2307: Cannot find module './format' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(8,31): error TS2307: Cannot find module './layout_parts' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(9,32): error TS2307: Cannot find module './loading' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(10,34): error TS2307: Cannot find module './messaging' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(11,30): error TS2307: Cannot find module './media' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(12,33): error TS2307: Cannot find module './markdown' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(13,30): error TS2307: Cannot find module './theme_tokens' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(14,36): error TS2307: Cannot find module './theme_colors' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(17,36): error TS2307: Cannot find module './icons_labels' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(19,32): error TS2307: Cannot find module './ratings' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(21,31): error TS2307: Cannot find module './tokens' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(22,33): error TS2307: Cannot find module './text_more' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(23,34): error TS2307: Cannot find module './focus_trap' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(24,35): error TS2307: Cannot find module './code_editor' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(25,31): error TS2307: Cannot find module './stream' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(26,36): error TS2307: Cannot find module './company_list' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(27,35): error TS2307: Cannot find module './tables_more' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(28,34): error TS2307: Cannot find module './tab_styles' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(30,32): error TS2307: Cannot find module './shimmer' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(31,36): error TS2307: Cannot find module './empty_states' or its corresponding type declarations.
+src/showcase/gallery/view/sections.tsx(33,30): error TS2307: Cannot find module './rings' or its corresponding type declarations.
+src/showcase/gallery/view/stepper.tsx(72,46): error TS2532: Object is possibly 'undefined'.
+src/showcase/gallery/view/stepper.tsx(74,30): error TS2322: Type '() => number | undefined' is not assignable to type '() => number'.
+  Type 'number | undefined' is not assignable to type 'number'.
+    Type 'undefined' is not assignable to type 'number'.
+src/showcase/gallery/view/stepper.tsx(88,48): error TS2532: Object is possibly 'undefined'.
+src/showcase/gallery/view/stepper.tsx(89,30): error TS2322: Type '() => number | undefined' is not assignable to type '() => number'.
+  Type 'number | undefined' is not assignable to type 'number'.
+    Type 'undefined' is not assignable to type 'number'.
+src/showcase/gallery/view/stepper.tsx(93,50): error TS2532: Object is possibly 'undefined'.
+src/showcase/gallery/view/stepper.tsx(93,101): error TS2538: Type 'undefined' cannot be used as an index type.
+src/showcase/gallery/view/stepper.tsx(102,57): error TS18048: 's' is possibly 'undefined'.
+src/showcase/gallery/view/stepper.tsx(111,60): error TS18048: 's' is possibly 'undefined'.
+src/showcase/motion/drag.tsx(1,10): error TS2305: Module '"nsh"' has no exported member 'Each'.
+src/showcase/motion/drag.tsx(75,34): error TS7006: Parameter 'slot' implicitly has an 'any' type.
+src/showcase/motion/drag.tsx(76,13): error TS7006: Parameter 'slot' implicitly has an 'any' type.
+src/showcase/motion/reorder.tsx(1,10): error TS2305: Module '"nsh"' has no exported member 'Each'.
+src/showcase/motion/reorder.tsx(68,36): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/showcase/motion/reorder.tsx(69,15): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/showcase/motion/scrub.tsx(1,10): error TS2305: Module '"nsh"' has no exported member 'If'.
+src/showcase/motion/shared_card.tsx(1,10): error TS2305: Module '"nsh"' has no exported member 'If'.
+src/showcase/motion/swipe.tsx(1,10): error TS2305: Module '"nsh"' has no exported member 'Each'.
+src/showcase/motion/swipe.tsx(1,16): error TS2305: Module '"nsh"' has no exported member 'If'.
+src/showcase/motion/swipe.tsx(105,33): error TS7006: Parameter 'task' implicitly has an 'any' type.
+src/showcase/motion/swipe.tsx(106,13): error TS7006: Parameter 'task' implicitly has an 'any' type.
+src/showcase/motion/transitions.tsx(1,10): error TS2305: Module '"nsh"' has no exported member 'If'.
+src/showcase/native_vs_app/rows.tsx(16,13): error TS2345: Argument of type '"native_vs_app.bar.bold"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(16,42): error TS2345: Argument of type '"native_vs_app.bar.italic"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(16,73): error TS2345: Argument of type '"native_vs_app.bar.underline"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(16,107): error TS2345: Argument of type '"native_vs_app.bar.link"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(20,13): error TS2345: Argument of type '"native_vs_app.size.small"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(20,44): error TS2345: Argument of type '"native_vs_app.size.medium"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(20,76): error TS2345: Argument of type '"native_vs_app.size.large"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(24,13): error TS2345: Argument of type '"native_vs_app.view.list"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(24,43): error TS2345: Argument of type '"native_vs_app.view.grid"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(24,73): error TS2345: Argument of type '"native_vs_app.view.board"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(28,13): error TS2345: Argument of type '"native_vs_app.pane.general"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(28,46): error TS2345: Argument of type '"native_vs_app.pane.privacy"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(28,79): error TS2345: Argument of type '"native_vs_app.pane.advanced"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(32,13): error TS2345: Argument of type '"native_vs_app.pane.general_body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(32,51): error TS2345: Argument of type '"native_vs_app.pane.privacy_body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(32,89): error TS2345: Argument of type '"native_vs_app.pane.advanced_body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(36,13): error TS2345: Argument of type '"native_vs_app.plan.free"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(36,43): error TS2345: Argument of type '"native_vs_app.plan.pro"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(36,72): error TS2345: Argument of type '"native_vs_app.plan.team"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(40,25): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(47,68): error TS2345: Argument of type '"native_vs_app.share"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(48,16): error TS2345: Argument of type '"native_vs_app.share"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(50,70): error TS2345: Argument of type '"native_vs_app.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(51,16): error TS2345: Argument of type '"native_vs_app.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(68,39): error TS2345: Argument of type '"native_vs_app.share"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(68,119): error TS2345: Argument of type '"native_vs_app.share"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(69,39): error TS2345: Argument of type '"native_vs_app.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(69,107): error TS2345: Argument of type '"native_vs_app.edit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(82,24): error TS2345: Argument of type '"native_vs_app.readout.last_pressed"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(88,25): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(92,64): error TS2345: Argument of type '"native_vs_app.continue"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(93,12): error TS2345: Argument of type '"native_vs_app.continue"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(95,66): error TS2345: Argument of type '"native_vs_app.send"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(96,12): error TS2345: Argument of type '"native_vs_app.send"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(98,64): error TS2345: Argument of type '"native_vs_app.later"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(99,12): error TS2345: Argument of type '"native_vs_app.later"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(101,62): error TS2345: Argument of type '"native_vs_app.details"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(102,12): error TS2345: Argument of type '"native_vs_app.details"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(108,30): error TS2345: Argument of type '"native_vs_app.continue"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(108,91): error TS2345: Argument of type '"native_vs_app.continue"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(109,30): error TS2345: Argument of type '"native_vs_app.send"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(109,109): error TS2345: Argument of type '"native_vs_app.send"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(110,30): error TS2345: Argument of type '"native_vs_app.later"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(110,86): error TS2345: Argument of type '"native_vs_app.later"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(111,30): error TS2345: Argument of type '"native_vs_app.details"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(111,110): error TS2345: Argument of type '"native_vs_app.details"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(120,24): error TS2345: Argument of type '"native_vs_app.readout.last_pressed"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(131,32): error TS2345: Argument of type '"native_vs_app.wifi"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(132,61): error TS2345: Argument of type '"native_vs_app.wifi"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(133,24): error TS2345: Argument of type '"native_vs_app.readout.on"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(144,34): error TS2345: Argument of type '"native_vs_app.show_hidden"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(145,40): error TS2345: Argument of type '"native_vs_app.show_hidden"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(146,24): error TS2345: Argument of type '"native_vs_app.readout.checked"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(160,24): error TS2345: Argument of type '"native_vs_app.readout.size"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(174,24): error TS2345: Argument of type '"native_vs_app.readout.view"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(174,80): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(197,24): error TS2345: Argument of type '"native_vs_app.readout.pane"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(197,80): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(211,19): error TS2345: Argument of type '"native_vs_app.plan.label"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(215,26): error TS2345: Argument of type '"native_vs_app.plan.choose"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(222,33): error TS2345: Argument of type '"native_vs_app.plan.label"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows.tsx(226,24): error TS2345: Argument of type '"native_vs_app.readout.plan"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(21,25): error TS2345: Argument of type '"native_vs_app.display_name"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(25,86): error TS2345: Argument of type '"native_vs_app.search"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(31,57): error TS2345: Argument of type '"native_vs_app.search"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(40,24): error TS2345: Argument of type '"native_vs_app.readout.name_search"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(67,24): error TS2345: Argument of type '"native_vs_app.readout.volume"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(74,36): error TS2345: Argument of type '"native_vs_app.seats.label"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(74,95): error TS2345: Argument of type '"native_vs_app.seats.label"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(77,16): error TS2345: Argument of type '"native_vs_app.seats.unit"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(87,24): error TS2345: Argument of type '"native_vs_app.readout.seats"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(98,34): error TS2345: Argument of type '"native_vs_app.due_date"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(98,123): error TS2345: Argument of type '"native_vs_app.pick_date"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(100,24): error TS2345: Argument of type '"native_vs_app.readout.date"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(113,24): error TS2345: Argument of type '"native_vs_app.readout.date"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(128,18): error TS2345: Argument of type '"native_vs_app.readout.color"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(137,20): error TS2345: Argument of type '"native_vs_app.cancel"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(148,27): error TS2345: Argument of type '"native_vs_app.none"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(152,12): error TS2345: Argument of type '"native_vs_app.dialog.button"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(155,12): error TS2345: Argument of type '"native_vs_app.sheet.button"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(164,30): error TS2345: Argument of type '"native_vs_app.dialog.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(164,63): error TS2345: Argument of type '"native_vs_app.dialog.body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(164,96): error TS2345: Argument of type '"native_vs_app.save"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(164,122): error TS2345: Argument of type '"native_vs_app.discard"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(166,12): error TS2345: Argument of type '"native_vs_app.alert.button"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(173,15): error TS2345: Argument of type '"native_vs_app.alert.share_title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(174,15): error TS2345: Argument of type '"native_vs_app.alert.share_message"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(175,16): error TS2345: Argument of type '"native_vs_app.mail"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(175,41): error TS2345: Argument of type '"native_vs_app.messages"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(175,70): error TS2345: Argument of type '"native_vs_app.copy_link"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(182,12): error TS2345: Argument of type '"native_vs_app.action_sheet.button"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/rows_values.tsx(192,24): error TS2345: Argument of type '"native_vs_app.readout.answer"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(50,18): error TS2345: Argument of type '"native_vs_app.dialog.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(52,24): error TS2345: Argument of type '"native_vs_app.dialog.body"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(56,18): error TS2345: Argument of type '"native_vs_app.cancel"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(59,18): error TS2345: Argument of type '"native_vs_app.discard"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(66,28): error TS2345: Argument of type '"native_vs_app.sheet.title"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(67,21): error TS2345: Argument of type '"native_vs_app.sheet.note"' is not assignable to parameter of type 'keyof Translations'.
+src/showcase/native_vs_app/view.tsx(68,31): error TS2345: Argument of type '"native_vs_app.sheet.include_comments"' is not assignable to parameter of type 'keyof Translations'.
+tests/system.test.tsx(14,5): error TS2322: Type 'Record<string, Record<string, unknown>> | null' is not assignable to type 'Record<string, Record<string, ((...args: any[]) => unknown) | {} | null>> | null | undefined'.
+  Type 'Record<string, Record<string, unknown>>' is not assignable to type 'Record<string, Record<string, ((...args: any[]) => unknown) | {} | null>>'.
+    'string' index signatures are incompatible.
+      Type 'Record<string, unknown>' is not assignable to type 'Record<string, ((...args: any[]) => unknown) | {} | null>'.
+        'string' index signatures are incompatible.
+          Type 'unknown' is not assignable to type '((...args: any[]) => unknown) | {} | null'.

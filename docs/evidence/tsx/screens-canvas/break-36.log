@@ -1,0 +1,14 @@
+break 36: intersects uses strict < (touching rects no longer intersect)
+test: tests/infinite_canvas_model.test.tsx › rects_intersect_and_contain
+diff:
+- src/store/viewport.ts
+  - return a.x <= right(b) && b.x <= right(a) && a.y <= bottom(b) && b.y <= bottom(a);
+  + return a.x < right(b) && b.x < right(a) && a.y < bottom(b) && b.y < bottom(a);
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/infinite_canvas_model.test.tsx › rects_intersect_and_contain (0ms)
+    expected false to be true
+    at <anonymous> (tests/infinite_canvas_model.test.tsx:97:49)
+
+error 27 tests: 26 passed, 1 failed (5.9s)

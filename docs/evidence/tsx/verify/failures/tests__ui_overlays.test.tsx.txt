@@ -1,0 +1,19 @@
+the_dialog_keeps_escape_out_when_the_prop_says_so
+    expected false to be true
+    at <anonymous> (tests/ui_overlays.test.tsx:37:44)
+    on screen: "Open dialog", "Escape closes", "Escape ignored (close_on_escape is off)", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"
+
+the_dialog_closes_on_a_scrim_press
+    no pressable view matches `id:dialog`; on screen: ["Open dialog", "Escape closes", "", "Delete the draft?", "Delete the draft?", "Cancel", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"]
+    the dialog "Delete the draft?" cannot be dismissed: press one of its buttons
+
+the_action_sheet_reports_the_cancel_answer
+    the dialog "Delete the draft?" cannot be dismissed: press one of its buttons
+    on screen: "Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"
+
+the_popover_closes_on_a_press_outside
+    no pressable view matches `id:outside`; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover open", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue", "Popover body"]
+    `role:menuitemcheckbox[Snap]` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked First", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue", "First", "Second", "✓", "Snap"]
+
+the_menu_selects_items_and_toggles_the_checkable_one
+    `role:menuitemcheckbox[Snap]` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked First", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue", "First", "Second", "✓", "Snap"]

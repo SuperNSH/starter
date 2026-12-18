@@ -1,0 +1,16 @@
+break 39: expected failing test: the_menu_selects_items_and_toggles_the_checkable_one (tests/ui_overlays.test.tsx)
+file: src/ui/Popups.tsx line 76
+diff:
+- <MenuItem onSelect={props.onSelect} disabled={props.disabled} class={ITEM_CLASS}>
++ <MenuItem onSelect={undefined} disabled={props.disabled} class={ITEM_CLASS}>
+restored from copy: true
+result: CONFIRMED: named test failed
+failing output:
+✗ tests/ui_overlays.test.tsx › the_menu_selects_items_and_toggles_the_checkable_one (5.0s)
+    `text:picked First` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"]
+✗ tests/ui_overlays.test.tsx › the_context_menu_opens_on_a_right_click (5.0s)
+    `text:Copied` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save", "Queue"]
+✗ tests/ui_overlays.test.tsx › the_menu_opens_as_a_sheet_on_a_phone (5.0s)
+    `text:picked First` showing never happened in 5000 ms; on screen: ["Open dialog", "Escape closes", "", "Delete draft", "confirmed none", "Side sheet", "Bottom sheet", "Popover", "popover idle", "Outside", "Menu", "picked none", "snap off", "File", "not copied", "Mira", "Toggle hint", "Hint hidden", "Save"]
+summary:
+error 15 tests: 12 passed, 3 failed (20.6s)

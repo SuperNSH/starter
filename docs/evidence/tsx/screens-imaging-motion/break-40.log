@@ -1,0 +1,35 @@
+break 40
+test: a_docked_panel_follows_its_edge_when_the_area_resizes
+file: tests/floating.test.tsx
+change (applied for this run, then reverted):
+--- /Users/hmziq/nsh/starter/src/showcase/floating/geometry.ts
+- export function place(pos: Pos, dock: Dock, size: Extent, area: Extent): Pos {
+- 
++ export function place(pos: Pos, dock: Dock, size: Extent, area: Extent): Pos {
++   if (dock) return pos;
++ 
+command: nsh test tests/floating.test.tsx --filter a_docked_panel_follows_its_edge_when_the_area_resizes -v
+named test failed: yes
+code restored byte-for-byte: yes
+
+--- nsh output ---
+→ waiting for another nsh using .nsh/rust/.describe.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.20s
+[2m2026-12-18T11:46:29.024218Z[0m [33m WARN[0m [2mkache::cargo_proxy[0m[2m:[0m target liveness receipt not recorded [3merror[0m[2m=[0mCargo profile busy while recording
+✓ Built 6 Rust crates (2.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.19s
+✓ Built the headless runner of 6 crates (4.2s)
+✗ tests/floating.test.tsx › a_docked_panel_follows_its_edge_when_the_area_resizes (0ms)
+    expected {"x":0,"y":0} to equal {"x":592,"y":332}
+    at <anonymous> (tests/floating.test.tsx:243:44)
+error 1 test: 0 passed, 1 failed (5.5s)

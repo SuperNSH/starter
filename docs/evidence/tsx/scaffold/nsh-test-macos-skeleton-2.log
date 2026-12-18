@@ -1,0 +1,47 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 5 Rust crates…
+error building 5 Rust crates failed
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling nsh-app-nsh-extra-ed9efcae-describe v0.0.0 (/Users/hmziq/nsh/starter/.nsh/rust/describe)
+error[E0432]: unresolved import `app_starter_media`
+  --> describe/main.rs:40:9
+   |
+40 |     use app_starter_media::*;
+   |         ^^^^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `app_starter_media`
+   |
+help: there is a crate or module with a similar name
+   |
+40 -     use app_starter_media::*;
+40 +     use app_starter_native::*;
+   |
+
+error[E0432]: unresolved import `app_starter_media`
+  --> describe/main.rs:86:9
+   |
+86 |     use app_starter_media::*;
+   |         ^^^^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `app_starter_media`
+   |
+help: there is a crate or module with a similar name
+   |
+86 -     use app_starter_media::*;
+86 +     use app_starter_native::*;
+   |
+
+error[E0277]: a crate of the app (nsh.json "rust") has no `#[native_module("…")]` at its root
+  --> describe/main.rs:41:5
+   |
+41 |     __nsh_native_module() // the crate starter-media (nsh.json "rust")
+   |     ^^^^^^^^^^^^^^^^^^^^^ the crate's UI set
+   |
+   = help: the trait `nsh_core::element::__private::NoNativeModule` is not implemented for `Registry`
+   = note: add to the crate's lib.rs, with the specifier its TSX imports the set by: `#[native_module("my-app/native")] fn native(registry: &mut Registry) { registry.register::<MyComponent>(); }` (`use nsh_core::prelude::*`)
+note: required by a bound in `nsh_core::element::__private::no_native_module`
+  --> /kache/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nsh-core-0.10.1/src/element/mod.rs:341:4
+
+Some errors have detailed explanations: E0277, E0432.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `nsh-app-nsh-extra-ed9efcae-describe` (bin "nsh-app-nsh-extra-ed9efcae-describe") due to 3 previous errors
+exit=1

@@ -1,0 +1,16 @@
+break 60: distance has no effect on scale (no perspective divide)
+test: tests/shaders_model.test.tsx › moving_closer_draws_the_model_larger
+diff:
+- src/showcase/shaders/render.ts
+  - [w / 2 + ((v[0] ?? 0) / (v[2] ?? 1)) * focal, h / 2 - ((v[1] ?? 0) / (v[2] ?? 1)) * focal]
+  + [w / 2 + ((v[0] ?? 0) / 4) * focal, h / 2 - ((v[1] ?? 0) / 4) * focal]
+result: named test FAILED as expected
+
+--- failing output:
+✗ tests/shaders_model.test.tsx › moving_closer_draws_the_model_larger (0ms)
+    expected false to be true
+    at <anonymous> (tests/shaders_model.test.tsx:109:36)
+error 12 tests: 11 passed, 1 failed (6.6s)
+
+
+error 12 tests: 11 passed, 1 failed (6.6s)
