@@ -107,7 +107,7 @@ export function PaletteDialog(): JSX.Element {
           level="floating"
           transparent
           shadow={false}
-          backdrop={platform.os === "windows" ? "popover" : "none"}
+          backdrop="none"
           closeOnEscape
           closeOnBlur
         >

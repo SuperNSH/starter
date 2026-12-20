@@ -1,15 +1,14 @@
 import { View, colorScheme, context, platform, split, token } from "nsh";
-import { windowState } from "nsh/desktop";
 import type { Backdrop } from "nsh/desktop";
 import type { Accessor, JSX, MacOSProps, MacOsBackdrop, OS, ViewProps, ViewStyle } from "nsh";
 import { mixWithWhite, withAlpha } from "./Tokens";
 
-export const GROUND_MAC = 0.8;
+export const GROUND_MAC = 0.62;
 export const GROUND_WINDOWS = 0.84;
-export const TINT_DARK = 0.65;
-export const TINT_LIGHT = 0.28;
-export const WASH_DARK = 0.66;
-export const WASH_LIGHT = 0.56;
+export const TINT_DARK = 0.42;
+export const TINT_LIGHT = 0.16;
+export const WASH_DARK = 0.4;
+export const WASH_LIGHT = 0.34;
 export const PANEL = 0.72;
 export const TOAST = 0.48;
 export const DIALOG = 0.72;
@@ -24,7 +23,6 @@ export interface Blur {
   saturate: number;
 }
 
-/** What a view draws behind its content. */
 export interface Ground {
   fill: string;
   glass: boolean;
@@ -39,9 +37,8 @@ export function plain(fill: string): Ground {
   return { fill, glass: false, tint: null, blur: null, macosBackdrop: null };
 }
 
-/** The window's material for `<Window {...windowAttributes(glass, os)}>`. */
 export function windowAttributes(glass: boolean, os: OS): { transparent: boolean; backdrop: Backdrop } {
-  // Windows ignores `transparent` changes after the window opens, so there only the backdrop follows the style.
+  // why: Windows ignores `transparent` changes after the window opens, so there only the backdrop follows the style.
   return {
     transparent: glass && os === "macos",
     backdrop: glass && os === "windows" ? "popover" : "none",
@@ -61,16 +58,24 @@ export function liquid(os: OS, version: number): boolean {
   return os === "macos" && version >= 26;
 }
 
+export function supportsGlass(os: OS, version: number): boolean {
+  return (os === "macos" && version >= 26) || (os === "ios" && version >= 26) || (os === "android" && version >= 33);
+}
+
 export function liquidGlass(): boolean {
   return liquid(platform.os, major(platform.version));
+}
+
+export function nativeGlass(): boolean {
+  return supportsGlass(platform.os, major(platform.version));
 }
 
 export function hasWindowMaterial(glass: boolean, os: OS = platform.os): boolean {
   return glass && showsMaterial(os);
 }
 
-export function ground(background: string, active: boolean, glass: boolean, os: OS, version: number, dark: boolean, tint = true): Ground {
-  if (!glass || !active || !showsMaterial(os)) return plain(background);
+export function ground(background: string, glass: boolean, os: OS, version: number, dark: boolean, tint = true): Ground {
+  if (!glass || !showsMaterial(os)) return plain(background);
   if (os === "windows") return plain(withAlpha(background, GROUND_WINDOWS));
   if (liquid(os, version)) {
     if (dark) {
@@ -97,12 +102,10 @@ export function overlay(fill: string, surface: Surface, glass: boolean, os: OS, 
       return { fill: withAlpha(fill, alpha), glass: liquidMac, tint: null, blur, macosBackdrop: null };
     }
     case "ios": {
-      const liquidIos = version >= 26;
-      return { fill: withAlpha(fill, IN_APP), glass: liquidIos, tint: null, blur: { radius: 24, saturate: 1.6 }, macosBackdrop: null };
+      return { fill: withAlpha(fill, IN_APP), glass: supportsGlass(os, version), tint: null, blur: { radius: 24, saturate: 1.6 }, macosBackdrop: null };
     }
     case "android": {
-      const shaderGlass = version >= 33;
-      return { fill: withAlpha(fill, IN_APP), glass: shaderGlass, tint: null, blur: { radius: 24, saturate: 1.6 }, macosBackdrop: null };
+      return { fill: withAlpha(fill, IN_APP), glass: supportsGlass(os, version), tint: null, blur: { radius: 24, saturate: 1.6 }, macosBackdrop: null };
     }
     case "web":
       return { fill: withAlpha(fill, IN_APP), glass: false, tint: null, blur: { radius: 24, saturate: 1.6 }, macosBackdrop: null };
@@ -120,13 +123,12 @@ export function groundStyle(ground: Ground): ViewStyle {
   };
 }
 
-/** Binds a `Ground` to a view's `style`: call it inside the JSX prop so the reads stay reactive. */
 export function paint(spec: () => Ground): ViewStyle {
   return groundStyle(spec());
 }
 
 export function macosProps(ground: Ground): MacOSProps {
-  // An explicit backdrop would override Liquid Glass, so it is left out on macOS 26 and later.
+  // why: an explicit backdrop overrides Liquid Glass, so it is left out on macOS 26 and later.
   return ground.macosBackdrop === null ? {} : { backdrop: ground.macosBackdrop };
 }
 
@@ -136,11 +138,9 @@ export function windowsProps(isGlass: boolean) {
 
 const NEVER: Accessor<boolean> = () => false;
 const ALWAYS: Accessor<boolean> = () => true;
-// The provider's value is read once (nsh-js dom.rs provider_run), so the context carries the
-// accessor itself and every reader tracks the signal where it reads it.
+// why: the provider reads its value once in nsh-js dom.rs provider_run, so the context carries the accessor itself.
 const GlassContext = context<Accessor<boolean>>(NEVER);
 
-/** The interface style under a `ShellRoot`: Glass while it reads `true`. */
 export function useGlass(): Accessor<boolean> {
   return GlassContext();
 }
@@ -149,13 +149,9 @@ function glass(): boolean {
   return GlassContext()();
 }
 
-function active(): boolean {
-  const state = windowState();
-  return state === null || state.focused;
-}
 
 export function shellGround(tint: Accessor<boolean> = ALWAYS): Ground {
-  return ground(token("background"), active(), glass(), platform.os, major(platform.version), colorScheme() === "dark", tint());
+  return ground(token("background"), glass(), platform.os, major(platform.version), colorScheme() === "dark", tint());
 }
 
 export function popoverGround(): ViewStyle {
@@ -176,13 +172,11 @@ export function dialogGround(): ViewStyle {
 
 export interface ShellRootProps extends ViewProps {
   glass: Accessor<boolean>;
-  /** Off, the glass ground drops the theme's tint and only the system material shows. */
   tint?: Accessor<boolean>;
 }
 
 const SHELL_ROOT_OWN = ["glass", "tint", "children"] as const;
 
-/** The app's root view: it paints the shell's ground and hands `glass` to everything under it. */
 export function ShellRoot(props: ShellRootProps): JSX.Element {
   const [own, rest] = split(props, SHELL_ROOT_OWN);
   const tint = own.tint ?? ALWAYS;

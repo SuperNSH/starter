@@ -91,11 +91,11 @@ Also, from the brief: a comment is one or two lines and states a fact about some
 | `just test settings` | one screen's tests (`tests/settings.test.tsx`) |
 | `just rules` | the architecture rules alone |
 | `just smoke` | the smoke suites (`tests/smoke/`) and the remote-screen package gates |
-| `just legacy-check`, `just legacy-test` | the frozen Rust UI, on nsh 0.9 |
+| `just legacy-check`, `just legacy-test` | the frozen Rust UI, on nsh 0.9 (no 0.9 install remains on this Mac) |
 | `just run-macos`, `run-ios`, `run-android`, `run-web` | the app on that target |
 | `just new-app ../acme acme com.acme.app` | a new app from this starter, without the demo screens |
 
-`just` runs the `nsh` on PATH and refuses one that is not 0.10. Where an older `nsh` comes first (this Mac: `/opt/homebrew/bin/nsh`), run `just nsh=$HOME/.local/bin/nsh <recipe>`.
+`just` runs the `nsh` on PATH and refuses one that is not 0.10.
 
 ## Gates
 
@@ -134,7 +134,7 @@ Subagents do not commit, branch, stash, reset or check files out of git; the orc
 
 `docs/PROMPT.md` section "Facts that bite" overrides any docs, including upstream skills, when they disagree. Verify every nsh subcommand and flag against `nsh --help` and the source of the installed release (`~/.local/share/cargo/registry/src/*/nsh-*-0.10.<patch>`, the patch `nsh --version` names) before documenting it.
 
-- **Three `nsh` live on this Mac:** `~/.local/bin/nsh` is 0.10 (this app), `~/.nsh/bin/nsh` is 0.9 (`legacy/rust-ui`), and `/opt/homebrew/bin/nsh` is older and first on PATH. Check `nsh --version` before trusting any output.
+- **One `nsh` 0.10.1 lives on this Mac:** `~/.local/bin/nsh` is a symlink to the distribution install at `~/.nsh/bin/nsh`, first on PATH, where `nsh component` works. The Homebrew 0.4.0, the 0.10.0 copy and the cargo-built duplicate were removed on 2026-12-19. Check `nsh --version` before trusting any output.
 - **`t()` keys are typed.** They come from `locales/` through `.nsh/types/nsh/translations.d.ts`, regenerated on every `nsh check`: a computed key (`\`${key}.title\``) fails the check, a literal one is checked, and a new pair type-checks after the next run.
 - **A component takes `props`; it does not take its props apart** (`{ id }` in the parameters): `nsh build` warns, because props are read lazily and follow changes.
 - **`nsh test` takes a test file or an app's directory,** not a folder of tests: run the smoke suites file by file.
@@ -143,4 +143,5 @@ Subagents do not commit, branch, stash, reset or check files out of git; the orc
 - **Reads in a component body are untracked.** A signal or `token()` read follows changes only inside a JSX prop expression or an effect. A signal written while rendering is a bug: debug builds warn "a signal was written in a component body".
 - **Headless tests:** `platform.version` is `"0.0"` on every OS. Native exports are stubbed with `open(entry, { modules: { "<specifier>": { ... } } })`, nsh's own `platform` included. Step a manual clock in small increments, because one long `runFor` does not drive a short `setInterval` through a long timeout. Headless has no data directory; `nsh test --target macos` gives each test a fresh one.
 - **Logs:** the desktop runners keep a rolling `<dataDir>/logs/app.log`, which `console.*` writes to. Its path is `process.logFile`. Never write a log file of your own.
+- **Windows Acrylic (`nsh-platform-windows`):** pass `backdrop={platform.os === "windows" ? "popover" : material().backdrop}` and `transparent={false}` on Windows at window creation in `App.tsx`, and keep `GROUND_WINDOWS = 0.84` in `src/ui/Glass.tsx` (matches `.refs/nex/src/ui/glass.ts`). If `backdrop` starts as `"none"` before `storage.log` loads, Windows never creates the composition surface; `transparent={true}` squares DWM corners; a wash below `~0.82` lets Acrylic's gray overpower the dark chrome.
 - **Never invent an API.** Look the name up in `.nsh/types/nsh/*.d.ts` and the 0.10 crate sources, and cite file:line.
