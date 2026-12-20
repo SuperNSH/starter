@@ -57,7 +57,7 @@ test("the_status_bar_follows_tasks_inbox_network_errors_and_the_session", async 
 
 test("the_palette_lists_and_runs_the_shell_commands", async () => {
   const app = await phone();
-  await app.waitFor(`text:Home`);
+  await app.waitFor("id:home-scroll");
   await app.keyboard.press("mod+k");
   await app.waitFor("text:Go to");
   expect(app.count("text:Desktop apps only")).toBeGreaterThanOrEqual(3);
@@ -101,7 +101,7 @@ test("leaving_a_page_that_replaced_the_menu_brings_the_shell_menu_back", async (
     platform: "linux",
     modules: { "nsh/desktop": { "Menu.setApplicationMenu": (items: MenuItem[] | null) => void set.push(items ?? []) } },
   });
-  await app.waitFor("text:Home");
+  await app.waitFor("id:home-scroll");
   await app.press("id:nav-platform");
   await app.waitFor("id:status-route >> text:Platform");
   await app.waitUntil(() => set.some((menu) => has(menu, "File")), { timeout: WAIT });

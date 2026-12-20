@@ -1,0 +1,17 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.4s)
+✓ Bundled tests/ui_glass_controls_app.tsx (348336 B in 26.2 ms)
+✓ Tests/ui_glass_controls.test.tsx › the_segmented_control_is_native_on_ios_and_reports_the_option_value (47ms)
+✓ Tests/ui_glass_controls.test.tsx › native_false_draws_the_glass_segmented_control_on_ios (9ms)
+✓ Tests/ui_glass_controls.test.tsx › the_segmented_control_is_a_drawn_capsule_on_macos_and_android (19ms)
+✓ Tests/ui_glass_controls.test.tsx › the_tab_bar_is_a_glass_capsule_a_step_larger_than_the_segmented_control (17ms)
+✓ Tests/ui_glass_controls.test.tsx › the_select_is_a_native_popup_on_macos_headed_by_its_placeholder_until_a_choice (9ms)
+✓ Tests/ui_glass_controls.test.tsx › the_select_is_native_on_ios_too (8ms)
+✓ Tests/ui_glass_controls.test.tsx › native_false_and_other_platforms_draw_the_glass_select (30ms)
+✓ Tests/ui_glass_controls.test.tsx › text_fields_are_roomy_rounded_glass_and_bigger_on_touch (25ms)
+✓ 8 tests: 8 passed, 0 failed (5.7s)

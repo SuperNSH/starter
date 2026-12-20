@@ -15,15 +15,16 @@ pub(crate) fn reported(
         .accessibility_state(state)
 }
 
-/// Gives a control its height, for one whose width fills its row.
+/// Gives a control at least `height`, for one whose width fills its row.
 pub(crate) fn tall(view: NativeView, height: f32) -> NativeView {
-    view.h(px(height))
+    view.min_h(px(height))
 }
 
-/// Gives a control its platform's size: a view with no size is off screen
-/// to the headless driver and to screen readers.
+/// Gives a control at least its platform's size: the platform view reports
+/// the size it draws at, and a headless run, which has none, keeps this one
+/// so the view stays on screen to the driver and to screen readers.
 pub(crate) fn sized(view: NativeView, width: f32, height: f32) -> NativeView {
-    view.w(px(width)).h(px(height))
+    view.min_w(px(width)).min_h(px(height))
 }
 
 /// A checkbox's or switch's state: checked when `on`.

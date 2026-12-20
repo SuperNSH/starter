@@ -65,7 +65,7 @@ function SidebarRow(props: { route: Route; glass: Accessor<boolean> }): JSX.Elem
         transitionDuration: motion("fast"),
       }}
       hoverStyle={{ backgroundColor: hoverFill(glass) }}
-      focusStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
+      focusVisibleStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
       selectedStyle={{
         backgroundColor: !glass() ? token("accent") : liquid() ? "transparent" : glassSelected(),
         borderColor: capsule() ? glassSelectedEdge() : "transparent",

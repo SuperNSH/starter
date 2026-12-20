@@ -69,7 +69,7 @@ Known limits of nsh 0.10.1, recorded in docs/upstream-issues.md:
 
 
 The UI moved from Rust to TSX. The Rust UI is frozen in `legacy/rust-ui/` on nsh 0.9, as the spec to port from. Rust stays only as NSHMs: `ext/starter-native` (AppKit and UIKit views, system readers, crash hook, `Shaders.check`) and `ext/starter-media` (DSP, decoders, synth, JPEG, PNG, filters).
-- The nsh CLI is 0.10.1, installed with `cargo install nsh-cli --version 0.10.1 --root ~/.local`; 0.10.0 is kept at `~/.local/bin/nsh-0.10.0`.
+- The nsh CLI is 0.10.1 from the release's `install.sh`, installed at `~/.nsh/bin/nsh` and symlinked at `~/.local/bin/nsh`; the cargo-built duplicate and the 0.10.0 copy were removed on 2026-12-19, so only this 0.10.1 remains.
 - Per-area reports: `docs/evidence/tsx/<area>/REPORT.md`, plus a `HANDOFF.md` from each first agent.
 - Size: `src` has 424 files and 37,700 lines; the NSHMs have 7,454 lines (native) and 3,114 lines (media); `tests` has 123 files and 12,091 lines.
 

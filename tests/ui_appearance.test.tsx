@@ -5,8 +5,8 @@ const MACOS_26 = { name: "macos", os: "macos", version: "26.0", idiom: "desktop"
 const OPEN = { platform: "macos", width: 900, height: 900, clock: {}, modules: { nsh: { platform: MACOS_26 } } } as const;
 
 test("the_glass_ground_drops_its_tint_when_tint_is_off", () => {
-  const on = ground("#ffffff", true, true, "macos", 26, false, true);
-  const off = ground("#ffffff", true, true, "macos", 26, false, false);
+  const on = ground("#ffffff", true, "macos", 26, false, true);
+  const off = ground("#ffffff", true, "macos", 26, false, false);
   expect(on.tint).not.toBeNull();
   expect(off.tint).toBeNull();
   expect(off.fill).toBe(on.fill);

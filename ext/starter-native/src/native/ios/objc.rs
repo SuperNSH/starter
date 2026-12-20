@@ -7,6 +7,7 @@ use objc2::{
     rc::Retained,
     runtime::{AnyClass, AnyObject},
 };
+use objc2_ui_kit::{NSFontAttributeName, NSForegroundColorAttributeName};
 
 /// `UIControlEventValueChanged`.
 pub(super) const VALUE_CHANGED: usize = 1 << 12;
@@ -40,6 +41,45 @@ pub(super) fn rust_string(s: Option<&AnyObject>) -> String {
         } else {
             CStr::from_ptr(p).to_string_lossy().into_owned()
         }
+    }
+}
+
+pub(super) const BODY_POINTS: f64 = 17.0;
+
+pub(super) fn label_title(text: &str) -> Retained<AnyObject> {
+    // SAFETY: UIColor, UIFont, NSDictionary and NSAttributedString's
+    // documented factories and initializer; the keys are UIKit's constants.
+    unsafe {
+        let label: Retained<AnyObject> = msg_send![class(c"UIColor"), labelColor];
+        let font: Retained<AnyObject> = msg_send![class(c"UIFont"), systemFontOfSize: BODY_POINTS];
+        let keys: [*const AnyObject; 2] = [
+            (NSForegroundColorAttributeName as *const _ as *const AnyObject),
+            (NSFontAttributeName as *const _ as *const AnyObject),
+        ];
+        let values: [*const AnyObject; 2] = [Retained::as_ptr(&label), Retained::as_ptr(&font)];
+        let attributes: Retained<AnyObject> = msg_send![
+            class(c"NSDictionary"),
+            dictionaryWithObjects: values.as_ptr(),
+            forKeys: keys.as_ptr(),
+            count: 2_usize
+        ];
+        msg_send![
+            msg_send![class(c"NSAttributedString"), alloc],
+            initWithString: &*ns_string(text),
+            attributes: &*attributes
+        ]
+    }
+}
+
+const RENDERING_ALWAYS_ORIGINAL: isize = 1;
+
+pub(super) fn painted_symbol(name: &str, colour: &AnyObject) -> Option<Retained<AnyObject>> {
+    // SAFETY: UIImage's documented factory and `imageWithTintColor:renderingMode:`.
+    unsafe {
+        let image: Option<Retained<AnyObject>> =
+            msg_send![class(c"UIImage"), systemImageNamed: &*ns_string(name)];
+        let image = image?;
+        msg_send![&*image, imageWithTintColor: colour, renderingMode: RENDERING_ALWAYS_ORIGINAL]
     }
 }
 

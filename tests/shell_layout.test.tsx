@@ -1,6 +1,7 @@
 import { expect, open, test, type App } from "nsh/test";
 import { page as pageOf, sidebarSections } from "../src/app/pages";
 import { PANE_INSET, PANE_RADIUS } from "../src/ui/Glass";
+import { sidebarKeyOn } from "../src/shell/host";
 
 const PANE = "id:shell-pane";
 const SIDEBAR = "id:shell-sidebar";
@@ -106,6 +107,28 @@ test("the_natural_motion_animates_the_collapse_over_its_duration", async () => {
 
 test("the_snappy_motion_animates_the_collapse_sooner", async () => {
   expect(await collapseWith("snappy")).toBe(String(SNAPPY_MS));
+});
+
+async function hideAndShowWith(style: "off" | "natural"): Promise<string> {
+  const app = await open("./fixtures/shell/app_motion.tsx", { clock: { time: 0 }, width: WINDOW_WIDTH, height: WINDOW_HEIGHT, platform: "macos" });
+  await openSettings(app);
+  await app.press(`id:settings-animation-${style}`);
+  const before = asked(app).length;
+  await app.press("id:sidebar-hide");
+  await app.waitUntil(() => app.layout(SIDEBAR) === null, { timeout: WAIT });
+  await app.clock?.runFor(FRAME);
+  await app.keyboard.press(sidebarKeyOn("macos"));
+  await app.waitUntil(() => app.layout(SIDEBAR) !== null, { timeout: WAIT });
+  await app.clock?.runFor(FRAME);
+  return asked(app).slice(before).join(",");
+}
+
+test("hiding_and_showing_the_sidebar_animates_both_ways", async () => {
+  expect(await hideAndShowWith("natural")).toBe(`${NATURAL_MS},${NATURAL_MS}`);
+});
+
+test("the_motion_off_hides_and_shows_the_sidebar_without_an_animation", async () => {
+  expect(await hideAndShowWith("off")).toBe("");
 });
 
 test("the_tint_switch_reaches_the_shell_root", async () => {

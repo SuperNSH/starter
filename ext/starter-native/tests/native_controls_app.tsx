@@ -48,6 +48,7 @@ function Scene() {
       <Text>{`range: ${range()}`}</Text>
       <NativePopup items={["Red", "Green"]} selected={colour()} label="Colour" onChange={(e) => colour.set(e.index)} />
       <Text>{`colour: ${colour()}`}</Text>
+      <NativePopup items={["Red", "Green"]} selected={colour()} label="Wide colour" style={{ width: 320 }} />
       <NativeTabs items={["One", "Two"]} bodies={["First", "Second"]} selected={view()} label="Views" onChange={(e) => view.set(e.index)} />
       <Text>{`view: ${view()}`}</Text>
       <NativeStepper value={count()} min={0} max={10} step={1} label="Count" onChange={(e) => count.set(e.value)} />

@@ -6,7 +6,7 @@ use nsh_platform_ios::{ComponentContext, NativeComponent};
 use objc2::{
     MainThreadMarker, msg_send,
     rc::Retained,
-    runtime::{AnyClass, AnyObject},
+    runtime::{AnyClass, AnyObject, MessageReceiver, Sel},
     sel,
 };
 use objc2_ui_kit::UIView;
@@ -27,13 +27,14 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
             Kind::Popup => {
                 let b: Retained<UIView> = msg_send![class(c"UIButton"), buttonWithType: 1_isize];
                 let _: () = msg_send![&*b, setShowsMenuAsPrimaryAction: true];
-                let _: () = msg_send![&*b, setChangesSelectionAsPrimaryAction: true];
                 b
             }
             Kind::Progress => {
                 msg_send![msg_send![class(c"UIProgressView"), alloc], initWithProgressViewStyle: 0_isize]
             }
-            Kind::GlassButton => msg_send![class(c"UIButton"), buttonWithType: 1_isize],
+            Kind::GlassButton | Kind::Checkbox => {
+                msg_send![class(c"UIButton"), buttonWithType: 1_isize]
+            }
             Kind::GlassBar => {
                 let effect: Retained<AnyObject> = match AnyClass::get(c"UIGlassEffect") {
                     Some(glass) => msg_send![glass, effectWithStyle: 0_isize],
@@ -77,14 +78,17 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
         };
         let v: &AnyObject = &view;
         if kind == Kind::Date {
-            let _: () = msg_send![v, setDatePickerMode: 1_isize];
+            set_integer(v, sel!(setDatePickerMode:), 1);
         }
         if kind == Kind::Text {
-            let _: () = msg_send![v, setBorderStyle: 3_isize];
+            set_integer(v, sel!(setBorderStyle:), 3);
         }
         if matches!(kind, Kind::Text | Kind::Search) {
-            let key: isize = if kind == Kind::Search { 6 } else { 9 };
-            let _: () = msg_send![v, setReturnKeyType: key];
+            set_integer(
+                v,
+                sel!(setReturnKeyType:),
+                if kind == Kind::Search { 6 } else { 9 },
+            );
             let _: () = msg_send![
                 v,
                 addTarget: &*target,
@@ -93,7 +97,7 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
             ];
         }
         let events = match kind {
-            Kind::GlassButton => PRIMARY_ACTION,
+            Kind::GlassButton | Kind::Checkbox => PRIMARY_ACTION,
             Kind::Text | Kind::Search => EDITING_CHANGED,
             Kind::Slider | Kind::Stepper | Kind::Date | Kind::Color => VALUE_CHANGED,
             _ => 0,
@@ -119,4 +123,16 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
     };
     control.apply();
     Box::new(control)
+}
+
+/// Sets an integer property through its setter when `view`'s class
+/// implements it: UIKit answers some text input traits by forwarding, which
+/// a checked message send rejects.
+unsafe fn set_integer(view: &AnyObject, setter: Sel, value: isize) {
+    if view.class().instance_method(setter).is_none() {
+        log::debug!("{} has no -{setter}; left at its default", view.class());
+        return;
+    }
+    // SAFETY: the caller's promise that `setter` takes one NSInteger.
+    let _: () = unsafe { view.send_message(setter, (value,)) };
 }

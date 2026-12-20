@@ -1,34 +1,43 @@
 import { Input } from "nsh/base";
-import { Image, platform, split, Text, token, View } from "nsh";
+import { Image, platform, split, token, View } from "nsh";
 import type { InputProps } from "nsh/base";
-import type { InputStyle, JSX, ViewProps } from "nsh";
-import { focusRing } from "./Button";
+import type { ImageStyle, InputStyle, JSX, ViewProps, ViewStyle } from "nsh";
+import { useGlass } from "./Glass";
+import { glassSurface } from "./GlassButton";
 import { SEARCH, svgUri } from "./Icons";
+import { fieldText, primaryRing } from "./Popups";
 import { Label } from "./Text";
 import { classes } from "./Style";
-import { withAlpha } from "./Tokens";
 
 const MULTILINE_FLOOR = 96;
 
-function frame(floor: number): InputStyle {
+function touch(): boolean {
+  return !platform.desktop;
+}
+
+export function fieldHeight(): number {
+  return touch() ? 48 : 36;
+}
+
+function ink(): InputStyle {
   return {
-    minHeight: Math.max(floor, platform.desktop ? 36 : 44),
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 14,
+    fontSize: fieldText(),
     color: token("foreground"),
-    borderRadius: token("radius"),
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: token("input"),
-    backgroundColor: token("background"),
     placeholderColor: token("muted-foreground"),
-    caretColor: token("foreground"),
+    caretColor: token("primary"),
   };
 }
 
-function focus(): InputStyle {
-  return { borderColor: token("ring"), ...focusRing() };
+function frame(glass: boolean): InputStyle {
+  return {
+    ...glassSurface(glass, "regular", null),
+    ...ink(),
+    minHeight: fieldHeight(),
+    paddingHorizontal: touch() ? 16 : 12,
+    paddingVertical: touch() ? 12 : 8,
+    borderRadius: 12,
+    borderStyle: "solid",
+  };
 }
 
 const FRAME_CLASS = "transition-colors";
@@ -52,12 +61,13 @@ export function Field(props: FieldProps): JSX.Element {
 export type TextFieldFrameProps = InputProps;
 
 export function TextFieldFrame(props: TextFieldFrameProps): JSX.Element {
+  const glass = useGlass();
   return (
     <Input
       {...props}
       class={classes(FRAME_CLASS, props.class)}
-      style={[frame(0), props.style]}
-      focusStyle={[focus(), props.focusStyle]}
+      style={[frame(glass()), props.style]}
+      focusStyle={[primaryRing(), props.focusStyle]}
     />
   );
 }
@@ -67,7 +77,7 @@ export function PasswordFieldFrame(props: TextFieldFrameProps): JSX.Element {
 }
 
 export function MultilineFieldFrame(props: TextFieldFrameProps): JSX.Element {
-  return <TextFieldFrame {...props} multiline autoCapitalize="sentences" style={[frame(MULTILINE_FLOOR), props.style]} />;
+  return <TextFieldFrame {...props} multiline autoCapitalize="sentences" style={[{ minHeight: MULTILINE_FLOOR }, props.style]} />;
 }
 
 export interface TextFieldProps extends Omit<InputProps, "onChange"> {
@@ -114,18 +124,21 @@ export interface SearchFieldProps {
   label?: string;
 }
 
+function capsule(glass: boolean): ViewStyle {
+  return {
+    ...glassSurface(glass, "regular", null),
+    height: fieldHeight() - (touch() ? 4 : 0),
+    paddingHorizontal: touch() ? 14 : 12,
+    gap: 8,
+    borderRadius: (fieldHeight() - (touch() ? 4 : 0)) / 2,
+  };
+}
+
 export function SearchField(props: SearchFieldProps): JSX.Element {
+  const glass = useGlass();
   return (
-    <View
-      class="w-full flex-row items-center rounded-full"
-      style={{
-        height: 28,
-        paddingHorizontal: 10,
-        gap: 6,
-        backgroundColor: withAlpha(token("muted-foreground"), 0.14),
-      }}
-    >
-      <Image src={svgUri(SEARCH)} style={{ width: 13, height: 13, tintColor: token("muted-foreground") }} />
+    <View class="w-full flex-row items-center" style={capsule(glass())} focusWithinStyle={primaryRing()}>
+      <Image src={svgUri(SEARCH)} style={{ width: touch() ? 18 : 15, height: touch() ? 18 : 15, tintColor: token("muted-foreground") } as ImageStyle} />
       <Input
         testID={props.testID}
         accessibilityLabel={props.label ?? props.placeholder}
@@ -136,10 +149,7 @@ export function SearchField(props: SearchFieldProps): JSX.Element {
         onChange={(e) => props.onChange(e.value)}
         class="flex-1"
         style={{
-          fontSize: 13,
-          color: token("foreground"),
-          placeholderColor: token("muted-foreground"),
-          caretColor: token("foreground"),
+          ...ink(),
           backgroundColor: "transparent",
           borderWidth: 0,
           padding: 0,

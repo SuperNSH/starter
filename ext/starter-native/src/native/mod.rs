@@ -51,11 +51,13 @@ pub const NOTCH: &str = "starter.notch";
 /// The macOS menu bar chart's bridge ([`crate::MenuBarChart`]).
 pub const MENUBAR_CHART: &str = "starter.menubar-chart";
 
+#[cfg(target_os = "android")]
+pub mod android;
 #[cfg(target_os = "ios")]
 pub mod ios;
 #[cfg(target_os = "macos")]
 pub mod macos;
-#[cfg(any(target_os = "ios", target_os = "macos"))]
+#[cfg(any(target_os = "ios", target_os = "macos", target_os = "android"))]
 pub(super) mod props;
 
 /// The system readers' platform code, per target.

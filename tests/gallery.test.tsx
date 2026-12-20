@@ -84,10 +84,12 @@ test("a_checkbox_shows_its_mark_only_while_checked", async () => {
   const app = await start();
   await app.waitFor("text:2 of 2 selected, plan Standard");
   await flick(app, 1200);
-  const before = app.count("text:✓");
-  await app.press("role:checkbox[Subscribe to the changelog]");
-  const after = app.count("text:✓");
-  expect(Math.abs(before - after)).toBe(1);
+  const box = "role:checkbox[Subscribe to the changelog]";
+  const before = app.nativeProps(box)!.props as { on: boolean };
+  await app.press(box);
+  const after = app.nativeProps(box)!.props as { on: boolean };
+  expect(after.on).toBe(!before.on);
+  expect(app.accessibility(box)!.checked).toBe(String(after.on));
 });
 
 test("the_dialog_card_opens_and_cancels", async () => {

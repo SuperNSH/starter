@@ -75,7 +75,8 @@ pub enum FocusAccess {
     Denied,
     /// The system refuses (parental controls).
     Restricted,
-    /// The platform has no Focus API.
+    /// The platform has no Focus API, or the app's Info.plist has no
+    /// `NSFocusStatusUsageDescription`.
     Missing,
 }
 

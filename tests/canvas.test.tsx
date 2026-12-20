@@ -2,7 +2,7 @@ import { expect, open, test, type App } from "nsh/test";
 
 async function openPage(width: number, height: number, title: string, platform: "linux" | "ios" = "linux"): Promise<App> {
   const app = await open("..", { platform, width, height, clock: {} });
-  await app.waitFor("text:Home");
+  await app.waitFor("id:home-scroll");
   await app.press("id:page-canvas");
   await app.waitFor(title);
   return app;

@@ -33,7 +33,7 @@ export function Tile(props: TileProps): JSX.Element {
         { borderWidth: own.selected ? 2 : 1, borderColor: own.selected ? token("primary") : token("border") },
         rest.style,
       ]}
-      focusStyle={focusRing()}
+      focusVisibleStyle={focusRing()}
     >
       <View class="flex-1 w-full items-center justify-center gap-2">
         {own.children}

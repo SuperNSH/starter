@@ -31,13 +31,31 @@ function App(): JSX.Element {
       <View testID="sheet-toggle" role="button" accessibilityLabel="Open sheet" onPress={() => sheet.set(true)} class="bg-card">
         <Text>Sheet</Text>
       </View>
-      <Button testID="save" name="Save" onPress={() => saved.set(saved() + 1)}>
-        {`Saved ${saved()} times`}
-      </Button>
-      <Button testID="no" name="No" disabled onPress={() => saved.set(-1)}>
-        No
-      </Button>
-      <IconSvgButton testID="search" svg={SEARCH} name="Search" onPress={() => searched.set(searched() + 1)} />
+      <View class="flex-row flex-wrap items-start gap-2">
+        <Button testID="save" name="Save" onPress={() => saved.set(saved() + 1)}>
+          {`Saved ${saved()} times`}
+        </Button>
+        <Button testID="no" name="No" disabled onPress={() => saved.set(-1)}>
+          No
+        </Button>
+        <IconSvgButton testID="search" svg={SEARCH} name="Search" onPress={() => searched.set(searched() + 1)} />
+        <Button testID="btn-secondary" variant="secondary" size="small" onPress={() => {}}>
+          Secondary
+        </Button>
+        <Button testID="btn-ghost" variant="ghost" size="large" onPress={() => {}}>
+          Ghost
+        </Button>
+        <Button testID="btn-danger" variant="danger" onPress={() => {}}>
+          Danger
+        </Button>
+      </View>
+      <View class="flex-row gap-2">
+        <View testID="swatch-primary" class="bg-primary w-2 h-2" />
+        <View testID="swatch-destructive" class="bg-destructive w-2 h-2" />
+        <View testID="swatch-background" class="bg-background w-2 h-2" />
+        <Text testID="ink-foreground" class="text-foreground">ink</Text>
+        <Text testID="ink-on-primary" class="text-primary-foreground">ink on primary</Text>
+      </View>
       <Text testID="searched">searched {searched()}</Text>
       <View testID="toast" role="button" accessibilityLabel="Show toast" onPress={() => notify("Saved to disk")} class="bg-card">
         <Text>Toast</Text>
@@ -50,7 +68,7 @@ function App(): JSX.Element {
         <MenuEntry onSelect={() => chosen.set(1)}>First</MenuEntry>
         <MenuEntry onSelect={() => chosen.set(2)}>Second</MenuEntry>
       </DropdownMenu>
-      <View testID="painted" class="h-4" style={paint(() => ground(token("card"), true, useGlass()(), platform.os, 0, false))} />
+      <View testID="painted" class="h-4" style={paint(() => ground(token("card"), useGlass()(), platform.os, 0, false))} />
       <View testID="popover" class="h-4" style={popoverGround()} />
       <Probe />
       <ToastHost />

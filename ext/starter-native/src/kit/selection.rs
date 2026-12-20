@@ -7,6 +7,13 @@ use crate::access::{checked, chosen, plain, reported, sized, tall};
 use crate::json::{strings, tint_json};
 use crate::native::{KIT_CHECKBOX, KIT_POPUP, KIT_RADIO, KIT_TABS};
 
+const CHECKBOX_HEIGHT: f32 = if cfg!(target_os = "ios") { 44.0 } else { 22.0 };
+const POPUP_HEIGHT: f32 = if cfg!(target_os = "macos") {
+    32.0
+} else {
+    44.0
+};
+
 /// The props of [`NativeCheckbox`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct NativeCheckboxProps {
@@ -15,6 +22,8 @@ pub struct NativeCheckboxProps {
     /// Checked or not: the app owns the value and passes back what
     /// `onChange` reported.
     pub on: Prop<bool>,
+    /// The accent, as a CSS colour; the system's own when left out.
+    pub tint: Prop<Option<Color>>,
 }
 
 /// The events of a [`NativeCheckbox`].
@@ -25,9 +34,10 @@ pub enum NativeCheckboxEvent {
     Change(bool),
 }
 
-/// An `NSButton` checkbox with `title`, checked when `on`; clicking it
-/// reports `onChange` with the value it asks for. Elsewhere than macOS it
-/// renders an empty view.
+/// An `NSButton` checkbox, a `UIButton` showing a checkbox symbol or an
+/// Android `CheckBox` with `title`, checked when `on`; clicking it reports
+/// `onChange` with the value it asks for. `tint` colours the box, never the
+/// title. Elsewhere than iOS, macOS and Android it renders an empty view.
 #[component]
 pub fn NativeCheckbox(
     props: NativeCheckboxProps,
@@ -38,6 +48,8 @@ pub fn NativeCheckbox(
             JsonValue::from(props.title.get().to_string())
         })
         .prop("on", move || JsonValue::from(props.on.get()))
+        .prop("tint", move || tint_json(props.tint.get()))
+        .prop("dark", move || JsonValue::from(dark()))
         .on_native_event(move |event: &NativeEvent| {
             if let Some(on) = event.data["on"].as_bool() {
                 cx.emit(NativeCheckboxEvent::Change(on));
@@ -52,7 +64,7 @@ pub fn NativeCheckbox(
             move || checked(props.on.get()),
         ),
         120.0,
-        22.0,
+        CHECKBOX_HEIGHT,
     )
     .self_start()
 }
@@ -64,6 +76,8 @@ pub struct NativeRadioGroupProps {
     pub items: Prop<Vec<SharedString>>,
     /// The chosen option's index; none when the value is not among them.
     pub selected: Prop<Option<f64>>,
+    /// The accent, as a CSS colour; the system's own when left out.
+    pub tint: Prop<Option<Color>>,
     /// What screen readers call the group.
     pub label: Prop<Option<SharedString>>,
 }
@@ -76,9 +90,9 @@ pub enum NativeRadioGroupEvent {
     Change(f64),
 }
 
-/// A row of `NSButton` radios, one per item, the one at `selected` on;
-/// choosing one reports `onChange` with its index. Elsewhere than macOS it
-/// renders an empty view.
+/// A column of `NSButton` radios or an Android `RadioGroup`, one per item,
+/// the one at `selected` on; choosing one reports `onChange` with its index.
+/// Elsewhere than macOS and Android it renders an empty view.
 #[component]
 pub fn NativeRadioGroup(
     props: NativeRadioGroupProps,
@@ -89,6 +103,8 @@ pub fn NativeRadioGroup(
         .prop("selected", move || {
             JsonValue::from(props.selected.get().map_or(-1_i64, |at| at as i64))
         })
+        .prop("tint", move || tint_json(props.tint.get()))
+        .prop("dark", move || JsonValue::from(dark()))
         .on_native_event(move |event: &NativeEvent| {
             if let Some(index) = event.data["index"].as_u64() {
                 cx.emit(NativeRadioGroupEvent::Change(index as f64));
@@ -131,15 +147,18 @@ pub enum NativePopupEvent {
     Change(f64),
 }
 
-/// An `NSPopUpButton` or a `UIButton` with a menu, listing `items` with
-/// `selected` shown; choosing one reports `onChange` with its index.
-/// Elsewhere than iOS and macOS it renders an empty view.
+/// An `NSPopUpButton`, a `UIButton` with a menu or an Android `Spinner`,
+/// listing `items` with `selected` shown; choosing one reports `onChange`
+/// with its index. At least 32 points tall on macOS and 44 elsewhere, as wide
+/// as its title unless its style gives it a width. Elsewhere than iOS, macOS
+/// and Android it renders an empty view.
 #[component]
 pub fn NativePopup(props: NativePopupProps, cx: Scope<NativePopupEvent>) -> impl IntoElement {
     let view = native(KIT_POPUP)
         .prop("items", move || strings(&props.items.get()))
         .prop("selected", move || JsonValue::from(props.selected.get()))
         .prop("tint", move || tint_json(props.tint.get()))
+        .prop("dark", move || JsonValue::from(dark()))
         .on_native_event(move |event: &NativeEvent| {
             if let Some(index) = event.data["index"].as_u64() {
                 cx.emit(NativePopupEvent::Change(index as f64));
@@ -154,7 +173,7 @@ pub fn NativePopup(props: NativePopupProps, cx: Scope<NativePopupEvent>) -> impl
         )
         .accessibility_value(move || chosen(&props.items.get(), Some(props.selected.get()))),
         160.0,
-        24.0,
+        POPUP_HEIGHT,
     )
     .self_start()
 }

@@ -28,10 +28,10 @@ pub enum NativeTextFieldEvent {
     Change(SharedString),
 }
 
-/// A `UITextField` or `NSTextField` showing `value` with `placeholder`;
-/// each edit reports `onChange` with the text, which the app passes back.
-/// It fills its row's width. Elsewhere than iOS and macOS it renders an
-/// empty view.
+/// A `UITextField`, `NSTextField` or Android `EditText` showing `value`
+/// with `placeholder`; each edit reports `onChange` with the text, which
+/// the app passes back. It fills its row's width. Elsewhere than iOS, macOS
+/// and Android it renders an empty view.
 #[component]
 pub fn NativeTextField(
     props: NativeTextFieldProps,
@@ -69,10 +69,10 @@ pub enum NativeSearchFieldEvent {
     Change(SharedString),
 }
 
-/// A `UISearchTextField` or `NSSearchField` showing `value` with
-/// `placeholder`; each edit reports `onChange` with the text, which the
-/// app passes back. It fills its row's width. Elsewhere than iOS and macOS
-/// it renders an empty view.
+/// A `UISearchTextField`, `NSSearchField` or Android `EditText` showing
+/// `value` with `placeholder`; each edit reports `onChange` with the text,
+/// which the app passes back. It fills its row's width. Elsewhere than iOS,
+/// macOS and Android it renders an empty view.
 #[component]
 pub fn NativeSearchField(
     props: NativeSearchFieldProps,
@@ -112,6 +112,7 @@ fn text_field<E: Event>(
         })
         .prop("text", move || JsonValue::from(text.get().to_string()))
         .prop("tint", move || tint_json(tint.get()))
+        .prop("dark", move || JsonValue::from(dark()))
         .on_native_event(move |event: &NativeEvent| {
             if let Some(typed) = event.data["text"].as_str() {
                 cx.emit(change(typed.to_owned().into()));

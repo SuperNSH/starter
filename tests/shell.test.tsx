@@ -136,7 +136,7 @@ test("the_numbered_pages_are_the_first_nine", () => {
 
 test("back_pops_a_page_then_asks_to_exit", async () => {
   const app = await phone();
-  await app.waitFor(`text:Home`);
+  await app.waitFor("id:home-scroll");
 
   await app.press("id:page-settings");
   await app.waitFor("text:Language");
@@ -160,7 +160,7 @@ test("back_pops_a_page_then_asks_to_exit", async () => {
 
 test("the_palette_opens_and_navigates", async () => {
   const app = await phone();
-  await app.waitFor(`text:Home`);
+  await app.waitFor("id:home-scroll");
   await app.keyboard.press("mod+k");
   await app.waitFor("text:Go to");
   await app.press("role:option[Diagnostics]");
@@ -177,7 +177,7 @@ test("the_desktop_width_takes_the_sidebar", async () => {
   await app.waitFor("text:Language");
 
   const narrow = await phone();
-  await narrow.waitFor(`text:Home`);
+  await narrow.waitFor("id:home-scroll");
   expect(narrow.count("label:Hide sidebar")).toBe(0);
 });
 
@@ -203,7 +203,7 @@ test("the_lifecycle_watch_follows_the_environment", async () => {
 
 test("a_link_of_the_claimed_scheme_opens_its_page", async () => {
   const app = await phone();
-  await app.waitFor(`text:Home`);
+  await app.waitFor("id:home-scroll");
   await app.openWithUrl("nsh-starter://settings");
   await app.waitFor("id:settings-name");
 });
@@ -308,4 +308,26 @@ test("a_panicking_page_shows_the_boundary_and_tries_again", async () => {
   await app.waitFor("text:/the page read a missing field/");
   await app.press("role:button[Try again]");
   await app.waitFor("text:The page drew");
+});
+
+test("mod_comma_opens_settings_and_asking_again_brings_it_to_the_front", async () => {
+  const app = await open("..", { clock: { time: 0 }, width: 1280, height: 800, platform: "macos" });
+  await app.waitFor("text:Home");
+  await app.keyboard.press("mod+,");
+  await app.waitUntil(() => app.windowIds().includes("settings"), { timeout: WAIT });
+  expect(app.window("settings").state()?.focused).toBe(true);
+  await app.press("id:sidebar-command");
+  expect(app.window("settings").state()?.focused).toBe(false);
+  await app.press("id:sidebar-settings");
+  expect(app.window("settings").state()?.focused).toBe(true);
+  expect(app.window("main").state()?.focused).toBe(false);
+});
+
+test("the_phone_home_has_no_header_and_its_pages_keep_theirs", async () => {
+  const app = await phone();
+  await app.waitFor("id:home-scroll");
+  expect(app.shows("id:page-header")).toBe(false);
+  await app.press("id:page-settings");
+  await app.waitFor("text:Language");
+  await app.waitFor("id:page-header");
 });

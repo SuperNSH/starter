@@ -4,9 +4,15 @@
 use nsh_platform_macos::objc2::{msg_send, rc::autoreleasepool};
 use objc2_io_bluetooth::{BluetoothHCIPowerState, IOBluetoothDevice, IOBluetoothHostController};
 
+use super::usage::BLUETOOTH;
 use crate::system::{Bluetooth, Paired};
 
 pub(super) fn read() -> Result<Bluetooth, &'static str> {
+    if !BLUETOOTH.granted() {
+        return Err(
+            "This app's Info.plist has no NSBluetoothAlwaysUsageDescription, without which macOS ends it on reading Bluetooth",
+        );
+    }
     autoreleasepool(|_| {
         // SAFETY: IOBluetooth's class getters and plain property reads;
         // the objects live in this pool.

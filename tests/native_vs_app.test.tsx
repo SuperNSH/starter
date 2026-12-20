@@ -1,8 +1,8 @@
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
-async function start(): Promise<App> {
-  const app = await open("./native_vs_app_app.tsx", { platform: "macos", width: 1000, height: 2400, clock: { time: 0 } });
+async function start(platform: "macos" | "ios" = "macos"): Promise<App> {
+  const app = await open("./native_vs_app_app.tsx", { platform, width: 1000, height: 2400, clock: { time: 0 } });
   await app.waitFor("text:Liquid Glass");
   return app;
 }
@@ -33,4 +33,18 @@ test("the_pickers_start_on_the_engines_today", async () => {
   const app = await start();
   const dates = app.texts().filter((text) => text.startsWith("date: 1970-01-01")).length;
   expect(dates).toBe(2);
+});
+
+test("the_starter_default_badge_follows_the_mix_table", async () => {
+  const mac = await start("macos");
+  for (const id of ["buttons-app", "switch-app", "checkbox-system", "segmented-app", "tabs-app", "select-system", "slider-system", "stepper-app", "date-app"]) {
+    expect(mac.count(`id:compare-${id}-default`)).toBe(1);
+  }
+  expect(mac.count("id:compare-checkbox-app-default")).toBe(0);
+  expect(mac.count("id:compare-switch-system-default")).toBe(0);
+  const ios = await start("ios");
+  for (const id of ["switch-system", "segmented-system", "stepper-system", "date-system", "fields-app"]) {
+    expect(ios.count(`id:compare-${id}-default`)).toBe(1);
+  }
+  expect(ios.count("id:compare-switch-app-default")).toBe(0);
 });

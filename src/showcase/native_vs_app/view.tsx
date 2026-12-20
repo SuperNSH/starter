@@ -1,4 +1,4 @@
-import { signal, Text, View } from "nsh";
+import { platform, signal, Text, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Native } from "starter-native";
@@ -15,6 +15,7 @@ import { ButtonCompare, CheckboxCompare, GlassCompare, PopupCompare, RadioCompar
 function platformNote(): string {
   if (Native.onMacOs()) return t("native_vs_app.platform.macos");
   if (Native.onIos()) return t("native_vs_app.platform.ios");
+  if (platform.os === "android") return t("native_vs_app.platform.android");
   return t("native_vs_app.platform.other");
 }
 

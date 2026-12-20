@@ -30,7 +30,10 @@ nsh-platform-ios = { version = "0.10.1", default-features = false }
 objc2 = "0.6.5"
 objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFCGTypes"] }
 objc2-intents = { version = "0.3.2", default-features = false, features = ["std", "block2", "INFocusStatus", "INFocusStatusCenter"] }
-objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["std", "UIResponder", "UIView", "UIWindow", "UIScrollView", "UIGeometry"] }
+objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "NSAttributedString", "UIResponder", "UIView", "UIWindow", "UIScrollView", "UIGeometry"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+nsh-platform-android = { version = "0.10.1", default-features = false }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_System_Power"] }

@@ -1,0 +1,65 @@
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.1s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.5s)
+warn the app calls `host.call` or `host.post` and nsh.json declares no `capabilities.host`: every call is refused (list the host's functions it calls, prefixes ending in `*`, or `true`)
+✓ Bundled tests/settings_app.tsx (2064210 B in 248.5 ms)
+config saved (app.config) for (unnamed)
+config saved (app.config) for Ada
+config saved (app.config) for Ada
+config saved (app.config) for Ada
+✓ Tests/settings.test.tsx › the_name_saves_and_the_language_switches (493ms)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › the_appearance_survives_a_relaunch (113ms)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › a_palette_is_picked_saved_and_restored (110ms)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › the_nex_palette_is_picked_and_becomes_the_ground (57ms)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › the_interface_style_is_chosen_saved_and_restored (104ms)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › the_interface_style_undoes_and_redoes (67ms)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › telemetry_consent_starts_off_and_saves_each_choice (55ms)
+config saved (app.config) for Bo
+✓ Tests/settings.test.tsx › the_old_telemetry_switch_migrates_to_local (49ms)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › appearance_and_palette_changes_undo_and_redo (82ms)
+config saved (app.config) for (unnamed)
+config saved (app.config) for (unnamed)
+task 2 Update check started
+task 2 Update check done
+task 7 Update check started
+task 7 Update check done
+task 10 Update download started
+task 10 Update download done
+task 13 Update install started
+task 13 Update install done
+config saved (app.config) for (unnamed)
+task 2 Update check started
+task 2 Update check done
+✓ Tests/settings.test.tsx › the_updates_card_walks_every_phase (159ms)
+task 1 Update check started
+task 1 Update check done
+config saved (app.config) for (unnamed)
+✓ Tests/settings.test.tsx › a_configured_feed_is_checked_at_launch_once_a_day (101ms)
+✓ 11 tests: 11 passed, 0 failed (6.6s)

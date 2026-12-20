@@ -12,9 +12,11 @@ use objc2::{
     sel,
 };
 use objc2_core_foundation::{CGRect, CGSize};
-use objc2_ui_kit::UIView;
+use objc2_ui_kit::{NSDirectionalEdgeInsets, UIView};
 
-use super::objc::{PRIMARY_ACTION, class, color, ns_string, rust_string};
+use super::objc::{
+    PRIMARY_ACTION, class, color, label_title, ns_string, painted_symbol, rust_string,
+};
 use crate::native::props::{Kind, Props};
 
 mod make;
@@ -73,6 +75,10 @@ define_class!(
                         let tag: isize = msg_send![sender, tag];
                         serde_json::json!({ "index": tag })
                     }
+                    Kind::Checkbox => {
+                        let tag: isize = msg_send![sender, tag];
+                        serde_json::json!({ "on": tag == 0 })
+                    }
                     Kind::Text | Kind::Search => {
                         let s: Option<Retained<AnyObject>> = msg_send![sender, text];
                         serde_json::json!({ "text": rust_string(s.as_deref()) })
@@ -98,6 +104,25 @@ impl Target {
         unsafe { msg_send![super(this), init] }
     }
 }
+
+const TOUCH_HEIGHT: f64 = 44.0;
+const INDICATOR_POPUP: isize = 2;
+const CORNER_CAPSULE: isize = 4;
+const ALIGN_LEADING: isize = 4;
+const CHECKBOX_SYMBOL_POINTS: f64 = 22.0;
+const CHECKBOX_GAP: f64 = 10.0;
+const POPUP_INSETS: NSDirectionalEdgeInsets = NSDirectionalEdgeInsets {
+    top: 10.0,
+    leading: 16.0,
+    bottom: 10.0,
+    trailing: 16.0,
+};
+const CHECKBOX_INSETS: NSDirectionalEdgeInsets = NSDirectionalEdgeInsets {
+    top: 10.0,
+    leading: 0.0,
+    bottom: 10.0,
+    trailing: 0.0,
+};
 
 struct Control {
     kind: Kind,
@@ -239,6 +264,37 @@ impl Control {
                     let _: () = msg_send![view, setStepValue: props.step];
                     let _: () = msg_send![view, setValue: props.value];
                 }
+                Kind::Checkbox => {
+                    let configs = class(c"UIButtonConfiguration");
+                    let config: Retained<AnyObject> = msg_send![configs, plainButtonConfiguration];
+                    let on_colour = match &tint {
+                        Some(tint) => tint.clone(),
+                        None => msg_send![view, tintColor],
+                    };
+                    let off_colour: Retained<AnyObject> =
+                        msg_send![class(c"UIColor"), secondaryLabelColor];
+                    let image = if props.on {
+                        painted_symbol("checkmark.square.fill", &on_colour)
+                    } else {
+                        painted_symbol("square", &off_colour)
+                    };
+                    let symbols: Retained<AnyObject> = msg_send![
+                        class(c"UIImageSymbolConfiguration"),
+                        configurationWithPointSize: CHECKBOX_SYMBOL_POINTS
+                    ];
+                    let label: Retained<AnyObject> = msg_send![class(c"UIColor"), labelColor];
+                    let _: () = msg_send![&*config, setImage: image.as_deref()];
+                    let _: () =
+                        msg_send![&*config, setPreferredSymbolConfigurationForImage: &*symbols];
+                    let _: () = msg_send![&*config, setImagePadding: CHECKBOX_GAP];
+                    let _: () =
+                        msg_send![&*config, setAttributedTitle: &*label_title(&props.title)];
+                    let _: () = msg_send![&*config, setBaseForegroundColor: &*label];
+                    let _: () = msg_send![&*config, setContentInsets: CHECKBOX_INSETS];
+                    let _: () = msg_send![view, setConfiguration: &*config];
+                    let _: () = msg_send![view, setContentHorizontalAlignment: ALIGN_LEADING];
+                    let _: () = msg_send![view, setTag: isize::from(props.on)];
+                }
                 Kind::Progress => {
                     let _: () = msg_send![view, setProgress: props.value as f32, animated: false];
                     if let Some(tint) = &tint {
@@ -275,8 +331,31 @@ impl Control {
                     }
                 }
                 Kind::Popup => {
+                    let configs = class(c"UIButtonConfiguration");
+                    let config: Retained<AnyObject> =
+                        if configs.responds_to(sel!(glassButtonConfiguration)) {
+                            msg_send![configs, glassButtonConfiguration]
+                        } else {
+                            msg_send![configs, grayButtonConfiguration]
+                        };
+                    let shown = usize::try_from(props.selected)
+                        .ok()
+                        .and_then(|at| props.items.get(at))
+                        .map_or("", String::as_str);
+                    let label: Retained<AnyObject> = msg_send![class(c"UIColor"), labelColor];
+                    let _: () = msg_send![&*config, setAttributedTitle: &*label_title(shown)];
+                    let _: () = msg_send![&*config, setBaseForegroundColor: &*label];
+                    let _: () = msg_send![&*config, setIndicator: INDICATOR_POPUP];
+                    let _: () = msg_send![&*config, setCornerStyle: CORNER_CAPSULE];
+                    let _: () = msg_send![&*config, setContentInsets: POPUP_INSETS];
+                    let _: () = msg_send![view, setConfiguration: &*config];
                     if let Some(tint) = &tint {
                         let _: () = msg_send![view, setTintColor: &**tint];
+                    }
+                }
+                Kind::Spinner => {
+                    if let Some(tint) = &tint {
+                        let _: () = msg_send![view, setColor: &**tint];
                     }
                 }
                 Kind::GlassButton => {
@@ -327,6 +406,9 @@ impl Control {
                 Kind::Text | Kind::Search => (0.0, size.height.max(36.0)),
                 Kind::Color => (36.0, 36.0),
                 Kind::GlassBar => (props.items.len() as f64 * 44.0 + 16.0, 48.0),
+                Kind::Popup | Kind::Checkbox => {
+                    (size.width.max(0.0), size.height.max(TOUCH_HEIGHT))
+                }
                 _ => (size.width.max(0.0), size.height.max(0.0)),
             };
             self.context.set_size(w as f32, h as f32);
@@ -346,14 +428,11 @@ impl NativeComponent for Control {
     }
 }
 
-/// Registers the kinds iOS has a view for (not the checkbox, the radio
-/// group, the tab view or the material, which are macOS's).
+/// Registers the kinds iOS has a view for (not the radio group, the tab
+/// view or the material, which are macOS's).
 pub(super) fn register(components: &Components) {
     for (name, kind) in crate::native::props::KINDS {
-        if matches!(
-            kind,
-            Kind::Checkbox | Kind::Radio | Kind::Tabs | Kind::Material
-        ) {
+        if matches!(kind, Kind::Radio | Kind::Tabs | Kind::Material) {
             continue;
         }
         components.register(

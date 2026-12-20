@@ -105,10 +105,14 @@ export function applyKey(key: string): void {
   applyTheme();
 }
 
+function defaultStyle(): InterfaceStyle {
+  return platform.os === "macos" || platform.os === "ios" || platform.os === "android" ? GLASS : CLASSIC;
+}
+
 export async function restore(): Promise<void> {
   const choice = schemeChoice();
   setColorScheme(choice === "auto" ? "system" : choice);
-  style.set(styleOf(config.peek().interfaceStyle) ?? (platform.os === "macos" ? GLASS : CLASSIC));
+  style.set(styleOf(config.peek().interfaceStyle) ?? defaultStyle());
   applyTheme();
   await loadCustomThemes();
 }

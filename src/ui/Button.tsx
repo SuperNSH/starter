@@ -1,87 +1,78 @@
-import { Image, platform, reduceMotion, split, Text, token } from "nsh";
+import { Image, platform, split, Text, token } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import type { ButtonProps as BaseButtonProps } from "nsh/base";
-import type { Accessor, JSX, ViewStyle } from "nsh";
+import type { Accessor, ImageStyle, JSX, ViewStyle } from "nsh";
+import { useGlass } from "./Glass";
+import { focusRing, glassPress, glassSide, glassSurface } from "./GlassButton";
 import { svgUri } from "./Icons";
 import { classes } from "./Style";
 import { withAlpha } from "./Tokens";
 
+export { focusRing };
+
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 export type ButtonSize = "small" | "medium" | "large";
 
-export function focusRing(): ViewStyle {
-  return { outlineWidth: 2, outlineOffset: 2, outlineColor: token("ring") };
-}
+const CAPSULE = 9999;
 
 function touch(): boolean {
   return !platform.desktop;
 }
 
-function minHeight(size: ButtonSize): number {
-  if (touch()) return size === "small" ? 40 : size === "medium" ? 44 : 48;
-  return size === "small" ? 24 : size === "medium" ? 28 : 34;
+function step(size: ButtonSize, small: number, medium: number, large: number): number {
+  return size === "small" ? small : size === "medium" ? medium : large;
 }
 
-function frame(size: ButtonSize): ViewStyle {
-  return {
-    minHeight: minHeight(size),
-    paddingHorizontal: size === "small" ? 8 : touch() || size === "large" ? 16 : 12,
-    gap: size === "small" ? 4 : 6,
-    borderRadius: touch() ? token("radius") : 6,
+export function buttonHeight(size: ButtonSize): number {
+  return touch() ? step(size, 40, 46, 52) : step(size, 28, 34, 40);
+}
+
+export function buttonFontSize(size: ButtonSize): number {
+  return touch() ? step(size, 15, 16, 17) : step(size, 13, 14, 15);
+}
+
+function frame(size: ButtonSize, cls: string | null | undefined): ViewStyle {
+  const style: ViewStyle = {
+    minHeight: buttonHeight(size),
+    paddingHorizontal: touch() ? step(size, 16, 20, 24) : step(size, 12, 16, 20),
+    gap: touch() ? 8 : 6,
   };
+  return /(^|\s)rounded/.test(cls ?? "") ? style : { ...style, borderRadius: CAPSULE };
 }
 
-function pressed(opacity: number, scale?: number): ViewStyle {
-  return reduceMotion() || scale === undefined ? { opacity } : { opacity, scale };
+function tint(variant: ButtonVariant): string | null {
+  if (variant === "primary") return token("primary");
+  if (variant === "danger") return token("destructive");
+  return null;
 }
 
-const FRAME_CLASS = "flex-row items-center justify-center transition-colors";
-
-function variantClass(variant: ButtonVariant): string {
-  switch (variant) {
-    case "primary":
-      return "bg-primary shadow-xs";
-    case "secondary":
-      return "bg-secondary";
-    case "outline":
-      return "border border-border bg-card shadow-xs";
-    case "ghost":
-      return "bg-transparent";
-    case "danger":
-      return "bg-destructive shadow-xs";
-  }
+function surface(variant: ButtonVariant, glass: boolean): ViewStyle {
+  return variant === "ghost" ? {} : glassSurface(glass, "regular", tint(variant));
 }
 
-function labelColor(variant: ButtonVariant): string {
-  switch (variant) {
-    case "primary":
-      return token("primary-foreground");
-    case "secondary":
-      return token("secondary-foreground");
-    case "danger":
-      return token("destructive-foreground");
-    default:
-      return token("foreground");
-  }
+function faintGlass(alpha: number): ViewStyle {
+  return { backgroundColor: withAlpha(token("foreground"), alpha), backdropFilter: "blur(8px) saturate(1.4)" };
 }
 
 function hover(variant: ButtonVariant): ViewStyle {
-  if (variant === "primary") return { backgroundColor: withAlpha(token("primary"), 0.88) };
-  if (variant === "danger") return { backgroundColor: withAlpha(token("destructive"), 0.88) };
-  return { backgroundColor: token("accent") };
+  if (variant === "ghost") return faintGlass(0.08);
+  return { opacity: 0.92 };
 }
 
-function fontSize(size: ButtonSize): number {
-  if (touch()) return size === "small" ? 12 : size === "medium" ? 14 : 16;
-  return size === "small" ? 12 : size === "medium" ? 13 : 14;
+function press(variant: ButtonVariant): ViewStyle {
+  return variant === "ghost" ? { ...faintGlass(0.14), ...glassPress() } : glassPress();
+}
+
+function labelColor(variant: ButtonVariant): string {
+  if (variant === "primary") return token("primary-foreground");
+  if (variant === "danger") return token("destructive-foreground");
+  return token("foreground");
 }
 
 export interface ButtonControlProps extends Omit<BaseButtonProps, "accessibilityLabel" | "children"> {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** What screen readers say. */
   name?: string | null;
-  /** A label, or an accessor of one that follows its signals. */
   children?: JSX.Element | string | number | Accessor<string | number>;
 }
 
@@ -89,26 +80,27 @@ const BUTTON_OWN = ["variant", "size", "name", "children"] as const;
 
 export function Button(props: ButtonControlProps): JSX.Element {
   const [own, rest] = split(props, BUTTON_OWN);
-  const variant = own.variant ?? "primary";
-  const size = own.size ?? "medium";
+  const glass = useGlass();
+  const variant = () => own.variant ?? "primary";
+  const size = () => own.size ?? "medium";
   return (
     <BaseButton
       {...rest}
       accessibilityLabel={own.name ?? undefined}
-      class={classes(FRAME_CLASS, variantClass(variant), rest.class)}
-      style={[frame(size), rest.style]}
-      hoverStyle={[hover(variant), rest.hoverStyle]}
-      activeStyle={[pressed(0.85, touch() ? 0.98 : undefined), rest.activeStyle]}
-      focusStyle={[focusRing(), rest.focusStyle]}
-      disabledStyle={[{ opacity: 0.5 }, rest.disabledStyle]}
+      class={classes("flex-row items-center justify-center", variant() === "ghost" ? "bg-transparent" : null, rest.class)}
+      style={[frame(size(), rest.class), surface(variant(), glass()), rest.style]}
+      hoverStyle={[hover(variant()), rest.hoverStyle]}
+      activeStyle={[press(variant()), rest.activeStyle]}
+      focusVisibleStyle={[focusRing(), rest.focusVisibleStyle]}
+      disabledStyle={[{ opacity: 0.4 }, rest.disabledStyle]}
     >
       {typeof own.children === "string" || typeof own.children === "number" || typeof own.children === "function" ? (
         <Text
           style={{
-            fontWeight: 500,
+            fontWeight: 600,
             numberOfLines: 1,
-            fontSize: fontSize(size),
-            color: labelColor(variant),
+            fontSize: buttonFontSize(size()),
+            color: labelColor(variant()),
           }}
         >
           {typeof own.children === "function" ? own.children() : own.children}
@@ -132,18 +124,16 @@ export function ChoiceButton(props: ChoiceButtonProps): JSX.Element {
       {...rest}
       variant="outline"
       size="small"
-      selectedStyle={{ backgroundColor: token("accent"), borderColor: token("primary") }}
+      selectedStyle={{ backgroundColor: withAlpha(token("primary"), 0.18), borderWidth: 1, borderColor: token("primary") }}
     >
       {own.children}
     </Button>
   );
 }
 
-const ICON_CLASS = "flex-row items-center justify-center transition-colors hover:bg-accent";
-
-function iconFrame(): ViewStyle {
-  const side = touch() ? 40 : 28;
-  return { minHeight: side, minWidth: side, borderRadius: touch() ? token("radius") : 6 };
+function circle(glass: boolean): ViewStyle {
+  const side = glassSide();
+  return { width: side, height: side, borderRadius: side / 2, ...glassSurface(glass, "regular", null) };
 }
 
 export interface IconButtonProps extends Omit<BaseButtonProps, "accessibilityLabel" | "children"> {
@@ -154,17 +144,18 @@ export interface IconButtonProps extends Omit<BaseButtonProps, "accessibilityLab
 
 export function IconButton(props: IconButtonProps): JSX.Element {
   const [own, rest] = split(props, ["glyph", "name"] as const);
+  const glass = useGlass();
   return (
     <BaseButton
       {...rest}
       accessibilityLabel={own.name}
-      class={classes(ICON_CLASS, rest.class)}
-      style={[iconFrame(), rest.style]}
-      activeStyle={[pressed(0.7), rest.activeStyle]}
-      focusStyle={[focusRing(), rest.focusStyle]}
-      disabledStyle={[{ opacity: 0.5 }, rest.disabledStyle]}
+      class={classes("items-center justify-center", rest.class)}
+      style={[circle(glass()), rest.style]}
+      activeStyle={[glassPress(), rest.activeStyle]}
+      focusVisibleStyle={[focusRing(), rest.focusVisibleStyle]}
+      disabledStyle={[{ opacity: 0.4 }, rest.disabledStyle]}
     >
-      <Text class="text-base text-foreground">{own.glyph}</Text>
+      <Text style={{ fontSize: touch() ? 18 : 15, fontWeight: 600, color: token("foreground") }}>{own.glyph}</Text>
     </BaseButton>
   );
 }
@@ -178,18 +169,19 @@ export interface IconSvgButtonProps extends Omit<BaseButtonProps, "accessibility
 
 export function IconSvgButton(props: IconSvgButtonProps): JSX.Element {
   const [own, rest] = split(props, ["svg", "name", "size"] as const);
-  const side = own.size ?? 16;
+  const glass = useGlass();
+  const side = () => own.size ?? (touch() ? 20 : 16);
   return (
     <BaseButton
       {...rest}
       accessibilityLabel={own.name}
-      class={classes(ICON_CLASS, rest.class)}
-      style={[iconFrame(), rest.style]}
-      activeStyle={[pressed(0.7), rest.activeStyle]}
-      focusStyle={[focusRing(), rest.focusStyle]}
-      disabledStyle={[{ opacity: 0.5 }, rest.disabledStyle]}
+      class={classes("items-center justify-center", rest.class)}
+      style={[circle(glass()), rest.style]}
+      activeStyle={[glassPress(), rest.activeStyle]}
+      focusVisibleStyle={[focusRing(), rest.focusVisibleStyle]}
+      disabledStyle={[{ opacity: 0.4 }, rest.disabledStyle]}
     >
-      <Image src={svgUri(own.svg)} style={{ width: side, height: side, tintColor: token("muted-foreground") }} />
+      <Image src={svgUri(own.svg)} style={{ width: side(), height: side(), tintColor: token("foreground") } as ImageStyle} />
     </BaseButton>
   );
 }

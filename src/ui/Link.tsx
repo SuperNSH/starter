@@ -13,7 +13,7 @@ const LINK_OWN = ["children"] as const;
 export function LinkOut(props: LinkOutProps): JSX.Element {
   const [own, rest] = split(props, LINK_OWN);
   return (
-    <Link {...rest} class="cursor-pointer text-primary underline transition-colors hover:opacity-80" focusStyle={focusRing()}>
+    <Link {...rest} class="cursor-pointer text-primary underline transition-colors hover:opacity-80" focusVisibleStyle={focusRing()}>
       <Text class="text-sm text-primary">{own.children}</Text>
     </Link>
   );

@@ -2,7 +2,7 @@ import { expect, open, test } from "nsh/test";
 
 test("the root mounts", async () => {
   const app = await open("../..", { clock: {} });
-  await app.waitFor("text:Home");
+  await app.waitFor("id:home-scroll");
   expect(app.texts()).toContain("Everything the boilerplate demonstrates, one page each.");
 });
 

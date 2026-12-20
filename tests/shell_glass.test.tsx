@@ -4,6 +4,7 @@ import { PANE_INSET, PANE_RADIUS } from "../src/ui/Glass";
 const ROOT = "id:shell-root";
 const SIDEBAR = "id:shell-sidebar";
 const HEADER = "id:page-header";
+const EDGE = "id:page-edge-top";
 const PANE = "id:shell-pane";
 const PALETTE = "id:palette-card";
 const STYLE = "id:settings-interface-style";
@@ -80,6 +81,7 @@ test("classic_keeps_the_window_opaque", async () => {
     expect(alpha(app.viewStyle(ROOT))).toBe(1);
     expect(alpha(app.viewStyle(SIDEBAR))).toBe(1);
     expect(alpha(app.viewStyle(HEADER))).toBe(1);
+    expect(app.shows(EDGE)).toBe(false);
     const pane = app.layout(PANE);
     expect(pane).not.toBeNull();
     expect(near((pane as { x: number }).x, SIDEBAR_WIDTH + PANE_INSET)).toBe(true);
@@ -92,7 +94,8 @@ test("macos_opens_transparent_and_from_26_takes_liquid_glass", async () => {
   const app = await start("macos", {}, "26.0");
   await waitAlpha(app, ROOT, (a) => a < 1);
   await waitAlpha(app, SIDEBAR, (a) => a === 0);
-  expect(alpha(app.viewStyle(HEADER))).toBe(1);
+  expect(alpha(app.viewStyle(HEADER))).toBe(0);
+  expect(app.shows(EDGE)).toBe(true);
   await waitPane(app, PANE_INSET);
   await app.waitUntil(() => paneCard(app.viewStyle(PANE)), { timeout: WAIT });
   await app.press("id:nav-settings");
@@ -108,6 +111,8 @@ test("macos_opens_transparent_and_from_26_takes_liquid_glass", async () => {
   await setStyle(app, "Classic");
   await waitAlpha(app, ROOT, (a) => a === 1);
   await waitAlpha(app, SIDEBAR, (a) => a === 1);
+  await waitAlpha(app, HEADER, (a) => a === 1);
+  expect(app.shows(EDGE)).toBe(false);
   await waitPane(app, PANE_INSET);
   await app.waitUntil(() => paneCard(app.viewStyle(PANE)), { timeout: WAIT });
   await app.waitUntil(
@@ -152,7 +157,8 @@ test("windows_glass_is_acrylic_under_a_wash_that_follows_the_setting", async () 
   await setStyle(app, "Glass");
   await waitAlpha(app, ROOT, (a) => a < 1);
   await waitAlpha(app, SIDEBAR, (a) => a === 0);
-  expect(alpha(app.viewStyle(HEADER))).toBe(1);
+  expect(alpha(app.viewStyle(HEADER))).toBe(0);
+  expect(app.shows(EDGE)).toBe(true);
   await waitPane(app, PANE_INSET);
   await app.waitUntil(() => paneCard(app.viewStyle(PANE)), { timeout: WAIT });
 

@@ -58,7 +58,7 @@ export function AccordionOf(props: AccordionOfProps): JSX.Element {
             <AccordionHeader level={3}>
               <AccordionTrigger
                 class="min-h-11 flex-row items-center justify-between px-4 py-2 transition-colors hover:bg-accent active:opacity-80 aria-expanded:bg-accent"
-                focusStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
+                focusVisibleStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
               >
                 <Text class="text-sm font-medium text-card-foreground">{entry().title}</Text>
                 <Text class="text-xs text-muted-foreground">▾</Text>

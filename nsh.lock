@@ -11,7 +11,7 @@
     },
     {
       "name": "nsh-form",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "path": "../form",
       "exports": {
         "nsh-form": "tsx/index.ts"
@@ -38,7 +38,7 @@
     },
     {
       "name": "nsh-query",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "path": "../query",
       "exports": {
         "nsh-query": "tsx/index.ts"

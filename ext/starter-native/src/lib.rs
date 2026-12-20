@@ -76,6 +76,12 @@ fn ios_components(components: &nsh_platform_ios::Components) {
     native::ios::register(components);
 }
 
+/// The android.widget views behind the components on Android.
+#[native_components(android)]
+fn android_components(components: &nsh::Components) {
+    native::android::register(components);
+}
+
 /// The AppKit views behind the components on macOS.
 #[native_components(macos)]
 fn macos_components(components: &nsh_platform_macos::Components) {
@@ -116,6 +122,15 @@ mod tests {
                 &["symbol: string;", "text: string;", "onPress?: () => void;"][..],
             ),
             ("NativeMaterial", &["material: MaterialStyle;"][..]),
+            (
+                "NativeCheckbox",
+                &["title: string;", "on: boolean;", "tint?: string | null;"][..],
+            ),
+            ("NativeSpinner", &["tint?: string | null;"][..]),
+            (
+                "NativeRadioGroup",
+                &["items: (string)[];", "tint?: string | null;"][..],
+            ),
             (
                 "NativeButton",
                 &[

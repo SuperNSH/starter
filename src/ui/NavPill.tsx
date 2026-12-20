@@ -1,6 +1,6 @@
-import { Image, View, platform, token, type JSX } from "nsh";
+import { Image, View, token, type JSX } from "nsh";
 import { Button as BaseButton } from "nsh/base";
-import { useGlass } from "./Glass";
+import { nativeGlass, useGlass } from "./Glass";
 import { BACK, CHEVRON_RIGHT, svgUri } from "./Icons";
 import { withAlpha } from "./Tokens";
 
@@ -39,7 +39,7 @@ export interface NavPillProps {
 
 export function NavPill(props: NavPillProps): JSX.Element {
   const glass = useGlass();
-  const liquid = () => platform.os === "macos" && glass();
+  const liquid = () => glass() && nativeGlass();
   return (
     <View
       class="flex-row items-center rounded-full"

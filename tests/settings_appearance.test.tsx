@@ -3,6 +3,11 @@ import { expect, open, test, type App, type OpenOptions } from "nsh/test";
 const CONFIG = "app.config";
 const THEMES = "app.themes.v1";
 
+async function choose(app: App, select: string, title: string): Promise<void> {
+  const items = (app.nativeProps(select)!.props as { items: string[] }).items;
+  await app.nativeEvent(select, "change", { index: items.indexOf(title) });
+}
+
 function app(options: OpenOptions = {}): Promise<App> {
   return open("./settings_app.tsx", {
     clock: { time: 0 },
@@ -64,11 +69,9 @@ test("the_sidebar_side_is_chosen_and_saved", async () => {
 
 test("a_theme_is_chosen_for_each_mode", async () => {
   const opened = await openSettings();
-  await opened.press("id:settings-dark-theme >> role:combobox[Dark theme]");
-  await opened.press("role:option[Gruvbox]");
+  await choose(opened, "id:settings-dark-theme >> role:combobox[Dark theme]", "Gruvbox");
   await opened.waitUntil(() => stored(opened).includes('"dark_theme":"gruvbox"'), { timeout: 5000 });
-  await opened.press("id:settings-light-theme >> role:combobox[Light theme]");
-  await opened.press("role:option[Flexoki]");
+  await choose(opened, "id:settings-light-theme >> role:combobox[Light theme]", "Flexoki");
   await opened.waitUntil(() => stored(opened).includes('"light_theme":"flexoki"'), { timeout: 5000 });
 });
 

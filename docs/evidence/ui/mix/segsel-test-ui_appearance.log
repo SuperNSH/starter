@@ -1,0 +1,19 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+Building 6 Rust crates…
+✓ Built 6 Rust crates (3.3s)
+warn nsh-microphone/native exports items without a doc comment, which TSX sees in its declarations: NativeRecorder, new NativeRecorder, NativeRecorder.checkPermissions, NativeRecorder.requestPermissions, NativeRecorder.listInputDevices, NativeRecorder.isEncoderSupported, NativeRecorder.start, NativeRecorder.onChunk, NativeRecorder.pause, NativeRecorder.resume, NativeRecorder.amplitude, NativeRecorder.stop, NativeRecorder.cancel, NativeRecorder.release
+warn nsh-secure-storage/native exports items without a doc comment, which TSX sees in its declarations: NativeSecureStorage, new NativeSecureStorage, NativeSecureStorage.memory, NativeSecureStorage.write, NativeSecureStorage.read, NativeSecureStorage.containsKey, NativeSecureStorage.delete, NativeSecureStorage.readAll, NativeSecureStorage.deleteAll, NativeSecureStorage.isProtectedDataAvailable, NativeSecureStorage.onChange
+Building the headless runner of 6 crates…
+✓ Built the headless runner of 6 crates (3.5s)
+✓ Tests/ui_appearance.test.tsx › the_glass_ground_drops_its_tint_when_tint_is_off (0ms)
+✓ Bundled tests/ui_appearance_app.tsx (351481 B in 26.7 ms)
+✓ Tests/ui_appearance.test.tsx › the_tint_layer_is_drawn_only_while_tint_is_on (45ms)
+✓ Tests/ui_appearance.test.tsx › a_tile_is_a_radio_that_reports_its_checked_state (9ms)
+✓ Tests/ui_appearance.test.tsx › a_tile_group_is_a_labelled_radio_group (8ms)
+✓ Tests/ui_appearance.test.tsx › a_disabled_tile_takes_no_press (8ms)
+✓ Tests/ui_appearance.test.tsx › the_art_fills_its_tile (8ms)
+✓ Tests/ui_appearance.test.tsx › swatches_draw_one_chip_per_colour (8ms)
+✓ Tests/ui_appearance.test.tsx › a_segmented_control_selects_the_option_its_test_id_names (9ms)
+✓ Tests/ui_appearance.test.tsx › a_color_field_reports_a_valid_hex (9ms)
+✓ Tests/ui_appearance.test.tsx › a_color_field_shows_an_error_and_keeps_its_value_on_invalid_input (9ms)
+✓ 10 tests: 10 passed, 0 failed (5.3s)

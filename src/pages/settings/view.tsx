@@ -66,7 +66,7 @@ function SidebarRow(props: { category: CategoryDef; selected: boolean; onPress: 
         backgroundColor: props.selected ? withAlpha(token("foreground"), 0.08) : "transparent",
       }}
       hoverStyle={{ backgroundColor: withAlpha(token("foreground"), 0.06) }}
-      focusStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
+      focusVisibleStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
     >
       <View class="flex-1 flex-row items-center gap-2">
         <AppIcon tone={props.category.tone} svg={props.category.svg} size={20} />

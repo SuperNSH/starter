@@ -1,11 +1,13 @@
 import { Checkbox, Progress, Radio, RadioGroup, Slider, Switch } from "nsh/base";
 import type { RadioGroupProps } from "nsh/base";
-import { split, Text, token, View } from "nsh";
+import { platform, reduceMotion, split, Text, token, View } from "nsh";
 import type { Accessor, JSX, Signal, ViewStyle } from "nsh";
 import { t } from "nsh/i18n";
+import { NativeCheckbox, NativeProgress, NativeSlider, NativeSpinner, NativeSwitch } from "starter-native";
 import { focusRing } from "./Button";
+import { nativeFor } from "./Mix";
 import { classes } from "./Style";
-import { withAlpha } from "./Tokens";
+import { mixWithWhite, withAlpha } from "./Tokens";
 
 const ROW_CLASS = "flex-row items-center rounded-sm";
 const ROW_STYLE: ViewStyle = { outlineWidth: 2, outlineOffset: 2 };
@@ -14,10 +16,44 @@ function focus(): ViewStyle {
   return { ...ROW_STYLE, outlineColor: token("ring") };
 }
 
-/** Writes `next` through `onChange`, or straight into `value` when it is a signal and none is given. */
+function touch(): boolean {
+  return !platform.desktop;
+}
+
 function write(value: Accessor<boolean>, onChange: ((next: boolean) => void) | undefined, next: boolean): void {
   if (onChange) onChange(next);
   else if ("set" in value) (value as Signal<boolean>).set(next);
+}
+
+function rowLabel(): { fontSize: number; color: string } {
+  return { fontSize: touch() ? 17 : 14, color: token("foreground") };
+}
+
+function rowHeight(): number {
+  return touch() ? 44 : 32;
+}
+
+function white(): string {
+  return mixWithWhite(token("background"), 0);
+}
+
+function idle(alpha: number): string {
+  return withAlpha(token("muted-foreground"), alpha);
+}
+
+function motion(property: string): ViewStyle {
+  return reduceMotion() ? {} : { transitionProperty: property, transitionDuration: 240, transitionTimingFunction: "spring(380, 30)" };
+}
+
+function NativeRow(props: { disabled?: boolean; children: JSX.Element }): JSX.Element {
+  return (
+    <View
+      class={classes(ROW_CLASS, "gap-3")}
+      style={{ minHeight: rowHeight(), opacity: props.disabled ? 0.5 : 1, pointerEvents: props.disabled ? "none" : "auto" }}
+    >
+      {props.children}
+    </View>
+  );
 }
 
 export interface SwitchRowProps {
@@ -27,34 +63,106 @@ export interface SwitchRowProps {
   onChange?: (next: boolean) => void;
   disabled?: boolean;
   testID?: string;
+  native?: boolean;
+}
+
+const SWITCH_PAD = 2;
+
+function switchSize(): { width: number; height: number; thumb: number } {
+  return touch() ? { width: 51, height: 31, thumb: 27 } : { width: 40, height: 24, thumb: 20 };
+}
+
+export function switchTrack(on: boolean): ViewStyle {
+  const size = switchSize();
+  return {
+    width: size.width,
+    height: size.height,
+    padding: SWITCH_PAD,
+    borderRadius: size.height / 2,
+    justifyContent: "center",
+    backgroundColor: on ? token("primary") : idle(0.28),
+    ...motion("colors"),
+  };
+}
+
+export function switchThumb(on: boolean): ViewStyle {
+  const size = switchSize();
+  return {
+    width: size.thumb,
+    height: size.thumb,
+    borderRadius: size.thumb / 2,
+    backgroundColor: white(),
+    translate: on ? size.width - size.thumb - 2 * SWITCH_PAD : 0,
+    ...motion("translate"),
+  };
 }
 
 export function SwitchRow(props: SwitchRowProps): JSX.Element {
   return (
-    <Switch
-      checked={props.checked()}
-      onChange={(e) => write(props.checked, props.onChange, e.checked)}
-      disabled={props.disabled}
-      accessibilityLabel={props.name ?? props.label}
-      testID={props.testID}
-      class={classes(ROW_CLASS, "gap-3")}
-      focusStyle={focus()}
-      disabledStyle={{ opacity: 0.5 }}
-      trackClass="rounded-full transition-colors checked:bg-primary"
-      trackStyle={{ width: 44, height: 26, padding: 3, backgroundColor: withAlpha(token("muted-foreground"), 0.3) }}
-      thumbClass="rounded-full shadow-sm transition-transform checked:translate-x-[18px]"
-      thumbStyle={{ width: 20, height: 20, backgroundColor: token("background") }}
+    <If
+      when={props.native !== false && nativeFor("switch")}
+      else={
+        <Switch
+          checked={props.checked()}
+          onChange={(e) => write(props.checked, props.onChange, e.checked)}
+          disabled={props.disabled}
+          accessibilityLabel={props.name ?? props.label}
+          testID={props.testID}
+          class={classes(ROW_CLASS, "gap-3")}
+          style={{ minHeight: rowHeight() }}
+          focusVisibleStyle={focus()}
+          disabledStyle={{ opacity: 0.5 }}
+          trackStyle={switchTrack(props.checked())}
+          thumbClass="shadow-md"
+          thumbStyle={switchThumb(props.checked())}
+        >
+          <Text style={rowLabel()}>{props.label}</Text>
+        </Switch>
+      }
     >
-      <Text class="text-sm text-foreground">{props.label}</Text>
-    </Switch>
+      {() => (
+        <NativeRow disabled={props.disabled}>
+          <NativeSwitch
+            on={props.checked()}
+            tint={token("primary")}
+            accessibilityLabel={props.name ?? props.label}
+            role="switch"
+            accessibilityState={{ checked: props.checked(), disabled: props.disabled }}
+            testID={props.testID}
+            onChange={(e) => {
+              if (!props.disabled) write(props.checked, props.onChange, e.on);
+            }}
+          />
+          <View
+            accessible
+            role="button"
+            onPress={() => {
+              if (!props.disabled) write(props.checked, props.onChange, !props.checked());
+            }}
+          >
+            <Text style={rowLabel()}>{props.label}</Text>
+          </View>
+        </NativeRow>
+      )}
+    </If>
   );
 }
 
-const BOX_CLASS = "items-center justify-center rounded-sm border-2 transition-colors checked:border-primary checked:bg-primary indeterminate:border-primary indeterminate:bg-primary";
+export function checkBox(filled: boolean): ViewStyle {
+  const side = touch() ? 22 : 20;
+  return {
+    width: side,
+    height: side,
+    borderRadius: 6,
+    borderWidth: filled ? 0 : 1.5,
+    borderColor: idle(0.5),
+    backgroundColor: filled ? token("primary") : "transparent",
+    ...motion("colors"),
+  };
+}
 
-function mark(checked: boolean, indeterminate: boolean, mixed: string): string {
-  if (checked) return "✓";
-  return indeterminate ? mixed : "";
+function BoxMark(props: { mark: string }): JSX.Element {
+  return <Text style={{ fontSize: touch() ? 15 : 13, fontWeight: 700, color: token("primary-foreground") }}>{props.mark}</Text>;
 }
 
 export interface CheckboxRowProps {
@@ -63,30 +171,52 @@ export interface CheckboxRowProps {
   onChange?: (next: boolean) => void;
   disabled?: boolean;
   testID?: string;
+  native?: boolean;
 }
 
 export function CheckboxRow(props: CheckboxRowProps): JSX.Element {
   return (
-    <Checkbox
-      checked={props.checked()}
-      onChange={(e) => write(props.checked, props.onChange, e.checked)}
-      disabled={props.disabled}
-      accessibilityLabel={props.label}
-      testID={props.testID}
-      class={classes(ROW_CLASS, "gap-2")}
-      focusStyle={focus()}
-      disabledStyle={{ opacity: 0.5 }}
-      indicatorClass={classes(BOX_CLASS, "border-input")}
-      indicatorStyle={{ width: 18, height: 18 }}
-      indicator={
-        <If when={props.checked()}>
-          <Text class="text-xs text-primary-foreground">✓</Text>
-        </If>
+    <If
+      when={props.native !== false && nativeFor("checkbox")}
+      else={
+        <Checkbox
+          checked={props.checked()}
+          onChange={(e) => write(props.checked, props.onChange, e.checked)}
+          disabled={props.disabled}
+          accessibilityLabel={props.label}
+          testID={props.testID}
+          class={classes(ROW_CLASS, "gap-3")}
+          style={{ minHeight: rowHeight() }}
+          focusVisibleStyle={focus()}
+          disabledStyle={{ opacity: 0.5 }}
+          indicatorClass="items-center justify-center"
+          indicatorStyle={checkBox(props.checked())}
+          indicator={<BoxMark mark={props.checked() ? "✓" : ""} />}
+        >
+          <Text style={rowLabel()}>{props.label}</Text>
+        </Checkbox>
       }
     >
-      <Text class="text-sm text-foreground">{props.label}</Text>
-    </Checkbox>
+      {() => (
+        <NativeRow disabled={props.disabled}>
+          <NativeCheckbox
+            title={props.label}
+            on={props.checked()}
+            tint={token("primary")}
+            testID={props.testID}
+            onChange={(e) => {
+              if (!props.disabled) write(props.checked, props.onChange, e.on);
+            }}
+          />
+        </NativeRow>
+      )}
+    </If>
   );
+}
+
+function mark(checked: boolean, indeterminate: boolean, mixed: string): string {
+  if (checked) return "✓";
+  return indeterminate ? mixed : "";
 }
 
 export interface CheckboxTriStateProps {
@@ -108,14 +238,15 @@ export function CheckboxTriState(props: CheckboxTriStateProps): JSX.Element {
       disabled={props.disabled}
       accessibilityLabel={props.label}
       testID={props.testID}
-      class={classes(ROW_CLASS, "gap-2")}
-      focusStyle={focus()}
+      class={classes(ROW_CLASS, "gap-3")}
+      style={{ minHeight: rowHeight() }}
+      focusVisibleStyle={focus()}
       disabledStyle={{ opacity: 0.5 }}
-      indicatorClass={classes(BOX_CLASS, "border-input")}
-      indicatorStyle={{ width: 18, height: 18 }}
-      indicator={<Text class="text-xs text-primary-foreground">{mark(all(), some(), "–")}</Text>}
+      indicatorClass="items-center justify-center"
+      indicatorStyle={checkBox(all() || some())}
+      indicator={<BoxMark mark={mark(all(), some(), "–")} />}
     >
-      <Text class="text-sm text-foreground">{props.label}</Text>
+      <Text style={rowLabel()}>{props.label}</Text>
     </Checkbox>
   );
 }
@@ -151,7 +282,7 @@ export function RadioRow(props: RadioRowProps): JSX.Element {
       accessibilityLabel={props.label}
       testID={props.testID}
       class={classes(ROW_CLASS, "gap-2")}
-      focusStyle={focus()}
+      focusVisibleStyle={focus()}
       disabledStyle={{ opacity: 0.5 }}
     >
       <View class={classes(DOT_CLASS, "border-input")} style={[radioFrame(), radioRing(props.checked())]}>
@@ -185,7 +316,7 @@ export function RadioGroupControl(props: RadioGroupControlProps): JSX.Element {
               disabled={own.disabled}
               accessibilityLabel={option()}
               class={classes(ROW_CLASS, "gap-2")}
-              focusStyle={focus()}
+              focusVisibleStyle={focus()}
               disabledStyle={{ opacity: 0.5 }}
             >
               <View class={classes(DOT_CLASS, "border-input")} style={[radioFrame(), { borderColor: on() ? token("primary") : token("input") }]}>
@@ -200,11 +331,13 @@ export function RadioGroupControl(props: RadioGroupControlProps): JSX.Element {
   );
 }
 
-const TRACK_CLASS = "rounded-full";
-const THUMB_CLASS = "rounded-full border-2 border-primary shadow-sm";
+export function sliderThumb(): ViewStyle {
+  const side = touch() ? 28 : 24;
+  return { width: side, height: side, borderRadius: side / 2, backgroundColor: white() };
+}
 
-function thumb(): ViewStyle {
-  return { width: 18, height: 18, backgroundColor: token("background") };
+function sliderRail(): ViewStyle {
+  return { height: touch() ? 6 : 4, borderRadius: 3, backgroundColor: idle(0.25) };
 }
 
 export interface SliderControlProps {
@@ -214,32 +347,52 @@ export interface SliderControlProps {
   max: number;
   disabled?: boolean;
   testID?: string;
+  native?: boolean;
 }
 
-const SLIDER_OWN = ["name", "value", "min", "max", "disabled", "testID"] as const;
-
 export function SliderControl(props: SliderControlProps): JSX.Element {
-  const [own, rest] = split(props, SLIDER_OWN);
+  const label = () => props.name ?? t("ui.controls.value");
   return (
-    <Slider
-      {...rest}
-      value={own.value()}
-      onChange={(e) => own.value.set(typeof e.value === "number" ? e.value : e.value[0])}
-      min={own.min}
-      max={own.max}
-      step={1}
-      disabled={own.disabled}
-      accessibilityLabel={own.name ?? t("ui.controls.value")}
-      testID={own.testID}
-      class="rounded-full"
-      focusStyle={focus()}
-      trackClass="h-6 justify-center"
-      indicatorClass={classes(TRACK_CLASS, "bg-muted")}
-      indicatorStyle={{ height: 6 }}
-      rangeClass={classes(TRACK_CLASS, "bg-primary")}
-      thumbClass={THUMB_CLASS}
-      thumbStyle={thumb()}
-    />
+    <If
+      when={props.native !== false && nativeFor("slider")}
+      else={
+        <Slider
+          value={props.value()}
+          onChange={(e) => props.value.set(typeof e.value === "number" ? e.value : e.value[0])}
+          min={props.min}
+          max={props.max}
+          step={1}
+          disabled={props.disabled}
+          accessibilityLabel={label()}
+          testID={props.testID}
+          class="rounded-full"
+          focusVisibleStyle={focus()}
+          disabledStyle={{ opacity: 0.5 }}
+          trackClass="justify-center"
+          trackStyle={{ height: touch() ? 36 : 28 }}
+          indicatorStyle={sliderRail()}
+          rangeStyle={{ borderRadius: 3, backgroundColor: token("primary") }}
+          thumbClass="shadow-md"
+          thumbStyle={sliderThumb()}
+        />
+      }
+    >
+      {() => (
+        <NativeRow disabled={props.disabled}>
+          <NativeSlider
+            value={props.value()}
+            min={props.min}
+            max={props.max}
+            tint={token("primary")}
+            label={label()}
+            testID={props.testID}
+            onChange={(e) => {
+              if (!props.disabled) props.value.set(Math.round(e.value));
+            }}
+          />
+        </NativeRow>
+      )}
+    </If>
   );
 }
 
@@ -248,34 +401,60 @@ const PROGRESS_TRACK = "w-full h-1.5 rounded-full bg-muted overflow-hidden";
 export interface ProgressControlProps {
   value: number;
   testID?: string;
+  native?: boolean;
 }
 
 export function ProgressControl(props: ProgressControlProps): JSX.Element {
+  const useNative = () => (props.native ?? true) && (platform.os === "ios" || platform.os === "macos");
   return (
-    <Progress
-      value={props.value}
-      accessibilityLabel={t("ui.controls.progress")}
-      testID={props.testID}
-      trackClass={PROGRESS_TRACK}
-      indicatorClass="h-full rounded-full bg-primary"
-    />
+    <If
+      when={useNative()}
+      else={
+        <Progress
+          value={props.value}
+          accessibilityLabel={t("ui.controls.progress")}
+          testID={props.testID}
+          trackClass={PROGRESS_TRACK}
+          indicatorClass="h-full rounded-full bg-primary"
+        />
+      }
+    >
+      {() => (
+        <View testID={props.testID} class="w-full justify-center" style={{ minHeight: platform.os === "ios" ? 12 : 20 }}>
+          <NativeProgress value={Math.max(0, Math.min(1, props.value / 100))} tint={token("primary")} accessibilityLabel={t("ui.controls.progress")} />
+        </View>
+      )}
+    </If>
   );
 }
 
 export interface ProgressIndeterminateProps {
   testID?: string;
+  native?: boolean;
 }
 
 export function ProgressIndeterminate(props: ProgressIndeterminateProps): JSX.Element {
+  const useNative = () => (props.native ?? true) && (platform.os === "ios" || platform.os === "macos");
   return (
-    <Progress
-      indeterminate
-      accessibilityLabel={t("ui.controls.working")}
-      testID={props.testID}
-      trackClass={PROGRESS_TRACK}
-      indicatorClass="h-full rounded-full bg-primary"
-      indicatorStyle={{ width: 64 }}
-    />
+    <If
+      when={useNative()}
+      else={
+        <Progress
+          indeterminate
+          accessibilityLabel={t("ui.controls.working")}
+          testID={props.testID}
+          trackClass={PROGRESS_TRACK}
+          indicatorClass="h-full rounded-full bg-primary"
+          indicatorStyle={{ width: 64 }}
+        />
+      }
+    >
+      {() => (
+        <View testID={props.testID} class="items-center justify-center" style={{ minHeight: 20 }}>
+          <NativeSpinner />
+        </View>
+      )}
+    </If>
   );
 }
 

@@ -43,7 +43,7 @@ export function CarouselOf(props: CarouselOfProps): JSX.Element {
           accessibilityLabel={t("ui.carousel.previous")}
           class={ARROW_CLASS}
           style={ARROW_STYLE}
-          focusStyle={focusRing()}
+          focusVisibleStyle={focusRing()}
         >
           <Text class="text-sm text-foreground">‹</Text>
         </CarouselPrevious>
@@ -62,7 +62,7 @@ export function CarouselOf(props: CarouselOfProps): JSX.Element {
             )}
           </Each>
         </CarouselPagination>
-        <CarouselNext accessibilityLabel={t("ui.carousel.next")} class={classes(ARROW_CLASS)} style={ARROW_STYLE} focusStyle={focusRing()}>
+        <CarouselNext accessibilityLabel={t("ui.carousel.next")} class={classes(ARROW_CLASS)} style={ARROW_STYLE} focusVisibleStyle={focusRing()}>
           <Text class="text-sm text-foreground">›</Text>
         </CarouselNext>
       </View>

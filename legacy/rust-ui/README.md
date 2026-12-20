@@ -4,13 +4,13 @@ The Rust UI of nsh-starter 1.1.0, frozen on NSH 0.9.0. It is the spec for the TS
 root: port the behaviour, the strings (`i18n/`) and the tests (`tests/<screen>.rs`) from it. It is
 not developed further. It builds, runs and tests on its own.
 
-It needs nsh 0.9.0, which is `~/.nsh/bin/nsh` and not the `nsh` first on PATH on this Mac.
+It needs nsh 0.9.0. No 0.9 install remains on this Mac (2026-12-19); put one first on PATH to run it.
 
 ## Run
 
 ```sh
 cd legacy/rust-ui
-PATH=$HOME/.nsh/bin:$PATH nsh run
+nsh run   # with nsh 0.9 first on PATH
 ```
 
 `nsh run --help` lists the other targets.
@@ -19,7 +19,7 @@ PATH=$HOME/.nsh/bin:$PATH nsh run
 
 ```sh
 cd legacy/rust-ui
-export PATH=$HOME/.nsh/bin:$PATH
+# with nsh 0.9 first on PATH
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test --no-fail-fast      # about 22 minutes and 51 GB under target/

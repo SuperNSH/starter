@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
-async function start(options: { platform?: "macos" | "ios"; width?: number; height?: number } = {}): Promise<App> {
+async function start(options: { platform?: "macos" | "ios" | "windows" | "android" | "web"; width?: number; height?: number } = {}): Promise<App> {
   return open("./ui_controls_app.tsx", {
     platform: options.platform ?? "macos",
     width: options.width ?? 900,
@@ -17,6 +17,15 @@ test("a_switch_row_reports_the_new_value", async () => {
   await app.press("id:switch-wifi");
   expect(app.texts()).toContain("wifi off");
   expect(app.accessibility("id:switch-wifi")!.checked).toBe("false");
+});
+
+test("the_drawn_switch_track_takes_the_primary_colour_when_on", async () => {
+  const app = await start();
+  const on = app.viewStyle("id:switch-track")!.backgroundColor;
+  await app.press("id:switch-wifi");
+  const off = app.viewStyle("id:switch-track")!.backgroundColor;
+  expect(on).toBe(app.viewStyle("id:primary-swatch")!.backgroundColor);
+  expect(off).not.toBe(on);
 });
 
 test("a_checkbox_row_and_its_tri_state_follow_presses", async () => {
@@ -48,9 +57,98 @@ test("a_radio_group_takes_the_choice", async () => {
 test("a_slider_follows_a_drag_of_its_thumb", async () => {
   const app = await start();
   expect(app.texts()).toContain("20");
-  const thumb = app.layout("role:adjustable[Volume]")!;
-  await app.drag("role:adjustable[Volume]", { x: thumb.width + 200, y: 0 });
-  expect(Number(app.accessibility("role:adjustable[Volume]")!.value)).toBeGreaterThan(20);
+  const thumb = app.layout("role:adjustable[Volume drawn]")!;
+  await app.drag("role:adjustable[Volume drawn]", { x: thumb.width + 200, y: 0 });
+  expect(Number(app.accessibility("role:adjustable[Volume drawn]")!.value)).toBeGreaterThan(20);
+});
+
+const WHITE = "#ffffffff";
+
+function nativeName(app: App, selector: string): string | null {
+  try {
+    return app.nativeProps(selector)?.name ?? null;
+  } catch {
+    return null;
+  }
+}
+
+test("each_control_is_native_only_where_the_mix_table_says", async () => {
+  const mac = await start();
+  expect(nativeName(mac, "id:switch-wifi")).toBeNull();
+  expect(nativeName(mac, "id:check-terms")).toBe("starter.kit-checkbox");
+  expect(nativeName(mac, "id:slider")).toBe("starter.kit-slider");
+  const ios = await start({ platform: "ios" });
+  expect(nativeName(ios, "id:switch-wifi")).toBe("starter.native-switch");
+  expect(nativeName(ios, "id:check-terms")).toBe("starter.kit-checkbox");
+  expect(nativeName(ios, "id:slider")).toBe("starter.kit-slider");
+  for (const os of ["android", "web"] as const) {
+    const drawn = await start({ platform: os });
+    expect(nativeName(drawn, "id:switch-wifi")).toBeNull();
+    expect(nativeName(drawn, "id:check-terms")).toBeNull();
+    expect(nativeName(drawn, "id:slider")).toBeNull();
+  }
+});
+
+test("native_false_draws_the_control_even_where_the_table_picks_native", async () => {
+  for (const os of ["ios", "macos"] as const) {
+    const app = await start({ platform: os });
+    expect(nativeName(app, "id:switch-drawn")).toBeNull();
+    expect(nativeName(app, "id:check-drawn")).toBeNull();
+    expect(nativeName(app, "id:slider-drawn")).toBeNull();
+    expect(app.accessibility("id:switch-drawn")!.role).toBe("switch");
+    expect(app.accessibility("id:check-drawn")!.role).toBe("checkbox");
+  }
+});
+
+test("a_native_control_takes_the_primary_tint_and_reports_back", async () => {
+  const app = await start();
+  const primary = app.viewStyle("id:primary-swatch")!.backgroundColor!;
+  const box = app.nativeProps("id:check-terms")!.props as { tint: number[]; title: string };
+  expect(box.tint.map((unit) => Math.round(unit * 255))).toEqual([1, 3, 5].map((at) => parseInt(primary.slice(at, at + 2), 16)));
+  expect(box.title).toBe("Accept terms");
+  await app.press("id:check-terms");
+  expect(app.accessibility("id:check-drawn")!.checked).toBe("true");
+  await app.nativeEvent("id:slider", "change", { value: 63.6 });
+  expect(app.texts()).toContain("64");
+  expect(Number(app.accessibility("role:adjustable[Volume drawn]")!.value)).toBe(64);
+  const ios = await start({ platform: "ios" });
+  await ios.nativeEvent("id:switch-wifi", "change", { on: false });
+  expect(ios.texts()).toContain("wifi off");
+});
+
+test("the_drawn_switch_is_shaped_like_ios_and_bigger_on_touch", async () => {
+  const desk = await start();
+  expect(desk.layout("id:switch-track")!.width).toBe(40);
+  expect(desk.layout("id:switch-track")!.height).toBe(24);
+  expect(desk.viewStyle("id:switch-track")!.cornerRadii).toEqual([12, 12, 12, 12]);
+  expect(desk.viewStyle("id:switch-thumb")!.backgroundColor).toBe(WHITE);
+  expect(desk.layout("id:switch-thumb")!.width).toBe(20);
+  const phone = await start({ platform: "android" });
+  expect(phone.layout("id:switch-track")!.width).toBe(51);
+  expect(phone.layout("id:switch-track")!.height).toBe(31);
+  expect(phone.layout("id:switch-thumb")!.width).toBe(27);
+  expect(phone.viewStyle("id:switch-thumb")!.cornerRadii).toEqual([13.5, 13.5, 13.5, 13.5]);
+});
+
+test("the_drawn_checkbox_fills_with_primary_when_checked", async () => {
+  const app = await start({ platform: "android" });
+  const primary = app.viewStyle("id:primary-swatch")!.backgroundColor;
+  expect(app.viewStyle("id:check-box")!.backgroundColor ?? null).toBeNull();
+  expect(app.viewStyle("id:check-box")!.borderWidths).toEqual([1.5, 1.5, 1.5, 1.5]);
+  await app.press("id:check-terms");
+  expect(app.accessibility("id:check-terms")!.checked).toBe("true");
+  expect(app.viewStyle("id:check-box")!.backgroundColor).toBe(primary);
+  expect(app.viewStyle("id:check-box")!.cornerRadii).toEqual([6, 6, 6, 6]);
+  expect(app.shows("text:✓")).toBe(true);
+});
+
+test("the_drawn_slider_has_a_round_white_thumb", async () => {
+  const desk = await start();
+  expect(desk.layout("id:slider-thumb")!.width).toBe(24);
+  expect(desk.viewStyle("id:slider-thumb")!.backgroundColor).toBe(WHITE);
+  expect(desk.viewStyle("id:slider-thumb")!.cornerRadii).toEqual([12, 12, 12, 12]);
+  const phone = await start({ platform: "android" });
+  expect(phone.layout("id:slider-thumb")!.width).toBe(28);
 });
 
 test("a_tab_bar_selects_the_pressed_tab", async () => {
@@ -76,8 +174,8 @@ test("a_text_field_passes_its_text_to_on_change", async () => {
   await app.waitFor("text:mirror Ada");
 });
 
-test("a_select_field_chooses_an_item_and_shows_its_title", async () => {
-  const app = await start();
+test("a_drawn_select_field_chooses_an_item_and_shows_its_title", async () => {
+  const app = await start({ platform: "windows" });
   expect(app.texts()).toContain("Choose");
   expect(app.shows("text:Blue")).toBe(false);
   await app.press("id:color");

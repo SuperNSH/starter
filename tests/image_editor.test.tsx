@@ -153,7 +153,7 @@ test("undo_and_redo_bring_the_adjustment_controls_with_the_document", async () =
 test("a_slider_drag_sets_an_adjustment", async () => {
   const app = await desktop();
   await app.waitFor("text:Brightness 0");
-  await app.drag("label:Brightness", { x: 60, y: 0 });
+  await app.nativeEvent("label:Brightness", "change", { value: 30 });
   await until(app, () => app.texts().some((t) => t.startsWith("Brightness ") && Number(t.slice(11)) > 0));
   await app.waitFor("text:/^Showing after · brightness \\+/");
 });

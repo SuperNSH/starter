@@ -11,7 +11,7 @@ nsh-version:
     version="$({{nsh}} --version)"
     case "$version" in
         "nsh 0.10."*) ;;
-        *) echo "nsh 0.10 is required and `{{nsh}} --version` says: $version. Put nsh 0.10 first on PATH (on this Mac: just nsh=\$HOME/.local/bin/nsh <recipe>)" >&2; exit 1 ;;
+        *) echo "nsh 0.10 is required and `{{nsh}} --version` says: $version. Put nsh 0.10 first on PATH." >&2; exit 1 ;;
     esac
 
 check: nsh-version
@@ -53,17 +53,15 @@ test-tsx:
 legacy-check:
     #!/usr/bin/env bash
     set -euo pipefail
-    export PATH="$HOME/.nsh/bin:$PATH"
     case "$(nsh --version)" in
         "nsh 0.9."*) ;;
-        *) echo "legacy/rust-ui needs nsh 0.9 at $HOME/.nsh/bin; found: $(nsh --version)" >&2; exit 1 ;;
+        *) echo "legacy/rust-ui is frozen on nsh 0.9; no 0.9 install remains on this Mac (found: $(nsh --version))" >&2; exit 1 ;;
     esac
     cd legacy/rust-ui && cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings
 
 legacy-test:
     #!/usr/bin/env bash
     set -euo pipefail
-    export PATH="$HOME/.nsh/bin:$PATH"
     cd legacy/rust-ui && cargo test --no-fail-fast
 
 collab-server port='8787':

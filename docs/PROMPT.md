@@ -24,7 +24,7 @@ The user moved the app to TSX on NSH 0.10. Where this section disagrees with the
   - `ext/starter-native` holds the AppKit and UIKit views, the system readers and the crash hook.
   - `ext/starter-media` holds the DSP, codecs, synth and image kernels.
   - Sibling NSHMs (secure storage, microphone, auth, query, form) come from `../<repo>` by path.
-- **The Rust UI is frozen** in `legacy/rust-ui/` on nsh 0.9 as the reference spec. It builds and tests on its own (`PATH=$HOME/.nsh/bin:$PATH`) and is in no gate of the root app.
+- **The Rust UI is frozen** in `legacy/rust-ui/` on nsh 0.9 as the reference spec. It needs nsh 0.9, which is no longer installed on this Mac (2026-12-19), and it is in no gate of the root app.
 - **The gate:**
   - `nsh check`;
   - `nsh build` with every warning fixed;
@@ -83,7 +83,7 @@ All of these hold, each with evidence in `docs/STATUS.md`:
 
 ## Environment, as measured on this Mac
 
-- `nsh` 0.6.0 (5541637), installed by the release's `install.sh` into `~/.nsh`, linked at `~/.local/bin/nsh`, which comes before Homebrew on this Mac's `PATH`. Homebrew's `nsh` 0.4.0 (e626a8d) stays installed at `/opt/homebrew/bin/nsh`; do not uninstall or upgrade it. Platform runtimes are components (`nsh component list`); `android`, `ios` and `web` are installed. The release archives no longer bundle the embedding SDKs (`nsh-embed-ios.zip`, `nsh-embed-android.zip` are separate release assets); the 0.4.0 frameworks under `$(brew --prefix nsh)/libexec/embed/` are 0.4.0's.
+- `nsh` 0.10.1 (b799cb0) is the distribution install at `~/.nsh/bin/nsh`, symlinked at `~/.local/bin/nsh`, first on this Mac's `PATH`; `nsh component` works there. The Homebrew `nsh` 0.4.0 (e626a8d) at `/opt/homebrew/bin/nsh`, the 0.10.0 copy and the cargo-built duplicate were removed on 2026-12-19 at the user's request; do not reinstall an older CLI. Platform runtimes are components (`nsh component list`); `android` and `web` are installed, `ios` is not. The release archives no longer bundle the embedding SDKs (`nsh-embed-ios.zip`, `nsh-embed-android.zip` are separate release assets); the 0.4.0 frameworks that lived under `$(brew --prefix nsh)/libexec/embed/` went with the Homebrew uninstall.
 - Rust stable with `aarch64-apple-ios`, `aarch64-apple-ios-sim`, `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android` and `wasm32-unknown-unknown` installed.
 - Xcode with an iOS 27 simulator runtime. Android SDK at `$ANDROID_HOME`, NDK 29, one AVD named `indopak-audit`.
 - `/usr/bin/java` is a stub with no runtime behind it. Use Android Studio's JDK: `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`.

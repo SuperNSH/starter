@@ -1,11 +1,13 @@
 import { ContextMenu, HoverCard, Menu, MenuItem, MenuSeparator, Popover, Submenu, Tooltip } from "nsh/base";
 import type { OpenChangeReason } from "nsh/base";
-import { platform, split, Text, token, View } from "nsh";
-import type { Accessor, JSX, ViewProps, ViewStyle } from "nsh";
-import { Button, focusRing } from "./Button";
-import { popoverGround } from "./Glass";
+import { Image, platform, reduceMotion, split, Text, token, View } from "nsh";
+import type { Accessor, ImageStyle, JSX, ViewProps, ViewStyle } from "nsh";
+import { Button } from "./Button";
+import { popoverGround, useGlass } from "./Glass";
+import { glassSurface } from "./GlassButton";
+import { lucide, svgUri } from "./Icons";
 import { classes } from "./Style";
-import { backdrop } from "./Tokens";
+import { backdrop, glassHover, withAlpha } from "./Tokens";
 
 export const POPUP_SURFACE_CLASS = "min-w-[192px] rounded-lg border border-border p-1 shadow-lg";
 const MOTION_CLASS = "transition-all duration-150 ease-out";
@@ -36,30 +38,50 @@ function touch(): boolean {
   return !platform.desktop;
 }
 
+const CHEVRONS: string = lucide('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>');
+
+export const TRIGGER_RADIUS = 12;
+
+export function triggerHeight(): number {
+  return touch() ? 44 : 34;
+}
+
+export function fieldText(): number {
+  return touch() ? 17 : 14;
+}
+
+export function primaryRing(): ViewStyle {
+  return { outlineWidth: 2, outlineOffset: 2, outlineColor: token("primary") };
+}
+
 export interface PopupTriggerFrameProps extends ViewProps {
   summary: string;
   chevron?: boolean;
+  muted?: boolean;
 }
 
-const TRIGGER_OWN = ["summary", "chevron", "children"] as const;
+const TRIGGER_OWN = ["summary", "chevron", "muted", "children"] as const;
 
-/** The field-like frame a `Select`, a `DatePicker` or a `Menu` opens from. */
+/** The glass frame a `Select`, a `DatePicker` or a `Menu` opens from. */
 export function PopupTriggerFrame(props: PopupTriggerFrameProps): JSX.Element {
   const [own, rest] = split(props, TRIGGER_OWN);
+  const glass = useGlass();
   return (
     <View
       {...rest}
-      class={classes("flex-row items-center gap-2 rounded-(--radius) border border-input bg-background px-3 py-2 transition-colors", rest.class)}
-      style={[{ minHeight: touch() ? 44 : 36 }, rest.style]}
-      hoverStyle={{ backgroundColor: token("accent") }}
-      activeStyle={{ backgroundColor: token("accent") }}
-      focusStyle={[{ borderColor: token("ring") }, focusRing(), rest.focusStyle]}
+      class={classes("flex-row items-center", rest.class)}
+      style={[
+        { minHeight: triggerHeight(), paddingHorizontal: touch() ? 16 : 12, paddingVertical: touch() ? 10 : 6, gap: 8, borderRadius: TRIGGER_RADIUS },
+        glassSurface(glass(), "regular", null),
+        rest.style,
+      ]}
+      hoverStyle={[{ backgroundColor: glassHover() }, rest.hoverStyle]}
+      activeStyle={[reduceMotion() ? { opacity: 0.8 } : { opacity: 0.9, scale: 0.98 }, rest.activeStyle]}
+      focusVisibleStyle={[primaryRing(), rest.focusVisibleStyle]}
     >
-      <Text class="flex-1 text-sm text-foreground" style={{ numberOfLines: 1 }}>
-        {own.summary}
-      </Text>
+      <Text style={{ flex: 1, fontSize: fieldText(), numberOfLines: 1, color: own.muted ? token("muted-foreground") : token("foreground") }}>{own.summary}</Text>
       <If when={own.chevron}>
-        <Text class="text-xs text-muted-foreground">▾</Text>
+        <Image src={svgUri(CHEVRONS)} style={{ width: touch() ? 16 : 14, height: touch() ? 16 : 14, tintColor: withAlpha(token("foreground"), 0.55) } as ImageStyle} />
       </If>
     </View>
   );

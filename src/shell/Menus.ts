@@ -6,10 +6,11 @@ import { parse, type Route } from "../app/routes";
 import { PALETTES, palette, setPalette, toggle } from "../store/appearance";
 import { CHOICES, appLocale, setAppLocale } from "../store/locale";
 import * as nav from "../store/nav";
-import { toggleSidebar } from "../store/shell";
 import { redo, undo } from "../store/undo";
 import { actions, run } from "./Commands";
+import { toggleSidebarAnimated } from "./Pane";
 import { togglePalette } from "./Palette";
+import { SETTINGS_KEY, showSettings } from "./SettingsWindow";
 import { pageKey, sidebarKey } from "./host";
 
 const NUMBERED = 9;
@@ -54,6 +55,8 @@ export function menus(): MenuItem[] {
       submenu: [
         { role: "about" },
         separator(),
+        { label: `${t("shell.menu.app.settings")}  ${keymap.label(SETTINGS_KEY)}`, onSelect: showSettings },
+        separator(),
         { label: `${t("shell.menu.app.palette")}  ${keymap.label("mod+k")}`, onSelect: togglePalette },
         { label: `${t("shell.command.undo")}  ${keymap.label("mod+z")}`, onSelect: undo },
         { label: `${t("shell.command.redo")}  ${keymap.label("mod+shift+z")}`, onSelect: redo },
@@ -79,7 +82,7 @@ export function menus(): MenuItem[] {
     {
       label: t("shell.menu.view"),
       submenu: [
-        { label: `${t("shell.menu.view.sidebar")}  ${keymap.label(sidebarKey())}`, onSelect: toggleSidebar },
+        { label: `${t("shell.menu.view.sidebar")}  ${keymap.label(sidebarKey())}`, onSelect: toggleSidebarAnimated },
         separator(),
         {
           label: t("shell.menu.language"),

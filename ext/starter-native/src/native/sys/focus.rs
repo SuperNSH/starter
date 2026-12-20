@@ -7,10 +7,16 @@ use nsh_platform_macos::objc2::{rc::Retained, runtime::AnyClass};
 use objc2::{rc::Retained, runtime::AnyClass};
 use objc2_intents::{INFocusStatusAuthorizationStatus as Status, INFocusStatusCenter};
 
+use super::usage::FOCUS;
 use crate::system::FocusAccess;
 
+/// The shared center; none without the class or without the Info.plist's
+/// usage string, whose absence makes TCC end the process on first touch.
 fn center() -> Option<Retained<INFocusStatusCenter>> {
     AnyClass::get(c"INFocusStatusCenter")?;
+    if !FOCUS.granted() {
+        return None;
+    }
     // SAFETY: the shared center, a plain class property.
     Some(unsafe { INFocusStatusCenter::defaultCenter() })
 }

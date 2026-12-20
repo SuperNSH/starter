@@ -1,5 +1,6 @@
 import { LayoutAnimation } from "nsh";
 import * as appearance from "../store/appearance";
+import { toggleSidebar } from "../store/shell";
 import { PANE_INSET, PANE_RADIUS } from "../ui/Glass";
 
 export function comfortable(): boolean {
@@ -34,4 +35,8 @@ export function animated(change: () => void): void {
   const ms = motion("normal");
   if (ms > 0) animator(ms);
   change();
+}
+
+export function toggleSidebarAnimated(): void {
+  animated(toggleSidebar);
 }

@@ -19,6 +19,8 @@ mod windows;
 
 #[cfg(target_os = "ios")]
 use ios as here;
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+mod usage;
 #[cfg(target_os = "linux")]
 use linux as here;
 #[cfg(target_os = "macos")]

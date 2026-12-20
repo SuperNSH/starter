@@ -40,7 +40,7 @@ export function NavRow(props: NavRowProps): JSX.Element {
       style={[{ minHeight: rowHeight(36, 44) }, rest.style]}
       selectedStyle={{ backgroundColor: token("accent"), borderColor: token("primary") }}
       activeStyle={{ opacity: 0.8 }}
-      focusStyle={focusRing()}
+      focusVisibleStyle={focusRing()}
     >
       <View testID={own.testID} class="flex-1 flex-row items-center gap-2 px-2 py-1.5">
         <Text class="flex-1 text-sm font-medium text-foreground" style={{ numberOfLines: 1 }}>
@@ -71,7 +71,7 @@ export function ListRow(props: ListRowProps): JSX.Element {
       class={classes(ROW_CLASS, rest.class)}
       style={[{ minHeight: rowHeight(44, 56) }, rest.style]}
       activeStyle={{ opacity: 0.8 }}
-      focusStyle={focusRing()}
+      focusVisibleStyle={focusRing()}
     >
       <View testID={own.testID} class="flex-1 flex-row items-center gap-3 px-3 py-2">
         <View class="flex-1 min-w-0 gap-0.5">
@@ -113,7 +113,7 @@ export function NavTile(props: NavTileProps): JSX.Element {
       style={[{ minHeight: 64, borderRadius: TILE_RADIUS, borderColor: token("border"), paddingHorizontal: 0, alignItems: "stretch", justifyContent: "flex-start" }, rest.style]}
       hoverStyle={{ backgroundColor: token("accent") }}
       activeStyle={{ opacity: 0.85 }}
-      focusStyle={focusRing()}
+      focusVisibleStyle={focusRing()}
     >
       <View testID={own.testID} class="flex-1 flex-row items-start gap-3 p-3">
         <If when={own.icon}>

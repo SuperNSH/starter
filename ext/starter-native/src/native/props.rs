@@ -122,7 +122,12 @@ impl Props {
             "min" => self.min = num().unwrap_or_default(),
             "max" => self.max = num().unwrap_or(1.0),
             "step" => self.step = num().unwrap_or(1.0),
-            "selected" => self.selected = value.and_then(JsonValue::as_i64).unwrap_or(-1) as isize,
+            "selected" => {
+                self.selected = value
+                    .and_then(JsonValue::as_f64)
+                    .filter(|at| at.is_finite() && *at >= 0.0)
+                    .map_or(-1, |at| at as isize)
+            }
             "on" => self.on = value.and_then(JsonValue::as_bool).unwrap_or_default(),
             "tint" => self.tint = rgb(value),
             "color" => self.color = rgb(value),
@@ -158,6 +163,8 @@ mod tests {
         assert_eq!(props.tint, None);
         assert!(props.take("selected", Some(&json!(3))));
         assert_eq!(props.selected, 3);
+        assert!(props.take("selected", Some(&json!(1.0))));
+        assert_eq!(props.selected, 1, "JS sends every number as a float");
         assert!(props.take("selected", Some(&json!("x"))));
         assert_eq!(props.selected, -1);
     }

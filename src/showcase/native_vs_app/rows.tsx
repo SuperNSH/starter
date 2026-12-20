@@ -1,10 +1,13 @@
-import { signal, View } from "nsh";
+import { platform, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { NativeButton, NativeCheckbox, NativeGlassBar, NativeGlassButton, NativePopup, NativeRadioGroup, NativeSegmented, NativeSwitch, NativeTabs } from "starter-native";
+import { Native, NativeButton, NativeCheckbox, NativeGlassBar, NativeGlassButton, NativePopup, NativeRadioGroup, NativeSegmented, NativeSwitch, NativeTabs } from "starter-native";
 import { Button } from "../../ui/Button";
+import { GlassBar, GlassButton } from "../../ui/GlassButton";
+import { BOLD, ITALIC, LINK, SHARE, UNDERLINE } from "../../ui/Icons";
 import { CheckboxRow, RadioGroupControl, SwitchRow } from "../../ui/Controls";
 import { SelectField, choice } from "../../ui/Select";
+import { Segmented } from "../../ui/Segmented";
 import { TabBar } from "../../ui/Tabs";
 import { Body } from "../../ui/Text";
 import { Compare, OverPhoto } from "./compare";
@@ -40,33 +43,25 @@ export function GlassCompare(): JSX.Element {
   const last = signal(t("native_vs_app.none"));
   const press = (name: string) => () => last.set(name);
   const tool = (at: number) => last.set(barLabels()[at] ?? "?");
+  const bar = () => [BOLD, ITALIC, UNDERLINE, LINK].map((svg, at) => ({ svg, name: barLabels()[at] ?? "" }));
   const app = (
     <OverPhoto>
       <View class="flex-col gap-3">
         <View class="flex-row gap-2">
-          <Button variant="primary" size="medium" onPress={press(t("native_vs_app.share"))}>
-            {t("native_vs_app.share")}
-          </Button>
-          <Button variant="secondary" size="medium" onPress={press(t("native_vs_app.edit"))}>
-            {t("native_vs_app.edit")}
-          </Button>
+          <GlassButton label={t("native_vs_app.share")} svg={SHARE} prominent onPress={press(t("native_vs_app.share"))} />
+          <GlassButton label={t("native_vs_app.edit")} onPress={press(t("native_vs_app.edit"))} />
         </View>
-        <View class="flex-row self-start gap-1 p-1 rounded-full bg-card border border-border">
-          {barLabels().map((label, at) => (
-            <Button variant="ghost" size="small" onPress={() => tool(at)}>
-              {label}
-            </Button>
-          ))}
-        </View>
+        <GlassBar items={bar()} onPress={tool} />
+        <GlassBar items={bar()} material="clear" onPress={tool} />
       </View>
     </OverPhoto>
   );
-  const native = (
+  const native = () => (
     <OverPhoto>
       <View class="flex-col gap-3">
         <View class="flex-row gap-2">
-          <NativeGlassButton title={t("native_vs_app.share")} symbol={SHARE_SYMBOL} prominent={true} onPress={press(t("native_vs_app.share"))} />
-          <NativeGlassButton title={t("native_vs_app.edit")} symbol="" prominent={false} onPress={press(t("native_vs_app.edit"))} />
+          <NativeGlassButton tint={token("primary")} title={t("native_vs_app.share")} symbol={SHARE_SYMBOL} prominent={true} onPress={press(t("native_vs_app.share"))} />
+          <NativeGlassButton tint={token("primary")} title={t("native_vs_app.edit")} symbol="" prominent={false} onPress={press(t("native_vs_app.edit"))} />
         </View>
         <NativeGlassBar symbols={BAR_SYMBOLS} labels={barLabels()} clear={false} onChange={(e) => tool(e.index)} />
         <NativeGlassBar symbols={BAR_SYMBOLS} labels={barLabels()} clear={true} onChange={(e) => tool(e.index)} />
@@ -75,6 +70,8 @@ export function GlassCompare(): JSX.Element {
   );
   return (
     <Compare
+      starter="app"
+      id="glass"
       title={t("native_vs_app.liquid_glass.title")}
       advice={t("native_vs_app.liquid_glass.advice")}
       app={app}
@@ -103,17 +100,20 @@ export function ButtonCompare(): JSX.Element {
       </Button>
     </View>
   );
-  const native = (
+  const native = () => (
     <View class="flex-row flex-wrap gap-2">
-      <NativeButton title={t("native_vs_app.continue")} variant="filled" onPress={press(t("native_vs_app.continue"))} />
-      <NativeButton title={t("native_vs_app.send")} variant="tinted" symbol={SHARE_SYMBOL} onPress={press(t("native_vs_app.send"))} />
-      <NativeButton title={t("native_vs_app.later")} variant="gray" onPress={press(t("native_vs_app.later"))} />
-      <NativeButton title={t("native_vs_app.details")} variant="plain" symbol="info.circle" onPress={press(t("native_vs_app.details"))} />
+      <NativeButton tint={token("primary")} title={t("native_vs_app.continue")} variant="filled" onPress={press(t("native_vs_app.continue"))} />
+      <NativeButton tint={token("primary")} title={t("native_vs_app.send")} variant="tinted" symbol={SHARE_SYMBOL} onPress={press(t("native_vs_app.send"))} />
+      <NativeButton tint={token("primary")} title={t("native_vs_app.later")} variant="gray" onPress={press(t("native_vs_app.later"))} />
+      <NativeButton tint={token("primary")} title={t("native_vs_app.details")} variant="plain" symbol="info.circle" onPress={press(t("native_vs_app.details"))} />
     </View>
   );
   return (
     <Compare
+      starter="app"
+      id="buttons"
       title={t("native_vs_app.buttons.title")}
+      android
       advice={t("native_vs_app.buttons.advice")}
       app={app}
       native={native}
@@ -126,10 +126,13 @@ export function SwitchCompare(): JSX.Element {
   const on = signal(true);
   return (
     <Compare
+      starter="switch"
+      id="switch"
       title={t("native_vs_app.switch.title")}
+      android
       advice={t("native_vs_app.switch.advice")}
-      app={<SwitchRow label={t("native_vs_app.wifi")} checked={on} testID="switch-app-wifi" />}
-      native={<NativeSwitch on={on()} accessibilityLabel={t("native_vs_app.wifi")} role="switch" accessibilityState={{ checked: on() }} testID="native-switch-wifi" onChange={(e) => on.set(e.on)} />}
+      app={<SwitchRow label={t("native_vs_app.wifi")} checked={on} native={false} testID="switch-app-wifi" />}
+      native={() => <NativeSwitch tint={token("primary")} on={on()} accessibilityLabel={t("native_vs_app.wifi")} role="switch" accessibilityState={{ checked: on() }} testID="native-switch-wifi" onChange={(e) => on.set(e.on)} />}
       readout={() => t("native_vs_app.readout.on", { value: String(on()) })}
     />
   );
@@ -139,10 +142,13 @@ export function CheckboxCompare(): JSX.Element {
   const on = signal(false);
   return (
     <Compare
+      starter="checkbox"
+      id="checkbox"
       title={t("native_vs_app.checkbox.title")}
       advice={t("native_vs_app.checkbox.advice")}
-      app={<CheckboxRow label={t("native_vs_app.show_hidden")} checked={on} />}
-      native={<NativeCheckbox title={t("native_vs_app.show_hidden")} on={on()} onChange={(e) => on.set(e.on)} />}
+      app={<CheckboxRow native={false} label={t("native_vs_app.show_hidden")} checked={on} />}
+      android
+      native={() => <NativeCheckbox tint={token("primary")} title={t("native_vs_app.show_hidden")} on={on()} onChange={(e) => on.set(e.on)} />}
       readout={() => t("native_vs_app.readout.checked", { value: String(on()) })}
     />
   );
@@ -156,7 +162,8 @@ export function RadioCompare(): JSX.Element {
       title={t("native_vs_app.radio_group.title")}
       advice={t("native_vs_app.radio_group.advice")}
       app={<RadioGroupControl options={sizes} value={size} />}
-      native={<NativeRadioGroup items={sizes} selected={sizes.indexOf(size())} onChange={(e) => size.set(sizes[e.index])} />}
+      systemHere={Native.onMacOs() || platform.os === "android"}
+      native={() => <NativeRadioGroup tint={token("primary")} items={sizes} selected={sizes.indexOf(size())} onChange={(e) => size.set(sizes[e.index])} />}
       readout={() => t("native_vs_app.readout.size", { value: size() })}
     />
   );
@@ -167,10 +174,12 @@ export function SegmentedCompare(): JSX.Element {
   const at = signal(0);
   return (
     <Compare
+      starter="segmented"
+      id="segmented"
       title={t("native_vs_app.segmented_control.title")}
       advice={t("native_vs_app.segmented_control.advice")}
-      app={<TabBar selected={at} labels={views} onSelect={(next) => at.set(next)} />}
-      native={<NativeSegmented items={views} selected={at()} onChange={(e) => at.set(e.index)} />}
+      app={<Segmented native={false} options={views.map((view) => ({ value: view, label: view }))} selected={() => views[at()]} onSelect={(view) => at.set(views.indexOf(view))} />}
+      native={() => <NativeSegmented tint={token("primary")} items={views} selected={at()} onChange={(e) => at.set(e.index)} />}
       readout={() => t("native_vs_app.readout.view", { value: views[at()] ?? t("native_vs_app.none") })}
     />
   );
@@ -190,10 +199,13 @@ export function TabsCompare(): JSX.Element {
   );
   return (
     <Compare
+      starter="app"
+      id="tabs"
       title={t("native_vs_app.tabs.title")}
       advice={t("native_vs_app.tabs.advice")}
       app={app}
-      native={<NativeTabs items={panes} bodies={bodies} selected={at()} onChange={(e) => at.set(e.index)} />}
+      systemHere={Native.onMacOs()}
+      native={() => <NativeTabs items={panes} bodies={bodies} selected={at()} onChange={(e) => at.set(e.index)} />}
       readout={() => t("native_vs_app.readout.pane", { value: panes[at()] ?? t("native_vs_app.none") })}
     />
   );
@@ -204,10 +216,14 @@ export function PopupCompare(): JSX.Element {
   const plan = signal<string | null>(plans[1]);
   return (
     <Compare
+      starter="select"
+      id="select"
       title={t("native_vs_app.pop_up_select.title")}
+      android
       advice={t("native_vs_app.pop_up_select.advice")}
       app={
         <SelectField
+          native={false}
           name={t("native_vs_app.plan.label")}
           items={plans.map((p) => choice(p, p))}
           value={plan}
@@ -215,14 +231,14 @@ export function PopupCompare(): JSX.Element {
           placeholder={t("native_vs_app.plan.choose")}
         />
       }
-      native={
-        <NativePopup
+      native={() => (
+        <NativePopup tint={token("primary")}
           items={plans}
           selected={plans.indexOf(plan() ?? "")}
           accessibilityLabel={t("native_vs_app.plan.label")}
           onChange={(e) => plan.set(plans[e.index])}
         />
-      }
+      )}
       readout={() => t("native_vs_app.readout.plan", { value: plan() ?? "" })}
     />
   );

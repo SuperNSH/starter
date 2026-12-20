@@ -16,7 +16,7 @@ use nsh_platform_macos::{
     objc2_foundation::{NSPoint, NSRect, NSSize},
 };
 
-use super::objc::{class, color, ns_string, string_value};
+use super::objc::{class, color, label_title, ns_string, string_value};
 use crate::native::props::{Kind, Props};
 
 mod make;
@@ -117,6 +117,18 @@ impl Target {
 }
 
 const ICON_BUTTON: f64 = 32.0;
+const TITLE_POINTS: f64 = 15.0;
+const POPUP_MIN_HEIGHT: f64 = 32.0;
+const CONTROL_SIZE_LARGE: usize = 3;
+const CONTROL_SIZE_EXTRA_LARGE: usize = 4;
+
+fn popup_control_size() -> usize {
+    if glass() {
+        CONTROL_SIZE_EXTRA_LARGE
+    } else {
+        CONTROL_SIZE_LARGE
+    }
+}
 
 fn glass() -> bool {
     AnyClass::get(c"NSGlassEffectView").is_some()
@@ -255,8 +267,10 @@ impl Control {
                     let _: () = msg_send![view, setDoubleValue: props.value];
                 }
                 Kind::Checkbox => {
-                    let _: () = msg_send![view, setTitle: &*ns_string(&props.title)];
+                    let title = label_title(&props.title, TITLE_POINTS);
+                    let _: () = msg_send![view, setAttributedTitle: &*title];
                     let _: () = msg_send![view, setState: isize::from(props.on)];
+                    let _: () = msg_send![view, setContentTintColor: tint.as_deref()];
                 }
                 Kind::Radio => {
                     let radios: Retained<AnyObject> = msg_send![view, arrangedSubviews];
@@ -264,7 +278,12 @@ impl Control {
                     for at in 0..count {
                         let radio: Retained<AnyObject> = msg_send![&*radios, objectAtIndex: at];
                         let on = at as isize == props.selected;
+                        if let Some(item) = props.items.get(at) {
+                            let title = label_title(item, TITLE_POINTS);
+                            let _: () = msg_send![&*radio, setAttributedTitle: &*title];
+                        }
                         let _: () = msg_send![&*radio, setState: isize::from(on)];
+                        let _: () = msg_send![&*radio, setContentTintColor: tint.as_deref()];
                     }
                 }
                 Kind::Popup => {
@@ -306,6 +325,12 @@ impl Control {
                             let name = ns_string(&props.text);
                             let _: () = msg_send![view, setToolTip: &*name];
                             let _: () = msg_send![view, setAccessibilityLabel: &*name];
+                        }
+                    } else {
+                        let _: () = msg_send![view, setBordered: true];
+                        let _: () = msg_send![view, setControlSize: 1_usize];
+                        if glass() {
+                            let _: () = msg_send![view, setBorderShape: 1_isize];
                         }
                     }
                 }
@@ -379,6 +404,7 @@ impl Control {
                 Kind::GlassBar => (self.props.items.len() as f64 * 36.0 + 16.0, 44.0),
                 Kind::GlassButton if self.props.title.is_empty() => (ICON_BUTTON, ICON_BUTTON),
                 Kind::Color => (size.width.max(44.0), size.height.max(24.0)),
+                Kind::Popup => (size.width.max(0.0), size.height.max(POPUP_MIN_HEIGHT)),
                 _ => (size.width.max(0.0), size.height.max(0.0)),
             };
             self.context.set_size(w as f32, h as f32);

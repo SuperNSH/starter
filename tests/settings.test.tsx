@@ -3,6 +3,16 @@ import { CONFIGURED, FakeUpdater, NOT_CONFIGURED } from "../src/services/updater
 import { CHECKED_KEY } from "../src/store/update";
 
 const CONFIG = "app.config";
+
+async function choose(app: App, select: string, title: string): Promise<void> {
+  const items = (app.nativeProps(select)!.props as { items: string[] }).items;
+  await app.nativeEvent(select, "change", { index: items.indexOf(title) });
+}
+
+function chosen(app: App, select: string): string | undefined {
+  const props = app.nativeProps(select)!.props as { items: string[]; selected: number };
+  return props.items[props.selected];
+}
 const CONFIGURED_HOST = { host: { params: { support: "configured", current: "1.0.0" } } };
 
 let current = new FakeUpdater();
@@ -98,24 +108,22 @@ test("the_appearance_survives_a_relaunch", async () => {
 
 test("a_palette_is_picked_saved_and_restored", async () => {
   const first = await openSettings();
-  await first.press("role:combobox[Palette]");
-  await first.press("role:option[Gruvbox]");
+  await choose(first, "role:combobox[Palette]", "Gruvbox");
   await first.waitUntil(() => stored(first).includes('"palette":"gruvbox"'), { timeout: 5000 });
   const storage = first.storage();
   await first.dispose();
 
   const second = await reopenSettings(storage);
-  await second.waitFor("text:Gruvbox");
+  await second.waitUntil(() => chosen(second, "role:combobox[Palette]") === "Gruvbox", { timeout: 5000 });
 });
 
 test("the_nex_palette_is_picked_and_becomes_the_ground", async () => {
   const opened = await openSettings();
   const before = opened.viewStyle("id:shell-root")?.backgroundColor;
-  await opened.press("role:combobox[Palette]");
-  await opened.press("role:option[Nex]");
+  await choose(opened, "role:combobox[Palette]", "Nex");
   await opened.waitUntil(() => stored(opened).includes('"palette":"nex"'), { timeout: 5000 });
   await opened.waitUntil(() => opened.viewStyle("id:shell-root")?.backgroundColor !== before, { timeout: 5000 });
-  await opened.waitFor("text:Nex");
+  await opened.waitUntil(() => chosen(opened, "role:combobox[Palette]") === "Nex", { timeout: 5000 });
 });
 
 test("the_interface_style_is_chosen_saved_and_restored", async () => {
@@ -137,6 +145,8 @@ test("the_interface_style_is_chosen_saved_and_restored", async () => {
 
 test("the_interface_style_undoes_and_redoes", async () => {
   const opened = await openSettings();
+  await opened.press("id:settings-interface-style >> role:radio[Classic]");
+  await opened.waitUntil(() => stored(opened).includes('"interface_style":"classic"'), { timeout: 5000 });
   await opened.press("id:settings-interface-style >> role:radio[Glass]");
   await opened.waitUntil(() => stored(opened).includes('"interface_style":"glass"'), { timeout: 5000 });
   await opened.keyboard.press("mod+z");
@@ -173,8 +183,7 @@ test("appearance_and_palette_changes_undo_and_redo", async () => {
   await opened.waitFor("text:/^(The app is light.|当前为浅色。)$/");
   await opened.press("id:settings-scheme-dark");
   await opened.waitFor("text:/^(The app is dark.|当前为深色。)$/");
-  await opened.press("role:combobox[Palette]");
-  await opened.press("role:option[Flexoki]");
+  await choose(opened, "role:combobox[Palette]", "Flexoki");
   await opened.waitUntil(() => stored(opened).includes('"palette":"flexoki"'), { timeout: 5000 });
 
   await opened.keyboard.press("mod+z");

@@ -14,7 +14,7 @@ async function shot(app: App, name: string): Promise<void> {
 
 test("forms switch and date picker, overlays sheet, light and dark", async () => {
   const app = await open("../..", { clock: {} });
-  await app.waitFor("text:Home");
+  await app.waitFor("id:home-scroll");
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
     await app.scroll("id:home-scroll", scheme === "light" ? 150 : -900);
@@ -29,7 +29,7 @@ test("forms switch and date picker, overlays sheet, light and dark", async () =>
     await app.scroll("id:forms-scroll", 600);
     await shot(app, `forms-switch-${scheme}`);
     await app.back();
-    await app.waitFor("text:Home");
+    await app.waitFor("id:home-scroll");
 
     await app.scroll("id:home-scroll", 900);
     await app.press("id:page-overlays");
@@ -42,6 +42,6 @@ test("forms switch and date picker, overlays sheet, light and dark", async () =>
     await app.wait(800);
     await app.back();
     await app.wait(800);
-    await app.waitFor("text:Home");
+    await app.waitFor("id:home-scroll");
   }
 }, 240_000);

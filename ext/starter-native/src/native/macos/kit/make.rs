@@ -9,7 +9,10 @@ use nsh_platform_macos::{
     objc2_foundation::{NSPoint, NSRect, NSSize},
 };
 
-use super::{Control, Target, class, glass, ns_string, rect};
+use super::{
+    CONTROL_SIZE_LARGE, Control, TITLE_POINTS, Target, class, glass, ns_string, popup_control_size,
+    rect,
+};
 use crate::native::props::{Kind, Props};
 
 pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeComponent> {
@@ -89,6 +92,13 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
         match kind {
             Kind::Checkbox => {
                 let _: () = msg_send![v, setButtonType: 3_usize];
+                let _: () = msg_send![v, setControlSize: CONTROL_SIZE_LARGE];
+            }
+            Kind::Popup => {
+                let font: Retained<AnyObject> =
+                    msg_send![class(c"NSFont"), systemFontOfSize: TITLE_POINTS];
+                let _: () = msg_send![v, setControlSize: popup_control_size()];
+                let _: () = msg_send![v, setFont: &*font];
             }
             Kind::Slider => {
                 let _: () = msg_send![v, setContinuous: true];

@@ -31,7 +31,7 @@ function AccountTrigger(props: { label: string; initial: string }): JSX.Element 
       class="items-center justify-center"
       style={{ width: SIZE, height: SIZE, minHeight: SIZE, paddingHorizontal: 0, borderRadius: SIZE / 2, backgroundColor: token("muted") }}
       hoverStyle={{ backgroundColor: token("accent") }}
-      focusStyle={{ outlineWidth: 2, outlineOffset: 2, outlineColor: token("ring") }}
+      focusVisibleStyle={{ outlineWidth: 2, outlineOffset: 2, outlineColor: token("ring") }}
     >
       <If
         when={props.initial !== ""}

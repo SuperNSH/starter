@@ -1,5 +1,5 @@
-import { platform, safeArea, Scroll, Text, View } from "nsh";
-import type { Edges, JSX, ScrollProps, ViewProps } from "nsh";
+import { context, platform, safeArea, Scroll, Text, View } from "nsh";
+import type { Accessor, Edges, JSX, ScrollProps, ViewProps } from "nsh";
 import { split } from "nsh";
 import { SectionTitle } from "./Text";
 import { classes } from "./Style";
@@ -117,6 +117,10 @@ export function tabBarRoom(): number {
   return 0;
 }
 
+const NO_ROOM: Accessor<number> = () => 0;
+
+export const PageTopRoom = context<Accessor<number>>(NO_ROOM);
+
 export interface PageScrollProps extends ScrollProps {
   top: number;
 }
@@ -125,9 +129,18 @@ const PAGE_SCROLL_OWN = ["top", "children"] as const;
 
 export function PageScroll(props: PageScrollProps): JSX.Element {
   const [own, rest] = split(props, PAGE_SCROLL_OWN);
+  const room = PageTopRoom();
   return (
-    <Scroll {...rest} class={classes("flex-1", rest.class)} contentInset={{ top: own.top }} bounces={pageBounces()}>
-      {own.children}
+    <Scroll
+      {...rest}
+      class={classes("flex-1", rest.class)}
+      contentInset={{ top: own.top }}
+      scrollbarInset={{ top: room() }}
+      bounces={pageBounces()}
+    >
+      <View class="w-full flex-col" style={{ paddingTop: room() }}>
+        {own.children}
+      </View>
     </Scroll>
   );
 }

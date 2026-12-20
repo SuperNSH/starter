@@ -45,9 +45,10 @@ pub enum NativeButtonEvent {
     Press,
 }
 
-/// A `UIButton` or `NSButton` with `title`, `symbol` and `style`, tinted
-/// with `tint`; pressing it reports `onPress`. It takes the width it needs.
-/// Elsewhere than iOS and macOS it renders an empty view.
+/// A `UIButton`, `NSButton` or Android `Button` with `title`, `symbol`
+/// (not on Android) and `style`, tinted with `tint`; pressing it reports
+/// `onPress`. It takes the width it needs. Elsewhere than iOS, macOS and
+/// Android it renders an empty view.
 #[component]
 pub fn NativeButton(props: NativeButtonProps, cx: Scope<NativeButtonEvent>) -> impl IntoElement {
     native(NATIVE_BUTTON)
@@ -61,6 +62,7 @@ pub fn NativeButton(props: NativeButtonProps, cx: Scope<NativeButtonEvent>) -> i
             JsonValue::from(props.symbol.get().map(|s| s.to_string()))
         })
         .prop("tint", move || tint_json(props.tint.get()))
+        .prop("dark", move || JsonValue::from(dark()))
         .on_native_event(move |event: &NativeEvent| {
             if &*event.name == "press" {
                 cx.emit(NativeButtonEvent::Press);
@@ -90,19 +92,20 @@ pub enum NativeSwitchEvent {
     Change(bool),
 }
 
-/// A `UISwitch` or `NSSwitch` showing `on`; tapping it reports `onChange`
-/// with the value it asks for, which the app passes back as `on`. Elsewhere
-/// than iOS and macOS it renders an empty view.
+/// A `UISwitch`, `NSSwitch` or Android `Switch` showing `on`; tapping it
+/// reports `onChange` with the value it asks for, which the app passes back
+/// as `on`. Elsewhere than iOS, macOS and Android it renders an empty view.
 #[component]
 pub fn NativeSwitch(props: NativeSwitchProps, cx: Scope<NativeSwitchEvent>) -> impl IntoElement {
     let (width, height) = if cfg!(target_os = "ios") {
-        (51.0, 31.0)
+        (63.0, 28.0)
     } else {
         (38.0, 22.0)
     };
-    native(NATIVE_SWITCH)
+    let view = native(NATIVE_SWITCH)
         .prop("on", move || JsonValue::from(props.on.get()))
         .prop("tint", move || tint_json(props.tint.get()))
+        .prop("dark", move || JsonValue::from(dark()))
         .role(AccessibilityRole::Switch)
         .optional_label(props.label)
         .accessibility_state(move || AccessibilityState {
@@ -120,9 +123,8 @@ pub fn NativeSwitch(props: NativeSwitchProps, cx: Scope<NativeSwitchEvent>) -> i
                 cx.emit(NativeSwitchEvent::Change(on));
             }
         })
-        .on_press(move |_: &()| cx.emit(NativeSwitchEvent::Change(!props.on.get_untracked())))
-        .w(px(width))
-        .h(px(height))
+        .on_press(move |_: &()| cx.emit(NativeSwitchEvent::Change(!props.on.get_untracked())));
+    sized(view, width, height).self_start()
 }
 
 /// The props of [`NativeSegmented`].

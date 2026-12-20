@@ -65,6 +65,19 @@ test("the_native_popup_is_a_combobox_and_a_choice_reports_onChange", async () =>
   await app.waitFor("text:colour: 1");
 });
 
+test("the_native_popup_is_at_least_32_points_tall_on_macos", async () => {
+  const app = await open(SCENE, OPTIONS);
+  await app.waitFor("text:colour: 0");
+  expect(app.layout("role:combobox[Colour]")!.height).toBeGreaterThanOrEqual(32);
+});
+
+test("the_native_popup_takes_the_width_its_style_gives_it", async () => {
+  const app = await open(SCENE, OPTIONS);
+  await app.waitFor("text:colour: 0");
+  expect(app.layout("role:combobox[Wide colour]")!.width).toBe(320);
+  expect(app.layout("role:combobox[Colour]")!.width).toBeLessThan(320);
+});
+
 test("the_native_tabs_are_a_tablist_and_a_tab_reports_onChange", async () => {
   const app = await open(SCENE, OPTIONS);
   await app.waitFor("text:view: 0");

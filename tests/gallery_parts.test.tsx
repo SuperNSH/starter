@@ -1,8 +1,8 @@
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
-async function start(width = 900): Promise<App> {
-  return open("./gallery_app.tsx", { platform: "macos", width, height: 2400, clock: {} });
+async function start(width = 900, platform: "macos" | "windows" = "macos"): Promise<App> {
+  return open("./gallery_app.tsx", { platform, width, height: 2400, clock: {} });
 }
 
 async function find(app: App, query: string): Promise<void> {
@@ -135,8 +135,8 @@ test("the_rating_sets_and_clears_and_the_locked_one_holds", async () => {
 
 test("the_range_and_vertical_sliders_follow_drags", async () => {
   const app = await start();
-  await app.drag("role:adjustable[Price low]", { x: 120, y: 0 });
-  expect(Number(app.accessibility("role:adjustable[Price low]")!.value)).toBeGreaterThan(20);
+  await app.nativeEvent("role:adjustable[Price low]", "change", { value: 64 });
+  expect((app.nativeProps("role:adjustable[Price low]")!.props as { value: number }).value).toBe(64);
 });
 
 test("the_input_groups_edit_through_their_add_ons", async () => {
@@ -175,8 +175,8 @@ test("the_token_input_counts_references_and_sends", async () => {
   await app.waitFor("text:Sent “Ask @alice to review [Image 1] 🙂 /commit-pr and $nsh” with 4 references");
 });
 
-test("the_combobox_stops_at_three_and_the_select_groups_its_items", async () => {
-  const app = await start();
+test("the_combobox_stops_at_three_and_the_drawn_select_groups_its_items", async () => {
+  const app = await start(900, "windows");
   await find(app, "combobox");
   await app.waitFor("text:1 of 3 chosen: astro");
   await app.press("role:combobox[Frameworks]");

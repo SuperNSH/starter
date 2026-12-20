@@ -1,8 +1,8 @@
-import { Tab, Tabs, Toggle, ToggleGroup, Toolbar, ToolbarGroup, ToolbarSeparator } from "nsh/base";
+import { Toggle, ToggleGroup, Toolbar, ToolbarGroup, ToolbarSeparator } from "nsh/base";
 import type { ToggleProps } from "nsh/base";
-import { split, Text, token, View } from "nsh";
+import { split, Text, token } from "nsh";
 import type { Accessor, JSX, Signal, ViewProps, ViewStyle } from "nsh";
-import { focusRing } from "./Button";
+import { GlassTrack } from "./Segmented";
 import { classes } from "./Style";
 
 function focus(offset: number): ViewStyle {
@@ -19,27 +19,7 @@ const TAB_BAR_OWN = ["selected", "labels", "onSelect", "children"] as const;
 
 export function TabBar(props: TabBarProps): JSX.Element {
   const [own, rest] = split(props, TAB_BAR_OWN);
-  return (
-    <Tabs {...rest} class={classes("flex-row self-start gap-1 rounded-(--radius) bg-muted p-1", rest.class)}>
-      <Each of={own.labels} key="index">
-        {(label, at) => {
-          const on = () => own.selected() === at();
-          return (
-            <Tab
-              selected={on()}
-              onPress={() => own.onSelect(at())}
-              class="rounded-sm px-3 py-1.5 transition-colors active:opacity-80 disabled:opacity-50"
-              focusStyle={focus(1)}
-            >
-              <Text class="text-sm font-medium" style={{ color: on() ? token("foreground") : token("muted-foreground") }}>
-                {label()}
-              </Text>
-            </Tab>
-          );
-        }}
-      </Each>
-    </Tabs>
-  );
+  return <GlassTrack {...rest} entries={own.labels.map((label) => ({ label }))} selected={own.selected} onSelect={own.onSelect} size="tab" />;
 }
 
 export interface ToggleControlProps extends Omit<ToggleProps, "pressed" | "onChange" | "children"> {
@@ -64,7 +44,7 @@ export function ToggleControl(props: ToggleControlProps): JSX.Element {
         "rounded-sm px-2 py-1.5 text-foreground transition-colors hover:bg-accent active:opacity-80 disabled:opacity-50 aria-pressed:bg-accent aria-pressed:text-accent-foreground",
         rest.class,
       )}
-      focusStyle={focus(2)}
+      focusVisibleStyle={focus(2)}
     >
       <Text class="text-sm">{own.children}</Text>
     </Toggle>

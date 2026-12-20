@@ -1,0 +1,5 @@
+adb shell uiautomator dump (Moto Z2, wm density 560 = 3.5x), Native vs app, Pop-up / select row:
+bounds="[116,1473][1325,1627]"
+bounds="[116,1900][676,2054]"
+bounds="[116,1900][676,2054]"
+System Spinner height: 2054-1900 = 154 px = 44 dp

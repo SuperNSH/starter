@@ -2,16 +2,34 @@ import { View, platform, token, type JSX } from "nsh";
 import { Window } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { page as pageOf } from "../app/pages";
-import { closeSettingsWindow, settingsWindowOpen } from "../store/shell";
+import * as nav from "../store/nav";
+import { closeSettingsWindow, openSettingsWindow, settingsWindowOpen } from "../store/shell";
 import * as appearance from "../store/appearance";
 import { ground, major, useGlass } from "../ui/Glass";
+import { desktop } from "./host";
+
+export const SETTINGS_KEY = "mod+,";
+
+export function showSettings(): void {
+  if (!desktop()) {
+    nav.open("settings");
+    return;
+  }
+  if (!settingsWindowOpen()) {
+    openSettingsWindow();
+    return;
+  }
+  const window = Window.get("settings");
+  window?.show();
+  window?.focus();
+}
 
 export function SettingsWindow(): JSX.Element {
   const settingsPage = pageOf("settings");
   const content = settingsPage.content;
   const glass = useGlass();
   const surface = () =>
-    ground(token("background"), true, glass(), platform.os, major(platform.version), appearance.dark(), appearance.tintWithTheme());
+    ground(token("background"), glass(), platform.os, major(platform.version), appearance.dark(), appearance.tintWithTheme());
   return (
     <Window
       id="settings"

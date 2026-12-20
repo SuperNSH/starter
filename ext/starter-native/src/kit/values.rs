@@ -1,7 +1,7 @@
 //! The kit's numeric controls: a slider, a stepper, a progress bar and a
 //! spinner.
 
-use nsh_core::{AccessibilityRole, Color, prelude::*};
+use nsh_core::{AccessibilityRole, Color, JsonValue, prelude::*};
 
 use crate::access::{number_value, plain, reported, sized, tall};
 use crate::json::{number, tint_json};
@@ -33,9 +33,10 @@ pub enum NativeSliderEvent {
     Change(f64),
 }
 
-/// A `UISlider` or `NSSlider` from `min` to `max` at `value`; moving it
-/// reports `onChange` with the value, which the app passes back. It fills
-/// its row's width. Elsewhere than iOS and macOS it renders an empty view.
+/// A `UISlider`, `NSSlider` or Android `SeekBar` from `min` to `max` at
+/// `value`; moving it reports `onChange` with the value, which the app
+/// passes back. It fills its row's width. Elsewhere than iOS, macOS and
+/// Android it renders an empty view.
 #[component]
 pub fn NativeSlider(props: NativeSliderProps, cx: Scope<NativeSliderEvent>) -> impl IntoElement {
     let view = native(KIT_SLIDER)
@@ -43,6 +44,7 @@ pub fn NativeSlider(props: NativeSliderProps, cx: Scope<NativeSliderEvent>) -> i
         .prop("max", move || number(props.max.get()))
         .prop("value", move || number(props.value.get()))
         .prop("tint", move || tint_json(props.tint.get()))
+        .prop("dark", move || JsonValue::from(dark()))
         .on_native_event(move |event: &NativeEvent| {
             if let Some(value) = event.data["value"].as_f64() {
                 cx.emit(NativeSliderEvent::Change(value));
@@ -150,14 +152,15 @@ pub struct NativeProgressProps {
     pub label: Prop<Option<SharedString>>,
 }
 
-/// A `UIProgressView` or `NSProgressIndicator` bar filled to `value` (0 to
-/// 1). It fills its row's width. Elsewhere than iOS and macOS it renders an
-/// empty view.
+/// A `UIProgressView`, `NSProgressIndicator` or Android `ProgressBar` bar
+/// filled to `value` (0 to 1). It fills its row's width. Elsewhere than iOS,
+/// macOS and Android it renders an empty view.
 #[component]
 pub fn NativeProgress(props: NativeProgressProps) -> impl IntoElement {
     let view = native(KIT_PROGRESS)
         .prop("value", move || number(props.value.get()))
         .prop("tint", move || tint_json(props.tint.get()))
+        .prop("dark", move || JsonValue::from(dark()))
         .w_full();
     let height = if cfg!(target_os = "ios") { 4.0 } else { 20.0 };
     tall(
@@ -172,9 +175,20 @@ pub fn NativeProgress(props: NativeProgressProps) -> impl IntoElement {
     )
 }
 
-/// A `UIActivityIndicatorView` or `NSProgressIndicator` spinner that turns
-/// while it shows. Elsewhere than iOS and macOS it renders an empty view.
+/// The props of [`NativeSpinner`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct NativeSpinnerProps {
+    /// The accent, as a CSS colour; the system's own when left out.
+    pub tint: Prop<Option<Color>>,
+}
+
+/// A `UIActivityIndicatorView`, `NSProgressIndicator` or Android
+/// `ProgressBar` spinner that turns while it shows. Elsewhere than iOS, macOS
+/// and Android it renders an empty view.
 #[component]
-pub fn NativeSpinner() -> impl IntoElement {
-    native(KIT_SPINNER).self_start()
+pub fn NativeSpinner(props: NativeSpinnerProps) -> impl IntoElement {
+    native(KIT_SPINNER)
+        .prop("tint", move || tint_json(props.tint.get()))
+        .prop("dark", move || JsonValue::from(dark()))
+        .self_start()
 }

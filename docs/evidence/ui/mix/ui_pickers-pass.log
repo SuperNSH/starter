@@ -1,0 +1,13 @@
+→ waiting for another nsh using .nsh/rust/.describe.lock
+✓ Tests/ui_pickers.test.tsx › the_drawn_stepper_steps_and_greys_the_end_it_reached (67ms)
+✓ Tests/ui_pickers.test.tsx › the_drawn_stepper_is_a_rounded_pill_of_the_ios_size_on_touch (20ms)
+✓ Tests/ui_pickers.test.tsx › the_stepper_is_native_on_ios_tinted_primary_unless_native_is_false (11ms)
+✓ Tests/ui_pickers.test.tsx › a_number_field_steps_with_the_stepper_within_its_bounds (20ms)
+✓ Tests/ui_pickers.test.tsx › the_date_picker_opens_an_ios_calendar_from_its_pill_and_closes_on_a_pick (18ms)
+✓ Tests/ui_pickers.test.tsx › the_date_picker_is_the_native_compact_one_on_ios_unless_native_is_false (12ms)
+✓ Tests/ui_pickers.test.tsx › the_date_picker_is_drawn_on_android (12ms)
+✓ Tests/ui_pickers.test.tsx › the_calendar_marks_the_pick_with_a_primary_circle_and_today_in_primary (10ms)
+✓ Tests/ui_pickers.test.tsx › the_calendar_pages_months_with_its_chevrons (14ms)
+✓ Tests/ui_pickers.test.tsx › the_time_field_picks_an_hour_and_a_minute_from_its_wheels (15ms)
+✓ 10 tests: 10 passed, 0 failed (5.5s)
+(rerun after restoring the deliberate breaks: ✓ 10 tests: 10 passed, 0 failed)

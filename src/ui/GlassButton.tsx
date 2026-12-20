@@ -86,7 +86,7 @@ export function GlassIconButton(props: GlassIconButtonProps): JSX.Element {
         rest.style,
       ]}
       activeStyle={[glassPress(), rest.activeStyle]}
-      focusStyle={[focusRing(), rest.focusStyle]}
+      focusVisibleStyle={[focusRing(), rest.focusVisibleStyle]}
       disabledStyle={[{ opacity: 0.4 }, rest.disabledStyle]}
     >
       <Image
@@ -123,7 +123,7 @@ export function GlassButton(props: GlassButtonProps): JSX.Element {
         rest.style,
       ]}
       activeStyle={[glassPress(), rest.activeStyle]}
-      focusStyle={[focusRing(), rest.focusStyle]}
+      focusVisibleStyle={[focusRing(), rest.focusVisibleStyle]}
       disabledStyle={[{ opacity: 0.4 }, rest.disabledStyle]}
     >
       <If when={own.svg !== undefined}>
@@ -163,7 +163,7 @@ export function GlassBar(props: GlassBarProps): JSX.Element {
             class="items-center justify-center rounded-full"
             style={{ width: glassSide() + 4, height: glassSide(), borderRadius: glassSide() / 2 }}
             activeStyle={{ backgroundColor: withAlpha(token("foreground"), 0.12) }}
-            focusStyle={focusRing()}
+            focusVisibleStyle={focusRing()}
           >
             <Image src={svgUri(item().svg)} style={{ width: touch() ? 20 : 16, height: touch() ? 20 : 16, tintColor: token("foreground") } as ImageStyle} />
           </BaseButton>
