@@ -1,6 +1,7 @@
 import { expect, open, test } from "nsh/test";
 import type { LayoutTreeNode } from "nsh/test";
 import { phoneHeaderFade } from "../src/shell/PageScreen";
+import { EDGE_FULL } from "../src/shell/Sidebar";
 import { blurBands, edgeStrength, FULL_SHARE } from "../src/ui/ScrollEdge";
 
 const PHONE = { width: 402, height: 874 };
@@ -82,6 +83,19 @@ test("the_sidebar_top_fades_only_once_scrolled", async () => {
   expect(app.viewStyle("id:sidebar-edge-top")?.opacity).toBe(0);
   await app.scroll("id:sidebar-scroll", 200);
   await app.waitUntil(() => app.viewStyle("id:sidebar-edge-top")?.opacity === 1, { timeout: 5000 });
+});
+
+test("the_sidebar_fades_end_at_its_bars_with_rows_below_them_clear", async () => {
+  const app = await open("..", { clock: { time: 0 }, width: 1100, height: 500, platform: "macos" });
+  await app.waitFor("id:sidebar-scroll");
+  const top = app.layout("id:sidebar-edge-top")!;
+  const bottom = app.layout("id:sidebar-edge-bottom")!;
+  expect(top.y).toBe(0);
+  expect(top.height).toBe(52);
+  expect(bottom.height).toBe(44);
+  expect(bottom.y + bottom.height).toBe(500);
+  expect(app.layout("id:nav-home")!.y).toBeGreaterThanOrEqual(top.height);
+  expect(EDGE_FULL).toBe(0);
 });
 
 test("a_see_through_sidebar_fades_its_rows_and_paints_no_tint", async () => {

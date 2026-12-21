@@ -66,10 +66,10 @@ function fade(side: ScrollEdgeSide, color: string, alpha: number, full: number):
 
 const MASK_DEPTH = 0.9;
 
-export function edgeMask(side: ScrollEdgeSide, height: number, amount: number): string {
+export function edgeMask(side: ScrollEdgeSide, height: number, amount: number, full = FULL_SHARE): string {
   const stops = Array.from({ length: EASE_STOPS + 1 }, (_, step) => {
     const at = step / EASE_STOPS;
-    return `${withAlpha(token("foreground"), 1 - edgeStrength(at) * MASK_DEPTH * amount)} ${at * height}px`;
+    return `${withAlpha(token("foreground"), 1 - edgeStrength(at, full) * MASK_DEPTH * amount)} ${at * height}px`;
   });
   return `linear-gradient(${away(side)}, ${stops.join(", ")})`;
 }

@@ -7,7 +7,7 @@ import { resetSidebarWidth, setSidebarWidth, sidebarRail, sidebarWidth, toggleRa
 import { togglePalette } from "./Palette";
 import { Button } from "../ui/Button";
 import { GlassIconButton } from "../ui/GlassButton";
-import { edgeHeight, edgeMask, ScrollEdge } from "../ui/ScrollEdge";
+import { edgeMask, ScrollEdge } from "../ui/ScrollEdge";
 import { showSettings } from "./SettingsWindow";
 import { hasWindowMaterial, liquidGlass, useGlass } from "../ui/Glass";
 import { COMMAND, GEAR, SIDEBAR, lucide, svgUri } from "../ui/Icons";
@@ -20,6 +20,7 @@ const ROW_HEIGHT = 30;
 const ROW_GAP = 2;
 const FOOTER = 44;
 const EASE_IN = 24;
+export const EDGE_FULL = 0;
 const HOVER = 0.04;
 const SELECTED = 0.08;
 const CAPSULE = 15;
@@ -131,10 +132,10 @@ export function Sidebar(): JSX.Element {
       }}
     >
       <View class="flex-1">
-        <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("top", edgeHeight(TITLE_BAR), away()) : undefined }}>
-          <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("bottom", edgeHeight(FOOTER), 1) : undefined }}>
+        <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("top", TITLE_BAR, away(), EDGE_FULL) : undefined }}>
+          <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("bottom", FOOTER, 1, EDGE_FULL) : undefined }}>
             <Scroll testID="sidebar-scroll" onScroll={(e) => away.set(Math.min(1, Math.max(0, e.offset.y / EASE_IN)))} class="flex-1">
-              <View class="px-2" style={{ gap: ROW_GAP, paddingTop: TITLE_BAR, paddingBottom: edgeHeight(FOOTER) }}>
+              <View class="px-2" style={{ gap: ROW_GAP, paddingTop: TITLE_BAR, paddingBottom: FOOTER + 16 }}>
                 {sidebarSections().map((section) => (
                   <View style={{ gap: ROW_GAP, paddingTop: section.titleKey === null ? 2 : 14 }}>
                     <If when={section.titleKey !== null && !sidebarRail()}>
@@ -157,8 +158,8 @@ export function Sidebar(): JSX.Element {
             </Scroll>
           </View>
         </View>
-        <ScrollEdge side="top" height={edgeHeight(TITLE_BAR)} surface={onMaterial() ? null : token("sidebar")} shown={away() > 0} testID="sidebar-edge-top" />
-        <ScrollEdge side="bottom" height={edgeHeight(FOOTER)} surface={onMaterial() ? null : token("sidebar")} testID="sidebar-edge-bottom" />
+        <ScrollEdge side="top" height={TITLE_BAR} full={EDGE_FULL} surface={onMaterial() ? null : token("sidebar")} shown={away() > 0} testID="sidebar-edge-top" />
+        <ScrollEdge side="bottom" height={FOOTER} full={EDGE_FULL} surface={onMaterial() ? null : token("sidebar")} testID="sidebar-edge-bottom" />
         <View
           class="flex-row items-center"
           style={{
