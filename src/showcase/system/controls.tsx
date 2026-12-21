@@ -23,7 +23,7 @@ function LevelSlider(props: { name: string; value: number; onChange: (value: num
       accessibilityLabel={props.name}
       class="rounded-full"
       trackClass="h-6 justify-center"
-      indicatorClass="h-1.5 rounded-full bg-muted"
+      indicatorClass="h-1.5 rounded-full bg-foreground/15"
       rangeClass="h-1.5 rounded-full bg-primary"
       thumbClass="rounded-full bg-background border-2 border-primary shadow-sm"
       thumbStyle={{ width: 18, height: 18 }}
@@ -68,7 +68,7 @@ export function ControlsPanel(props: { sys: SystemModel }): JSX.Element {
   const brightnessHint = sys.source.hint("brightness");
   const sourceTone = sys.source.name() === "Simulated" ? "warning" : "success";
   return (
-    <Card class="gap-4">
+    <Card>
       <View class="flex-row items-center gap-2">
         <Text class="text-sm text-muted-foreground">{t("system.controls.source")}</Text>
         <Badge tone={sourceTone}>{sourceWords(sys.source.name())}</Badge>
@@ -80,7 +80,7 @@ export function ControlsPanel(props: { sys: SystemModel }): JSX.Element {
         readout={() => batteryLine(sys.state())}
       >
         <View class="flex-col gap-2">
-          <ProgressControl value={sys.state().battery / 100} />
+          <ProgressControl testID="system-battery-bar" value={sys.state().battery} />
           {batteryCapability.kind === "simulated" ? (
             <SwitchRow
               label={t("system.controls.plugged_in")}

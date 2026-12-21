@@ -26,7 +26,7 @@ export function Board(props: { state: Multiuser; height: number }): JSX.Element 
     <Canvas
       testID="mu-board"
       accessibilityLabel="Shared board"
-      class="rounded-md border border-border bg-muted"
+      class="rounded-lg border border-border bg-muted"
       onStartShouldSetResponder={() => true}
       style={{ height: props.height }}
       draw={(cx) => {

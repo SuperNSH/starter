@@ -5,7 +5,7 @@ import { Player, nextRepeat } from "../src/showcase/music/player";
 import { loopDrift, loopPosition, source, trackRate, LOOP_MS } from "../src/showcase/music/output";
 import { spec } from "../src/showcase/music/covers";
 import { gridColumns } from "../src/showcase/music/library";
-import { moveBy, type Entry } from "../src/showcase/music/state";
+import { moveBy, STARTER_PLAYLIST, type Entry } from "../src/showcase/music/state";
 
 const DESKTOP = { platform: "macos" as const, width: 1200, height: 900 };
 const PHONE = { platform: "ios" as const, width: 390, height: 844 };
@@ -341,4 +341,58 @@ test("the_grid_fits_columns_to_the_width", () => {
   const [columns, tile] = gridColumns(900);
   expect(columns).toBeGreaterThanOrEqual(2);
   expect(tile * columns + 16 * (columns - 1)).toBeLessThanOrEqual(900 + 0.5);
+});
+
+const SHELL_SIZES = [
+  { platform: "ios" as const, width: 390, height: 844 },
+  { platform: "macos" as const, width: 1200, height: 800 },
+  { platform: "ios" as const, width: 390, height: 520 },
+  { platform: "macos" as const, width: 1200, height: 440 },
+];
+const SUMMARY = "text:Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.";
+const QUEUE_HINT = "text:Use Play next or Add to queue on a track.";
+
+for (const size of SHELL_SIZES) {
+  const phone = size.platform === "ios";
+  test(`the_music_page_scrolls_under_the_header_and_the_bar_clears_the_tab_bar_on_${phone ? "phone" : "desktop"}_${size.height}`, async () => {
+    const opened = await open("..", { clock: { time: 0 }, ...size });
+    await opened.press(phone ? "id:page-music" : "id:nav-music");
+    await opened.waitFor("id:music-bar");
+    await runFor(opened, 500);
+    const header = opened.layout("id:page-header");
+    const intro = opened.layout(SUMMARY);
+    expect(intro).not.toBeNull();
+    expect(intro!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    const tabs = opened.layout("id:shell-tabbar");
+    const floor = tabs === null ? size.height : tabs.y;
+    const dock = opened.layout("id:music-dock");
+    expect(dock).not.toBeNull();
+    expect(dock!.y + dock!.height).toBeLessThanOrEqual(floor);
+    await opened.scroll("id:page-scroll", 6000).catch(() => undefined);
+    await runFor(opened, 500);
+    const hint = opened.layout(QUEUE_HINT);
+    expect(hint).not.toBeNull();
+    expect(hint!.y + hint!.height).toBeLessThanOrEqual(opened.layout("id:music-dock")!.y);
+  });
+}
+
+test("the_first_cover_sits_on_the_page_margin", async () => {
+  const opened = await app();
+  await opened.waitFor("id:music-grid");
+  const grid = opened.layout("id:music-grid");
+  const cover = opened.layout("label:Cover of Harbor Lights");
+  expect(grid).not.toBeNull();
+  expect(cover).not.toBeNull();
+  expect(Math.abs(cover!.x - grid!.x)).toBeLessThanOrEqual(0.5);
+});
+
+test("the_move_buttons_are_disabled_at_the_ends_of_the_playlist", async () => {
+  const opened = await app();
+  const first = trackOf(STARTER_PLAYLIST[0])!.title;
+  const last = trackOf(STARTER_PLAYLIST[STARTER_PLAYLIST.length - 1])!.title;
+  await opened.waitFor("label:Move up " + first);
+  expect(opened.enabled("label:Move up " + first)).toBe(false);
+  expect(opened.enabled("label:Move down " + first)).toBe(true);
+  expect(opened.enabled("label:Move up " + last)).toBe(true);
+  expect(opened.enabled("label:Move down " + last)).toBe(false);
 });

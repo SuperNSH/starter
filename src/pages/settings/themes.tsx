@@ -46,7 +46,7 @@ function ThemeRow(props: { entry: ThemeEntry; mode: Mode }) {
       onMouseLeave={() => appearance.previewTheme(null)}
     >
       <Swatches colours={props.entry.swatch} />
-      <Button variant="ghost" name={props.entry.name} onPress={() => appearance.setThemeFor(props.mode, props.entry.key)}>
+      <Button size="small" variant="ghost" name={props.entry.name} onPress={() => appearance.setThemeFor(props.mode, props.entry.key)}>
         {props.entry.name}
       </Button>
       <If when={appearance.themeFor(props.mode) === props.entry.key}>
@@ -93,7 +93,7 @@ export function ThemesScreen() {
   return (
     <PageScroll top={0} testID="settings_themes-scroll">
       <PageBody>
-        <PageIntro heading={t("settings_themes.title")} summary={t("settings_themes.summary")} />
+        <PageIntro summary={t("settings_themes.summary")} />
         <View class="flex-row">
           <Button variant="outline" testID="settings_themes-import" name={t("settings_themes.import")} onPress={() => importThemes()}>
             {t("settings_themes.import")}

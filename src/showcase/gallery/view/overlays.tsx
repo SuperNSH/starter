@@ -1,7 +1,8 @@
 import { signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, IconButton } from "../../../ui/Button";
+import { Button, IconSvgButton } from "../../../ui/Button";
+import { CIRCLE_HELP } from "../../../ui/Icons";
 import { confirmDestructive } from "../../../ui/Dialog";
 import { CommandPalette, commandEntry } from "../../../ui/Command";
 import {
@@ -84,7 +85,7 @@ export function OverlaysSection(props: OverlaySignals): JSX.Element {
           </PopoverOf>
           <View>
             <TooltipOf>{t("gallery.surfaces.help_tip")}</TooltipOf>
-            <IconButton glyph="?" name="Help" onPress={() => {}} />
+            <IconSvgButton svg={CIRCLE_HELP} name="Help" onPress={() => {}} />
           </View>
           <HoverCardOf
             trigger={
@@ -112,7 +113,7 @@ export function OverlaysSection(props: OverlaySignals): JSX.Element {
           <MenuDivider />
           <DestructiveMenuEntry onSelect={() => {}}>{t("gallery.surfaces.delete_card")}</DestructiveMenuEntry>
         </ContextMenuOf>
-        <View testID="gallery-palette">
+        <View testID="gallery-palette" class="overflow-hidden rounded-lg border border-border bg-popover">
         <CommandPalette
           items={[
             commandEntry("open.gallery", t("gallery.surfaces.cmd.open")),

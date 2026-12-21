@@ -1,6 +1,7 @@
 import { ChoiceButton, Button } from "../../ui/Button";
 import { Muted } from "../../ui/Text";
-import { View, token } from "nsh";
+import { ToolbarDivider } from "../../ui/Tabs";
+import { View, platform, token } from "nsh";
 import { t } from "nsh/i18n";
 import { SliderRow, SwatchChip } from "./widgets";
 import { SWATCH_NAME, SWATCH_TOKEN, TOOLS, TOOL_NAME } from "./state";
@@ -48,10 +49,6 @@ function Ink(props: { ed: Editor }) {
   );
 }
 
-function Divider() {
-  return <View class="bg-border" style={{ width: 1, alignSelf: "stretch" }} />;
-}
-
 function Actions(props: { ed: Editor }) {
   const { ed } = props;
   return (
@@ -62,7 +59,9 @@ function Actions(props: { ed: Editor }) {
       <Button variant="outline" size="small" disabled={!canRedo(ed.history())} onPress={() => ed.travel(t("image_editor.redo"), redo)}>
         {t("image_editor.redo")}
       </Button>
-      <Divider />
+      <If when={platform.desktop}>
+        <ToolbarDivider />
+      </If>
       <Button variant="outline" size="small" onPress={() => ed.transform(t("image_editor.rotate_left"), (i) => i.rotateCcw())}>
         {t("image_editor.rotate_left")}
       </Button>
@@ -75,7 +74,9 @@ function Actions(props: { ed: Editor }) {
       <Button variant="outline" size="small" onPress={() => ed.transform(t("image_editor.flip_vertical"), (i) => i.flipV())}>
         {t("image_editor.flip_v")}
       </Button>
-      <Divider />
+      <If when={platform.desktop}>
+        <ToolbarDivider />
+      </If>
       <Button variant="outline" size="small" onPress={() => ed.zoomBy(1 / 1.25)}>
         {t("image_editor.zoom_out")}
       </Button>

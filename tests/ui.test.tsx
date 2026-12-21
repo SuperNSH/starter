@@ -1,11 +1,13 @@
 import { expect, open, test } from "nsh/test";
 import theme from "../themes/theme.json";
 import { CUSTOM_TOKENS, hue, mixWithWhite, withAlpha } from "../src/ui/Tokens";
-import { DIALOG, GROUND_MAC, GROUND_WINDOWS, IN_APP, PANEL, TINT_DARK, TINT_LIGHT, TOAST, WASH_DARK, WASH_LIGHT, ground, overlay, plain, supportsGlass, windowAttributes } from "../src/ui/Glass";
+import { DIALOG, GROUND_LINUX_BLURRED, GROUND_MAC, GROUND_WINDOWS, IN_APP, PANEL, TINT_DARK, TINT_LIGHT, TOAST, WASH_DARK, WASH_LIGHT, ground, lookOf, overlay, plain, supportsGlass, windowAttributes, POPUP_FROST } from "../src/ui/Glass";
+import { FONTS } from "../src/ui/Fonts";
+import { nativeOn } from "../src/ui/Mix";
+import type { MixControl } from "../src/ui/Mix";
 import type { OS } from "nsh";
 import type { App, Platform } from "nsh/test";
 
-/** The manager's timer ticks every 50 ms and the exit needs frames of its own: step the clock. */
 async function runFor(app: App, ms: number): Promise<void> {
   for (let left = ms; left > 0; left -= 250) await app.clock!.runFor(Math.min(250, left));
 }
@@ -16,6 +18,21 @@ function declared(): Record<string, unknown> {
   const vars = theme.cssVars as Record<string, Record<string, unknown>>;
   return { ...vars.theme, ...vars.light, ...vars.dark };
 }
+
+test("controls_are_glass_only_with_glass_on_in_dark_mode", () => {
+  expect(lookOf(true, true)).toBe("glass");
+  expect(lookOf(true, false)).toBe("solid");
+  expect(lookOf(false, true)).toBe("solid");
+  expect(lookOf(false, false)).toBe("solid");
+});
+
+test("the_mix_table_takes_the_system_control_where_it_looks_best", () => {
+  const picks = (os: OS) => (["switch", "checkbox", "radio", "segmented", "select", "slider", "stepper", "date", "time", "color", "alert", "actionSheet"] as MixControl[]).filter((control) => nativeOn(control, os));
+  expect(picks("macos")).toEqual(["slider", "color", "alert"]);
+  expect(picks("ios")).toEqual(["switch", "segmented", "slider", "stepper", "date", "time", "color", "alert", "actionSheet"]);
+  expect(picks("android")).toEqual(["radio"]);
+  for (const os of ["windows", "linux", "web"] as OS[]) expect(picks(os)).toEqual([]);
+});
 
 test("every_custom_token_is_declared", () => {
   const names = declared();
@@ -62,6 +79,11 @@ test("the_ground_takes_the_system_material_of_each_desktop", () => {
   expect(windows.fill).toBe(withAlpha(dark, GROUND_WINDOWS));
   expect(!windows.glass && windows.tint === null && windows.blur === null).toBe(true);
   expect(windows.macosBackdrop).toBeNull();
+
+  expect(ground(dark, true, "linux", 6, true)).toEqual(plain(withAlpha(dark, 0.88)));
+  expect(ground(light, true, "linux", 6, false)).toEqual(plain(withAlpha(light, 0.88)));
+  expect(ground(dark, true, "linux", 6, true, true, true)).toEqual(plain(withAlpha(dark, GROUND_LINUX_BLURRED)));
+  expect(ground(dark, true, "windows", 10, true, true, true).fill).toBe(withAlpha(dark, GROUND_WINDOWS));
 });
 
 test("overlays_frost_where_something_blurs_behind_them", () => {
@@ -69,10 +91,15 @@ test("overlays_frost_where_something_blurs_behind_them", () => {
   for (const os of EVERY_OS) {
     expect(overlay(panel, "dialog", false, os, 26)).toEqual(plain(panel));
   }
-  for (const os of ["windows", "linux"] as OS[]) {
-    const opaque = overlay(panel, "toast", true, os, 26);
-    expect(opaque.fill).toBe(panel);
-    expect(!opaque.glass && opaque.blur === null).toBe(true);
+  for (const surface of ["popover", "toast"] as const) {
+    for (const os of ["windows", "macos", "ios", "web"] as OS[]) {
+      const classic = overlay(panel, surface, false, os, 26);
+      expect(classic.glass).toBe(false);
+      expect(classic.fill).toBe(withAlpha(panel, POPUP_FROST));
+      expect(classic.blur).toEqual({ radius: 14, saturate: 1.4 });
+    }
+    expect(overlay(panel, surface, false, "android", 30)).toEqual(plain(panel));
+    for (const glass of [true, false]) expect(overlay(panel, surface, glass, "linux", 0)).toEqual(plain(panel));
   }
   const liquid = overlay(panel, "popover", true, "macos", 26);
   expect(liquid.glass && liquid.tint === null && liquid.macosBackdrop === null).toBe(true);
@@ -87,6 +114,7 @@ test("overlays_frost_where_something_blurs_behind_them", () => {
     ["ios", 18],
     ["android", 31],
     ["web", 0],
+    ["windows", 10],
   ] as const) {
     const inApp = overlay(panel, "popover", true, os, version);
     expect(!inApp.glass && inApp.tint === null).toBe(true);
@@ -116,10 +144,10 @@ test("supports_glass_matches_liquid_and_android_13", () => {
   expect(supportsGlass("web", 0)).toBe(false);
 });
 
-test("the_window_material_follows_the_style_and_windows_only_moves_its_backdrop", () => {
+test("the_window_material_follows_the_style", () => {
   for (const os of EVERY_OS) {
     expect(windowAttributes(false, os)).toEqual({ transparent: false, backdrop: "none" });
-    expect(windowAttributes(true, os)).toEqual({ transparent: os === "macos", backdrop: os === "windows" ? "popover" : "none" });
+    expect(windowAttributes(true, os)).toEqual({ transparent: os === "macos" || os === "linux", backdrop: os === "windows" ? "popover" : "none" });
   }
 });
 
@@ -176,7 +204,7 @@ test("a_button_shows_its_label_and_a_disabled_one_takes_no_presses", async () =>
   expect(app.texts()).toContain("searched 1");
 });
 
-test("buttons_are_glass_capsules_with_bigger_type_on_touch", async () => {
+test("buttons_are_solid_in_light_glass_capsules_in_dark_and_bigger_on_touch", async () => {
   const sizes: [Platform, number[], number[]][] = [
     ["macos", [28, 34, 40], [13, 14, 15]],
     ["ios", [40, 46, 52], [15, 16, 17]],
@@ -187,15 +215,19 @@ test("buttons_are_glass_capsules_with_bigger_type_on_touch", async () => {
     expect([app.layout("id:btn-secondary")!.height, app.layout("id:save")!.height, app.layout("id:btn-ghost")!.height]).toEqual(heights);
     const label = (id: string, text: string) => app.spanStyle(`id:${id} >> text:${text}`);
     expect([label("btn-secondary", "Secondary").fontSize, label("save", "Saved 0 times").fontSize, label("btn-ghost", "Ghost").fontSize]).toEqual(fonts);
-    expect(label("save", "Saved 0 times").fontWeight).toBe(600);
-    expect(app.viewStyle("id:save")!.cornerRadii).toEqual([9999, 9999, 9999, 9999]);
+    expect(label("save", "Saved 0 times").fontWeight).toBe(500);
+    expect(app.viewStyle("id:save")!.cornerRadii).toEqual([8, 8, 8, 8]);
     const search = app.layout("id:search")!;
     expect(search.width).toBe(search.height);
     expect(app.viewStyle("id:search")!.cornerRadii).toEqual(Array(4).fill(search.height / 2));
+    await app.setColorScheme("dark");
+    await app.press("label:Toggle glass");
+    expect(label("save", "Saved 0 times").fontWeight).toBe(600);
+    expect(app.viewStyle("id:save")!.cornerRadii).toEqual([9999, 9999, 9999, 9999]);
   }
 });
 
-test("each_button_variant_takes_its_tint_and_a_foreground_label", async () => {
+test("each_button_variant_takes_its_tint_and_a_foreground_label_and_glass_only_in_dark", async () => {
   const app = await open("./ui_app.tsx", { platform: "macos", width: 800, height: 900, clock: {}, colorScheme: "light" });
   const fill = (id: string) => app.viewStyle(id)!.backgroundColor ?? null;
   const primary = fill("id:swatch-primary")!;
@@ -204,13 +236,20 @@ test("each_button_variant_takes_its_tint_and_a_foreground_label", async () => {
   expect(fill("id:save")).toBe(primary);
   expect(fill("id:btn-danger")).toBe(destructive);
   expect(fill("id:btn-ghost")).toBeNull();
-  expect(fill("id:btn-secondary")).not.toBeNull();
+  const light = theme.cssVars.light as Record<string, string>;
+  expect(fill("id:btn-secondary")).toBe(light.secondary + "ff");
+  expect(fill("id:btn-outline")).toBe(fill("id:swatch-background"));
   expect(app.spanStyle("id:save >> text:Saved 0 times").color).toBe(app.spanStyle("id:ink-on-primary >> text:ink on primary")!.color);
-  expect(app.spanStyle("id:btn-secondary >> text:Secondary").color).toBe(foreground);
+  expect(app.spanStyle("id:btn-secondary >> text:Secondary").color).toBe(light["secondary-foreground"] + "ff");
   expect(app.spanStyle("id:btn-ghost >> text:Ghost").color).toBe(foreground);
   await app.press("label:Toggle glass");
-  expect(fill("id:save")).toBe(withAlpha(primary, 0.85));
-  expect(fill("id:btn-secondary")).toBe(withAlpha(fill("id:swatch-background")!, 0.5));
+  expect(fill("id:save")).toBe(primary);
+  expect(fill("id:btn-secondary")).toBe(light.secondary + "ff");
+  await app.setColorScheme("dark");
+  expect(fill("id:save")).toBe(withAlpha(fill("id:swatch-primary")!, 0.92));
+  const glassFill = withAlpha(fill("id:swatch-background")!, 0.5);
+  expect([fill("id:btn-secondary"), fill("id:btn-outline")]).toEqual([glassFill, glassFill]);
+  expect(fill("id:btn-ghost")).toBeNull();
   expect(fill("id:search")).toBe(withAlpha(fill("id:swatch-background")!, 0.5));
 });
 
@@ -222,6 +261,21 @@ test("a_dialog_card_shows_while_open_and_escape_cancels_it", async () => {
   expect(app.viewStyle("id:dialog-card")!.backgroundColor).toBe("#ffffff" + "ff");
   await app.keyboard.press("escape");
   await app.waitFor("id:dialog-card", { state: "gone" });
+});
+
+test("a_desktop_sheet_closes_from_the_system_close_button_on_macos_and_a_drawn_one_elsewhere", async () => {
+  const mac = await open("./ui_app.tsx", { platform: "macos", width: 800, height: 600, clock: {} });
+  await mac.press("label:Open sheet");
+  await mac.waitFor("text:Sheet content");
+  expect(mac.nativeProps("id:sheet-close")!.name).toBe("starter.native-button");
+  await mac.nativeEvent("id:sheet-close", "press", {});
+  await mac.waitFor("text:Sheet content", { state: "gone" });
+  const windows = await open("./ui_app.tsx", { platform: "windows", width: 800, height: 600, clock: {} });
+  await windows.press("label:Open sheet");
+  await windows.waitFor("text:Sheet content");
+  expect(windows.accessibility("id:sheet-close")!.role).toBe("button");
+  await windows.press("id:sheet-close");
+  await windows.waitFor("text:Sheet content", { state: "gone" });
 });
 
 test("a_sheet_closes_from_its_back_button", async () => {
@@ -240,4 +294,15 @@ test("a_dropdown_menu_opens_and_its_entry_is_chosen", async () => {
   await app.press("text:Second");
   expect(app.texts()).toContain("chosen 2");
   await app.waitFor("text:Second", { state: "gone" });
+});
+
+test("the_fonts_the_theme_names_ship_with_the_app", () => {
+  const fonts = theme.cssVars.theme as Record<string, string>;
+  expect(fonts["font-sans"].split(",")[0]).toBe(FONTS.sans);
+  expect(fonts["font-mono"].split(",")[0]).toBe(FONTS.mono);
+});
+
+test("scaling an alpha keeps a translucent token translucent", () => {
+  expect(withAlpha("#ffffff26", 0.3)).toBe("#ffffff0b");
+  expect(withAlpha("#202020", 0.5)).toBe("#20202080");
 });

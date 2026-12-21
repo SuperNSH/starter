@@ -47,7 +47,7 @@ test("a_checkbox_row_and_its_tri_state_follow_presses", async () => {
 });
 
 test("a_radio_group_takes_the_choice", async () => {
-  const app = await start();
+  const app = await start({ platform: "windows" });
   expect(app.accessibility("role:radio[pro]")!.checked).toBe("false");
   await app.press("role:radio[pro]");
   expect(app.accessibility("role:radio[pro]")!.checked).toBe("true");
@@ -73,19 +73,17 @@ function nativeName(app: App, selector: string): string | null {
 }
 
 test("each_control_is_native_only_where_the_mix_table_says", async () => {
-  const mac = await start();
-  expect(nativeName(mac, "id:switch-wifi")).toBeNull();
-  expect(nativeName(mac, "id:check-terms")).toBe("starter.kit-checkbox");
-  expect(nativeName(mac, "id:slider")).toBe("starter.kit-slider");
   const ios = await start({ platform: "ios" });
   expect(nativeName(ios, "id:switch-wifi")).toBe("starter.native-switch");
-  expect(nativeName(ios, "id:check-terms")).toBe("starter.kit-checkbox");
+  expect(nativeName(ios, "id:check-terms")).toBeNull();
   expect(nativeName(ios, "id:slider")).toBe("starter.kit-slider");
-  for (const os of ["android", "web"] as const) {
+  expect(nativeName(ios, "id:plan")).toBeNull();
+  for (const os of ["macos", "android", "web"] as const) {
     const drawn = await start({ platform: os });
     expect(nativeName(drawn, "id:switch-wifi")).toBeNull();
     expect(nativeName(drawn, "id:check-terms")).toBeNull();
-    expect(nativeName(drawn, "id:slider")).toBeNull();
+    expect(nativeName(drawn, "id:slider")).toBe(os === "macos" ? "starter.kit-slider" : null);
+    expect(nativeName(drawn, "id:plan")).toBe(os === "android" ? "starter.kit-radio" : null);
   }
 });
 
@@ -101,11 +99,10 @@ test("native_false_draws_the_control_even_where_the_table_picks_native", async (
 });
 
 test("a_native_control_takes_the_primary_tint_and_reports_back", async () => {
-  const app = await start();
+  const app = await start({ platform: "ios" });
   const primary = app.viewStyle("id:primary-swatch")!.backgroundColor!;
-  const box = app.nativeProps("id:check-terms")!.props as { tint: number[]; title: string };
-  expect(box.tint.map((unit) => Math.round(unit * 255))).toEqual([1, 3, 5].map((at) => parseInt(primary.slice(at, at + 2), 16)));
-  expect(box.title).toBe("Accept terms");
+  const wifi = app.nativeProps("id:switch-wifi")!.props as { tint: number[] };
+  expect(wifi.tint.map((unit) => Math.round(unit * 255))).toEqual([1, 3, 5].map((at) => parseInt(primary.slice(at, at + 2), 16)));
   await app.press("id:check-terms");
   expect(app.accessibility("id:check-drawn")!.checked).toBe("true");
   await app.nativeEvent("id:slider", "change", { value: 63.6 });
@@ -139,7 +136,7 @@ test("the_drawn_checkbox_fills_with_primary_when_checked", async () => {
   expect(app.accessibility("id:check-terms")!.checked).toBe("true");
   expect(app.viewStyle("id:check-box")!.backgroundColor).toBe(primary);
   expect(app.viewStyle("id:check-box")!.cornerRadii).toEqual([6, 6, 6, 6]);
-  expect(app.shows("text:✓")).toBe(true);
+  expect(app.shows("id:check-mark")).toBe(true);
 });
 
 test("the_drawn_slider_has_a_round_white_thumb", async () => {
@@ -188,9 +185,9 @@ test("a_drawn_select_field_chooses_an_item_and_shows_its_title", async () => {
 test("a_number_field_steps_with_its_buttons", async () => {
   const app = await start();
   expect(app.texts()).toContain("age none");
-  await app.press("text:+");
+  await app.press("role:button[Increase]");
   expect(app.texts()).toContain("age 1");
-  await app.press("text:−");
+  await app.press("role:button[Decrease]");
   expect(app.texts()).toContain("age 0");
 });
 
@@ -257,7 +254,27 @@ test("a_checkable_menu_entry_flips_its_mark_and_keeps_the_menu_open", async () =
 
 test("a_badge_and_a_nav_row_take_their_look_from_the_theme", async () => {
   const app = await start();
-  expect(app.viewStyle("id:badge-success")!.backgroundColor).toBe("#16a34aff");
+  expect(app.viewStyle("id:badge-success")!.backgroundColor).toBe("#017b37ff");
   expect(app.viewStyle("id:badge-success")!.cornerRadii).toEqual([9999, 9999, 9999, 9999]);
   expect(app.accessibility("role:button[Home]")!.selected).toBe(true);
+});
+
+test("every_radio_keeps_a_ring_around_its_dot", async () => {
+  const app = await start({ platform: "windows" });
+  for (const name of ["free", "pro"]) {
+    const ring = app.layout(`role:radio[${name}] >> id:radio-mark`);
+    expect(ring?.width).toBe(18);
+    expect(ring?.height).toBe(18);
+  }
+});
+
+test("a_native_switch_sits_level_with_its_label", async () => {
+  for (const os of ["macos", "ios"] as const) {
+    const app = await start({ platform: os });
+    const middle = (selector: string) => {
+      const at = app.layout(selector);
+      return (at?.y ?? NaN) + (at?.height ?? NaN) / 2;
+    };
+    expect(Math.abs(middle("id:switch-wifi") - middle("text:Wi-Fi"))).toBeLessThan(1);
+  }
 });

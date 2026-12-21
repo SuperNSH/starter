@@ -1,14 +1,16 @@
-import { platform, signal, View } from "nsh";
+import { platform, signal, token, View } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { Native, NativeButton, NativeSegmented, NativeSwitch } from "starter-native";
 import { t } from "nsh/i18n";
-import { Button, IconButton } from "../../../ui/Button";
+import { Button, IconSvgButton } from "../../../ui/Button";
+import { ELLIPSIS, PLUS } from "../../../ui/Icons";
 import { Field } from "../../../ui/Field";
 import { ComboboxField, SelectField, choice } from "../../../ui/Select";
 import { SwitchRow } from "../../../ui/Controls";
 import { Badge, Divider, Section, Skeleton, SkeletonOf } from "../../../ui/Layout";
 import { Body, Code, Label, Muted, SectionTitle, Title } from "../../../ui/Text";
-import { ChoiceButton } from "../../../ui/Button";
+import { TabBar } from "../../../ui/Tabs";
+import { rippleRoom } from "../../../ui/RippleRoom";
 
 const RANGES = ["gallery.native.day", "gallery.native.week", "gallery.native.month"] as const;
 
@@ -41,7 +43,7 @@ export function ChoicesSection(): JSX.Element {
           />
         </Field>
         <Muted>
-          {t("gallery.choices.summary", { fruit: fruit() ?? "", tags: tags().join(", ") })}
+          {t("gallery.choices.summary", { fruit: fruit() ?? t("gallery.pickers.none"), tags: tags().join(", ") || t("gallery.pickers.none") })}
         </Muted>
       </View>
     </Section>
@@ -57,18 +59,19 @@ type NativeProps = {
 function NativeControls(props: NativeProps): JSX.Element {
   return (
     <View class="flex-col gap-3">
-      <View class="flex-row flex-wrap gap-2">
-        <NativeButton title={t("gallery.native.continue")} variant="filled" onPress={props.press} />
-        <NativeButton title={t("gallery.native.send")} variant="tinted" onPress={props.press} />
-        <NativeButton title={t("gallery.native.later")} variant="gray" onPress={props.press} />
-        <NativeButton title={t("gallery.native.glass")} variant="glass" onPress={props.press} />
-        <NativeButton title={t("gallery.native.details")} variant="plain" onPress={props.press} />
+      <View class="flex-row flex-wrap items-center gap-2">
+        <NativeButton tint={token("primary")} title={t("gallery.native.continue")} variant="filled" onPress={props.press} />
+        <NativeButton tint={token("primary")} title={t("gallery.native.send")} variant="tinted" onPress={props.press} />
+        <NativeButton tint={token("primary")} title={t("gallery.native.later")} variant="gray" onPress={props.press} />
+        <NativeButton tint={token("primary")} title={t("gallery.native.glass")} variant="glass" onPress={props.press} />
+        <NativeButton tint={token("primary")} title={t("gallery.native.details")} variant="plain" onPress={props.press} />
       </View>
       <View class="flex-row items-center gap-3">
         <Body>{t("gallery.native.airplane")}</Body>
-        <NativeSwitch on={props.airplane()} onChange={(event) => props.airplane.set(event.on)} />
+        <NativeSwitch style={rippleRoom("switch")} tint={token("primary")} on={props.airplane()} onChange={(event) => props.airplane.set(event.on)} />
       </View>
       <NativeSegmented
+        tint={token("primary")}
         items={RANGES.map((key) => t(key))}
         selected={props.range()}
         onChange={(event) => props.range.set(event.index)}
@@ -93,13 +96,7 @@ function AppControls(props: NativeProps): JSX.Element {
         checked={props.airplane}
         onChange={(next: boolean) => props.airplane.set(next)}
       />
-      <View class="flex-row gap-1">
-        {RANGES.map((key, at) => (
-          <ChoiceButton name={t(key)} selected={props.range() === at} onPress={() => props.range.set(at)}>
-            {t(key)}
-          </ChoiceButton>
-        ))}
-      </View>
+      <TabBar labels={RANGES.map((key) => t(key))} selected={props.range} onSelect={(at) => props.range.set(at)} />
     </View>
   );
 }
@@ -145,16 +142,16 @@ export function ButtonsSection(): JSX.Element {
         <View class="flex-row flex-wrap items-center gap-2">
           <Button variant="outline" size="small" onPress={noop}>{t("gallery.buttons.small")}</Button>
           <Button variant="primary" size="large" onPress={noop}>{t("gallery.buttons.large")}</Button>
-          <IconButton glyph="✚" name="Add" onPress={noop} />
-          <IconButton glyph="⋯" name="More actions" onPress={noop} />
-          <IconButton glyph="＋" name="Disabled add" onPress={noop} />
+          <IconSvgButton svg={PLUS} name="Add" onPress={noop} />
+          <IconSvgButton svg={ELLIPSIS} name="More actions" onPress={noop} />
+          <IconSvgButton svg={PLUS} name="Disabled add" disabled onPress={noop} />
         </View>
-        <Button variant="primary" disabled onPress={noop}>{t("gallery.buttons.disabled")}</Button>
+        <Button variant="primary" class="self-start" disabled onPress={noop}>{t("gallery.buttons.disabled")}</Button>
         <View class="flex-col gap-2">
-          <Button variant="outline" size="small" onPress={() => disabled.set(false)}>
+          <Button variant="outline" size="small" class="self-start" onPress={() => disabled.set(false)}>
             {t("gallery.buttons.enable_delete")}
           </Button>
-          <Button variant="danger" disabled={disabled()} onPress={noop}>
+          <Button variant="danger" class="self-start" disabled={disabled()} onPress={noop}>
             {t("gallery.buttons.delete_account")}
           </Button>
         </View>

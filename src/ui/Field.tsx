@@ -1,13 +1,15 @@
 import { Input } from "nsh/base";
 import { Image, platform, split, token, View } from "nsh";
+import { Button as BaseButton } from "nsh/base";
 import type { InputProps } from "nsh/base";
 import type { ImageStyle, InputStyle, JSX, ViewProps, ViewStyle } from "nsh";
-import { useGlass } from "./Glass";
-import { glassSurface } from "./GlassButton";
-import { SEARCH, svgUri } from "./Icons";
+import { t } from "nsh/i18n";
+import { solidControl } from "./GlassButton";
+import { CLOSE, SEARCH, svgUri } from "./Icons";
 import { fieldText, primaryRing } from "./Popups";
 import { Label } from "./Text";
 import { classes } from "./Style";
+import { withAlpha } from "./Tokens";
 
 const MULTILINE_FLOOR = 96;
 
@@ -28,15 +30,17 @@ function ink(): InputStyle {
   };
 }
 
-function frame(glass: boolean): InputStyle {
+export function fieldSurface(): ViewStyle {
+  return solidControl();
+}
+
+function frame(): InputStyle {
   return {
-    ...glassSurface(glass, "regular", null),
+    ...(fieldSurface() as InputStyle),
     ...ink(),
     minHeight: fieldHeight(),
-    paddingHorizontal: touch() ? 16 : 12,
-    paddingVertical: touch() ? 12 : 8,
-    borderRadius: 12,
-    borderStyle: "solid",
+    paddingHorizontal: 12,
+    paddingVertical: touch() ? 10 : 8,
   };
 }
 
@@ -61,23 +65,14 @@ export function Field(props: FieldProps): JSX.Element {
 export type TextFieldFrameProps = InputProps;
 
 export function TextFieldFrame(props: TextFieldFrameProps): JSX.Element {
-  const glass = useGlass();
   return (
     <Input
       {...props}
       class={classes(FRAME_CLASS, props.class)}
-      style={[frame(glass()), props.style]}
+      style={[frame(), props.style]}
       focusStyle={[primaryRing(), props.focusStyle]}
     />
   );
-}
-
-export function PasswordFieldFrame(props: TextFieldFrameProps): JSX.Element {
-  return <TextFieldFrame {...props} masked autoCapitalize="none" autoCorrect={false} />;
-}
-
-export function MultilineFieldFrame(props: TextFieldFrameProps): JSX.Element {
-  return <TextFieldFrame {...props} multiline autoCapitalize="sentences" style={[{ minHeight: MULTILINE_FLOOR }, props.style]} />;
 }
 
 export interface TextFieldProps extends Omit<InputProps, "onChange"> {
@@ -87,7 +82,6 @@ export interface TextFieldProps extends Omit<InputProps, "onChange"> {
 
 const TEXT_FIELD_OWN = ["value", "onChange", "children"] as const;
 
-/** A controlled text field: `onChange` gets the whole text. */
 export function TextField(props: TextFieldProps): JSX.Element {
   const [own, rest] = split(props, TEXT_FIELD_OWN);
   return (
@@ -124,21 +118,18 @@ export interface SearchFieldProps {
   label?: string;
 }
 
-function capsule(glass: boolean): ViewStyle {
-  return {
-    ...glassSurface(glass, "regular", null),
-    height: fieldHeight() - (touch() ? 4 : 0),
-    paddingHorizontal: touch() ? 14 : 12,
-    gap: 8,
-    borderRadius: (fieldHeight() - (touch() ? 4 : 0)) / 2,
-  };
+function searchFrame(): ViewStyle {
+  return { ...fieldSurface(), height: fieldHeight(), paddingLeft: 12, paddingRight: 6, gap: 8 };
+}
+
+function glyph(side: number): ImageStyle {
+  return { width: side, height: side, tintColor: token("muted-foreground") } as ImageStyle;
 }
 
 export function SearchField(props: SearchFieldProps): JSX.Element {
-  const glass = useGlass();
   return (
-    <View class="w-full flex-row items-center" style={capsule(glass())} focusWithinStyle={primaryRing()}>
-      <Image src={svgUri(SEARCH)} style={{ width: touch() ? 18 : 15, height: touch() ? 18 : 15, tintColor: token("muted-foreground") } as ImageStyle} />
+    <View class="w-full flex-row items-center" style={searchFrame()} focusWithinStyle={primaryRing()}>
+      <Image src={svgUri(SEARCH)} style={glyph(touch() ? 18 : 15)} />
       <Input
         testID={props.testID}
         accessibilityLabel={props.label ?? props.placeholder}
@@ -158,6 +149,20 @@ export function SearchField(props: SearchFieldProps): JSX.Element {
           minHeight: 0,
         }}
       />
+      <If when={props.value.length > 0}>
+        <BaseButton
+          testID={props.testID ? `${props.testID}-clear` : undefined}
+          accessibilityLabel={t("ui.field.clear")}
+          onPress={() => props.onChange("")}
+          class="items-center justify-center rounded-full"
+          hitSlop={10}
+          style={{ width: 24, height: 24 }}
+          hoverStyle={{ backgroundColor: withAlpha(token("foreground"), 0.08) }}
+          focusVisibleStyle={primaryRing()}
+        >
+          <Image src={svgUri(CLOSE)} style={glyph(14)} />
+        </BaseButton>
+      </If>
     </View>
   );
 }

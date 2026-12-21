@@ -37,8 +37,7 @@ const SECTIONS: Array<[string, string]> = [
 
 for (const scheme of ["light", "dark"] as const) {
   test(`gallery parity sections, ${scheme}, phone`, async () => {
-    const app = await open("../..", { colorScheme: scheme });
-    await app.press("label:UI gallery");
+    const app = await open("../gallery_app.tsx", { colorScheme: scheme });
     await app.waitFor("id:gallery-search");
     for (const [query, name] of SECTIONS) {
       await app.clear("id:gallery-search");

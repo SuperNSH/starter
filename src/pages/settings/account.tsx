@@ -7,7 +7,7 @@ import * as session from "../../store/session";
 import * as nav from "../../store/nav";
 import { Button } from "../../ui/Button";
 import { GroupCard, GroupRow, GroupSection } from "../../ui/GroupCard";
-import { Body, Muted } from "../../ui/Text";
+import { Muted } from "../../ui/Text";
 
 function signedInAccount(): session.Account | null {
   const state = session.sessionState();
@@ -30,10 +30,12 @@ function SignedIn(props: { account: session.Account }) {
         }
       />
       <GroupRow
+        testID="settings-account-expiry"
         label={t("settings.account.expires")}
         control={<Muted>{expires()}</Muted>}
       />
       <GroupRow
+        testID="settings-account-store"
         label={t("settings.account.store")}
         control={<Muted>{storeText(storeName())}</Muted>}
       />

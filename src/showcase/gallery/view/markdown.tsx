@@ -16,7 +16,7 @@ const CLASSES: TextViewClasses = {
   heading2: "text-base font-semibold text-foreground",
   code: "font-mono rounded bg-muted px-1 text-xs",
   codeBlock: "rounded-md bg-muted p-3",
-  link: "text-primary underline",
+  link: "text-foreground underline",
 };
 
 export function MarkdownSection(): JSX.Element {
@@ -34,7 +34,7 @@ export function MarkdownSection(): JSX.Element {
           placeholder={t("gallery.markdown.placeholder")}
           testID="markdown-source"
         />
-        <Button variant="ghost" size="small" name="Reset the sample" onPress={() => text.set(SAMPLE)}>
+        <Button variant="outline" size="small" class="self-start" name="Reset the sample" onPress={() => text.set(SAMPLE)}>
           {t("gallery.markdown.reset")}
         </Button>
         <View testID="markdown-preview">

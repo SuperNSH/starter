@@ -16,7 +16,7 @@ use serde_json::json;
 
 use super::Widget;
 use super::control::{Control, Defaults, Shared};
-use super::jvm::{STEPS, arg, bool_arg, call, constant, int_arg};
+use super::jvm::{STEPS, arg, bool_arg, call, constant, density, int_arg};
 use crate::native::props::Props;
 
 /// A widget's view, its listeners and, for a button, its own look.
@@ -32,6 +32,7 @@ pub(super) fn make(widget: Widget, context: ComponentContext) -> Box<dyn NativeC
             CONTEXT,
             &[JValue::Object(android)],
         )?;
+        make_ripple_room(env, &frame, widget)?;
         let frame = env.new_global_ref(frame)?;
         let night = system_night(env, android)?;
         let mut control = Control {
@@ -55,6 +56,29 @@ pub(super) fn make(widget: Widget, context: ComponentContext) -> Box<dyn NativeC
     Box::new(
         made.unwrap_or_else(|error| panic!("starter-native: cannot make the {widget:?}: {error}")),
     )
+}
+
+/// Pads `frame` by the widget's [`Widget::ripple_room`] and lets the ripple
+/// draw into it.
+fn make_ripple_room(env: &mut JNIEnv<'_>, frame: &JObject<'_>, widget: Widget) -> Result<()> {
+    let room = widget.ripple_room();
+    if room == 0.0 {
+        return Ok(());
+    }
+    let side = JValue::Int((room * density(env, frame)?).round() as i32);
+    call(
+        env,
+        frame,
+        "setPadding",
+        "(IIII)V",
+        &[side, side, side, side],
+    )?;
+    overflow_visible(env, frame)
+}
+
+fn overflow_visible(env: &mut JNIEnv<'_>, group: &JObject<'_>) -> Result<()> {
+    call(env, group, "setClipChildren", "(Z)V", &[JValue::Bool(0)])?;
+    call(env, group, "setClipToPadding", "(Z)V", &[JValue::Bool(0)])
 }
 
 /// Whether `android`'s configuration is in night mode (`uiMode`), the
@@ -178,6 +202,9 @@ fn build(
     let v = view.as_obj();
     if matches!(widget, Widget::Progress | Widget::Slider) {
         call(env, v, "setMax", "(I)V", &[JValue::Int(STEPS)])?;
+    }
+    if widget == Widget::Radio {
+        overflow_visible(env, v)?;
     }
     let listeners = listen(env, widget, v, context, shared)?;
     let defaults = if widget == Widget::Button {

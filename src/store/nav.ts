@@ -83,7 +83,20 @@ export function push(route: Route): void {
   remember();
 }
 
+type LeaveGuard = () => boolean;
+
+let leaveGuards: readonly LeaveGuard[] = [];
+
+export function guardLeaving(mayLeave: LeaveGuard): () => void {
+  leaveGuards = [...leaveGuards, mayLeave];
+  return () => {
+    leaveGuards = leaveGuards.filter((guard) => guard !== mayLeave);
+  };
+}
+
 export function pop(): void {
+  const mayLeave = leaveGuards[leaveGuards.length - 1];
+  if (mayLeave !== undefined && !mayLeave()) return;
   record("Go back", { kind: "nav", routes: untracked(pushed) });
   if (untracked(depth) > 0) stack.pop(1);
   remember();

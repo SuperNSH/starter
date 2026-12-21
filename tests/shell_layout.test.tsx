@@ -114,7 +114,7 @@ async function hideAndShowWith(style: "off" | "natural"): Promise<string> {
   await openSettings(app);
   await app.press(`id:settings-animation-${style}`);
   const before = asked(app).length;
-  await app.press("id:sidebar-hide");
+  await app.keyboard.press(sidebarKeyOn("macos"));
   await app.waitUntil(() => app.layout(SIDEBAR) === null, { timeout: WAIT });
   await app.clock?.runFor(FRAME);
   await app.keyboard.press(sidebarKeyOn("macos"));
@@ -159,7 +159,10 @@ test("the_sidebar_lists_the_pages_under_their_sections", async () => {
       floor = row?.y ?? floor;
     }
   }
+  expect(app.count("id:sidebar-rail-toggle")).toBe(1);
+  expect(app.count("id:sidebar-hide")).toBe(0);
   await app.press("id:sidebar-rail-toggle");
   await app.waitUntil(() => app.layout(SIDEBAR)?.width === RAIL_WIDTH, { timeout: WAIT });
   expect(app.count("id:sidebar-section-graphics")).toBe(0);
+  expect(app.viewStyle("id:nav-home")!.backgroundColor ?? null).toBeNull();
 });

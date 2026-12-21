@@ -3,7 +3,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { System } from "starter-native";
 import { simulatedForProcess } from "../../services/system";
-import { PageBody, PageScroll, pageTop, Section } from "../../ui/Layout";
+import { PageBody, PageScroll, Section } from "../../ui/Layout";
 import { Muted, PageIntro } from "../../ui/Text";
 import { loadBoard } from "./catalog";
 import { WidgetBoard } from "./board";
@@ -34,13 +34,13 @@ export function SystemPage(): JSX.Element {
   const sys = startSystem();
   return (
     <View class="flex-1">
-      <PageScroll top={pageTop()} testID="system-scroll">
+      <PageScroll top={0} testID="system-scroll">
         <PageBody>
-          <PageIntro heading={t("system.title")} summary={t("system.summary")} />
+          <PageIntro summary={t("system.summary")} />
           <Section title={t("system.section.controls")}>
             <View class="flex-col gap-2">
               <Muted>{words(sys.source.note())}</Muted>
-              <View style={{ maxWidth: 560 }}>
+              <View>
                 <ControlsPanel sys={sys} />
               </View>
             </View>

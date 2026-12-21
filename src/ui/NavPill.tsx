@@ -1,8 +1,9 @@
 import { Image, View, token, type JSX } from "nsh";
 import { Button as BaseButton } from "nsh/base";
-import { nativeGlass, useGlass } from "./Glass";
+import { useGlass } from "./Glass";
 import { BACK, CHEVRON_RIGHT, svgUri } from "./Icons";
 import { withAlpha } from "./Tokens";
+import { glassSurface } from "./GlassButton";
 
 function NavHalf(props: { svg: string; label: string; disabled: boolean; onPress: () => void; testID: string }): JSX.Element {
   return (
@@ -39,7 +40,6 @@ export interface NavPillProps {
 
 export function NavPill(props: NavPillProps): JSX.Element {
   const glass = useGlass();
-  const liquid = () => glass() && nativeGlass();
   return (
     <View
       class="flex-row items-center rounded-full"
@@ -47,11 +47,7 @@ export function NavPill(props: NavPillProps): JSX.Element {
         height: 35,
         padding: 2,
         gap: 2,
-        backgroundColor: liquid() ? "transparent" : withAlpha(token("muted-foreground"), 0.12),
-        borderWidth: liquid() ? 0 : 1,
-        borderColor: withAlpha(token("border"), 0.6),
-        glassEffect: liquid() ? "regular interactive" : "none",
-        backdropFilter: liquid() ? "blur(24px) saturate(1.6)" : undefined,
+        ...glassSurface(glass(), "regular", null),
       }}
     >
       <NavHalf testID="settings-back" svg={BACK} label={props.backLabel ?? "Back"} disabled={!props.canBack} onPress={props.onBack} />

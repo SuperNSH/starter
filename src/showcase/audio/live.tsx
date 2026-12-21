@@ -148,7 +148,8 @@ export function LiveInput(): JSX.Element {
         <Canvas
           testID="audio-meter"
           accessibilityLabel="Input level"
-          style={{ height: 14, borderRadius: 999 }}
+          class="rounded-lg border border-border bg-muted"
+          style={{ height: 14 }}
           draw={(cx, size) =>
             paintMeter(
               cx,
@@ -192,8 +193,8 @@ export function LiveInput(): JSX.Element {
         <Canvas
           testID="audio-rolling"
           accessibilityLabel="Input waveform, last three seconds"
-          style={{ height: 80, borderRadius: 6 }}
-          class="bg-muted"
+          style={{ height: 80 }}
+          class="rounded-lg border border-border bg-muted"
           draw={(cx, size) => paintRolling(cx, read((l) => l.columns), HISTORY, size.width, size.height, colors())}
         />
         <View class="flex-row items-center justify-between gap-2">
@@ -203,6 +204,7 @@ export function LiveInput(): JSX.Element {
         <Canvas
           testID="audio-spectrum"
           accessibilityLabel="Spectrum"
+          class="rounded-lg border border-border bg-muted"
           style={{ height: 140 }}
           draw={(cx, size) => paintSpectrum(cx, read((l) => l.bands), mode() === 1, spectrumMarks, size.width, size.height, colors())}
         />

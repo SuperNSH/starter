@@ -1,19 +1,23 @@
-import { Input, NumberInput, Slider } from "nsh/base";
-import { Storage, signal, Text, View } from "nsh";
+import { NumberInput, Slider } from "nsh/base";
+import { cleanup, Storage, signal, Text, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { createForm, inputProps, numberInputProps, sliderProps } from "nsh-form";
 import { NavPage } from "nsh/base";
-import { PageScroll } from "../../ui/Layout";
+import { PageScroll, PageBody } from "../../ui/Layout";
 import { Button } from "../../ui/Button";
 import { ErrorLine } from "../../ui/Form";
+import { TextField, fieldHeight } from "../../ui/Field";
 import { SwitchRow, RadioRow } from "../../ui/Controls";
 import { SelectField, choice } from "../../ui/Select";
-import { themedHeaderProps } from "../../ui/Nav";
 import { sleep } from "../../services/time";
+import * as nav from "../../store/nav";
+import { Title } from "../../ui/Text";
 import { confirmDiscard, FieldRow, FieldSection } from "./chrome";
 import { shownError } from "./signup_form";
 import { SERVER_LATENCY_MS } from "./rules";
+import { hugOnDesktop } from "../../ui/Style";
+import { numberInputStyle } from "../../ui/Number";
 
 export const SETTINGS_KEY = "forms.settings";
 
@@ -117,16 +121,23 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
     if (dirty()) confirmDiscard("forms.settings.discard_title", "forms.settings.discard_body", "forms.settings.discard", () => form.reset(DEFAULT_SETTINGS));
     else props.onBack();
   };
+  cleanup(
+    nav.guardLeaving(() => {
+      back();
+      return false;
+    }),
+  );
 
   return (
-    <NavPage {...themedHeaderProps()} popOnBack={false} testID="forms-settings" headerTitle={<Text>{t("forms.settings.title")}</Text>} onBackPress={back}>
+    <NavPage headerVisible={false} popOnBack={false} testID="forms-settings" style={{ backgroundColor: token("background") }} onBackPress={back}>
       <PageScroll testID="forms-settings-scroll" top={0}>
-        <View class="gap-4 p-4">
+        <PageBody>
+          <Title>{t("forms.settings.title")}</Title>
           <FieldSection title="forms.settings.account">
             <form.Field name="name" validators={{ onChange: ({ value }) => (value.trim() === "" ? t("forms.settings.name_required") : undefined) }}>
               {(field) => (
                 <FieldRow label="forms.settings.name" error={shownError(field().state.meta.errors, attempts())}>
-                  <Input {...inputProps(field)} testID="settings-name" placeholder={t("forms.settings.name_placeholder")} />
+                  <TextField {...inputProps(field)} onChange={(text) => field().handleChange(text)} testID="settings-name" placeholder={t("forms.settings.name_placeholder")} />
                 </FieldRow>
               )}
             </form.Field>
@@ -164,7 +175,7 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
                 <FieldRow label="forms.settings.text_size">
                   <Slider {...sliderProps(field)} min={0.8} max={1.6} step={0.1} testID="settings-text-size" />
                   <Text>{`${(field().state.value as number).toFixed(1)}×`}</Text>
-                  <NumberInput {...numberInputProps(field)} testID="settings-font-scale" />
+                  <NumberInput {...numberInputProps(field)} testID="settings-font-scale" inputStyle={numberInputStyle(fieldHeight())} />
                 </FieldRow>
               )}
             </form.Field>
@@ -181,11 +192,11 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
               )}
             </form.Field>
           </FieldSection>
-          <Button testID="settings-save" onPress={() => void form.handleSubmit()}>
+          <Button testID="settings-save" class={hugOnDesktop()} onPress={() => void form.handleSubmit()}>
             {submitting() ? t("forms.settings.saving") : savedOk() && !dirty() ? t("forms.settings.saved") : t("forms.settings.save")}
           </Button>
           {saveError() === null ? null : <ErrorLine error={saveError()} testID="settings-error" />}
-        </View>
+        </PageBody>
       </PageScroll>
     </NavPage>
   );

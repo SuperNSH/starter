@@ -1,10 +1,10 @@
 import type { JSX, ScrollEvent, ScrollRef, Signal } from "nsh";
-import { effect, signal, Text, View } from "nsh";
+import { cleanup, effect, signal, token } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { Muted } from "../../ui/Text";
 import { NavPage } from "nsh/base";
-import { PageScroll } from "../../ui/Layout";
+import { PageScroll, PageBody } from "../../ui/Layout";
 import { confirmDiscard, Notice } from "./chrome";
 import { createOutcome, createSignUpForm, type Answer, type FocusNode, type SignUpContext } from "./signup_form";
 import { AccountSection } from "./signup_rows";
@@ -13,7 +13,8 @@ import { ConsentSection, VerifySection, type CodeVerdict } from "./signup_verify
 import { CODE_CHECK_LATENCY_MS, REFUSED_CODE } from "./rules";
 import { clearDraft, EMPTY_SIGNUP, loadDraft, saveDraft } from "./draft";
 import { sleep } from "../../services/time";
-import { themedHeaderProps } from "../../ui/Nav";
+import * as nav from "../../store/nav";
+import { hugOnDesktop } from "../../ui/Style";
 
 export interface SignUpPageProps {
   onOpenSettings: () => void;
@@ -67,9 +68,16 @@ export function SignUpPage(props: SignUpPageProps): JSX.Element {
     if (dirty()) confirmDiscard("forms.sign_up.discard_title", "forms.sign_up.discard_body", "forms.sign_up.discard", discard);
     else props.onBack();
   };
+  cleanup(
+    nav.guardLeaving(() => {
+      if (!dirty()) return true;
+      back();
+      return false;
+    }),
+  );
 
   return (
-    <NavPage {...themedHeaderProps()} popOnBack={false} testID="forms-sign-up" headerTitle={<Text>{t("forms.sign_up.title")}</Text>} onBackPress={back}>
+    <NavPage headerVisible={false} popOnBack={false} testID="forms-sign-up" style={{ backgroundColor: token("background") }} onBackPress={back}>
       <PageScroll
         testID="forms-scroll"
         top={0}
@@ -80,28 +88,26 @@ export function SignUpPage(props: SignUpPageProps): JSX.Element {
           offset = event.offset.y;
         }}
       >
-        <View class="gap-4 p-4">
+        <PageBody>
           <AccountSection {...ctx} />
           <ProfileSection {...ctx} />
           <PreferencesSection {...ctx} />
           <VerifySection {...ctx} verdict={verdict} refused={() => outcome.refused()} />
           <ConsentSection {...ctx} />
-          <Button testID="signup-submit" onPress={() => void submit()}>
+          <Button testID="signup-submit" class={hugOnDesktop()} onPress={() => void submit()}>
             {submitting() ? t("forms.sign_up.creating") : t("forms.sign_up.create")}
           </Button>
           {submitting() ? <Muted testID="signup-status">{t("forms.sign_up.contacting")}</Muted> : null}
           {outcome.created() === null ? null : <Notice message={t("forms.sign_up.created", { email: outcome.created() ?? "" })} />}
-          <Button variant="ghost" testID="signup-open-settings" onPress={props.onOpenSettings}>
+          <Button variant="outline" testID="signup-open-settings" class={hugOnDesktop()} onPress={props.onOpenSettings}>
             {t("forms.sign_up.open_settings")}
           </Button>
-        </View>
+        </PageBody>
       </PageScroll>
     </NavPage>
   );
 }
 
-
-/** Scrolls the first row with an error into view, as the form's focus does not. */
 async function revealFirstError(ctx: SignUpContext, scroll: ScrollRef | null, offset: number): Promise<void> {
   if (scroll === null) return;
   const order = [["email", "email"], ["password", "password"], ["confirm", "confirmPassword"], ["username", "username"], ["phone", "phone"], ["referral", "referral"]] as const;

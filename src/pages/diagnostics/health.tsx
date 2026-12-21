@@ -25,9 +25,8 @@ export function ActionsCard() {
     <Card testID="diagnostics-actions">
       <Section title={t("diagnostics.actions.title")} />
       <Actions>
-        <Action name="Copy all diagnostics" label={t("diagnostics.actions.copy_all")} onPress={copy} />
+        <Action label={t("diagnostics.actions.copy_all")} onPress={copy} />
         <Action
-          name="Reset first-run"
           label={t("diagnostics.actions.reset_first_run")}
           onPress={() => {
             config.resetFirstRun();
@@ -35,7 +34,6 @@ export function ActionsCard() {
           }}
         />
         <Action
-          name="Trigger test panic"
           label={t("diagnostics.actions.panic")}
           onPress={() => {
             void crash.triggerTestPanic();
@@ -43,7 +41,6 @@ export function ActionsCard() {
           }}
         />
         <Action
-          name="Dismiss latest error"
           label={t("diagnostics.actions.dismiss_error")}
           onPress={() => {
             const newest = errors.errors().at(-1);
@@ -52,7 +49,6 @@ export function ActionsCard() {
         />
         <If when={platform.desktop}>
           <Action
-            name="Open logs folder"
             label={t("diagnostics.actions.open_logs")}
             onPress={() => {
               const dir = logsDir();
@@ -61,7 +57,9 @@ export function ActionsCard() {
           />
         </If>
       </Actions>
-      <Muted value={note() ?? ""} />
+      <If when={note() !== null}>
+        <Muted value={note() ?? ""} />
+      </If>
     </Card>
   );
 }
@@ -128,7 +126,7 @@ export function ConnectivityCard() {
       <Row label={t("diagnostics.connectivity.network")} value={networkLine()} />
       <Row label={t("diagnostics.connectivity.probe")} value={probeLabel(net().probe)} />
       <Actions>
-        <Action name="Check connectivity" label={t("diagnostics.connectivity.check")} onPress={() => connectivity.check()} />
+        <Action label={t("diagnostics.connectivity.check")} onPress={() => connectivity.check()} />
       </Actions>
     </Card>
   );
@@ -158,7 +156,7 @@ export function PlatformCard() {
       <Row label={t("diagnostics.platform.undo")} value={undoText()} />
       <Row label={t("diagnostics.platform.undo_labels")} value={undoLabels()} />
       <Actions>
-        <Action name="Check secure storage" label={t("diagnostics.platform.check_secure")} onPress={checkSecure} />
+        <Action label={t("diagnostics.platform.check_secure")} onPress={checkSecure} />
       </Actions>
     </Card>
   );

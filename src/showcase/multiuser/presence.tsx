@@ -1,6 +1,6 @@
 import { ChoiceButton } from "../../ui/Button";
 import { Card } from "../../ui/Layout";
-import { Muted } from "../../ui/Text";
+import { Muted, SectionTitle } from "../../ui/Text";
 import { computed, Text, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
@@ -31,9 +31,9 @@ function PeerChip(props: { state: Multiuser; peer: number }): JSX.Element {
     return session.follow === props.peer;
   });
   return (
-    <View class="flex-row items-center gap-2">
+    <View class="flex-row items-center gap-3 flex-1 min-w-[240px]">
       <Avatar peer={props.peer} />
-      <View class="flex-col">
+      <View class="flex-col flex-1">
         <Text class="text-sm">{name}</Text>
         <Muted>{`${name} · ${status()}`}</Muted>
       </View>
@@ -64,7 +64,8 @@ export function Presence(props: { state: Multiuser }): JSX.Element {
   });
   return (
     <Card testID="mu-presence">
-      <View class="flex-row flex-wrap gap-4">
+      <SectionTitle>{t("multiuser.presence.title")}</SectionTitle>
+      <View class="flex-row flex-wrap gap-x-6 gap-y-3">
         {NAMES.map((_, peer) => (
           <PeerChip state={props.state} peer={peer} />
         ))}

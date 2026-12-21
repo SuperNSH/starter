@@ -3,6 +3,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { Card, Section } from "../../../ui/Layout";
+import { Chevron } from "../../../ui/Nav";
 import { SwitchRow } from "../../../ui/Controls";
 import { Body, Label, Muted, SectionTitle, Title } from "../../../ui/Text";
 
@@ -15,12 +16,12 @@ const CRUMBS = [
 
 function Breadcrumb(props: { depth: () => number; setDepth: (at: number) => void }): JSX.Element {
   return (
-    <View class="flex-row flex-wrap items-center gap-1" accessibilityLabel="Breadcrumb" testID="layout-breadcrumb">
+    <View class="flex-row flex-wrap items-center gap-1" style={{ marginLeft: -4 }} accessibilityLabel="Breadcrumb" testID="layout-breadcrumb">
       {CRUMBS.map((crumb, at) => (
         <If when={at <= props.depth()}>
           <View class="flex-row items-center gap-1">
-            {at > 0 ? <Muted>/</Muted> : null}
-            <Button variant="ghost" size="small" name={crumb.name} onPress={() => props.setDepth(at)}>
+            {at > 0 ? <Chevron /> : null}
+            <Button variant="ghost" size="small" name={crumb.name} style={{ paddingHorizontal: 4 }} onPress={() => props.setDepth(at)}>
               {t(crumb.key)}
             </Button>
           </View>
@@ -87,7 +88,7 @@ export function LayoutSection(): JSX.Element {
           <StatCard title={t("gallery.layout.revenue")} value="$48.2k" />
           <StatCard title={t("gallery.layout.users")} value="2,340" />
           <StatCard title={t("gallery.layout.churn")} value="1.8 %" />
-          <StatCard title="NPS" value="62" />
+          <StatCard title={t("gallery.layout.nps")} value="62" />
         </View>
         <View class="flex-row flex-wrap gap-4">
           <Card class="min-w-[220px] flex-1">

@@ -30,7 +30,7 @@ export function ThemeSection(): JSX.Element {
   return (
     <Section title={sectionTitle("Theme")}>
       <View class="flex-col gap-4">
-        <Button variant="outline" size="small" name="Toggle appearance" onPress={() => toggle()}>
+        <Button variant="outline" size="small" class="self-start" name="Toggle appearance" onPress={() => toggle()}>
           {t("gallery.theme.toggle")}
         </Button>
         <Muted>{dark() ? t("gallery.theme.dark_values") : t("gallery.theme.light_values")}</Muted>
@@ -39,8 +39,8 @@ export function ThemeSection(): JSX.Element {
             <Body>{t(GROUP_KEYS[group.title as keyof typeof GROUP_KEYS])}</Body>
             {group.tokens.map((name) => (
               <View class="flex-row items-center gap-3">
-                <View class="size-8 rounded-md border border-border" style={{ backgroundColor: String(token(name)) }} />
-                <View class="flex-1">
+                <View class="size-8 rounded-md border border-input" style={{ backgroundColor: String(token(name)) }} />
+                <View class="flex-1 items-start">
                   <Code>{name}</Code>
                 </View>
               </View>

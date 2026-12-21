@@ -64,7 +64,7 @@ export function Composites(props: { calm: Signal<boolean> }) {
   return (
     <MotionSection title={t("motion.composite.title")} subtitle={t("motion.composite.subtitle")}>
       <View class="flex-col gap-3">
-        <View class="flex-row items-end" style={{ gap: 14, height: 64 }}>
+        <View class="flex-row items-start overflow-hidden" style={{ gap: 14, height: TRAVEL + 20 }}>
           {ys.map((y, i) => (
             <View
               class="rounded-full"

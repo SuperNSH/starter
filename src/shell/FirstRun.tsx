@@ -1,4 +1,4 @@
-import { Scroll, Storage, Text, View, appInfo, signal, token, type JSX } from "nsh";
+import { Scroll, Storage, Text, View, appInfo, signal, token, type JSX, platform } from "nsh";
 import { NavPage } from "nsh/base";
 import { t } from "nsh/i18n";
 import { newId } from "../services/id";
@@ -8,6 +8,7 @@ import * as errors from "../store/errors";
 import * as eventBus from "../store/eventBus";
 import { Button } from "../ui/Button";
 import { TextField } from "../ui/Field";
+import { hugOnDesktop } from "../ui/Style";
 
 const HEADER_HEIGHT = 52;
 const GAP = 24;
@@ -25,9 +26,9 @@ function FirstRunHeader(props: { title: string }): JSX.Element {
   return (
     <View
       class="flex-row items-center"
-      style={{ height: HEADER_HEIGHT, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: token("border"), backgroundColor: token("background") }}
+      style={{ height: HEADER_HEIGHT, paddingHorizontal: 16, backgroundColor: token("background") }}
     >
-      <Text role="header" class="text-base font-semibold" style={{ color: token("foreground") }}>
+      <Text role="header" class={platform.desktop ? "text-[13px] font-semibold" : "text-[17px] font-semibold"} style={{ color: token("foreground") }}>
         {props.title}
       </Text>
     </View>
@@ -72,7 +73,7 @@ export function FirstRunPage(props: { onComplete: () => void }): JSX.Element {
               autoCapitalize="words"
             />
           </View>
-          <Button onPress={() => void getStarted()}>{t("shell.first_run.start")}</Button>
+          <Button class={hugOnDesktop()} onPress={() => void getStarted()}>{t("shell.first_run.start")}</Button>
         </View>
       </Scroll>
     </NavPage>

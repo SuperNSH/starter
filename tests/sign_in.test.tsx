@@ -186,8 +186,10 @@ test("settings_shows_the_provider_expiry_and_token_store_and_signs_out", async (
   await opened.waitFor("id:settings-account");
   await opened.waitFor("text:ada");
   expect(opened.shows("Provider: Email and password")).toBe(true);
-  expect(opened.shows("Access token ends: 00:15:00 UTC")).toBe(true);
-  expect(opened.shows("Tokens kept in: memory (tests)")).toBe(true);
+  expect(opened.shows("id:settings-account-expiry >> text:Access token ends")).toBe(true);
+  expect(opened.shows("id:settings-account-expiry >> text:00:15:00 UTC")).toBe(true);
+  expect(opened.shows("id:settings-account-store >> text:Tokens kept in")).toBe(true);
+  expect(opened.shows("id:settings-account-store >> text:memory (tests)")).toBe(true);
   await opened.press("role:button[Sign out]");
   await opened.waitFor("text:You are not signed in.");
 });

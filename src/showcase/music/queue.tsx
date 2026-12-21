@@ -1,11 +1,10 @@
-import { Canvas, Text, View, token } from "nsh";
+import { Text, View, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { appLocale, text } from "../../store/locale";
 import { Button } from "../../ui/Button";
 import { Label } from "../../ui/Text";
-import { paintCover } from "./covers";
-import { CLOSE, EmptyLine, GlyphButton, Panel, Status, contextLabel } from "./parts";
+import { CLOSE, Cover, EmptyLine, GlyphButton, Panel, Status, contextLabel } from "./parts";
 import { albumOf, artistOf, titleOf, type TrackId } from "./model";
 import type { Queued } from "./player";
 import type { MusicState } from "./state";
@@ -76,7 +75,7 @@ function QueuedRow(props: { music: MusicState; item: Queued }): JSX.Element {
 function TrackLine(props: { track: TrackId }): JSX.Element {
   return (
     <View class="flex-row items-center gap-2 px-2 py-1">
-      <Canvas style={{ width: 28, height: 28, borderRadius: 4 }} draw={(cx, size) => paintCover(cx, size.width, albumOf(props.track))} />
+      <Cover album={albumOf(props.track)} size={() => 28} />
       <Text class="flex-1 text-sm" style={{ numberOfLines: 1, color: token("foreground") }}>
         {titleOf(props.track)}
       </Text>

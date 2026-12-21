@@ -59,7 +59,7 @@ function columns(
   const mid = h / 2;
   const scale = mid * 0.92;
   const span = to - from;
-  const cols = clip.columns(from, to, n);
+  const cols = clip.columns(from * clip.rate, to * clip.rate, n);
   for (let i = 0; i < cols.length; i++) {
     const col = cols[i];
     if (col.count === 0) continue;
@@ -139,7 +139,9 @@ export function paintOverview(
   }
   const va = xOfSeconds(t.viewStart);
   const vb = xOfSeconds(t.viewStart + visible(t));
-  cx.strokeStyle = withAlpha(c.foreground, 0.6);
+  cx.fillStyle = withAlpha(c.primary, 0.08);
+  cx.fillRect(va, 0, Math.max(vb - va, 1), h);
+  cx.strokeStyle = withAlpha(c.primary, 0.7);
   cx.lineWidth = 1.5;
   cx.strokeRect(va + 0.75, 0.75, Math.max(vb - va - 1.5, 1), h - 1.5);
   cx.fillStyle = c.foreground;

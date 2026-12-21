@@ -50,21 +50,23 @@ export function TokensSection(): JSX.Element {
           )}
         </View>
         <Muted>{t("gallery.tokens.references", { n: countTokens(draft()) })}</Muted>
-        <Button variant="outline" size="small" name="Insert command" onPress={() => draft.update((d) => d + "/commit-pr ")}>
-          {t("gallery.tokens.insert")}
-        </Button>
-        <Button
-          variant="primary"
-          size="small"
-          name="Send message"
-          disabled={draft().trim() === ""}
-          onPress={() => {
-            sent.set(draft());
-            draft.set("");
-          }}
-        >
-          {t("gallery.tokens.send")}
-        </Button>
+        <View class="flex-row flex-wrap gap-2">
+          <Button variant="outline" size="small" name="Insert command" onPress={() => draft.update((d) => d + "/commit-pr ")}>
+            {t("gallery.tokens.insert")}
+          </Button>
+          <Button
+            variant="primary"
+            size="small"
+            name="Send message"
+            disabled={draft().trim() === ""}
+            onPress={() => {
+              sent.set(draft());
+              draft.set("");
+            }}
+          >
+            {t("gallery.tokens.send")}
+          </Button>
+        </View>
         <Muted>{sent() === null ? t("gallery.tokens.nothing_sent") : t("gallery.tokens.sent", { n: countTokens(sent()!), text: sent()! })}</Muted>
       </View>
     </Section>

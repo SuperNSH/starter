@@ -4,6 +4,7 @@ import { withAlpha } from "../Tokens";
 
 const VISIBLE = 5;
 const LEAD = 2;
+const SETTLE_MS = 500;
 
 export function wheelRow(): number {
   return platform.desktop ? 32 : 40;
@@ -14,7 +15,8 @@ function clampIndex(index: number, count: number): number {
 }
 
 export interface WheelColumnProps {
-  count: number;
+  count?: number;
+  labels?: readonly string[];
   value: number;
   onPick: (index: number) => void;
   name: (text: string) => string;
@@ -23,6 +25,9 @@ export interface WheelColumnProps {
 
 export function WheelColumn(props: WheelColumnProps): JSX.Element {
   let scroller: ScrollRef | undefined;
+  const mounted = Date.now();
+  const count = () => props.labels?.length ?? props.count ?? 0;
+  const label = (index: number) => props.labels?.[index] ?? String(index).padStart(2, "0");
   const pick = (index: number) => {
     if (index !== props.value) props.onPick(index);
     scroller?.scrollTo({ y: index * wheelRow(), animated: true });
@@ -37,14 +42,19 @@ export function WheelColumn(props: WheelColumnProps): JSX.Element {
       decelerationRate="fast"
       scrollbar={false}
       onScrollEnd={(e) => {
-        const index = clampIndex(Math.round(e.offset.y / wheelRow()), props.count);
+        // why: AppKit reports a scroll end while the popover first lays out, measured at 64 pt whatever the value (09:30 opened as 02:30).
+        if (Date.now() - mounted < SETTLE_MS) {
+          scroller?.scrollTo({ y: props.value * wheelRow(), animated: false });
+          return;
+        }
+        const index = clampIndex(Math.round(e.offset.y / wheelRow()), count());
         if (index !== props.value) props.onPick(index);
       }}
     >
       <View style={{ height: wheelRow() * LEAD }} />
-      <Each of={Array.from({ length: props.count }, (_, index) => index)} key="index">
+      <Each of={Array.from({ length: count() }, (_, index) => index)} key="index">
         {(index) => {
-          const text = () => String(index()).padStart(2, "0");
+          const text = () => label(index());
           const on = () => index() === props.value;
           return (
             <View
@@ -69,6 +79,10 @@ export function WheelColumn(props: WheelColumnProps): JSX.Element {
   );
 }
 
+export function WheelColon(): JSX.Element {
+  return <Text style={{ fontSize: platform.desktop ? 17 : 22, fontWeight: 600, color: token("foreground") }}>:</Text>;
+}
+
 export interface WheelPairProps {
   children?: JSX.Element;
 }
@@ -88,7 +102,6 @@ export function WheelPair(props: WheelPairProps): JSX.Element {
           pointerEvents: "none",
         }}
       />
-      <Text style={{ position: "absolute", fontSize: platform.desktop ? 17 : 22, fontWeight: 600, color: token("foreground") }}>:</Text>
       {props.children}
     </View>
   );

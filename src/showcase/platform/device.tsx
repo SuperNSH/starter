@@ -2,8 +2,8 @@ import { fontScale, lifecycle, locale, pixelRatio, platform, reduceMotion, safeA
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { dark } from "../../store/appearance";
-import { PageBody, PageScroll, pageTop } from "../../ui/Layout";
-import { Muted, PageHeading } from "../../ui/Text";
+import { PageBody, PageScroll } from "../../ui/Layout";
+import { Muted } from "../../ui/Text";
 import { Hint, InfoRow, Panel } from "./widgets";
 
 const yesNo = (value: boolean) => t(value ? "platform.value.yes" : "platform.value.no");
@@ -57,9 +57,8 @@ function LimitsCard(): JSX.Element {
 
 export function PlatformDevicePage(): JSX.Element {
   return (
-    <PageScroll top={pageTop()} testID="device-page-scroll">
+    <PageScroll top={0} testID="device-page-scroll">
       <PageBody>
-        <PageHeading>{t("platform.device.page_title")}</PageHeading>
         <DeviceCard />
         <SafeAreaRows />
         <LimitsCard />

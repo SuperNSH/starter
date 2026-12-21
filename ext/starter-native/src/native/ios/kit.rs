@@ -15,7 +15,7 @@ use objc2_core_foundation::{CGRect, CGSize};
 use objc2_ui_kit::{NSDirectionalEdgeInsets, UIView};
 
 use super::objc::{
-    PRIMARY_ACTION, class, color, label_title, ns_string, painted_symbol, rust_string,
+    PRIMARY_ACTION, class, color, hour_locale, label_title, ns_string, painted_symbol, rust_string,
 };
 use crate::native::props::{Kind, Props};
 
@@ -303,7 +303,13 @@ impl Control {
                 }
                 Kind::Date => {
                     let style: isize = if props.style == "calendar" { 3 } else { 2 };
+                    let mode: isize = if props.style == "time" { 0 } else { 1 };
+                    let _: () = msg_send![view, setDatePickerMode: mode];
                     let _: () = msg_send![view, setPreferredDatePickerStyle: style];
+                    let _: () = msg_send![view, setContentHorizontalAlignment: ALIGN_LEADING];
+                    if !props.hour_cycle.is_empty() {
+                        let _: () = msg_send![view, setLocale: &*hour_locale(&props.hour_cycle)];
+                    }
                     if props.has_date {
                         let date: Retained<AnyObject> = msg_send![
                             class(c"NSDate"),

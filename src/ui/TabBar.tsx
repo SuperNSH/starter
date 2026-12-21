@@ -1,8 +1,8 @@
-import { Image, safeArea, split, Text, token, View } from "nsh";
+import { Image, platform, safeArea, split, Text, token, View } from "nsh";
 import { TabBar as SystemTabBar } from "nsh/mobile";
 import type { TabBarItem } from "nsh/mobile";
-import type { ImageStyle, JSX, Signal, ViewProps } from "nsh";
-import { nativeGlass, useGlass } from "./Glass";
+import type { ImageStyle, JSX, Signal, ViewProps, ViewStyle } from "nsh";
+import { frost, nativeGlass, useGlass } from "./Glass";
 import { svgUri } from "./Icons";
 import { classes } from "./Style";
 import { withAlpha } from "./Tokens";
@@ -44,33 +44,32 @@ export interface ThemedTabBarProps extends ViewProps {
 
 const THEMED_OWN = ["tabs", "selected", "onChange", "children"] as const;
 
+function barSurface(real: boolean): ViewStyle {
+  if (real) {
+    return {
+      borderWidth: 0,
+      backgroundColor: withAlpha(token("background"), 0.42),
+      glassEffect: "clear interactive",
+      glassTintColor: withAlpha(token("background"), 0.48),
+      backdropFilter: "blur(12px) saturate(1.4)",
+    };
+  }
+  return { ...frost(token("background")), borderWidth: 1, borderColor: token("border"), glassEffect: "none", glassTintColor: undefined };
+}
+
+function barGap(): number {
+  const bottom = safeArea().bottom;
+  return platform.os === "ios" ? Math.max(bottom - 12, 8) : bottom + 8;
+}
+
 export function ThemedTabBar(props: ThemedTabBarProps): JSX.Element {
   const [own, rest] = split(props, THEMED_OWN);
   const glass = useGlass();
-  const frosted = () => glass() && nativeGlass();
   return (
     <View
       {...rest}
-      class={classes(frosted() ? "mx-5 flex-row px-1.5 py-1" : "w-full flex-row pt-1.5", rest.class)}
-      style={[
-        frosted()
-          ? {
-              marginBottom: safeArea().bottom + 8,
-              borderRadius: 999,
-              borderWidth: 0,
-              backgroundColor: withAlpha(token("background"), 0.42),
-              glassEffect: "clear interactive",
-              glassTintColor: withAlpha(token("background"), 0.48),
-              backdropFilter: "blur(12px) saturate(1.4)",
-            }
-          : {
-              paddingBottom: safeArea().bottom + 6,
-              borderTopWidth: 1,
-              borderTopColor: withAlpha(token("border"), 0.6),
-              backgroundColor: withAlpha(token("background"), 0.95),
-            },
-        rest.style,
-      ]}
+      class={classes("mx-5 flex-row rounded-full px-1.5 py-1", rest.class)}
+      style={[{ marginBottom: barGap() }, barSurface(glass() && nativeGlass()), rest.style]}
     >
       <Each of={own.tabs} key="index">
         {(tab, index) => {
@@ -80,50 +79,18 @@ export function ThemedTabBar(props: ThemedTabBarProps): JSX.Element {
             <View
               testID={tab().testId}
               accessible
+              role="tab"
+              accessibilityState={{ selected: active() }}
               accessibilityLabel={tab().label}
               class="flex-1 items-center justify-center rounded-full"
-              style={{
-                paddingVertical: frosted() ? 5 : 2,
-                gap: frosted() ? 2 : 4,
-                backgroundColor: frosted() && active() ? withAlpha(token("foreground"), 0.14) : "transparent",
-              }}
+              style={{ paddingVertical: 5, gap: 2, backgroundColor: active() ? withAlpha(token("primary"), 0.16) : "transparent" }}
               onPress={() => {
                 own.selected.set(at);
                 own.onChange?.(at);
               }}
             >
-              <View
-                class={frosted() ? "items-center justify-center" : "h-[30px] w-14 items-center justify-center rounded-full"}
-                style={frosted() ? undefined : { backgroundColor: withAlpha(token("primary"), active() ? 0.14 : 0) }}
-              >
-                <Image
-                  src={svgUri(tab().svg)}
-                  style={{
-                    width: frosted() ? 24 : 22,
-                    height: frosted() ? 24 : 22,
-                    tintColor: active()
-                      ? token("primary")
-                      : frosted()
-                        ? token("foreground")
-                        : token("muted-foreground"),
-                  } as ImageStyle}
-                />
-              </View>
-              <Text
-                class={frosted() ? undefined : "font-medium"}
-                style={{
-                  fontFamily: frosted() ? token("font-sans") : undefined,
-                  fontWeight: frosted() ? 400 : undefined,
-                  fontSize: frosted() ? 10 : 12,
-                  lineHeight: frosted() ? 12 : 16,
-                  numberOfLines: 1,
-                  color: active()
-                    ? token("primary")
-                    : frosted()
-                      ? token("foreground")
-                      : token("muted-foreground"),
-                }}
-              >
+              <Image src={svgUri(tab().svg)} style={{ width: 24, height: 24, tintColor: active() ? token("primary") : token("foreground") } as ImageStyle} />
+              <Text style={{ fontFamily: token("font-sans"), fontWeight: active() ? 600 : 400, fontSize: 10, lineHeight: 12, numberOfLines: 1, color: token("foreground") }}>
                 {tab().label}
               </Text>
             </View>

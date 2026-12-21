@@ -5,7 +5,7 @@ import { Label, Muted } from "../../../ui/Text";
 import { Section } from "../../../ui/Layout";
 import { info, success, warning, withAlpha } from "../../../ui/Tokens";
 import { token } from "nsh";
-import { Code } from "../../../ui/Text";
+import { Keycap } from "../../../ui/Keycap";
 
 const NAMED: Record<string, [string, string]> = {
   cmd: ["⌘", "Ctrl"],
@@ -48,14 +48,7 @@ const KEYS = ["cmd-shift-p", "cmd-ctrl-t", "cmd--", "cmd-+", "escape", "backspac
 
 function Kbd(props: { keys: string; outlined: boolean }): JSX.Element {
   const apple = platform.os === "macos" || platform.os === "ios";
-  return (
-    <View
-      class="self-start rounded-sm border border-border px-1.5 py-0.5"
-      style={props.outlined ? undefined : { backgroundColor: token("muted") }}
-    >
-      <Code>{kbdLabel(props.keys, apple)}</Code>
-    </View>
-  );
+  return <Keycap label={kbdLabel(props.keys, apple)} muted={props.outlined} />;
 }
 
 function TagRow(props: { title: string; outline: boolean; corner: "default" | "rounded" | "square" }): JSX.Element {
@@ -84,17 +77,21 @@ export function KeysTagsSection(): JSX.Element {
   return (
     <Section title={t("gallery.keys_tags.title")}>
       <View class="flex-col gap-4">
-        <Label>{t("gallery.keys_tags.kbd")}</Label>
-        <View class="flex-row flex-wrap gap-2" testID="kbd-default">
-          {KEYS.map((keys) => (
-            <Kbd keys={keys} outlined={false} />
-          ))}
+        <View class="gap-1.5">
+          <Label>{t("gallery.keys_tags.kbd")}</Label>
+          <View class="flex-row flex-wrap gap-2" testID="kbd-default">
+            {KEYS.map((keys) => (
+              <Kbd keys={keys} outlined={false} />
+            ))}
+          </View>
         </View>
-        <Muted>{t("gallery.keys_tags.outlined_note")}</Muted>
-        <View class="flex-row flex-wrap gap-2" testID="kbd-outlined">
-          {["cmd-shift-p", "cmd-ctrl-t", "enter"].map((keys) => (
-            <Kbd keys={keys} outlined />
-          ))}
+        <View class="gap-1.5">
+          <Muted>{t("gallery.keys_tags.outlined_note")}</Muted>
+          <View class="flex-row flex-wrap gap-2" testID="kbd-outlined">
+            {["cmd-shift-p", "cmd-ctrl-t", "enter"].map((keys) => (
+              <Kbd keys={keys} outlined />
+            ))}
+          </View>
         </View>
         <TagRow title={t("gallery.keys_tags.tags")} outline={false} corner="default" />
         <TagRow title={t("gallery.keys_tags.outline")} outline corner="default" />

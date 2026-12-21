@@ -1,11 +1,12 @@
 import { expect, open, test, type App, type OpenOptions } from "nsh/test";
+import { pressClear } from "./clear";
 
 const CONFIG = "app.config";
 const THEMES = "app.themes.v1";
 
 async function choose(app: App, select: string, title: string): Promise<void> {
-  const items = (app.nativeProps(select)!.props as { items: string[] }).items;
-  await app.nativeEvent(select, "change", { index: items.indexOf(title) });
+  await app.press(select);
+  await app.press(`role:option[${title}]`);
 }
 
 function app(options: OpenOptions = {}): Promise<App> {
@@ -45,7 +46,7 @@ test("the_color_scheme_is_chosen_saved_and_restored", async () => {
 
   const second = await reopenSettings(storage);
   await second.waitFor("text:The app is dark.");
-  await second.press("id:settings-scheme-auto");
+  await pressClear(second, "id:settings-scroll", "id:settings-scheme-auto");
   await second.waitUntil(() => stored(second).includes('"color_scheme":"auto"'), { timeout: 5000 });
 });
 

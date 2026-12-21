@@ -6,6 +6,7 @@ import { Button } from "../../ui/Button";
 import { GlassBar, GlassButton } from "../../ui/GlassButton";
 import { BOLD, ITALIC, LINK, SHARE, UNDERLINE } from "../../ui/Icons";
 import { CheckboxRow, RadioGroupControl, SwitchRow } from "../../ui/Controls";
+import { rippleRoom } from "../../ui/RippleRoom";
 import { SelectField, choice } from "../../ui/Select";
 import { Segmented } from "../../ui/Segmented";
 import { TabBar } from "../../ui/Tabs";
@@ -84,18 +85,20 @@ export function GlassCompare(): JSX.Element {
 export function ButtonCompare(): JSX.Element {
   const last = signal(t("native_vs_app.none"));
   const press = (name: string) => () => last.set(name);
+  const phone = platform.os === "ios" || platform.os === "android";
+  const size = phone ? "small" : "medium";
   const app = (
     <View class="flex-row flex-wrap gap-2">
-      <Button variant="primary" size="medium" onPress={press(t("native_vs_app.continue"))}>
+      <Button variant="primary" size={size} onPress={press(t("native_vs_app.continue"))}>
         {t("native_vs_app.continue")}
       </Button>
-      <Button variant="secondary" size="medium" onPress={press(t("native_vs_app.send"))}>
+      <Button variant="secondary" size={size} onPress={press(t("native_vs_app.send"))}>
         {t("native_vs_app.send")}
       </Button>
-      <Button variant="outline" size="medium" onPress={press(t("native_vs_app.later"))}>
+      <Button variant="outline" size={size} onPress={press(t("native_vs_app.later"))}>
         {t("native_vs_app.later")}
       </Button>
-      <Button variant="ghost" size="medium" onPress={press(t("native_vs_app.details"))}>
+      <Button variant="ghost" size={size} onPress={press(t("native_vs_app.details"))}>
         {t("native_vs_app.details")}
       </Button>
     </View>
@@ -132,7 +135,7 @@ export function SwitchCompare(): JSX.Element {
       android
       advice={t("native_vs_app.switch.advice")}
       app={<SwitchRow label={t("native_vs_app.wifi")} checked={on} native={false} testID="switch-app-wifi" />}
-      native={() => <NativeSwitch tint={token("primary")} on={on()} accessibilityLabel={t("native_vs_app.wifi")} role="switch" accessibilityState={{ checked: on() }} testID="native-switch-wifi" onChange={(e) => on.set(e.on)} />}
+      native={() => <NativeSwitch style={rippleRoom("switch")} tint={token("primary")} on={on()} accessibilityLabel={t("native_vs_app.wifi")} role="switch" accessibilityState={{ checked: on() }} testID="native-switch-wifi" onChange={(e) => on.set(e.on)} />}
       readout={() => t("native_vs_app.readout.on", { value: String(on()) })}
     />
   );
@@ -146,9 +149,9 @@ export function CheckboxCompare(): JSX.Element {
       id="checkbox"
       title={t("native_vs_app.checkbox.title")}
       advice={t("native_vs_app.checkbox.advice")}
-      app={<CheckboxRow native={false} label={t("native_vs_app.show_hidden")} checked={on} />}
+      app={<CheckboxRow label={t("native_vs_app.show_hidden")} checked={on} />}
       android
-      native={() => <NativeCheckbox tint={token("primary")} title={t("native_vs_app.show_hidden")} on={on()} onChange={(e) => on.set(e.on)} />}
+      native={() => <NativeCheckbox style={rippleRoom("checkbox")} tint={token("primary")} title={t("native_vs_app.show_hidden")} on={on()} onChange={(e) => on.set(e.on)} />}
       readout={() => t("native_vs_app.readout.checked", { value: String(on()) })}
     />
   );
@@ -159,11 +162,13 @@ export function RadioCompare(): JSX.Element {
   const size = signal(sizes[1]);
   return (
     <Compare
+      starter="radio"
+      id="radio"
       title={t("native_vs_app.radio_group.title")}
       advice={t("native_vs_app.radio_group.advice")}
-      app={<RadioGroupControl options={sizes} value={size} />}
+      app={<RadioGroupControl native={false} options={sizes} value={size} />}
       systemHere={Native.onMacOs() || platform.os === "android"}
-      native={() => <NativeRadioGroup tint={token("primary")} items={sizes} selected={sizes.indexOf(size())} onChange={(e) => size.set(sizes[e.index])} />}
+      native={() => <NativeRadioGroup style={rippleRoom("radio")} tint={token("primary")} items={sizes} selected={sizes.indexOf(size())} onChange={(e) => size.set(sizes[e.index])} />}
       readout={() => t("native_vs_app.readout.size", { value: size() })}
     />
   );
@@ -223,7 +228,6 @@ export function PopupCompare(): JSX.Element {
       advice={t("native_vs_app.pop_up_select.advice")}
       app={
         <SelectField
-          native={false}
           name={t("native_vs_app.plan.label")}
           items={plans.map((p) => choice(p, p))}
           value={plan}

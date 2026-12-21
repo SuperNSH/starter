@@ -1,7 +1,7 @@
-import { View } from "nsh";
+import { Text, token, View } from "nsh";
 import { t } from "nsh/i18n";
 import { ChoiceButton } from "../../ui/Button";
-import { GroupCard, GroupRow, GroupSection } from "../../ui/GroupCard";
+import { GroupCard, GroupSection } from "../../ui/GroupCard";
 import * as telemetry from "../../store/telemetry";
 import type { TelemetryMode } from "../../services/telemetry";
 
@@ -15,17 +15,6 @@ function label(mode: TelemetryMode): string {
       return t("settings.telemetry.local");
     case "remote":
       return t("settings.telemetry.remote");
-  }
-}
-
-function name(mode: TelemetryMode): string {
-  switch (mode) {
-    case "off":
-      return "Telemetry off";
-    case "local":
-      return "Telemetry local";
-    case "remote":
-      return "Telemetry remote";
   }
 }
 
@@ -44,19 +33,18 @@ export function TelemetryCard() {
   return (
     <GroupSection title={t("settings.telemetry.title")} footnote={note(telemetry.mode())}>
       <GroupCard>
-        <GroupRow
-          first
-          label={t("settings.telemetry.label")}
-          control={
-            <View testID="settings-telemetry" class="flex-row flex-wrap gap-2">
-              {MODES.map((mode) => (
-                <ChoiceButton name={name(mode)} selected={telemetry.mode() === mode} onPress={() => telemetry.setMode(mode)}>
-                  {label(mode)}
-                </ChoiceButton>
-              ))}
-            </View>
-          }
-        />
+        <View class="w-full flex-col gap-2 py-3">
+          <Text class="text-[13px]" style={{ color: token("foreground") }}>
+            {t("settings.telemetry.label")}
+          </Text>
+          <View testID="settings-telemetry" class="flex-row flex-wrap gap-2">
+            {MODES.map((mode) => (
+              <ChoiceButton name={label(mode)} selected={telemetry.mode() === mode} onPress={() => telemetry.setMode(mode)}>
+                {label(mode)}
+              </ChoiceButton>
+            ))}
+          </View>
+        </View>
       </GroupCard>
     </GroupSection>
   );

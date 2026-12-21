@@ -97,7 +97,7 @@ function WindowSwitches(props: { f: Floating }) {
       level: t(f.onTop() ? "floating.windows.every_app" : "floating.windows.this_app"),
     });
   return (
-    <View class="flex-col gap-2" style={{ maxWidth: 480 }}>
+    <View class="flex-col gap-2">
       <SwitchRow
         label={t("floating.windows.click_through")}
         name="Click-through"
@@ -145,7 +145,7 @@ export function FloatingPage() {
     <View class="flex-1 bg-background">
       <PageScroll top={0}>
         <PageBody>
-          <PageIntro heading={t("floating.title")} summary={t("floating.intro")} />
+          <PageIntro summary={t("floating.intro")} />
           <Section title={t("floating.workspace")}>
             <View class="flex-col gap-3">
               <Muted>{t("floating.workspace_note")}</Muted>

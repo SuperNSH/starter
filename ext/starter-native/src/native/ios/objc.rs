@@ -98,3 +98,22 @@ pub(in crate::native) fn shared(
     // SAFETY: a class's documented singleton getter, taking no arguments.
     unsafe { msg_send![class, performSelector: getter] }
 }
+
+/// The user's locale with its hours counted as `cycle` (`"h12"` or `"h23"`).
+pub(super) fn hour_locale(cycle: &str) -> Retained<AnyObject> {
+    // SAFETY: NSLocale's documented `currentLocale`, `localeIdentifier` and
+    // `localeWithLocaleIdentifier:`; NSString's `UTF8String`, valid while the
+    // identifier lives.
+    unsafe {
+        let current: Retained<AnyObject> = msg_send![class(c"NSLocale"), currentLocale];
+        let id: Retained<AnyObject> = msg_send![&*current, localeIdentifier];
+        let p: *const c_char = msg_send![&*id, UTF8String];
+        let current = if p.is_null() {
+            String::new()
+        } else {
+            CStr::from_ptr(p).to_string_lossy().into_owned()
+        };
+        let next = ns_string(&crate::native::props::with_hour_cycle(&current, cycle));
+        msg_send![class(c"NSLocale"), localeWithLocaleIdentifier: &*next]
+    }
+}

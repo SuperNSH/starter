@@ -9,7 +9,7 @@ import { Button, ChoiceButton } from "../../ui/Button";
 import { SearchField, TextField } from "../../ui/Field";
 import { GroupCard, GroupRow, GroupSection } from "../../ui/GroupCard";
 import { DOWNLOAD, GEAR, GLOBE, PALETTE, SHIELD } from "../../ui/Icons";
-import { PageBody, PageScroll } from "../../ui/Layout";
+import { PageBody, PageScroll, PageTopRoom } from "../../ui/Layout";
 import { NavPill } from "../../ui/NavPill";
 import { Muted } from "../../ui/Text";
 import { withAlpha } from "../../ui/Tokens";
@@ -17,6 +17,7 @@ import { AccountCard } from "./account";
 import { AppearanceCard } from "./appearance";
 import { TelemetryCard } from "./telemetry";
 import { UpdatesCard } from "./updates";
+import { useGlass } from "../../ui/Glass";
 
 type CategoryId = "general" | "appearance" | "themes" | "language" | "privacy" | "updates";
 
@@ -49,6 +50,7 @@ function categoryById(id: CategoryId): CategoryDef {
 }
 
 function SidebarRow(props: { category: CategoryDef; selected: boolean; onPress: () => void }): JSX.Element {
+  const glass = useGlass();
   return (
     <Button
       variant="ghost"
@@ -56,16 +58,16 @@ function SidebarRow(props: { category: CategoryDef; selected: boolean; onPress: 
       selected={props.selected}
       testID={`settings-nav-${props.category.id}`}
       onPress={props.onPress}
-      class="w-full flex-row items-center gap-2 rounded-[10px]"
+      class="w-full flex-row items-center gap-2"
       style={{
-        height: 32,
+        height: 30,
         paddingHorizontal: 6,
         justifyContent: "flex-start",
-        borderWidth: 1,
-        borderColor: props.selected ? withAlpha(token("foreground"), 0.1) : "transparent",
+        borderWidth: 0,
+        borderRadius: glass() ? 15 : 6,
         backgroundColor: props.selected ? withAlpha(token("foreground"), 0.08) : "transparent",
       }}
-      hoverStyle={{ backgroundColor: withAlpha(token("foreground"), 0.06) }}
+      hoverStyle={{ backgroundColor: withAlpha(token("foreground"), 0.04) }}
       focusVisibleStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
     >
       <View class="flex-1 flex-row items-center gap-2">
@@ -85,7 +87,7 @@ function SidebarRow(props: { category: CategoryDef; selected: boolean; onPress: 
   );
 }
 
-function SettingsSidebar(props: { query: string; onQuery: (value: string) => void; active: CategoryId; onPick: (cat: CategoryDef) => void; inWindow: boolean }): JSX.Element {
+function SettingsSidebar(props: { query: string; onQuery: (value: string) => void; active: CategoryId; onPick: (cat: CategoryDef) => void; inWindow: boolean; top: number }): JSX.Element {
   const matches = () => {
     const q = props.query.trim().toLowerCase();
     if (!q) return null;
@@ -97,9 +99,9 @@ function SettingsSidebar(props: { query: string; onQuery: (value: string) => voi
       class="flex-col gap-3 px-2.5 pb-2.5"
       style={{
         width: 214,
-        paddingTop: props.inWindow && platform.os === "macos" ? 52 : 12,
+        paddingTop: props.top + (props.inWindow && platform.os === "macos" ? 52 : 12),
         borderRightWidth: 1,
-        borderColor: withAlpha(token("foreground"), 0.08),
+        borderColor: token("border"),
         backgroundColor: "transparent",
       }}
       desktop={props.inWindow ? { windowDrag: true } : undefined}
@@ -108,7 +110,7 @@ function SettingsSidebar(props: { query: string; onQuery: (value: string) => voi
         testID="settings-search"
         value={props.query}
         onChange={props.onQuery}
-        placeholder={t("settings.title")}
+        placeholder={t("settings.search.placeholder")}
       />
       <Scroll class="flex-1">
         <If
@@ -127,11 +129,22 @@ function SettingsSidebar(props: { query: string; onQuery: (value: string) => voi
           }
         >
           {(list) => (
-            <View class="flex-col gap-0.5">
-              {list().map((cat) => (
-                <SidebarRow category={cat} selected={props.active === cat.id} onPress={() => props.onPick(cat)} />
-              ))}
-            </View>
+            <If
+              when={list().length > 0}
+              else={
+                <Text testID="settings-search-empty" class="px-2.5 py-2 text-[12px]" style={{ color: token("muted-foreground") }}>
+                  {t("settings.search.empty")}
+                </Text>
+              }
+            >
+              {() => (
+                <View class="flex-col gap-0.5">
+                  {list().map((cat) => (
+                    <SidebarRow category={cat} selected={props.active === cat.id} onPress={() => props.onPick(cat)} />
+                  ))}
+                </View>
+              )}
+            </If>
           )}
         </If>
       </Scroll>
@@ -150,6 +163,11 @@ export function SettingsPage(): JSX.Element {
     if (!q) return true;
     const cat = categoryById(id);
     return `${cat.label()} ${cat.keywords}`.toLowerCase().includes(q);
+  };
+  const hasMatches = () => {
+    const q = query().trim().toLowerCase();
+    if (!q) return true;
+    return CATEGORIES.some((c) => c.id !== "themes" && `${c.label()} ${c.keywords}`.toLowerCase().includes(q));
   };
   const goTo = (id: CategoryId) => {
     if (id === active()) return;
@@ -175,6 +193,8 @@ export function SettingsPage(): JSX.Element {
     goTo(cat.id);
     if (cat.action) cat.action();
   };
+  const headerRoom = PageTopRoom();
+  const headerSpace = () => (platform.desktop && inWindow() ? 0 : headerRoom());
   return (
     <View class="flex-1 flex-row">
       <If when={platform.desktop}>
@@ -185,26 +205,35 @@ export function SettingsPage(): JSX.Element {
             active={active()}
             onPick={pick}
             inWindow={inWindow()}
+            top={headerSpace()}
           />
         )}
       </If>
       <View class="flex-1 flex-col">
-        <If when={platform.desktop}>
+        <If when={platform.desktop && inWindow()}>
           {() => (
             <View
               class="flex-row items-center gap-3 px-4"
               style={{ height: 52 }}
-              desktop={inWindow() ? { windowDrag: true } : undefined}
+              desktop={{ windowDrag: true }}
             >
               <NavPill canBack={history().length > 0} canForward={forward().length > 0} onBack={back} onForward={fwd} />
-              <Text role="header" class="flex-1 text-[15px] font-bold" style={{ color: token("foreground") }}>
+              <Text role="header" class="flex-1 text-[13px] font-semibold" style={{ color: token("foreground") }}>
                 {categoryById(active()).label()}
               </Text>
             </View>
           )}
         </If>
+        <PageTopRoom.Provider value={headerSpace}>
         <PageScroll top={0} testID="settings-scroll" class="flex-1">
-          <PageBody class="self-center w-full max-w-[600px] gap-6 px-5 pt-2 pb-8">
+          <PageBody class="self-center max-w-[600px]">
+            <If when={!hasMatches()}>
+              <View testID="settings-body-empty" class="items-center justify-center py-12">
+                <Text class="text-[13px]" style={{ color: token("muted-foreground") }}>
+                  {t("settings.search.empty")}
+                </Text>
+              </View>
+            </If>
             <If when={isVisible("general")}>
               <AccountCard />
             </If>
@@ -225,6 +254,7 @@ export function SettingsPage(): JSX.Element {
             </If>
           </PageBody>
         </PageScroll>
+        </PageTopRoom.Provider>
       </View>
     </View>
   );

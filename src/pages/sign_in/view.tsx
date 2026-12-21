@@ -11,8 +11,8 @@ export function SignInPage() {
   const state = createEmailForm();
   return (
     <PageScroll top={0} testID="sign_in-scroll">
-      <PageBody class="max-w-[480px]">
-        <PageIntro heading={t("sign_in.title")} summary={t("sign_in.summary")} />
+      <PageBody class="self-center max-w-[480px]">
+        <PageIntro summary={t("sign_in.summary")} />
         <If when={signedInAccount()}>
           {(account) => (
             <AccountCard

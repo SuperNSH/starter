@@ -3,7 +3,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Native } from "starter-native";
 import backdrop from "../../../assets/canvas/photo.png";
-import { Badge } from "../../ui/Layout";
+import { Badge, Card } from "../../ui/Layout";
 import type { BadgeTone } from "../../ui/Layout";
 import { nativeFor } from "../../ui/Mix";
 import type { MixControl } from "../../ui/Mix";
@@ -20,7 +20,7 @@ export function OverPhoto(props: { children: JSX.Element }): JSX.Element {
 
 function Column(props: { tag: string; tone: BadgeTone; chosen: boolean; testID: string; children: JSX.Element }): JSX.Element {
   return (
-    <View testID={props.testID} class="flex-1 min-w-[260px] flex-col gap-3 rounded-lg border border-border bg-card p-4">
+    <Card testID={props.testID} class="flex-1 min-w-[260px]">
       <View class="flex-row gap-2">
         <Badge tone={props.tone}>{props.tag}</Badge>
         <If when={props.chosen}>
@@ -28,7 +28,7 @@ function Column(props: { tag: string; tone: BadgeTone; chosen: boolean; testID: 
         </If>
       </View>
       {props.children}
-    </View>
+    </Card>
   );
 }
 

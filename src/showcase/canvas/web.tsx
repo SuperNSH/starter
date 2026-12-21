@@ -30,8 +30,8 @@ export function Messaging(): JSX.Element {
   let web: WebViewRef | undefined;
   const message = signal("");
   const sent = signal(0);
-  const fromPage = (): string => (message() === "" ? "—" : message());
-  const toPage = (): string => (sent() > 0 ? "hi #" + sent() : "—");
+  const fromPage = (): string => message();
+  const toPage = (): string => "hi #" + sent();
   return (
     <Demo title={t("canvas.web.title")} subtitle={t("canvas.web.subtitle")}>
       <WebView
@@ -39,12 +39,18 @@ export function Messaging(): JSX.Element {
         html={pageHtml()}
         onMessage={(e) => message.set(e.data)}
         class="overflow-hidden rounded-lg border border-border bg-muted"
-        style={{ height: 190 }}
+        style={{ height: 240 }}
       />
-      <View class="gap-1">
-        <Caption testID="from-page" text={fromPage} />
-        <Caption testID="to-page" text={toPage} />
-      </View>
+      <If when={() => message() !== "" || sent() > 0}>
+        <View class="gap-1">
+          <If when={() => message() !== ""}>
+            <Caption testID="from-page" text={fromPage} />
+          </If>
+          <If when={() => sent() > 0}>
+            <Caption testID="to-page" text={toPage} />
+          </If>
+        </View>
+      </If>
       <ToolButton
         testID="post-to-page"
         label={() => t("canvas.web.post")}

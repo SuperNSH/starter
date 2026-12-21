@@ -1,5 +1,4 @@
 _version: 1
-multiuser.title: "Multiuser canvas"
 multiuser.summary: "A shared whiteboard with live peers, cursors and conflict-free edits."
 multiuser.op_log: "Op log"
 multiuser.tool.select: "Select"
@@ -86,3 +85,4 @@ multiuser.outcome.duplicate: "duplicate ignored"
 multiuser.outcome.refused: "refused: clock out of range"
 multiuser.log.empty: "No ops yet. Draw something, or wait for a peer."
 multiuser.page_title: "Multiuser canvas"
+multiuser.presence.title: "Presence"

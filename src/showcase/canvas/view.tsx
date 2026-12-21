@@ -1,7 +1,7 @@
 import { View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { PageBody, PageScroll, pageBottom, pageTop } from "../../ui/Layout";
+import { PageBody, PageScroll } from "../../ui/Layout";
 import { PageIntro } from "../../ui/Text";
 import { Sketch } from "./sketch";
 import { FrameLoop } from "./frame_loop";
@@ -21,9 +21,9 @@ import { SharedBoard } from "./collab";
 export function CanvasPage(): JSX.Element {
   return (
     <View class="flex-1 bg-background">
-      <PageScroll top={pageTop()}>
+      <PageScroll top={0}>
         <PageBody>
-          <PageIntro heading={t("canvas.title")} summary={t("canvas.summary")} />
+          <PageIntro summary={t("canvas.summary")} />
           <Sketch />
           <FrameLoop />
           <Charts />
@@ -39,7 +39,6 @@ export function CanvasPage(): JSX.Element {
           <TextOnCanvas />
           <ImageOnCanvas />
           <SharedBoard />
-          <View style={{ height: pageBottom(0) }} />
         </PageBody>
       </PageScroll>
     </View>

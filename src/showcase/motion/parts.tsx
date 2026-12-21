@@ -1,7 +1,7 @@
 import { View } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Section } from "../../ui/Layout";
+import { Card, Section } from "../../ui/Layout";
 import { Body, Code, Muted } from "../../ui/Text";
 
 export interface Said {
@@ -27,9 +27,7 @@ export function MotionSection(props: { title: string; subtitle: string; children
         <View class="flex-col gap-1">
           <Muted>{props.subtitle}</Muted>
         </View>
-        <View class="flex-col gap-3 rounded-(--radius) border border-border bg-card" style={{ padding: 14 }}>
-          {props.children}
-        </View>
+        <Card>{props.children}</Card>
       </View>
     </Section>
   );

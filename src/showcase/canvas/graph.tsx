@@ -7,7 +7,12 @@ import { Caption, Demo, ToolButton } from "./parts";
 import type { Vec } from "./world";
 
 export const NODE = { w: 96, h: 40 };
-export const NAMES = ["Input", "Filter", "Merge", "Output"];
+export const NODE_KEYS = [
+  "canvas.graph.node.input",
+  "canvas.graph.node.filter",
+  "canvas.graph.node.merge",
+  "canvas.graph.node.output",
+] as const;
 export const EDGES: [number, number][] = [
   [0, 1],
   [1, 2],
@@ -66,7 +71,7 @@ export function drawGraph(cx: CanvasRenderingContext2D, nodes: Vec[], selected: 
     cx.textAlign = "center";
     cx.textBaseline = "middle";
     cx.fillStyle = token("foreground");
-    cx.fillText(NAMES[i] ?? "", node[0] + NODE.w / 2, node[1] + NODE.h / 2);
+    cx.fillText(t(NODE_KEYS[i] ?? NODE_KEYS[0]), node[0] + NODE.w / 2, node[1] + NODE.h / 2);
   });
   if (marquee) {
     const [[x0, y0], [x1, y1]] = marquee;

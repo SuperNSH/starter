@@ -7,7 +7,7 @@ import { PageIntro } from "../../ui/Text";
 import * as config from "../../store/config";
 import { Dashboard } from "./dashboard";
 import { Overlay } from "./overlay";
-import { measure, optedOut, progress, refs, setOptedOut, size, spot, start, startUnlessOptedOut } from "./state";
+import { measure, optedOut, progress, refs, size, spot, start, startUnlessOptedOut } from "./state";
 
 export function TutorialPage(): JSX.Element {
   const started = signal(false);
@@ -33,7 +33,7 @@ export function TutorialPage(): JSX.Element {
     >
       <PageScroll top={0} testID="tutorial-page" disabled={progress() !== null} accessibilityElementsHidden={progress() !== null} onScroll={() => measure()}>
         <PageBody>
-          <PageIntro heading={t("tutorial.title")} summary={t("tutorial.summary")} />
+          <PageIntro summary={t("tutorial.summary")} />
           <View class="flex-row">
             <Button variant="primary" name="Take the tour" onPress={start}>
               {t("tutorial.take")}

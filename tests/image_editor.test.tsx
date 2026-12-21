@@ -20,7 +20,7 @@ async function stroke(app: App, dx: number, dy: number): Promise<void> {
   await app.drag("id:editor-canvas", { x: dx, y: dy });
 }
 
-function desktop(options: Pick<OpenOptions, "modules"> = {}): Promise<App> {
+function desktop(options: Pick<OpenOptions, "modules" | "platform"> = {}): Promise<App> {
   return open("./image_editor_app.tsx", { platform: "macos", width: 1024, height: 2000, clock: {}, ...options });
 }
 
@@ -150,11 +150,18 @@ test("undo_and_redo_bring_the_adjustment_controls_with_the_document", async () =
   await app.waitFor("id:editor-status >> text:Redo · Adjust: grayscale");
 });
 
-test("a_slider_drag_sets_an_adjustment", async () => {
+test("the_mac_slider_sets_an_adjustment", async () => {
   const app = await desktop();
-  await app.waitFor("text:Brightness 0");
-  await app.nativeEvent("label:Brightness", "change", { value: 30 });
-  await until(app, () => app.texts().some((t) => t.startsWith("Brightness ") && Number(t.slice(11)) > 0));
+  await app.waitFor("id:Brightness-value >> text:0");
+  await app.nativeEvent("label:Brightness", "change", { value: 40 });
+  await app.waitFor("text:/^Showing after · brightness \\+/");
+});
+
+test("a_slider_drag_sets_an_adjustment", async () => {
+  const app = await desktop({ platform: "windows" });
+  await app.waitFor("id:Brightness-value >> text:0");
+  await app.drag("role:adjustable[Brightness]", { x: 60, y: 0 });
+  await until(app, () => app.count("id:Brightness-value >> text:0") === 0);
   await app.waitFor("text:/^Showing after · brightness \\+/");
 });
 

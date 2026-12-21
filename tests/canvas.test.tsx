@@ -1,4 +1,5 @@
 import { expect, open, test, type App } from "nsh/test";
+import { pressClear } from "./clear";
 
 async function openPage(width: number, height: number, title: string, platform: "linux" | "ios" = "linux"): Promise<App> {
   const app = await open("..", { platform, width, height, clock: {} });
@@ -76,7 +77,8 @@ test("the_shader_compiles_and_its_children_draw_over_it", async () => {
 test("posting_to_the_web_view_page_records_the_message", async () => {
   const app = await phone();
   await app.waitFor("text:Post to the page");
-  await app.press("id:post-to-page >> text:Post to the page");
+  expect(app.texts().filter((text) => text === "—")).toEqual([]);
+  await pressClear(app, "id:page-scroll", "id:post-to-page");
   await app.waitFor("text:hi #1");
 });
 
@@ -116,7 +118,7 @@ test("the_shape_editor_selects_moves_and_resizes", async () => {
   await app.drag("id:shape-edit", { x: -40, y: 0 });
   await app.waitFor("text:selected bounds: 14, 108 · 150 × 84");
   await app.drag("id:shape-edit", { x: 40, y: 0 });
-  await app.waitFor("text:selected bounds: 14, 108 · 190 × 84");
+  await app.waitFor("text:selected bounds: 14, 108 · 188 × 84");
   await app.press("id:shape-edit-reset >> text:Reset");
   await app.waitFor("text:selected bounds: none");
 });
@@ -137,7 +139,7 @@ test("the_bezier_editor_drags_a_control_point_and_reset_restores_it", async () =
   const app = await phone();
   await app.waitFor("text:c1 164, 120 · c2 250, 190");
   await app.drag("id:bezier", { x: 30, y: -20 });
-  await app.waitFor("text:c1 194, 100 · c2 250, 190");
+  await app.waitFor("text:c1 192, 100 · c2 250, 190");
   await app.press("id:bezier-reset >> text:Reset");
   await app.waitFor("text:c1 164, 120 · c2 250, 190");
 });

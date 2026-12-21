@@ -1,10 +1,12 @@
-import { signal, View } from "nsh";
+import { Image, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button, ChoiceButton } from "../../../ui/Button";
 import { TextField } from "../../../ui/Field";
-import { Card, Section } from "../../../ui/Layout";
+import { Badge, Card, Section } from "../../../ui/Layout";
+import { HEART, svgUri } from "../../../ui/Icons";
 import { Body, Muted } from "../../../ui/Text";
+import { withAlpha } from "../../../ui/Tokens";
 
 interface Message {
   id: number;
@@ -63,32 +65,35 @@ export function MessagingSection(): JSX.Element {
   return (
     <Section title={t("gallery.messaging.title")}>
       <View class="flex-col gap-4">
-        <View class="gap-1">
+        <View class="gap-2">
           {ROOMS.map((room, at) => (
-            <ChoiceButton name={room.name} selected={open() === at} onPress={pick(at)}>
-              <View class="flex-row items-center gap-3">
-                <View class="flex-1">
+            <ChoiceButton name={room.name} selected={open() === at} onPress={pick(at)} testID={`messaging-room-${at}`} style={{ paddingVertical: 8, borderRadius: token("radius") }}>
+              <View class="w-full flex-row items-center gap-3">
+                <View class="flex-1 items-start">
                   <Body>{room.name}</Body>
                   <Muted>{room.last}</Muted>
                 </View>
                 <If when={unread()[at] > 0}>
-                  <Body>{badgeText(unread()[at])}</Body>
+                  <Badge tone="primary" class="self-center">{badgeText(unread()[at])}</Badge>
                 </If>
               </View>
             </ChoiceButton>
           ))}
         </View>
         <Muted>{t("gallery.messaging.unread", { room: ROOMS[open()].name, n: total() })}</Muted>
-        <Card testID="messaging-thread" class="gap-2">
+        <Card testID="messaging-thread">
           {thread().map((m) => (
             <View class={`gap-1 ${m.mine ? "items-end" : "items-start"}`}>
-              <View class="max-w-[280px] rounded-xl px-3 py-2">
+              <View class="max-w-[280px] rounded-xl px-3 py-2" style={{ backgroundColor: m.mine ? withAlpha(token("primary"), 0.16) : token("muted") }}>
                 <Body>{m.body}</Body>
               </View>
               <View class="flex-row items-center gap-2">
                 <Muted>{m.time}</Muted>
                 <Button variant="outline" size="small" name={`Like message ${m.id}`} onPress={like(m.id)}>
-                  {`👍 ${m.likes}`}
+                  <View class="flex-row items-center gap-1">
+                    <Image src={svgUri(HEART)} style={{ width: 14, height: 14, tintColor: token("foreground") }} />
+                    <Body>{String(m.likes)}</Body>
+                  </View>
                 </Button>
               </View>
             </View>
@@ -96,7 +101,7 @@ export function MessagingSection(): JSX.Element {
           <If when={typing()}>
             <Muted>{t("gallery.messaging.typing")}</Muted>
           </If>
-          <View class="flex-row items-center gap-2">
+          <View class="flex-row gap-2">
             <View class="flex-1">
               <TextField value={draft()} onChange={(next: string) => draft.set(next)} placeholder={t("gallery.messaging.placeholder")} />
             </View>

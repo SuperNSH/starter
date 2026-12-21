@@ -1,4 +1,4 @@
-import { platform } from "nsh";
+import { platform, View } from "nsh";
 import { t } from "nsh/i18n";
 import { formatTime } from "../../services/time";
 import * as config from "../../store/config";
@@ -39,17 +39,17 @@ export function CrashCard() {
       <Row label={t("diagnostics.crash.upload_to")} value={endpoint() === "" ? t("diagnostics.crash.no_endpoint") : endpoint()} />
       <Row label={t("diagnostics.crash.upload")} value={uploadText(state().upload)} />
       {state().reports.map((report) => (
-        <Card>
+        <View class="flex-col gap-2 border-t border-border pt-3">
           <Row label={report.message} value={`${report.timestamp} · ${report.location} · ${report.phase} · v${report.app_version}`} />
           <Actions>
-            <Action name="Copy" label={t("diagnostics.crash.copy")} onPress={() => void crash.copy(report.id)} />
-            <Action name="Delete" label={t("diagnostics.crash.delete")} onPress={() => void crash.remove(report.id)} />
+            <Action label={t("diagnostics.crash.copy")} onPress={() => void crash.copy(report.id)} />
+            <Action label={t("diagnostics.crash.delete")} onPress={() => void crash.remove(report.id)} />
           </Actions>
-        </Card>
+        </View>
       ))}
       <Actions>
-        <Action name="Upload reports" label={t("diagnostics.crash.upload_all")} onPress={() => crash.upload()} />
-        <Action name="Refresh reports" label={t("diagnostics.crash.refresh")} onPress={() => void crash.refresh()} />
+        <Action label={t("diagnostics.crash.upload_all")} onPress={() => crash.upload()} />
+        <Action label={t("diagnostics.crash.refresh")} onPress={() => void crash.refresh()} />
       </Actions>
     </Card>
   );
@@ -85,9 +85,9 @@ export function TelemetryCard() {
       <Row label={t("diagnostics.telemetry.queue")} value={queue()} />
       <Row label={t("diagnostics.telemetry.recent")} value={recent()} />
       <Actions>
-        <Action name="Send test event" label={t("diagnostics.telemetry.send_test")} onPress={() => telemetry.sendTestEvent()} />
-        <Action name="Flush telemetry" label={t("diagnostics.telemetry.flush")} onPress={() => telemetry.flush()} />
-        <Action name="Refresh telemetry" label={t("diagnostics.telemetry.refresh")} onPress={() => telemetry.refresh()} />
+        <Action label={t("diagnostics.telemetry.send_test")} onPress={() => telemetry.sendTestEvent()} />
+        <Action label={t("diagnostics.telemetry.flush")} onPress={() => telemetry.flush()} />
+        <Action label={t("diagnostics.telemetry.refresh")} onPress={() => telemetry.refresh()} />
       </Actions>
     </Card>
   );

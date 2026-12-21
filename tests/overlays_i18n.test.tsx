@@ -15,5 +15,5 @@ async function roundTrip(app: App, zh: string[], en: string[]): Promise<void> {
 
 test("the_pages_switch_to_chinese_and_back", async () => {
   const app = await start();
-  await roundTrip(app, ["重命名文件…", "警告对话框", "尚无警告"], ["Rename file…", "Alert dialog", "No alert yet"]);
+  await roundTrip(app, ["重命名文件…", "提示对话框", "尚无警告"], ["Rename file…", "Alert dialog", "No alert yet"]);
 });

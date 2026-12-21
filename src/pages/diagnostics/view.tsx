@@ -9,7 +9,7 @@ export function DiagnosticsPage() {
   return (
     <PageScroll top={0}>
       <PageBody>
-        <PageIntro heading={t("diagnostics.title")} summary={t("diagnostics.summary")} />
+        <PageIntro summary={t("diagnostics.summary")} />
         <ActionsCard />
         <AppCard />
         <PathsCard />

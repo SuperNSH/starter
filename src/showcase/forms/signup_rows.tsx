@@ -1,5 +1,5 @@
-import { Input } from "nsh/base";
 import type { JSX } from "nsh";
+import { TextField } from "../../ui/Field";
 import { inputProps } from "nsh-form";
 import { t } from "nsh/i18n";
 import { FieldRow, FieldSection, Hint } from "./chrome";
@@ -24,8 +24,9 @@ export function AccountSection(props: SignUpContext): JSX.Element {
       <form.Field name="email" validators={{ onChange: ({ value }) => emailError(value) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.email" error={shownError(field().state.meta.errors, attempts())}>
-            <Input
+            <TextField
               {...withRef(inputProps(field), (node) => link(refs, "email", node))}
+              onChange={(text) => field().handleChange(text)}
               testID="signup-email"
               onSubmit={() => refs.get("password")?.focus()}
               placeholder="ada@example.com"
@@ -39,8 +40,9 @@ export function AccountSection(props: SignUpContext): JSX.Element {
       <form.Field name="password" validators={{ onChange: ({ value }) => passwordError(value) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.password" error={shownError(field().state.meta.errors, attempts())}>
-            <Input
+            <TextField
               {...withRef(inputProps(field), (node) => link(refs, "password", node))}
+              onChange={(text) => field().handleChange(text)}
               testID="signup-password"
               onSubmit={() => refs.get("confirm")?.focus()}
               placeholder={t("forms.sign_up.password_placeholder")}
@@ -55,8 +57,9 @@ export function AccountSection(props: SignUpContext): JSX.Element {
       >
         {(field) => (
           <FieldRow label="forms.sign_up.confirm" error={shownError(field().state.meta.errors, attempts())}>
-            <Input
+            <TextField
               {...withRef(inputProps(field), (node) => link(refs, "confirm", node))}
+              onChange={(text) => field().handleChange(text)}
               testID="signup-confirm"
               onSubmit={() => refs.get("username")?.focus()}
               placeholder={t("forms.sign_up.confirm_placeholder")}
@@ -86,8 +89,9 @@ export function AccountSection(props: SignUpContext): JSX.Element {
                 const hint = usernameHint(props, field().state.value as string);
                 return hint !== null && error === undefined ? <Hint text={hint.text} testID={hint.testID} /> : null;
               }}
-              <Input
+              <TextField
                 {...withRef(inputProps(field), (node) => link(refs, "username", node))}
+                onChange={(text) => field().handleChange(text)}
                 testID="signup-username"
                 onSubmit={() => refs.get("phone")?.focus()}
                 placeholder={t("forms.sign_up.username_placeholder")}
@@ -101,8 +105,9 @@ export function AccountSection(props: SignUpContext): JSX.Element {
       <form.Field name="phone" validators={{ onChange: ({ value }) => phoneError(value) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.phone" error={shownError(field().state.meta.errors, attempts())}>
-            <Input
+            <TextField
               {...withRef(inputProps(field), (node) => link(refs, "phone", node))}
+              onChange={(text) => field().handleChange(text)}
               testID="signup-phone"
               onSubmit={() => refs.get("referral")?.focus()}
               placeholder="+1 555 0100"
@@ -114,8 +119,9 @@ export function AccountSection(props: SignUpContext): JSX.Element {
       <form.Field name="referral" validators={{ onChange: ({ value }) => referralError(value) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.referral" error={shownError(field().state.meta.errors, attempts())}>
-            <Input
+            <TextField
               {...withRef(inputProps(field), (node) => link(refs, "referral", node))}
+              onChange={(text) => field().handleChange(text)}
               testID="signup-referral"
               placeholder={t("forms.sign_up.referral_placeholder")}
               keyboardType="number-pad"

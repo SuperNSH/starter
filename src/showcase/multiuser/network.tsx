@@ -1,7 +1,8 @@
 import { ChoiceButton } from "../../ui/Button";
 import { Card } from "../../ui/Layout";
-import { SliderControl, SwitchRow } from "../../ui/Controls";
-import { Label, Muted } from "../../ui/Text";
+import { SwitchRow } from "../../ui/Controls";
+import { SliderControl } from "../../ui/Slider";
+import { Muted, SectionTitle } from "../../ui/Text";
 import { computed, effect, signal, View } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
@@ -71,7 +72,7 @@ export function NetworkPanel(props: { state: Multiuser }): JSX.Element {
   });
   return (
     <Card testID="mu-network">
-      <Label>{t("multiuser.net.title")}</Label>
+      <SectionTitle>{t("multiuser.net.title")}</SectionTitle>
       <Muted testID="mu-latency">{t("multiuser.net.latency", { ms: Math.round(latency()) })}</Muted>
       <SliderControl name="Latency" value={latency} min={0} max={1500} />
       <Presets value={latency} options={LATENCIES} />

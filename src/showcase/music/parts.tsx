@@ -1,9 +1,14 @@
-import { Image, View, platform, token } from "nsh";
+import { Canvas, Image, View, platform, token } from "nsh";
 import type { JSX } from "nsh";
 import { Button as BaseButton } from "nsh/base";
+import { focusRing } from "../../ui/Button";
 import { t } from "nsh/i18n";
+import { SOLID_RADIUS } from "../../ui/GlassButton";
 import { lucide, svgUri } from "../../ui/Icons";
+import { Card } from "../../ui/Layout";
 import { Muted, SectionTitle } from "../../ui/Text";
+import { paintCover } from "./covers";
+import type { AlbumId } from "./model";
 
 export const PLAY = lucide('<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>');
 export const PAUSE = lucide('<rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/>');
@@ -24,6 +29,18 @@ export const QUEUE_ADD = lucide('<path d="M16 12H3"/><path d="M16 6H3"/><path d=
 export const PLAY_NEXT = lucide('<path d="M21 12H11"/><path d="M21 18H11"/><path d="M21 6H11"/><path d="m3 4 4 4-4 4"/>');
 export const PLAYLIST_ADD = lucide('<path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="M18 9v6"/><path d="M21 12h-6"/>');
 
+export function Cover(props: { album: AlbumId; size: () => number; label?: string }): JSX.Element {
+  return (
+    <View style={{ width: props.size(), height: props.size(), borderRadius: 8, overflow: "hidden" }}>
+      <Canvas
+        accessibilityLabel={props.label}
+        style={{ width: props.size(), height: props.size() }}
+        draw={(cx, size) => paintCover(cx, size.width, props.album)}
+      />
+    </View>
+  );
+}
+
 export interface GlyphButtonProps {
   glyph: () => string;
   name: () => string;
@@ -39,8 +56,10 @@ export function GlyphButton(props: GlyphButtonProps): JSX.Element {
       accessibilityLabel={props.name()}
       onPress={() => props.onPress()}
       disabled={props.disabled ? props.disabled() : false}
-      style={{ minWidth: side, minHeight: side, borderRadius: 6, alignItems: "center", justifyContent: "center" }}
+      style={{ minWidth: side, minHeight: side, borderRadius: SOLID_RADIUS, alignItems: "center", justifyContent: "center" }}
       hoverStyle={{ backgroundColor: token("accent") }}
+      activeStyle={{ opacity: 0.8 }}
+      focusVisibleStyle={focusRing()}
       disabledStyle={{ opacity: 0.5 }}
     >
       <Image
@@ -63,6 +82,8 @@ export function PlayButton(props: PlayButtonProps): JSX.Element {
       onPress={() => props.onPress()}
       style={{ width: 40, height: 40, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: token("primary") }}
       hoverStyle={{ opacity: 0.88 }}
+      activeStyle={{ opacity: 0.8 }}
+      focusVisibleStyle={focusRing()}
     >
       <Image
         src={svgUri(props.playing() ? PAUSE : PLAY)}
@@ -81,7 +102,7 @@ export function Panel(props: PanelProps): JSX.Element {
   return (
     <View class="flex-col gap-2">
       <SectionTitle>{props.title()}</SectionTitle>
-      <View class="flex-col gap-1 p-2 rounded-lg border border-border bg-card">{props.children}</View>
+      <Card style={{ gap: 4, padding: 8 }}>{props.children}</Card>
     </View>
   );
 }

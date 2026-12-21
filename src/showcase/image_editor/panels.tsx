@@ -1,14 +1,14 @@
 import { Text, View, cleanup, computed, token } from "nsh";
 import type { Accessor } from "nsh";
 import { t } from "nsh/i18n";
-import { Button } from "../../ui/Button";
+import { Button, focusRing } from "../../ui/Button";
 import { SwitchRow } from "../../ui/Controls";
 import { Muted } from "../../ui/Text";
-import { Section } from "../../ui/Layout";
+import { Divider, Section } from "../../ui/Layout";
 import { LIMIT, current, jump, numberOf } from "./history";
 import type { History } from "./history";
 import { IDENTITY, isIdentity, summary } from "./adjust";
-import { Divider, SliderRow } from "./widgets";
+import { SliderRow } from "./widgets";
 import { OPEN_MAX, SAMPLE } from "./state";
 import type { Editor } from "./state";
 import { Bitmap } from "starter-media";
@@ -63,9 +63,11 @@ function HistoryRow(props: { ed: Editor; row: Accessor<Row> }) {
   return (
     <View
       role="button"
+      hoverStyle={{ opacity: 0.85 }}
+      activeStyle={{ opacity: 0.7 }}
+      focusVisibleStyle={focusRing()}
       accessibilityState={{ selected: row().at }}
       onPress={() => ed.travel(t("image_editor.showing"), (h: History<Bitmap>) => jump(h, row().index))}
-      activeStyle={{ opacity: 0.7 }}
       class="flex-row items-center gap-2 rounded-sm px-2 py-1"
       style={{ backgroundColor: row().at ? token("accent") : "transparent" }}
     >

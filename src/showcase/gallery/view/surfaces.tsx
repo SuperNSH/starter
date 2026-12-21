@@ -63,9 +63,9 @@ export function DataSection(): JSX.Element {
         />
         <DataTableOf
           columns={[
-            column("symbol", t("gallery.surfaces.symbol"), 120),
-            column("last", t("gallery.surfaces.last"), 90),
-            column("change", t("gallery.surfaces.change"), 90),
+            { ...column("symbol", t("gallery.surfaces.symbol"), 120), grow: 1 },
+            { ...column("last", t("gallery.surfaces.last"), 90), grow: 1 },
+            { ...column("change", t("gallery.surfaces.change"), 90), grow: 1 },
           ]}
           data={[
             { symbol: "AAPL", last: 231.5, change: 1.2 },
@@ -92,7 +92,7 @@ export function LinkSection(): JSX.Element {
     <Section title={sectionTitle("Link and scroll bar")}>
       <View class="flex-col gap-4">
         <LinkOut href="https://nsh.dev">{t("gallery.surfaces.docs_link")}</LinkOut>
-        <View class="relative" style={{ height: 120 }}>
+        <View class="relative overflow-hidden rounded-lg border border-border" style={{ height: 120 }}>
           <Scroll class="flex-1" ref={(node: ViewRef) => rail.set(node)}>
             <View class="flex-col gap-1 p-3">
               {lines.map((n) => (
@@ -123,7 +123,7 @@ export function SurfacesSection(): JSX.Element {
         <Card>
           <Body>{t("gallery.surfaces.card")}</Body>
         </Card>
-        <CollapsibleSection trigger={<Body>{t("gallery.surfaces.details")}</Body>} open={openDetails}>
+        <CollapsibleSection trigger={t("gallery.surfaces.details")} open={openDetails}>
           <View class="flex-col gap-1">
             <Body>{t("gallery.surfaces.reveal")}</Body>
             <Muted>{t("gallery.surfaces.reveal_note")}</Muted>
@@ -141,25 +141,26 @@ export function SurfacesSection(): JSX.Element {
             name="Gallery"
             pages={SLIDES.map((key) => <Body>{t(key)}</Body>)}
             page={page}
+            class="size-full"
           />
         </View>
-        <View style={{ height: 140 }}>
+        <View style={{ height: 140 }} class="overflow-hidden rounded-lg border border-border">
           <ResizablePanels axis="vertical" sizes={sizes}>
             <ResizablePanelOf>
-              <Body>{t("gallery.surfaces.top_pane")}</Body>
+              <View class="p-3"><Body>{t("gallery.surfaces.top_pane")}</Body></View>
             </ResizablePanelOf>
             <ResizablePanelOf>
-              <Muted>{t("gallery.surfaces.drag")}</Muted>
+              <View class="p-3"><Muted>{t("gallery.surfaces.drag")}</Muted></View>
             </ResizablePanelOf>
           </ResizablePanels>
         </View>
-        <View style={{ height: 120 }}>
+        <View style={{ height: 120 }} class="overflow-hidden rounded-lg border border-border">
           <ResizablePanels axis="horizontal" sizes={rowSizes}>
             <ResizablePanelOf>
-              <Body>{t("gallery.surfaces.leading_pane")}</Body>
+              <View class="p-3"><Body>{t("gallery.surfaces.leading_pane")}</Body></View>
             </ResizablePanelOf>
             <ResizablePanelOf>
-              <Muted>{t("gallery.surfaces.drag")}</Muted>
+              <View class="p-3"><Muted>{t("gallery.surfaces.drag")}</Muted></View>
             </ResizablePanelOf>
           </ResizablePanels>
         </View>
@@ -175,7 +176,7 @@ export function SurfacesSection(): JSX.Element {
         <Field label={t("gallery.surfaces.notes")}>
           <EditorOf name="Notes" value={notes} language="rust" onChange={(next: string) => notes.set(next)} />
         </Field>
-        <RichEditorOf content={RICH_DOC} placeholder="Write something…" />
+        <RichEditorOf content={RICH_DOC} placeholder={t("gallery.surfaces.placeholder")} />
         <DiffViewOf oldValue={"fn main() {}\n"} newValue={"fn main() {\n    println!(\"hi\");\n}\n"} />
         <MarkdownOf markdown={"# Notes\n\nA **document** with `code`, rendered natively."} />
       </View>

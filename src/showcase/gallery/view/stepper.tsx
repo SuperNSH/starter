@@ -1,8 +1,9 @@
-import { token, View } from "nsh";
+import { Image, token, View } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { Body, Label, Muted } from "../../../ui/Text";
+import { CHECK, svgUri } from "../../../ui/Icons";
 
 const STEPS = [
   { title: "gallery.stepper.order", note: "gallery.stepper.order_note" },
@@ -34,9 +35,11 @@ function Dot(props: { at: number; step: () => number }): JSX.Element {
         backgroundColor: current() === "done" ? token("primary") : token("background"),
       }}
     >
-      <Label style={{ color: current() === "done" ? token("primary-foreground") : token("muted-foreground") }}>
-        {current() === "done" ? "✓" : String(props.at + 1)}
-      </Label>
+      {current() === "done" ? (
+        <Image testID="stepper-done" src={svgUri(CHECK)} style={{ width: 14, height: 14, tintColor: token("primary-foreground") }} />
+      ) : (
+        <Label style={{ color: token("muted-foreground") }}>{String(props.at + 1)}</Label>
+      )}
     </View>
   );
 }

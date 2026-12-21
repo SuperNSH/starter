@@ -8,6 +8,7 @@ import { withAlpha } from "../../ui/Tokens";
 import { cents, channelName, dateOf, longDate, niceCeiling, orders, regionName, type Order } from "./model";
 import type { Workspace } from "./state";
 import { StatusBadge } from "./table";
+import { hugOnDesktop } from "../../ui/Style";
 
 const HISTORY = 12;
 
@@ -52,8 +53,8 @@ function HistoryChart(props: { order: Order }): JSX.Element {
         class="w-full"
         style={{ height: 120 }}
       >
-        <Bar value="others" stack="history" color={() => withAlpha(token("muted-foreground"), 0.35)} />
-        <Bar value="this" stack="history" color={() => token("primary")} />
+        <Bar value="others" stack="history" style={{ fill: withAlpha(token("muted-foreground"), 0.35) }} />
+        <Bar value="this" stack="history" style={{ fill: token("primary") }} />
       </Plot>
     </View>
   );
@@ -83,7 +84,7 @@ export function DetailSheet(props: { ws: Workspace }): JSX.Element {
               <Field label="analytics.column.amount" value={cents(row.cents)} />
             </View>
             <HistoryChart order={row} />
-            <Button variant="outline" name="Close details" onPress={() => props.ws.sheetOpen.set(false)}>
+            <Button variant="outline" class={hugOnDesktop()} name="Close details" onPress={() => props.ws.sheetOpen.set(false)}>
               {t("analytics.detail.close")}
             </Button>
           </View>

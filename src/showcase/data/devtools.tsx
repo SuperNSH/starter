@@ -1,11 +1,10 @@
-import { effect, Text, token, View, signal, cleanup } from "nsh";
+import { effect, Text, View, signal, cleanup } from "nsh";
 import type { Accessor, JSX } from "nsh";
-import { Switch } from "nsh/base";
 import { t, type TranslationKey } from "nsh/i18n";
 import { ChoiceButton } from "../../ui/Button";
 import { PageIntro, Muted, SectionTitle } from "../../ui/Text";
-import { PageScroll } from "../../ui/Layout";
-import { withAlpha } from "../../ui/Tokens";
+import { Card, PageBody, PageScroll } from "../../ui/Layout";
+import { SwitchRow } from "../../ui/Controls";
 import { nowMs } from "../../services/time";
 import * as api from "../../services/fakeApi";
 import { DETAIL_TTL_MS } from "../../services/fakeApi";
@@ -23,11 +22,11 @@ const FAILURES: { value: number; title: TranslationKey | null; label: string }[]
 export function DataDevtoolsPage(): JSX.Element {
   return (
     <PageScroll testID="devtools-scroll" top={0}>
-      <View class="gap-6 p-4">
-        <PageIntro heading={<Text>{t("data.devtools.title")}</Text>} summary={<Text>{t("data.devtools.summary")}</Text>} />
+      <PageBody>
+        <PageIntro summary={<Text>{t("data.devtools.summary")}</Text>} />
         <ApiSection />
         <CacheSection />
-      </View>
+      </PageBody>
     </PageScroll>
   );
 }
@@ -57,21 +56,15 @@ function ApiSection(): JSX.Element {
           ))}
         </View>
       </View>
-      <View class="flex-row items-center gap-3">
-        <View class="flex-1 gap-1">
-          <Text class="text-sm font-medium text-foreground">{t("data.devtools.offline")}</Text>
-          <Muted>{t("data.devtools.offline_note")}</Muted>
-        </View>
-        <Switch
+      <View class="gap-1">
+        <SwitchRow
+          label={t("data.devtools.offline")}
+          name="Offline"
           testID="devtools-offline"
-          accessibilityLabel="Offline"
-          checked={state().offline}
-          onChange={(event) => api.setOffline(event.checked)}
-          trackClass="rounded-full transition-colors checked:bg-primary"
-          trackStyle={{ width: 44, height: 26, padding: 3, backgroundColor: withAlpha(token("muted-foreground"), 0.3) }}
-          thumbClass="rounded-full shadow-sm transition-transform checked:translate-x-[18px]"
-          thumbStyle={{ width: 20, height: 20, backgroundColor: token("background") }}
+          checked={() => state().offline}
+          onChange={(on) => api.setOffline(on)}
         />
+        <Muted>{t("data.devtools.offline_note")}</Muted>
       </View>
       <Muted testID="devtools-counters">
         {t("data.devtools.counters", { requests: state().requests, failed: state().failures, in_flight: state().inFlight })}
@@ -125,13 +118,13 @@ function EntryRow(props: { entry: QueryInfo; now: Accessor<number> }): JSX.Eleme
   const ago = () => t("data.devtools.ago", { s: Math.floor(ageS()) });
   const verdict = () => (ageS() < DETAIL_TTL_MS / 1000 ? t("data.devtools.fresh") : t("data.devtools.stale"));
   return (
-    <View class="gap-1 rounded-lg border border-border bg-card p-3">
+    <Card class="gap-1">
       <View class="flex-row items-center gap-2">
         <Text class="text-xs font-medium text-card-foreground">{props.entry.key.map(String).join(", ")}</Text>
         <Text class="text-xs text-muted-foreground">{status()}</Text>
       </View>
       <Text class="text-xs text-muted-foreground">{note()}</Text>
       <Text class="text-xs text-muted-foreground">{String(props.entry.key[0]) === "post" ? `${ago()}, ${verdict()}` : ago()}</Text>
-    </View>
+    </Card>
   );
 }

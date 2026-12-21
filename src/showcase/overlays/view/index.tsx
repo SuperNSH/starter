@@ -17,8 +17,8 @@ export function OverlaysPage(): JSX.Element {
   return (
     <View class="flex-1 bg-background">
       <PageScroll top={0} testID="overlays-scroll">
-        <PageBody class="max-w-[720px]">
-          <PageIntro heading={t("overlays.title")} summary={t("overlays.intro")} />
+        <PageBody class="self-center max-w-[720px]">
+          <PageIntro summary={t("overlays.intro")} />
           <Framed title="overlays.dialog.title">
             <DialogSection />
           </Framed>

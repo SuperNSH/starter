@@ -1,9 +1,11 @@
-import { signal, token, View } from "nsh";
+import { Image, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, IconButton } from "../../../ui/Button";
+import { Button } from "../../../ui/Button";
 import { NumericField, TextFieldFrame } from "../../../ui/Field";
 import { Label, Muted } from "../../../ui/Text";
+import { KeyCombo } from "../../../ui/Keycap";
+import { SEARCH, svgUri } from "../../../ui/Icons";
 import { Section } from "../../../ui/Layout";
 import { Muted as MutedText } from "../../../ui/Text";
 import { stepper } from "./stepper";
@@ -52,7 +54,7 @@ export function InputGroupsSection(): JSX.Element {
             style={{ flex: 1, borderWidth: 0, borderRadius: 0 }}
           />
         </InputGroup>
-        <InputGroup prefix={<MutedText>⌕</MutedText>} suffix={<Muted>⌘K</Muted>}>
+        <InputGroup prefix={<Image src={svgUri(SEARCH)} style={{ width: 16, height: 16, tintColor: token("muted-foreground") }} />} suffix={<KeyCombo label="⌘K" muted />}>
           <TextFieldFrame
             value={query()}
             onChange={(event) => query.set(event.value)}

@@ -14,9 +14,8 @@ const TEST_TIMEOUT = 120_000;
 
 for (const scheme of ["light", "dark"] as const) {
   test(`native controls, ${scheme}, desktop`, async () => {
-    const app = await open("../..", { colorScheme: scheme });
+    const app = await open("../gallery_app.tsx", { colorScheme: scheme });
     await app.setViewport(1280, 800);
-    await app.press("label:UI gallery >> nth=0");
     await app.waitFor(SUMMARY);
     await capture(() => app.screenshot(`${OUT}/gallery-top-${scheme}-macos.png`));
     await app.scroll("id:gallery-scroll", 420);

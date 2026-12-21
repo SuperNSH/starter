@@ -16,24 +16,12 @@ export function success(): string {
   return read("success", () => token("foreground"));
 }
 
-export function successForeground(): string {
-  return read("success-foreground", () => token("background"));
-}
-
 export function warning(): string {
   return read("warning", () => token("foreground"));
 }
 
-export function warningForeground(): string {
-  return read("warning-foreground", () => token("background"));
-}
-
 export function info(): string {
   return read("info", () => token("foreground"));
-}
-
-export function infoForeground(): string {
-  return read("info-foreground", () => token("background"));
 }
 
 export function up(): string {
@@ -101,7 +89,8 @@ export const CUSTOM_TOKENS = [
 export type CustomToken = (typeof CUSTOM_TOKENS)[number];
 
 export function withAlpha(hex: string, alpha: number): string {
-  return hex.slice(0, 7) + hexByte(Math.min(1, Math.max(0, alpha)));
+  const own = hex.length === 9 ? parseInt(hex.slice(7, 9), 16) / 255 : 1;
+  return hex.slice(0, 7) + hexByte(Math.min(1, Math.max(0, own * alpha)));
 }
 
 function hexByte(unit: number): string {

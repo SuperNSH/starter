@@ -18,10 +18,10 @@ export function ShaderDemo(): JSX.Element {
           source={AURORA}
           paused={paused()}
           uniforms={{ tint: token("chart-3"), drift: drift() }}
-          class="overflow-hidden rounded-lg bg-muted"
+          class="overflow-hidden rounded-lg border border-border bg-muted"
           style={{ height: 170 }}
         >
-          <Text class="text-xs" style={{ color: withAlpha(token("foreground"), 0.7) }}>
+          <Text class="p-3 text-xs" style={{ color: withAlpha(token("foreground"), 0.7) }}>
             {t("canvas.shader.over")}
           </Text>
         </Shader>

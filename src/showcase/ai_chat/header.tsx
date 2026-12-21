@@ -1,9 +1,10 @@
-import { signal, Text, View } from "nsh";
+import { signal, Text, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { confirmDestructive } from "../../ui/Dialog";
 import { TextField } from "../../ui/Field";
+import { withAlpha } from "../../ui/Tokens";
 import { shownTitle } from "./labels";
 import { deleteCurrent, rename, titleOf, UNTITLED } from "./state";
 import type { Chat } from "./state";
@@ -16,7 +17,7 @@ export function Header(props: { chat: Chat; onList?: () => void }): JSX.Element 
     renaming.set(false);
   };
   return (
-    <View class="flex-row items-center gap-2 px-3 min-h-[52px] border-b border-border">
+    <View class="flex-row items-center gap-2 px-4 py-2">
       {props.onList ? (
         <Button variant="ghost" size="small" name={t("ai_chat.back")} onPress={() => props.onList?.()}>
           {t("ai_chat.chats")}
@@ -57,8 +58,9 @@ export function Header(props: { chat: Chat; onList?: () => void }): JSX.Element 
             {t("ai_chat.rename")}
           </Button>
           <Button
-            variant="ghost"
+            variant="outline"
             size="small"
+            style={{ backgroundColor: withAlpha(token("destructive"), 0.12) }}
             name={t("ai_chat.delete_chat")}
             onPress={() =>
               confirmDestructive(t("ai_chat.confirm.title"), t("ai_chat.confirm.body"), t("ai_chat.delete"), (yes) => {

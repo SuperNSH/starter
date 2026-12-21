@@ -1,9 +1,10 @@
-import { signal, View, token } from "nsh";
+import { Image, signal, View, token } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { AlertDialog, HoverCard } from "nsh/base";
 import type { AlertDialogOptions } from "nsh/base";
-import { Button, IconButton } from "../../../ui/Button";
+import { Button, IconSvgButton } from "../../../ui/Button";
+import { CHECK, CLOSE, INFO, svgUri, TRIANGLE_ALERT } from "../../../ui/Icons";
 import { info, success, warning, withAlpha } from "../../../ui/Tokens";
 import { popupSurfaceProps } from "../../../ui/Popups";
 import { Section } from "../../../ui/Layout";
@@ -40,13 +41,13 @@ async function ask(options: AlertDialogOptions, answer: Signal<Answer>): Promise
   }
 }
 
-function Alert(props: { color: string; mark: string; children: JSX.Element }): JSX.Element {
+function Alert(props: { color: string; icon: string; children: JSX.Element }): JSX.Element {
   return (
     <View
       class="flex-row gap-3 rounded-lg border p-3"
       style={{ borderColor: withAlpha(props.color, 0.4), backgroundColor: withAlpha(props.color, 0.08) }}
     >
-      <Body class="text-sm" style={{ color: props.color }}>{props.mark}</Body>
+      <Image src={svgUri(props.icon)} class="mt-0.5" style={{ width: 16, height: 16, tintColor: props.color }} />
       <View class="flex-1 gap-0.5">{props.children}</View>
     </View>
   );
@@ -61,24 +62,25 @@ export function AlertsSection(): JSX.Element {
     <If when={open()[at]}>
       <View class="flex-row items-center gap-2 px-3 py-1" style={{ backgroundColor: withAlpha(color, 0.15) }}>
         <View class="flex-1">{text}</View>
-        <IconButton
-          glyph="✕"
+        <IconSvgButton
+          quiet
+          svg={CLOSE}
           name={BANNER_CLOSE[at]}
           onPress={() => open.update((flags) => flags.map((flag, index) => (index === at ? false : flag)))}
         />
       </View>
     </If>
   );
-  const timedCard = (ms: number, title: JSX.Element) => (
+  const timedCard = (ms: number, title: string) => (
     <HoverCard
       openDelay={ms}
       closeDelay={200}
       offset={6}
       {...popupSurfaceProps()}
       trigger={
-        <View testID={`hover-${ms}`} class="rounded-md border border-border px-3 py-1.5">
+        <Button testID={`hover-${ms}`} variant="outline" size="small" onPress={() => {}}>
           {title}
-        </View>
+        </Button>
       }
     >
       <View class="max-w-[220px] p-3">
@@ -89,19 +91,19 @@ export function AlertsSection(): JSX.Element {
   return (
     <Section title={t("gallery.alerts.title")}>
       <View class="flex-col gap-3">
-        <Alert color={info()} mark="ℹ">
+        <Alert color={info()} icon={INFO}>
           <Body class="text-sm font-semibold">{t("gallery.alerts.info_title")}</Body>
           <Muted>{t("gallery.alerts.info_body")}</Muted>
         </Alert>
-        <Alert color={success()} mark="✓">
+        <Alert color={success()} icon={CHECK}>
           <Body class="text-sm font-semibold">{t("gallery.alerts.success_title")}</Body>
           <Muted>{t("gallery.alerts.success_body")}</Muted>
         </Alert>
-        <Alert color={warning()} mark="!">
+        <Alert color={warning()} icon={TRIANGLE_ALERT}>
           <Body class="text-sm font-semibold">{t("gallery.alerts.warning_title")}</Body>
           <Muted>{t("gallery.alerts.warning_body")}</Muted>
         </Alert>
-        <Alert color={token("destructive")} mark="✕">
+        <Alert color={token("destructive")} icon={CLOSE}>
           <Body class="text-sm font-semibold">{t("gallery.alerts.danger_title")}</Body>
           <Muted>{t("gallery.alerts.danger_body")}</Muted>
         </Alert>
@@ -206,8 +208,8 @@ export function AlertsSection(): JSX.Element {
         <Muted>{answerLine(answer())}</Muted>
         <Label>{t("gallery.alerts.hover_timing")}</Label>
         <View class="flex-row flex-wrap gap-3">
-          {timedCard(200, <Body>{t("gallery.alerts.fast_open")}</Body>)}
-          {timedCard(1000, <Body>{t("gallery.alerts.slow_open")}</Body>)}
+          {timedCard(200, t("gallery.alerts.fast_open"))}
+          {timedCard(1000, t("gallery.alerts.slow_open"))}
         </View>
       </View>
     </Section>

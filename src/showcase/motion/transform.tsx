@@ -2,6 +2,7 @@ import { Text, View, batch, computed, createAnimatedValue, signal } from "nsh";
 import type { PanEvent } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
+import { hugOnDesktop } from "../../ui/Style";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
 
 const SIZE = 160;
@@ -31,14 +32,13 @@ export function PinchRotate() {
   return (
     <MotionSection title={t("motion.transform.title")} subtitle={t("motion.transform.subtitle")}>
       <View class="flex-col gap-3">
-        <View class="items-center justify-center overflow-hidden rounded-(--radius) bg-muted" style={{ height: SIZE + 24 }}>
+        <View class="items-center justify-center overflow-hidden rounded-lg border border-border bg-muted" style={{ height: SIZE + 24 }}>
           <View
             testID="transform-card"
-            class="items-center justify-center overflow-hidden border border-border bg-primary"
+            class="items-center justify-center overflow-hidden rounded-lg border border-border bg-primary"
             style={{
               width: SIZE,
               height: SIZE,
-              borderRadius: 18,
               transform: [{ translateX: x }, { translateY: y }, { scale }, { rotate: angle }],
             }}
             pan={{ x, y }}
@@ -54,7 +54,7 @@ export function PinchRotate() {
           </View>
         </View>
         <StatusLine testId="transform-status" status={status} />
-        <Button variant="secondary" name="Reset" onPress={reset}>
+        <Button variant="secondary" size="small" name="Reset" class={hugOnDesktop()} onPress={reset}>
           {t("motion.transform.reset")}
         </Button>
         <ApiLine label={t("motion.transform.api")} api="pan_values + pinch_value + rotation_value" />

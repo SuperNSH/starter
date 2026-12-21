@@ -1,0 +1,102 @@
+import { expect, open, test } from "nsh/test";
+import type { LayoutTreeNode } from "nsh/test";
+import { phoneHeaderFade } from "../src/shell/PageScreen";
+import { blurBands, edgeStrength, FULL_SHARE } from "../src/ui/ScrollEdge";
+
+const PHONE = { width: 402, height: 874 };
+const SAFE = { ios: { top: 62, bottom: 34 }, android: { top: 24, bottom: 48 } };
+
+test("the_edge_is_full_for_a_quarter_then_fades_evenly_to_nothing", () => {
+  expect(FULL_SHARE).toBe(0.25);
+  expect(edgeStrength(0.25)).toBe(1);
+  expect(edgeStrength(1)).toBe(0);
+  expect(Math.abs(edgeStrength(0.625) - 0.5)).toBeLessThan(0.01);
+  for (let at = 0.25; at < 0.999; at += 0.05) {
+    const drop = edgeStrength(at) - edgeStrength(Math.min(1, at + 0.05));
+    expect(drop).toBeGreaterThan(0);
+    expect(drop).toBeLessThan(0.1);
+  }
+});
+
+test("the_blur_steps_hand_over_with_no_gap_and_never_jump", () => {
+  for (const full of [0, FULL_SHARE]) {
+    const bands = blurBands(full);
+    expect(bands[0].end).toBe(1);
+    expect(bands[0].radius).toBeLessThan(1);
+    expect(Math.abs(bands[bands.length - 1].whole - full)).toBeLessThan(0.001);
+  }
+  const bands = blurBands();
+  for (let step = 1; step < bands.length; step++) {
+    const [weaker, stronger] = [bands[step - 1], bands[step]];
+    expect(Math.abs(stronger.end - weaker.whole)).toBeLessThan(0.001);
+    expect(stronger.radius / weaker.radius).toBeLessThan(2.1);
+    expect(stronger.end - stronger.whole).toBeGreaterThan(0.05);
+  }
+});
+
+test("a_desktop_page_fades_out_above_the_status_bar", async () => {
+  const app = await open("..", { clock: { time: 0 }, width: 1100, height: 500, platform: "macos" });
+  await app.waitFor("id:page-edge-foot");
+  const foot = app.layout("id:page-edge-foot")!;
+  const list = app.layout("id:home-scroll")!;
+  expect(foot.y + foot.height).toBe(list.y + list.height);
+});
+
+test("phone_edges_reach_past_the_safe_areas_and_rest_content_is_clear", async () => {
+  for (const os of ["ios", "android"] as const) {
+    const safe = SAFE[os];
+    const app = await open("..", { clock: { time: 0 }, ...PHONE, platform: os, safeArea: { ...safe, left: 0, right: 0 } });
+    await app.waitFor("id:home-scroll");
+    expect(app.viewStyle("id:page-edge-top")?.opacity).toBe(0);
+    expect(app.layout("text:nsh-starter")!.y).toBeGreaterThan(safe.top + 20);
+    expect(app.layout("id:page-edge-top")!.height).toBeGreaterThan(safe.top * 1.9);
+    const bottom = app.layout("id:page-edge-bottom")!;
+    expect(bottom.y + bottom.height).toBe(PHONE.height);
+    expect(bottom.height).toBe(((os === "ios" ? 64 : 72) + safe.bottom) / 2);
+    await app.scroll("id:home-scroll", 200);
+    await app.waitUntil(() => app.viewStyle("id:page-edge-top")?.opacity === 1, { timeout: 5000 });
+  }
+});
+
+test("the_phone_header_fade_keeps_the_approved_shape", async () => {
+  const approved = [
+    { os: "ios", top: 62, bottom: 34, height: 122, strong: 49.6 },
+    { os: "android", top: 28, bottom: 0, height: 88, strong: 22.4 },
+  ] as const;
+  for (const { os, top, bottom, height, strong } of approved) {
+    const fade = phoneHeaderFade(top);
+    expect(fade.height).toBe(height);
+    expect(Math.abs(fade.full * fade.height - strong)).toBeLessThan(0.001);
+    const app = await open("..", { clock: { time: 0 }, ...PHONE, platform: os, safeArea: { top, bottom, left: 0, right: 0 } });
+    await app.waitFor("id:page-native_vs_app");
+    await app.press("id:page-native_vs_app");
+    await app.waitFor("id:native-scroll");
+    await app.waitUntil(() => app.layout("id:page-edge-top")?.height === height, { timeout: 5000 });
+    expect(app.viewStyle("id:page-edge-top")?.opacity).toBe(0);
+  }
+});
+
+test("the_sidebar_top_fades_only_once_scrolled", async () => {
+  const app = await open("..", { clock: { time: 0 }, width: 1100, height: 500, platform: "macos" });
+  await app.waitFor("id:sidebar-scroll");
+  expect(app.viewStyle("id:sidebar-edge-top")?.opacity).toBe(0);
+  await app.scroll("id:sidebar-scroll", 200);
+  await app.waitUntil(() => app.viewStyle("id:sidebar-edge-top")?.opacity === 1, { timeout: 5000 });
+});
+
+test("a_see_through_sidebar_fades_its_rows_and_paints_no_tint", async () => {
+  const layers = async (style: string) => {
+    const modules = { nsh: { platform: { name: "macos", os: "macos", version: "26.0", desktop: true, idiom: "desktop", catalyst: false } } };
+    const app = await open("..", { clock: { time: 0 }, width: 1100, height: 500, platform: "macos", modules, storage: { "app.config": JSON.stringify({ schema_version: 2, interface_style: style }) } });
+    await app.waitFor("id:sidebar-scroll");
+    const find = (nodes: LayoutTreeNode[]): LayoutTreeNode | undefined => {
+      for (const node of nodes) {
+        const found = node.testID === "sidebar-edge-bottom" ? node : find(node.children);
+        if (found) return found;
+      }
+      return undefined;
+    };
+    return find(app.layoutTree())!.children.length;
+  };
+  expect(await layers("classic")).toBe((await layers("glass")) + 1);
+});

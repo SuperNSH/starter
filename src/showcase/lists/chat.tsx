@@ -1,9 +1,10 @@
-import { computed, signal, Text, View } from "nsh";
+import { safeArea, signal, Text, View } from "nsh";
 import type { JSX, ListRef, ReadonlyListSource } from "nsh";
 import { List } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
-import { Input } from "nsh/base";
+import { PageTopRoom, pageBottom, pageTop } from "../../ui/Layout";
+import { TextField } from "../../ui/Field";
 import { Muted, SectionTitle } from "../../ui/Text";
 import { history, Message, newerPage, olderPage, ROOM_END, WINDOW_BOTTOM, WINDOW_TOP } from "./chat_data";
 
@@ -25,7 +26,8 @@ function bubble(message: Message): JSX.Element {
   );
 }
 
-export function ChatView(): JSX.Element {
+export function ChatView(props: { header: JSX.Element }): JSX.Element {
+  const room = PageTopRoom();
   const ids = signal<number[]>(Array.from({ length: WINDOW_TOP - WINDOW_BOTTOM + 1 }, (_, i) => WINDOW_TOP - i));
   const olderUntil = signal(WINDOW_BOTTOM);
   const newerUntil = signal(WINDOW_TOP);
@@ -38,13 +40,6 @@ export function ChatView(): JSX.Element {
     },
     at: (index: number) => ids()[index],
   };
-  const draftBinding = {
-    get value() {
-      return draft();
-    },
-    onChange: (event: { value: string }) => draft.set(event.value),
-  };
-
   const loadOlder = () => {
     const page = olderPage(olderUntil());
     if (page.length === 0) return;
@@ -67,7 +62,16 @@ export function ChatView(): JSX.Element {
   };
 
   return (
-    <View class="flex-1 gap-2">
+    <View
+      class="flex-1 gap-2"
+      style={{
+        paddingTop: room() + pageTop(),
+        paddingBottom: pageBottom(12),
+        paddingLeft: 16 + safeArea().left,
+        paddingRight: 16 + safeArea().right,
+      }}
+    >
+      {props.header}
       <SectionTitle>{t("lists.chat.title")}</SectionTitle>
       <Muted>{t("lists.chat.note")}</Muted>
       <View class="flex-row gap-2">
@@ -93,8 +97,8 @@ export function ChatView(): JSX.Element {
         </List>
       </View>
       <View class="flex-row gap-2">
-        <Input testID="chat-draft" {...draftBinding} accessibilityLabel={t("lists.chat.message")} placeholder={t("lists.chat.message")} />
-        <Button testID="chat-send" name={t("lists.chat.send")} variant="primary" size="small" onPress={send}>{t("lists.chat.send")}</Button>
+        <TextField class="flex-1" testID="chat-draft" value={draft()} onChange={(text) => draft.set(text)} accessibilityLabel={t("lists.chat.message")} placeholder={t("lists.chat.message")} />
+        <Button testID="chat-send" name={t("lists.chat.send")} variant="primary" size="small" disabled={draft().trim() === ""} onPress={send}>{t("lists.chat.send")}</Button>
       </View>
     </View>
   );

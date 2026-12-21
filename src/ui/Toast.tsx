@@ -1,11 +1,11 @@
-import { cleanup, effect, signal, Text, untracked } from "nsh";
+import { cleanup, effect, platform, signal, Text, untracked, View, Image, token } from "nsh";
 import { Toast, ToastManager, ToastStack } from "nsh/base";
 import type { ToastEntry } from "nsh/base";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "./Button";
 import { toastGround } from "./Glass";
-import { classes } from "./Style";
+import { svgUri, CLOSE } from "./Icons";
 
 const TICK = 50;
 const TIMEOUT = 5000;
@@ -110,6 +110,7 @@ function ToastItem(props: ToastItemProps): JSX.Element {
     <Toast
       transitionStatus={props.entry().status}
       accessibilityLabel={data().message}
+      accessibilityLiveRegion="polite"
       onDismissRequest={props.dismiss}
       class="flex-col rounded-xl border border-border px-4 py-3 shadow-lg transition-all duration-200"
       style={toastGround()}
@@ -117,7 +118,14 @@ function ToastItem(props: ToastItemProps): JSX.Element {
       startingClass="opacity-0 translate-y-4"
       endingClass="opacity-0 scale-95"
     >
-      <Text class="text-sm font-medium text-card-foreground">{data().message}</Text>
+      <View class="flex-row items-center justify-between gap-2">
+        <Text class="flex-1 text-sm font-medium text-card-foreground">{data().message}</Text>
+        <If when={platform.desktop}>
+          <Button variant="ghost" size="small" name={t("ui.toast.dismiss")} onPress={props.dismiss}>
+            <Image src={svgUri(CLOSE)} style={{ width: 14, height: 14, tintColor: token("muted-foreground") }} />
+          </Button>
+        </If>
+      </View>
       <Text class="text-xs text-muted-foreground">{t("ui.toast.swipe_to_dismiss")}</Text>
       <If when={data().action !== null}>
         <Button variant="secondary" size="small" onPress={props.run}>

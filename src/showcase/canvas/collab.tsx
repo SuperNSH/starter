@@ -2,15 +2,16 @@ import type { CanvasRenderingContext2D } from "nsh";
 import { batch, Canvas, effect, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
+import type { TranslationKey } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { Caption, Demo, seriesColor } from "./parts";
 import type { Vec } from "./world";
 
 const CARD: Vec = [88, 36];
-const CARDS = [
-  { name: "Plan", x: 116, y: 120 },
-  { name: "Draft", x: 30, y: 40 },
-  { name: "Ship", x: 200, y: 200 },
+const CARDS: { key: TranslationKey; x: number; y: number }[] = [
+  { key: "canvas.collab.card.plan", x: 116, y: 120 },
+  { key: "canvas.collab.card.draft", x: 30, y: 40 },
+  { key: "canvas.collab.card.ship", x: 200, y: 200 },
 ];
 const PEERS = 2;
 const ORBIT_PERIOD = 240;
@@ -56,7 +57,7 @@ export function drawBoard(cx: CanvasRenderingContext2D, cards: Vec[], selected: 
     cx.textAlign = "center";
     cx.textBaseline = "middle";
     cx.fillStyle = token("foreground");
-    cx.fillText(card.name, x + CARD[0] / 2, y + CARD[1] / 2);
+    cx.fillText(t(card.key), x + CARD[0] / 2, y + CARD[1] / 2);
   });
   for (let peer = 0; peer < PEERS; peer++) {
     const [x, y] = peerAt(peer, tick, width, height);
@@ -126,7 +127,7 @@ export function SharedBoard(): JSX.Element {
         testID="collab-selection"
         text={() => {
           const i = selected();
-          return t("canvas.selected", { name: i === null ? t("canvas.none") : (CARDS[i]?.name ?? "") });
+          return t("canvas.selected", { name: i === null ? t("canvas.none") : t(CARDS[i]?.key ?? "canvas.collab.card.plan") });
         }}
       />
     </Demo>

@@ -1,5 +1,5 @@
 import { Badge, Card } from "../../ui/Layout";
-import { Muted } from "../../ui/Text";
+import { Muted, SectionTitle } from "../../ui/Text";
 import { computed, Text, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
@@ -18,7 +18,7 @@ export function ReplicasPanel(props: { state: Multiuser }): JSX.Element {
   });
   return (
     <Card testID="mu-replicas">
-      <Text class="text-base font-semibold">{t("multiuser.replicas.title")}</Text>
+      <SectionTitle>{t("multiuser.replicas.title")}</SectionTitle>
       <Muted testID="mu-agreement">{agreement()}</Muted>
       {NAMES.map((name, r) => {
         const row = computed(() => {

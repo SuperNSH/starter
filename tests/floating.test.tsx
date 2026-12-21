@@ -57,7 +57,7 @@ test("a_drop_near_the_bottom_edge_snaps_and_docks", async () => {
   const app = await web();
   await app.waitFor("text:Tools: at 8, 8 · docked top left");
   await app.drag("id:floating-handle-tools", { x: 200, y: 330 });
-  await app.waitFor("text:Tools: at 208, 344 · docked bottom");
+  await app.waitFor("text:Tools: at 208, 348 · docked bottom");
 });
 
 test("a_palette_collapses_closes_and_reopens_from_the_toolbar", async () => {
@@ -87,7 +87,7 @@ test("a_press_brings_a_palette_to_the_front", async () => {
 
 test("the_palettes_choose_what_the_canvas_draws", async () => {
   const app = await web();
-  await app.waitFor("text:Pen · Indigo · on Sketch · 0 marks");
+  await app.waitFor("text:Pen · Orange · on Sketch · 0 marks");
   await app.press("label:Green");
   await app.waitFor("text:Color: Green");
   await app.press("label:Brush");
@@ -123,12 +123,12 @@ test("a_saved_layout_is_where_the_palettes_open", async () => {
 
 test("at_phone_width_a_palette_opens_as_a_bottom_sheet", async () => {
   const app = await phone();
-  await app.waitFor("text:Pen · Indigo · on Sketch · 0 marks");
+  await app.waitFor("text:Pen · Orange · on Sketch · 0 marks");
   expect(app.count("id:floating-panel-colors")).toBe(0);
   await app.press("label:Toggle Colors");
   await app.waitFor("text:Done");
-  await app.press("label:Pink");
-  await app.waitFor("text:Pen · Pink · on Sketch · 0 marks");
+  await app.press("label:Amber");
+  await app.waitFor("text:Pen · Amber · on Sketch · 0 marks");
   await app.press("text:Done");
   await app.waitFor("text:Done", { state: "gone", timeout: 2000 });
 });

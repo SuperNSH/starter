@@ -43,10 +43,12 @@ export function ThemeColorsSection(): JSX.Element {
             <Body>{t(group.title)}</Body>
             {group.tokens.map((name) => (
               <View class="flex-row items-center gap-2">
-                <View class="size-4 rounded-sm border border-border" style={{ backgroundColor: String(token(name)) }} />
-                <Button variant="ghost" size="small" name={`Choose ${name}`} onPress={() => chosen.set(name)}>
-                  {name}
-                </Button>
+                <View class="size-4 rounded-sm border border-input" style={{ backgroundColor: String(token(name)) }} />
+                <View class="flex-1 items-start">
+                  <Button variant="ghost" size="small" name={`Choose ${name}`} onPress={() => chosen.set(name)}>
+                    {name}
+                  </Button>
+                </View>
                 <Button
                   variant="ghost"
                   size="small"

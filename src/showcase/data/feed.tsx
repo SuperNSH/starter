@@ -1,13 +1,13 @@
-import { computed, effect, signal, untracked, Text, View } from "nsh";
+import { computed, effect, signal, untracked, token, Text, View } from "nsh";
 import type { JSX } from "nsh";
-import { List } from "nsh";
 import type { ReadonlyListSource } from "nsh";
 import { t } from "nsh/i18n";
 import { useInfiniteQuery, useMutation } from "nsh-query";
 import { Button } from "../../ui/Button";
-import { SkeletonOf } from "../../ui/Layout";
+import { PageList, SkeletonOf } from "../../ui/Layout";
 import { Muted, SectionTitle } from "../../ui/Text";
-import { ErrorLine } from "../../ui/Form";
+import { ErrorLine, MessageBanner } from "../../ui/Form";
+import { LikeButton } from "./like";
 import { online } from "../../store/connectivity";
 import { dataClient, FEED_KEY } from "./queries";
 import { applyLike, feedEdits, openPost, recordQuery, refreshFeed, reloads, revertLike, type FeedEdits } from "./state";
@@ -111,12 +111,11 @@ export function FeedPage(): JSX.Element {
   const offline = () => api.api().offline || !online();
 
   return (
-    <List
+    <PageList
       {...pull}
-      class="flex-1"
       testID="feed-list"
       each={source}
-      estimatedItemSize={108}
+      estimatedItemSize={120}
       keyExtractor={(post: Post) => String(post.id)}
       loadMoreThreshold={1}
       onLoadMore={() => {
@@ -125,8 +124,8 @@ export function FeedPage(): JSX.Element {
       header={
         <View class="gap-3">
           {offline() ? (
-            <View class="bg-muted px-4 py-2">
-              <Text class="text-xs text-foreground">{online() ? t("data.feed.offline_switch") : t("data.feed.offline_device")}</Text>
+            <View class="px-4">
+              <MessageBanner message={online() ? t("data.feed.offline_switch") : t("data.feed.offline_device")} tone={token("warning")} />
             </View>
           ) : null}
           {loaded() || failed() ? null : (
@@ -141,7 +140,7 @@ export function FeedPage(): JSX.Element {
             <View class="flex-1 items-center gap-3 p-4">
               <SectionTitle>{t("data.feed.failed")}</SectionTitle>
               <ErrorLine error={feed.error ? String(feed.error) : t("data.request_failed")} />
-              <Button variant="primary" size="small" testID="feed-retry" onPress={() => void feed.refetch()}>
+              <Button variant="secondary" size="small" testID="feed-retry" onPress={() => void feed.refetch()}>
                 {t("data.retry")}
               </Button>
             </View>
@@ -156,12 +155,12 @@ export function FeedPage(): JSX.Element {
       }
     >
       {(post: () => Post) => <PostRow post={post} onLike={(to) => like.mutate({ postId: post().id, to })} />}
-    </List>
+    </PageList>
   );
 }
 
 function PostRow(props: { post: () => Post; onLike: (to: boolean) => void }): JSX.Element {
-  return <View class="flex-row items-center gap-3">{() => PostCells(props.post(), props.onLike)}</View>;
+  return <View class="flex-row items-center gap-3 px-4 pb-3">{() => PostCells(props.post(), props.onLike)}</View>;
 }
 
 function PostCells(post: Post, onLike: (to: boolean) => void): JSX.Element {
@@ -175,9 +174,7 @@ function PostCells(post: Post, onLike: (to: boolean) => void): JSX.Element {
           <Text class="text-xs text-muted-foreground">{commentLine(post.comments)}</Text>
         </View>
       </Button>
-      <Button name={`Like post ${post.id}`} size="small" onPress={() => onLike(!post.liked)}>
-        {`${post.liked ? "♥" : "♡"} ${post.likes}`}
-      </Button>
+      <LikeButton postId={post.id} liked={post.liked} likes={post.likes} onPress={() => onLike(!post.liked)} />
     </View>
   );
 }

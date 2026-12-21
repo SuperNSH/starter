@@ -16,6 +16,9 @@ use super::jvm::{
     string_array, text_of,
 };
 
+const COMPLEX_UNIT_DIP: i32 = 1;
+const ROW_LABEL_DIP: f32 = 17.0;
+
 const TINT_LIST: &str = "(Landroid/content/res/ColorStateList;)V";
 const POPUP_MIN_HEIGHT_DP: f32 = 44.0;
 
@@ -160,7 +163,12 @@ impl Control {
             }
         }
         self.tinted = tint;
-        super::jvm::report_size(env, view, &self.context, self.widget.fills_width())
+        let sized = if self.widget.ripple_room() > 0.0 {
+            self.frame.as_obj()
+        } else {
+            view
+        };
+        super::jvm::report_size(env, sized, &self.context, self.widget.fills_width())
     }
 
     /// The button's title and look: `filled` (and `glass`) fill it with the
@@ -266,6 +274,13 @@ impl Control {
                     .i()?;
                 call(env, &button, "setId", "(I)V", &[JValue::Int(id)])?;
                 set_text(env, &button, "setText", item)?;
+                call(
+                    env,
+                    &button,
+                    "setTextSize",
+                    "(IF)V",
+                    &[JValue::Int(COMPLEX_UNIT_DIP), JValue::Float(ROW_LABEL_DIP)],
+                )?;
                 call(
                     env,
                     view,

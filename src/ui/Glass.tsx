@@ -1,10 +1,13 @@
 import { View, colorScheme, context, platform, split, token } from "nsh";
 import type { Backdrop } from "nsh/desktop";
 import type { Accessor, JSX, MacOSProps, MacOsBackdrop, OS, ViewProps, ViewStyle } from "nsh";
+import { Native } from "starter-native";
 import { mixWithWhite, withAlpha } from "./Tokens";
 
 export const GROUND_MAC = 0.62;
 export const GROUND_WINDOWS = 0.84;
+export const GROUND_LINUX = 0.88;
+export const GROUND_LINUX_BLURRED = 0.74;
 export const TINT_DARK = 0.42;
 export const TINT_LIGHT = 0.16;
 export const WASH_DARK = 0.4;
@@ -13,8 +16,22 @@ export const PANEL = 0.72;
 export const TOAST = 0.48;
 export const DIALOG = 0.72;
 export const IN_APP = 0.85;
+export const POPUP_FROST = 0.82;
 export const PANE_INSET = 8;
 export const PANE_RADIUS = 8;
+
+export const FROST = 0.58;
+export const FROST_WITHOUT_BLUR = 0.97;
+
+export function blursInApp(os: OS, version: number): boolean {
+  // why: Android draws backdrop blur from API 31, and GTK before 4.24 has none.
+  return os === "android" ? version >= 31 : os !== "linux";
+}
+
+export function frost(fill: string, os: OS = platform.os, version: number = major(platform.version)): ViewStyle {
+  if (!blursInApp(os, version)) return { backgroundColor: withAlpha(fill, FROST_WITHOUT_BLUR) };
+  return { backgroundColor: withAlpha(fill, FROST), backdropFilter: "blur(14px) saturate(1.4)" };
+}
 
 export type Surface = "popover" | "toast" | "dialog";
 
@@ -40,13 +57,13 @@ export function plain(fill: string): Ground {
 export function windowAttributes(glass: boolean, os: OS): { transparent: boolean; backdrop: Backdrop } {
   // why: Windows ignores `transparent` changes after the window opens, so there only the backdrop follows the style.
   return {
-    transparent: glass && os === "macos",
+    transparent: glass && (os === "macos" || os === "linux"),
     backdrop: glass && os === "windows" ? "popover" : "none",
   };
 }
 
 export function showsMaterial(os: OS): boolean {
-  return os === "macos" || os === "windows";
+  return os === "macos" || os === "windows" || os === "linux";
 }
 
 export function major(version: string): number {
@@ -74,9 +91,11 @@ export function hasWindowMaterial(glass: boolean, os: OS = platform.os): boolean
   return glass && showsMaterial(os);
 }
 
-export function ground(background: string, glass: boolean, os: OS, version: number, dark: boolean, tint = true): Ground {
+export function ground(background: string, glass: boolean, os: OS, version: number, dark: boolean, tint = true, blurs = false): Ground {
   if (!glass || !showsMaterial(os)) return plain(background);
   if (os === "windows") return plain(withAlpha(background, GROUND_WINDOWS));
+  // why: Linux desktops without compositor blur show sharp details through the wash.
+  if (os === "linux") return plain(withAlpha(background, blurs ? GROUND_LINUX_BLURRED : GROUND_LINUX));
   if (liquid(os, version)) {
     if (dark) {
       return { fill: withAlpha(background, WASH_DARK), glass: true, tint: tint ? withAlpha(background, TINT_DARK) : null, blur: null, macosBackdrop: null };
@@ -92,8 +111,13 @@ export function ground(background: string, glass: boolean, os: OS, version: numb
   return { fill: withAlpha(background, GROUND_MAC), glass: false, tint: null, blur: null, macosBackdrop: UNDER_WINDOW };
 }
 
+function frosted(fill: string, alpha: number, blur: Blur, os: OS, version: number): Ground {
+  if (!blursInApp(os, version)) return plain(fill);
+  return { fill: withAlpha(fill, alpha), glass: false, tint: null, blur, macosBackdrop: null };
+}
+
 export function overlay(fill: string, surface: Surface, glass: boolean, os: OS, version: number): Ground {
-  if (!glass) return plain(fill);
+  if (!glass) return surface === "dialog" ? plain(fill) : frosted(fill, POPUP_FROST, { radius: 14, saturate: 1.4 }, os, version);
   switch (os) {
     case "macos": {
       const liquidMac = liquid(os, version);
@@ -105,12 +129,11 @@ export function overlay(fill: string, surface: Surface, glass: boolean, os: OS, 
       return { fill: withAlpha(fill, IN_APP), glass: supportsGlass(os, version), tint: null, blur: { radius: 24, saturate: 1.6 }, macosBackdrop: null };
     }
     case "android": {
-      return { fill: withAlpha(fill, IN_APP), glass: supportsGlass(os, version), tint: null, blur: { radius: 24, saturate: 1.6 }, macosBackdrop: null };
+      if (supportsGlass(os, version)) return { fill: withAlpha(fill, IN_APP), glass: true, tint: null, blur: { radius: 24, saturate: 1.6 }, macosBackdrop: null };
+      return frosted(fill, IN_APP, { radius: 24, saturate: 1.6 }, os, version);
     }
-    case "web":
-      return { fill: withAlpha(fill, IN_APP), glass: false, tint: null, blur: { radius: 24, saturate: 1.6 }, macosBackdrop: null };
     default:
-      return plain(fill);
+      return frosted(fill, IN_APP, { radius: 24, saturate: 1.6 }, os, version);
   }
 }
 
@@ -132,10 +155,6 @@ export function macosProps(ground: Ground): MacOSProps {
   return ground.macosBackdrop === null ? {} : { backdrop: ground.macosBackdrop };
 }
 
-export function windowsProps(isGlass: boolean) {
-  return isGlass ? { backdrop: { material: "blur" as const } } : {};
-}
-
 const NEVER: Accessor<boolean> = () => false;
 const ALWAYS: Accessor<boolean> = () => true;
 // why: the provider reads its value once in nsh-js dom.rs provider_run, so the context carries the accessor itself.
@@ -145,13 +164,23 @@ export function useGlass(): Accessor<boolean> {
   return GlassContext();
 }
 
+export type Look = "glass" | "solid";
+
+export function lookOf(glass: boolean, dark: boolean): Look {
+  return glass && dark ? "glass" : "solid";
+}
+
+export function useLook(): Accessor<Look> {
+  const glass = GlassContext();
+  return () => lookOf(glass(), colorScheme() === "dark");
+}
+
 function glass(): boolean {
   return GlassContext()();
 }
 
-
 export function shellGround(tint: Accessor<boolean> = ALWAYS): Ground {
-  return ground(token("background"), glass(), platform.os, major(platform.version), colorScheme() === "dark", tint());
+  return ground(token("background"), glass(), platform.os, major(platform.version), colorScheme() === "dark", tint(), Native.windowBlurs());
 }
 
 export function popoverGround(): ViewStyle {

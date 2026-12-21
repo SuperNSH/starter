@@ -1,5 +1,5 @@
 import { View, signal, token } from "nsh";
-import { t } from "nsh/i18n";
+import { t, type TranslationKey } from "nsh/i18n";
 import { info } from "../../services/manifest";
 import { registry } from "../../services/capabilities";
 import { clearLog, logTail } from "../../services/logging";
@@ -54,6 +54,11 @@ function capabilityState(cap: { degraded: boolean; enabled: boolean; supported: 
   return t("diagnostics.capabilities.not_declared");
 }
 
+function capabilityValue(cap: { degraded: boolean; enabled: boolean; supported: boolean; reason: TranslationKey | null }): string {
+  if (cap.reason === null) return capabilityState(cap);
+  return cap.degraded ? `${capabilityState(cap)}: ${t(cap.reason)}` : t(cap.reason);
+}
+
 export function CapabilitiesCard() {
   return (
     <Card>
@@ -61,7 +66,7 @@ export function CapabilitiesCard() {
       {registry().map((cap) => (
         <Row
           label={cap.name}
-          value={`${cap.reason === null ? "" : t(cap.reason)} ${capabilityState(cap)}`.trim()}
+          value={capabilityValue(cap)}
           tone={cap.degraded ? warning() : cap.enabled ? success() : token("muted-foreground")}
         />
       ))}
@@ -97,14 +102,14 @@ export function TasksCard() {
         <View class="flex-row items-center justify-between gap-2">
           <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
           {task.state === "running" ? (
-            <Action name="Cancel" label={t("diagnostics.tasks.cancel")} onPress={() => tasks.cancel(task.id)} />
+            <Action label={t("diagnostics.tasks.cancel")} onPress={() => tasks.cancel(task.id)} />
           ) : null}
         </View>
       ))}
       {tasks.tasks().length === 0 ? <Muted value={t("diagnostics.tasks.empty")} /> : null}
       <Actions>
-        <Action name="Start sample task" label={t("diagnostics.tasks.start_sample")} onPress={startSample} />
-        <Action name="Cancel all" label={t("diagnostics.tasks.cancel_all")} onPress={() => tasks.cancelAll()} />
+        <Action label={t("diagnostics.tasks.start_sample")} onPress={startSample} />
+        <Action label={t("diagnostics.tasks.cancel_all")} onPress={() => tasks.cancelAll()} />
       </Actions>
     </Card>
   );
@@ -114,20 +119,18 @@ export function EventsCard() {
   return (
     <Card>
       <Section title={t("diagnostics.events.title")} />
-      {eventBus.events().map((event) => (
-        <Row label={`${formatTime(event.atMs)} · ${event.topic}`} value={event.payload} />
+      {eventBus.events().slice(-20).map((event) => (
+        <Row label={event.topic === event.payload ? formatTime(event.atMs) : `${formatTime(event.atMs)} · ${event.topic}`} value={event.payload} />
       ))}
       {eventBus.events().length === 0 ? <Muted value={t("diagnostics.events.empty")} /> : null}
       <Actions>
         <Action
-          name="Publish test events"
           label={t("diagnostics.events.publish")}
           onPress={() => {
             for (const word of ["first", "second", "third"]) eventBus.publish("diagnostic.batch", word);
           }}
         />
         <Action
-          name="Send test error"
           label={t("diagnostics.events.send_error")}
           onPress={() =>
             errors.reportError(
@@ -153,7 +156,6 @@ export function LogCard() {
       {lines().length === 0 ? <Muted value={t("diagnostics.log.empty")} /> : null}
       <Actions>
         <Action
-          name="Clear log"
           label={t("diagnostics.log.clear")}
           onPress={() => {
             clearLog();

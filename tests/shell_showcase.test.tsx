@@ -81,8 +81,10 @@ test("the_palette_lists_and_runs_the_shell_commands", async () => {
   await runCommand(app, "Gruvbox");
   await runCommand(app, "Dark appearance");
   await app.keyboard.press("mod+k");
-  await app.waitFor("text:✓ Gruvbox");
-  await app.waitFor("text:✓ Dark appearance");
+  await app.waitFor("text:Gruvbox");
+  await app.waitFor("text:Dark appearance");
+  expect(app.accessibility("role:option[Gruvbox]")!.checked).toBe("true");
+  expect(app.accessibility("role:option[Dark appearance]")!.checked).toBe("true");
   expect(app.shows("Light appearance")).toBe(true);
 });
 

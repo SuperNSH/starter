@@ -2,7 +2,7 @@ import { signal, Text, View } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { ChoiceButton } from "../../ui/Button";
-import { PageScroll } from "../../ui/Layout";
+import { PageBody, PageScroll } from "../../ui/Layout";
 import { PageIntro } from "../../ui/Text";
 import { OrdersView } from "./orders";
 import { QuotesView } from "./quotes";
@@ -24,40 +24,55 @@ const TABS: { key: string; title: TranslationKey }[] = [
   { key: "pager", title: "lists.tab.pager" },
 ];
 
-export function ListsPage(): JSX.Element {
-  const view = signal("orders");
+function Intro(props: { view: () => string; pick: (key: string) => void }): JSX.Element {
   return (
-    <View class="flex-1 gap-3 p-4">
-      <PageIntro heading={<Text>{t("lists.page_title")}</Text>} summary={<Text>{t("lists.page_summary")}</Text>} />
+    <View class="gap-3">
+      <PageIntro summary={<Text>{t("lists.page_summary")}</Text>} />
       <View class="flex-row flex-wrap gap-2">
         {TABS.map((tab) => (
-          <ChoiceButton testID={`lists-tab-${tab.key}`} name={t(tab.title)} selected={view() === tab.key} onPress={() => view.set(tab.key)}>
+          <ChoiceButton testID={`lists-tab-${tab.key}`} name={t(tab.title)} selected={props.view() === tab.key} onPress={() => props.pick(tab.key)}>
             {t(tab.title)}
           </ChoiceButton>
         ))}
       </View>
+    </View>
+  );
+}
+
+function Scrolled(props: { intro: JSX.Element; children: JSX.Element }): JSX.Element {
+  return (
+    <PageScroll top={0}>
+      <PageBody>
+        {props.intro}
+        {props.children}
+      </PageBody>
+    </PageScroll>
+  );
+}
+
+export function ListsPage(): JSX.Element {
+  const view = signal("orders");
+  const intro = (): JSX.Element => <Intro view={view} pick={(key) => view.set(key)} />;
+  return (
+    <View class="flex-1">
       {() => {
         switch (view()) {
           case "quotes":
-            return <QuotesView />;
-          case "tree":
-            return <TreeView />;
-          case "calendar":
-            return <CalendarView />;
+            return <QuotesView header={intro()} />;
           case "grid":
-            return <GridView />;
+            return <GridView header={intro()} />;
           case "chat":
-            return <ChatView />;
+            return <ChatView header={intro()} />;
+          case "tree":
+            return <Scrolled intro={intro()}><TreeView /></Scrolled>;
+          case "calendar":
+            return <Scrolled intro={intro()}><CalendarView /></Scrolled>;
           case "carousel":
-            return <CarouselView />;
+            return <Scrolled intro={intro()}><CarouselView /></Scrolled>;
           case "pager":
-            return <PagerView />;
+            return <Scrolled intro={intro()}><PagerView /></Scrolled>;
           default:
-            return (
-              <PageScroll top={0}>
-                <OrdersView />
-              </PageScroll>
-            );
+            return <Scrolled intro={intro()}><OrdersView /></Scrolled>;
         }
       }}
     </View>

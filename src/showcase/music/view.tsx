@@ -1,7 +1,8 @@
-import { Text, View, computed, effect } from "nsh";
+import { Text, View, computed, effect, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { text } from "../../store/locale";
-import { PageBody, PageScroll } from "../../ui/Layout";
+import { frost } from "../../ui/Glass";
+import { PageBody, PageScroll, pageBottom, wideLayout } from "../../ui/Layout";
 import { PageIntro } from "../../ui/Text";
 import { attachMusicSpeaker, correctDrift } from "./output";
 import { LibraryPane } from "./library";
@@ -21,13 +22,13 @@ export function MusicPage(): JSX.Element {
     const id = setInterval(() => music.act((p) => p.tick(TICK_MS)), TICK_MS);
     return () => clearInterval(id);
   });
-  const title = text("music.title");
   const summary = text("music.summary");
+  const dock = signal(0);
   return (
     <View class="flex-1 flex-col bg-background">
       <PageScroll top={0}>
-        <PageBody>
-          <PageIntro heading={<Text>{title()}</Text>} summary={<Text>{summary()}</Text>} />
+        <PageBody style={{ paddingBottom: pageBottom(24) + dock() }}>
+          <PageIntro summary={<Text>{summary()}</Text>} />
           <View class="flex-row flex-wrap gap-6">
             <View style={{ flexGrow: 2, flexBasis: 460, minWidth: 0 }}>
               <LibraryPane music={music} />
@@ -39,7 +40,14 @@ export function MusicPage(): JSX.Element {
           </View>
         </PageBody>
       </PageScroll>
-      <NowPlayingBar music={music} />
+      <View
+        testID="music-dock"
+        class="absolute left-0 right-0 border-t border-border"
+        style={[{ bottom: wideLayout() ? 0 : pageBottom(8) }, frost(token("card"))]}
+        onLayout={(event) => dock.set(event.bounds.size.height)}
+      >
+        <NowPlayingBar music={music} />
+      </View>
     </View>
   );
 }

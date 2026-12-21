@@ -4,6 +4,8 @@ import { t } from "nsh/i18n";
 import { CheckboxRow } from "../../ui/Controls";
 import { Button } from "../../ui/Button";
 import { Body, Muted, SectionTitle } from "../../ui/Text";
+import { pageBottom } from "../../ui/Layout";
+import { popupSurface } from "../../ui/Popups";
 import { backdrop } from "../../ui/Tokens";
 import { STEPS, bands, cutout, isFirst, isLast, placeCard, progressLabel, type Rect } from "./tour";
 import { back, close, next, optedOut, progress, setOptedOut, size, spot } from "./state";
@@ -35,7 +37,7 @@ function Spotlight(): JSX.Element {
   const cardW = () => Math.max(Math.min(CARD_W, size().w - 2 * MARGIN), 200);
   const at = () => {
     const { w, h } = size();
-    return placeCard(hole(), cardW(), cardH(), w, h, MARGIN);
+    return placeCard(hole(), cardW(), cardH(), w, h - pageBottom(0), MARGIN);
   };
   return (
     <>
@@ -75,7 +77,7 @@ function Callout(): JSX.Element {
   const current = () => progress();
   const step = () => STEPS[current()?.at ?? 0];
   return (
-    <View testID="tutorial-callout" accessibilityLabel="Tour" class="gap-3 rounded-lg border p-4 shadow-lg" style={{ backgroundColor: token("popover"), borderColor: token("border") }}>
+    <View testID="tutorial-callout" accessibilityLabel="Tour" class="gap-3 rounded-lg border border-border p-4 shadow-lg" style={popupSurface()}>
       <View class="flex-row items-center justify-between">
         <Muted accessibilityLiveRegion="polite" class="text-xs">
           {current() === null ? "" : progressLabel(current()!)}

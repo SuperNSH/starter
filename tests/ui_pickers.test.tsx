@@ -96,7 +96,7 @@ test("the_date_picker_is_drawn_on_android", async () => {
   await app.waitFor("id:due-calendar");
 });
 
-test("the_calendar_marks_the_pick_with_a_primary_circle_and_today_in_primary", async () => {
+test("the_calendar_marks_the_pick_with_a_primary_circle_and_today_with_a_primary_ring", async () => {
   const app = await start();
   const primary = app.viewStyle("id:primary-swatch")!.backgroundColor;
   expect(app.viewStyle("id:cal-day-2026-12-19")!.backgroundColor).toBe(primary);
@@ -105,7 +105,8 @@ test("the_calendar_marks_the_pick_with_a_primary_circle_and_today_in_primary", a
   expect(app.texts()).toContain("day 2026-12-03");
   expect(app.viewStyle("id:cal-day-2026-12-03")!.backgroundColor).toBe(primary);
   expect(app.viewStyle("id:cal-day-2026-12-19")!.backgroundColor).toBeUndefined();
-  expect(app.spanStyle("text:19 >> nth=0")!.color).toBe(primary);
+  expect(app.viewStyle("id:cal-day-2026-12-19")!.borderColors?.[0]).toBe(primary);
+  expect(app.spanStyle("text:19 >> nth=0")!.color).toBe(app.spanStyle("text:20 >> nth=0")!.color);
 });
 
 test("the_calendar_pages_months_with_its_chevrons", async () => {
@@ -120,6 +121,31 @@ test("the_calendar_pages_months_with_its_chevrons", async () => {
   expect(app.texts()).toContain("December 2026");
   await app.press("id:cal-previous");
   expect(app.texts()).toContain("November 2026");
+});
+
+test("a_12_hour_time_field_shows_am_pm_and_its_period_wheel_moves_the_hour", async () => {
+  const app = await start();
+  expect(app.texts()).toContain("9:30 AM");
+  await app.press("id:evening");
+  await app.waitFor("id:evening-period");
+  await app.press("id:evening-period-PM");
+  expect(app.texts()).toContain("evening 21:30");
+  expect(app.texts()).toContain("9:30 PM");
+  await app.press("id:evening-hour-12");
+  expect(app.texts()).toContain("evening 12:30");
+  expect(app.texts()).toContain("12:30 PM");
+});
+
+test("a_time_field_without_an_hour_cycle_follows_the_users_setting", async () => {
+  for (const [cycle, shown] of [["h23", "09:30"], ["h12", "9:30 AM"]] as const) {
+    const app = await open("./ui_pickers_app.tsx", { platform: "macos", width: 900, height: 2400, clock: { time: NOON_19_DEC_2026 }, localeSettings: { hourCycle: cycle } });
+    expect(app.shows(`id:evening-user >> text:${shown}`)).toBe(true);
+  }
+});
+
+test("the_system_time_picker_takes_the_hour_cycle", async () => {
+  const app = await start("ios");
+  expect(nativeOf(app, "id:evening-native").props.hourCycle).toBe("h12");
 });
 
 test("the_time_field_picks_an_hour_and_a_minute_from_its_wheels", async () => {

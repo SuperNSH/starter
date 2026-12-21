@@ -1,5 +1,6 @@
 import { open, test } from "nsh/test";
 import type { App } from "nsh/test";
+import { pressClear } from "../clear";
 
 const OUT = "docs/evidence/shell/controls";
 
@@ -23,7 +24,7 @@ test("forms switch and date picker, overlays sheet, light and dark", async () =>
     await shot(app, `forms-top-${scheme}`);
     await app.scroll("id:forms-scroll", 700);
     await shot(app, `forms-mid-${scheme}`);
-    await app.press("id:signup-birth-date");
+    await pressClear(app, "id:forms-scroll", "id:signup-birth-date");
     await shot(app, `forms-date-${scheme}`);
     await app.back();
     await app.scroll("id:forms-scroll", 600);

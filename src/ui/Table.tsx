@@ -26,7 +26,7 @@ export function TableOf(props: TableOfProps): JSX.Element {
         <TableRow>
           <Each of={own.header} key="index">
             {(title) => (
-              <TableHead class="px-3 py-2">
+              <TableHead class="min-w-0 flex-1 px-3 py-2">
                 <Text class="text-xs font-medium text-muted-foreground">{title()}</Text>
               </TableHead>
             )}
@@ -35,11 +35,11 @@ export function TableOf(props: TableOfProps): JSX.Element {
       </TableHeader>
       <TableBody>
         <Each of={own.rows} key="index">
-          {(row) => (
-            <TableRow class="border-b border-border">
+          {(row, at) => (
+            <TableRow class={at() < own.rows.length - 1 ? "border-b border-border" : undefined}>
               <Each of={row()} key="index">
                 {(cell) => (
-                  <TableCell class="px-3 py-2">
+                  <TableCell class="min-w-0 flex-1 px-3 py-2">
                     <Text class="text-sm text-card-foreground">{cell()}</Text>
                   </TableCell>
                 )}
@@ -67,9 +67,9 @@ function tableClasses(): DataTableClasses {
     rowSelected: "bg-primary/10",
     headerCellSorted: "text-foreground font-medium",
     sortIndicator: "ml-1 text-muted-foreground",
-    sortAscending: "text-primary",
-    sortDescending: "text-primary",
-    cell: "px-3 py-2 text-sm text-card-foreground",
+    sortAscending: "text-foreground",
+    sortDescending: "text-foreground",
+    cell: "px-3 text-sm text-card-foreground",
     empty: "p-6 text-sm text-muted-foreground",
   };
 }

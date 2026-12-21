@@ -1,10 +1,9 @@
-import { Canvas, Text, View, signal, token } from "nsh";
+import { Text, View, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { Slider } from "nsh/base";
 import { t } from "nsh/i18n";
 import { appLocale } from "../../store/locale";
-import { paintCover } from "./covers";
-import { contextLabel, GlyphButton, HEART, HEART_FILLED, MUTED, NEXT, PlayButton, PREV, REPEAT, REPEAT_ONE, SHUFFLE, Status, VOLUME } from "./parts";
+import { contextLabel, Cover, GlyphButton, HEART, HEART_FILLED, MUTED, NEXT, PlayButton, PREV, REPEAT, REPEAT_ONE, SHUFFLE, Status, VOLUME } from "./parts";
 import { albumOf, artistOf, formatTime, titleOf } from "./model";
 import { nextRepeat, repeatName } from "./player";
 import type { MusicState } from "./state";
@@ -34,12 +33,12 @@ export function NowPlayingBar(props: { music: MusicState }): JSX.Element {
   return (
     <View
       testID="music-bar"
-      class="flex-col gap-1 px-4 py-2 border-t border-border bg-card"
+      class="flex-col gap-1 px-4 py-2"
       onLayout={(event) => width.set(event.bounds.size.width)}
     >
       <View class="flex-row flex-wrap items-center gap-4">
         <View class="flex-row items-center gap-3" style={{ flexGrow: 1, flexBasis: 220, minWidth: 0 }}>
-          <Canvas style={{ width: 44, height: 44, borderRadius: 4 }} draw={(cx, size) => paintCover(cx, size.width, albumOf(current() ?? 0))} />
+          <Cover album={albumOf(current() ?? 0)} size={() => 44} />
           <View class="flex-1" style={{ minWidth: 0 }}>
             <Text class="text-sm font-medium" style={{ numberOfLines: 1, color: token("foreground") }}>
               {titleLine()}
@@ -105,7 +104,7 @@ export function NowPlayingBar(props: { music: MusicState }): JSX.Element {
               class="flex-1 rounded-full"
               style={{ minWidth: 80 }}
               trackClass="h-6 justify-center"
-              indicatorClass="h-1 rounded-full bg-muted"
+              indicatorClass="h-1 rounded-full bg-foreground/15"
               rangeClass="rounded-full bg-primary"
               thumbClass="size-3.5 rounded-full bg-background border-2 border-primary shadow-sm"
             />
@@ -130,7 +129,7 @@ export function NowPlayingBar(props: { music: MusicState }): JSX.Element {
           class="flex-1 rounded-full"
           style={{ minWidth: 80 }}
           trackClass="h-6 justify-center"
-          indicatorClass="h-1 rounded-full bg-muted"
+          indicatorClass="h-1 rounded-full bg-foreground/15"
           rangeClass="rounded-full bg-primary"
           thumbClass="size-3.5 rounded-full bg-background border-2 border-primary shadow-sm"
         />

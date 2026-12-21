@@ -1,31 +1,32 @@
-import { Image, Scroll, Text, View, token, type Accessor, type JSX } from "nsh";
+import { Image, Scroll, Text, View, token, type Accessor, type JSX, signal } from "nsh";
 import { t } from "nsh/i18n";
 import { page as pageOf, pageTitle, sidebarSections } from "../app/pages";
 import type { Route } from "../app/routes";
 import * as nav from "../store/nav";
-import { sidebarRail, toggleRail } from "../store/shell";
+import { resetSidebarWidth, setSidebarWidth, sidebarRail, sidebarWidth, toggleRail } from "../store/shell";
 import { togglePalette } from "./Palette";
 import { Button } from "../ui/Button";
 import { GlassIconButton } from "../ui/GlassButton";
-import { ScrollEdge } from "../ui/ScrollEdge";
+import { edgeHeight, edgeMask, ScrollEdge } from "../ui/ScrollEdge";
 import { showSettings } from "./SettingsWindow";
 import { hasWindowMaterial, liquidGlass, useGlass } from "../ui/Glass";
 import { COMMAND, GEAR, SIDEBAR, lucide, svgUri } from "../ui/Icons";
 import { glassHover, glassSelected, glassSelectedEdge, glassSelectedTint, withAlpha } from "../ui/Tokens";
 import { TITLE_BAR } from "./host";
-import { animated, motion, sidebarOnLeft, toggleSidebarAnimated } from "./Pane";
+import { animated, comfortable, motion, sidebarOnLeft } from "./Pane";
 
 const RAIL_WIDTH = 52;
-const WIDTH = 232;
 const ROW_HEIGHT = 30;
 const ROW_GAP = 2;
 const FOOTER = 44;
-const HOVER = 0.5;
+const EASE_IN = 24;
+const HOVER = 0.04;
+const SELECTED = 0.08;
 const CAPSULE = 15;
 const CORNER = 6;
 
 function hoverFill(glass: Accessor<boolean>): string {
-  return glass() ? glassHover() : withAlpha(token("accent"), HOVER);
+  return glass() ? glassHover() : withAlpha(token("foreground"), HOVER);
 }
 
 
@@ -44,7 +45,8 @@ function SidebarRow(props: { route: Route; glass: Accessor<boolean> }): JSX.Elem
   const liquid = () => liquidGlass();
   const capsule = () => glass() && !liquidGlass();
   const active = () => nav.current() === route;
-  const iconTint = () => (active() ? token("foreground") : token("muted-foreground"));
+  const rail = () => sidebarRail();
+  const iconTint = () => (active() ? (rail() ? token("primary") : token("foreground")) : token("muted-foreground"));
   const textTint = () => (active() ? token("foreground") : token("muted-foreground"));
   return (
     <Button
@@ -64,10 +66,10 @@ function SidebarRow(props: { route: Route; glass: Accessor<boolean> }): JSX.Elem
         transitionProperty: "background-color, border-color, color",
         transitionDuration: motion("fast"),
       }}
-      hoverStyle={{ backgroundColor: hoverFill(glass) }}
+      hoverStyle={rail() ? { opacity: 0.8 } : { backgroundColor: hoverFill(glass) }}
       focusVisibleStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
-      selectedStyle={{
-        backgroundColor: !glass() ? token("accent") : liquid() ? "transparent" : glassSelected(),
+      selectedStyle={rail() ? { backgroundColor: "transparent" } : {
+        backgroundColor: !glass() ? withAlpha(token("foreground"), SELECTED) : liquid() ? "transparent" : glassSelected(),
         borderColor: capsule() ? glassSelectedEdge() : "transparent",
         glassEffect: glass() && liquid() ? "regular interactive" : "none",
         backdropFilter: glass() && liquid() ? "blur(24px) saturate(1.6)" : undefined,
@@ -75,15 +77,8 @@ function SidebarRow(props: { route: Route; glass: Accessor<boolean> }): JSX.Elem
       }}
     >
       <View class="flex-1 flex-row items-center gap-2" style={{ justifyContent: sidebarRail() ? "center" : "flex-start" }}>
-        <View
-          class="items-center justify-center rounded-[6px]"
-          style={{
-            width: 22,
-            height: 22,
-            backgroundColor: active() ? withAlpha(token("foreground"), 0.08) : "transparent",
-          }}
-        >
-          <Image src={svgUri(lucide(page.icon))} style={{ width: 15, height: 15, tintColor: iconTint() }} />
+        <View class="items-center justify-center" style={{ width: 22, height: 22 }}>
+          <Image src={svgUri(lucide(page.icon))} style={{ width: rail() ? 17 : 15, height: rail() ? 17 : 15, tintColor: iconTint() }} />
         </View>
         <If when={!sidebarRail()}>
           {() => (
@@ -104,46 +99,66 @@ function SidebarRow(props: { route: Route; glass: Accessor<boolean> }): JSX.Elem
   );
 }
 
+let resizing: { x: number; width: number } | null = null;
+let lastEdgeTap = 0;
+
+export function sidebarResizeMove(pageX: number): void {
+  if (resizing === null) return;
+  const delta = sidebarOnLeft() ? pageX - resizing.x : resizing.x - pageX;
+  setSidebarWidth(resizing.width + delta);
+}
+
+export function sidebarResizeEnd(): void {
+  resizing = null;
+}
+
 export function Sidebar(): JSX.Element {
   const glass = useGlass();
   const onMaterial = () => hasWindowMaterial(glass());
+  const onLeft = () => sidebarOnLeft();
+  const away = signal(0);
+  const divided = () => !onMaterial() && !comfortable();
   return (
     <View
       testID="shell-sidebar"
       class="flex-col"
       style={{
-        width: sidebarRail() ? RAIL_WIDTH : WIDTH,
-        backgroundColor: onMaterial() ? "transparent" : token("card"),
-        borderRightWidth: onMaterial() || !sidebarOnLeft() ? 0 : 1,
-        borderLeftWidth: onMaterial() || sidebarOnLeft() ? 0 : 1,
-        borderColor: withAlpha(token("border"), 0.75),
+        width: sidebarRail() ? RAIL_WIDTH : sidebarWidth(),
+        backgroundColor: onMaterial() ? "transparent" : token("sidebar"),
+        borderRightWidth: divided() && onLeft() ? 1 : 0,
+        borderLeftWidth: divided() && !onLeft() ? 1 : 0,
+        borderColor: token("border"),
       }}
     >
       <View class="flex-1">
-        <Scroll testID="sidebar-scroll" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
-          <View class="px-2" style={{ gap: ROW_GAP, paddingTop: TITLE_BAR, paddingBottom: FOOTER + 16 }}>
-            {sidebarSections().map((section) => (
-              <View style={{ gap: ROW_GAP, paddingTop: section.titleKey === null ? 2 : 14 }}>
-                <If when={section.titleKey !== null && !sidebarRail()}>
-                  {() => (
-                    <Text
-                      testID={`sidebar-section-${section.titleKey === null ? "" : section.titleKey.slice(section.titleKey.lastIndexOf(".") + 1)}`}
-                      class="px-2.5 pb-1 text-[11px] font-medium"
-                      style={{ color: withAlpha(token("muted-foreground"), 0.85) }}
-                    >
-                      {section.titleKey === null ? "" : t(section.titleKey)}
-                    </Text>
-                  )}
-                </If>
-                {section.routes.map((route) => (
-                  <SidebarRow route={route} glass={glass} />
+        <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("top", edgeHeight(TITLE_BAR), away()) : undefined }}>
+          <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("bottom", edgeHeight(FOOTER), 1) : undefined }}>
+            <Scroll testID="sidebar-scroll" onScroll={(e) => away.set(Math.min(1, Math.max(0, e.offset.y / EASE_IN)))} class="flex-1">
+              <View class="px-2" style={{ gap: ROW_GAP, paddingTop: TITLE_BAR, paddingBottom: edgeHeight(FOOTER) }}>
+                {sidebarSections().map((section) => (
+                  <View style={{ gap: ROW_GAP, paddingTop: section.titleKey === null ? 2 : 14 }}>
+                    <If when={section.titleKey !== null && !sidebarRail()}>
+                      {() => (
+                        <Text
+                          testID={`sidebar-section-${section.titleKey === null ? "" : section.titleKey.slice(section.titleKey.lastIndexOf(".") + 1)}`}
+                          class="px-2.5 pb-1 text-[11px] font-medium"
+                          style={{ color: token("muted-foreground") }}
+                        >
+                          {section.titleKey === null ? "" : t(section.titleKey)}
+                        </Text>
+                      )}
+                    </If>
+                    {section.routes.map((route) => (
+                      <SidebarRow route={route} glass={glass} />
+                    ))}
+                  </View>
                 ))}
               </View>
-            ))}
+            </Scroll>
           </View>
-        </Scroll>
-        <ScrollEdge side="top" height={TITLE_BAR + 20} surface={onMaterial() ? undefined : token("card")} testID="sidebar-edge-top" />
-        <ScrollEdge side="bottom" height={FOOTER + 20} surface={onMaterial() ? undefined : token("card")} testID="sidebar-edge-bottom" />
+        </View>
+        <ScrollEdge side="top" height={edgeHeight(TITLE_BAR)} surface={onMaterial() ? null : token("sidebar")} shown={away() > 0} testID="sidebar-edge-top" />
+        <ScrollEdge side="bottom" height={edgeHeight(FOOTER)} surface={onMaterial() ? null : token("sidebar")} testID="sidebar-edge-bottom" />
         <View
           class="flex-row items-center"
           style={{
@@ -162,12 +177,6 @@ export function Sidebar(): JSX.Element {
             {() => (
               <View class="flex-row items-center" style={{ gap: 4 }}>
                 {sidebarToolButton(COMMAND, t("shell.palette.label"), togglePalette, "sidebar-command")}
-                {sidebarToolButton(
-                  SIDEBAR,
-                  t("shell.sidebar.hide"),
-                  toggleSidebarAnimated,
-                  "sidebar-hide",
-                )}
               </View>
             )}
           </If>
@@ -197,7 +206,43 @@ export function Sidebar(): JSX.Element {
           </If>
           <RailToggle />
         </View>
-        </View>
+        <If when={!sidebarRail()}>
+          {() => (
+            <View
+              testID="sidebar-resize-handle"
+              style={{
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                width: 5,
+                right: onLeft() ? 0 : undefined,
+                left: onLeft() ? undefined : 0,
+                cursor: "col-resize",
+              }}
+              onPressDown={(e) => {
+                const x = e.pagePosition?.x;
+                if (x !== undefined) resizing = { x, width: sidebarWidth() };
+              }}
+              onPress={() => {
+                const now = Date.now();
+                if (now - lastEdgeTap < 300) {
+                  resetSidebarWidth();
+                  lastEdgeTap = 0;
+                  return;
+                }
+                lastEdgeTap = now;
+              }}
+              onPanEnd={(e) => {
+                if (resizing !== null && !e.cancelled) {
+                  const delta = onLeft() ? e.translation.x : -e.translation.x;
+                  setSidebarWidth(resizing.width + delta);
+                }
+                sidebarResizeEnd();
+              }}
+            />
+          )}
+        </If>
+      </View>
     </View>
   );
 }

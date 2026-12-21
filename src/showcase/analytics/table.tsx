@@ -1,7 +1,7 @@
 import { Badge, Card } from "../../ui/Layout";
-import { Button } from "../../ui/Button";
+import { Button, buttonFontSize } from "../../ui/Button";
 import { TabBar } from "../../ui/Tabs";
-import { effect, signal, Text, View, token , keymap } from "nsh";
+import { effect, signal, Image, Text, View, token , keymap } from "nsh";
 import type { ViewRef } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
@@ -11,6 +11,7 @@ import { Muted } from "../../ui/Text";
 import { cents, channelName, dateOf, regionName, shortDate, thousands, type Order, type SortKey, type Status } from "./model";
 import { DENSITIES, PAGE_SIZE, rowHeight, type Workspace } from "./state";
 import { pressed } from "./model";
+import { ARROW_DOWN, ARROW_UP, svgUri } from "../../ui/Icons";
 
 const WIDE = 640;
 
@@ -72,16 +73,15 @@ function cellStyle(column: Column) {
 }
 
 function HeaderCell(props: { ws: Workspace; column: Column }): JSX.Element {
-  const sorted = () => props.ws.sort().key === props.column.key;
-  const arrow = () => {
-    const sort = props.ws.sort();
-    if (sort.key !== props.column.key) return "";
-    return sort.ascending ? " ↑" : " ↓";
-  };
+  const sort = () => props.ws.sort();
+  const sorted = () => sort().key === props.column.key;
   return (
-    <View style={cellStyle(props.column)} class="flex-row items-center px-2">
-      <Button variant="ghost" size="small" name={`Sort by ${props.column.title}`} onPress={() => props.ws.sort.set(pressed(props.ws.sort(), props.column.key))}>
-        {`${t(props.column.label)}${arrow()}`}
+    <View style={cellStyle(props.column)} class={`flex-row items-center px-2 ${props.column.numeric ? "justify-end" : ""}`}>
+      <Button variant="ghost" size="small" style={{ paddingHorizontal: 0 }} name={`Sort by ${props.column.title}`} onPress={() => props.ws.sort.set(pressed(props.ws.sort(), props.column.key))}>
+        <View class="flex-row items-center gap-1">
+          <Text style={{ color: token("foreground"), fontSize: buttonFontSize("small"), fontWeight: 500, numberOfLines: 1 }}>{t(props.column.label)}</Text>
+          {sorted() ? <Image src={svgUri(sort().ascending ? ARROW_UP : ARROW_DOWN)} style={{ width: 12, height: 12, tintColor: token("foreground") }} /> : null}
+        </View>
       </Button>
     </View>
   );
@@ -98,7 +98,7 @@ function OrderRow(props: { ws: Workspace; id: number; wide: () => boolean }): JS
       selected={highlighted()}
       onPress={() => props.ws.open(props.id)}
       class="flex-row items-center border-t border-border"
-      style={{ minHeight: rowHeight(props.ws.density()), backgroundColor: highlighted() ? token("accent") : token("card") }}
+      style={{ minHeight: rowHeight(props.ws.density()), paddingHorizontal: 0, borderRadius: 0, backgroundColor: highlighted() ? token("accent") : token("card") }}
     >
       {shown().map((column) => {
         const row = order();

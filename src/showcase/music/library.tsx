@@ -1,12 +1,12 @@
-import { Canvas, Text, View, signal, token } from "nsh";
+import { Text, View, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { t } from "nsh/i18n";
 import { appLocale, text } from "../../store/locale";
-import { Button } from "../../ui/Button";
+import { Button, focusRing } from "../../ui/Button";
+import { SOLID_RADIUS } from "../../ui/GlassButton";
 import { SectionTitle, Title, Muted } from "../../ui/Text";
-import { paintCover } from "./covers";
-import { GlyphButton, PLAYLIST_ADD, PLAY_NEXT, QUEUE_ADD } from "./parts";
+import { Cover, GlyphButton, PLAYLIST_ADD, PLAY_NEXT, QUEUE_ADD } from "./parts";
 import { albumById, albums, formatTime, totalMinutes, trackOf, type AlbumId, type TrackId } from "./model";
 import type { MusicState } from "./state";
 
@@ -54,14 +54,12 @@ function AlbumTile(props: { music: MusicState; id: AlbumId; tile: () => number }
     <BaseButton
       accessibilityLabel={album.title + " by " + album.artist}
       onPress={() => props.music.openAlbum.set(props.id)}
-      style={{ width: props.tile(), gap: 8, padding: 4, borderRadius: 8 }}
-      hoverStyle={{ backgroundColor: token("accent") }}
+      style={{ width: props.tile(), gap: 8, borderRadius: 8 }}
+      hoverStyle={{ opacity: 0.9 }}
+      activeStyle={{ opacity: 0.8 }}
+      focusVisibleStyle={focusRing()}
     >
-      <Canvas
-        accessibilityLabel={"Cover of " + album.title}
-        style={{ width: Math.max(props.tile() - 8, 0), height: Math.max(props.tile() - 8, 0), borderRadius: 8 }}
-        draw={(cx, size) => paintCover(cx, size.width, props.id)}
-      />
+      <Cover album={props.id} size={props.tile} label={"Cover of " + album.title} />
       <View class="gap-0.5">
         <Text class="text-sm font-medium" style={{ numberOfLines: 1 }}>{album.title}</Text>
         <Text class="text-xs text-muted-foreground" style={{ numberOfLines: 1 }}>{album.artist + " · " + album.year}</Text>
@@ -94,9 +92,7 @@ function AlbumDetail(props: { music: MusicState; id: AlbumId }): JSX.Element {
         </Button>
       </View>
       <View class="flex-row flex-wrap gap-4 items-end">
-        <View style={{ width: 160 }}>
-          <Canvas accessibilityLabel={"Cover of " + album.title} style={{ width: 160, height: 160, borderRadius: 8 }} draw={(cx, size) => paintCover(cx, size.width, props.id)} />
-        </View>
+        <Cover album={props.id} size={() => 160} label={"Cover of " + album.title} />
         <View class="flex-1 gap-2" style={{ minWidth: 200 }}>
           <Title>{album.title}</Title>
           <Muted>{meta()}</Muted>
@@ -144,8 +140,10 @@ function TrackRow(props: { music: MusicState; album: AlbumId; index: number; id:
       <BaseButton
         accessibilityLabel={action("Play")}
         onPress={() => props.music.playAlbum(props.album, props.index)}
-        style={{ flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, borderRadius: 6 }}
+        style={{ flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, borderRadius: SOLID_RADIUS }}
         hoverStyle={{ backgroundColor: token("accent") }}
+        activeStyle={{ opacity: 0.8 }}
+        focusVisibleStyle={focusRing()}
       >
         <Text class="text-sm text-muted-foreground" style={{ width: 20 }}>{String(track.number)}</Text>
         <Text class="text-sm" style={{ flex: 1, numberOfLines: 1, color: isCurrent() ? token("primary") : token("foreground") }}>

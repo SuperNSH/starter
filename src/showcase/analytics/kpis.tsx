@@ -1,10 +1,11 @@
-import { Text, View, token } from "nsh";
+import { Image, Text, View, token } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Area, Line, Plot } from "nsh/base/plot";
 import { Card, Skeleton, SkeletonOf } from "../../ui/Layout";
 import { Muted } from "../../ui/Text";
 import { down, up } from "../../ui/Tokens";
+import { ARROW_DOWN, ARROW_UP, svgUri } from "../../ui/Icons";
 import { withAlpha } from "../../ui/Tokens";
 import { deltaText, type Kpi } from "./model";
 import type { Workspace } from "./state";
@@ -32,8 +33,9 @@ function Delta(props: { kpi: () => Kpi }): JSX.Element {
   };
   return (
     <View class="flex-row items-center gap-1">
+      {delta() === null ? null : <Image src={svgUri(rising() ? ARROW_UP : ARROW_DOWN)} style={{ width: 12, height: 12, tintColor: color() }} />}
       <Text class="text-xs font-medium tabular-nums" style={{ color: color() }}>
-        {delta() === null ? t("analytics.kpi.no_prior") : `${rising() ? "▲" : "▼"} ${deltaText(props.kpi(), delta() ?? 0)}`}
+        {delta() === null ? t("analytics.kpi.no_prior") : deltaText(props.kpi(), delta() ?? 0)}
       </Text>
       <Muted class="text-xs">{t("analytics.kpi.vs_prior")}</Muted>
     </View>
@@ -55,8 +57,8 @@ function KpiCard(props: { ws: Workspace; at: number }): JSX.Element {
           class="w-full"
           style={{ height: 36 }}
         >
-          <Area curve="linear" color={() => withAlpha(token("chart-1"), 0.12)} />
-          <Line curve="linear" color={() => token("chart-1")} />
+          <Area curve="linear" style={{ fill: withAlpha(token("chart-1"), 0.12) }} />
+          <Line curve="linear" style={{ stroke: token("chart-1") }} />
         </Plot>
       </Card>
     </View>

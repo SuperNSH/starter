@@ -1,6 +1,24 @@
 import { signal } from "nsh";
 import * as config from "./config";
 
+export const SIDEBAR_DEFAULT_WIDTH = 232;
+export const SIDEBAR_MIN_WIDTH = 180;
+export const SIDEBAR_MAX_WIDTH = 420;
+
+const width = signal(SIDEBAR_DEFAULT_WIDTH);
+
+export function sidebarWidth(): number {
+  return width();
+}
+
+export function setSidebarWidth(next: number): void {
+  width.set(Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, Math.round(next))));
+}
+
+export function resetSidebarWidth(): void {
+  width.set(SIDEBAR_DEFAULT_WIDTH);
+}
+
 const open = signal(true);
 
 export function sidebarOpen(): boolean {

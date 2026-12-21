@@ -30,8 +30,8 @@ function shuffle(items: number[]): number[] {
 function Tile(props: { id: number }) {
   return (
     <View
-      class="items-center justify-center"
-      style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: token(TILE_TOKENS[props.id - 1]) }}
+      class="items-center justify-center rounded-lg"
+      style={{ width: 44, height: 44, backgroundColor: token(TILE_TOKENS[props.id - 1]) }}
     >
       <Text class="font-semibold text-card-foreground" style={{ fontSize: 15 }}>
         {String(props.id)}
@@ -64,16 +64,16 @@ export function LayoutReorder() {
           labels={[t("motion.layout.spring"), t("motion.layout.ease"), t("motion.layout.linear")]}
           onSelect={(at) => preset.set(at)}
         />
-        <View class="flex-col gap-2">
+        <View class="flex-row flex-wrap gap-2">
           <Each of={items()} key={(id) => id}>
             {(id) => <Tile id={id()} />}
           </Each>
         </View>
         <View class="flex-row gap-2">
-          <Button name="Reverse" onPress={reverse}>
+          <Button variant="secondary" size="small" name="Reverse" onPress={reverse}>
             {t("motion.layout.reverse")}
           </Button>
-          <Button variant="secondary" name="Shuffle" onPress={shuffleNow}>
+          <Button variant="secondary" size="small" name="Shuffle" onPress={shuffleNow}>
             {t("motion.layout.shuffle")}
           </Button>
         </View>

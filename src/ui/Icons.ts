@@ -11,13 +11,31 @@ export const SIDEBAR: string = lucide('<rect width="18" height="18" x="3" y="3" 
 
 export const BACK: string = lucide('<path d="m15 18-6-6 6-6"/>');
 
+export const HEART: string = lucide('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>');
+
+export const HEART_FILLED: string = lucide('<path fill="black" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>');
+
+export const CHECK: string = lucide('<path d="M20 6 9 17l-5-5"/>');
+
+export const PLUS: string = lucide('<path d="M5 12h14"/><path d="M12 5v14"/>');
+
+export const MINUS: string = lucide('<path d="M5 12h14"/>');
+
+export const ARROW_UP: string = lucide('<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>');
+
+export const ARROW_DOWN: string = lucide('<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>');
+
+export const STAR: string = lucide('<path d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-1z"/>');
+
+export const STAR_FILLED: string = lucide('<path fill="black" d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-1z"/>');
+
+export const CLOSE: string = lucide('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
+
 export const SEARCH: string = lucide('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>');
 
 export const GEAR: string = lucide(
   '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/>'
 );
-
-export const USER: string = lucide('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>');
 
 export const GLOBE: string = lucide('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>');
 
@@ -28,6 +46,8 @@ export const SHIELD: string = lucide('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 
 export const DOWNLOAD: string = lucide('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>');
 
 export const COMMAND: string = lucide('<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>');
+
+export const CHEVRON_DOWN: string = lucide('<path d="m6 9 6 6 6-6"/>');
 
 export const CHEVRON_RIGHT: string = lucide('<path d="m9 18 6-6-6-6"/>');
 
@@ -41,7 +61,22 @@ export const UNDERLINE: string = lucide('<path d="M6 4v6a6 6 0 0 0 12 0V4"/><lin
 
 export const LINK: string = lucide('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>');
 
-/** The `data:` URI an `<Image src>` shows SVG markup from. */
+export const CHEVRON_LEFT: string = lucide('<path d="m15 18-6-6 6-6"/>');
+
+export const UNDO: string = lucide('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>');
+
+export const REDO: string = lucide('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>');
+
+export const REFRESH: string = lucide('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>');
+
+export const ELLIPSIS: string = lucide('<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>');
+
+export const CIRCLE_HELP: string = lucide('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>');
+
+export const INFO: string = lucide('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>');
+
+export const TRIANGLE_ALERT: string = lucide('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>');
+
 export function svgUri(markup: string): string {
   return "data:image/svg+xml," + markup.replace(/[^A-Za-z0-9\-._~!$'()*+,;=:@/?]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 }

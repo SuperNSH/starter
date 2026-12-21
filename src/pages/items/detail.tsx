@@ -1,28 +1,15 @@
 import { View } from "nsh";
 import { t } from "nsh/i18n";
 import { Badge, PageBody, PageScroll } from "../../ui/Layout";
-import { Button } from "../../ui/Button";
 import { Body, Muted, Title } from "../../ui/Text";
-import * as nav from "../../store/nav";
 import { useItem } from "./queries";
 import { ErrorState, Skeletons } from "./parts";
 
 export function ItemsDetailPage(props: { id: number }) {
-  return <ItemDetail id={props.id} onBack={() => nav.pop()} />;
-}
-
-export function ItemDetail(props: { id: number; onBack?: () => void }) {
   const item = useItem(props.id);
   return (
     <PageScroll top={0} testID="items_detail-scroll">
       <PageBody>
-        <If when={props.onBack !== undefined}>
-          <View class="flex-row">
-            <Button variant="ghost" size="small" name={t("items.back")} onPress={() => props.onBack?.()}>
-              {t("items.back")}
-            </Button>
-          </View>
-        </If>
         <If when={item.data === undefined && !item.isError}>
           <Skeletons count={3} />
         </If>

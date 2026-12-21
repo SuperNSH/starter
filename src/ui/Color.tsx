@@ -1,8 +1,11 @@
 import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch } from "nsh/base";
-import { split, token } from "nsh";
+import { split, token, View } from "nsh";
+import { NativeColorWell } from "starter-native";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { focusRing } from "./Button";
+import { fieldHeight } from "./Field";
+import { nativeFor } from "./Mix";
 
 const THUMB_CLASS = "size-4 rounded-full border-2 border-background shadow-sm";
 
@@ -10,10 +13,14 @@ export interface ColorPickerOfProps {
   value: Signal<string>;
   onChangeEnd?: (color: string) => void;
   testID?: string;
+  native?: boolean;
 }
 
 export function ColorPickerOf(props: ColorPickerOfProps): JSX.Element {
   return (
+    <If
+      when={props.native !== false && nativeFor("color")}
+      else={
     <ColorPicker
       value={props.value()}
       onChange={(e) => props.value.set(e.value)}
@@ -40,10 +47,25 @@ export function ColorPickerOf(props: ColorPickerOfProps): JSX.Element {
       <ColorField
         accessibilityLabel={t("ui.color.hex")}
         format="hex"
-        class="px-3 text-sm text-foreground"
-        style={{ height: 36 }}
+        class="rounded-(--radius) border border-input bg-background px-3 text-sm text-foreground"
+        style={{ height: fieldHeight() }}
       />
     </ColorPicker>
+      }
+    >
+      {() => (
+        <View class="flex-row">
+          <NativeColorWell
+            value={props.value()}
+            testID={props.testID}
+            onChange={(e) => {
+              props.value.set(e.color);
+              props.onChangeEnd?.(e.color);
+            }}
+          />
+        </View>
+      )}
+    </If>
   );
 }
 

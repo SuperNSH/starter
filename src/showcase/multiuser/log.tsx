@@ -20,8 +20,10 @@ function LogRow(props: { row: () => Row }): JSX.Element {
     <View class="flex-row items-center gap-3 py-2">
       <View class="size-2.5 rounded-full" style={{ backgroundColor: peerTint(props.row().tint) }} />
       <Text class="text-sm flex-1 truncate">{props.row().text}</Text>
-      <Muted>{props.row().stamp}</Muted>
-      <Text class="text-xs w-24" style={{ opacity: props.row().applied ? 0.7 : 1 }}>{props.row().outcome}</Text>
+      <View class="w-14 items-end">
+        <Muted>{props.row().stamp}</Muted>
+      </View>
+      <Text class="text-xs w-16" style={{ opacity: props.row().applied ? 0.7 : 1 }}>{props.row().outcome}</Text>
     </View>
   );
 }

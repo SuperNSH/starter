@@ -2,7 +2,7 @@ import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Layout";
 import { SwitchRow } from "../../ui/Controls";
 import { TextField } from "../../ui/Field";
-import { Label, Muted } from "../../ui/Text";
+import { Muted, SectionTitle } from "../../ui/Text";
 import { computed, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
@@ -82,7 +82,7 @@ export function LivePanel(props: { state: Multiuser }): JSX.Element {
   };
   return (
     <Card testID="mu-live">
-      <Label>{t("multiuser.live.title")}</Label>
+      <SectionTitle>{t("multiuser.live.title")}</SectionTitle>
       <SwitchRow
         label={t("multiuser.live.mode")}
         name="Live mode"

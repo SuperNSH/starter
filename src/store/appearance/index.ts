@@ -54,7 +54,7 @@ export function glassOn(): boolean {
 }
 
 export function offersGlass(): boolean {
-  return untracked(palette) !== HIGH_CONTRAST && platform.os !== "linux";
+  return untracked(palette) !== HIGH_CONTRAST;
 }
 
 export function applyStyle(next: InterfaceStyle): void {
@@ -106,7 +106,7 @@ export function applyKey(key: string): void {
 }
 
 function defaultStyle(): InterfaceStyle {
-  return platform.os === "macos" || platform.os === "ios" || platform.os === "android" ? GLASS : CLASSIC;
+  return platform.os === "web" ? CLASSIC : GLASS;
 }
 
 export async function restore(): Promise<void> {

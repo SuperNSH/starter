@@ -1,5 +1,5 @@
 import { Badge, Card } from "../../ui/Layout";
-import { Button, IconButton } from "../../ui/Button";
+import { Button } from "../../ui/Button";
 import { Muted, SectionTitle } from "../../ui/Text";
 import { Text } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
@@ -16,7 +16,7 @@ export function keyName(parts: readonly unknown[]): string {
 }
 
 export function age(now: number, at: number): string {
-  return at === 0 ? "never" : `${Math.floor((now - at) / 1000)} s ago`;
+  return at === 0 ? t("query_lab.never") : t("query_lab.ago", { s: Math.floor((now - at) / 1000) });
 }
 
 export function LabCard(props: { testID: string; title: TranslationKey; note: TranslationKey; children: JSX.Element }): JSX.Element {
@@ -31,7 +31,7 @@ export function LabCard(props: { testID: string; title: TranslationKey; note: Tr
 
 export function LabAction(props: { name: string; label: TranslationKey | string; disabled?: boolean; onPress: () => void }): JSX.Element {
   return (
-    <Button name={props.name} variant="outline" size="small" disabled={props.disabled} onPress={props.onPress}>
+    <Button name={props.name} variant="outline" size="small" class="self-start" disabled={props.disabled} onPress={props.onPress}>
       {props.label}
     </Button>
   );
@@ -54,6 +54,3 @@ export function StatusBadge(props: { status: Status }): JSX.Element {
   return <Badge tone={props.status === "failure" ? "danger" : "neutral"}>{t(STATUS_KEY[props.status])}</Badge>;
 }
 
-export function Step(props: { name: string; glyph: string; disabled?: boolean; onPress: () => void }): JSX.Element {
-  return <IconButton glyph={props.glyph} name={props.name} disabled={props.disabled} onPress={props.onPress} />;
-}

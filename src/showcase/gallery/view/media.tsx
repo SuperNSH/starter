@@ -1,13 +1,17 @@
-import { Image, signal, View } from "nsh";
+import { Image, signal, Text, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import photo from "../../../../assets/canvas/photo.png";
 import { Button, ChoiceButton } from "../../../ui/Button";
+import { CLOSE, svgUri } from "../../../ui/Icons";
 import { AvatarGroupOf, AvatarImage } from "../../../ui/Avatar";
 import { Section } from "../../../ui/Layout";
 import { Body, Label, Muted } from "../../../ui/Text";
+import { success, warning } from "../../../ui/Tokens";
 
 const TILES = [{"key":"gallery.media.tile.square","ratio":1},{"key":"gallery.media.tile.classic","ratio":1.3333333333333333},{"key":"gallery.media.tile.wide","ratio":1.7777777777777777},{"key":"gallery.media.tile.portrait","ratio":0.75},{"key":"gallery.media.tile.panorama","ratio":2.3333333333333335},{"key":"gallery.media.tile.photo","ratio":1.5}] as const;
+
+const TILE_HEIGHT = 120;
 
 const ATTACHMENTS = [
   { name: "roadmap.pdf", size: "2.4 MB", kind: "PDF" },
@@ -16,6 +20,21 @@ const ATTACHMENTS = [
 ];
 
 const PEOPLE = ["Ada Lovelace", "Grace Hopper", "Alan Turing", "Edsger Dijkstra", "Barbara Liskov", "Ken Thompson"];
+
+const GROUP_LIMIT = 4;
+
+type Presence = "online" | "away" | "offline";
+
+const PRESENT: { name: string; presence: Presence }[] = [
+  { name: "Ada Lovelace", presence: "online" },
+  { name: "Grace Hopper", presence: "away" },
+  { name: "Alan Turing", presence: "offline" },
+];
+
+function presenceDot(presence: Presence): string {
+  if (presence === "online") return success();
+  return presence === "away" ? warning() : token("muted-foreground");
+}
 
 export function MediaSection(): JSX.Element {
   const selected = signal(0);
@@ -35,7 +54,7 @@ export function MediaSection(): JSX.Element {
         <Muted>
           {t("gallery.media.showing", { name: t(tile().key), at: selected() + 1, total: TILES.length, ratio: tile().ratio.toFixed(2) })}
         </Muted>
-        <Image src={photo} style={{ width: 160, height: 100, borderRadius: 8 }} />
+        <Image src={photo} testID="media-tile" style={{ width: Math.round(TILE_HEIGHT * tile().ratio), height: TILE_HEIGHT, borderRadius: 8, objectFit: "cover" }} />
         <Muted>{t("gallery.media.attachments", { n: attachments().length })}</Muted>
         <View class="flex-col gap-2">
           {ATTACHMENTS.filter((item) => attachments().includes(item.name)).map((item) => (
@@ -48,16 +67,27 @@ export function MediaSection(): JSX.Element {
                 name={`Remove ${item.name}`}
                 onPress={() => attachments.update((list) => list.filter((name) => name !== item.name))}
               >
-                ×
+                <Image src={svgUri(CLOSE)} style={{ width: 14, height: 14, tintColor: token("muted-foreground") }} />
               </Button>
             </View>
           ))}
         </View>
-        <AvatarGroupOf limit={4}>
-          {PEOPLE.map((name) => (
-            <AvatarImage src={null} name={name} size={28} />
+        <View class="flex-row flex-wrap items-center gap-4">
+          {PRESENT.map((person) => (
+            <View testID={`presence-${person.presence}`} style={{ width: 32, height: 32 }}>
+              <AvatarImage src={null} name={person.name} size={32} />
+              <View
+                class="absolute right-0 bottom-0 rounded-full border-2 border-background"
+                style={{ width: 10, height: 10, backgroundColor: presenceDot(person.presence) }}
+              />
+            </View>
           ))}
-        </AvatarGroupOf>
+          <AvatarGroupOf limit={GROUP_LIMIT} size={32} overflow={<Text class="text-xs text-muted-foreground">{`+${PEOPLE.length - GROUP_LIMIT}`}</Text>}>
+            {PEOPLE.map((name) => (
+              <AvatarImage src={null} name={name} size={32} />
+            ))}
+          </AvatarGroupOf>
+        </View>
         <Muted>{t("gallery.media.presence_note")}</Muted>
       </View>
     </Section>

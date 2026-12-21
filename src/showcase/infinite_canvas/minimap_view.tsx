@@ -4,6 +4,7 @@ import { withAlpha } from "../../ui/Tokens";
 import { Density, COLS, ROWS, densityOf, project, projectionOf, unproject } from "./minimap";
 import type { Stage } from "./state";
 import { Camera, Vec, visibleRect } from "../../store/viewport";
+import { frost } from "../../ui/Glass";
 
 function paint(cx: CanvasRenderingContext2D, d: Density, cam: Camera, view: Vec, frame: Vec): void {
   const proj = projectionOf(d, cam, view, frame);
@@ -46,8 +47,8 @@ export function Minimap(props: { stage: Stage; frame: () => Vec }): JSX.Element 
     <Canvas
       testID="ic-minimap"
       accessibilityLabel="Minimap"
-      class="rounded-lg border border-border bg-card shadow-md"
-      style={{ width: frame()[0], height: frame()[1] }}
+      class="rounded-lg border border-border shadow-md"
+      style={{ ...frost(token("card")), width: frame()[0], height: frame()[1] }}
       draw={(cx) => {
         const d = density();
         paint(cx, d, stage.camera(), stage.view(), frame());

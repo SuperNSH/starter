@@ -40,7 +40,12 @@ export function TextMoreSection(): JSX.Element {
           <If when={expanded()} else={<Text style={{ numberOfLines: lines() }}>{PARAGRAPH}</Text>}>
             <Text>{PARAGRAPH}</Text>
           </If>
-          <Button variant="ghost" size="small" name="Show more text" onPress={() => expanded.update((on) => !on)}>
+          <Button
+            variant="ghost"
+            size="small"
+            name={t(expanded() ? "gallery.text_more.show_less" : "gallery.text_more.show_more")}
+            onPress={() => expanded.update((on) => !on)}
+          >
             {t(expanded() ? "gallery.text_more.show_less" : "gallery.text_more.show_more")}
           </Button>
         </View>

@@ -1,10 +1,11 @@
 import { ContextMenu, Menu, MenuItem, Popover, Submenu } from "nsh/base";
-import { Text, View, signal, token } from "nsh";
+import { Image, Text, View, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
+import { CHECK, CHEVRON_RIGHT, svgUri } from "../../../ui/Icons";
 import { TextField } from "../../../ui/Field";
-import { MenuDivider, popupSurfaceProps } from "../../../ui/Popups";
+import { DestructiveMenuEntry, MenuDivider, popupSurfaceProps } from "../../../ui/Popups";
 import { monoFamily } from "../../../ui/Text";
 import { withAlpha } from "../../../ui/Tokens";
 import { sayOf, sayWith, type Said } from "../said";
@@ -137,7 +138,7 @@ export function MenuSection(): JSX.Element {
             last.set(sayOf("overlays.menu.toggled"));
           }}
           indicatorClass="opacity-0 checked:opacity-100"
-          indicator={<Text class="text-sm text-primary">✓</Text>}
+          indicator={<Image src={svgUri(CHECK)} style={{ width: 14, height: 14, tintColor: token("primary") }} />}
           class={ROW_CLASS}
         >
           <RowLabel label="overlays.menu.line_numbers" />
@@ -150,7 +151,7 @@ export function MenuSection(): JSX.Element {
           trigger={
             <MenuItem class={ROW_CLASS}>
               <RowLabel label="overlays.menu.export_as" />
-              <Shortcut keys="›" />
+              <Image src={svgUri(CHEVRON_RIGHT)} style={{ width: 14, height: 14, tintColor: token("muted-foreground") }} />
             </MenuItem>
           }
           back={
@@ -170,9 +171,7 @@ export function MenuSection(): JSX.Element {
           </MenuRow>
         </Submenu>
         <MenuDivider />
-        <MenuRow accessibilityLabel="Delete" onSelect={() => last.set(sayOf("overlays.menu.deleted"))}>
-          <Text class="text-sm text-destructive">{t("overlays.menu.delete")}</Text>
-        </MenuRow>
+        <DestructiveMenuEntry onSelect={() => last.set(sayOf("overlays.menu.deleted"))}>{t("overlays.menu.delete")}</DestructiveMenuEntry>
       </Menu>
       <Caption note="overlays.menu.note" />
       <SaidLine note={last} />
@@ -208,9 +207,7 @@ export function ContextSection(): JSX.Element {
           <RowLabel label="overlays.context.archive" />
         </MenuRow>
         <MenuDivider />
-        <MenuRow onSelect={() => last.set(sayOf("overlays.menu.deleted"))}>
-          <Text class="text-sm text-destructive">{t("overlays.context.delete")}</Text>
-        </MenuRow>
+        <DestructiveMenuEntry onSelect={() => last.set(sayOf("overlays.menu.deleted"))}>{t("overlays.context.delete")}</DestructiveMenuEntry>
       </ContextMenu>
       <Caption note="overlays.context.note" />
       <SaidLine note={last} />

@@ -16,7 +16,7 @@ use nsh_platform_macos::{
     objc2_foundation::{NSPoint, NSRect, NSSize},
 };
 
-use super::objc::{class, color, label_title, ns_string, string_value};
+use super::objc::{class, color, hour_locale, label_title, ns_string, string_value};
 use crate::native::props::{Kind, Props};
 
 mod make;
@@ -353,7 +353,16 @@ impl Control {
                 }
                 Kind::Date => {
                     let style: usize = if props.style == "calendar" { 1 } else { 0 };
+                    let elements: usize = if props.style == "time" {
+                        0x000c
+                    } else {
+                        0x00e0
+                    };
                     let _: () = msg_send![view, setDatePickerStyle: style];
+                    let _: () = msg_send![view, setDatePickerElements: elements];
+                    if !props.hour_cycle.is_empty() {
+                        let _: () = msg_send![view, setLocale: &*hour_locale(&props.hour_cycle)];
+                    }
                     if props.has_date {
                         let date: Retained<AnyObject> = msg_send![
                             class(c"NSDate"),

@@ -1,8 +1,9 @@
 import { DatePicker } from "nsh/base";
 import type { CalendarEntry } from "nsh/base";
-import { platform, Text, View } from "nsh";
+import { Image, platform, Text, token, View } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t } from "nsh/i18n";
+import { CHEVRON_LEFT, CHEVRON_RIGHT, svgUri } from "../../ui/Icons";
 import { PopupTriggerFrame, popupSurfaceProps } from "../../ui/Popups";
 
 const WEEKDAYS = ["ui.pickers.weekday.0", "ui.pickers.weekday.1", "ui.pickers.weekday.2", "ui.pickers.weekday.3", "ui.pickers.weekday.4", "ui.pickers.weekday.5", "ui.pickers.weekday.6"] as const;
@@ -10,10 +11,6 @@ const MONTHS = ["ui.pickers.month.1", "ui.pickers.month.2", "ui.pickers.month.3"
 
 function cellLabel(item: CalendarEntry): string {
   switch (item.kind) {
-    case "previous":
-      return "‹";
-    case "next":
-      return "›";
     case "weekday":
       return t(WEEKDAYS[((item.value % 7) + 7) % 7]);
     case "monthToggle":
@@ -48,7 +45,11 @@ export function BirthDatePicker(props: BirthDatePickerProps): JSX.Element {
       }}
       renderItem={(item) => (
         <View class="items-center justify-center" style={{ width: 32, height: 32 }}>
-          <Text class="text-xs">{cellLabel(item)}</Text>
+          {item.kind === "previous" || item.kind === "next" ? (
+            <Image src={svgUri(item.kind === "previous" ? CHEVRON_LEFT : CHEVRON_RIGHT)} style={{ width: 16, height: 16, tintColor: token("foreground") }} />
+          ) : (
+            <Text class="text-xs">{cellLabel(item)}</Text>
+          )}
         </View>
       )}
       offset={4}

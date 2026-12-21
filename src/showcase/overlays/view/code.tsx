@@ -108,7 +108,7 @@ export function DiffSection(): JSX.Element {
         language="rust"
         layout={layout()}
         lineHeight={20}
-        style={{ height: 300 }}
+        style={{ height: 240 }}
         onStatsChange={(e) => stats.set(e.stats)}
       />
       <StatusLine>{statsText(stats())}</StatusLine>

@@ -2,10 +2,10 @@ import { cleanup, effect, signal, Text, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { useMutation, useQuery, type Mutation } from "nsh-query";
-import { Input } from "nsh/base";
 import { Badge, Card } from "../../ui/Layout";
 import { ChoiceButton } from "../../ui/Button";
 import { SwitchRow } from "../../ui/Controls";
+import { TextField } from "../../ui/Field";
 import { Muted } from "../../ui/Text";
 import { LabAction, LabCard, Readout } from "./parts";
 import { DEFAULT_STALE_MS, labClient, labKey } from "./queries";
@@ -60,15 +60,16 @@ export function MutationCard(): JSX.Element {
   return (
     <LabCard testID="query_lab-mutation" title="query_lab.mutation.title" note="query_lab.mutation.note">
       <SwitchRow label={t("query_lab.mutation.force")} name="Force failure" checked={() => force()} onChange={(on) => force.set(on)} />
-      <Input
+      <TextField
         value={title()}
         accessibilityLabel={t("query_lab.mutation.placeholder")}
         placeholder={t("query_lab.mutation.placeholder")}
-        onChange={(event) => title.set(event.value)}
+        onChange={(text) => title.set(text)}
       />
       <View class="flex-row gap-2">
         <LabAction
           name="Add todo"
+          disabled={title().trim() === ""}
           label={t("query_lab.mutation.add")}
           onPress={() => {
             const value = title();
@@ -83,7 +84,7 @@ export function MutationCard(): JSX.Element {
       {() => (
         <View class="gap-1">
           {(todos.data ?? []).map((todo) => (
-            <Card class="flex-row items-center gap-2 p-2">
+            <Card class="flex-row items-center gap-2">
               <Text class="flex-1 text-sm text-foreground">{todo.title}</Text>
               {todo.id === PENDING_ID ? <Badge tone="neutral">{t("query_lab.mutation.saving")}</Badge> : null}
             </Card>

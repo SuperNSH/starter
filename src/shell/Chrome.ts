@@ -11,8 +11,13 @@ export function showMainWindow(): void {
 }
 
 export function installChrome(): void {
+  let last = "";
   effect(() => {
-    nav.current();
-    Menu.setApplicationMenu(menus());
+    const route = nav.current();
+    const items = menus();
+    const key = JSON.stringify([route, items]);
+    if (key === last) return;
+    last = key;
+    Menu.setApplicationMenu(items);
   });
 }

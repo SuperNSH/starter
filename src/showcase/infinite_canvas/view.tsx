@@ -8,6 +8,7 @@ import { Minimap } from "./minimap_view";
 import { frameFor } from "./minimap";
 import { Toolbar } from "./toolbar";
 import { createStage } from "./state";
+import { pageBottom, PageTopRoom } from "../../ui/Layout";
 import { lodAt, visibleRect } from "../../store/viewport";
 
 export function InfiniteCanvasPage(): JSX.Element {
@@ -31,10 +32,11 @@ export function InfiniteCanvasPage(): JSX.Element {
   const wide = computed(() => stage.view()[0] >= 600);
   const mapFrame = computed(() => frameFor(wide() ? 1024 : 390));
   const editorWidth = computed(() => Math.min(340, Math.max(160, stage.view()[0] - frameFor(stage.view()[0])[0] - 36)));
+  const headerRoom = PageTopRoom();
   const nothingSelected = (): boolean => stage.selection().length === 0;
 
   return (
-    <View class="flex-1 bg-background">
+    <View class="flex-1 bg-background" style={{ paddingTop: headerRoom() }}>
       <Toolbar stage={stage} />
       <View class="flex-1 overflow-hidden bg-muted">
         <Board stage={stage} />
@@ -43,16 +45,16 @@ export function InfiniteCanvasPage(): JSX.Element {
             <Hud stage={stage} counts={counts} frames={frames} />
           </View>
         </If>
-        <View class="absolute right-3 bottom-3">
+        <View class="absolute right-3" style={{ bottom: pageBottom(12) }}>
           <Minimap stage={stage} frame={mapFrame} />
         </View>
         <If when={!nothingSelected()}>
-          <View class="absolute bottom-3 left-3">
+          <View class="absolute left-3" style={{ bottom: pageBottom(12) }}>
             <Editor stage={stage} width={editorWidth} />
           </View>
         </If>
         <If when={nothingSelected() && wide()}>
-          <View class="absolute bottom-3 left-3">
+          <View class="absolute left-3" style={{ bottom: pageBottom(12) }}>
             <Hint />
           </View>
         </If>

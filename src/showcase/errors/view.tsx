@@ -1,8 +1,8 @@
 import { View, signal } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Card, PageBody, PageScroll } from "../../ui/Layout";
-import { Muted, PageIntro, SectionTitle } from "../../ui/Text";
+import { Card, PageBody, PageScroll, Section } from "../../ui/Layout";
+import { Muted, PageIntro } from "../../ui/Text";
 import { createLog } from "./record";
 import { LogView } from "./log";
 import { Banner, Inline, Toasts } from "./surfaces";
@@ -30,33 +30,22 @@ function Body(props: { log: ReturnType<typeof createLog>; offline: ReturnType<ty
   return (
     <PageScroll top={0}>
       <PageBody>
-        <PageIntro heading={t("errors.title")} summary={t("errors.summary")} />
+        <PageIntro summary={t("errors.summary")} />
         <OfflineBanner offline={() => props.offline() === true} />
-        <Section title="errors.banner.title" note="errors.banner.note"><Banner log={props.log} /></Section>
-        <Section title="errors.toasts.title" note="errors.toasts.note"><Toasts log={props.log} /></Section>
-        <Section title="errors.fields.title" note="errors.fields.note"><Inline log={props.log} /></Section>
-        <Section title="errors.boundary.title" note="errors.boundary.note"><Boundary log={props.log} /></Section>
-        <Section title="errors.render.title" note="errors.render.note"><RenderTrigger broken={() => props.broken() === true} onBreak={() => props.broken.set(true)} /></Section>
-        <Section title="errors.fs.title" note="errors.fs.note"><FsError log={props.log} /></Section>
-        <Section title="errors.retry.title" note="errors.retry.note"><Retry log={props.log} /></Section>
-        <Section title="errors.timeout.title" note="errors.timeout.note"><Timeout log={props.log} /></Section>
-        <Section title="errors.offline.title" note="errors.offline.note"><Offline offline={() => props.offline() === true} setOffline={(next) => props.offline.set(next)} log={props.log} /></Section>
-        <Section title="errors.crash.title" note="errors.crash.note"><CrashReports log={props.log} /></Section>
-        <Section title="errors.structured.title" note="errors.structured.note"><Structured log={props.log} /></Section>
-        <Section title="errors.log.title" note="errors.log.note"><LogView log={props.log} /></Section>
+        <Section title={t("errors.banner.title")}><Muted>{t("errors.banner.note")}</Muted><Card><Banner log={props.log} /></Card></Section>
+        <Section title={t("errors.toasts.title")}><Muted>{t("errors.toasts.note")}</Muted><Card><Toasts log={props.log} /></Card></Section>
+        <Section title={t("errors.fields.title")}><Muted>{t("errors.fields.note")}</Muted><Card><Inline log={props.log} /></Card></Section>
+        <Section title={t("errors.boundary.title")}><Muted>{t("errors.boundary.note")}</Muted><Card><Boundary log={props.log} /></Card></Section>
+        <Section title={t("errors.render.title")}><Muted>{t("errors.render.note")}</Muted><Card><RenderTrigger broken={() => props.broken() === true} onBreak={() => props.broken.set(true)} /></Card></Section>
+        <Section title={t("errors.fs.title")}><Muted>{t("errors.fs.note")}</Muted><Card><FsError log={props.log} /></Card></Section>
+        <Section title={t("errors.retry.title")}><Muted>{t("errors.retry.note")}</Muted><Card><Retry log={props.log} /></Card></Section>
+        <Section title={t("errors.timeout.title")}><Muted>{t("errors.timeout.note")}</Muted><Card><Timeout log={props.log} /></Card></Section>
+        <Section title={t("errors.offline.title")}><Muted>{t("errors.offline.note")}</Muted><Card><Offline offline={() => props.offline() === true} setOffline={(next) => props.offline.set(next)} log={props.log} /></Card></Section>
+        <Section title={t("errors.crash.title")}><Muted>{t("errors.crash.note")}</Muted><Card><CrashReports log={props.log} /></Card></Section>
+        <Section title={t("errors.structured.title")}><Muted>{t("errors.structured.note")}</Muted><Card><Structured log={props.log} /></Card></Section>
+        <Section title={t("errors.log.title")}><Muted>{t("errors.log.note")}</Muted><Card><LogView log={props.log} /></Card></Section>
       </PageBody>
     </PageScroll>
   );
 }
 
-function Section(props: { title: Parameters<typeof t>[0]; note: Parameters<typeof t>[0]; children: JSX.Element }): JSX.Element {
-  return (
-    <View class="gap-2">
-      <View class="gap-0.5">
-        <SectionTitle>{t(props.title)}</SectionTitle>
-        <Muted>{t(props.note)}</Muted>
-      </View>
-      <Card>{props.children}</Card>
-    </View>
-  );
-}

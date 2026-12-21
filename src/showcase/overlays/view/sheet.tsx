@@ -5,6 +5,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { SwitchRow } from "../../../ui/Controls";
+import { sheetGround, useLook } from "../../../ui/Glass";
 import { backdrop } from "../../../ui/Tokens";
 import { readSaid, sayKeyed, sayOf, sayWith, type Said } from "../said";
 import { Caption, SaidLine, StatusLine } from "./common";
@@ -15,15 +16,15 @@ function detentHeight(detent: number): number {
   return height * (detent === 0 ? 0.4 : detent === 2 ? 0.9 : 0.6);
 }
 
-function panelStyle(side: Placement, detent: number): ViewStyle {
-  if (side !== "bottom") return { width: 340, borderLeftWidth: 1, borderColor: token("border") };
+function panelStyle(side: Placement, detent: number, ground: ViewStyle): ViewStyle {
+  const edge: ViewStyle = { ...ground, borderWidth: 1, borderColor: token("border") };
+  if (side !== "bottom") return { ...edge, width: 340, borderTopLeftRadius: 12, borderBottomLeftRadius: 12 };
   return {
+    ...edge,
     height: detentHeight(detent),
     paddingBottom: safeArea().bottom + 20,
-    borderTopWidth: 1,
-    borderColor: token("border"),
-    borderTopLeftRadius: Math.max(token("radius"), 16),
-    borderTopRightRadius: Math.max(token("radius"), 16),
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
   };
 }
 
@@ -90,13 +91,15 @@ interface SheetHostProps {
 }
 
 function SheetHost(props: SheetHostProps): JSX.Element {
+  const look = useLook();
+  const ground = (): ViewStyle => (look() === "glass" ? sheetGround() : { backgroundColor: token("card") });
   return (
     <Sheet
       open={props.open()}
       side={props.side()}
       closeOnSwipe={props.side() === "bottom"}
-      popupClass="flex-col gap-4 bg-background p-5 shadow-lg"
-      popupStyle={panelStyle(props.side(), props.detent())}
+      popupClass="flex-col gap-4 p-5 shadow-lg text-card-foreground"
+      popupStyle={panelStyle(props.side(), props.detent(), ground())}
       backdropStyle={{ backgroundColor: backdrop() }}
       onOpenChange={(e) => {
         if (e.open) return;

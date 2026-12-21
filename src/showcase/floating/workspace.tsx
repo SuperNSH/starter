@@ -1,6 +1,6 @@
 import { Text, View, cleanup, signal, token, windowSize } from "nsh";
 import { t } from "nsh/i18n";
-import { withAlpha } from "../../ui/Tokens";
+import { frost } from "../../ui/Glass";
 import { PaintCanvas } from "./paint";
 import { FloatingPalette } from "./palette";
 import { PALETTE_IDS, layoutPalette } from "./state";
@@ -25,13 +25,7 @@ function Hud(props: { f: Floating }) {
   return (
     <View
       class="absolute flex-row gap-3 rounded-full px-2 py-1"
-      style={{
-        left: 12,
-        bottom: 12,
-        zIndex: 100,
-        pointerEvents: "none",
-        backgroundColor: withAlpha(token("foreground"), 0.85),
-      }}
+      style={[{ left: 12, bottom: 12, zIndex: 100, pointerEvents: "none" }, frost(token("foreground"))]}
     >
       <Text testID="floating-cursor" class="text-xs" style={{ color: token("background") }}>
         {cursorText(f.cursor())}

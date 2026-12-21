@@ -27,7 +27,9 @@ export function FilesCard(): JSX.Element {
             onPress={() => void pickSavePath({ fileName: "notes.txt", title: "nsh-starter" }).then((path) => show(path))}
           />
         </View>
-        <Text testID="platform-files-answer" class="text-sm tabular-nums">{answer()}</Text>
+        <If when={() => answer() !== ""}>
+          <Text testID="platform-files-answer" class="text-sm tabular-nums">{answer()}</Text>
+        </If>
         <Hint text="platform.files.hint" />
       </View>
     </Panel>

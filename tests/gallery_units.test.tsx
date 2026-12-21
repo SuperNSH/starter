@@ -12,7 +12,7 @@ import { stage } from "../src/showcase/gallery/view/stepper";
 import { chunkLen, splitBlocks } from "../src/showcase/gallery/view/stream";
 import { matchingTokens } from "../src/showcase/gallery/view/theme_colors";
 import { pieces } from "../src/showcase/gallery/view/tokens";
-import { arcShare } from "../src/showcase/gallery/view/rings";
+import { arcShare, ringArc } from "../src/showcase/gallery/view/rings";
 
 test("every_query_word_must_match_the_title_or_words", () => {
   expect(matches("design docs", "Design system", "docs")).toBe(true);
@@ -95,4 +95,10 @@ test("references_become_tokens_and_the_rest_stays_text", () => {
 
 test("the_arc_covers_its_share_of_the_circle", () => {
   expect(arcShare(25, 100)).toBe(0.25);
+});
+
+test("the_ring_arc_ends_where_its_share_ends", () => {
+  const path = (share: number) => decodeURIComponent(ringArc(share)).match(/d="([^"]+)"/)![1];
+  expect(path(0.25)).toBe("M48 4A44 44 0 0 1 92.00 48.00");
+  expect(path(0.75)).toBe("M48 4A44 44 0 1 1 4.00 48.00");
 });

@@ -1,6 +1,6 @@
 import { DiffView, Editor, RichEditor, TextView } from "nsh/base";
 import type { JSX, Signal } from "nsh";
-import type { DiffViewClasses, TextViewClasses } from "nsh/base";
+import type { DiffViewClasses, RichEditorProps, TextViewClasses } from "nsh/base";
 
 export interface EditorOfProps {
   name?: string | null;
@@ -67,7 +67,7 @@ const MARKDOWN_CLASSES: TextViewClasses = {
   heading2: "text-base font-semibold text-foreground",
   code: "font-mono rounded bg-muted px-1 text-xs",
   codeBlock: "rounded-md bg-muted p-3",
-  link: "text-primary underline",
+  link: "text-foreground underline",
 };
 
 export function MarkdownOf(props: MarkdownOfProps): JSX.Element {
@@ -82,21 +82,13 @@ export function MarkdownOf(props: MarkdownOfProps): JSX.Element {
   );
 }
 
-export interface RichEditorOfProps {
-  content: unknown;
-  placeholder: string;
-  testID?: string;
-}
-
-export function RichEditorOf(props: RichEditorOfProps): JSX.Element {
+export function RichEditorOf(props: RichEditorProps): JSX.Element {
   return (
     <RichEditor
-      content={props.content}
-      placeholder={props.placeholder}
+      {...props}
       classes={{ root: "bg-card text-card-foreground", content: "text-sm leading-relaxed", placeholder: "text-muted-foreground" }}
-      testID={props.testID}
-      class="rounded-(--radius) border border-border bg-card p-3"
-      style={{ minHeight: 160 }}
+      class="rounded-(--radius) border border-input bg-card p-3"
+      style={{ minHeight: 120 }}
     />
   );
 }

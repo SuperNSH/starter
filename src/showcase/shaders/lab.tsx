@@ -17,7 +17,7 @@ const SPEEDS: [number, string][] = [
   [2, "2×"],
   [4, "4×"],
 ];
-const NAMES = DEMOS.map((d) => d.name);
+const DEMO_KEYS = ["shaders.demo.plasma", "shaders.demo.fractal", "shaders.demo.ripple", "shaders.demo.raymarch"] as const;
 
 export interface Lab {
   demo: Signal<number>;
@@ -88,7 +88,8 @@ function LabStage(props: { lab: Lab; index: number }): JSX.Element {
   const failure = Shaders.check(demo?.source ?? "");
   if (failure !== null) {
     return (
-      <View class="h-[280px] items-center justify-center rounded-lg bg-muted">
+      <View class="items-center justify-center rounded-lg border border-border bg-muted"
+        style={{ height: platform.desktop ? 340 : 260 }}>
         <Muted>{t("shaders.not_compiled", { name: demo?.name ?? "", error: failure.message })}</Muted>
       </View>
     );
@@ -99,7 +100,7 @@ function LabStage(props: { lab: Lab; index: number }): JSX.Element {
       accessibilityLabel={demo?.name ?? ""}
       source={demo?.source ?? ""}
       uniforms={uniformsOf(lab, props.index)}
-      class="overflow-hidden rounded-lg bg-muted p-3"
+      class="overflow-hidden rounded-lg border border-border bg-muted p-3"
       style={{ height: platform.desktop ? 340 : 260 }}
       onLayout={(e) => lab.size.set([e.bounds.size.width, e.bounds.size.height])}
       onStartShouldSetResponder={() => true}
@@ -128,7 +129,7 @@ function Params(props: { lab: Lab; index: number }): JSX.Element {
     const view = computed(() => {
       const c = lab.center();
       return t("shaders.view", {
-        set: lab.julia() ? "Julia" : "Mandelbrot",
+        set: lab.julia() ? t("shaders.fractal.julia") : t("shaders.fractal.mandelbrot"),
         x: c[0].toFixed(3),
         y: c[1].toFixed(3),
         zoom: lab.zoom().toFixed(1),
@@ -219,12 +220,12 @@ export function ShaderLab(): JSX.Element {
   const clock = computed(() => {
     const speed = SPEEDS.find((s) => s[0] === lab.speed())?.[1] ?? "";
     const state = t(lab.playing() ? "shaders.playing" : "shaders.paused");
-    return "t " + lab.time().toFixed(1) + " s · " + speed + " · " + state;
+    return t("shaders.lab.clock", { time: lab.time().toFixed(1), speed, state });
   });
   return (
     <ShaderSection title={t("shaders.lab.title")} about={t("shaders.lab.about")}>
       <View class="gap-3">
-        <TabBar selected={() => lab.demo()} labels={NAMES} onSelect={(i) => lab.demo.set(i)} />
+        <TabBar selected={() => lab.demo()} labels={DEMO_KEYS.map((key) => t(key))} onSelect={(i) => lab.demo.set(i)} />
         <Muted>{t(DEMOS[lab.demo()]?.about ?? "shaders.about.plasma")}</Muted>
         {DEMOS.map((_, i) => (
           <If when={lab.demo() === i}>

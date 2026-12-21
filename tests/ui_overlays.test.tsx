@@ -142,7 +142,7 @@ test("glass_frosts_the_dialog_card_on_macos", async () => {
   const cases: [string, number][] = [["26.0", PANEL], ["15.0", DIALOG]];
   for (const [version, expected] of cases) {
     const app = await open("./ui_overlays_app.tsx", {
-      platform: "macos", width: 900, height: 1600, clock: {},
+      platform: "macos", width: 900, height: 1600, clock: {}, colorScheme: "dark",
       modules: { nsh: { platform: { name: "macos", os: "macos", version, idiom: "desktop", desktop: true, catalyst: false, select: () => undefined } } },
     });
     await app.press("id:open-dialog");

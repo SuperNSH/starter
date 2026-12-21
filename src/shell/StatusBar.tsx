@@ -1,4 +1,4 @@
-import { Text, View, network, platform, safeArea, token, windowSize, type JSX } from "nsh";
+import { Text, View, network, safeArea, token, windowSize, type JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { title as routeTitle } from "../app/pages";
 import * as errors from "../store/errors";
@@ -8,9 +8,6 @@ import * as lifecycle from "../store/lifecycle";
 import * as nav from "../store/nav";
 import * as session from "../store/session";
 import { tasks } from "../store/tasks";
-import { hasWindowMaterial, useGlass } from "../ui/Glass";
-import { NativeMaterial } from "starter-native";
-import { onMacos } from "./host";
 
 export const HEIGHT = 25;
 const WIDE = 1000;
@@ -57,8 +54,6 @@ function Segment(props: { testID?: string; text: string; flex?: boolean; tone?: 
 }
 
 export function StatusBar(): JSX.Element {
-  const glass = useGlass();
-  const native = onMacos();
   const wide = () => windowSize().width >= WIDE;
   return (
     <View
@@ -67,12 +62,9 @@ export function StatusBar(): JSX.Element {
         paddingHorizontal: 12,
         paddingVertical: 4,
         paddingBottom: safeArea().bottom + 4,
-        borderTopWidth: 1,
-        borderColor: token("border"),
-        backgroundColor: hasWindowMaterial(glass()) ? token("background") : native ? "transparent" : token("card"),
+        backgroundColor: token("background"),
       }}
     >
-      <If when={native && !hasWindowMaterial(glass())}>{() => <NativeMaterial material="titlebar" />}</If>
       <If when={wide()}>
         {() => (
           <View class="flex-row gap-3">

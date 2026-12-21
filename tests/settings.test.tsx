@@ -5,13 +5,13 @@ import { CHECKED_KEY } from "../src/store/update";
 const CONFIG = "app.config";
 
 async function choose(app: App, select: string, title: string): Promise<void> {
-  const items = (app.nativeProps(select)!.props as { items: string[] }).items;
-  await app.nativeEvent(select, "change", { index: items.indexOf(title) });
+  await app.scroll("id:settings-scroll", 300);
+  await app.press(select);
+  await app.press(`role:option[${title}]`);
 }
 
 function chosen(app: App, select: string): string | undefined {
-  const props = app.nativeProps(select)!.props as { items: string[]; selected: number };
-  return props.items[props.selected];
+  return app.accessibility(select)?.value ?? undefined;
 }
 const CONFIGURED_HOST = { host: { params: { support: "configured", current: "1.0.0" } } };
 
@@ -160,12 +160,22 @@ test("the_interface_style_undoes_and_redoes", async () => {
 test("telemetry_consent_starts_off_and_saves_each_choice", async () => {
   const opened = await openSettings();
   await opened.waitFor("text:/^(Nothing is recorded|什么都不记录)/");
-  await opened.press("role:button[Telemetry local]");
+  await opened.press("role:button[On this device]");
   await opened.waitFor("text:/(kept in memory on this device|只保存在本设备)/");
   expect(stored(opened)).toContain('"telemetry_mode":"local"');
-  await opened.press("role:button[Telemetry remote]");
+  await opened.press("role:button[Send]");
   await opened.waitFor("text:/(also sent, in batches|分批发送)/");
   expect(stored(opened)).toContain('"telemetry_mode":"remote"');
+});
+
+test("the_telemetry_question_gets_the_full_card_width_on_a_phone", async () => {
+  const opened = await openSettings({ platform: "android", width: 390, height: 760 });
+  const question = opened.layout("text:/^What may the app record/");
+  const card = opened.layout("id:settings-telemetry");
+  expect(question).not.toBeNull();
+  expect(card).not.toBeNull();
+  expect(question!.width).toBeGreaterThan(250);
+  expect(question!.y + question!.height).toBeLessThanOrEqual(card!.y);
 });
 
 test("the_old_telemetry_switch_migrates_to_local", async () => {

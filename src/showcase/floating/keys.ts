@@ -7,11 +7,11 @@ export const TOOL_KEY = {
 
 export const SWATCH_KEY = [
   "floating.swatch.ink",
-  "floating.swatch.indigo",
-  "floating.swatch.sky",
+  "floating.swatch.orange",
+  "floating.swatch.blue",
   "floating.swatch.green",
+  "floating.swatch.purple",
   "floating.swatch.amber",
-  "floating.swatch.pink",
 ] as const;
 
 export const LAYER_KEY = ["floating.layer.background", "floating.layer.sketch", "floating.layer.details"] as const;

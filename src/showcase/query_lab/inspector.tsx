@@ -61,7 +61,7 @@ export function InspectorCard(): JSX.Element {
   const rows = () => registry(entries(), PREFIX, filter(), sort());
   return (
     <LabCard testID="query_lab-inspector" title="query_lab.inspector.title" note="query_lab.inspector.note">
-      <View class="flex-row flex-wrap gap-2">
+      <View class="w-full gap-2">
         <Tile testID="query_lab-total" label={t("query_lab.inspector.queries")} value={() => totals().queries} />
         <Tile testID="query_lab-fetching" label={t("query_lab.inspector.fetching")} value={() => entries().filter((entry) => entry.status.startsWith("loading")).length} />
         <Tile testID="query_lab-failed" label={t("query_lab.filter.failed")} value={() => totals().failed} />
@@ -139,10 +139,10 @@ function mutationStatus(status: string): string {
 
 function Tile(props: { testID: string; label: string; value: () => number }): JSX.Element {
   return (
-    <Card testID={props.testID} class="gap-1 p-3">
+    <View testID={props.testID} class="w-full flex-row items-center justify-between rounded-lg bg-secondary px-3 py-2">
       <Muted>{props.label}</Muted>
-      <Text class="text-lg font-semibold text-foreground">{() => String(props.value())}</Text>
-    </Card>
+      <Text class="text-base font-semibold text-foreground">{() => String(props.value())}</Text>
+    </View>
   );
 }
 
@@ -151,7 +151,7 @@ function RegistryRow(props: { entry: Entry }): JSX.Element {
   const entry = props.entry;
   const observers = () => labClient.getQueryCache().find({ queryKey: parts })?.getObserversCount() ?? 0;
   return (
-    <Card class="gap-1 p-3">
+    <Card class="gap-1">
       <View class="flex-row items-center gap-2">
         <Text class="flex-1 text-xs font-medium text-card-foreground">{entry.key}</Text>
         <StatusBadge status={entry.status} />

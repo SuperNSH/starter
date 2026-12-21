@@ -1,6 +1,7 @@
 import { View, platform, token, type JSX } from "nsh";
 import { Window } from "nsh/desktop";
 import { t } from "nsh/i18n";
+import { Native } from "starter-native";
 import { page as pageOf } from "../app/pages";
 import * as nav from "../store/nav";
 import { closeSettingsWindow, openSettingsWindow, settingsWindowOpen } from "../store/shell";
@@ -29,7 +30,7 @@ export function SettingsWindow(): JSX.Element {
   const content = settingsPage.content;
   const glass = useGlass();
   const surface = () =>
-    ground(token("background"), glass(), platform.os, major(platform.version), appearance.dark(), appearance.tintWithTheme());
+    ground(token("background"), glass(), platform.os, major(platform.version), appearance.dark(), appearance.tintWithTheme(), Native.windowBlurs());
   return (
     <Window
       id="settings"

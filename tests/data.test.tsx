@@ -38,25 +38,25 @@ test("an_optimistic_like_rolls_back_when_the_write_fails", async () => {
   const app = await dataApp();
   await app.waitFor("label:Post 1, Shipping a Rust shell");
   await settle(app);
-  await app.waitFor("text:♥ 3");
+  await app.waitFor("role:button[Like post 1] >> text:3");
   await app.press("text:All");
   await app.press("role:button[Like post 1]");
-  await app.waitFor("text:♡ 2");
+  await app.waitFor("role:button[Like post 1] >> text:2");
   await settle(app);
-  await app.waitFor("text:♥ 3");
-  expect(app.count("text:♡ 2")).toBe(0);
+  await app.waitFor("role:button[Like post 1] >> text:3");
+  expect(app.count("role:button[Like post 1] >> text:2")).toBe(0);
 });
 
 test("the_offline_banner_shows_and_writes_fail_while_offline", async () => {
   const app = await dataApp();
   await app.waitFor("label:Post 1, Shipping a Rust shell");
   await settle(app);
-  await app.waitFor("text:♡ 10");
+  await app.waitFor("role:button[Like post 2] >> text:10");
   await app.press("role:switch[Offline]");
   await app.waitFor("text:Offline — requests fail until you turn the switch back");
   await app.press("role:button[Like post 2]");
   await settle(app);
-  await app.waitFor("text:♡ 10");
+  await app.waitFor("role:button[Like post 2] >> text:10");
   await app.press("role:switch[Offline]");
   await app.waitFor("text:Offline — requests fail until you turn the switch back", { state: "gone" });
 });

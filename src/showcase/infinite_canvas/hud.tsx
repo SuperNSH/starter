@@ -1,9 +1,11 @@
-import { Text, View } from "nsh";
+import { Text, View, token } from "nsh";
 import type { JSX } from "nsh";
 import { thousands } from "./content";
 import { zoomLabel } from "./perf";
 import type { Stage } from "./state";
 import type { Lod } from "../../store/viewport";
+import { frost } from "../../ui/Glass";
+import { t } from "nsh/i18n";
 
 export interface Counts {
   total: number;
@@ -15,18 +17,18 @@ export interface Counts {
 export function Hud(props: { stage: Stage; counts: () => Counts; frames: () => number }): JSX.Element {
   const stage = props.stage;
   return (
-    <View testID="ic-hud" class="flex-col gap-0.5 rounded-lg border border-border bg-card px-3 py-2 shadow-sm">
+    <View testID="ic-hud" class="flex-col gap-0.5 rounded-lg border border-border px-3 py-2 shadow-md" style={frost(token("card"))}>
       <Text testID="ic-count" class="text-xs text-foreground">
-        {thousands(props.counts().total) + " notes · " + thousands(props.counts().visible) + " visible"}
+        {t("infinite_canvas.hud.count", { total: thousands(props.counts().total), visible: thousands(props.counts().visible) })}
       </Text>
       <Text testID="ic-lod" class="text-xs text-foreground">
-        {"LOD " + props.counts().lod + " · zoom " + zoomLabel(props.counts().zoom)}
+        {t("infinite_canvas.hud.lod", { lod: props.counts().lod, zoom: zoomLabel(props.counts().zoom) })}
       </Text>
       <Text testID="ic-draw" class="text-xs text-foreground">
-        {"frame " + props.frames()}
+        {t("infinite_canvas.hud.frame", { n: props.frames() })}
       </Text>
       <Text testID="ic-center" class="text-xs text-foreground">
-        {"center " + centerText(stage)}
+        {t("infinite_canvas.hud.center", { at: centerText(stage) })}
       </Text>
     </View>
   );
@@ -40,6 +42,6 @@ function centerText(stage: Stage): string {
   const cam = stage.camera();
   const v = stage.view();
   const c: [number, number] = [cam.x + v[0] / 2 / cam.zoom, cam.y + v[1] / 2 / cam.zoom];
-  const flying = stage.flying() ? " · flying" : "";
+  const flying = stage.flying() ? " · " + t("infinite_canvas.hud.flying") : "";
   return roundAway(c[0]) + ", " + roundAway(c[1]) + flying;
 }

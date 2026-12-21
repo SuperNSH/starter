@@ -1,6 +1,10 @@
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
+import type { CanvasRenderingContext2D } from "nsh";
+import type { Clip } from "starter-media";
+import { paintOverview, paintWaveform } from "../src/showcase/audio/draw";
 import { MAX_ZOOM, advance, play, seek, select, setLooping, newTransport, zoomBy, fit, follow, visible, formatSeconds, stop, ended, clearSelection } from "../src/showcase/audio/transport";
+import type { Transport } from "../src/showcase/audio/transport";
 
 function app(): Promise<App> {
   return open("./audio_app.tsx", { platform: "macos", width: 900, height: 1600, clock: {}, storage: {} });
@@ -127,12 +131,12 @@ test("zoom_scroll_and_fit_change_the_window", async () => {
   await opened.press("label:Zoom in");
   await opened.waitFor("text:Zoom 4× · 1.50 s shown from 0.00 s");
   await opened.drag("label:Scroll", { x: 200, y: 0 });
-  await opened.waitFor("text:Zoom 4× · 1.50 s shown from 1.22 s");
+  await opened.waitFor("text:Zoom 4× · 1.50 s shown from 1.23 s");
   await opened.press("label:Zoom to fit");
   await opened.waitFor("text:Zoom 1× · 6.00 s shown from 0.00 s");
   await opened.drag("id:audio-waveform", { x: -260, y: 0 });
   await opened.press("label:Zoom to selection");
-  await opened.waitFor("text:Zoom 2.93006993006993× · 2.05 s shown from 1.05 s");
+  await opened.waitFor("text:Zoom 2.916083916083916× · 2.06 s shown from 1.04 s");
 });
 
 test("the_live_meter_moves_on_the_clock_and_holds_when_stopped", async () => {
@@ -233,4 +237,17 @@ test("the_window_follows_the_playhead", () => {
 test("times_format_compactly", () => {
   expect(formatSeconds(0)).toBe("0.00 s");
   expect(formatSeconds(3.456)).toBe("3.46 s");
+});
+
+test("the_waveform_covers_the_whole_clip", async () => {
+  const asked: number[][] = [];
+  const clip = { rate: 8000, columns: (from: number, to: number) => (asked.push([from, to]), []) } as unknown as Clip;
+  const cx = { fillRect() {}, strokeRect() {}, fillText() {} } as unknown as CanvasRenderingContext2D;
+  const transport: Transport = { ...newTransport(6), viewStart: 1, zoom: 2 };
+  const ink = { foreground: "#000000", muted: "#000000", border: "#000000", primary: "#000000", accent: "#000000", success: "#000000", warning: "#000000", danger: "#000000" };
+  paintOverview(cx, 100, 20, clip, transport, ink);
+  paintWaveform(cx, 100, 20, clip, transport, ink);
+  expect(asked[0]).toEqual([0, 48000]);
+  expect(asked[1][0]).toBe(8000);
+  expect(asked[1][1]).toBe((1 + visible(transport)) * 8000);
 });

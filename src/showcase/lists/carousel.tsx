@@ -10,7 +10,7 @@ const COVERS = ["Atlas", "Beacon", "Compass", "Dune", "Ember"];
 export function CarouselView(): JSX.Element {
   const page = signal(0);
   return (
-    <View class="flex-1 gap-3">
+    <View class="gap-3">
       <SectionTitle>{t("lists.carousel.title")}</SectionTitle>
       <Muted>{t("lists.carousel.note")}</Muted>
       <CarouselOf

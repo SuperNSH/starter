@@ -44,6 +44,14 @@ impl Widget {
         })
     }
 
+    /// The room in dp around the widget that its touch ripple spreads into.
+    fn ripple_room(self) -> f32 {
+        match self {
+            Widget::Switch | Widget::Checkbox | Widget::Radio => 8.0,
+            _ => 0.0,
+        }
+    }
+
     /// Whether the component's style gives it its row's width, so only its
     /// height is reported.
     fn fills_width(self) -> bool {

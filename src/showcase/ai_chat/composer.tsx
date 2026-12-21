@@ -4,6 +4,7 @@ import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { MultilineField } from "../../ui/Field";
 import { choice, SelectField } from "../../ui/Select";
+import { pageBottom } from "../../ui/Layout";
 import { Muted } from "../../ui/Text";
 import { modelTitle } from "./labels";
 import { MODELS } from "./model";
@@ -14,7 +15,7 @@ export function Composer(props: { chat: Chat }): JSX.Element {
   const streaming = (): boolean => props.chat.busy() !== null;
   const empty = (): boolean => props.chat.draft().trim() === "";
   return (
-    <View class="gap-2 px-4 pt-3 pb-4 border-t border-border">
+    <View class="gap-2 px-4 pt-3 border-t border-border bg-background" style={{ paddingBottom: pageBottom(16) }}>
       <MultilineField
         testID="ai_chat-draft"
         value={props.chat.draft()}

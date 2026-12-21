@@ -8,6 +8,7 @@ import { backStep } from "../src/shell/backOrder";
 import { linkIn } from "../src/shell/DeepLink";
 import { numberedPages } from "../src/shell/Menus";
 import { pageKey, sidebarKeyOn } from "../src/shell/host";
+import { trailFor } from "../src/shell/PageScreen";
 import { trayAppliesTo } from "../src/shell/Tray";
 import { PALETTES } from "../src/store/appearance";
 import { eventOf, transition } from "../src/store/lifecycle";
@@ -16,7 +17,7 @@ import { UndoHistory, type Change } from "../src/store/undo";
 const WAIT = 5000;
 const COLLAPSE = 1000;
 
-// The app's own engine sets the in-memory secret store before App mounts: the test engine cannot reach the app's module state.
+// why: the test engine cannot reach the app's module state, so the app's own engine sets the in-memory secret store before App mounts.
 const MEMORY_APP = "./fixtures/shell/app_memory.tsx";
 
 function phone(): Promise<App> {
@@ -54,7 +55,7 @@ function submenu(items: readonly Item[], label: string): readonly Item[] {
   return found.submenu;
 }
 
-// A role item's label is the platform's; headless has none, so its role stands in.
+// why: a role item's label is the platform's and headless has none, so its role stands in.
 function actions(items: readonly Item[]): [string, boolean | null | undefined, boolean | undefined][] {
   return items.filter(isAction).map((item) => [item.label ?? item.role ?? "", item.checked, !item.disabled]);
 }
@@ -169,7 +170,7 @@ test("the_palette_opens_and_navigates", async () => {
 
 test("the_desktop_width_takes_the_sidebar", async () => {
   const app = await desktop();
-  await app.waitFor("label:Hide sidebar");
+  await app.waitFor("id:sidebar-rail-toggle");
   await app.waitFor("text:Home");
   await app.waitFor("text:Active");
 
@@ -178,13 +179,33 @@ test("the_desktop_width_takes_the_sidebar", async () => {
 
   const narrow = await phone();
   await narrow.waitFor("id:home-scroll");
-  expect(narrow.count("label:Hide sidebar")).toBe(0);
+  expect(narrow.count("id:sidebar-rail-toggle")).toBe(0);
+});
+
+test("the_phone_header_is_one_44_point_row_under_the_safe_area_with_a_17_point_title", async () => {
+  const app = await open("..", { clock: { time: 0 }, platform: "android", safeArea: { top: 24 } });
+  await app.press("text:Native vs app");
+  await app.waitFor("id:page-header");
+  expect(app.layout("id:page-header")?.height).toBe(44 + 24);
+  expect(app.spanStyle("id:page-header >> text:Native vs app")?.fontSize).toBe(17);
+
+  const wide = await open("..", { clock: { time: 0 }, width: 1280, height: 800, platform: "macos" });
+  await wide.press("id:nav-settings");
+  await wide.waitFor("id:page-header");
+  expect(wide.layout("id:page-header")?.height).toBe(52);
+  expect(wide.spanStyle("id:page-header >> text:Settings")?.fontSize).toBe(13);
+});
+
+test("the_header_keeps_its_buttons_clear_of_window_controls_on_the_right", () => {
+  expect(trailFor(0, 8)).toBe(12);
+  expect(trailFor(120, 8)).toBe(124);
+  expect(trailFor(120, 0)).toBe(132);
 });
 
 test("the_sidebar_collapses_and_comes_back", async () => {
   const app = await desktop();
   await app.waitFor("id:nav-settings");
-  await app.press("label:Hide sidebar");
+  await app.keyboard.press("ctrl+mod+s");
   await app.waitFor("id:nav-forms", { state: "gone", timeout: COLLAPSE });
   await app.press("label:Show sidebar");
   await app.waitFor("id:nav-settings");

@@ -66,7 +66,7 @@ export function SpringTween(props: { calm: Signal<boolean> }) {
           labels={[t("motion.springs.spring"), t("motion.springs.tween")]}
           onSelect={(at) => kind.set(at)}
         />
-        <Button onPress={go}>{t("motion.springs.play", { to: atStart() ? 240 : 0 })}</Button>
+        <Button variant="secondary" size="small" class="self-start" onPress={go}>{t("motion.springs.play", { to: atStart() ? 240 : 0 })}</Button>
         <StatusLine testId="spring-status" status={status} />
         <ApiLine label={t("motion.springs.api")} api="AnimatedValue::spring / timing" />
       </View>

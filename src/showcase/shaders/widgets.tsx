@@ -1,8 +1,9 @@
-import { Text, View } from "nsh";
+import { View } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { Button } from "../../ui/Button";
-import { Section } from "../../ui/Layout";
-import { SliderControl, SwitchRow } from "../../ui/Controls";
+import { Card, Section } from "../../ui/Layout";
+import { SwitchRow } from "../../ui/Controls";
+import { SliderControl } from "../../ui/Slider";
 import { Label, Muted } from "../../ui/Text";
 
 export interface SectionProps {
@@ -15,7 +16,7 @@ export function ShaderSection(props: SectionProps): JSX.Element {
   return (
     <Section title={props.title}>
       <Muted>{props.about}</Muted>
-      <View class="flex-col gap-3 rounded-lg border border-border bg-card p-3.5">{props.children}</View>
+      <Card>{props.children}</Card>
     </Section>
   );
 }
@@ -30,7 +31,7 @@ export interface ActionProps {
 export function Action(props: ActionProps): JSX.Element {
   return (
     <Button testID={props.testID} variant="outline" size="small" disabled={props.disabled?.() ?? false} onPress={props.onPress}>
-      <Text class="text-xs font-medium text-foreground">{props.label()}</Text>
+      {props.label()}
     </Button>
   );
 }
@@ -47,7 +48,7 @@ export function SliderRow(props: SliderRowProps): JSX.Element {
     <View class="flex-col gap-1">
       <View class="flex-row justify-between">
         <Label>{props.label}</Label>
-        <Muted>{props.label + " " + props.value()}</Muted>
+        <Muted>{props.label + " " + Math.round(props.value() * 100) / 100}</Muted>
       </View>
       <SliderControl name={props.label} value={props.value} min={props.min} max={props.max} />
     </View>

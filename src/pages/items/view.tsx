@@ -18,7 +18,7 @@ export function ItemsPage() {
     <View class="flex-1">
       <PageScroll top={0} testID="items-scroll">
         <PageBody>
-          <PageIntro heading={t("items.title")} summary={t("items.summary")} />
+          <PageIntro summary={t("items.summary")} />
           <ListBody items={items} open={open} />
         </PageBody>
       </PageScroll>

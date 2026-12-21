@@ -1,8 +1,7 @@
-import { platform, windowSize, type OS } from "nsh";
+import { platform, type OS } from "nsh";
+import { wideLayout } from "../ui/Layout";
 
 export const TITLE_BAR = 52;
-const DESKTOP_WIDTH = 700;
-const PHONE_WIDTH = 900;
 
 export function onMacos(): boolean {
   return process.platform === "macos" && platform.os === "macos";
@@ -17,7 +16,7 @@ export function commandBarAvailable(): boolean {
 }
 
 export function desktop(): boolean {
-  return windowSize().width >= (platform.desktop ? DESKTOP_WIDTH : PHONE_WIDTH);
+  return wideLayout();
 }
 
 export function sidebarKey(): string {

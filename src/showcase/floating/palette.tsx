@@ -1,4 +1,4 @@
-import { PanResponder, Text, View, platform } from "nsh";
+import { PanResponder, Text, View, platform, token } from "nsh";
 import { t } from "nsh/i18n";
 import { Window } from "nsh/desktop";
 import { IconSvgButton } from "../../ui/Button";
@@ -19,6 +19,7 @@ import {
 import type { Floating, PaletteId } from "./state";
 import { clampPos, zOf } from "./geometry";
 import type { Pos } from "./geometry";
+import { frost } from "../../ui/Glass";
 
 const COLLAPSE = lucide('<path d="m18 15-6-6-6 6"/>');
 const EXPAND = lucide('<path d="m6 9 6 6 6-6"/>');
@@ -66,6 +67,8 @@ function Handle(props: { f: Floating; id: PaletteId }) {
   );
 }
 
+const TITLE_BUTTON = { width: 26, height: 26, borderRadius: 6, borderWidth: 0, backgroundColor: "transparent" };
+
 function TitleBar(props: { f: Floating; id: PaletteId }) {
   const { f, id } = props;
   const title = PALETTE_TITLE[id];
@@ -73,15 +76,15 @@ function TitleBar(props: { f: Floating; id: PaletteId }) {
   const toggleCollapsed = () => f.commit((l) => editPalette(l, id, (p) => ({ ...p, collapsed: !p.collapsed })));
   const close = () => f.commit((l) => editPalette(l, id, (p) => ({ ...p, open: false })));
   return (
-    <View class="flex-row items-center bg-muted" style={{ height: TITLE_BAR, paddingRight: 4 }}>
+    <View class="flex-row items-center border-b border-border" style={{ height: TITLE_BAR, paddingRight: 4, gap: 2 }}>
       <Handle f={f} id={id} />
       <If when={platform.desktop}>
-        <IconSvgButton svg={POP_OUT} name={`Pop out ${title}`} onPress={() => f.popOut(id)} />
+        <IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={POP_OUT} name={`Pop out ${title}`} onPress={() => f.popOut(id)} />
       </If>
-      <If when={collapsed()} else={<IconSvgButton svg={COLLAPSE} name={`Collapse ${title}`} onPress={toggleCollapsed} />}>
-        <IconSvgButton svg={EXPAND} name={`Expand ${title}`} onPress={toggleCollapsed} />
+      <If when={collapsed()} else={<IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={COLLAPSE} name={`Collapse ${title}`} onPress={toggleCollapsed} />}>
+        <IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={EXPAND} name={`Expand ${title}`} onPress={toggleCollapsed} />
       </If>
-      <IconSvgButton svg={CLOSE} name={`Close ${title}`} onPress={close} />
+      <IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={CLOSE} name={`Close ${title}`} onPress={close} />
     </View>
   );
 }
@@ -92,8 +95,9 @@ export function FloatingPalette(props: { f: Floating; id: PaletteId }) {
   return (
     <View
       testID={`floating-panel-${PALETTE_SLUG[id]}`}
-      class="absolute flex-col overflow-hidden rounded-(--radius) border border-border bg-card shadow-lg"
+      class="absolute flex-col overflow-hidden rounded-lg border border-border shadow-lg"
       style={{
+        ...frost(token("card")),
         left: placed().x,
         top: placed().y,
         width: BODY[id].w,

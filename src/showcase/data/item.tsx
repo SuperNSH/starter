@@ -1,17 +1,20 @@
 import { effect, Text, View } from "nsh";
 import type { JSX } from "nsh";
+import { LikeButton } from "./like";
 import { Input } from "nsh/base";
 import { t } from "nsh/i18n";
 import { createForm, inputProps } from "nsh-form";
 import { useMutation, useQuery } from "nsh-query";
-import { Button, IconButton } from "../../ui/Button";
-import { Card, PageScroll } from "../../ui/Layout";
+import { Button, IconSvgButton } from "../../ui/Button";
+import { CHEVRON_LEFT } from "../../ui/Icons";
+import { Card, PageScroll, PageBody } from "../../ui/Layout";
 import { Muted, SectionTitle } from "../../ui/Text";
 import { ErrorLine } from "../../ui/Form";
 import { commentsKey, COMMENT_TTL_MS, DETAIL_TTL_MS, STALE_CACHE_MS, dataClient, postKey } from "./queries";
 import { applyCommentCount, applyLike, closePost, recordQuery, revertLike } from "./state";
 import * as api from "../../services/fakeApi";
 import type { Comment, Post } from "../../services/fakeApi";
+import { hugOnDesktop } from "../../ui/Style";
 
 export function DataItemPage(props: { id: number }): JSX.Element {
   return <PostDetail id={props.id} withBack={false} />;
@@ -108,15 +111,13 @@ export function PostDetail(props: { id: number; withBack: boolean }): JSX.Elemen
 
   const body = (
     <PageScroll testID="data-item-scroll" top={0}>
-      <View class="gap-4 p-4">
-        <View class="gap-2 rounded-lg border border-border bg-card p-4">
+      <PageBody>
+        <Card class="gap-2">
           <SectionTitle>{post.data?.title ?? t("data.item.loading")}</SectionTitle>
           <Muted>{post.data ? t("data.item.by", { author: post.data.author }) : ""}</Muted>
           <Text class="text-sm text-card-foreground">{post.data?.body ?? ""}</Text>
           <View class="flex-row items-center gap-2">
-            <Button name={`Like post ${id}`} disabled={!post.data} size="small" onPress={() => like.mutate(!post.data?.liked)}>
-              {post.data ? `${post.data.liked ? "♥" : "♡"} ${post.data.likes}` : "♡"}
-            </Button>
+            <LikeButton postId={id} liked={post.data?.liked ?? false} likes={post.data?.likes ?? null} onPress={() => like.mutate(!post.data?.liked)} />
             <Muted>{post.data ? t("data.item.revision", { n: post.data.revision }) : ""}</Muted>
             {post.isFetching && post.data ? <Muted>{t("data.item.refreshing")}</Muted> : null}
           </View>
@@ -126,7 +127,7 @@ export function PostDetail(props: { id: number; withBack: boolean }): JSX.Elemen
               {t("data.retry")}
             </Button>
           ) : null}
-        </View>
+        </Card>
         <Card class="gap-2 p-4">
           <View class="gap-2">
             <SectionTitle>{t("data.comments", { n: comments.data?.length ?? 0 })}</SectionTitle>
@@ -154,11 +155,11 @@ export function PostDetail(props: { id: number; withBack: boolean }): JSX.Elemen
               </View>
             )}
           </form.Field>
-          <Button name="Post" testID="data-comment-post" onPress={() => void form.handleSubmit()}>
+          <Button name="Post" class={hugOnDesktop()} testID="data-comment-post" onPress={() => void form.handleSubmit()}>
             {form.useStore((s) => s.isSubmitting)() ? t("data.item.posting") : t("data.item.post")}
           </Button>
         </View>
-      </View>
+      </PageBody>
     </PageScroll>
   );
 
@@ -166,7 +167,7 @@ export function PostDetail(props: { id: number; withBack: boolean }): JSX.Elemen
   return (
     <View class="flex-1 gap-1">
       <View class="flex-row items-center px-2 py-2">
-        <IconButton glyph="‹" name="Back to feed" onPress={closePost} />
+        <IconSvgButton svg={CHEVRON_LEFT} name="Back to feed" onPress={closePost} />
       </View>
       {body}
     </View>

@@ -7,16 +7,14 @@ import { HOME } from "../app/routes";
 import { appLocale } from "../store/locale";
 import * as nav from "../store/nav";
 import { closePalette, openPalette, paletteOpen, requestCommandBar } from "../store/shell";
-import { popoverGround } from "../ui/Glass";
-import { COMMAND, lucide, svgUri } from "../ui/Icons";
-import { withAlpha } from "../ui/Tokens";
+import { popoverGround, useGlass } from "../ui/Glass";
+import { COMMAND, lucide, svgUri, CHECK } from "../ui/Icons";
+import { withAlpha, backdrop } from "../ui/Tokens";
 import { commandBarAvailable } from "./host";
 import { actions, enabled, run } from "./Commands";
 
 const CARD_WIDTH = 520;
 const CARD_HEIGHT = 396;
-const BACKDROP = 0.25;
-const MARK = "✓ ";
 
 export function togglePalette(): void {
   if (commandBarAvailable()) {
@@ -82,7 +80,7 @@ export function PaletteDialog(): JSX.Element {
                 alignItems: "center",
                 paddingTop: 72,
                 paddingHorizontal: 16,
-                backgroundColor: withAlpha(token("foreground"), BACKDROP),
+                backgroundColor: backdrop(),
               }}
             >
               <PaletteCard />
@@ -122,16 +120,17 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
   const { items, notes, icons } = untracked(paletteItems);
   const api = signal<CommandRef | null>(null);
   const typed = signal(0);
+  const glass = useGlass();
   return (
     <View
       testID="palette-card"
-      class={props.fill ? "flex-1 w-full flex-col overflow-hidden rounded-[16px]" : "w-full flex-col overflow-hidden rounded-[16px] shadow-lg"}
+      class={props.fill ? "flex-1 w-full flex-col overflow-hidden rounded-xl" : "w-full flex-col overflow-hidden rounded-xl shadow-lg"}
       style={[
-        popoverGround(),
+        props.fill && !glass() && platform.os !== "web" ? { backgroundColor: token("popover") } : popoverGround(),
         props.fill ? undefined : { maxWidth: CARD_WIDTH, maxHeight: CARD_HEIGHT },
         {
           borderWidth: 1,
-          borderColor: withAlpha(token("foreground"), 0.14),
+          borderColor: token("border"),
         },
       ]}
     >
@@ -149,7 +148,7 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
           paddingHorizontal: 14,
           paddingVertical: 10,
           borderBottomWidth: 1,
-          borderColor: withAlpha(token("foreground"), 0.08),
+          borderColor: token("border"),
         }}
         searchStyle={{
           height: 28,
@@ -160,20 +159,20 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
           borderWidth: 0,
         }}
         listStyle={{ paddingHorizontal: 6, paddingVertical: 6, gap: 1 }}
-        itemClass="rounded-[8px] px-2 py-0 text-sm focus:bg-accent selected:font-medium disabled:opacity-50"
+        itemClass="rounded-lg px-2 py-0 text-sm focus:bg-accent selected:font-medium disabled:opacity-50"
         groupStyle={{
           paddingHorizontal: 10,
           paddingTop: 8,
           paddingBottom: 4,
           fontSize: 11,
           fontWeight: 600,
-          color: withAlpha(token("muted-foreground"), 0.85),
+          color: token("muted-foreground"),
         }}
         separatorStyle={{
           height: 1,
           marginVertical: 4,
           marginHorizontal: 8,
-          backgroundColor: withAlpha(token("foreground"), 0.08),
+          backgroundColor: token("border"),
         }}
         renderItem={(entry) => (
           <PaletteRow
@@ -192,14 +191,14 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
 function PaletteRow(props: { entry: CommandEntry; note: string | null; svg: string }): JSX.Element {
   const { entry, note, svg } = props;
   return (
-    <View class="flex-row items-center gap-2.5" style={{ minHeight: 32, paddingHorizontal: 6, paddingVertical: 4 }}>
+    <View class="flex-row items-center gap-2.5" style={{ minHeight: platform.desktop ? 32 : 44, paddingHorizontal: 6, paddingVertical: 4 }}>
       <Image
         src={svgUri(svg)}
         style={{ width: 15, height: 15, tintColor: token("muted-foreground") }}
       />
       <View class="flex-1 flex-col">
         <Text class="text-[13px]" style={{ color: token("popover-foreground"), numberOfLines: 1 }}>
-          {`${entry.checked ? MARK : ""}${entry.label}`}
+          {entry.label}
         </Text>
         {note === null ? null : (
           <Text class="text-[11px]" style={{ color: token("muted-foreground"), numberOfLines: 1 }}>
@@ -207,6 +206,7 @@ function PaletteRow(props: { entry: CommandEntry; note: string | null; svg: stri
           </Text>
         )}
       </View>
+      {entry.checked ? <Image src={svgUri(CHECK)} style={{ width: 14, height: 14, tintColor: token("primary") }} /> : null}
       {entry.shortcutLabel === null || entry.shortcutLabel === undefined ? null : (
         <View
           class="rounded-[5px]"
@@ -241,7 +241,7 @@ function PaletteFooter(props: { api: Signal<CommandRef | null>; typed: Signal<nu
         height: 32,
         paddingHorizontal: 12,
         borderTopWidth: 1,
-        borderColor: withAlpha(token("foreground"), 0.08),
+        borderColor: token("border"),
       }}
     >
       <Text testID="palette-count" class="text-[11px]" style={{ color: token("muted-foreground") }}>

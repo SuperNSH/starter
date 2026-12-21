@@ -2,8 +2,7 @@ import { platform, Text, token, View } from "nsh";
 import { Popover } from "nsh/base";
 import type { Accessor, JSX, ViewStyle } from "nsh";
 import { nativeGlass, popoverGround, useGlass } from "../Glass";
-import { glassSurface } from "../GlassButton";
-import { withAlpha } from "../Tokens";
+import { solidControl } from "../GlassButton";
 
 const MOTION_CLASS = "shadow-lg transition-all duration-150 ease-out";
 const START_CLASS = "opacity-0 scale-95";
@@ -12,13 +11,13 @@ export function pillHeight(): number {
   return platform.desktop ? 32 : 40;
 }
 
-function panel(): ViewStyle {
+function panel(glass: boolean): ViewStyle {
   return {
     ...popoverGround(),
     borderRadius: platform.desktop ? 20 : 28,
     padding: platform.desktop ? 12 : 14,
-    borderWidth: nativeGlass() ? 0 : 1,
-    borderColor: withAlpha(token("foreground"), 0.08),
+    borderWidth: glass && nativeGlass() ? 0 : 1,
+    borderColor: token("border"),
   };
 }
 
@@ -42,7 +41,7 @@ export function PillPopover(props: PillPopoverProps): JSX.Element {
       offset={8}
       margin={8}
       popupClass={MOTION_CLASS}
-      popupStyle={panel()}
+      popupStyle={panel(glass())}
       popupStartingClass={START_CLASS}
       popupEndingClass={START_CLASS}
       trigger={
@@ -54,8 +53,8 @@ export function PillPopover(props: PillPopoverProps): JSX.Element {
           accessibilityState={{ disabled: props.disabled, expanded: props.open(), hasPopup: true }}
           class="flex-row self-start items-center justify-center"
           style={[
-            { height: pillHeight(), paddingHorizontal: platform.desktop ? 12 : 14, borderRadius: pillHeight() / 2, opacity: props.disabled ? 0.4 : 1 },
-            glassSurface(glass(), "regular", null),
+            solidControl(),
+            { height: pillHeight(), paddingHorizontal: platform.desktop ? 12 : 14, opacity: props.disabled ? 0.4 : 1 },
           ]}
           activeStyle={{ opacity: 0.7 }}
         >

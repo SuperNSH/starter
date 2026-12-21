@@ -3,13 +3,13 @@ import { Field } from "../../ui/Field";
 import { ErrorLine, HintLine, MessageBanner } from "../../ui/Form";
 import { SectionTitle } from "../../ui/Text";
 import { confirmDestructive } from "../../ui/Dialog";
-import { token } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
+import { token } from "nsh";
 
 export function FieldSection(props: { title: TranslationKey; children: JSX.Element }): JSX.Element {
   return (
-    <Card class="gap-4 p-4">
+    <Card>
       <SectionTitle>{t(props.title)}</SectionTitle>
       {props.children}
     </Card>

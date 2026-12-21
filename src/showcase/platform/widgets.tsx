@@ -34,7 +34,7 @@ export function Hint(props: { text: TranslationKey }): JSX.Element {
 
 export function ActionButton(props: { id: string; label: TranslationKey; onPress: () => void }): JSX.Element {
   return (
-    <Button testID={props.id} name={t(props.label)} variant="primary" onPress={props.onPress}>
+    <Button testID={props.id} name={t(props.label)} variant="primary" class="self-start" onPress={props.onPress}>
       {t(props.label)}
     </Button>
   );
@@ -42,7 +42,7 @@ export function ActionButton(props: { id: string; label: TranslationKey; onPress
 
 export function QuietButton(props: { id: string; label: TranslationKey; onPress: () => void }): JSX.Element {
   return (
-    <Button testID={props.id} name={t(props.label)} variant="outline" onPress={props.onPress}>
+    <Button testID={props.id} name={t(props.label)} variant="outline" class="self-start" onPress={props.onPress}>
       {t(props.label)}
     </Button>
   );

@@ -1,14 +1,15 @@
-import { Image, platform, reduceMotion, split, Text, token, View } from "nsh";
+import { colorScheme, Image, platform, reduceMotion, split, Text, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import type { ButtonProps as BaseButtonProps } from "nsh/base";
 import type { ImageStyle, JSX, ViewStyle } from "nsh";
-import { nativeGlass, useGlass } from "./Glass";
+import { frost, nativeGlass, useGlass } from "./Glass";
+import type { Look } from "./Glass";
 import { svgUri } from "./Icons";
 import { withAlpha } from "./Tokens";
 
 export type GlassMaterial = "regular" | "clear";
 
-// Android's glass shader brightens toward white whatever the color scheme, where UIKit's darkens in dark mode.
+// why: Android's glass shader brightens toward white whatever the color scheme, where UIKit's darkens in dark mode.
 const ANDROID_SCRIM = 0.55;
 
 function touch(): boolean {
@@ -23,12 +24,14 @@ export function glassSide(): number {
   return touch() ? 44 : 32;
 }
 
+const TINT_ALPHA = 0.92;
+
 function windowsGlassSurface(material: GlassMaterial, tint: string | null): ViewStyle {
   const clear = material === "clear";
   const fg = token("foreground");
   const bg = token("background");
   return {
-    backgroundColor: tint !== null ? withAlpha(tint, 0.55) : withAlpha(bg, clear ? 0.14 : 0.3),
+    backgroundColor: tint !== null ? withAlpha(tint, TINT_ALPHA) : withAlpha(bg, clear ? 0.14 : 0.3),
     borderWidth: 1,
     borderColor: withAlpha(fg, clear ? 0.1 : 0.14),
     backdropFilter: clear ? "blur(10px) saturate(1.4)" : "blur(24px) saturate(1.6)",
@@ -47,14 +50,43 @@ export function glassSurface(glass: boolean, material: GlassMaterial, tint: stri
   if (!real && platform.os === "windows") {
     return windowsGlassSurface(material, tint);
   }
+  // why: AppKit greys a glass tint while its window is inactive, and Android's glass shader browns it.
+  if (tint !== null && platform.os !== "ios") {
+    return { backgroundColor: withAlpha(tint, TINT_ALPHA), borderWidth: 1, borderColor: withAlpha(token("foreground"), 0.1) };
+  }
   return {
-    backgroundColor: real ? "transparent" : tint === null ? withAlpha(token("background"), 0.5) : withAlpha(tint, 0.85),
+    backgroundColor: real ? "transparent" : tint === null ? withAlpha(token("background"), 0.5) : withAlpha(tint, TINT_ALPHA),
     borderWidth: real ? 0 : 1,
     borderColor: withAlpha(token("foreground"), 0.1),
     glassEffect: material === "clear" ? "clear interactive" : "regular interactive",
     glassTintColor: tint ?? (platform.os === "android" ? withAlpha(token("background"), ANDROID_SCRIM) : undefined),
-    backdropFilter: material === "clear" ? "blur(8px) saturate(1.4)" : "blur(24px) saturate(1.6)",
+    backdropFilter: real ? undefined : material === "clear" ? "blur(8px) saturate(1.4)" : "blur(24px) saturate(1.6)",
   };
+}
+
+export const SOLID_RADIUS = 8;
+
+export function toolbarSurface(glass: boolean): ViewStyle {
+  return glass ? glassSurface(true, "regular", null) : { backgroundColor: "transparent", borderWidth: 0, borderRadius: SOLID_RADIUS };
+}
+
+export function toolbarHover(glass: boolean): ViewStyle {
+  return glass ? {} : { backgroundColor: withAlpha(token("foreground"), 0.07) };
+}
+
+export function solidControl(): ViewStyle {
+  return {
+    backgroundColor: colorScheme() === "dark" ? withAlpha(token("foreground"), 0.045) : token("background"),
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: token("input"),
+    borderRadius: SOLID_RADIUS,
+    boxShadow: [{ x: 0, y: 1, blur: 2, color: withAlpha(token("foreground"), 0.05) }],
+  };
+}
+
+export function controlSurface(look: Look): ViewStyle {
+  return look === "glass" ? glassSurface(true, "regular", null) : solidControl();
 }
 
 export function glassPress(): ViewStyle {
@@ -82,12 +114,13 @@ export function GlassIconButton(props: GlassIconButtonProps): JSX.Element {
       class="items-center justify-center rounded-full"
       style={[
         { width: side(), height: side(), borderRadius: side() / 2 },
-        glassSurface(glass() || platform.os === "windows", own.material ?? "regular", own.prominent ? token("primary") : null),
+        own.prominent || own.material !== undefined ? glassSurface(glass(), own.material ?? "regular", own.prominent ? token("primary") : null) : toolbarSurface(glass()),
         rest.style,
       ]}
+      hoverStyle={[toolbarHover(glass()), rest.hoverStyle]}
       activeStyle={[glassPress(), rest.activeStyle]}
       focusVisibleStyle={[focusRing(), rest.focusVisibleStyle]}
-      disabledStyle={[{ opacity: 0.4 }, rest.disabledStyle]}
+      disabledStyle={[{ opacity: 0.5 }, rest.disabledStyle]}
     >
       <Image
         src={svgUri(own.svg)}
@@ -119,12 +152,12 @@ export function GlassButton(props: GlassButtonProps): JSX.Element {
       class="flex-row items-center justify-center rounded-full"
       style={[
         { height: glassSide(), paddingHorizontal: touch() ? 20 : 14, gap: 6, borderRadius: glassSide() / 2 },
-        glassSurface(glass() || platform.os === "windows", own.material ?? "regular", own.prominent ? token("primary") : null),
+        glassSurface(glass(), own.material ?? "regular", own.prominent ? token("primary") : null),
         rest.style,
       ]}
       activeStyle={[glassPress(), rest.activeStyle]}
       focusVisibleStyle={[focusRing(), rest.focusVisibleStyle]}
-      disabledStyle={[{ opacity: 0.4 }, rest.disabledStyle]}
+      disabledStyle={[{ opacity: 0.5 }, rest.disabledStyle]}
     >
       <If when={own.svg !== undefined}>
         {() => <Image src={svgUri(own.svg ?? "")} style={{ width: touch() ? 18 : 14, height: touch() ? 18 : 14, tintColor: ink() } as ImageStyle} />}
@@ -153,7 +186,7 @@ export function GlassBar(props: GlassBarProps): JSX.Element {
       testID={props.testID}
       role="toolbar"
       class="flex-row self-start items-center rounded-full"
-      style={[{ height: glassSide() + 4, paddingHorizontal: 4, gap: 2, borderRadius: (glassSide() + 4) / 2 }, glassSurface(glass() || platform.os === "windows", props.material ?? "regular", null)]}
+      style={[{ height: glassSide() + 4, paddingHorizontal: 4, gap: 2, borderRadius: (glassSide() + 4) / 2 }, glass() ? glassSurface(true, props.material ?? "regular", null) : { ...frost(token("background")), borderWidth: 1, borderColor: token("border") }]}
     >
       <Each of={props.items} key="index">
         {(item, index) => (

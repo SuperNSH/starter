@@ -1,4 +1,4 @@
-import { Text, View, platform, safeArea, token, type JSX } from "nsh";
+import { Text, View, colorScheme, platform, safeArea, token, type JSX, signal } from "nsh";
 import { titleBar as titleBarArea } from "nsh/desktop";
 import { NavPage } from "nsh/base";
 import { t } from "nsh/i18n";
@@ -9,63 +9,88 @@ import { sidebarOpen } from "../store/shell";
 import { Button } from "../ui/Button";
 import { GlassIconButton } from "../ui/GlassButton";
 import { BACK, SEARCH, SIDEBAR } from "../ui/Icons";
-import { useGlass } from "../ui/Glass";
-import { PageTopRoom, pageTop, tabBarRoom } from "../ui/Layout";
-import { ScrollEdge } from "../ui/ScrollEdge";
-import { withAlpha } from "../ui/Tokens";
-import { themedHeaderProps } from "../ui/Nav";
-import { SoftEdges } from "starter-native";
+import { PageScrolled, PageTopRoom, tabBarRoom } from "../ui/Layout";
+import { edgeHeight, ScrollEdge } from "../ui/ScrollEdge";
+import { PlainEdges } from "starter-native";
 import { TITLE_BAR, desktop, onIos } from "./host";
 import { AccountMenu } from "./AccountMenu";
 import { PageBoundary } from "./PageBoundary";
 import { togglePalette } from "./Palette";
 import { paneInset, sidebarOnLeft, toggleSidebarAnimated } from "./Pane";
+import { useGlass } from "../ui/Glass";
 
 const CONTENT_MAX = 1040;
 const LEAD = 12;
 const TRAIL = 12;
-const HEADER_SHADE = 0.7;
+const HEADER_SHADE = 0.4;
 const TAB_SHADE = 0.5;
-const EDGE_FADE = 12;
-const PHONE_EDGE = 24;
-const ANDROID_EDGE = 40;
-const PHONE_TAB_EDGE_MIN = 32;
-const PHONE_BAR = 0.82;
-const GENERIC_FAMILIES = ["system-ui", "sans-serif", "serif", "monospace", "ui-sans-serif", "-apple-system"];
+const PHONE_HEADER = 44;
+const BARE_EDGE_MIN = 80;
+const BARE_EDGE = 2;
+const STATUS_BAR_FULL = 0.8;
+const PAST_HEADER = 16;
+const PHONE_SHADE_DARK = 0.35;
+const PHONE_SHADE_LIGHT = 0.5;
+const TAB_EDGE_MIN = 32;
 
-function firstFamily(list: string): string | null {
-  const first = (list.split(",")[0] ?? "").trim().replace(/^["']|["']$/g, "");
-  return first !== "" && !GENERIC_FAMILIES.includes(first) ? first : null;
+export function phoneHeaderFade(statusBar: number): { height: number; full: number } {
+  const height = statusBar + PHONE_HEADER + PAST_HEADER;
+  return { height, full: (statusBar * STATUS_BAR_FULL) / height };
 }
 
-function headerLead(): number {
+function headerEdge(bare: boolean, edge: number): number {
+  return bare && !platform.desktop ? 0 : edge;
+}
+
+function headerLead(bare: boolean): number {
   if (desktop() && sidebarOpen() && sidebarOnLeft()) return LEAD;
-  return Math.max(titleBarArea().left + LEAD - (desktop() ? paneInset() : 0), LEAD);
+  const edge = headerEdge(bare, LEAD);
+  return Math.max(titleBarArea().left + edge - (desktop() ? paneInset() : 0), edge);
+}
+
+export function headerBar(): number {
+  return platform.desktop ? TITLE_BAR : PHONE_HEADER;
+}
+
+export function trailFor(controls: number, inset: number): number {
+  return Math.max(controls + TRAIL - inset, TRAIL);
+}
+
+function headerTrail(bare: boolean): number {
+  if (bare && !platform.desktop) return titleBarArea().right;
+  return trailFor(titleBarArea().right, desktop() ? paneInset() : 0);
 }
 
 function headerButton(svg: string, label: string, onPress: () => void): JSX.Element {
   return <GlassIconButton svg={svg} name={label} onPress={onPress} />;
 }
 
-function PageHeader(props: { route: Route; inPage: boolean; floating?: boolean; frosted?: boolean }): JSX.Element {
-  const lead = () => headerLead();
+function HeaderAction(props: { action: NonNullable<ReturnType<typeof pageOf>["action"]> }): JSX.Element {
+  return (
+    <Button testID={props.action.testId} variant="ghost" size="small" onPress={props.action.run}>
+      {t(props.action.labelKey)}
+    </Button>
+  );
+}
+
+function PageHeader(props: { route: Route; inPage: boolean }): JSX.Element {
+  const glass = useGlass();
+  const lead = () => headerLead(!glass() && props.route !== HOME);
+  const action = pageOf(props.route).action;
   return (
     <View
       testID="page-header"
       class="flex-row items-center gap-1"
       style={{
-        position: props.floating ? "absolute" : "relative",
+        position: "absolute",
         top: 0,
         left: 0,
         right: 0,
         paddingTop: props.inPage ? "env(safe-area-inset-top)" : 0,
-        height: props.inPage ? TITLE_BAR + safeArea().top : TITLE_BAR,
+        height: props.inPage ? headerBar() + safeArea().top : headerBar(),
         paddingLeft: lead(),
-        paddingRight: TRAIL,
-        borderBottomWidth: props.floating ? 0 : 1,
-        borderColor: token("border"),
-        backgroundColor: props.frosted ? withAlpha(token("background"), PHONE_BAR) : props.floating ? "transparent" : token("background"),
-        backdropFilter: props.frosted ? "blur(20px) saturate(1.4)" : undefined,
+        paddingRight: headerTrail(!glass() && action !== undefined),
+        backgroundColor: "transparent",
       }}
       desktop={{ windowDrag: true }}
     >
@@ -73,9 +98,10 @@ function PageHeader(props: { route: Route; inPage: boolean; floating?: boolean; 
         {() => headerButton(SIDEBAR, t("shell.sidebar.show"), toggleSidebarAnimated)}
       </If>
       <If when={props.route !== HOME}>{() => headerButton(BACK, t("shell.header.back"), nav.pop)}</If>
-      <Text class="flex-1 px-1 text-[13px] font-semibold" style={{ color: token("foreground"), numberOfLines: 1 }}>
+      <Text class={platform.desktop ? "flex-1 px-1 text-[13px] font-semibold" : "flex-1 px-1 text-[17px] font-semibold"} style={{ color: token("foreground"), numberOfLines: 1 }}>
         {routeTitle(props.route)}
       </Text>
+      {action ? <HeaderAction action={action} /> : null}
       <If when={platform.desktop}>{() => headerButton(SEARCH, t("shell.header.commands"), togglePalette)}</If>
       <If when={desktop()}>{() => <AccountMenu />}</If>
     </View>
@@ -88,101 +114,66 @@ export function PageScreen(props: { route: Route }): JSX.Element {
   const phone = !platform.desktop;
   const ios = platform.os === "ios";
   const systemHeader = ios || platform.os === "android";
-  const ownStack = page.frame === "ownStack";
   const pushed = routeParent(route) !== null;
   const inTabs = phone && tabs().includes(route);
-  const fixed = phone && page.frame === "fixed";
-  const topFade = ios && phone && !ownStack && onIos();
-  const action = phone && ios && page.action ? page.action : null;
   const id = routeId(route) ?? undefined;
   const content = page.content;
-  // The system header takes the page's top on iOS and Android; a wide window takes the shell's own header instead.
-  // Legacy drew the shell's own header on every phone page except the own-stack ones; the system header draws no title here.
-  const ownHeader = () => (systemHeader && desktop()) || (phone && !ownStack);
-  const glass = useGlass();
+  const ownHeader = () => phone || (systemHeader && desktop());
+  const away = signal(false);
   const compact = () => !desktop();
   const bare = () => compact() && route === HOME;
-  const phoneTopEdge = () => (platform.os !== "android" ? PHONE_EDGE : bare() ? safeArea().top + ANDROID_EDGE : ANDROID_EDGE);
-  const floats = () => page.frame === "scrolls" && glass();
-  const room = () => (bare() ? safeArea().top : ownHeader() ? TITLE_BAR + safeArea().top : TITLE_BAR);
-  // UIKit's scroll views already inset their content by the safe area.
-  const scrollRoom = () => (ios && ownHeader() ? room() - safeArea().top : room());
-  const floatRoom = () => (floats() ? scrollRoom() : 0);
-  const tabEdge = () => phone && !pushed && !fixed && glass();
+  const room = () => (bare() ? safeArea().top : ownHeader() ? headerBar() + safeArea().top : headerBar());
+  const tabEdge = () => phone && !pushed;
   return (
     <NavPage
-      {...themedHeaderProps()}
       title={routeTitle(route)}
       hidesBottomBarWhenPushed={pushed}
       headerBackVisible={inTabs ? false : undefined}
       popOnSwipe={inTabs ? false : undefined}
-      headerVisible={floats() || ownHeader() || (phone && ownStack) ? false : undefined}
-      header={floats() || systemHeader || ownHeader() ? undefined : <PageHeader route={route} inPage={false} />}
-      headerRight={
-        action === null ? undefined : (
-          <View testID={action.testId}>
-            <Button onPress={action.run}>{t(action.labelKey)}</Button>
-          </View>
-        )
-      }
-      ios={{ headerRightSymbol: action === null ? undefined : action.symbol }}
+      headerVisible={false}
       style={{ backgroundColor: token("background") }}
     >
       <View class="flex-1 flex-col">
-        <If when={ownHeader() && !floats()}>
-          {() => (bare() ? <View style={{ height: safeArea().top }} /> : <PageHeader route={route} inPage />)}
-        </If>
         <View
           class="flex-1 items-center"
-          style={[
-            fixed ? { paddingTop: "env(safe-area-inset-top)", paddingBottom: tabBarRoom() + safeArea().bottom } : null,
-            { backgroundColor: token("background") },
-          ]}
+          style={{ backgroundColor: token("background") }}
         >
           <View class="flex-1 w-full" style={{ maxWidth: CONTENT_MAX }}>
-            <PageTopRoom.Provider value={floatRoom}>
-              <PageBoundary>
-                {content.kind === "plain" ? (
-                  <content.component id={id} />
-                ) : id === undefined ? (
-                  <View />
-                ) : (
-                  <content.component id={id} />
-                )}
-              </PageBoundary>
+            <PageTopRoom.Provider value={room}>
+              <PageScrolled.Provider value={(next) => away.set(next)}>
+                <PageBoundary>
+                  {content.kind === "plain" ? (
+                    <content.component id={id} />
+                  ) : id === undefined ? (
+                    <View />
+                  ) : (
+                    <content.component id={id} />
+                  )}
+                </PageBoundary>
+              </PageScrolled.Provider>
             </PageTopRoom.Provider>
           </View>
-          <If when={topFade}>{() => <SoftEdges font={firstFamily(token("font-sans"))} />}</If>
-          <If when={topFade && !fixed && !pushed}>{() => <SoftEdges edge="bottom" height={tabBarRoom() + safeArea().bottom} />}</If>
+          <If when={ios && onIos()}>{() => <PlainEdges />}</If>
         </View>
         <If when={tabEdge()}>
           {() => (
             <ScrollEdge
               side="bottom"
-              height={Math.max(PHONE_TAB_EDGE_MIN, (tabBarRoom() + safeArea().bottom) / 2)}
-              solid={0}
+              height={Math.max(TAB_EDGE_MIN, (tabBarRoom() + safeArea().bottom) / 2)}
               shade={TAB_SHADE}
               testID="page-edge-bottom"
             />
           )}
         </If>
-        <If when={floats()}>
+        <If
+          when={compact()}
+          else={<ScrollEdge side="top" height={edgeHeight(room())} shade={HEADER_SHADE} shown={away()} testID="page-edge-top" />}
+        >
           {() => (
-            compact() ? (
-              <ScrollEdge
-                side="top"
-                offset={bare() ? 0 : room()}
-                height={phoneTopEdge()}
-                solid={platform.os === "android" && bare() ? safeArea().top : 0}
-                shade={HEADER_SHADE}
-                testID="page-edge-top"
-              />
-            ) : (
-              <ScrollEdge side="top" height={room() + pageTop()} solid={room() - EDGE_FADE} shade={HEADER_SHADE} testID="page-edge-top" />
-            )
+            <ScrollEdge side="top" height={bare() ? Math.max(BARE_EDGE_MIN, room() * BARE_EDGE) : phoneHeaderFade(safeArea().top).height} shade={colorScheme() === "dark" ? PHONE_SHADE_DARK : PHONE_SHADE_LIGHT} full={bare() ? 0 : phoneHeaderFade(safeArea().top).full} shown={away()} testID="page-edge-top" />
           )}
         </If>
-        <If when={floats() && !bare()}>{() => <PageHeader route={route} inPage={ownHeader()} floating frosted={compact()} />}</If>
+        <If when={!bare()}>{() => <PageHeader route={route} inPage={ownHeader()} />}</If>
       </View>
     </NavPage>
   );

@@ -1,5 +1,6 @@
 import { Text, View, split, token, type JSX, type ViewProps } from "nsh";
 import { classes } from "./Style";
+import { SectionTitle } from "./Text";
 
 export interface GroupSectionProps extends ViewProps {
   title?: string;
@@ -15,10 +16,10 @@ export function GroupSection(props: GroupSectionProps): JSX.Element {
     <View {...rest} class={classes("w-full flex-col gap-2", rest.class)}>
       <If when={own.title !== undefined && own.title.length > 0}>
         {() => (
-          <View class="flex-row items-end gap-2 px-2.5">
-            <Text role="header" class="flex-1 text-[13px] font-semibold" style={{ color: token("foreground") }}>
+          <View class="flex-row items-end gap-2">
+            <SectionTitle role="header" class="flex-1">
               {own.title ?? ""}
-            </Text>
+            </SectionTitle>
             {own.trailing}
           </View>
         )}
@@ -26,7 +27,7 @@ export function GroupSection(props: GroupSectionProps): JSX.Element {
       {own.children}
       <If when={own.footnote !== undefined && own.footnote.length > 0}>
         {() => (
-          <Text class="px-2.5 text-[11px]" style={{ color: token("muted-foreground") }}>
+          <Text class="text-xs" style={{ color: token("muted-foreground") }}>
             {own.footnote ?? ""}
           </Text>
         )}
@@ -42,7 +43,7 @@ export function GroupCard(props: ViewProps): JSX.Element {
   return (
     <View
       {...rest}
-      class={classes("w-full flex-col rounded-[10px] border border-border bg-card px-3 text-card-foreground", rest.class)}
+      class={classes("w-full flex-col rounded-lg border border-border bg-card px-3 text-card-foreground", rest.class)}
     >
       {own.children}
     </View>
@@ -63,7 +64,7 @@ export function GroupRow(props: GroupRowProps): JSX.Element {
   return (
     <View testID={props.testID} class="w-full flex-col">
       <If when={!props.first}>
-        {() => <View class="h-px w-full bg-border" style={{ opacity: 0.65 }} />}
+        {() => <View class="h-px w-full bg-border" />}
       </If>
       <View
         class="w-full flex-row items-center gap-3 py-2"

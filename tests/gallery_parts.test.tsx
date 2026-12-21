@@ -1,4 +1,5 @@
 import { expect, open, test } from "nsh/test";
+import type { AlertDialogOptions } from "nsh/base";
 import type { App } from "nsh/test";
 
 async function start(width = 900, platform: "macos" | "windows" = "macos"): Promise<App> {
@@ -50,7 +51,7 @@ test("the_toolbar_reports_every_control", async () => {
   await find(app, "toolbar mixed");
   await app.waitFor("text:Ready · font inter · market all");
   await app.press("role:button[Undo]");
-  await app.press("role:button[B]");
+  await app.press("role:button[Bold]");
   await app.type("id:toolbar-search", "AAPL");
   await app.waitFor("text:Undid · bold · font inter · market all · search “AAPL”");
   await app.press("role:button[Refresh]");
@@ -107,7 +108,27 @@ test("the_alert_dialog_confirms_insists_dismisses_and_takes_text", async () => {
   await app.press("role:button[Share options…]");
   await app.waitFor("text:Closed without a choice");
   await app.press("role:button[Rename…]");
-  await app.waitFor("text:Answered rename with “Annual report”");
+  await app.waitFor("text:Answered rename with “Quarterly report”");
+
+  const edited = await open("./gallery_app.tsx", {
+    platform: "macos",
+    width: 900,
+    height: 2400,
+    clock: {},
+    modules: {
+      "nsh/base": {
+        "AlertDialog.show": (options: AlertDialogOptions) => {
+          expect(options.input?.defaultValue).toBe("Quarterly report");
+          expect(options.input?.required).toBe(true);
+          const action = options.actions.find((item) => item.label === "Rename");
+          return { action: action?.id, value: "Annual report" };
+        },
+      },
+    },
+  });
+  await find(edited, "alert dialog");
+  await edited.press("role:button[Rename…]");
+  await edited.waitFor("text:Answered rename with “Annual report”");
 });
 
 test("the_hover_cards_open_after_their_delays", async () => {
@@ -134,9 +155,19 @@ test("the_rating_sets_and_clears_and_the_locked_one_holds", async () => {
 });
 
 test("the_range_and_vertical_sliders_follow_drags", async () => {
-  const app = await start();
+  const app = await open("./gallery_app.tsx", { platform: "ios", width: 900, height: 2400, clock: {} });
   await app.nativeEvent("role:adjustable[Price low]", "change", { value: 64 });
   expect((app.nativeProps("role:adjustable[Price low]")!.props as { value: number }).value).toBe(64);
+});
+
+test("the_vertical_and_log_sliders_have_a_drawn_track", async () => {
+  const app = await start();
+  const level = app.layout("id:rating-level");
+  const speed = app.layout("id:rating-speed");
+  expect(level).not.toBeNull();
+  expect(speed).not.toBeNull();
+  expect(level!.height).toBeGreaterThanOrEqual(150);
+  expect(speed!.height).toBeGreaterThanOrEqual(20);
 });
 
 test("the_input_groups_edit_through_their_add_ons", async () => {
@@ -160,7 +191,7 @@ test("the_stepper_walks_forward_and_back_within_its_steps", async () => {
   expect(app.enabled("role:button[Next] >> nth=0")).toBe(false);
   await app.press("role:button[Back a step] >> nth=0");
   await app.waitFor("text:Step 3 of 4: Preview");
-  expect(app.count("text:✓")).toBe(4);
+  expect(app.count("id:stepper-done")).toBe(4);
 });
 
 test("the_token_input_counts_references_and_sends", async () => {
@@ -229,4 +260,13 @@ test("a_chip_reveals_its_section", async () => {
   await app.press("role:button[Charts]");
   await app.wait(1000);
   expect(top()).toBeLessThan(400);
+});
+
+test("the_system_radio_keeps_room_for_its_ripple_on_android_alone", async () => {
+  for (const [platform, left] of [["android", -14], ["macos", 0]] as const) {
+    const app = await open("./ripple_app.tsx", { platform, width: 400, height: 400, clock: {} });
+    const box = app.layout("id:sizes");
+    expect(box).not.toBeNull();
+    expect((box as { x: number }).x).toBe(40 + left);
+  }
 });

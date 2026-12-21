@@ -8,6 +8,7 @@ import { monoFamily } from "../../../ui/Text";
 import { backdrop } from "../../../ui/Tokens";
 import { readSaid, sayKeyed, sayWith, type Said } from "../said";
 import { Caption, StatusLine } from "./common";
+import { DockFrame } from "../../../ui/Dock";
 
 type Note = { kind: "none" } | { kind: "layout"; center: DockNode } | { kind: "said"; said: Said };
 
@@ -89,7 +90,7 @@ function panelBody(panel: string): JSX.Element {
       <View class="flex-1 flex-col gap-1 p-3">
         <Text class="text-xs text-foreground" style={{ fontFamily: monoFamily() }}>$ cargo test</Text>
         <Text class="text-xs text-muted-foreground" style={{ fontFamily: monoFamily() }}>   Compiling nsh-starter v0.1.0</Text>
-        <Text class="text-xs text-primary" style={{ fontFamily: monoFamily() }}>        Finished in 1.9s</Text>
+        <Text class="text-xs text-foreground" style={{ fontFamily: monoFamily() }}>        Finished in 1.9s</Text>
       </View>
     );
   }
@@ -121,15 +122,15 @@ export function DockSection(): JSX.Element {
         <Button variant="outline" onPress={() => layout.set(initialLayout())}>
           {t("overlays.dock.reset")}
         </Button>
-        <Button variant="ghost" onPress={() => area?.toggleDock("left")}>
+        <Button variant="outline" onPress={() => area?.toggleDock("left")}>
           {t("overlays.dock.toggle_files")}
         </Button>
-        <Button variant="ghost" onPress={() => area?.toggleDock("bottom")}>
+        <Button variant="outline" onPress={() => area?.toggleDock("bottom")}>
           {t("overlays.dock.toggle_terminal")}
         </Button>
       </View>
       <Caption note="overlays.dock.note" />
-      <View class="flex-1 overflow-hidden rounded-(--radius) border border-border bg-card" style={{ height: 420 }}>
+      <DockFrame class="flex-1 overflow-hidden rounded-(--radius) border border-border bg-card" style={{ height: 360 }}>
         <DockArea
           ref={(node) => {
             area = node;
@@ -144,10 +145,11 @@ export function DockSection(): JSX.Element {
           }}
           onPanelRemove={(e) => status.set({ kind: "said", said: sayKeyed("overlays.dock.closed", title(e.panel)) })}
           handleAccessibilityLabel="Resize panels"
-          handleStyle={{ backgroundColor: token("border") }}
-          handleThumbStyle={{ height: 20, width: 3, borderRadius: 999, backgroundColor: token("muted-foreground") }}
+          handleClass="w-1 bg-border group-hover:bg-ring group-active:bg-ring"
+          handleThumbClass="h-8 w-1 rounded-full bg-muted-foreground opacity-0 transition-opacity group-hover:opacity-60"
           groupStyle={{ flex: 1, backgroundColor: token("card") }}
-          tabBarStyle={{ flexDirection: "row", gap: 4, borderBottomWidth: 1, borderColor: token("border") }}
+          tabBarClass="flex-row items-center gap-1 border-b border-border bg-muted px-2 h-9"
+          tabClass="h-full flex-row items-center justify-center rounded-t-md px-3 text-xs text-muted-foreground hover:text-foreground selected:bg-card selected:font-medium selected:text-foreground"
           contentStyle={{ flex: 1, overflow: "hidden" }}
           dockStyle={{ backgroundColor: token("card") }}
           drawerStyle={{ borderRightWidth: 1, borderColor: token("border"), backgroundColor: token("card") }}
@@ -160,11 +162,13 @@ export function DockSection(): JSX.Element {
           }}
           backdropStyle={{ backgroundColor: backdrop() }}
           renderTab={(tab: DockTab) => (
-            <View testID={"tab-" + tab.panel} class="h-9 flex-row items-center px-3">
-              <Text class={tab.active ? "text-xs font-semibold text-foreground" : "text-xs font-medium text-muted-foreground"}>
+            <View
+              testID={"tab-" + tab.panel}
+              class="h-full flex-row items-center justify-center"
+            >
+              <Text class="text-xs text-foreground" style={{ fontWeight: tab.active ? 600 : 500 }}>
                 {t(title(tab.panel))}
               </Text>
-              <View class="h-[2px] w-full rounded-full bg-primary" style={{ opacity: tab.active ? 1 : 0 }} />
             </View>
           )}
           renderPanel={(panel: DockPanel) => panelBody(panel.id)}
@@ -179,7 +183,7 @@ export function DockSection(): JSX.Element {
             </View>
           )}
         />
-      </View>
+      </DockFrame>
       <StatusLine>{statusText(status())}</StatusLine>
       <StatusLine>{readSaid(sayWith("overlays.dock.layout", describe(layout().center)))}</StatusLine>
     </View>

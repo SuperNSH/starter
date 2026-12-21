@@ -6,12 +6,44 @@ import { Button } from "../../../ui/Button";
 import { SheetOf } from "../../../ui/Sheet";
 import { SwitchRow } from "../../../ui/Controls";
 import { PageBody, PageScroll } from "../../../ui/Layout";
+import { NavTile } from "../../../ui/Nav";
+import * as nav from "../../../store/nav";
 import { PageIntro, SectionTitle, Body, Muted } from "../../../ui/Text";
 import { ToastHost } from "../../../ui/Toast";
-import { Navigated } from "./navigator";
+import { GROUPS } from "./groups";
+import { Navigated, sectionTitle } from "./navigator";
 import { sectionEntries, type OverlaySignals } from "./sections";
 
+const LISTED = 3;
+
+function groupSummary(sections: readonly string[]): string {
+  const list = sections.slice(0, LISTED).map(sectionTitle).join(", ");
+  return sections.length > LISTED ? t("gallery.page.group_more", { list, n: sections.length - LISTED }) : list;
+}
+
 export function GalleryPage(): JSX.Element {
+  return (
+    <View class="flex-1 bg-background text-foreground">
+      <PageScroll top={0} testID="gallery-scroll">
+        <PageBody class="self-center max-w-[720px]">
+          <PageIntro summary={t("gallery.page.intro")} />
+          <View class="flex-row flex-wrap" style={{ gap: 12 }}>
+            {GROUPS.map((group) => (
+              <NavTile
+                testID={`gallery-group-${group.id}`}
+                title={t(group.titleKey)}
+                summary={groupSummary(group.sections)}
+                onPress={() => nav.push(`gallery/${group.id}`)}
+              />
+            ))}
+          </View>
+        </PageBody>
+      </PageScroll>
+    </View>
+  );
+}
+
+export function GallerySections(props: { heading: string; titles: readonly string[] | null }): JSX.Element {
   const overlays: OverlaySignals = {
     openDialog: signal(false),
     openSheet: signal(false),
@@ -24,9 +56,9 @@ export function GalleryPage(): JSX.Element {
   return (
     <View class="flex-1 bg-background text-foreground">
       <PageScroll top={0} testID="gallery-scroll">
-        <PageBody style={{ maxWidth: 720 }}>
-          <PageIntro heading={t("gallery.page.title")} summary={t("gallery.page.intro")} />
-          <Navigated entries={sectionEntries(overlays)} />
+        <PageBody class="self-center max-w-[720px]">
+          <PageIntro summary={t("gallery.page.intro")} />
+          <Navigated entries={sectionEntries(overlays).filter((item) => props.titles === null || props.titles.includes(item.title))} />
         </PageBody>
       </PageScroll>
       <ToastHost />

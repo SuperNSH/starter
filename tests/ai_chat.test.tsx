@@ -132,3 +132,80 @@ test("on_a_phone_the_list_and_the_chat_take_turns", async () => {
   await app.waitFor("text:Hello there");
   expect(app.count("id:ai_chat-conversations")).toBe(0);
 });
+
+const SHELL_SIZES = [
+  { platform: "ios" as const, width: 390, height: 844 },
+  { platform: "macos" as const, width: 1200, height: 800 },
+  { platform: "ios" as const, width: 390, height: 520 },
+  { platform: "macos" as const, width: 1200, height: 440 },
+];
+
+async function ask(app: App, prompt: string): Promise<void> {
+  await app.type("id:ai_chat-draft", prompt);
+  await app.keyboard.press("enter");
+  await runFor(app, 7000);
+  await app.waitFor("text:Regenerate");
+}
+
+for (const size of SHELL_SIZES) {
+  const phone = size.platform === "ios";
+  const label = `${phone ? "phone" : "desktop"}_${size.height}`;
+  test(`the_chat_starts_below_the_header_and_the_composer_clears_the_tab_bar_on_${label}`, async () => {
+    const app = await open("..", { clock: { time: 0 }, ...size });
+    await app.press(phone ? "id:page-ai_chat" : "id:nav-ai_chat");
+    await app.waitFor("id:ai_chat-draft");
+    await runFor(app, 500);
+    const header = app.layout("id:page-header");
+    const tabs = app.layout("id:shell-tabbar");
+    const floor = tabs === null ? size.height : tabs.y;
+    const title = app.layout("id:ai_chat-title");
+    expect(title).not.toBeNull();
+    expect(title!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    const send = app.layout("label:Send");
+    expect(send).not.toBeNull();
+    expect(send!.y + send!.height).toBeLessThanOrEqual(floor);
+  });
+
+  test(`the_thread_scrolls_under_the_header_and_ends_above_the_composer_on_${label}`, async () => {
+    const app = await open("..", { clock: { time: 0 }, ...size });
+    await app.press(phone ? "id:page-ai_chat" : "id:nav-ai_chat");
+    await app.waitFor("id:ai_chat-draft");
+    await ask(app, "Plan my weekend");
+    await ask(app, "Show me markdown");
+    await app.scroll("id:ai_chat-messages", 8000).catch(() => undefined);
+    await runFor(app, 500);
+    const tabs = app.layout("id:shell-tabbar");
+    const floor = tabs === null ? size.height : tabs.y;
+    const composer = app.layout("id:ai_chat-draft");
+    const regenerate = app.layout("label:Regenerate");
+    expect(regenerate).not.toBeNull();
+    expect(regenerate!.y + regenerate!.height).toBeLessThanOrEqual(composer!.y);
+    expect(app.layout("label:Send")!.y + app.layout("label:Send")!.height).toBeLessThanOrEqual(floor);
+    await app.scroll("id:ai_chat-messages", -20000).catch(() => undefined);
+    await runFor(app, 500);
+    const header = app.layout("id:page-header");
+    expect(app.layout("id:ai_chat-title")!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+  });
+}
+
+test("the_suggestions_read_from_the_translations_and_send_their_text", async () => {
+  const app = await start();
+  await app.press("label:Plan my weekend");
+  await app.waitFor("text:Plan my weekend");
+});
+
+test("delete_chat_is_a_calm_tinted_button", async () => {
+  const app = await start();
+  const style = app.viewStyle("label:Delete chat");
+  expect(style?.backgroundColor).toBeDefined();
+  expect(app.viewStyle("label:Rename chat")?.backgroundColor).toBeUndefined();
+});
+
+test("the_chats_row_and_the_chat_title_row_are_level", async () => {
+  const app = await start();
+  const chats = app.layout("text:Chats");
+  const title = app.layout("id:ai_chat-title");
+  expect(chats).not.toBeNull();
+  expect(title).not.toBeNull();
+  expect(Math.abs(chats!.y + chats!.height / 2 - (title!.y + title!.height / 2))).toBeLessThanOrEqual(1);
+});

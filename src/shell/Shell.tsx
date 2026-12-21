@@ -5,7 +5,7 @@ import { parent as routeParent } from "../app/routes";
 import * as appearance from "../store/appearance";
 import * as nav from "../store/nav";
 import { sidebarOpen } from "../store/shell";
-import { ShellRoot } from "../ui/Glass";
+import { ShellRoot, hasWindowMaterial, nativeGlass, useGlass } from "../ui/Glass";
 import { lucide } from "../ui/Icons";
 import { paneEdge } from "../ui/Tokens";
 import { MobileTabBar, ThemedTabBar, tabItem } from "../ui/TabBar";
@@ -18,7 +18,7 @@ import { ExitPrompt } from "./ExitPrompt";
 import { PaletteDialog, dispatch } from "./Palette";
 import { PageScreen } from "./PageScreen";
 import { SettingsWindow } from "./SettingsWindow";
-import { Sidebar } from "./Sidebar";
+import { Sidebar, sidebarResizeEnd, sidebarResizeMove } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { comfortable, motion, paneInset, paneRadius, sidebarOnLeft } from "./Pane";
 
@@ -32,8 +32,15 @@ function PageStack(): JSX.Element {
 
 function DesktopShell(): JSX.Element {
   installChrome();
+  const glass = useGlass();
+  const edge = () => (hasWindowMaterial(glass()) ? paneEdge() : token("border"));
   return (
-    <View class="flex-1 flex-row">
+    <View
+      class="flex-1 flex-row"
+      style={{ backgroundColor: hasWindowMaterial(glass()) ? "transparent" : token("sidebar") }}
+      onMouseMove={(e) => sidebarResizeMove(e.pagePosition.x)}
+      onMouseUp={sidebarResizeEnd}
+    >
       <If when={sidebarOpen() && sidebarOnLeft()}>{() => <Sidebar />}</If>
       <View
         testID="shell-pane"
@@ -42,7 +49,7 @@ function DesktopShell(): JSX.Element {
           margin: paneInset(),
           borderRadius: paneRadius(),
           borderWidth: comfortable() ? 1 : 0,
-          borderColor: comfortable() ? paneEdge() : "transparent",
+          borderColor: comfortable() ? edge() : "transparent",
           backgroundColor: comfortable() ? token("background") : "transparent",
         }}
       >
@@ -67,7 +74,8 @@ function PhoneShell(): JSX.Element {
     const route = routes[index];
     if (route !== undefined && route !== nav.current()) nav.open(route);
   };
-  const ios = platform.os === "ios";
+  const glass = useGlass();
+  const systemBar = () => platform.os === "ios" && glass() && nativeGlass();
   const labels = routes.map((route) => ({ page: pageOf(route), title: pageTitle(pageOf(route)) }));
   const pushed = () => routeParent(nav.current()) !== null;
   return (
@@ -84,11 +92,12 @@ function PhoneShell(): JSX.Element {
         }}
       >
         <If
-          when={platform.os === "android"}
-          else={<MobileTabBar items={labels.map(({ page, title }) => tabItem(title, ios ? page.symbol : null))} selected={selected} onChange={openTab} />}
+          when={!systemBar()}
+          else={<MobileTabBar items={labels.map(({ page, title }) => tabItem(title, page.symbol))} selected={selected} onChange={openTab} />}
         >
           {() => (
             <ThemedTabBar
+              testID="shell-tabbar"
               tabs={labels.map(({ page, title }) => ({ label: title, svg: lucide(page.icon), testId: `tab-${page.key}` }))}
               selected={selected}
               onChange={openTab}

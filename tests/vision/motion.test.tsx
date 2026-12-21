@@ -1,5 +1,6 @@
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
+import { pressClear } from "../clear";
 
 const EVIDENCE = "docs/evidence/motion";
 
@@ -18,7 +19,7 @@ const TO_BOTTOM = 4000;
 async function motion(scheme: "light" | "dark"): Promise<App> {
   const app = await open("../..", { clock: {}, colorScheme: scheme });
   for (let at = 0; at < 3; at++) {
-    await app.press("text:Motion");
+    await app.press("id:page-motion");
     try {
       await app.waitFor("text:Springs, tweens, layout animations and native gestures", { timeout: 3000 });
       return app;
@@ -44,7 +45,7 @@ async function dropped(app: App): Promise<void> {
 
 test("the spring and tween demo settles at its target", async () => {
   const app = await motion("light");
-  await app.press("text:Play to 240");
+  await pressClear(app, "id:motion-page-scroll", "text:Play to 240");
   await app.waitFor("text:Rest 240 · finished");
   await capture(app, "spring-settled-light");
 });
@@ -105,14 +106,14 @@ test("the calm path ends in the same states", async () => {
   await app.press("text:Calm motion on this page");
   await app.press("text:Reveal the drawer");
   await app.waitFor("text:Instant 0");
-  await app.press("text:Play to 240");
+  await pressClear(app, "id:motion-page-scroll", "text:Play to 240");
   await app.waitFor("text:Instant 240");
   await capture(app, "calm-instant-dark");
 });
 
 test("desktop: the spring and tween demo settles", async () => {
   const app = await desktop("light");
-  await app.press("text:Play to 240");
+  await pressClear(app, "id:motion-page-scroll", "text:Play to 240");
   await app.waitFor("text:Rest 240 · finished");
   await capture(app, "desktop-springs-light");
 });
@@ -148,14 +149,14 @@ test("desktop: the scrubber keeps its playhead", async () => {
 
 test("dark desktop: the spring and tween demo settles", async () => {
   const app = await desktop("dark");
-  await app.press("text:Play to 240");
+  await pressClear(app, "id:motion-page-scroll", "text:Play to 240");
   await app.waitFor("text:Rest 240 · finished");
   await capture(app, "desktop-springs-dark");
 });
 
 test("dark: the spring and tween demo settles", async () => {
   const app = await motion("dark");
-  await app.press("text:Play to 240");
+  await pressClear(app, "id:motion-page-scroll", "text:Play to 240");
   await app.waitFor("text:Rest 240 · finished");
   await capture(app, "spring-settled-dark");
 });

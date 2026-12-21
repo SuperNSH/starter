@@ -38,7 +38,7 @@ function App(): JSX.Element {
       <Text>{`tab ${tab()}`}</Text>
       <SelectField testID="plan" name="Plan" placeholder="Choose" items={[choice("free", "Free"), choice("pro", "Pro")]} value={plan} />
       <Text>{`plan ${plan() ?? "none"}`}</Text>
-      <SelectField testID="plan-drawn" name="Drawn plan" native={false} placeholder="Pick" items={[choice("free", "Free"), choice("pro", "Pro")]} value={drawnPlan} />
+      <SelectField testID="plan-drawn" name="Drawn plan" placeholder="Pick" items={[choice("free", "Free"), choice("pro", "Pro")]} value={drawnPlan} />
       <Text>{`drawn plan ${drawnPlan() ?? "none"}`}</Text>
       <TextField testID="name" placeholder="Name" value={name()} onChange={(text) => name.set(text)} />
       <SearchField testID="find" placeholder="Search" value={query()} onChange={(text) => query.set(text)} />

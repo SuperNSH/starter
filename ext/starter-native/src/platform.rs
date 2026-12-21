@@ -45,9 +45,18 @@ impl Native {
     }
 
     /// Whether the app runs on iOS, where the UIKit views are registered
-    /// (`SoftEdges`, the controls and most of the kit).
+    /// (`PlainEdges`, the controls and most of the kit).
     pub fn on_ios() -> bool {
         ios()
+    }
+
+    /// Whether the desktop blurs what is behind the app's window: on
+    /// Linux, GNOME 51 and later.
+    pub fn window_blurs() -> bool {
+        #[cfg(target_os = "linux")]
+        return crate::native::linux::window_blurs();
+        #[cfg(not(target_os = "linux"))]
+        false
     }
 
     /// Whether the command bar's panel and status item exist here (macOS).

@@ -16,11 +16,11 @@ export function PagerView(): JSX.Element {
     return Array.from({ length: PER_PAGE }, (_, i) => `Archive ${first + i}`);
   });
   return (
-    <View class="flex-1 gap-3">
+    <View class="gap-3">
       <SectionTitle>{t("lists.pager.title")}</SectionTitle>
       <Muted>{t("lists.pager.note", { items: ITEMS, per_page: PER_PAGE })}</Muted>
       <Muted testID="pager-caption">{t("lists.pager.caption", { page: page(), pages: PAGES })}</Muted>
-      <Card class="gap-1 p-3">
+      <Card style={{ gap: 4 }}>
         {() => rows().map((row) => <Body>{row}</Body>)}
       </Card>
       <PaginationOf page={page} totalPages={PAGES} testID="pager" />

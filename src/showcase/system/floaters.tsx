@@ -5,7 +5,7 @@ import { t } from "nsh/i18n";
 import { MenuBarChart, Native, NotchFloater } from "starter-native";
 import { SwitchRow } from "../../ui/Controls";
 import { Muted } from "../../ui/Text";
-import { withAlpha } from "../../ui/Tokens";
+import { frost } from "../../ui/Glass";
 import { digital } from "./clock";
 import type { SystemModel } from "./state";
 
@@ -63,7 +63,7 @@ function ClockRow(props: { sys: SystemModel }): JSX.Element {
           if (!e.open) open.set(false);
         }}
       >
-        <View class="flex-1 flex-col justify-center px-5 rounded-lg" style={{ backgroundColor: withAlpha(token("card"), 0.82) }}>
+        <View class="flex-1 flex-col justify-center px-5 rounded-lg" style={frost(token("card"))}>
           <Text class="text-3xl font-semibold tabular-nums text-card-foreground">{digital(props.sys.now())}</Text>
           <Text class="text-xs text-muted-foreground">{t("system.floaters.clock_caption")}</Text>
         </View>
@@ -74,7 +74,7 @@ function ClockRow(props: { sys: SystemModel }): JSX.Element {
 
 export function FloatersSection(props: { sys: SystemModel }): JSX.Element {
   return (
-    <View class="flex-col gap-4" style={{ maxWidth: 560 }}>
+    <View class="flex-col gap-4">
       <NotchRow />
       <MenuBarRow />
       <ClockRow sys={props.sys} />

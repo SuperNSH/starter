@@ -14,6 +14,8 @@ pub enum DatePickerStyle {
     Compact,
     /// The calendar itself.
     Calendar,
+    /// The compact field of hours and minutes.
+    Time,
 }
 
 /// The props of [`NativeDatePicker`].
@@ -23,13 +25,17 @@ pub struct NativeDatePickerProps {
     #[prop(default)]
     pub look: Prop<DatePickerStyle>,
     /// The day shown, as milliseconds since the Unix epoch at 12:00 UTC of
-    /// that day; none shows today's.
+    /// that day, or with `time` the instant whose local hours and minutes
+    /// show; none shows today's.
     pub value: Prop<Option<f64>>,
     /// The colour of the picked day, as a CSS colour; the system's own
     /// when left out.
     pub tint: Prop<Option<Color>>,
     /// What screen readers call the picker.
     pub label: Prop<Option<SharedString>>,
+    /// With `time`, how it counts the hours: `"h12"` (2:30 PM) or `"h23"`
+    /// (14:30); the user's setting when left out.
+    pub hour_cycle: Prop<Option<SharedString>>,
 }
 
 /// The events of a [`NativeDatePicker`].
@@ -41,9 +47,9 @@ pub enum NativeDatePickerEvent {
     Change(f64),
 }
 
-/// A `UIDatePicker` or `NSDatePicker` (year, month and day) showing `value`;
-/// picking a day reports `onChange` with its milliseconds since the epoch
-/// at 12:00 UTC. Elsewhere than iOS and macOS it renders an empty view.
+/// A `UIDatePicker` or `NSDatePicker` (year, month and day, or hours and
+/// minutes with `time`) showing `value`; picking reports `onChange` with
+/// milliseconds since the epoch (12:00 UTC of the day picked). Elsewhere than iOS and macOS it renders an empty view.
 #[component]
 pub fn NativeDatePicker(
     props: NativeDatePickerProps,
@@ -55,6 +61,15 @@ pub fn NativeDatePicker(
             number(props.value.get().map_or(f64::NAN, |ms| ms / 1000.0))
         })
         .prop("tint", move || tint_json(props.tint.get()))
+        .prop("hourCycle", move || {
+            JsonValue::from(
+                props
+                    .hour_cycle
+                    .get()
+                    .map(|c| c.to_string())
+                    .unwrap_or_default(),
+            )
+        })
         .on_native_event(move |event: &NativeEvent| {
             if let Some(seconds) = event.data["value"].as_f64() {
                 cx.emit(NativeDatePickerEvent::Change(seconds * 1000.0));

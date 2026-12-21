@@ -3,14 +3,16 @@ import { Dialog } from "nsh/base";
 import { t } from "nsh/i18n";
 import { hideExitPrompt, exitPromptOpen } from "../store/shell";
 import { Button } from "../ui/Button";
-import { withAlpha } from "../ui/Tokens";
+import { cardGround } from "../ui/Dialog";
+import { useLook } from "../ui/Glass";
+import { backdrop } from "../ui/Tokens";
 import { exitApp } from "./Back";
 
 const WIDTH = 280;
-const BACKDROP = 0.25;
 
 export function ExitPrompt(): JSX.Element {
   const name = appInfo().name ?? "";
+  const look = useLook();
   return (
     <If when={exitPromptOpen()}>
       {() => (
@@ -23,13 +25,13 @@ export function ExitPrompt(): JSX.Element {
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: withAlpha(token("foreground"), BACKDROP),
+            backgroundColor: backdrop(),
           }}
         >
           <View
             testID="exit-prompt"
-            class="items-center"
-            style={{ width: WIDTH, gap: 8, padding: 16, borderRadius: token("radius"), backgroundColor: token("popover"), borderWidth: 1, borderColor: token("border") }}
+            class="items-center gap-2 rounded-xl border border-border p-5 shadow-lg"
+            style={{ width: WIDTH, ...cardGround(look() === "glass") }}
           >
             <Text class="text-sm font-semibold" style={{ color: token("popover-foreground") }}>
               {t("shell.exit.title", { name })}

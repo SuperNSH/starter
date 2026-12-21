@@ -29,7 +29,7 @@ export function CommandPalette(props: CommandPaletteProps): JSX.Element {
       accessibilityLabel={t("ui.command.palette")}
       placeholder={props.placeholder}
       searchBarStyle={{ padding: 8, borderBottomWidth: 1, borderBottomColor: token("border") }}
-      searchStyle={{ height: 36, paddingHorizontal: 12, fontSize: 14, color: token("popover-foreground") }}
+      searchStyle={{ height: 36, paddingHorizontal: 12, fontSize: 14, color: token("popover-foreground"), placeholderColor: token("muted-foreground") }}
       listStyle={{ padding: 4, gap: 2 }}
       itemClass="rounded-md px-2 py-1.5 text-sm focus:bg-accent selected:font-medium"
       groupStyle={{ paddingTop: 8, fontSize: 12, fontWeight: 500, color: token("muted-foreground") }}

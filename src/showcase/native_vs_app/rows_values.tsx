@@ -6,9 +6,13 @@ import { platform, token } from "nsh";
 import { NativeColorWell, NativeDatePicker, NativeProgress, NativeSearchField, NativeSlider, NativeSpinner, NativeStepper, NativeTextField } from "starter-native";
 import { Button } from "../../ui/Button";
 import { ColorPickerOf } from "../../ui/Color";
-import { ProgressControl, ProgressIndeterminate, SliderControl } from "../../ui/Controls";
+import { ProgressControl, ProgressIndeterminate } from "../../ui/Controls";
+import { SliderControl } from "../../ui/Slider";
 import { NumberField } from "../../ui/Number";
-import { CalendarOf, DatePickerOf } from "../../ui/Pickers";
+import { CalendarOf, DatePickerOf, TimeFieldOf } from "../../ui/Pickers";
+import { clockOfMs, clockText, msOfClock, parseClock, userHourCycle } from "../../ui/DateTime/dates";
+import { Segmented } from "../../ui/Segmented";
+import type { HourCycle } from "nsh/base";
 import { TextField } from "../../ui/Field";
 import { Body } from "../../ui/Text";
 import { Compare } from "./compare";
@@ -50,8 +54,8 @@ export function SliderCompare(): JSX.Element {
   const app = (
     <View class="flex-col gap-3">
       <SliderControl native={false} value={volume} min={0} max={100} />
-      <ProgressControl value={volume()} native={false} />
-      <ProgressIndeterminate native={false} />
+      <ProgressControl value={volume()} />
+      <ProgressIndeterminate />
     </View>
   );
   const native = () => (
@@ -112,6 +116,33 @@ export function DateCompare(): JSX.Element {
   );
 }
 
+export function TimeCompare(): JSX.Element {
+  const time = signal("09:30");
+  const cycle = signal<HourCycle>(userHourCycle());
+  const clock = () => parseClock(time()) ?? { hour: 9, minute: 30 };
+  const cycles = [
+    { value: "h12", label: t("native_vs_app.time_picker.h12"), testID: "time-cycle-h12" },
+    { value: "h23", label: t("native_vs_app.time_picker.h23"), testID: "time-cycle-h23" },
+  ];
+  const app = (
+    <View class="flex-col items-start gap-3">
+      <Segmented native={false} options={cycles} selected={cycle} onSelect={(next) => cycle.set(next as HourCycle)} testID="time-cycle" />
+      <TimeFieldOf native={false} hourCycle={cycle()} name={t("native_vs_app.start_time")} value={time} testID="time-app" />
+    </View>
+  );
+  return (
+    <Compare
+      starter="time"
+      id="time"
+      title={t("native_vs_app.time_picker.title")}
+      advice={t("native_vs_app.time_picker.advice")}
+      app={app}
+      native={() => <NativeDatePicker tint={token("primary")} look="time" hourCycle={cycle()} value={msOfClock(clock())} onChange={(e) => time.set(clockText(clockOfMs(e.value)))} />}
+      readout={() => t("native_vs_app.readout.time", { value: time() })}
+    />
+  );
+}
+
 export function CalendarCompare(): JSX.Element {
   const day = signal<string | null>(todayIso());
   return (
@@ -131,9 +162,11 @@ export function ColorCompare(): JSX.Element {
   const tint = signal<string>(token("primary"));
   return (
     <Compare
+      starter="color"
+      id="color"
       title={t("native_vs_app.color.title")}
       advice={t("native_vs_app.color.advice")}
-      app={<ColorPickerOf value={tint} />}
+      app={<ColorPickerOf native={false} value={tint} />}
       native={() => <NativeColorWell value={tint()} onChange={(e) => tint.set(e.color)} />}
       readout={() => {
         const hsl = hslOf(tint());
@@ -156,15 +189,21 @@ function ask(title: string, description: string, choices: string[], destructive:
   );
 }
 
-export function AlertsCompare(props: { openDialog: Signal<boolean>; openSheet: Signal<boolean> }): JSX.Element {
+export function AlertsCompare(props: { openAlert: Signal<boolean>; openDialog: Signal<boolean>; openSheet: Signal<boolean>; openActions: Signal<boolean> }): JSX.Element {
   const answer = signal(t("native_vs_app.none"));
   const app = (
     <View class="flex-row flex-wrap gap-2">
-      <Button variant="outline" size="medium" onPress={() => props.openDialog.set(true)}>
+      <Button testID="alert-app" variant="outline" size="medium" onPress={() => props.openAlert.set(true)}>
+        {t("native_vs_app.alert.button")}
+      </Button>
+      <Button testID="dialog-app" variant="outline" size="medium" onPress={() => props.openDialog.set(true)}>
         {t("native_vs_app.dialog.button")}
       </Button>
-      <Button variant="outline" size="medium" onPress={() => props.openSheet.set(true)}>
+      <Button testID="sheet-app" variant="outline" size="medium" onPress={() => props.openSheet.set(true)}>
         {t("native_vs_app.sheet.button")}
+      </Button>
+      <Button testID="actions-app" variant="outline" size="medium" onPress={() => props.openActions.set(true)}>
+        {t("native_vs_app.action_sheet.button")}
       </Button>
     </View>
   );
@@ -197,6 +236,8 @@ export function AlertsCompare(props: { openDialog: Signal<boolean>; openSheet: S
   );
   return (
     <Compare
+      starter="actionSheet"
+      id="alerts"
       title={t("native_vs_app.dialogs_and_sheets.title")}
       advice={t("native_vs_app.dialogs_and_sheets.advice")}
       app={app}

@@ -48,7 +48,7 @@ export function CalmMotion(props: { calm: Signal<boolean> }) {
             <Text class="text-sm font-semibold text-primary-foreground">{t("motion.calm.drawer")}</Text>
           </View>
         </View>
-        <Button class="self-start" onPress={reveal}>
+        <Button variant="secondary" size="small" class="self-start" onPress={reveal}>
           {open() ? t("motion.calm.shut") : t("motion.calm.reveal")}
         </Button>
         <StatusLine testId="calm-status" status={status} />

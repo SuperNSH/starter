@@ -1,8 +1,9 @@
-import { Canvas, Text, token, View } from "nsh";
+import { Canvas, Image, Text, token, View } from "nsh";
 import type { Accessor, CanvasRenderingContext2D, JSX } from "nsh";
 import { Area, Grid, Line, Plot } from "nsh/base/plot";
 import { t } from "nsh/i18n";
 import type { TranslationKey } from "nsh/i18n";
+import { ARROW_DOWN, ARROW_UP, svgUri } from "../../ui/Icons";
 import { withAlpha } from "../../ui/Tokens";
 import { classes } from "../../ui/Style";
 import { CapabilityBadge } from "./badge";
@@ -104,18 +105,26 @@ export function MetricWidget(props: MetricWidgetProps): JSX.Element {
     const m = props.sys.metrics();
     if (props.meter === "cpu") return `${Math.round(latest(m.cpu))}%`;
     if (props.meter === "memory") return `${Math.round(latest(m.memory))}%`;
-    return `↓ ${rate(latest(m.down))}  ↑ ${rate(latest(m.up))}`;
+    return rate(latest(m.down));
   };
   const capability = (): Capability => (props.sys.metrics().live ? SUPPORTED : SIMULATED);
   return (
     <View class="flex-1 flex-col justify-between gap-2">
       <View class="flex-row items-start justify-between gap-2">
-        <Text
-          testID={meta.id}
-          class={classes("font-semibold tabular-nums text-foreground", props.meter === "network" ? "text-sm font-medium" : "text-2xl")}
-        >
-          {value()}
-        </Text>
+        {props.meter === "network" ? (
+          <View class="flex-row items-center gap-1">
+            <Image src={svgUri(ARROW_DOWN)} style={{ width: 14, height: 14, tintColor: token("foreground") }} />
+            <Text testID={meta.id} class="text-sm font-medium tabular-nums text-foreground">
+              {value()}
+            </Text>
+            <Image src={svgUri(ARROW_UP)} style={{ width: 14, height: 14, tintColor: token("foreground") }} />
+            <Text class="text-sm font-medium tabular-nums text-foreground">{rate(latest(props.sys.metrics().up))}</Text>
+          </View>
+        ) : (
+          <Text testID={meta.id} class="text-2xl font-semibold tabular-nums text-foreground">
+            {value()}
+          </Text>
+        )}
         <View testID={meta.source}>
           <CapabilityBadge capability={capability()} />
         </View>
@@ -129,9 +138,9 @@ export function MetricWidget(props: MetricWidgetProps): JSX.Element {
         style={{ height: chartHeight(props.size()) }}
       >
         {props.size() === "L" ? <Grid y={[0, 50, 100]} /> : null}
-        <Area curve="natural" color={() => withAlpha(token(meta.tint), 0.18)} />
-        <Line curve="natural" color={() => token(meta.tint)} />
-        {props.meter === "network" ? <Line y="up" curve="natural" color={() => token("chart-4")} /> : null}
+        <Area curve="natural" style={{ fill: withAlpha(token(meta.tint), 0.18) }} />
+        <Line curve="natural" style={{ stroke: token(meta.tint) }} />
+        {props.meter === "network" ? <Line y="up" curve="natural" style={{ stroke: token("chart-4") }} /> : null}
       </Plot>
     </View>
   );

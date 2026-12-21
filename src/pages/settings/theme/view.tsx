@@ -110,7 +110,7 @@ export function ThemeScreen() {
   return (
     <PageScroll top={0} testID="settings_theme-scroll">
       <PageBody>
-        <PageIntro heading={t("settings_theme.title")} summary={t("settings_theme.summary")} />
+        <PageIntro summary={t("settings_theme.summary")} />
         <Badge tone="info">{draft().mode === "dark" ? t("settings_theme.mode_dark") : t("settings_theme.mode_light")}</Badge>
         <Field label={t("settings_theme.name")}>
           <TextField testID="settings_theme-name" value={draft().name} onChange={(text) => edit({ ...draft(), name: text })} />

@@ -1,9 +1,9 @@
 import { HoverCard, Tooltip } from "nsh/base";
-import { Text, View, signal } from "nsh";
+import { Text, View, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button } from "../../../ui/Button";
-import { popupSurfaceProps } from "../../../ui/Popups";
+import { Button, focusRing } from "../../../ui/Button";
+import { popupSurface, popupSurfaceProps } from "../../../ui/Popups";
 import { sayOf, type Said } from "../said";
 import { Caption, SaidLine, StatusLine } from "./common";
 import { hoverReasonKey, popupNote } from "./reasons";
@@ -44,7 +44,10 @@ export function HoverSection(): JSX.Element {
               <View
                 testID="hover-card-trigger"
                 role="button"
-                class="min-h-9 flex-row items-center rounded-full bg-accent px-3 py-2 active:bg-muted"
+                class="min-h-9 flex-row items-center rounded-full bg-accent px-3 py-2"
+                hoverStyle={{ opacity: 0.9 }}
+                activeStyle={{ backgroundColor: token("muted") }}
+                focusVisibleStyle={focusRing()}
               >
                 <Text class="text-sm font-medium text-accent-foreground">@mchen</Text>
               </View>
@@ -94,7 +97,7 @@ export function TooltipSection(): JSX.Element {
                 status.set(sayOf(e.open ? "overlays.tooltip.shown" : "overlays.tooltip.hidden"));
               }}
             >
-              <View class="max-w-[240px] rounded-(--radius) border border-border bg-popover px-2 py-1 shadow-sm">
+              <View class="max-w-[240px] rounded-lg border border-border px-3 py-1.5 shadow-lg" style={popupSurface()}>
                 <Text class="text-xs text-popover-foreground">{t("overlays.tooltip.hint")}</Text>
               </View>
             </Tooltip>

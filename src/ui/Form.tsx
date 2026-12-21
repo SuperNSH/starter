@@ -1,9 +1,11 @@
 import { Input } from "nsh/base";
 import type { InputProps } from "nsh/base";
-import { platform, split, Text, token, View } from "nsh";
+import { split, Text, token, View } from "nsh";
 import type { InputStyle, JSX, ViewProps, ViewStyle } from "nsh";
 import { focusRing } from "./Button";
 import { Label, Muted } from "./Text";
+import { fieldHeight, fieldSurface } from "./Field";
+import { fieldText } from "./Popups";
 
 export type FieldLabelProps = ViewProps;
 
@@ -49,16 +51,13 @@ export interface InputShellProps extends InputProps {
 
 function shell(failed: boolean): InputStyle {
   return {
-    minHeight: platform.desktop ? 36 : 44,
+    ...(fieldSurface() as InputStyle),
+    minHeight: fieldHeight(),
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontSize: 14,
+    fontSize: fieldText(),
     color: token("foreground"),
-    borderRadius: token("radius"),
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: failed ? token("destructive") : token("input"),
-    backgroundColor: token("background"),
+    ...(failed ? { borderColor: token("destructive") } : {}),
     placeholderColor: token("muted-foreground"),
     caretColor: token("foreground"),
   };

@@ -35,9 +35,9 @@ export function LogView(props: { log: Log }): JSX.Element {
       {entries().length === 0 ? (
         <Muted>{t("errors.log.empty")}</Muted>
       ) : (
-        <View testID="errors-log" class="rounded-md border" style={{ borderColor: token("border") }}>
-          {entries().map((entry) => (
-            <LogRow entry={entry} />
+        <View testID="errors-log" class="rounded-lg border" style={{ borderColor: token("border") }}>
+          {entries().map((entry, index) => (
+            <LogRow entry={entry} last={index === entries().length - 1} />
           ))}
         </View>
       )}
@@ -45,9 +45,9 @@ export function LogView(props: { log: Log }): JSX.Element {
   );
 }
 
-function LogRow(props: { entry: Entry }): JSX.Element {
+function LogRow(props: { entry: Entry; last: boolean }): JSX.Element {
   return (
-    <View class="flex-row flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2" style={{ borderColor: token("border") }}>
+    <View class={props.last ? "flex-row flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2" : "flex-row flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2"} style={{ borderColor: token("border") }}>
       <Muted class="text-xs tabular-nums">{formatTime(props.entry.atMs)}</Muted>
       <Code>{props.entry.code}</Code>
       <Body class="min-w-[160px] flex-1 text-sm">{props.entry.message}</Body>

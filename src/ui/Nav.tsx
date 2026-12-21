@@ -1,8 +1,8 @@
 import { Image, platform, split, Text, token, View } from "nsh";
-import type { ButtonProps as BaseButtonProps, NavPageProps } from "nsh/base";
+import type { ButtonProps as BaseButtonProps } from "nsh/base";
 import type { JSX, ViewProps } from "nsh";
 import { Button, focusRing } from "./Button";
-import { svgUri } from "./Icons";
+import { CHEVRON_RIGHT, svgUri } from "./Icons";
 import { classes } from "./Style";
 
 const ROW_CLASS = "w-full flex-row items-center rounded-(--radius) transition-colors hover:bg-accent";
@@ -14,7 +14,7 @@ function rowHeight(desktop: number, touch: number): number {
 export function Chevron(props: Omit<ViewProps, "children">): JSX.Element {
   return (
     <View {...props}>
-      <Text class={classes("text-sm text-muted-foreground", props.class)}>›</Text>
+      <Image src={svgUri(CHEVRON_RIGHT)} style={{ width: 16, height: 16, tintColor: token("muted-foreground") }} />
     </View>
   );
 }
@@ -73,7 +73,7 @@ export function ListRow(props: ListRowProps): JSX.Element {
       activeStyle={{ opacity: 0.8 }}
       focusVisibleStyle={focusRing()}
     >
-      <View testID={own.testID} class="flex-1 flex-row items-center gap-3 px-3 py-2">
+      <View testID={own.testID} class="flex-1 flex-row items-center gap-3 px-2 py-2">
         <View class="flex-1 min-w-0 gap-0.5">
           <Text class="text-sm font-medium text-foreground" style={{ numberOfLines: 1 }}>
             {own.title}
@@ -119,8 +119,8 @@ export function NavTile(props: NavTileProps): JSX.Element {
         <If when={own.icon}>
           {(icon) => (
             <View
-              class="items-center justify-center border"
-              style={{ width: BADGE, height: BADGE, borderRadius: 8, borderColor: token("border"), backgroundColor: token("muted") }}
+              class="items-center justify-center"
+              style={{ width: BADGE, height: BADGE, borderRadius: 8, backgroundColor: token("muted") }}
             >
               <Image src={svgUri(icon())} style={{ width: GLYPH, height: GLYPH, tintColor: token("foreground") }} />
             </View>
@@ -137,16 +137,4 @@ export function NavTile(props: NavTileProps): JSX.Element {
       </View>
     </Button>
   );
-}
-
-/** The page look every screen shares; spread it on `<NavPage>` in JSX so the tokens stay reactive. */
-export function themedHeaderProps(): Partial<NavPageProps> {
-  const props: Partial<NavPageProps> = { style: { backgroundColor: token("background") } };
-  if (platform.os === "ios") {
-    props.headerLargeTitle = !platform.desktop;
-    props.headerTransparent = !platform.desktop;
-  } else if (platform.os === "android") {
-    props.headerStyle = { backgroundColor: token("background"), color: token("foreground"), tintColor: token("foreground") };
-  }
-  return props;
 }

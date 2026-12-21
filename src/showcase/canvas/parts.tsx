@@ -1,7 +1,7 @@
-import { Text, token, View } from "nsh";
+import { token, View } from "nsh";
 import type { JSX } from "nsh";
 import { Button } from "../../ui/Button";
-import { Section } from "../../ui/Layout";
+import { Card, Section } from "../../ui/Layout";
 import { Muted } from "../../ui/Text";
 
 export function seriesColor(series: number): string {
@@ -22,7 +22,7 @@ export function Demo(props: DemoProps): JSX.Element {
   return (
     <Section title={props.title}>
       <Muted>{props.subtitle}</Muted>
-      <View class="flex-col gap-3 rounded-lg border border-border bg-card p-3.5">{props.children}</View>
+      <Card>{props.children}</Card>
     </Section>
   );
 }
@@ -49,8 +49,8 @@ export interface ToolButtonProps {
 
 export function ToolButton(props: ToolButtonProps): JSX.Element {
   return (
-    <Button testID={props.testID} variant="outline" size="small" disabled={props.disabled?.() ?? false} onPress={props.onPress}>
-      <Text class="text-xs font-medium text-foreground">{props.label()}</Text>
+    <Button testID={props.testID} class="self-start" variant="outline" size="small" disabled={props.disabled?.() ?? false} onPress={props.onPress}>
+      {props.label()}
     </Button>
   );
 }

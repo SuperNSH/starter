@@ -1,7 +1,7 @@
 //! The UIKit and AppKit controls the showcase puts next to the app's own:
 //! a button, a switch and a segmented control.
 
-use nsh_core::{Checked, Color, JsonValue, prelude::*};
+use nsh_core::{AccessibilityRole, Checked, Color, JsonValue, prelude::*};
 
 use crate::access::{chosen, plain, reported, sized};
 use crate::json::tint_json;
@@ -36,6 +36,9 @@ pub struct NativeButtonProps {
     pub symbol: Prop<Option<SharedString>>,
     /// The accent, as a CSS colour; the system's own when left out.
     pub tint: Prop<Option<Color>>,
+    /// Its accessible name, for a button showing its symbol alone; the
+    /// title otherwise.
+    pub label: Prop<Option<SharedString>>,
 }
 
 /// The events of a [`NativeButton`].
@@ -51,7 +54,7 @@ pub enum NativeButtonEvent {
 /// Android it renders an empty view.
 #[component]
 pub fn NativeButton(props: NativeButtonProps, cx: Scope<NativeButtonEvent>) -> impl IntoElement {
-    native(NATIVE_BUTTON)
+    let view = native(NATIVE_BUTTON)
         .prop("title", move || {
             JsonValue::from(props.title.get().to_string())
         })
@@ -67,8 +70,14 @@ pub fn NativeButton(props: NativeButtonProps, cx: Scope<NativeButtonEvent>) -> i
             if &*event.name == "press" {
                 cx.emit(NativeButtonEvent::Press);
             }
-        })
-        .self_start()
+        });
+    let name = move || {
+        props
+            .label
+            .get()
+            .or_else(|| Some(props.title.get()).filter(|title| !title.is_empty()))
+    };
+    reported(view, AccessibilityRole::Button, name, plain).self_start()
 }
 
 /// The props of [`NativeSwitch`].
@@ -78,7 +87,7 @@ pub struct NativeSwitchProps {
     /// reported.
     pub on: Prop<bool>,
     /// The colour of the on state, as a CSS colour; the system's own when
-    /// left out.
+    /// left out, and on a macOS whose `NSSwitch` cannot take one.
     pub tint: Prop<Option<Color>>,
     /// Its accessible name: what screen readers say, and what `role:switch[<name>]` matches.
     pub label: Prop<Option<SharedString>>,

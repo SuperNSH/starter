@@ -7,7 +7,8 @@ import type { AlertDialogAction } from "nsh/base";
 import { Button } from "../../../ui/Button";
 import { SwitchRow } from "../../../ui/Controls";
 import { TextField } from "../../../ui/Field";
-import { dialogGround } from "../../../ui/Glass";
+import { useLook } from "../../../ui/Glass";
+import { cardGround } from "../../../ui/Dialog";
 import { monoFamily } from "../../../ui/Text";
 import { backdrop } from "../../../ui/Tokens";
 import { sayOf, sayWith, type Said } from "../said";
@@ -16,6 +17,7 @@ import { Caption, SaidLine, StatusLine } from "./common";
 export function DialogSection(): JSX.Element {
   const open = signal(false);
   const escapeCloses = signal(true);
+  const look = useLook();
   const name = signal("release-notes.md");
   const draft = signal("");
   const status = signal<Said>(sayOf("overlays.status.closed"));
@@ -81,10 +83,10 @@ export function DialogSection(): JSX.Element {
         }}
       >
         <View
-          class="w-full max-w-[360px] flex-col gap-4 rounded-(--radius) border border-border p-5 shadow-lg"
-          style={dialogGround()}
+          class="w-full max-w-[440px] flex-col gap-4 rounded-xl border border-border p-6 shadow-lg text-card-foreground"
+          style={cardGround(look() === "glass")}
         >
-          <Text class="text-lg font-semibold text-popover-foreground">{t("overlays.dialog.heading")}</Text>
+          <Text class="text-lg font-semibold text-card-foreground">{t("overlays.dialog.heading")}</Text>
           <TextField
             testID="rename-field"
             value={draft()}

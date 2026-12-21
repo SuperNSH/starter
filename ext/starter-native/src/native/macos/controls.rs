@@ -9,7 +9,7 @@ use nsh_platform_macos::{
     objc2::{
         DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send,
         rc::Retained,
-        runtime::{AnyObject, NSObject, Sel},
+        runtime::{AnyClass, AnyObject, NSObject, Sel},
         sel,
     },
     objc2_app_kit::NSView,
@@ -17,6 +17,7 @@ use nsh_platform_macos::{
 };
 
 use super::objc::{class, color, ns_string};
+use super::switch;
 use crate::native::props::{Props, rgb, strings};
 use crate::native::{NATIVE_BUTTON, NATIVE_SEGMENTED, NATIVE_SWITCH};
 
@@ -117,10 +118,14 @@ impl Control {
                             accessibilityDescription: none
                         ];
                         let _: () = msg_send![view, setImage: image.as_deref()];
-                        let _: () = msg_send![view, setImagePosition: 7_usize];
+                        let alone = props.title.is_empty();
+                        let _: () = msg_send![view, setImagePosition: if alone { 1_usize } else { 7_usize }];
+                        if alone {
+                            let _: () = msg_send![view, setBezelStyle: 7_usize];
+                        }
                     }
                 }
-                Kind::Switch => {}
+                Kind::Switch => switch::set_tint(view, props.tint.map(color).as_deref()),
                 Kind::Segmented => {
                     let count: isize = msg_send![view, segmentCount];
                     if count as usize != props.items.len() {
@@ -206,15 +211,15 @@ fn text(value: Option<&JsonValue>) -> String {
 fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeComponent> {
     let mtm = MainThreadMarker::new().expect("components are made on the main thread");
     let target = Target::new(mtm, context.clone());
-    let (name, action): (&std::ffi::CStr, Sel) = match kind {
-        Kind::Button => (c"NSButton", sel!(pressed:)),
-        Kind::Switch => (c"NSSwitch", sel!(switched:)),
-        Kind::Segmented => (c"NSSegmentedControl", sel!(segmented:)),
+    let (made_of, action): (&AnyClass, Sel) = match kind {
+        Kind::Button => (class(c"NSButton"), sel!(pressed:)),
+        Kind::Switch => (switch::switch_class(), sel!(switched:)),
+        Kind::Segmented => (class(c"NSSegmentedControl"), sel!(segmented:)),
     };
     // SAFETY: the control's initializer, then NSControl's documented
     // setters on it.
     let control: Retained<NSView> = unsafe {
-        let control: Retained<NSView> = msg_send![msg_send![class(name), alloc], init];
+        let control: Retained<NSView> = msg_send![msg_send![made_of, alloc], init];
         let _: () = msg_send![&*control, setTarget: &*target];
         let _: () = msg_send![&*control, setAction: action];
         if kind == Kind::Segmented {

@@ -1,7 +1,8 @@
-import { signal, View } from "nsh";
+import { Image, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, IconButton } from "../../../ui/Button";
+import { Button, IconSvgButton } from "../../../ui/Button";
+import { BOLD, ITALIC, REDO, REFRESH, svgUri, UNDO } from "../../../ui/Icons";
 import { TextField } from "../../../ui/Field";
 import { SelectField, choice } from "../../../ui/Select";
 import { ToggleControl, ToolbarBar, ToolbarDivider, ToolbarGroupOf } from "../../../ui/Tabs";
@@ -40,13 +41,17 @@ export function ToolbarSection(): JSX.Element {
             </ToolbarGroupOf>
             <ToolbarDivider />
             <ToolbarGroupOf>
-              <IconButton glyph="↺" name="Undo" onPress={did("gallery.toolbar.log.undid")} />
-              <IconButton glyph="↻" name="Redo" onPress={did("gallery.toolbar.log.redid")} />
+              <IconSvgButton svg={UNDO} name="Undo" onPress={did("gallery.toolbar.log.undid")} />
+              <IconSvgButton svg={REDO} name="Redo" onPress={did("gallery.toolbar.log.redid")} />
             </ToolbarGroupOf>
             <ToolbarDivider />
             <ToolbarGroupOf>
-              <ToggleControl pressed={bold} onChange={(next: boolean) => bold.set(next)}>B</ToggleControl>
-              <ToggleControl pressed={italic} onChange={(next: boolean) => italic.set(next)}>I</ToggleControl>
+              <ToggleControl pressed={bold} accessibilityLabel="Bold" onChange={(next: boolean) => bold.set(next)}>
+                <Image src={svgUri(BOLD)} style={{ width: 16, height: 16, tintColor: token("foreground") }} />
+              </ToggleControl>
+              <ToggleControl pressed={italic} accessibilityLabel="Italic" onChange={(next: boolean) => italic.set(next)}>
+                <Image src={svgUri(ITALIC)} style={{ width: 16, height: 16, tintColor: token("foreground") }} />
+              </ToggleControl>
             </ToolbarGroupOf>
           </ToolbarBar>
         </View>
@@ -81,7 +86,7 @@ export function ToolbarSection(): JSX.Element {
               testID="toolbar-search"
             />
           </View>
-          <IconButton glyph="⟳" name="Refresh" onPress={did("gallery.toolbar.log.refreshed")} />
+          <IconSvgButton svg={REFRESH} name="Refresh" onPress={did("gallery.toolbar.log.refreshed")} />
         </View>
         <Muted>{toolbarLine(log(), bold(), italic(), font() ?? "", market() ?? "", search())}</Muted>
       </View>

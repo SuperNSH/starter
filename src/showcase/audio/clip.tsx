@@ -1,7 +1,8 @@
 import { Canvas, Picker, View, cleanup, computed, effect, signal, untracked } from "nsh";
 import type { JSX } from "nsh";
 import { appLocale, text } from "../../store/locale";
-import { Button, ChoiceButton } from "../../ui/Button";
+import { Button, ChoiceButton, IconSvgButton, buttonHeight } from "../../ui/Button";
+import { MINUS, PLUS } from "../../ui/Icons";
 import { t } from "nsh/i18n";
 import { type About, MAX_FILE, SECONDS, aboutText, bundledClip, openPicked } from "./source";
 import { ClipSpeaker, type Track, wantOf } from "./speaker";
@@ -33,6 +34,11 @@ const WAVE_H = 160;
 const OVERVIEW_H = 40;
 const TAP_SLOP = 4;
 const TICK_MS = 50;
+
+function zoomSide(): { width: number; height: number; borderRadius: number } {
+  const side = buttonHeight("small");
+  return { width: side, height: side, borderRadius: side / 2 };
+}
 
 interface ClipView {
   readonly clip: Clip;
@@ -139,7 +145,8 @@ export function ClipPlayer(): JSX.Element {
         <Canvas
           testID="audio-waveform"
           accessibilityLabel="Waveform: drag to select, tap to move the playhead"
-          style={{ height: WAVE_H, borderRadius: 6 }}
+          class="rounded-lg border border-border bg-muted"
+          style={{ height: WAVE_H }}
           draw={(cx, size) => paintWaveform(cx, size.width, size.height, view().clip, transport(), colors())}
           onLayout={(event) => {
             waveWidth = event.bounds.size.width;
@@ -164,6 +171,7 @@ export function ClipPlayer(): JSX.Element {
         <Canvas
           testID="audio-overview"
           accessibilityLabel="Clip overview: drag to scrub"
+          class="rounded-lg border border-border bg-muted"
           style={{ height: OVERVIEW_H }}
           draw={(cx, size) => paintOverview(cx, size.width, size.height, view().clip, transport(), colors())}
           onLayout={(event) => {
@@ -198,8 +206,8 @@ export function ClipPlayer(): JSX.Element {
           />
         </View>
         <View class="flex-row flex-wrap items-center gap-2">
-          <SmallButton label={() => "−"} name="Zoom out" disabled={() => transport().zoom <= 1} onPress={() => transport.update((tr) => zoomBy(tr, 0.5, anchor(tr)))} />
-          <SmallButton label={() => "+"} name="Zoom in" onPress={() => transport.update((tr) => zoomBy(tr, 2, anchor(tr)))} />
+          <IconSvgButton svg={MINUS} name="Zoom out" style={zoomSide()} disabled={transport().zoom <= 1} onPress={() => transport.update((tr) => zoomBy(tr, 0.5, anchor(tr)))} />
+          <IconSvgButton svg={PLUS} name="Zoom in" style={zoomSide()} onPress={() => transport.update((tr) => zoomBy(tr, 2, anchor(tr)))} />
           <SmallButton label={text("audio.clip.fit")} name="Zoom to fit" onPress={() => transport.update(fit)} />
           <SmallButton
             label={text("audio.clip.zoom_selection")}

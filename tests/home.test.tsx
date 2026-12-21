@@ -38,6 +38,17 @@ test("the_rows_under_the_cards_are_listed", async () => {
   }
 });
 
+test("a_card_alone_in_its_row_is_as_wide_as_the_others", async () => {
+  const opened = await app();
+  await opened.waitFor("text:Everything the boilerplate demonstrates, one page each.");
+  await opened.setViewport(1280, 900);
+  const full = opened.layout("id:page-gallery");
+  const alone = opened.layout("id:page-remote_screen");
+  expect(full).not.toBeNull();
+  expect(alone).not.toBeNull();
+  expect(alone!.width).toBe(full!.width);
+});
+
 test("the_cards_sit_under_their_section_in_order", async () => {
   const opened = await app();
   await opened.waitFor("text:Everything the boilerplate demonstrates, one page each.");

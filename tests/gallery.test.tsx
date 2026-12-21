@@ -33,7 +33,7 @@ test("the_native_controls_fall_back_to_the_apps_own", async () => {
   await app.waitFor("text:Native presses: 2");
   await app.waitFor("text:Airplane mode off · range Week");
   await app.press("role:switch[Airplane mode]");
-  await app.press("id:gallery-section-native-controls >> role:button[Month]");
+  await app.press("id:gallery-section-native-controls >> role:tab[Month]");
   await app.waitFor("text:Airplane mode on · range Month");
 });
 
@@ -62,6 +62,15 @@ test("the_radio_group_picks_one", async () => {
   await flick(app, 1200);
   await app.press("role:radio[Pro]");
   await app.waitFor("text:2 of 2 selected, plan Pro");
+  const android = await open("./gallery_app.tsx", { platform: "android", width: 900, height: 2400, clock: {} });
+  await android.waitFor("text:2 of 2 selected, plan Standard");
+  await android.nativeEvent("id:gallery-plan", "change", { index: 2 });
+  await android.waitFor("text:2 of 2 selected, plan Pro");
+  const drawn = await open("./gallery_app.tsx", { platform: "windows", width: 900, height: 2400, clock: {} });
+  await drawn.waitFor("text:2 of 2 selected, plan Standard");
+  await flick(drawn, 1200);
+  await drawn.press("role:radio[Pro]");
+  await drawn.waitFor("text:2 of 2 selected, plan Pro");
 });
 
 test("the_tri_state_checkbox_selects_all_or_none", async () => {
@@ -85,11 +94,9 @@ test("a_checkbox_shows_its_mark_only_while_checked", async () => {
   await app.waitFor("text:2 of 2 selected, plan Standard");
   await flick(app, 1200);
   const box = "role:checkbox[Subscribe to the changelog]";
-  const before = app.nativeProps(box)!.props as { on: boolean };
+  expect(app.accessibility(box)!.checked).toBe("false");
   await app.press(box);
-  const after = app.nativeProps(box)!.props as { on: boolean };
-  expect(after.on).toBe(!before.on);
-  expect(app.accessibility(box)!.checked).toBe(String(after.on));
+  expect(app.accessibility(box)!.checked).toBe("true");
 });
 
 test("the_dialog_card_opens_and_cancels", async () => {
@@ -278,7 +285,7 @@ test("messaging_marks_read_reacts_and_gets_a_reply", async () => {
   await app.waitFor("text:Design · 3 unread in all");
   await gone(app, "text:9+");
   await app.press("label:Like message 1");
-  await app.waitFor("text:👍 2");
+  await app.waitFor("label:Like message 1 >> text:2");
   await app.type("text:Write a message", "Hello team");
   await app.press("id:messaging-thread >> text:Send");
   await app.waitFor("id:messaging-thread >> text:Hello team");
@@ -291,8 +298,11 @@ test("messaging_marks_read_reacts_and_gets_a_reply", async () => {
 test("media_selects_a_tile_and_removes_an_attachment", async () => {
   const app = await startTall();
   await app.waitFor("text:Showing Square · 1 of 6 · ratio 1.00");
+  const square = app.layout("id:media-tile")!;
+  expect(square.width).toBe(square.height);
   await app.press("label:Wide 16:9");
   await app.waitFor("text:Showing Wide 16:9 · 3 of 6 · ratio 1.78");
+  expect(Math.abs(app.layout("id:media-tile")!.width / app.layout("id:media-tile")!.height - 16 / 9)).toBeLessThan(0.02);
   await app.waitFor("text:3 attachments");
   await app.press("label:Remove hero.png");
   await app.waitFor("text:2 attachments");
@@ -315,4 +325,48 @@ test("the_multiline_field_keeps_its_four_line_floor", async () => {
   const field = app.layout("id:gallery-multiline");
   expect(field).not.toBeNull();
   expect(field!.height).toBeGreaterThanOrEqual(96);
+});
+
+test("the_gallery_is_a_hub_of_groups_that_each_open_their_own_screen", async () => {
+  const app = await open("..", { platform: "macos", width: 1280, height: 900, clock: { time: 0 } });
+  await app.press("id:nav-gallery");
+  await app.waitFor("id:gallery-group-3");
+  expect(app.count("id:gallery-section-overlays")).toBe(0);
+  expect(app.shows("text:Buttons, Native controls, Controls and 5 more")).toBe(true);
+  await app.press("id:gallery-group-3");
+  await app.waitFor("id:gallery-section-overlays");
+  expect(app.count("id:gallery-section-buttons")).toBe(0);
+  expect(app.shows("id:page-header >> text:Overlays and alerts")).toBe(true);
+});
+
+test("a_page_with_a_dock_opens_at_its_top", async () => {
+  const app = await open("..", { clock: { time: 0 }, width: 1280, height: 800, platform: "macos", storage: {} });
+  await app.waitFor("id:nav-gallery");
+  await app.press("id:nav-gallery");
+  await app.waitFor("id:gallery-group-5");
+  await app.press("id:gallery-group-5");
+  for (let step = 0; step < 10; step++) await app.wait(100);
+  expect(app.layout("text:Search sections")!.y).toBeGreaterThan(0);
+});
+
+test("avatars_show_presence_and_the_group_counts_the_rest", async () => {
+  const app = await startTall();
+  for (const presence of ["online", "away", "offline"]) expect(app.count(`id:presence-${presence}`)).toBe(1);
+  await app.waitFor("text:+2");
+});
+
+test("danger_looks_the_same_in_glass_and_classic", async () => {
+  const fills: (string | null | undefined)[] = [];
+  for (const style of ["glass", "classic"]) {
+    const app = await open("..", { clock: { time: 0 }, width: 1280, height: 800, platform: "macos", storage: { "app.config": JSON.stringify({ schema_version: 2, interface_style: style }) } });
+    await app.setColorScheme("dark");
+    await app.waitFor("id:nav-gallery");
+    await app.press("id:nav-gallery");
+    await app.waitFor("id:gallery-group-1");
+    await app.press("id:gallery-group-1");
+    await app.waitFor("role:button[Danger]");
+    fills.push(app.viewStyle("role:button[Danger]")?.backgroundColor);
+  }
+  expect(fills[0]).toMatch(/^#/);
+  expect(fills[0]).toBe(fills[1]);
 });

@@ -15,6 +15,8 @@ interface Row {
 
 const TINTS = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] as const;
 
+const SLICES = ["fill-chart-1", "fill-chart-2", "fill-chart-3", "fill-chart-4", "fill-chart-5"] as const;
+
 function tint(at: number): string {
   return token(TINTS[at % 5]);
 }
@@ -62,8 +64,8 @@ function RevenueChart(props: { ws: Workspace }): JSX.Element {
           style={{ height: 180 }}
         >
           <Grid y={quarters(top())} style={{ stroke: token("border") }} />
-          <Area curve="natural" color={() => withAlpha(token("chart-1"), 0.15)} />
-          <Line curve="natural" color={() => token("chart-1")} />
+          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), 0.15) }} />
+          <Line curve="natural" style={{ stroke: token("chart-1") }} />
         </Plot>
         <Text class="text-xs tabular-nums text-muted-foreground">{caption()}</Text>
       </View>
@@ -95,7 +97,7 @@ function ChannelChart(props: { ws: Workspace }): JSX.Element {
       >
         <Grid y={quarters(top())} style={{ stroke: token("border") }} />
         <PlotAxis placement="bottom" labelClass="pt-1 text-xs text-muted-foreground" />
-        <Bar value="revenue" color={() => token("chart-2")} />
+        <Bar value="revenue" style={{ fill: token("chart-2") }} />
       </Plot>
     </ChartCard>
   );
@@ -121,7 +123,7 @@ function RegionChart(props: { ws: Workspace }): JSX.Element {
           accessibilityLabel="Revenue per region"
           style={{ width: 132, height: 132 }}
         >
-          <Pie value="revenue" innerRadius="62%" padAngle={0.02} cornerRadius={2} color={(_, at) => tint(at)} />
+          <Pie value="revenue" innerRadius="62%" padAngle={0.02} cornerRadius={2} sliceClass={(_, at) => SLICES[at % 5]} />
         </Plot>
         <View class="flex-1 min-w-0 flex-col gap-2">
           {REGIONS.map((_, at) => (

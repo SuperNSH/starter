@@ -69,10 +69,10 @@ export function CompanyListSection(): JSX.Element {
           placeholder={t("gallery.company_list.search")}
           testID="company-search"
         />
-        <Scroll style={{ height: 320 }} testID="company-list" onScroll={(e) => {
+        <Scroll class="rounded-lg border border-border" style={{ height: 320 }} testID="company-list" onScroll={(e) => {
           if (e.offset.y + e.size.height >= e.contentSize.height - 2) more();
         }}>
-          <View class="gap-1">
+          <View class="gap-2 p-3">
           {rowsByIndustry(matching()).map((row) =>
             row.kind === "header" ? (
               <Label>{`${t(INDUSTRY_KEYS[row.industry as keyof typeof INDUSTRY_KEYS])} · ${matching().filter((c) => c.industry === row.industry).length}`}</Label>
@@ -90,7 +90,7 @@ export function CompanyListSection(): JSX.Element {
           {loading() ? t("gallery.company_list.loading_more") : ""}
         </Muted>
         <If when={loaded() < TOTAL && query().trim() === ""}>
-          <Button variant="outline" size="small" name="Load more companies" disabled={loading()} onPress={more}>
+          <Button variant="outline" size="small" class="self-start" name="Load more companies" disabled={loading()} onPress={more}>
             {t(loading() ? "gallery.company_list.loading" : "gallery.company_list.load_more")}
           </Button>
         </If>

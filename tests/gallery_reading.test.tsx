@@ -11,6 +11,20 @@ async function find(app: App, query: string): Promise<void> {
   await app.type("id:gallery-search", query);
 }
 
+test("the_messaging_rows_keep_names_left_and_the_count_on_the_right", async () => {
+  const app = await start();
+  await find(app, "messaging");
+  await app.waitFor("id:messaging-room-0");
+  const row = app.layout("id:messaging-room-0");
+  const name = app.layout("text:Ada Lovelace");
+  const count = app.layout("text:3");
+  expect(row).not.toBeNull();
+  expect(name).not.toBeNull();
+  expect(count).not.toBeNull();
+  expect(name!.x - row!.x).toBeLessThan(24);
+  expect(row!.x + row!.width - (count!.x + count!.width)).toBeLessThan(24);
+});
+
 test("the_description_list_stacks_and_the_marker_retries", async () => {
   const app = await start();
   await app.waitFor("text:macOS, iOS, Android, Web");
@@ -26,7 +40,7 @@ test("the_description_list_stacks_and_the_marker_retries", async () => {
 
 test("the_line_budget_clamps_the_text_until_show_more", async () => {
   const app = await start();
-  await app.press("role:button[Show more text]");
+  await app.press("role:button[Show more]");
   expect(app.texts()).toContain("Show less");
 });
 
@@ -35,6 +49,19 @@ test("the_focus_trap_keeps_tab_inside_while_it_is_on", async () => {
   await app.press("role:button[Open the trapped dialog]");
   await app.press("role:button[Next field]");
   expect(app.texts()).toContain("Focus is on Email.");
+});
+
+test("the_token_and_focus_trap_buttons_hug_their_labels", async () => {
+  const app = await start();
+  await app.press("role:button[Open the trapped dialog]");
+  const open = app.layout("role:button[Open the trapped dialog]");
+  expect(open).not.toBeNull();
+  expect(open!.width).toBeLessThan(300);
+  await find(app, "token input");
+  await app.waitFor("text:2 references");
+  const send = app.layout("role:button[Send message]");
+  expect(send).not.toBeNull();
+  expect(send!.width).toBeLessThan(300);
 });
 
 test("go_to_line_moves_the_caret_in_ten_thousand_lines", async () => {

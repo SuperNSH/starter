@@ -4,7 +4,12 @@ import { t } from "nsh/i18n";
 import { ApiLine, MotionSection, roundAway } from "./parts";
 
 const ROW = 64;
-const ITEMS = ["One", "Two", "Three", "Four"];
+const ITEMS = [
+  { name: "One", key: "motion.drag.item.one" },
+  { name: "Two", key: "motion.drag.item.two" },
+  { name: "Three", key: "motion.drag.item.three" },
+  { name: "Four", key: "motion.drag.item.four" },
+] as const;
 
 export function rowsMoved(dy: number, cancelled: boolean): number {
   return cancelled ? 0 : roundAway(dy / ROW);
@@ -18,7 +23,7 @@ export function moveWithin(order: number[], slot: number, steps: number): number
 }
 
 function orderLine(order: number[]): string {
-  return order.map((slot) => ITEMS[slot]).join(" · ");
+  return order.map((slot) => t(ITEMS[slot].key)).join(" · ");
 }
 
 function DragRow(props: { slot: number; order: Signal<number[]>; dragging: Signal<number | null> }) {
@@ -39,7 +44,7 @@ function DragRow(props: { slot: number; order: Signal<number[]>; dragging: Signa
   return (
     <View class="justify-center" style={{ height: ROW }}>
       <View
-        testID={ITEMS[props.slot]}
+        testID={ITEMS[props.slot].name}
         class="flex-row items-center rounded-(--radius) border bg-secondary"
         style={{
           height: 56,
@@ -59,7 +64,7 @@ function DragRow(props: { slot: number; order: Signal<number[]>; dragging: Signa
           ))}
         </View>
         <Text class="font-medium text-secondary-foreground" style={{ fontSize: 15 }}>
-          {ITEMS[props.slot]}
+          {t(ITEMS[props.slot].key)}
         </Text>
       </View>
     </View>

@@ -3,13 +3,13 @@
 mod controls;
 mod kit;
 pub(super) mod objc;
-mod soft_edges;
+mod plain_edges;
 
 use nsh_platform_ios::Components;
 
 /// Registers every view the iOS components use.
 pub fn register(components: &Components) {
-    soft_edges::register(components);
+    plain_edges::register(components);
     controls::register(components);
     kit::register(components);
 }

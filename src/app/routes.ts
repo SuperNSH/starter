@@ -3,7 +3,7 @@ export type Route = string;
 export const HOME = "";
 export const SCHEME = "nsh-starter://";
 
-const ID_PREFIXES: readonly string[] = ["items", "data/item"];
+const ID_PREFIXES: readonly string[] = ["items", "data/item", "gallery"];
 
 const STATIC_ROUTES: ReadonlySet<string> = new Set([
   "items",

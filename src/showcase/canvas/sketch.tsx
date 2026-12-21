@@ -68,19 +68,24 @@ export function Sketch(): JSX.Element {
         }}
       />
       <View class="flex-row flex-wrap items-center gap-2">
-        {WIDTHS.map((w) => (
-          <ChoiceButton name={"Line " + w} selected={width() === w} onPress={() => width.set(w)}>
-            <View class="w-5 rounded-sm bg-foreground" style={{ height: w }} />
-          </ChoiceButton>
-        ))}
-        {[0, 1, 2].map((s) => (
-          <ChoiceButton name={"Colour " + (s + 1)} selected={series() === s} onPress={() => series.set(s)}>
-            <View class="h-5 w-5 rounded-full" style={{ backgroundColor: seriesColor(s) }} />
-          </ChoiceButton>
-        ))}
-        <View class="flex-1" />
-        <ToolButton label={() => t("canvas.action.undo")} disabled={() => strokes().length === 0} onPress={() => strokes.set(strokes().slice(0, -1))} />
-        <ToolButton label={() => t("canvas.action.clear")} disabled={() => strokes().length === 0} onPress={() => strokes.set([])} />
+        <View class="flex-row items-center gap-2">
+          {WIDTHS.map((w) => (
+            <ChoiceButton name={"Line " + w} selected={width() === w} onPress={() => width.set(w)}>
+              <View class="w-5 rounded-sm bg-foreground" style={{ height: w }} />
+            </ChoiceButton>
+          ))}
+        </View>
+        <View class="flex-row items-center gap-2">
+          {[0, 1, 2].map((s) => (
+            <ChoiceButton name={"Colour " + (s + 1)} selected={series() === s} onPress={() => series.set(s)}>
+              <View class="h-5 w-5 rounded-full" style={{ backgroundColor: seriesColor(s) }} />
+            </ChoiceButton>
+          ))}
+        </View>
+        <View class="ml-auto flex-row items-center gap-2">
+          <ToolButton label={() => t("canvas.action.undo")} disabled={() => strokes().length === 0} onPress={() => strokes.set(strokes().slice(0, -1))} />
+          <ToolButton label={() => t("canvas.action.clear")} disabled={() => strokes().length === 0} onPress={() => strokes.set([])} />
+        </View>
       </View>
       <Caption testID="stroke-count" text={count} />
     </Demo>

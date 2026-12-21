@@ -7,6 +7,16 @@ import { Caption, Demo, ToolButton, roundAway, seriesColor } from "./parts";
 
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+const DAY_KEYS = [
+  "canvas.charts.day.mon",
+  "canvas.charts.day.tue",
+  "canvas.charts.day.wed",
+  "canvas.charts.day.thu",
+  "canvas.charts.day.fri",
+  "canvas.charts.day.sat",
+  "canvas.charts.day.sun",
+] as const;
+
 const BAND = {
   type: "band" as const,
   domain: DAYS,
@@ -82,8 +92,8 @@ export function Charts(): JSX.Element {
           style={{ height: 150 }}
         >
           <Grid y={[0, 1500, 3000]} class="stroke-border" />
-          <Area curve="natural" color={() => withAlpha(token("chart-1"), 0.15)} />
-          <Line curve="natural" color={() => token("chart-1")} class="stroke-2" />
+          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), 0.15) }} />
+          <Line curve="natural" style={{ stroke: token("chart-1"), strokeWidth: 2 }} />
         </Plot>
         <Legend entries={[{ tint: 0, label: "canvas.charts.sessions" }]} />
         <Caption testID="line-total" text={lineTotal} />
@@ -98,9 +108,9 @@ export function Charts(): JSX.Element {
           style={{ height: 150 }}
         >
           <Grid y={[0, 250, 500]} class="stroke-border" />
-          <PlotAxis placement="bottom" labelClass="pt-1 text-xs text-muted-foreground" />
-          <Bar value="web" color={() => token("chart-2")} cornerRadii={3} />
-          <Bar value="store" color={() => token("chart-3")} cornerRadii={3} />
+          <PlotAxis placement="bottom" labelClass="pt-1 text-xs text-muted-foreground" format={(value) => t(DAY_KEYS[value] ?? DAY_KEYS[0])} />
+          <Bar value="web" style={{ fill: token("chart-2") }} cornerRadii={3} />
+          <Bar value="store" style={{ fill: token("chart-3") }} cornerRadii={3} />
         </Plot>
         <Legend
           entries={[

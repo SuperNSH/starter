@@ -15,8 +15,8 @@ function hosted(app: App, selector: string): Hosted {
   return { name: found.name, items: props.items, selected: props.selected };
 }
 
-function start(platform: Os): Promise<App> {
-  return open("./ui_glass_controls_app.tsx", { platform, width: 900, height: 1400, clock: {} });
+function start(platform: Os, colorScheme: "light" | "dark" = "dark"): Promise<App> {
+  return open("./ui_glass_controls_app.tsx", { platform, width: 900, height: 1400, clock: {}, colorScheme });
 }
 
 test("the_segmented_control_is_native_on_ios_and_reports_the_option_value", async () => {
@@ -68,49 +68,40 @@ test("the_tab_bar_is_a_glass_capsule_a_step_larger_than_the_segmented_control", 
   expect(ios.accessibility("id:tabs")!.role).toBe("tablist");
 });
 
-test("the_select_is_a_native_popup_on_macos_headed_by_its_placeholder_until_a_choice", async () => {
-  const app = await start("macos");
-  expect(app.texts()).not.toContain("Choose");
-  const popup = hosted(app, "id:plan");
-  expect(popup.name).toBe("starter.kit-popup");
-  expect(popup.items).toEqual(["Choose", "Free", "Pro"]);
-  expect(popup.selected).toBe(0);
-  await app.nativeEvent("id:plan", "change", { index: 0 });
-  expect(app.shows("text:plan none")).toBe(true);
-  await app.nativeEvent("id:plan", "change", { index: 2 });
-  await app.waitFor("text:plan pro");
-  expect(hosted(app, "id:plan").items).toEqual(["Free", "Pro"]);
-  expect(hosted(app, "id:plan").selected).toBe(1);
-  expect(app.accessibility("role:combobox[Plan]")).not.toBeNull();
+test("the_select_looks_like_a_text_field_and_picks_on_every_platform", async () => {
+  for (const os of ["macos", "ios", "windows", "android"] as const) {
+    for (const scheme of ["dark", "light"] as const) {
+      const app = await start(os, scheme);
+      const field = app.viewStyle("id:name")!;
+      const select = app.viewStyle("role:combobox[Plan]")!;
+      expect(app.layout("id:plan")!.height).toBe(app.layout("id:name")!.height);
+      expect(select.cornerRadii).toEqual(field.cornerRadii);
+      expect(select.backgroundColor).toBe(field.backgroundColor);
+      expect(app.texts()).toContain("Choose");
+      await app.press("id:plan");
+      await app.waitFor("text:Pro");
+      await app.press("text:Pro");
+      await app.waitFor("text:plan pro");
+    }
+  }
 });
 
-test("the_select_is_native_on_ios_too", async () => {
-  const app = await start("ios");
-  expect(hosted(app, "id:plan").name).toBe("starter.kit-popup");
+test("light_mode_draws_solid_controls_with_small_corners_and_tabs_like_the_segmented_control", async () => {
+  const mac = await start("macos", "light");
+  expect(mac.accessibility("id:seg")!.role).toBe("tablist");
+  expect(mac.layout("id:seg")!.height).toBe(32);
+  expect(mac.viewStyle("id:seg")!.cornerRadii).toEqual([10, 10, 10, 10]);
+  expect(mac.viewStyle("id:tabs")!.cornerRadii).toEqual([10, 10, 10, 10]);
+  expect(mac.viewStyle("id:tabs")!.backgroundColor).toBe(mac.viewStyle("id:seg")!.backgroundColor);
+  expect(mac.viewStyle("role:combobox[Drawn plan]")!.cornerRadii).toEqual([8, 8, 8, 8]);
+  await mac.press("role:tab[Three]");
+  await mac.waitFor("text:tab 2");
 });
 
-test("native_false_and_other_platforms_draw_the_glass_select", async () => {
-  const mac = await start("macos");
-  expect(mac.layout("id:plan-drawn")!.height).toBe(34);
-  expect(mac.viewStyle("role:combobox[Drawn plan]")!.cornerRadii).toEqual([12, 12, 12, 12]);
-  await mac.press("id:plan-drawn");
-  await mac.waitFor("text:Pro");
-  await mac.press("text:Pro");
-  await mac.waitFor("text:drawn plan pro");
-  const windows = await start("windows");
-  expect(windows.texts()).toContain("Choose");
-  await windows.press("id:plan");
-  await windows.waitFor("text:Free");
-  await windows.press("text:Free");
-  await windows.waitFor("text:plan free");
-  const android = await start("android");
-  expect(android.layout("id:plan")!.height).toBe(44);
-});
-
-test("text_fields_are_roomy_rounded_glass_and_bigger_on_touch", async () => {
+test("text_fields_are_roomy_rounded_frames_and_bigger_on_touch", async () => {
   const mac = await start("macos");
   expect(mac.layout("id:name")!.height).toBe(36);
-  expect(mac.viewStyle("id:name")!.cornerRadii).toEqual([12, 12, 12, 12]);
+  expect(mac.viewStyle("id:name")!.cornerRadii).toEqual([8, 8, 8, 8]);
   expect(mac.layout("id:notes")!.height).toBeGreaterThanOrEqual(96);
   await mac.type("id:find", "glass");
   await mac.waitFor("text:query glass");

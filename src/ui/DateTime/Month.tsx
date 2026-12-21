@@ -51,7 +51,7 @@ interface DayProps {
 }
 
 function DayButton(props: DayProps): JSX.Element {
-  const ink = () => (props.selected ? token("primary-foreground") : props.today ? token("primary") : token("foreground"));
+  const ink = () => (props.selected ? token("primary-foreground") : token("foreground"));
   return (
     <If when={props.iso !== null} else={<View style={{ width: dayCell(), height: dayCell() }} />}>
       {() => (
@@ -63,7 +63,7 @@ function DayButton(props: DayProps): JSX.Element {
           accessibilityState={{ selected: props.selected }}
           onPress={() => props.onPick(props.iso ?? "")}
           class="items-center justify-center"
-          style={{ width: dayCell(), height: dayCell(), borderRadius: dayCell() / 2, backgroundColor: props.selected ? token("primary") : "transparent" }}
+          style={{ width: dayCell(), height: dayCell(), borderRadius: dayCell() / 2, borderWidth: props.today && !props.selected ? 1 : 0, borderColor: token("primary"), backgroundColor: props.selected ? token("primary") : "transparent" }}
           hoverStyle={props.selected ? undefined : { backgroundColor: withAlpha(token("foreground"), 0.08) }}
           focusVisibleStyle={focusRing()}
         >

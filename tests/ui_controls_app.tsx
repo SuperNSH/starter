@@ -2,7 +2,8 @@ import { mount, signal, Text, View } from "nsh";
 import type { JSX } from "nsh";
 import { AccordionOf, CollapsibleSection } from "../src/ui/Collapse";
 import { CarouselOf } from "../src/ui/Carousel";
-import { checkBox, CheckboxRow, CheckboxTriState, RadioGroupControl, SliderControl, sliderThumb, SwitchRow, switchThumb, switchTrack } from "../src/ui/Controls";
+import { checkBox, CheckboxRow, CheckboxTriState, RadioGroupControl, SwitchRow, switchThumb, switchTrack } from "../src/ui/Controls";
+import { SliderControl, sliderThumb } from "../src/ui/Slider";
 import { TextField } from "../src/ui/Field";
 import { Badge } from "../src/ui/Layout";
 import { LinkOut } from "../src/ui/Link";
@@ -41,7 +42,7 @@ function App(): JSX.Element {
       <View testID="switch-thumb" style={switchThumb(wifi())} />
       <View testID="primary-swatch" class="bg-primary w-2 h-2" />
       <CheckboxRow label="Accept terms" checked={terms} testID="check-terms" />
-      <CheckboxRow label="Terms drawn" checked={terms} native={false} testID="check-drawn" />
+      <CheckboxRow label="Terms drawn" checked={terms} testID="check-drawn" />
       <View testID="check-box" style={checkBox(terms())} />
       <CheckboxTriState label="Select all" selected={picked} total={3} testID="check-all" />
       <View testID="pick-three" role="button" onPress={() => picked.set(3)}>

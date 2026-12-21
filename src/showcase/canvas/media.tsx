@@ -20,7 +20,7 @@ function Images(): JSX.Element {
           src={photo}
           placeholder={placeholder}
           fadeDuration={250}
-                    class="w-full overflow-hidden rounded-lg border border-border bg-muted"
+          class="w-full overflow-hidden rounded-lg border border-border bg-muted"
           style={{ height: 110 }}
         />
         <Caption testID="image-placeholder-note" text={() => t("canvas.media.placeholder_note")} />
@@ -29,7 +29,7 @@ function Images(): JSX.Element {
         <View class="flex-1 gap-2">
           <Image
             src={photoTiny}
-                        blurRadius={4}
+            blurRadius={4}
             class="w-full overflow-hidden rounded-lg border border-border bg-muted"
             style={{ height: 76 }}
           />
@@ -38,7 +38,7 @@ function Images(): JSX.Element {
         <View class="flex-1 gap-2">
           <Image
             src={photo}
-                        class="w-full overflow-hidden rounded-lg border border-border bg-muted"
+            class="w-full overflow-hidden rounded-lg border border-border bg-muted"
             style={{ height: 76 }}
           />
           <Caption testID="blur-up-full" text={() => t("canvas.media.sharp")} />
@@ -55,8 +55,7 @@ function Player(): JSX.Element {
   const error = signal<string | null>(null);
   const loaded = (): boolean => duration() > 0 && error() === null;
   const readout = (): string => {
-    const failure = error();
-    return failure ?? clock(time()) + " / " + clock(duration());
+    return error() !== null ? t("canvas.media.unavailable") : clock(time()) + " / " + clock(duration());
   };
   return (
     <View class="gap-3">
@@ -82,7 +81,7 @@ function Player(): JSX.Element {
             duration.set(e.duration);
           });
         }}
-        onError={(e) => error.set(e.message)}
+        onError={() => error.set("failed")}
       />
       <View class="flex-row items-center gap-2">
         <ToolButton

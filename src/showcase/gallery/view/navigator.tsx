@@ -1,4 +1,4 @@
-import { reduceMotion, Scroll, signal, View } from "nsh";
+import { platform, reduceMotion, Scroll, signal, View } from "nsh";
 import type { JSX, ViewRef } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
@@ -26,10 +26,22 @@ export function Navigated(props: { entries: Entry[] }): JSX.Element {
   const nodes: (ViewRef | null)[] = props.entries.map(() => null);
   const shown = (item: Entry) => matches(query(), item.title, `${sectionTitle(item.title)} ${item.words}`);
   const noneMatch = () => !props.entries.some(shown);
+  const chips = () =>
+    props.entries.map((item, at) => (
+      <If when={shown(item)}>
+        <Button
+          variant="outline"
+          size="small"
+          onPress={() => nodes[at]?.reveal({ vertical: "start", animated: !reduceMotion() })}
+        >
+          {sectionTitle(item.title)}
+        </Button>
+      </If>
+    ));
   return (
     <View class="flex-col gap-6">
       <View class="flex-col gap-2">
-        <Field label="Search sections">
+        <Field label={t("gallery.nav.search.label")}>
           <TextField
             value={query()}
             onChange={(text: string) => query.set(text)}
@@ -37,21 +49,15 @@ export function Navigated(props: { entries: Entry[] }): JSX.Element {
             testID="gallery-search"
           />
         </Field>
-        <Scroll horizontal testID="gallery-chips">
-          <View class="flex-row gap-2 py-1">
-            {props.entries.map((item, at) => (
-              <If when={shown(item)}>
-                <Button
-                  variant="outline"
-                  size="small"
-                  onPress={() => nodes[at]?.reveal({ vertical: "start", animated: !reduceMotion() })}
-                >
-                  {sectionTitle(item.title)}
-                </Button>
-              </If>
-            ))}
+        {platform.desktop ? (
+          <View class="flex-row flex-wrap gap-2 py-1" testID="gallery-chips">
+            {chips()}
           </View>
-        </Scroll>
+        ) : (
+          <Scroll horizontal scrollbar={false} testID="gallery-chips">
+            <View class="flex-row gap-2 py-1">{chips()}</View>
+          </Scroll>
+        )}
         <If when={noneMatch()}>
           <View class="items-center gap-2 py-6">
             <SectionTitle>{t("gallery.nav.search.none")}</SectionTitle>

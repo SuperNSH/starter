@@ -2,9 +2,9 @@ import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
 const PAGES: Array<{ id: string; marker: string }> = [
-  { id: "page-gallery", marker: "text:Native controls" },
+  { id: "page-gallery", marker: "text:Buttons and controls" },
   { id: "page-native_vs_app", marker: "id:native-scroll" },
-  { id: "page-forms", marker: "text:Sign up" },
+  { id: "page-forms", marker: "id:signup-email" },
   { id: "page-data", marker: "text:Shipping a Rust shell" },
   { id: "page-data_item", marker: "text:Add a comment" },
   { id: "page-data_devtools", marker: "text:Query cache" },

@@ -1,7 +1,9 @@
 import { signal, Text, View } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, ChoiceButton } from "../../ui/Button";
+import { Button, ChoiceButton, IconSvgButton } from "../../ui/Button";
+import { CHEVRON_LEFT, CHEVRON_RIGHT } from "../../ui/Icons";
+import { Card } from "../../ui/Layout";
 import { addWidget, defaultBoard, missing, moveBy, removeWidget, resizeWidget, sizeOf, slugOf, titleKey, titleOf, WIDGET_SIZES, type WidgetKind, type WidgetSize } from "./catalog";
 import { ClockWidget } from "./clock";
 import { BatteryWidget, CalendarWidget, MetricWidget, WeatherWidget } from "./widgets";
@@ -32,8 +34,8 @@ function EditBar(props: EditBarProps): JSX.Element {
   const title = titleOf(props.kind);
   return (
     <View class="flex-row flex-wrap items-center gap-1">
-      <Chip label="←" name={`Move ${title} earlier`} onPress={() => props.sys.editBoard((b) => moveBy(b, props.kind, -1))} />
-      <Chip label="→" name={`Move ${title} later`} onPress={() => props.sys.editBoard((b) => moveBy(b, props.kind, 1))} />
+      <IconSvgButton svg={CHEVRON_LEFT} name={`Move ${title} earlier`} onPress={() => props.sys.editBoard((b) => moveBy(b, props.kind, -1))} />
+      <IconSvgButton svg={CHEVRON_RIGHT} name={`Move ${title} later`} onPress={() => props.sys.editBoard((b) => moveBy(b, props.kind, 1))} />
       <View class="w-1" />
       {WIDGET_SIZES.map((size) => (
         <Chip
@@ -85,15 +87,11 @@ interface WidgetProps {
 function WidgetCard(props: WidgetProps): JSX.Element {
   const size = (): WidgetSize => sizeOf(props.sys.board(), props.kind);
   return (
-    <View
-      testID={`system-widget-${slugOf(props.kind)}`}
-      style={{ width: widthOf(size()), minHeight: heightOf(size()) }}
-      class="flex-col gap-2 p-3 rounded-lg border border-border bg-card"
-    >
+    <Card testID={`system-widget-${slugOf(props.kind)}`} style={{ width: widthOf(size()), minHeight: heightOf(size()) }}>
       <Text class="text-xs font-medium text-muted-foreground">{t(titleKey(props.kind))}</Text>
       <Body sys={props.sys} kind={props.kind} size={size} />
       {props.editing() ? <EditBar sys={props.sys} kind={props.kind} size={size} /> : null}
-    </View>
+    </Card>
   );
 }
 
@@ -103,7 +101,7 @@ export function WidgetBoard(props: { sys: SystemModel }): JSX.Element {
   return (
     <View class="flex-col gap-3">
       <View class="flex-row items-center gap-2">
-        <ChoiceButton name="Edit widgets" selected={editing()} onPress={() => editing.set(!editing())}>
+        <ChoiceButton name={editing() ? t("system.board.done") : t("system.board.edit")} selected={editing()} onPress={() => editing.set(!editing())}>
           {editing() ? t("system.board.done") : t("system.board.edit")}
         </ChoiceButton>
         <Button variant="ghost" size="small" onPress={() => props.sys.editBoard(() => defaultBoard())}>

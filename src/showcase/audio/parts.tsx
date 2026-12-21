@@ -5,6 +5,7 @@ import type { TranslationKey } from "nsh/i18n";
 import { t } from "nsh/i18n";
 import { text } from "../../store/locale";
 import { Button } from "../../ui/Button";
+import { Card } from "../../ui/Layout";
 import { TabBar } from "../../ui/Tabs";
 import { Label, Muted, SectionTitle } from "../../ui/Text";
 
@@ -21,7 +22,7 @@ export function Panel(props: PanelProps): JSX.Element {
     <View class="flex-col gap-2">
       <SectionTitle>{title()}</SectionTitle>
       <Muted>{subtitle()}</Muted>
-      <View class="flex-col gap-3 p-3.5 rounded-lg border border-border bg-card">{props.children}</View>
+      <Card>{props.children}</Card>
     </View>
   );
 }
@@ -74,7 +75,7 @@ export function ValueSlider(props: ValueSliderProps): JSX.Element {
       onChange={(event) => props.onChange(typeof event.value === "number" ? event.value : event.value[0])}
       class="flex-1 min-w-[100px] rounded-full"
       trackClass="h-6 justify-center"
-      indicatorClass="h-1 rounded-full bg-muted"
+      indicatorClass="h-1 rounded-full bg-foreground/15"
       rangeClass="rounded-full bg-primary"
       thumbClass="size-4 rounded-full bg-background border-2 border-primary shadow-sm"
     />

@@ -10,6 +10,7 @@ function App(): JSX.Element {
   const due = signal<string | null>(null);
   const day = signal<string | null>("2026-12-19");
   const start = signal("--:--");
+  const evening = signal("09:30");
   return (
     <View class="flex-1 flex-col gap-3 p-4">
       <View testID="primary-swatch" class="bg-primary w-2 h-2" />
@@ -23,8 +24,12 @@ function App(): JSX.Element {
       <Text>{`due ${due() ?? "none"}`}</Text>
       <CalendarOf value={day} testID="cal" />
       <Text>{`day ${day() ?? "none"}`}</Text>
-      <TimeFieldOf name="Start" value={start} testID="start" />
+      <TimeFieldOf name="Start" value={start} hourCycle="h23" testID="start" />
       <Text>{`start ${start()}`}</Text>
+      <TimeFieldOf name="Evening" value={evening} hourCycle="h12" native={false} testID="evening" />
+      <TimeFieldOf name="Evening" value={evening} native={false} testID="evening-user" />
+      <TimeFieldOf name="Evening" value={evening} hourCycle="h12" testID="evening-native" />
+      <Text>{`evening ${evening()}`}</Text>
     </View>
   );
 }

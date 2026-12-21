@@ -1,12 +1,12 @@
-import { Canvas, Image, Text, View, signal, token } from "nsh";
+import { Image, Text, View, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { t } from "nsh/i18n";
 import { appLocale, text } from "../../store/locale";
-import { Button } from "../../ui/Button";
+import { Button, focusRing } from "../../ui/Button";
+import { SOLID_RADIUS } from "../../ui/GlassButton";
 import { svgUri } from "../../ui/Icons";
-import { paintCover } from "./covers";
-import { CLOSE, DOWN, EmptyLine, GRIP, GlyphButton, Panel, Status, UP } from "./parts";
+import { CLOSE, Cover, DOWN, EmptyLine, GRIP, GlyphButton, Panel, Status, UP } from "./parts";
 import { albumOf, artistOf, formatTime, titleOf, totalMinutes, trackOf } from "./model";
 import type { Entry, MusicState } from "./state";
 
@@ -65,10 +65,12 @@ function PlaylistRow(props: { music: MusicState; entry: Entry; index: () => numb
       <BaseButton
         accessibilityLabel={named("Play")}
         onPress={() => props.music.playPlaylist(props.index())}
-        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4, borderRadius: 6 }}
+        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4, borderRadius: SOLID_RADIUS }}
         hoverStyle={{ backgroundColor: token("accent") }}
+        activeStyle={{ opacity: 0.8 }}
+        focusVisibleStyle={focusRing()}
       >
-        <Canvas style={{ width: 36, height: 36, borderRadius: 4 }} draw={(cx, size) => paintCover(cx, size.width, albumOf(track.id))} />
+        <Cover album={albumOf(track.id)} size={() => 36} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text class="text-sm" style={{ numberOfLines: 1, color: isCurrent() ? token("primary") : token("foreground") }}>
             {titleOf(track.id)}
@@ -78,12 +80,13 @@ function PlaylistRow(props: { music: MusicState; entry: Entry; index: () => numb
           </Text>
         </View>
       </BaseButton>
-      <View style={{ opacity: props.index() === 0 ? 0.35 : 1 }}>
-        <GlyphButton glyph={() => UP} name={() => named("Move up")} onPress={() => props.music.moveEntry(props.entry.id, -1)} />
-      </View>
-      <View style={{ opacity: props.index() + 1 === props.count() ? 0.35 : 1 }}>
-        <GlyphButton glyph={() => DOWN} name={() => named("Move down")} onPress={() => props.music.moveEntry(props.entry.id, 1)} />
-      </View>
+      <GlyphButton glyph={() => UP} name={() => named("Move up")} disabled={() => props.index() === 0} onPress={() => props.music.moveEntry(props.entry.id, -1)} />
+      <GlyphButton
+        glyph={() => DOWN}
+        name={() => named("Move down")}
+        disabled={() => props.index() + 1 === props.count()}
+        onPress={() => props.music.moveEntry(props.entry.id, 1)}
+      />
       <GlyphButton glyph={() => CLOSE} name={() => named("Remove")} onPress={() => props.music.removeFromPlaylist(props.entry.id)} />
     </View>
   );

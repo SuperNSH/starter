@@ -3,6 +3,7 @@ import { Window } from "nsh/desktop";
 import { Startup } from "./src/app/startup";
 import { Shell } from "./src/shell/Shell";
 import { GLASS, interfaceStyle, offersGlass } from "./src/store/appearance";
+import "./src/ui/Fonts";
 import { windowAttributes } from "./src/ui/Glass";
 
 function App() {

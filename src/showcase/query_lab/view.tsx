@@ -2,7 +2,7 @@ import { Text } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Body, PageIntro } from "../../ui/Text";
-import { PageScroll } from "../../ui/Layout";
+import { PageScroll, PageBody } from "../../ui/Layout";
 import { View } from "nsh";
 import { StaleCard, PollingCard } from "./caching";
 import { CancelCard } from "./cancel";
@@ -15,8 +15,8 @@ import { InspectorCard } from "./inspector";
 export function QueryLabPage(): JSX.Element {
   return (
     <PageScroll testID="query-lab-scroll" top={0}>
-      <View class="gap-4 p-4">
-        <PageIntro heading={<Text>{t("query_lab.title")}</Text>} summary={<Body>{t("query_lab.intro")}</Body>} />
+      <PageBody>
+        <PageIntro summary={<Body>{t("query_lab.intro")}</Body>} />
         <StaleCard />
         <RetryCard />
         <PollingCard />
@@ -28,7 +28,7 @@ export function QueryLabPage(): JSX.Element {
         <CancelCard />
         <HttpCard />
         <InspectorCard />
-      </View>
+      </PageBody>
     </PageScroll>
   );
 }

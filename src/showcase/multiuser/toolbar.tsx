@@ -1,4 +1,5 @@
-import { Button, ChoiceButton, IconButton } from "../../ui/Button";
+import { Button, ChoiceButton, IconSvgButton } from "../../ui/Button";
+import { MINUS, PLUS } from "../../ui/Icons";
 import { Card } from "../../ui/Layout";
 import { TextField } from "../../ui/Field";
 import { Label, Muted } from "../../ui/Text";
@@ -55,8 +56,8 @@ export function ToolBar(props: { state: Multiuser }): JSX.Element {
       >
         {`${t("multiuser.undo")} (${depth()})`}
       </Button>
-      <IconButton glyph="−" name="Zoom out" onPress={() => zoomBy(0.8)} />
-      <IconButton glyph="+" name="Zoom in" onPress={() => zoomBy(1.25)} />
+      <IconSvgButton svg={MINUS} name="Zoom out" onPress={() => zoomBy(0.8)} />
+      <IconSvgButton svg={PLUS} name="Zoom in" onPress={() => zoomBy(1.25)} />
       <Button
         variant="ghost"
         size="small"

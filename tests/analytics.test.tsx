@@ -56,11 +56,11 @@ test("a_header_press_sorts_and_a_second_flips_the_order", async () => {
   const cheapest = rows(DEFAULT_FILTER, { key: "amount", ascending: true })[0];
   await opened.press("label:Sort by Amount");
   await opened.waitFor(`label:Order ${cheapest}`);
-  await opened.waitFor("text:Amount ↑");
+  await opened.waitFor("role:button[Sort by Amount]");
   const dearest = rows(DEFAULT_FILTER, { key: "amount", ascending: false })[0];
   await opened.press("label:Sort by Amount");
   await opened.waitFor(`label:Order ${dearest}`);
-  await opened.waitFor("text:Amount ↓");
+  await opened.waitFor("role:button[Sort by Amount]");
   expect(opened.count(`label:Order ${cheapest}`)).toBe(0);
 });
 

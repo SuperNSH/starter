@@ -13,7 +13,7 @@ export function ImageEditorPage() {
     <View class="flex-1 bg-background">
       <PageScroll top={0}>
         <PageBody>
-          <PageIntro heading={t("image_editor.title")} summary={t("image_editor.summary")} />
+          <PageIntro summary={t("image_editor.summary")} />
           <View class="flex-row flex-wrap items-start gap-4">
             <View class="gap-3" style={{ flexGrow: 1, flexShrink: 1, flexBasis: 520, minWidth: 0 }}>
               <Toolbar ed={ed} />

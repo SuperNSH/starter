@@ -64,6 +64,14 @@ pub(super) struct Props {
     pub(super) tint: Option<[f64; 3]>,
     pub(super) color: Option<[f64; 3]>,
     pub(super) has_date: bool,
+    pub(super) hour_cycle: String,
+}
+
+/// The locale identifier `current` with its hour cycle set to `cycle`
+/// (`"h12"` or `"h23"`), as ICU's `hours` keyword.
+pub(super) fn with_hour_cycle(current: &str, cycle: &str) -> String {
+    let base = current.split('@').next().unwrap_or_default();
+    format!("{base}@hours={cycle}")
 }
 
 pub(super) fn rgb(value: Option<&JsonValue>) -> Option<[f64; 3]> {
@@ -113,6 +121,7 @@ impl Props {
             "placeholder" => self.placeholder = text(),
             "style" => self.style = text(),
             "symbol" => self.symbol = text(),
+            "hourCycle" => self.hour_cycle = text(),
             "items" => self.items = strings(value),
             "bodies" => self.bodies = strings(value),
             "value" => {
@@ -153,6 +162,11 @@ mod tests {
         assert_eq!(props.title, "Hi");
         assert_eq!(props.value, 0.0);
         assert!(!props.has_date);
+        assert_eq!(with_hour_cycle("en_GB", "h12"), "en_GB@hours=h12");
+        assert_eq!(
+            with_hour_cycle("zh_CN@calendar=chinese", "h23"),
+            "zh_CN@hours=h23"
+        );
         assert!(props.take("value", Some(&json!(12.5))));
         assert!(props.has_date);
         assert!(props.take("items", Some(&json!(["a", 1, "b"]))));

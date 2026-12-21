@@ -5,6 +5,7 @@ import { AppError, appError } from "../../services/error";
 import { formatTime, nowMs } from "../../services/time";
 import * as errors from "../../store/errors";
 import { Button } from "../../ui/Button";
+import { MessageBanner } from "../../ui/Form";
 import { SwitchRow } from "../../ui/Controls";
 import { Body, Code, Muted } from "../../ui/Text";
 import type { Log } from "./record";
@@ -37,7 +38,7 @@ export function Structured(props: { log: Log }): JSX.Element {
   const causes = causeLine(chain);
   return (
     <View class="gap-3">
-      <View testID="errors-chain" class="gap-2 rounded-md p-3" style={{ backgroundColor: token("muted") }}>
+      <View testID="errors-chain" class="gap-2 rounded-lg p-3" style={{ backgroundColor: token("muted") }}>
         {chain.map((error, depth) => (
           <Link depth={depth} error={error} />
         ))}
@@ -112,11 +113,7 @@ function syncText(status: Sync): string {
 export function OfflineBanner(props: { offline: () => boolean }): JSX.Element {
   return (
     <If when={props.offline()}>
-      {() => (
-        <View testID="errors-offline-banner" role="alert" class="flex-row items-center gap-2 rounded-md border px-3 py-2" style={{ borderColor: token("warning"), backgroundColor: token("muted") }}>
-          <Body class="text-sm">{t("errors.offline.banner")}</Body>
-        </View>
-      )}
+      {() => <MessageBanner testID="errors-offline-banner" role="alert" message={t("errors.offline.banner")} tone={token("warning")} />}
     </If>
   );
 }

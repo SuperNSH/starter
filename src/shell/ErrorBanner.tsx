@@ -7,6 +7,7 @@ import { Button } from "../ui/Button";
 import { tabBarRoom } from "../ui/Layout";
 import { desktop } from "./host";
 import { HEIGHT as STATUS_HEIGHT } from "./StatusBar";
+import { toastGround } from "../ui/Glass";
 
 const GAP = 12;
 const DOT = " · ";
@@ -34,8 +35,8 @@ export function ErrorBanner(): JSX.Element {
           <View class="px-4">
             <View
               role="alert"
-              class="w-full flex-row items-start gap-3 rounded-lg"
-              style={{ padding: 16, borderWidth: 1, borderColor: token("destructive"), backgroundColor: token("card") }}
+              class="w-full flex-row items-start gap-3 rounded-xl px-4 py-3 shadow-lg"
+              style={{ ...toastGround(), borderWidth: 1, borderColor: token("destructive") }}
             >
               <View class="flex-1 gap-1">
                 <Text class="text-sm" style={{ color: token("foreground") }}>

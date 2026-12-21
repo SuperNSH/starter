@@ -7,7 +7,7 @@ import { PAGE as ITEMS_PAGE, DETAIL as ITEMS_DETAIL } from "../pages/items/mod";
 import { PAGE as SIGN_IN_PAGE } from "../pages/sign_in/mod";
 import { PAGE as SETTINGS_PAGE, ThemesScreen, ThemeScreen } from "../pages/settings/mod";
 import { PAGE as DIAGNOSTICS_PAGE } from "../pages/diagnostics/mod";
-import { PAGE as GALLERY_PAGE } from "../showcase/gallery/mod";
+import { PAGE as GALLERY_PAGE, GROUP as GALLERY_GROUP } from "../showcase/gallery/mod";
 import { PAGE as NATIVE_VS_APP_PAGE } from "../showcase/native_vs_app/mod";
 import { PAGE as FORMS_PAGE } from "../showcase/forms/mod";
 import { PAGE as DATA_PAGE, ITEM as DATA_ITEM, DEVTOOLS as DATA_DEVTOOLS } from "../showcase/data/mod";
@@ -31,8 +31,6 @@ import { PAGE as QUERY_LAB_PAGE } from "../showcase/query_lab/mod";
 import { PAGE as SYSTEM_PAGE } from "../showcase/system/mod";
 import { PAGE as FLOATING_PAGE } from "../showcase/floating/mod";
 
-export type Frame = "scrolls" | "fixed" | "ownStack";
-
 export interface HeaderAction {
   testId: string;
   labelKey: TranslationKey;
@@ -50,8 +48,8 @@ export interface Page {
   summaryKey: TranslationKey;
   icon: string;
   symbol: string;
-  frame: Frame;
   action?: HeaderAction | null;
+  idTitle?: (id: number) => string;
   content: Content;
 }
 
@@ -68,7 +66,6 @@ const THEMES_PAGE: Page = {
   summaryKey: "settings_themes.summary",
   icon: SETTINGS_PAGE.icon,
   symbol: "paintpalette",
-  frame: "scrolls",
   content: { kind: "plain", component: ThemesScreen },
 };
 
@@ -78,7 +75,6 @@ const THEME_PAGE: Page = {
   summaryKey: "settings_theme.summary",
   icon: SETTINGS_PAGE.icon,
   symbol: "paintbrush",
-  frame: "scrolls",
   content: { kind: "plain", component: ThemeScreen },
 };
 
@@ -119,6 +115,7 @@ const PAGES: Readonly<Record<string, Page>> = {
 const ID_PAGES: Readonly<Record<string, Page>> = {
   items: ITEMS_DETAIL,
   "data/item": DATA_ITEM,
+  gallery: GALLERY_GROUP,
 };
 
 export function page(route: Route): Page {
@@ -139,7 +136,9 @@ export function pageSummary(page: Page): string {
 
 export function title(route: Route): string {
   const id = routeId(route);
-  return id === null ? pageTitle(page(route)) : `${pageTitle(page(route))} ${id}`;
+  const found = page(route);
+  if (id === null) return pageTitle(found);
+  return found.idTitle ? found.idTitle(id) : `${pageTitle(found)} ${id}`;
 }
 
 export interface SidebarSection {

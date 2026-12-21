@@ -1,9 +1,10 @@
 import { signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, ChoiceButton } from "../../../ui/Button";
+import { ButtonGroup } from "../../../ui/ButtonGroup";
 import { DropdownMenu, MenuEntry } from "../../../ui/Popups";
 import { Section } from "../../../ui/Layout";
+import { SplitButton } from "../../../ui/SplitButton";
 import { Label, Muted } from "../../../ui/Text";
 
 type Did =
@@ -28,49 +29,31 @@ const ALIGNED = [
 const ALIGNS = ["gallery.button_groups.left", "gallery.button_groups.center", "gallery.button_groups.right"] as const;
 const MARKS = ["gallery.button_groups.bold", "gallery.button_groups.italic", "gallery.button_groups.underline"] as const;
 
-function Hairline(props: { vertical: boolean }): JSX.Element {
-  return <View class={props.vertical ? "h-px w-full bg-border" : "w-px self-stretch bg-border"} />;
-}
-
-function Joined(props: { vertical: boolean; items: JSX.Element[] }): JSX.Element {
-  return (
-    <View
-      class={`${props.vertical ? "flex-col" : "flex-row"} self-start overflow-hidden rounded-(--radius) border border-border bg-card`}
-    >
-      {props.items.flatMap((item, at) => (at > 0 ? [<Hairline vertical={props.vertical} />, item] : [item]))}
-    </View>
-  );
-}
-
 export function ButtonGroupsSection(): JSX.Element {
   const last = signal<Did>("gallery.button_groups.did_nothing");
   const did = (what: Did) => () => last.set(what);
   const align = signal(0);
   const marks = signal([true, false, false]);
   const toggleMark = (at: number) => () => marks.update((list) => list.map((on, index) => (index === at ? !on : on)));
-  const segment = (label: string, selected: boolean, onPress: () => void) => (
-    <ChoiceButton name={label} selected={selected} onPress={onPress}>
-      {label}
-    </ChoiceButton>
-  );
+  const action = (label: string, onPress: () => void) => ({ label, onPress });
   return (
     <Section title={t("gallery.button_groups.title")}>
       <View class="flex-col gap-4">
+        <View class="gap-1.5">
         <Label>{t("gallery.button_groups.split")}</Label>
         <View class="flex-row flex-wrap gap-3">
-          <View class="flex-row self-start overflow-hidden rounded-(--radius)">
-            <Button variant="primary" onPress={did("gallery.button_groups.did_save")}>
-              {t("gallery.button_groups.save")}
-            </Button>
-            <DropdownMenu triggerLabel="More save options">
-              <MenuEntry onSelect={did("gallery.button_groups.did_save_as_file")}>
-                {t("gallery.button_groups.save_as_file")}
-              </MenuEntry>
-              <MenuEntry onSelect={did("gallery.button_groups.did_save_as_template")}>
-                {t("gallery.button_groups.save_as_template")}
-              </MenuEntry>
-            </DropdownMenu>
-          </View>
+          <SplitButton
+            label={t("gallery.button_groups.save")}
+            menuLabel={t("gallery.button_groups.save_options")}
+            onPress={did("gallery.button_groups.did_save")}
+          >
+            <MenuEntry onSelect={did("gallery.button_groups.did_save_as_file")}>
+              {t("gallery.button_groups.save_as_file")}
+            </MenuEntry>
+            <MenuEntry onSelect={did("gallery.button_groups.did_save_as_template")}>
+              {t("gallery.button_groups.save_as_template")}
+            </MenuEntry>
+          </SplitButton>
           <DropdownMenu triggerLabel={t("gallery.button_groups.export")}>
             <MenuEntry onSelect={did("gallery.button_groups.did_export_csv")}>
               {t("gallery.button_groups.export_csv")}
@@ -80,38 +63,40 @@ export function ButtonGroupsSection(): JSX.Element {
             </MenuEntry>
           </DropdownMenu>
         </View>
+        </View>
         <Muted>{t("gallery.button_groups.last", { action: t(last()) })}</Muted>
+        <View class="gap-1.5">
         <Label>{t("gallery.button_groups.groups")}</Label>
         <View class="flex-row flex-wrap items-start gap-4">
-          <Joined
-            vertical={false}
+          <ButtonGroup
             items={[
-              segment(t("gallery.button_groups.day"), false, did("gallery.button_groups.did_day")),
-              segment(t("gallery.button_groups.week"), false, did("gallery.button_groups.did_week")),
-              segment(t("gallery.button_groups.month"), false, did("gallery.button_groups.did_month")),
+              action(t("gallery.button_groups.day"), did("gallery.button_groups.did_day")),
+              action(t("gallery.button_groups.week"), did("gallery.button_groups.did_week")),
+              action(t("gallery.button_groups.month"), did("gallery.button_groups.did_month")),
             ]}
           />
-          <Joined
+          <ButtonGroup
             vertical
             items={[
-              segment(t("gallery.button_groups.top"), false, did("gallery.button_groups.did_top")),
-              segment(t("gallery.button_groups.middle"), false, did("gallery.button_groups.did_middle")),
-              segment(t("gallery.button_groups.bottom"), false, did("gallery.button_groups.did_bottom")),
+              action(t("gallery.button_groups.top"), did("gallery.button_groups.did_top")),
+              action(t("gallery.button_groups.middle"), did("gallery.button_groups.did_middle")),
+              action(t("gallery.button_groups.bottom"), did("gallery.button_groups.did_bottom")),
             ]}
           />
         </View>
+        </View>
+        <View class="gap-1.5">
         <Label>{t("gallery.button_groups.selection")}</Label>
         <View class="flex-row flex-wrap gap-4">
-          <Joined
-            vertical={false}
-            items={ALIGNS.map((key, at) => segment(t(key), align() === at, () => align.set(at)))}
+          <ButtonGroup
+            items={ALIGNS.map((key, at) => ({ label: t(key), selected: align() === at, onPress: () => align.set(at) }))}
           />
           <View testID="marks-segments">
-            <Joined
-              vertical={false}
-              items={MARKS.map((key, at) => segment(t(key), marks()[at], toggleMark(at)))}
+            <ButtonGroup
+              items={MARKS.map((key, at) => ({ label: t(key), selected: marks()[at], onPress: toggleMark(at) }))}
             />
           </View>
+        </View>
         </View>
         <Muted>
           {t("gallery.button_groups.status", {

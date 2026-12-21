@@ -1,0 +1,9 @@
+{
+  "uuid": "nsh-blur@nsh-starter",
+  "name": "nsh window blur",
+  "description": "Blurs the desktop behind nsh-starter windows.",
+  "shell-version": [
+    "46"
+  ],
+  "version": 1
+}

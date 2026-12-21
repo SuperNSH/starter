@@ -1,5 +1,4 @@
 _version: 1
-multiuser.title: "多人画布"
 multiuser.summary: "共享白板：实时协作者、光标和无冲突编辑。"
 multiuser.op_log: "操作日志"
 multiuser.tool.select: "选择"
@@ -86,3 +85,4 @@ multiuser.outcome.duplicate: "已忽略重复"
 multiuser.outcome.refused: "已拒绝：时钟超出范围"
 multiuser.log.empty: "还没有操作。画点什么，或等待协作者。"
 multiuser.page_title: "多人画布"
+multiuser.presence.title: "在线"

@@ -56,7 +56,7 @@ export function Boundary(props: { log: Log }): JSX.Element {
 
 function Widget(props: { fault: () => Fault }): JSX.Element {
   return (
-    <View testID="errors-widget" class="rounded-md border px-3 py-2" style={{ borderColor: token("border") }}>
+    <View testID="errors-widget" class="rounded-lg border px-3 py-2" style={{ borderColor: token("border") }}>
       <Body class="text-sm">{price(props.fault())}</Body>
     </View>
   );
@@ -64,7 +64,7 @@ function Widget(props: { fault: () => Fault }): JSX.Element {
 
 function Fallback(props: { why: string; reset: () => void }): JSX.Element {
   return (
-    <View testID="errors-fallback" class="flex-row flex-wrap items-center gap-3 rounded-md border px-3 py-2" style={{ borderColor: token("destructive") }}>
+    <View testID="errors-fallback" class="flex-row flex-wrap items-center gap-3 rounded-lg border px-3 py-2" style={{ borderColor: token("destructive") }}>
       <View class="min-w-[200px] flex-1 gap-0.5">
         <Body class="text-sm" style={{ color: token("destructive") }}>
           {t("errors.boundary.failed")}

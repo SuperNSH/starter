@@ -9,7 +9,9 @@ import { PageBody, PageScroll } from "../../ui/Layout";
 import { SheetOf } from "../../ui/Sheet";
 import { Body, Muted, PageIntro, SectionTitle } from "../../ui/Text";
 import { ToastHost } from "../../ui/Toast";
-import { AlertsCompare, CalendarCompare, ColorCompare, DateCompare, SliderCompare, StepperCompare, TextCompare } from "./rows_values";
+import { ActionSheetOf } from "../../ui/ActionSheet";
+import { AlertOf } from "../../ui/Alert";
+import { AlertsCompare, CalendarCompare, ColorCompare, DateCompare, SliderCompare, StepperCompare, TextCompare, TimeCompare } from "./rows_values";
 import { ButtonCompare, CheckboxCompare, GlassCompare, PopupCompare, RadioCompare, SegmentedCompare, SwitchCompare, TabsCompare } from "./rows";
 
 function platformNote(): string {
@@ -22,12 +24,14 @@ function platformNote(): string {
 export function NativeVsAppPage(): JSX.Element {
   const openDialog = signal(false);
   const openSheet = signal(false);
+  const openActions = signal(false);
+  const openAlert = signal(false);
   const includeComments = signal(true);
   return (
     <View class="flex-1 bg-background text-foreground">
       <PageScroll top={0} testID="native-scroll">
-        <PageBody class="max-w-[860px]">
-          <PageIntro heading={<Text>{t("native_vs_app.title")}</Text>} summary={<Text>{t("native_vs_app.summary")}</Text>} />
+        <PageBody class="self-center max-w-[860px]">
+          <PageIntro summary={<Text>{t("native_vs_app.summary")}</Text>} />
           <Muted>{platformNote()}</Muted>
           <GlassCompare />
           <ButtonCompare />
@@ -41,9 +45,10 @@ export function NativeVsAppPage(): JSX.Element {
           <SliderCompare />
           <StepperCompare />
           <DateCompare />
+          <TimeCompare />
           <CalendarCompare />
           <ColorCompare />
-          <AlertsCompare openDialog={openDialog} openSheet={openSheet} />
+          <AlertsCompare openAlert={openAlert} openDialog={openDialog} openSheet={openSheet} openActions={openActions} />
         </PageBody>
       </PageScroll>
       <DialogCard
@@ -69,6 +74,31 @@ export function NativeVsAppPage(): JSX.Element {
           <SwitchRow label={t("native_vs_app.sheet.include_comments")} checked={includeComments} />
         </View>
       </SheetOf>
+      <AlertOf
+        native={false}
+        open={openAlert}
+        testID="alert"
+        title={t("native_vs_app.dialog.title")}
+        message={t("native_vs_app.dialog.body")}
+        actions={[
+          { id: "save", label: t("native_vs_app.save") },
+          { id: "discard", label: t("native_vs_app.discard"), destructive: true },
+        ]}
+        onAnswer={() => undefined}
+      />
+      <ActionSheetOf
+        native={false}
+        open={openActions}
+        testID="action-sheet"
+        title={t("native_vs_app.alert.share_title")}
+        message={t("native_vs_app.alert.share_message")}
+        actions={[
+          { id: "mail", label: t("native_vs_app.mail") },
+          { id: "messages", label: t("native_vs_app.messages") },
+          { id: "copy", label: t("native_vs_app.copy_link") },
+        ]}
+        onAnswer={() => undefined}
+      />
       <ToastHost />
     </View>
   );

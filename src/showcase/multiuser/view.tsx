@@ -23,8 +23,8 @@ export function MultiuserPage(): JSX.Element {
   return (
     <View class="flex-1 bg-background text-foreground">
       <PageScroll top={0} testID="mu-scroll">
-        <PageBody class="max-w-[1100px]">
-          <PageIntro heading={<Text>{t("multiuser.title")}</Text>} summary={<Text>{t("multiuser.summary")}</Text>} />
+        <PageBody>
+          <PageIntro summary={<Text>{t("multiuser.summary")}</Text>} />
           <Presence state={state} />
           <View class="flex-col gap-3">
             <ToolBar state={state} />

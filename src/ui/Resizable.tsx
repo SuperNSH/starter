@@ -1,6 +1,6 @@
 import { ResizablePanel, ResizablePanelGroup } from "nsh/base";
 import type { ResizablePanelGroupProps } from "nsh/base";
-import { split, token, View } from "nsh";
+import { split, token } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { classes } from "./Style";
@@ -52,15 +52,3 @@ export interface FixedPanelProps {
   children?: JSX.Element;
 }
 
-export function FixedPanel(props: FixedPanelProps): JSX.Element {
-  return (
-    <ResizablePanel fixed size={props.width} class="flex-col overflow-hidden">
-      <View
-        class="h-full flex-col border border-border bg-card"
-        style={{ borderWidth: 1, borderStyle: "solid", borderColor: token("border") }}
-      >
-        {props.children}
-      </View>
-    </ResizablePanel>
-  );
-}

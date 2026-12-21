@@ -1,7 +1,9 @@
 import { LayoutAnimation, Text, View, createAnimatedValue, signal } from "nsh";
 import type { PanEvent, Signal } from "nsh";
 import { t } from "nsh/i18n";
-import { Button } from "../../ui/Button";
+import type { TranslationKey } from "nsh/i18n";
+import { Button, focusRing } from "../../ui/Button";
+import { hugOnDesktop } from "../../ui/Style";
 import { destructiveForeground } from "../../ui/Tokens";
 import { ApiLine, MotionSection, said } from "./parts";
 import type { Said } from "./parts";
@@ -22,13 +24,14 @@ export function settling(projected: number, cancelled: boolean): Settle {
 export interface Task {
   id: number;
   title: string;
+  key: TranslationKey;
 }
 
 export const TASKS: Task[] = [
-  { id: 1, title: "Alpha" },
-  { id: 2, title: "Beta" },
-  { id: 3, title: "Gamma" },
-  { id: 4, title: "Delta" },
+  { id: 1, title: "Alpha", key: "motion.swipe.task.alpha" },
+  { id: 2, title: "Beta", key: "motion.swipe.task.beta" },
+  { id: 3, title: "Gamma", key: "motion.swipe.task.gamma" },
+  { id: 4, title: "Delta", key: "motion.swipe.task.delta" },
 ];
 
 function note(log: Signal<Said[]>, entry: Said): void {
@@ -38,7 +41,7 @@ function note(log: Signal<Said[]>, entry: Said): void {
 function dismiss(task: Task, rows: Signal<Task[]>, log: Signal<Said[]>): void {
   LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
   rows.set(rows().filter((row) => row.id !== task.id));
-  note(log, said(() => t("motion.swipe.dismissed", { title: task.title })));
+  note(log, said(() => t("motion.swipe.dismissed", { title: t(task.key) })));
 }
 
 function SwipeRow(props: { task: Task; rows: Signal<Task[]>; log: Signal<Said[]> }) {
@@ -53,7 +56,7 @@ function SwipeRow(props: { task: Task; rows: Signal<Task[]>; log: Signal<Said[]>
     const to = settle === "open" ? -OPEN : 0;
     note(
       props.log,
-      said(() => t(to === 0 ? "motion.swipe.recovered" : "motion.swipe.opened", { title: props.task.title })),
+      said(() => t(to === 0 ? "motion.swipe.recovered" : "motion.swipe.opened", { title: t(props.task.key) })),
     );
     void x.spring(to, { velocity: e.velocity.x });
   };
@@ -66,6 +69,8 @@ function SwipeRow(props: { task: Task; rows: Signal<Task[]>; log: Signal<Said[]>
         role="button"
         accessibilityLabel={`Delete ${props.task.title}`}
         activeStyle={{ opacity: 0.7 }}
+        hoverStyle={{ opacity: 0.9 }}
+        focusVisibleStyle={focusRing()}
       >
         <Text class="font-semibold" style={{ fontSize: 13, color: destructiveForeground() }}>
           {t("motion.swipe.delete")}
@@ -80,7 +85,7 @@ function SwipeRow(props: { task: Task; rows: Signal<Task[]>; log: Signal<Said[]>
       >
         <View class="rounded-full bg-primary" style={{ width: 10, height: 10 }} />
         <Text class="font-medium text-card-foreground" style={{ fontSize: 15 }}>
-          {props.task.title}
+          {t(props.task.key)}
         </Text>
       </View>
     </View>
@@ -106,7 +111,7 @@ export function SwipeRows() {
           {(task) => <SwipeRow task={task()} rows={rows} log={log} />}
         </Each>
         <If when={rows().length < TASKS.length}>
-          <Button variant="secondary" name="Restore rows" onPress={restore}>
+          <Button variant="secondary" size="small" name="Restore rows" class={hugOnDesktop()} onPress={restore}>
             {t("motion.swipe.restore")}
           </Button>
         </If>

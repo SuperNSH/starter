@@ -100,12 +100,6 @@ export function deleteCustomTheme(id: string): void {
   persist(next);
 }
 
-export function exportTheme(id: string): string {
-  const theme = customTheme(id);
-  if (theme === null) throw appError("theme.missing", "No such theme");
-  return JSON.stringify({ name: theme.name, mode: theme.mode, tokens: theme.tokens }, null, 2);
-}
-
 export type ImportOutcome =
   | { readonly ok: true; readonly added: readonly CustomTheme[] }
   | { readonly ok: false; readonly error: AppError };

@@ -4,7 +4,7 @@ import { t } from "nsh/i18n";
 import { appLocale, text } from "../../store/locale";
 import { Button } from "../../ui/Button";
 import { Card, PageBody, PageScroll } from "../../ui/Layout";
-import { Muted, PageIntro } from "../../ui/Text";
+import { Muted, PageIntro, SectionTitle } from "../../ui/Text";
 import { readDeliveryState, shortSha, type DeliveryState } from "./queries";
 
 function Fact(props: { label: () => string; value: () => string }): JSX.Element {
@@ -25,7 +25,7 @@ function Facts(props: { state: () => DeliveryState | null }): JSX.Element {
     const g = s.signature;
     const r = s.revocation;
     return (
-      <Card class="gap-2 p-4">
+      <Card>
         <Fact label={text("remote_screen.fact.package")} value={() => t("remote_screen.fact.package_value", { id: p.id, version: p.version, build: p.build })} />
         <Fact label={text("remote_screen.fact.sha")} value={() => shortSha(p.sha256)} />
         <Fact label={text("remote_screen.fact.signed")} value={() => t("remote_screen.fact.signed_value", { key: g.release_key_id })} />
@@ -75,7 +75,7 @@ export function RemoteScreenPage(): JSX.Element {
   return (
     <PageScroll top={0}>
       <PageBody>
-        <PageIntro heading={<Text>{text("remote_screen.title")()}</Text>} summary={<Text>{text("remote_screen.intro")()}</Text>} />
+        <PageIntro summary={<Text>{text("remote_screen.intro")()}</Text>} />
         <View class="flex-col gap-2">
           <View class="flex-row items-center gap-2">
             <Text class="text-sm text-muted-foreground">{text("remote_screen.status.label")()}</Text>
@@ -93,8 +93,8 @@ export function RemoteScreenPage(): JSX.Element {
           </View>
           <Muted>{revokeNote()}</Muted>
         </View>
-        <Card class="gap-2 p-4">
-          <Text class="text-sm font-semibold text-foreground">{text("remote_screen.embed.title")()}</Text>
+        <Card>
+          <SectionTitle>{text("remote_screen.embed.title")()}</SectionTitle>
           <Text class="text-sm text-foreground">{text("remote_screen.embed.body")()}</Text>
           <Text class="text-sm text-foreground">{text("remote_screen.embed.calls")()}</Text>
           <Muted>{text("remote_screen.embed.denied")()}</Muted>

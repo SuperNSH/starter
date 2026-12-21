@@ -1,10 +1,11 @@
 import { expect, open, test, type App, type OpenOptions } from "nsh/test";
+import type { LayoutTreeNode } from "nsh/test";
 
 async function runFor(opened: App, ms: number): Promise<void> {
   for (let left = ms; left > 0; left -= 250) await opened.clock!.runFor(Math.min(250, left));
 }
 
-function app(options: { platform?: "ios" | "macos"; storage?: Record<string, string> | null; modules?: OpenOptions["modules"] } = {}): Promise<App> {
+function app(options: { platform?: "ios" | "macos" | "windows"; storage?: Record<string, string> | null; modules?: OpenOptions["modules"] } = {}): Promise<App> {
   return open("./system_app.tsx", {
     width: 1024,
     height: 3600,
@@ -191,4 +192,19 @@ test("the_simulated_metrics_say_so_and_move_on_the_clock", async () => {
   await opened.press("label:Menu bar CPU");
   await opened.waitFor("id:system-menubar-source >> text:Simulated");
   await opened.waitFor("text:Simulated metrics, one sample a second");
+});
+
+test("the_battery_bar_fills_as_far_as_its_readout_says", async () => {
+  const opened = await desktop();
+  await reads(opened, "system-battery", "72%");
+  const find = (nodes: LayoutTreeNode[]): LayoutTreeNode | undefined => {
+    for (const node of nodes) {
+      const found = node.testID === "system-battery-bar" ? node : find(node.children);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const bar = find(opened.layoutTree())!;
+  const fill = bar.children[0].children[0];
+  expect(Math.abs(fill.frame.width / bar.frame.width - 0.72)).toBeLessThan(0.005);
 });

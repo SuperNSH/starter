@@ -1,9 +1,19 @@
 import { DockArea } from "nsh/base";
 import type { DockPanel, DockTab } from "nsh/base";
-import { split, Text, token, View } from "nsh";
+import { split, Text, View } from "nsh";
+import { PageHold } from "./Layout";
 import { classes } from "./Style";
-import type { JSX, Signal } from "nsh";
+import type { JSX, Signal, ViewProps } from "nsh";
 import type { DockAreaLayout } from "nsh/base";
+
+const SETTLES = 800;
+
+// why: nsh's dock reveals its active tab when it mounts, which scrolls every parent.
+export function DockFrame(props: ViewProps): JSX.Element {
+  const [own, rest] = split(props, ["children"] as const);
+  PageHold()(SETTLES);
+  return <View {...rest}>{own.children}</View>;
+}
 
 export interface DockPanelSpec {
   key: string;
@@ -24,20 +34,17 @@ export function DockWorkspace(props: DockWorkspaceProps): JSX.Element {
   const titleOf = (key: string) => own.panels.find((panel) => panel.key === key)?.title ?? key;
   const contentOf = (key: string) => own.panels.find((panel) => panel.key === key)?.content ?? "";
   return (
+    <DockFrame class={classes("size-full", rest.class)}>
     <DockArea
-      {...rest}
       layout={own.layout()}
       onLayoutChange={(e) => own.layout.set(e.layout)}
-      class={classes("size-full", rest.class)}
+      class="size-full"
       tabBarClass="flex-row items-center gap-1 border-b border-border bg-muted px-2 h-9"
       tabClass="h-full flex-row items-center justify-center rounded-t-md px-3 text-xs text-muted-foreground hover:text-foreground selected:bg-card selected:font-medium selected:text-foreground"
       handleClass="w-1 bg-border group-hover:bg-ring group-active:bg-ring"
       handleThumbClass="h-8 w-1 rounded-full bg-muted-foreground opacity-0 transition-opacity group-hover:opacity-60"
       renderTab={(tab: DockTab) => (
-        <View
-          class="h-full flex-row items-center justify-center rounded-t-(--radius) px-3"
-          style={{ backgroundColor: tab.active ? token("card") : "transparent" }}
-        >
+        <View class="h-full flex-row items-center justify-center">
           <Text class="text-xs text-foreground" style={{ fontWeight: tab.active ? 600 : 500 }}>
             {titleOf(tab.panel)}
           </Text>
@@ -49,6 +56,7 @@ export function DockWorkspace(props: DockWorkspaceProps): JSX.Element {
         </View>
       )}
     />
+    </DockFrame>
   );
 }
 

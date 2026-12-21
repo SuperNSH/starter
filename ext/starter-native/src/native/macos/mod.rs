@@ -7,6 +7,7 @@ mod kit;
 mod menubar_chart;
 mod notch;
 mod objc;
+mod switch;
 
 use nsh_platform_macos::Components;
 

@@ -5,8 +5,8 @@ import { HOME, type Route } from "../../app/routes";
 import * as nav from "../../store/nav";
 import { lucide, svgUri } from "../../ui/Icons";
 import { Chevron, NavRow, NavTile } from "../../ui/Nav";
-import { PageScroll, pageBottom, pageTop } from "../../ui/Layout";
-import { Muted } from "../../ui/Text";
+import { PageScroll, PageBody } from "../../ui/Layout";
+import { Muted, SectionTitle } from "../../ui/Text";
 
 const GAP = 12;
 const WIDE = 1100;
@@ -43,9 +43,9 @@ function Hero() {
 
 function SectionLabel(props: { text: string; testID?: string }) {
   return (
-    <Text testID={props.testID} class="px-1 text-xs font-medium text-muted-foreground">
-      {props.text}
-    </Text>
+    <View testID={props.testID}>
+      <SectionTitle>{props.text}</SectionTitle>
+    </View>
   );
 }
 
@@ -85,7 +85,7 @@ function TileGrid(props: { routes: Route[] }) {
       {() =>
         rowsOf(props.routes, columns()).map((row) => (
           <View class="flex-row" style={{ gap: GAP }}>
-            {row.map((route) => (route === null ? <View class="flex-1" style={{ flexBasis: 0 }} /> : <Tile route={route} />))}
+            {row.map((route) => (route === null ? <View class="flex-1" style={{ flexBasis: 0, borderWidth: 1, borderColor: "transparent" }} /> : <Tile route={route} />))}
           </View>
         ))
       }
@@ -96,7 +96,7 @@ function TileGrid(props: { routes: Route[] }) {
 function PushedRows() {
   const rows = homeRows();
   return (
-    <View class="border bg-card" style={{ borderRadius: 10, borderColor: token("border"), overflow: "hidden" }}>
+    <View class="overflow-hidden rounded-lg border border-border bg-card">
       {rows.map((row, index) => (
         <View style={index > 0 ? { borderTopWidth: 1, borderColor: token("border") } : undefined}>
           <NavRow
@@ -116,7 +116,7 @@ export function HomePage() {
   const sections = sidebarSections().filter((section) => section.titleKey !== null);
   return (
     <PageScroll top={0} testID="home-scroll">
-      <View class="flex-col gap-8 px-6" style={{ paddingTop: pageTop() + 20, paddingBottom: pageBottom(24) }}>
+      <PageBody>
         <Hero />
         {sections.map((section) => (
           <View class="flex-col gap-2">
@@ -128,7 +128,7 @@ export function HomePage() {
           <SectionLabel text={t("home.pushed")} />
           <PushedRows />
         </View>
-      </View>
+      </PageBody>
     </PageScroll>
   );
 }

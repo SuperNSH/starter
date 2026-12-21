@@ -1,12 +1,13 @@
 import { signal, token, View } from "nsh";
-import type { TimeFieldProps } from "nsh/base";
+import type { HourCycle, TimeFieldProps } from "nsh/base";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { NativeDatePicker } from "starter-native";
-import { clampClock, clockText, dayTitle, isoOfMs, noonUtc, parseClock } from "./DateTime/dates";
+import { clampClock, clockOfMs, clockText, dayTitle, hour12, isoOfMs, msOfClock, noonUtc, parseClock, userHourCycle } from "./DateTime/dates";
+import type { Clock } from "./DateTime/dates";
 import { MonthCalendar } from "./DateTime/Month";
 import { PillPopover } from "./DateTime/Pill";
-import { WheelColumn, WheelPair } from "./DateTime/Wheel";
+import { WheelColon, WheelColumn, WheelPair } from "./DateTime/Wheel";
 import { nativeFor } from "./Mix";
 
 export interface CalendarOfProps {
@@ -81,10 +82,22 @@ export function DatePickerOf(props: DatePickerOfProps): JSX.Element {
   );
 }
 
+const HOURS_12 = ["12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"] as const;
+
+function period(hour: number): string {
+  return hour < 12 ? t("ui.pickers.am") : t("ui.pickers.pm");
+}
+
+export function clockTitle(clock: Clock, cycle: HourCycle): string {
+  if (cycle === "h23") return clockText(clock);
+  return t("ui.pickers.clock_12", { time: `${hour12(clock.hour)}:${String(clock.minute).padStart(2, "0")}`, period: period(clock.hour) });
+}
+
 export interface TimeFieldOfProps extends Omit<TimeFieldProps, "value" | "onChange" | "children"> {
   name?: string | null;
   value: Signal<string>;
   onChange?: (next: string) => void;
+  native?: boolean;
 }
 
 export function TimeFieldOf(props: TimeFieldOfProps): JSX.Element {
@@ -96,9 +109,27 @@ export function TimeFieldOf(props: TimeFieldOfProps): JSX.Element {
     else props.value.set(next);
   };
   const part = (name: string) => (props.testID ? `${props.testID}-${name}` : undefined);
-  return (
+  const cycle = (): HourCycle => props.hourCycle ?? userHourCycle();
+  const afternoon = () => (clock().hour >= 12 ? 12 : 0);
+  const native = () => (
+    <View class="flex-row">
+      <NativeDatePicker
+        look="time"
+        hourCycle={cycle()}
+        tint={token("primary")}
+        label={props.name ?? t("ui.pickers.no_time")}
+        value={msOfClock(clock())}
+        onChange={(e) => {
+          const next = clockOfMs(e.value);
+          write(next.hour, next.minute);
+        }}
+        testID={props.testID}
+      />
+    </View>
+  );
+  const drawn = () => (
     <PillPopover
-      label={parseClock(props.value()) ? clockText(clock()) : t("ui.pickers.no_time")}
+      label={parseClock(props.value()) ? clockTitle(clock(), cycle()) : t("ui.pickers.no_time")}
       name={props.name ?? t("ui.pickers.no_time")}
       open={open}
       onOpenChange={(next) => open.set(next)}
@@ -106,9 +137,23 @@ export function TimeFieldOf(props: TimeFieldOfProps): JSX.Element {
       testID={props.testID}
     >
       <WheelPair>
-        <WheelColumn count={24} value={clock().hour} onPick={(hour) => write(hour, clock().minute)} name={(n) => t("ui.pickers.hour", { n })} testID={part("hour")} />
+        <If
+          when={cycle() === "h12"}
+          else={<WheelColumn count={24} value={clock().hour} onPick={(hour) => write(hour, clock().minute)} name={(n) => t("ui.pickers.hour", { n })} testID={part("hour")} />}
+        >
+          <WheelColumn labels={HOURS_12} value={clock().hour % 12} onPick={(at) => write(at + afternoon(), clock().minute)} name={(n) => t("ui.pickers.hour", { n })} testID={part("hour")} />
+        </If>
+        <WheelColon />
         <WheelColumn count={60} value={clock().minute} onPick={(minute) => write(clock().hour, minute)} name={(n) => t("ui.pickers.minute", { n })} testID={part("minute")} />
+        <If when={cycle() === "h12"}>
+          <WheelColumn labels={[t("ui.pickers.am"), t("ui.pickers.pm")]} value={afternoon() / 12} onPick={(at) => write((clock().hour % 12) + at * 12, clock().minute)} name={(text) => text} testID={part("period")} />
+        </If>
       </WheelPair>
     </PillPopover>
+  );
+  return (
+    <If when={(props.native ?? true) && nativeFor("time")} else={drawn()}>
+      {() => native()}
+    </If>
   );
 }

@@ -1,11 +1,10 @@
 import { ContextMenu, HoverCard, Menu, MenuItem, MenuSeparator, Popover, Submenu, Tooltip } from "nsh/base";
-import type { OpenChangeReason } from "nsh/base";
 import { Image, platform, reduceMotion, split, Text, token, View } from "nsh";
 import type { Accessor, ImageStyle, JSX, ViewProps, ViewStyle } from "nsh";
 import { Button } from "./Button";
-import { popoverGround, useGlass } from "./Glass";
-import { glassSurface } from "./GlassButton";
-import { lucide, svgUri } from "./Icons";
+import { popoverGround, useLook } from "./Glass";
+import { solidControl } from "./GlassButton";
+import { CHECK, lucide, svgUri } from "./Icons";
 import { classes } from "./Style";
 import { backdrop, glassHover, withAlpha } from "./Tokens";
 
@@ -40,10 +39,8 @@ function touch(): boolean {
 
 const CHEVRONS: string = lucide('<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>');
 
-export const TRIGGER_RADIUS = 12;
-
 export function triggerHeight(): number {
-  return touch() ? 44 : 34;
+  return touch() ? 48 : 36;
 }
 
 export function fieldText(): number {
@@ -62,17 +59,15 @@ export interface PopupTriggerFrameProps extends ViewProps {
 
 const TRIGGER_OWN = ["summary", "chevron", "muted", "children"] as const;
 
-/** The glass frame a `Select`, a `DatePicker` or a `Menu` opens from. */
 export function PopupTriggerFrame(props: PopupTriggerFrameProps): JSX.Element {
   const [own, rest] = split(props, TRIGGER_OWN);
-  const glass = useGlass();
   return (
     <View
       {...rest}
       class={classes("flex-row items-center", rest.class)}
       style={[
-        { minHeight: triggerHeight(), paddingHorizontal: touch() ? 16 : 12, paddingVertical: touch() ? 10 : 6, gap: 8, borderRadius: TRIGGER_RADIUS },
-        glassSurface(glass(), "regular", null),
+        solidControl(),
+        { minHeight: triggerHeight(), paddingHorizontal: 12, paddingVertical: touch() ? 10 : 6, gap: 8 },
         rest.style,
       ]}
       hoverStyle={[{ backgroundColor: glassHover() }, rest.hoverStyle]}
@@ -107,9 +102,9 @@ export function DestructiveMenuEntry(props: MenuEntryProps): JSX.Element {
       onSelect={props.onSelect}
       disabled={props.disabled}
       destructive
-      class="rounded-sm px-2 py-1.5 transition-colors hover:bg-destructive active:bg-destructive focus:bg-destructive disabled:opacity-50"
+      class="group rounded-sm px-2 py-1.5 transition-colors hover:bg-destructive active:bg-destructive focus:bg-destructive disabled:opacity-50"
     >
-      <Text class="text-sm text-destructive-foreground">{props.children}</Text>
+      <Text class="text-sm text-destructive group-hover:text-destructive-foreground group-active:text-destructive-foreground group-focus:text-destructive-foreground">{props.children}</Text>
     </MenuItem>
   );
 }
@@ -130,7 +125,7 @@ export function CheckableMenuEntry(props: CheckableMenuEntryProps): JSX.Element 
       closeOnSelect={false}
       onSelect={() => own.onChange(!own.checked())}
       indicatorClass="opacity-0 checked:opacity-100"
-      indicator={<Text class="text-xs text-popover-foreground">✓</Text>}
+      indicator={<Image src={svgUri(CHECK)} style={{ width: 14, height: 14, tintColor: token("popover-foreground") }} />}
       class={ITEM_CLASS}
     >
       <Text class="text-sm text-popover-foreground">{own.children}</Text>
@@ -169,12 +164,13 @@ export function SubmenuOf(props: SubmenuOfProps): JSX.Element {
 
 export interface DropdownMenuProps {
   triggerLabel: string;
+  trigger?: JSX.Element;
   children?: JSX.Element;
 }
 
 export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   return (
-    <Menu {...popupSurfaceProps()} {...popupMotion()} offset={4} trigger={<DropdownTrigger label={props.triggerLabel} />}>
+    <Menu {...popupSurfaceProps()} {...popupMotion()} offset={4} trigger={props.trigger ?? <DropdownTrigger label={props.triggerLabel} />}>
       {props.children}
     </Menu>
   );
@@ -182,7 +178,7 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
 
 function DropdownTrigger(props: { label: string }): JSX.Element {
   return (
-    <Button variant="ghost" class="border border-input bg-background px-4" style={{ minHeight: touch() ? 44 : 36 }} onPress={() => {}}>
+    <Button variant="outline" onPress={() => {}}>
       {props.label}
     </Button>
   );
@@ -242,13 +238,10 @@ export interface TooltipOfProps extends ViewProps {
 export function TooltipOf(props: TooltipOfProps): JSX.Element {
   return (
     <Tooltip open={props.open?.()} offset={6} startingClass={POPUP_START} endingClass={POPUP_START}>
-      <View class="max-w-[240px] rounded-md border border-border bg-popover px-3 py-1.5 shadow-md">
+      <View class="max-w-[240px] rounded-lg border border-border px-3 py-1.5 shadow-lg" style={popupSurface()}>
         <Text class="text-xs text-popover-foreground">{props.children}</Text>
       </View>
     </Tooltip>
   );
 }
 
-export function wasCancelled(reason: OpenChangeReason): boolean {
-  return reason === "cancel" || reason === "pressOutside" || reason === "backdropPress";
-}

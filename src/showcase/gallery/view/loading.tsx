@@ -1,4 +1,4 @@
-import { effect, signal, View } from "nsh";
+import { effect, Image, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
@@ -7,18 +7,19 @@ import { Card, Section } from "../../../ui/Layout";
 import { Body, Muted, SectionTitle } from "../../../ui/Text";
 import { sectionTitle } from "./navigator";
 import { AvatarImage } from "../../../ui/Avatar";
+import { lucide, svgUri } from "../../../ui/Icons";
+
+const SPINNER = lucide('<path d="M21 12a9 9 0 1 1-6.219-8.56"/>');
+const EMPTY = lucide('<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>');
 
 export function Spinner(props: { size: number }): JSX.Element {
   return (
     <View
-      class="animate-spin rounded-full border-2 border-muted"
+      class="animate-spin"
       style={{ width: props.size, height: props.size }}
       accessibilityLabel="Loading"
     >
-      <View
-        class="absolute rounded-full bg-primary"
-        style={{ top: -2, left: props.size / 2 - 3, width: 4, height: 4 }}
-      />
+      <Image src={svgUri(SPINNER)} style={{ width: props.size, height: props.size, tintColor: token("primary") }} />
     </View>
   );
 }
@@ -68,7 +69,7 @@ function EmptyState(props: { onCreate: () => void }): JSX.Element {
   return (
     <View class="w-full items-center gap-2 rounded-lg border border-border px-4 py-6">
       <View class="size-11 items-center justify-center rounded-full bg-muted">
-        <Body>∅</Body>
+        <Image src={svgUri(EMPTY)} style={{ width: 20, height: 20, tintColor: token("muted-foreground") }} />
       </View>
       <SectionTitle>{t("gallery.loading.empty")}</SectionTitle>
       <Muted>{t("gallery.loading.empty_hint")}</Muted>

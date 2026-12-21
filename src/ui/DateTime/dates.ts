@@ -1,4 +1,5 @@
-import { locale } from "nsh";
+import { locale, localeSettings } from "nsh";
+import type { HourCycle } from "nsh/base";
 
 export interface Day {
   year: number;
@@ -81,6 +82,15 @@ export function parseClock(text: string): Clock | null {
   return hour < 24 && minute < 60 ? { hour, minute } : null;
 }
 
+export function userHourCycle(): HourCycle {
+  const cycle = localeSettings().hourCycle;
+  return cycle === "h11" || cycle === "h12" ? "h12" : "h23";
+}
+
+export function hour12(hour: number): number {
+  return hour % 12 === 0 ? 12 : hour % 12;
+}
+
 export function clockText(clock: Clock): string {
   return `${pad(clock.hour)}:${pad(clock.minute)}`;
 }
@@ -89,4 +99,15 @@ export function clampClock(text: string, min: string | null | undefined, max: st
   if (min && text < min) return min;
   if (max && text > max) return max;
   return text;
+}
+
+export function msOfClock(clock: Clock): number {
+  const at = new Date();
+  at.setHours(clock.hour, clock.minute, 0, 0);
+  return at.getTime();
+}
+
+export function clockOfMs(ms: number): Clock {
+  const at = new Date(ms);
+  return { hour: at.getHours(), minute: at.getMinutes() };
 }

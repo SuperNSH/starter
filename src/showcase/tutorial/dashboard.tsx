@@ -1,4 +1,4 @@
-import { View, signal, token } from "nsh";
+import { Text, View, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
@@ -9,10 +9,10 @@ import { TableOf } from "../../ui/Table";
 import { TabBar } from "../../ui/Tabs";
 import { notify } from "../../ui/Toast";
 import { Body, Muted, SectionTitle } from "../../ui/Text";
+import { down, up } from "../../ui/Tokens";
 import { TARGETS } from "./tour";
 import { refs, start, measure } from "./state";
 
-const RANGES = ["7 days", "30 days", "90 days"];
 const SCALES = [1, 4.1, 12.6];
 const DAYS = [42, 55, 38, 61, 72, 49, 66];
 const CHART_HEIGHT = 140;
@@ -44,13 +44,13 @@ export function Dashboard(): JSX.Element {
         <TextField value={query()} onChange={query.set} placeholder={t("tutorial.search")} />
       </Target>
       <Target index={1}>
-        <TabBar selected={range} labels={RANGES} onSelect={range.set} />
+        <TabBar selected={range} labels={[t("tutorial.range.7d"), t("tutorial.range.30d"), t("tutorial.range.90d")]} onSelect={range.set} />
       </Target>
       <Target index={2}>
         <View class="flex-row flex-wrap gap-3">
           <Metric label="tutorial.metric.revenue" value={`$${(38.3 * scale()).toFixed(1)}k`} change="+12%" />
           <Metric label="tutorial.metric.users" value={String(Math.trunc(1284 * Math.sqrt(scale())))} change="+4%" />
-          <Metric label="tutorial.metric.churn" value="2.1%" change="-0.3 pt" />
+          <Metric label="tutorial.metric.churn" value="2.1%" change="-0.3 pt" fallIsGood />
         </View>
       </Target>
       <Target index={3}>
@@ -65,7 +65,7 @@ export function Dashboard(): JSX.Element {
         </View>
       </Target>
       <Section title={t("tutorial.orders")}>
-        <TableOf header={["Order", "Customer", "Total"]} rows={matching(query(), active())} />
+        <TableOf header={[t("tutorial.table.order"), t("tutorial.table.customer"), t("tutorial.table.total")]} rows={matching(query(), active())} />
       </Section>
       <Target index={5}>
         <View class="flex-row flex-wrap items-center gap-3">
@@ -93,12 +93,13 @@ function Target(props: { index: number; children: JSX.Element }): JSX.Element {
   );
 }
 
-function Metric(props: { label: Parameters<typeof t>[0]; value: string; change: string }): JSX.Element {
+function Metric(props: { label: Parameters<typeof t>[0]; value: string; change: string; fallIsGood?: boolean }): JSX.Element {
+  const good = () => props.change.startsWith("-") === (props.fallIsGood ?? false);
   return (
     <Card class="min-w-[150px] flex-1 gap-1">
       <Muted>{t(props.label)}</Muted>
       <Body class="text-xl font-semibold tabular-nums">{props.value}</Body>
-      <Muted class="text-xs">{props.change}</Muted>
+      <Text class="text-xs" style={{ color: good() ? up() : down() }}>{props.change}</Text>
     </Card>
   );
 }

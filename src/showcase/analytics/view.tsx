@@ -6,7 +6,7 @@ import { SelectField } from "../../ui/Select";
 import { choice } from "../../ui/Select";
 import { TextField } from "../../ui/Field";
 import { SwitchRow } from "../../ui/Controls";
-import { Card, PageBody, PageScroll, pageTop } from "../../ui/Layout";
+import { Card, PageBody, PageScroll } from "../../ui/Layout";
 import { SheetOf } from "../../ui/Sheet";
 import { TabBar } from "../../ui/Tabs";
 import { Muted, PageIntro, SectionTitle } from "../../ui/Text";
@@ -52,7 +52,7 @@ function Filters(props: { ws: Workspace }): JSX.Element {
       />
       <View class="grow basis-[160px]">
         <SelectField
-          name="Region"
+          name={t("analytics.column.region")}
           items={segmentItems("analytics.filter.all_regions", REGIONS)}
           value={() => segmentValue(ws.region())}
           onChange={(next) => ws.region.set(segmentChange(next))}
@@ -60,7 +60,7 @@ function Filters(props: { ws: Workspace }): JSX.Element {
       </View>
       <View class="grow basis-[160px]">
         <SelectField
-          name="Channel"
+          name={t("analytics.column.channel")}
           items={segmentItems("analytics.filter.all_channels", CHANNELS)}
           value={() => segmentValue(ws.channel())}
           onChange={(next) => ws.channel.set(segmentChange(next))}
@@ -153,9 +153,9 @@ export function AnalyticsPage(): JSX.Element {
   const ws = createWorkspace();
   return (
     <View class="flex-1 bg-background">
-      <PageScroll top={pageTop()}>
+      <PageScroll top={0}>
         <PageBody>
-          <PageIntro heading={t("analytics.title")} summary={t("analytics.summary")} />
+          <PageIntro summary={t("analytics.summary")} />
           <View class="flex-col gap-3">
             <Filters ws={ws} />
             <Previews ws={ws} />

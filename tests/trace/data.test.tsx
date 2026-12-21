@@ -9,7 +9,7 @@ test("a like tap and a feed scroll stay cheap", async () => {
   console.log("trace-measure: the like tap's commit lines follow");
   await app.press("role:button[Like post 2]");
   await app.clock!.runFor(400);
-  expect(app.texts()).toContain("♥ 11");
+  expect(app.shows("role:button[Like post 2] >> text:11")).toBe(true);
 
   console.log("trace-measure: the scroll's commit lines follow");
   await app.scroll("id:feed-list", 4000);
@@ -18,5 +18,5 @@ test("a like tap and a feed scroll stay cheap", async () => {
 
   await app.scroll("id:feed-list", -4000);
   await app.waitFor("label:Post 2, Why cells recycle");
-  expect(app.texts()).toContain("♥ 11");
+  expect(app.shows("role:button[Like post 2] >> text:11")).toBe(true);
 });

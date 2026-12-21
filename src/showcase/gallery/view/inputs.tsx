@@ -1,10 +1,11 @@
 import { signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, IconButton } from "../../../ui/Button";
+import { Button, IconSvgButton } from "../../../ui/Button";
+import { REDO, UNDO } from "../../../ui/Icons";
 import { Field, MultilineField, NumericField as TextNumericField, PasswordField, TextField } from "../../../ui/Field";
-import { ComboboxField, SelectField, choice } from "../../../ui/Select";
-import { CheckboxRow, CheckboxTriState, ProgressControl, ProgressIndeterminate, RadioGroupControl, SliderControl, SwitchRow } from "../../../ui/Controls";
+import { CheckboxRow, CheckboxTriState, ProgressControl, ProgressIndeterminate, RadioGroupControl, SwitchRow } from "../../../ui/Controls";
+import { SliderControl } from "../../../ui/Slider";
 import { TabBar, ToggleBar, ToggleControl, ToolbarBar, ToolbarDivider } from "../../../ui/Tabs";
 import { AvatarGroupOf, AvatarImage } from "../../../ui/Avatar";
 import { Badge, Section } from "../../../ui/Layout";
@@ -56,7 +57,9 @@ export function FieldsSection(): JSX.Element {
         <Field label={t("gallery.fields.amount")}>
           <TextNumericField value={amount()} onChange={(next: string) => amount.set(next)} placeholder="0" />
         </Field>
-        <Muted>{`${name()} ${password() === "" ? "" : "•••"} ${bio()} ${amount()}`}</Muted>
+        <If when={`${name()}${password()}${bio()}${amount()}` !== ""}>
+          <Muted>{`${name()} ${password() === "" ? "" : "•••"} ${bio()} ${amount()}`}</Muted>
+        </If>
       </View>
     </Section>
   );
@@ -66,7 +69,8 @@ export function ControlsSection(): JSX.Element {
   const wifi = signal(true);
   const subscribe = signal(false);
   const all = signal(2);
-  const plan = signal("Standard");
+  const plans = [t("gallery.controls.basic"), t("gallery.controls.standard"), t("gallery.controls.pro")];
+  const plan = signal(plans[1]);
   const level = signal(60);
   return (
     <Section title={t("gallery.controls.title")}>
@@ -79,7 +83,7 @@ export function ControlsSection(): JSX.Element {
           onChange={(next: boolean) => subscribe.set(next)}
         />
         <CheckboxTriState label={t("gallery.controls.select_all")} selected={all} total={2} />
-        <RadioGroupControl options={["Basic", "Standard", "Pro"]} value={plan} />
+        <RadioGroupControl options={plans} value={plan} testID="gallery-plan" />
         <SliderControl value={level} min={0} max={100} />
         <ProgressControl value={level()} />
         <ProgressIndeterminate />
@@ -111,8 +115,8 @@ export function SelectionSection(): JSX.Element {
           </ToggleControl>
         </ToggleBar>
         <ToolbarBar>
-          <IconButton glyph="↺" name="Undo" onPress={noop} />
-          <IconButton glyph="↻" name="Redo" onPress={noop} />
+          <IconSvgButton svg={UNDO} name="Undo" onPress={noop} />
+          <IconSvgButton svg={REDO} name="Redo" onPress={noop} />
           <ToolbarDivider />
           <Button variant="ghost" size="small" onPress={noop}>
             {t("gallery.selection.share")}
@@ -120,7 +124,7 @@ export function SelectionSection(): JSX.Element {
         </ToolbarBar>
         <View class="flex-row items-center gap-3">
           <AvatarImage src={null} name="Ada Lovelace" size={40} />
-          <AvatarGroupOf limit={2}>
+          <AvatarGroupOf limit={2} size={32}>
             <AvatarImage src={null} name="Grace Hopper" size={32} />
             <AvatarImage src={null} name="Alan Turing" size={32} />
             <AvatarImage src={null} name="Edsger Dijkstra" size={32} />
@@ -210,7 +214,7 @@ export function PickersSection(): JSX.Element {
           {t("gallery.pickers.status", {
             date: chosen() ?? t("gallery.pickers.none"),
             time: time(),
-            code: code(),
+            code: code() || t("gallery.pickers.none"),
           })}
         </Muted>
       </View>

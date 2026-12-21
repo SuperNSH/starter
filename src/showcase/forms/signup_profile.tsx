@@ -1,5 +1,5 @@
 import { ColorPicker, NumberInput, Slider, TimeField } from "nsh/base";
-import { token } from "nsh";
+import { token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { ComboboxField, SelectField, choice } from "../../ui/Select";
@@ -12,6 +12,8 @@ import { Hint, FieldRow, FieldSection } from "./chrome";
 import { shownError, type SignUpContext } from "./signup_form";
 import { budgetError } from "./rules";
 import { numberInputProps, sliderProps, colorPickerProps, timeFieldProps } from "nsh-form";
+import { fieldHeight, fieldSurface } from "../../ui/Field";
+import { numberInputStyle } from "../../ui/Number";
 
 const REGIONS: { value: string; title: TranslationKey }[] = [
   { value: "eu", title: "forms.sign_up.region.eu" },
@@ -49,7 +51,7 @@ export function ProfileSection(props: SignUpContext): JSX.Element {
       <form.Field name="meetingTime">
         {(field) => (
           <FieldRow label="forms.sign_up.meeting_time">
-            <TimeField {...timeFieldProps(field)} testID="signup-time" />
+            <TimeField {...timeFieldProps(field)} testID="signup-time" class="flex-row items-center self-start" style={{ ...fieldSurface(), minHeight: fieldHeight(), paddingHorizontal: 12 }} segmentClass="rounded-sm px-0.5 focus:bg-accent" />
           </FieldRow>
         )}
       </form.Field>
@@ -131,7 +133,7 @@ export function PreferencesSection(props: SignUpContext): JSX.Element {
       <form.Field name="budget" validators={{ onChange: ({ value }) => budgetError(value) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.budget" error={shownError(field().state.meta.errors, attempts())}>
-            <NumberInput {...numberInputProps(field)} testID="signup-budget" />
+            <NumberInput {...numberInputProps(field)} testID="signup-budget" inputStyle={numberInputStyle(fieldHeight())} />
           </FieldRow>
         )}
       </form.Field>
@@ -151,16 +153,16 @@ function colorBinding(field: Parameters<typeof colorPickerProps>[0]) {
 
 function Swatches(props: { color: () => string; onPick: (color: string) => void }): JSX.Element {
   return (
-    <>
+    <View class="flex-row items-center gap-3">
       {SWATCHES.map((name, index) => {
         const color = token(name);
         return (
-          <Button name={`Swatch ${index + 1}`} testID={`signup-swatch-${index + 1}`} onPress={() => props.onPick(color)}>
+          <Button variant="ghost" class="rounded-full" style={{ minHeight: 0, paddingHorizontal: 0, paddingVertical: 0 }} name={`Swatch ${index + 1}`} testID={`signup-swatch-${index + 1}`} onPress={() => props.onPick(color)}>
             <ColorSwatchOf color={color} selected={props.color() === color} />
           </Button>
         );
       })}
-    </>
+    </View>
   );
 }
 

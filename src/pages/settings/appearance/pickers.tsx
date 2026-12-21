@@ -12,7 +12,7 @@ export function PaletteRow() {
       <Muted>{t("settings.appearance.palette")}</Muted>
       <SelectField
         name={t("settings.appearance.palette")}
-        placeholder="Default"
+        placeholder={t("settings_appearance.palette_default")}
         items={appearance.PALETTES.map((p) => choice(p.key, p.name))}
         value={() => appearance.palette()}
         onChange={(next) => {

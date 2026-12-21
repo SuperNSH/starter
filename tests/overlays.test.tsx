@@ -200,7 +200,7 @@ test("the_dock_drag_lands_in_the_layout_data", async () => {
   const app = await desktop();
   await reveal(app, "id:tab-terminal");
   await app.waitFor("text:Layout: row([Readme, main.rs] [Preview])");
-  await app.drag("id:tab-preview", { x: -150, y: -10 });
+  await app.drag("id:tab-preview", { x: -100, y: -10 });
   await app.waitFor("text:Layout: row([Readme, main.rs, Preview])");
   await app.press("role:button[Reset layout]");
   await app.waitFor("text:Layout: row([Readme, main.rs] [Preview])");

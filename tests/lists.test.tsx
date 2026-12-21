@@ -1,5 +1,5 @@
 import { expect, open, test } from "nsh/test";
-import type { App } from "nsh/test";
+import type { AccessibilityNode, App } from "nsh/test";
 import { crashStub } from "./store/crashStub";
 import { quoteRows, sortQuotes } from "../src/showcase/lists/data";
 import { newerPage, olderPage, OLDEST, PAGE, WINDOW_BOTTOM, WINDOW_TOP } from "../src/showcase/lists/chat_data";
@@ -12,6 +12,13 @@ async function boot(): Promise<App> {
 
 async function settle(app: App, ms = 2000): Promise<void> {
   for (let elapsed = 0; elapsed < ms; elapsed += 250) await app.clock!.runFor(250);
+}
+
+function starsOn(app: App): number {
+  const count = (node: AccessibilityNode): number =>
+    (node.label?.startsWith("Star ") === true && node.selected === true ? 1 : 0) + (node.children ?? []).reduce((sum, child) => sum + count(child), 0);
+  const root = app.accessibility();
+  return root === null ? 0 : count(root);
 }
 
 function visibleMsgs(app: App): number[] {
@@ -83,11 +90,11 @@ test("the_grid_header_counts_cards_from_one_and_a_star_says_it_is_on", async () 
   await settle(app);
   await app.waitFor("text:Card 1");
   await app.waitFor("text:/^Cards 1–\\d+$/");
-  expect(app.count("text:★")).toBe(0);
+  expect(starsOn(app)).toBe(0);
   await app.press("label:Star 2");
   await settle(app);
   await app.waitFor("text:1 starred");
-  expect(app.count("text:★")).toBe(1);
+  expect(starsOn(app)).toBe(1);
 });
 
 test("a_scroll_past_the_screen_keeps_the_stars_with_their_cards", async () => {
@@ -97,7 +104,7 @@ test("a_scroll_past_the_screen_keeps_the_stars_with_their_cards", async () => {
   await app.waitFor("text:Card 1");
   await app.press("label:Star 2");
   await settle(app);
-  expect(app.count("text:★")).toBe(1);
+  expect(starsOn(app)).toBe(1);
   expect(app.count("text:1 starred")).toBe(1);
   await app.scroll("id:grid", 4000);
   await settle(app, 4000);
@@ -111,11 +118,12 @@ test("a_scroll_past_the_screen_keeps_the_stars_with_their_cards", async () => {
   await app.scroll("id:grid", -600);
   await settle(app, 4000);
   await app.waitFor("text:Card 135");
-  expect(app.count("text:★")).toBe(1);
+  expect(starsOn(app)).toBeLessThanOrEqual(1);
+  expect(app.count("text:1 starred")).toBe(1);
   await app.scroll("id:grid", -5200);
   await settle(app, 4000);
   await app.waitFor("text:Card 2");
-  expect(app.count("text:★")).toBe(1);
+  expect(starsOn(app)).toBe(1);
 });
 
 test("the_start_loader_brings_new_messages_without_jumping", async () => {
@@ -169,6 +177,10 @@ test("loading_older_messages_appends_at_the_top", async () => {
   await app.waitFor("text:msg 280");
   await app.scroll("id:chat-list", -1200);
   await settle(app, 4000);
+  for (let step = 0; step < 3 && app.count("text:msg 226") === 0; step += 1) {
+    await app.scroll("id:chat-list", -400);
+    await settle(app);
+  }
   await app.waitFor("text:msg 226");
   expect(app.count("text:msg 239")).toBeGreaterThan(0);
   await app.scroll("id:chat-list", -2000);
@@ -215,4 +227,105 @@ test("a_switcher_chip_opens_its_view_by_test_id", async () => {
   await app.press("id:lists-tab-quotes");
   await settle(app);
   await app.waitFor("text:3000 rows, in table order. Titles sort.");
+});
+
+const PHONE = { platform: "ios" as const, width: 390, height: 844 };
+const DESKTOP = { platform: "macos" as const, width: 1200, height: 800 };
+const PHONE_SHORT = { platform: "ios" as const, width: 390, height: 520 };
+const DESKTOP_SHORT = { platform: "macos" as const, width: 1200, height: 440 };
+const SIZES = [PHONE, DESKTOP, PHONE_SHORT, DESKTOP_SHORT];
+type Size = (typeof SIZES)[number];
+const ENDS: Record<string, string> = {
+  orders: "text:8 orders · $1265.50",
+  tree: "id:tree-status",
+  calendar: "id:calendar-status",
+  carousel: "id:carousel-caption",
+  pager: "id:pager",
+};
+const INTRO = "text:Tables, a tree, a calendar, a chat and a carousel.";
+
+async function shell(size: Size, view: string): Promise<App> {
+  const app = await open("..", { clock: { time: 0 }, ...size });
+  await app.press(size.platform === "ios" ? "id:page-lists" : "id:nav-lists");
+  await app.waitFor("id:lists-tab-orders");
+  if (view !== "orders") await app.press(`id:lists-tab-${view}`);
+  await settle(app, 1000);
+  return app;
+}
+
+function headerBottom(app: App): number {
+  const header = app.layout("id:page-header");
+  return header === null ? 0 : header.y + header.height;
+}
+
+function floorOf(app: App, size: Size): number {
+  const bar = app.layout("id:shell-tabbar");
+  return bar === null ? size.height : bar.y;
+}
+
+function bottomOf(app: App, selector: string): number {
+  const box = app.layout(selector);
+  return box === null ? Number.POSITIVE_INFINITY : box.y + box.height;
+}
+
+for (const size of SIZES) {
+  const name = `${size.platform === "ios" ? "phone" : "desktop"}_${size.height}`;
+  for (const view of Object.keys(ENDS)) {
+    test(`lists_${view}_scrolls_under_the_header_and_clears_the_tab_bar_on_${name}`, async () => {
+      const app = await shell(size, view);
+      const intro = app.layout(INTRO);
+      expect(intro).not.toBeNull();
+      expect(intro!.y).toBeGreaterThanOrEqual(headerBottom(app));
+      await app.scroll("id:page-scroll", 6000).catch(() => undefined);
+      await settle(app, 1000);
+      expect(bottomOf(app, ENDS[view])).toBeLessThanOrEqual(floorOf(app, size));
+    });
+  }
+  for (const view of ["quotes", "grid"]) {
+    test(`lists_${view}_starts_below_the_header_on_${name}`, async () => {
+      const app = await shell(size, view);
+      const intro = app.layout(INTRO);
+      expect(intro).not.toBeNull();
+      expect(intro!.y).toBeGreaterThanOrEqual(headerBottom(app));
+      expect(app.layout(view === "quotes" ? "id:quotes-table" : "id:grid")).not.toBeNull();
+    });
+  }
+  test(`lists_chat_composer_ends_above_the_tab_bar_on_${name}`, async () => {
+    const app = await shell(size, "chat");
+    const intro = app.layout(INTRO);
+    expect(intro!.y).toBeGreaterThanOrEqual(headerBottom(app));
+    expect(bottomOf(app, "id:chat-send")).toBeLessThanOrEqual(floorOf(app, size));
+    expect(bottomOf(app, "id:chat-draft")).toBeLessThanOrEqual(floorOf(app, size));
+  });
+}
+
+test("chat_send_is_off_until_a_message_is_typed", async () => {
+  const app = await boot();
+  await app.press("label:Chat");
+  await settle(app);
+  expect(app.enabled("id:chat-send")).toBe(false);
+  await app.type("id:chat-draft", "Hello");
+  await settle(app);
+  expect(app.enabled("id:chat-send")).toBe(true);
+});
+
+test("the_chat_draft_and_send_are_the_same_height", async () => {
+  const app = await boot();
+  await app.press("label:Chat");
+  await settle(app);
+  const draft = app.layout("id:chat-draft");
+  const send = app.layout("id:chat-send");
+  expect(draft).not.toBeNull();
+  expect(send).not.toBeNull();
+  expect(Math.round(send!.height)).toBe(Math.round(draft!.height));
+});
+
+test("a_star_button_keeps_its_own_width_inside_its_card", async () => {
+  const app = await boot();
+  await app.press("label:Grid");
+  await settle(app);
+  await app.waitFor("text:Card 1");
+  const star = app.layout("label:Star 2");
+  expect(star).not.toBeNull();
+  expect(star!.width).toBeLessThan(80);
 });

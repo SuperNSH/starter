@@ -32,7 +32,8 @@ test("diagnostics_actions_and_undo_labels", async () => {
 });
 
 test("undo_walks_back_over_navigation_and_appearance", async () => {
-  const app = await openHarness({});
+  const app = await openHarness({ "app.config": '{"schema_version":2,"interface_style":"classic"}' });
+  expect(row(app, "look")).toBe("default|classic|false|true");
   await app.press("id:b-open-items");
   await app.press("id:b-toggle-theme");
   await app.press("id:b-palette-gruvbox");

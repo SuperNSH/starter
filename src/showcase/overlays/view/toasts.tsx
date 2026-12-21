@@ -1,9 +1,10 @@
 import { Toast, ToastManager, ToastStack } from "nsh/base";
 import type { ToastEntry } from "nsh/base";
-import { Text, View, cleanup, effect, platform, signal } from "nsh";
+import { Image, Text, View, cleanup, effect, signal, token } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
+import { CLOSE, svgUri } from "../../../ui/Icons";
 import { toastGround } from "../../../ui/Glass";
 import { readSaid, sayWith } from "../said";
 import { Caption, StatusLine } from "./common";
@@ -75,15 +76,15 @@ export function ToastsSection(): JSX.Element {
         >
           {t("overlays.toasts.sync")}
         </Button>
-        <Button variant="ghost" onPress={() => push({ title: "overlays.toasts.sent", description: null, action: null }, 3000)}>
+        <Button variant="outline" onPress={() => push({ title: "overlays.toasts.sent", description: null, action: null }, 3000)}>
           {t("overlays.toasts.announce")}
         </Button>
       </View>
       <Caption note="overlays.toasts.note" />
       <StatusLine>{queueLine(titles())}</StatusLine>
       <ToastStack
-        placement={platform.desktop ? "bottomRight" : "bottomCenter"}
-        class="w-[360px]"
+        placement="bottomCenter"
+        class="w-[340px]"
         onExpandedChange={(e) => expanded.set(e.expanded)}
         onCancel={() => {
           const row = shown()
@@ -113,14 +114,14 @@ function ToastCard(props: ToastCardProps): JSX.Element {
       transitionStatus={props.entry().status}
       accessibilityLabel={toastLabel(data)}
       onDismissRequest={() => props.dismiss(props.entry().id)}
-      class="flex-row items-center gap-3 rounded-(--radius) border border-border px-4 py-3 shadow-lg transition-all duration-200"
+      class="flex-row items-center gap-3 rounded-xl border border-border px-4 py-3 shadow-lg transition-all duration-200"
       style={toastGround()}
       swipingClass="transition-none"
       startingClass="opacity-0 translate-y-4"
       endingClass="opacity-0 scale-95"
     >
       <View class="flex-1 flex-col gap-1">
-        <Text class="text-sm font-semibold text-card-foreground">{t(data.title)}</Text>
+        <Text class="text-sm font-medium text-card-foreground">{t(data.title)}</Text>
         {data.description ? <Text class="text-xs text-muted-foreground">{t(data.description)}</Text> : null}
       </View>
       {data.action ? (
@@ -128,14 +129,9 @@ function ToastCard(props: ToastCardProps): JSX.Element {
           {t(data.action)}
         </Button>
       ) : null}
-      <View
-        testID="toast-close"
-        class="items-center justify-center rounded-full active:bg-muted"
-        style={{ width: 28, height: 28 }}
-        onPress={() => props.dismiss(props.entry().id)}
-      >
-        <Text class="text-sm text-muted-foreground">×</Text>
-      </View>
+      <Button testID="toast-close" variant="ghost" size="small" name={t("ui.toast.dismiss")} onPress={() => props.dismiss(props.entry().id)}>
+        <Image src={svgUri(CLOSE)} style={{ width: 14, height: 14, tintColor: token("muted-foreground") }} />
+      </Button>
     </Toast>
   );
 }

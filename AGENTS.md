@@ -60,7 +60,7 @@ tests/settings.test.tsx
 
 A screen has one name. `settings` is the folder, the route `settings`, the record's `key`, `tests/settings.test.tsx`, and the ids the shell gives it (`page-settings`, `nav-settings`, `tab-settings`). New strings and test ids inside the screen start with it too (`settings.title`, `settings-save`); some older demo screens predate that prefix. A screen pushed from another lives in its parent's folder and starts with its name (`items/3` is `pages/items/detail.tsx`, key `items_detail`; `data/item/3` is `showcase/data/item.tsx`, key `data_item`).
 
-A route is its path as a string (`""` is Home). `src/app/pages.ts` holds every screen's record (key, title key, summary, icon, symbol, frame, header action, component) and the three lists the shell draws from: `sidebar()`, `tabs()` and `homeRows()`.
+A route is its path as a string (`""` is Home). `src/app/pages.ts` holds every screen's record (key, title key, summary, icon, symbol, header action, component) and the three lists the shell draws from: `sidebar()`, `tabs()` and `homeRows()`.
 
 The shell knows no screen by name. Its sidebar row, tab, header, card on Home and palette entry all come from the record, so a new screen changes nothing in `src/shell/`.
 

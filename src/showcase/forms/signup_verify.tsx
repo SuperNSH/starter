@@ -1,4 +1,4 @@
-import { OtpInput, RichEditor } from "nsh/base";
+import { OtpInput } from "nsh/base";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { otpInputProps, richEditorProps } from "nsh-form";
@@ -8,6 +8,7 @@ import { FieldRow, FieldSection, Hint } from "./chrome";
 import { shownError, type SignUpContext } from "./signup_form";
 import { codeError, docHasText } from "./rules";
 import type { Signal } from "nsh";
+import { RichEditorOf } from "../../ui/Editor";
 
 export type CodeVerdict = "" | "checking" | "rejected" | "good";
 
@@ -28,8 +29,9 @@ export function VerifySection(props: SignUpContext & { verdict: Signal<CodeVerdi
                 props.outcome.refused.set(false);
                 field().handleChange(event.value);
               }}
+              class="flex-row items-center gap-3 self-start"
               groupClass="flex-row gap-2"
-              cellClass="h-10 w-9 items-center justify-center rounded-md border border-input text-base text-foreground"
+              cellClass="h-10 w-9 items-center justify-center rounded-md border border-input bg-background text-base text-foreground"
             />
             {props.verdict() === "" ? null : <Hint text={verdictText(props.verdict())} testID="signup-code-verdict" />}
           </FieldRow>
@@ -38,7 +40,7 @@ export function VerifySection(props: SignUpContext & { verdict: Signal<CodeVerdi
       <form.Field name="bio" validators={{ onChange: ({ value }) => (docHasText(value) ? undefined : t("forms.sign_up.bio_required")) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.bio" error={shownError(field().state.meta.errors, attempts())}>
-            <RichEditor {...richEditorProps(field)} content={field().state.value} placeholder={t("forms.sign_up.bio_placeholder")} testID="signup-bio" />
+            <RichEditorOf {...richEditorProps(field)} content={field().state.value} placeholder={t("forms.sign_up.bio_placeholder")} testID="signup-bio" />
           </FieldRow>
         )}
       </form.Field>

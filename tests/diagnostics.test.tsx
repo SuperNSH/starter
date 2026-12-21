@@ -192,13 +192,16 @@ test("a_task_outlives_the_screen_that_started_it", async () => {
 });
 
 test("crash_reports_across_launches", async () => {
-  const native = crashStub();
-  const first = await openDiagnostics({ storage: { [CONFIG]: doc("") }, modules: { "starter-native": native } });
+  const options = {
+    storage: { [CONFIG]: doc("") },
+    modules: { process: { "default.dataDir": "/diagnostics" }, "starter-native": crashStub() },
+  };
+  const first = await openDiagnostics(options);
   await first.press("role:button[Trigger test panic]");
   await first.waitFor("text:Test panic from the app (background thread)");
   await first.dispose();
 
-  const second = await openDiagnostics({ storage: { [CONFIG]: doc("") }, modules: { "starter-native": native } });
+  const second = await openDiagnostics(options);
   await second.waitFor("text:Test panic from the app (background thread)");
   await second.waitFor("text:1 waiting");
   await second.press("role:button[Copy]");

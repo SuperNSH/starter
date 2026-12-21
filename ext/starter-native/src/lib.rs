@@ -12,9 +12,9 @@ mod kit;
 mod menubar_chart;
 mod native;
 mod notch;
+mod plain_edges;
 mod platform;
 mod shaders;
-mod soft_edges;
 mod system;
 
 use nsh_core::prelude::*;
@@ -30,9 +30,9 @@ pub use kit::{
 };
 pub use menubar_chart::MenuBarChart;
 pub use notch::NotchFloater;
+pub use plain_edges::PlainEdges;
 pub use platform::Native;
 pub use shaders::{ShaderFault, Shaders};
-pub use soft_edges::{SoftEdge, SoftEdges};
 pub use system::{
     Battery, Bluetooth, FocusAccess, Paired, Reading, Sample, System, SystemValue, Volume,
 };
@@ -41,7 +41,7 @@ pub use system::{
 #[native_module("starter-native")]
 fn native(registry: &mut Registry) {
     registry
-        .register::<SoftEdges>()
+        .register::<PlainEdges>()
         .register::<NativeButton>()
         .register::<NativeSwitch>()
         .register::<NativeSegmented>()
@@ -82,6 +82,11 @@ fn android_components(components: &nsh::Components) {
     native::android::register(components);
 }
 
+#[native_components(linux)]
+fn linux_components(_components: &nsh_platform_linux::Components) {
+    native::linux::install_window_style();
+}
+
 /// The AppKit views behind the components on macOS.
 #[native_components(macos)]
 fn macos_components(components: &nsh_platform_macos::Components) {
@@ -109,14 +114,6 @@ mod tests {
     fn the_components_are_declared_with_their_props_and_events() {
         let d = declarations_of(&registry());
         for (name, props) in [
-            (
-                "SoftEdges",
-                &[
-                    "font?: string | null;",
-                    "edge?: SoftEdge;",
-                    "height?: number;",
-                ][..],
-            ),
             (
                 "NativeIconButton",
                 &["symbol: string;", "text: string;", "onPress?: () => void;"][..],
@@ -168,7 +165,6 @@ mod tests {
                 assert!(body.contains(prop), "{name} lacks `{prop}`:\n{body}");
             }
         }
-        // No component takes a `style` of its own: the host's stays free.
         for name in [
             "NativeButton",
             "NativeDatePicker",
@@ -191,8 +187,8 @@ mod tests {
         for line in [
             "export type NativeButtonStyle = \"filled\" | \"tinted\" | \"gray\" | \"plain\" | \"glass\";",
             "export type MaterialStyle = \"titlebar\" | \"sidebar\" | \"window\" | \"underPage\";",
-            "export type SoftEdge = \"top\" | \"bottom\";",
-            "export type DatePickerStyle = \"compact\" | \"calendar\";",
+            "export declare const PlainEdges: (",
+            "export type DatePickerStyle = \"compact\" | \"calendar\" | \"time\";",
         ] {
             assert!(d.contains(line), "no `{line}` in\n{d}");
         }
@@ -255,7 +251,6 @@ mod tests {
         ] {
             assert!(d.contains(line), "no `{line}` in\n{d}");
         }
-        // The readers answer at once: nothing in the modules returns a promise.
         assert!(!d.contains("Promise"), "{d}");
     }
 

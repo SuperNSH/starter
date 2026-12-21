@@ -25,8 +25,8 @@ function MiniChart(props: { sys: SystemModel; pick: (m: Metrics) => readonly num
       class="w-full"
       style={{ height: 56 }}
     >
-      <Area curve="natural" color={() => withAlpha(token(props.tint), 0.18)} />
-      <Line curve="natural" color={() => token(props.tint)} />
+      <Area curve="natural" style={{ fill: withAlpha(token(props.tint), 0.18) }} />
+      <Line curve="natural" style={{ stroke: token(props.tint) }} />
     </Plot>
   );
 }

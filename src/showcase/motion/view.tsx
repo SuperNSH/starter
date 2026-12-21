@@ -20,11 +20,9 @@ export function MotionPage() {
     <PageScroll
       top={0}
       testID="motion-page-scroll"
-      class="bg-background"
-      style={{ paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
-    >
+      class="bg-background"    >
       <PageBody>
-        <PageIntro heading={t("motion.title")} summary={t("motion.summary")} />
+        <PageIntro summary={t("motion.summary")} />
         <CalmMotion calm={calm} />
         <SpringTween calm={calm} />
         <Composites calm={calm} />

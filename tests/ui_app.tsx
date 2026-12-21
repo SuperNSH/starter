@@ -42,6 +42,9 @@ function App(): JSX.Element {
         <Button testID="btn-secondary" variant="secondary" size="small" onPress={() => {}}>
           Secondary
         </Button>
+        <Button testID="btn-outline" variant="outline" size="small" onPress={() => {}}>
+          Outline
+        </Button>
         <Button testID="btn-ghost" variant="ghost" size="large" onPress={() => {}}>
           Ghost
         </Button>

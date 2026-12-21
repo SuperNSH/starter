@@ -39,8 +39,8 @@ test("on_a_wide_window_the_list_presents_the_item_itself", async () => {
   await opened.waitFor("id:items-row-2");
   await opened.press("id:items-row-2");
   await opened.waitFor("id:items_detail-body");
-  await opened.waitFor("role:button[Back to items]");
-  await opened.press("role:button[Back to items]");
+  await opened.waitFor("role:button[Back]");
+  await opened.press("role:button[Back]");
   await opened.waitFor("id:items_detail-body", { state: "gone", timeout: 5000 });
   await opened.waitFor("id:items-row-2");
 });

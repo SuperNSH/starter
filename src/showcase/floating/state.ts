@@ -12,8 +12,8 @@ export const TITLE_BAR = 36;
 export const PALETTE_TITLE: Record<PaletteId, string> = { Tools: "Tools", Colors: "Colors", Layers: "Layers" };
 export const PALETTE_SLUG: Record<PaletteId, string> = { Tools: "tools", Colors: "colors", Layers: "layers" };
 export const BODY: Record<PaletteId, Extent> = {
-  Tools: { w: 176, h: 132 },
-  Colors: { w: 188, h: 120 },
+  Tools: { w: 188, h: 128 },
+  Colors: { w: 188, h: 112 },
   Layers: { w: 208, h: 148 },
 };
 
@@ -87,7 +87,6 @@ export const TOOLS: Tool[] = ["pen", "brush", "rectangle", "eraser"];
 export const TOOL_NAME: Record<Tool, string> = { pen: "Pen", brush: "Brush", rectangle: "Rectangle", eraser: "Eraser" };
 export const TOOL_WIDTH: Record<Tool, number> = { pen: 2.5, brush: 10, rectangle: 3, eraser: 18 };
 
-export const SWATCHES = ["Ink", "Indigo", "Sky", "Green", "Amber", "Pink"];
 export const LAYERS = ["Background", "Sketch", "Details"];
 
 export interface Mark {

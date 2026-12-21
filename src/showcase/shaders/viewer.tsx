@@ -14,7 +14,7 @@ export type Source = { kind: "builtin"; at: number } | { kind: "file"; name: str
 
 const MAX_FILE = 8 * 1024 * 1024;
 const START = { yaw: 0.6, pitch: 0.4, distance: 4 };
-const MIN_DISTANCE = 2;
+const MIN_DISTANCE = 3;
 const MAX_DISTANCE = 12;
 const DRAG_TURN = 0.01;
 const SPIN = 0.6;
@@ -77,14 +77,14 @@ async function openFile(source: Signal<Source>): Promise<void> {
   const file = picked[0];
   if (!file) return;
   if (file.status === "tooLarge") {
-    source.set({ kind: "file", name: file.name, text: null, error: "larger than " + MAX_FILE / 1024 / 1024 + " MB" });
+    source.set({ kind: "file", name: file.name, text: null, error: t("shaders.model.too_large", { mb: MAX_FILE / 1024 / 1024 }) });
     return;
   }
   try {
     const text = file.file ? await file.file.text() : null;
-    source.set({ kind: "file", name: file.name, text, error: text === null ? "not text" : null });
+    source.set({ kind: "file", name: file.name, text, error: text === null ? t("shaders.model.not_text") : null });
   } catch {
-    source.set({ kind: "file", name: file.name, text: null, error: "not text" });
+    source.set({ kind: "file", name: file.name, text: null, error: t("shaders.model.not_text") });
   }
 }
 
@@ -173,7 +173,7 @@ export function ModelViewer(): JSX.Element {
         />
         <Readout testID="shaders-model" text={() => figures()[0]} />
         <Readout testID="shaders-bounds" text={() => figures()[1]} />
-        <Readout testID="shaders-fps" text={() => fps() + " fps"} />
+        <Readout testID="shaders-fps" text={() => t("shaders.model.fps", { fps: fps() })} />
         <Readout testID="shaders-camera" text={() => camera()} />
         <View class="flex-row flex-wrap gap-4">
           <Switch label={t("shaders.model.wireframe")} checked={() => wireframe()} onChange={(v) => wireframe.set(v)} />

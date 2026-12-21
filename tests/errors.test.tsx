@@ -153,8 +153,9 @@ test("the_log_lists_newest_first_and_clears", async () => {
 });
 
 test("a_test_panic_writes_a_crash_report_and_the_app_runs_on", async () => {
-  const native = crashStub();
-  const opened = await openErrors({ modules: { "starter-native": native } });
+  const opened = await openErrors({
+    modules: { process: { "default.dataDir": "/errors" }, "starter-native": crashStub() },
+  });
   await opened.waitFor("text:/^No crash reports on this device\\.$/");
   await opened.press("role:button[Trigger test panic]");
   await opened.waitFor("text:/^[1-9][0-9]* crash reports on this device \\(see Diagnostics\\)\\.$/");
@@ -177,7 +178,17 @@ test("divide_by_zero_and_out_of_bounds_are_caught_by_the_boundary", async () => 
 });
 
 test("a_missing_file_shows_an_app_error_and_its_os_cause", async () => {
-  const opened = await openErrors();
+  const opened = await openErrors({
+    modules: {
+      process: { "default.dataDir": "/errors" },
+      "fs/promises": {
+        readFile: (path: string) => {
+          expect(path).toBe("/errors/nsh-starter-error-playground/missing-settings.json");
+          throw new Error(`ENOENT: no such file or directory, open '${path}'`);
+        },
+      },
+    },
+  });
   await opened.waitFor("text:Nothing read yet.");
   await opened.press("role:button[Read a missing file]");
   await opened.waitFor("id:errors-fs-chain >> text:Could not load the saved settings");

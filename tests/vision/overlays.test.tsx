@@ -103,6 +103,9 @@ for (const scheme of ["light", "dark"] as const) {
   test(`sheet and popovers at phone width, in ${scheme}`, async () => {
     const app = await page(scheme, false);
 
+    await app.wait(1000);
+    const tall = app.layout("role:button[Tall]")!;
+    await app.scroll("id:overlays-scroll", Math.round(tall.y - 844 / 2));
     await app.press("role:button[Tall]");
     await app.press("role:button[Notification settings…]");
     await app.waitFor("text:Opened as a bottom panel");

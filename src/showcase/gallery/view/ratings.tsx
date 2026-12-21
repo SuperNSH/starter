@@ -1,11 +1,27 @@
-import { signal, View } from "nsh";
+import { Image, platform, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Slider } from "nsh/base";
 import { Button, ChoiceButton } from "../../../ui/Button";
-import { SliderControl } from "../../../ui/Controls";
+import { SliderControl, sliderThumb } from "../../../ui/Slider";
 import { Section } from "../../../ui/Layout";
+import { STAR, STAR_FILLED, svgUri } from "../../../ui/Icons";
 import { Label, Muted } from "../../../ui/Text";
+import { withAlpha } from "../../../ui/Tokens";
+
+function look(vertical: boolean) {
+  const thick = platform.desktop ? 4 : 6;
+  const grip = platform.desktop ? 28 : 36;
+  const rail = { borderRadius: 3, backgroundColor: withAlpha(token("muted-foreground"), 0.25) };
+  return {
+    trackClass: vertical ? "items-center" : "justify-center",
+    trackStyle: vertical ? { width: grip, height: 160 } : { height: grip },
+    indicatorStyle: vertical ? { ...rail, width: thick, height: 160 } : { ...rail, height: thick },
+    rangeStyle: { borderRadius: 3, backgroundColor: token("primary") },
+    thumbStyle: sliderThumb(),
+    thumbClass: "shadow-md",
+  };
+}
 
 export function ratingsStatus(value: number, locked: boolean): string {
   if (locked) return t("gallery.ratings.locked", { value });
@@ -32,7 +48,10 @@ export function RatingsSection(): JSX.Element {
         <View class="flex-row gap-1" testID="rating">
           {[1, 2, 3, 4, 5].map((n) => (
             <ChoiceButton name={`${n} stars`} selected={stars() >= n} onPress={pick(n)}>
-              {n <= stars() ? "★" : "☆"}
+              <Image
+                src={svgUri(n <= stars() ? STAR_FILLED : STAR)}
+                style={{ width: 18, height: 18, tintColor: token("foreground") }}
+              />
             </ChoiceButton>
           ))}
         </View>
@@ -40,33 +59,49 @@ export function RatingsSection(): JSX.Element {
           <Button variant="ghost" size="small" name="Clear rating" onPress={() => stars.set(0)}>
             {t("gallery.ratings.clear")}
           </Button>
-          <Button variant="outline" size="small" name="Lock rating" onPress={() => locked.update((on) => !on)}>
+          <Button
+            variant="outline"
+            size="small"
+            name={t(locked() ? "gallery.ratings.unlock" : "gallery.ratings.lock")}
+            onPress={() => locked.update((on) => !on)}
+          >
             {t(locked() ? "gallery.ratings.unlock" : "gallery.ratings.lock")}
           </Button>
         </View>
         <Muted>{ratingsStatus(stars(), locked())}</Muted>
-        <Label>{t("gallery.ratings.range")}</Label>
-        <SliderControl name="Price low" value={low} min={0} max={100} />
-        <SliderControl name="Price high" value={high} min={0} max={100} />
-        <Muted>{t("gallery.ratings.price", { low: low(), high: high() })}</Muted>
-        <Label>{t("gallery.ratings.level", { n: level() })}</Label>
-        <View style={{ height: 160 }} class="items-center">
+        <View class="gap-1.5">
+          <Label>{t("gallery.ratings.range")}</Label>
+          <SliderControl name="Price low" value={low} min={0} max={100} />
+          <SliderControl name="Price high" value={high} min={0} max={100} />
+          <Muted>{t("gallery.ratings.price", { low: low(), high: high() })}</Muted>
+        </View>
+        <View class="gap-1.5">
+          <Label>{t("gallery.ratings.level", { n: level() })}</Label>
+          <View style={{ height: 160 }} class="items-start" testID="rating-level">
+            <Slider
+              {...look(true)}
+              axis="vertical"
+              accessibilityLabel="Level"
+              value={level()}
+              min={0}
+              max={100}
+              onChange={(event) => level.set(single(event.value))}
+            />
+          </View>
+        </View>
+        <View class="gap-1.5">
+          <Label>{t("gallery.ratings.speed", { n: speed() })}</Label>
           <Slider
-            axis="vertical"
-            value={level()}
-            min={0}
-            max={100}
-            onChange={(event) => level.set(single(event.value))}
+            {...look(false)}
+            testID="rating-speed"
+            accessibilityLabel="Speed"
+            value={speed()}
+            min={1}
+            max={1000}
+            scale="logarithmic"
+            onChange={(event) => speed.set(Math.round(single(event.value)))}
           />
         </View>
-        <Label>{t("gallery.ratings.speed", { n: speed() })}</Label>
-        <Slider
-          value={speed()}
-          min={1}
-          max={1000}
-          scale="logarithmic"
-          onChange={(event) => speed.set(Math.round(single(event.value)))}
-        />
       </View>
     </Section>
   );

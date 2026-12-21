@@ -1,5 +1,6 @@
-import { Scroll, View, Text, createAnimatedValue, signal } from "nsh";
+import { Scroll, View, Text, createAnimatedValue, signal, token } from "nsh";
 import { t } from "nsh/i18n";
+import { frost } from "../../ui/Glass";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
 import type { Said } from "./parts";
 
@@ -33,8 +34,9 @@ export function CollapsingHeader() {
             </View>
           </Scroll>
           <View
-            class="absolute left-0 right-0 top-0 flex-row items-center bg-secondary"
+            class="absolute left-0 right-0 top-0 flex-row items-center"
             style={{
+              ...frost(token("secondary")),
               height: HEADER,
               paddingLeft: 14,
               paddingRight: 14,

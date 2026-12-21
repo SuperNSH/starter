@@ -16,6 +16,8 @@ function muted(fill: boolean): ViewStyle {
     height: "100%",
     borderRadius: 999,
     backgroundColor: token("muted"),
+    borderWidth: 1,
+    borderColor: token("border"),
     alignItems: "center",
     justifyContent: "center",
     ...(fill ? { objectFit: "cover" as const } : {}),
@@ -38,17 +40,18 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
 
 export interface AvatarGroupOfProps extends AvatarGroupProps {
   limit: number;
+  size: number;
 }
 
 export function AvatarGroupOf(props: AvatarGroupOfProps): JSX.Element {
-  const [own, rest] = split(props, ["limit", "children"] as const);
+  const [own, rest] = split(props, ["limit", "size", "children"] as const);
   return (
     <AvatarGroup
       limit={own.limit}
       {...rest}
       class="flex-row items-center"
       overflowClass="text-muted-foreground"
-      overflowStyle={{ ...muted(false), width: 32, height: 32 }}
+      overflowStyle={{ ...muted(false), width: own.size, height: own.size }}
     >
       {own.children}
     </AvatarGroup>

@@ -28,12 +28,11 @@ const SCORES = [
 ] as const;
 
 const DEVICES = [
-  { id: "desktop", key: "gallery.charts.desktop" },
-  { id: "mobile", key: "gallery.charts.mobile" },
-  { id: "tablet", key: "gallery.charts.tablet" },
+  { id: "desktop", key: "gallery.charts.desktop", color: () => token("chart-1") },
+  { id: "mobile", key: "gallery.charts.mobile", color: () => token("chart-2") },
+  { id: "tablet", key: "gallery.charts.tablet", color: () => token("chart-3") },
 ] as const;
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
 const VISITS: Record<(typeof DEVICES)[number]["id"], number[]> = {
   desktop: [186, 305, 237, 173, 209, 214],
   mobile: [80, 200, 120, 190, 130, 140],
@@ -44,10 +43,9 @@ interface CandleRow {
   day: string;
   high: number;
   low: number;
-  upOpen: number;
-  upClose: number;
-  downOpen: number;
-  downClose: number;
+  open: number;
+  close: number;
+  side: "up" | "down";
 }
 
 export function risingDays(candles: [number, number, number, number][]): number {
@@ -55,18 +53,7 @@ export function risingDays(candles: [number, number, number, number][]): number 
 }
 
 function candleRows(): CandleRow[] {
-  return CANDLES.map(([open, high, low, close], at) => {
-    const up = close >= open;
-    return {
-      day: String(at + 1),
-      high,
-      low,
-      upOpen: up ? open : 0,
-      upClose: up ? close : 0,
-      downOpen: up ? 0 : open,
-      downClose: up ? 0 : close,
-    };
-  });
+  return CANDLES.map(([open, high, low, close], at) => ({ day: String(at + 1), high, low, open, close, side: close >= open ? "up" : "down" }));
 }
 
 function ChartCard(props: { title: string; caption: string; children: JSX.Element }): JSX.Element {
@@ -90,15 +77,15 @@ function Candlestick(): JSX.Element {
       <Plot<CandleRow>
         data={candleRows()}
         x="day"
-        xScale={{ type: "band", domain: CANDLES.map((_, at) => String(at + 1)) }}
+        xScale={{ type: "band", domain: CANDLES.map((_, at) => String(at + 1)), paddingInner: 0.4, paddingOuter: 0.2 }}
+        colorScale={{ type: "ordinal", domain: ["up", "down"], range: [token("chart-1"), token("chart-2")] }}
         yScale={{ type: "linear", domain: [90, 120] }}
         accessibilityLabel="Daily prices"
         style={{ height: 180, width: "100%" }}
       >
-        <Grid y={[95, 105, 115]} />
-        <Rule value="high" base="low" color={() => String(token("muted-foreground"))} />
-        <Bar value="upClose" base="upOpen" color={() => String(token("chart-1"))} />
-        <Bar value="downClose" base="downOpen" color={() => String(token("chart-2"))} />
+        <Grid y={[95, 105, 115]} style={{ stroke: token("border") }} />
+        <Rule value="high" base="low" style={{ stroke: token("muted-foreground") }} />
+        <Bar value="close" base="open" color="side" cornerRadii={2} />
       </Plot>
     </ChartCard>
   );
@@ -116,8 +103,8 @@ function Radar(): JSX.Element {
           accessibilityLabel="Review scores"
           style={{ width: 180, height: 180 }}
         >
-          <RadialGrid rings={[25, 50, 75, 100]} spokes />
-          <RadialLine radius="score" closed dot dotStyle={{ backgroundColor: token("chart-1") }} />
+          <RadialGrid rings={[25, 50, 75, 100]} spokes style={{ stroke: token("border") }} />
+          <RadialLine radius="score" closed dot style={{ stroke: token("chart-1") }} dotStyle={{ backgroundColor: token("chart-1") }} />
         </Plot>
         <View class="flex-row flex-wrap justify-center gap-2">
           {SCORES.map((row) => (
@@ -130,9 +117,17 @@ function Radar(): JSX.Element {
 }
 
 function StackedBars(): JSX.Element {
-  const totals = MONTHS.map((_, m) => DEVICES.reduce((sum, device) => sum + VISITS[device.id][m], 0));
+  const months = [
+    t("gallery.charts.jan"),
+    t("gallery.charts.feb"),
+    t("gallery.charts.mar"),
+    t("gallery.charts.apr"),
+    t("gallery.charts.may"),
+    t("gallery.charts.jun"),
+  ];
+  const totals = months.map((_, m) => DEVICES.reduce((sum, device) => sum + VISITS[device.id][m], 0));
   const best = totals.indexOf(Math.max(...totals));
-  const rows = MONTHS.map((month, m) => ({
+  const rows = months.map((month, m) => ({
     month,
     desktop: VISITS.desktop[m],
     mobile: VISITS.mobile[m],
@@ -141,25 +136,28 @@ function StackedBars(): JSX.Element {
   return (
     <ChartCard
       title={t("gallery.charts.stacked_bars")}
-      caption={t("gallery.charts.leads", { month: MONTHS[best], visits: totals[best] })}
+      caption={t("gallery.charts.leads", { month: months[best], visits: totals[best] })}
     >
       <View class="gap-2">
         <Plot
           data={rows}
           x="month"
-          xScale={{ type: "band", domain: MONTHS }}
+          xScale={{ type: "band", domain: months, paddingInner: 0.35, paddingOuter: 0.15 }}
           yScale={{ type: "linear", domain: [0, 600] }}
           accessibilityLabel="Visits by device"
           style={{ width: "100%", height: 180 }}
         >
-          <Grid y={[150, 300, 450, 600]} />
+          <Grid y={[150, 300, 450, 600]} style={{ stroke: token("border") }} />
           {DEVICES.map((device) => (
-            <Bar value={device.id} stack="visits" color={() => String(token("chart-1"))} />
+            <Bar value={device.id} stack="visits" style={{ fill: device.color() }} />
           ))}
         </Plot>
         <View class="flex-row gap-3">
           {DEVICES.map((device) => (
-            <Muted>{t(device.key)}</Muted>
+            <View class="flex-row items-center gap-1.5">
+              <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: device.color() }} />
+              <Muted>{t(device.key)}</Muted>
+            </View>
           ))}
         </View>
       </View>

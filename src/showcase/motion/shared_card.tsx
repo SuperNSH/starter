@@ -1,6 +1,7 @@
 import { Text, View, signal } from "nsh";
 import type { Signal } from "nsh";
 import { t } from "nsh/i18n";
+import { focusRing } from "../../ui/Button";
 import { ApiLine, MotionSection } from "./parts";
 
 function SharedCardFace(props: { large: boolean; open: Signal<boolean> }) {
@@ -10,6 +11,8 @@ function SharedCardFace(props: { large: boolean; open: Signal<boolean> }) {
       sharedTransition={{ type: "spring" }}
       onPress={() => props.open.set(!props.open())}
       activeStyle={{ opacity: 0.85 }}
+      hoverStyle={{ opacity: 0.92 }}
+      focusVisibleStyle={focusRing()}
       role="button"
       class="items-center justify-center rounded-(--radius) bg-primary"
       style={props.large ? { height: 160 } : { width: 160, height: 64 }}

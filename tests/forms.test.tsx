@@ -45,11 +45,17 @@ async function fillValid(app: App, code: string): Promise<void> {
   await app.type("id:signup-bio", "Rustacean.");
   await runFor(app, USERNAME_ANSWER);
   await app.press("text:Pro");
-  await app.press("text:I accept the terms");
+  await app.press("role:checkbox[I accept the terms]");
   await app.type("id:signup-code", code);
   await app.clear("id:signup-email");
   await app.type("id:signup-email", "ada@example.com");
 }
+
+test("the_color_swatches_stay_small_chips", async () => {
+  for (const app of [await desktop(), await phone()]) {
+    expect(app.layout("id:signup-swatch-1")?.width ?? 999).toBeLessThanOrEqual(40);
+  }
+});
 
 test("the_birth_date_calendar_names_its_weekdays", async () => {
   const app = await desktop();
@@ -247,4 +253,59 @@ test("settings_loads_saves_and_guards", async () => {
   });
   await app.back();
   expect(app.shows("text:Save settings")).toBe(true);
+});
+
+async function inShell(options: { width: number; height: number; platform: "android" | "macos" }, enter: string): Promise<App> {
+  const app = await open("..", { clock: { time: 0 }, ...options, modules: { "starter-native": crashStub() } as never });
+  await app.waitFor(enter);
+  await app.press(enter);
+  await app.waitFor("id:signup-email");
+  return app;
+}
+
+test("the_phone_shows_one_header_with_the_first_row_below_it_and_the_last_button_above_the_tab_bar", async () => {
+  const app = await inShell({ width: 390, height: 844, platform: "android" }, "id:tab-forms");
+  expect(app.count("id:page-header")).toBe(1);
+  const header = app.layout("id:page-header");
+  expect((app.layout("id:signup-email")?.y ?? -1)).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
+  await app.scroll("id:forms-scroll", 6000);
+  const bar = app.layout("id:shell-tabbar");
+  const last = app.layout("id:signup-open-settings");
+  expect((last?.y ?? 9999) + (last?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+});
+
+test("the_desktop_shows_one_header_with_the_first_row_below_it", async () => {
+  const app = await inShell({ width: 1200, height: 800, platform: "macos" }, "id:nav-forms");
+  expect(app.count("id:page-header")).toBe(1);
+  const header = app.layout("id:page-header");
+  expect((app.layout("id:signup-email")?.y ?? -1)).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
+  await app.scroll("id:forms-scroll", 6000);
+  const last = app.layout("id:signup-open-settings");
+  expect((last?.y ?? 9999) + (last?.height ?? 0)).toBeLessThanOrEqual(800);
+});
+
+test("the_header_back_leaves_settings_for_sign_up_and_then_the_page", async () => {
+  const app = await inShell({ width: 1200, height: 800, platform: "macos" }, "id:nav-forms");
+  await app.scroll("id:forms-scroll", 6000);
+  await app.press("id:signup-open-settings");
+  await app.waitFor("id:settings-name");
+  expect(app.count("id:page-header")).toBe(1);
+  await app.press("role:button[Back]");
+  await app.waitFor("id:signup-email");
+  await app.waitFor("id:settings-name", { state: "gone" });
+  await app.press("role:button[Back]");
+  await app.waitFor("id:signup-email", { state: "gone" });
+});
+
+test("the_header_back_asks_before_a_draft_is_lost", async () => {
+  const app = await inShell({ width: 390, height: 844, platform: "android" }, "id:tab-forms");
+  await app.type("id:signup-email", "ada@example.com");
+  const asked: string[] = [];
+  app.onDialog((dialog) => {
+    asked.push(dialog.title ?? "");
+    return "Cancel";
+  });
+  await app.press("role:button[Back]");
+  expect(asked).toEqual(["Discard this draft?"]);
+  expect(await app.value("id:signup-email")).toBe("ada@example.com");
 });

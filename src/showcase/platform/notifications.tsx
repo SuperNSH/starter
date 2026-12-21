@@ -2,6 +2,7 @@ import { Notifications, signal, View, Text } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import * as inbox from "../../store/inbox";
+import { ListRow } from "../../ui/Nav";
 import { notify } from "../../ui/Toast";
 import { ActionButton, Hint, Panel, QuietButton } from "./widgets";
 
@@ -26,10 +27,12 @@ function Inbox(): JSX.Element {
       </View>
       {inbox.entries().length === 0 ? <Hint text="platform.inbox.empty" /> : null}
       {inbox.entries().map((entry) => (
-        <View testID={`platform-inbox-${entry.id}`} class="flex-col gap-1 rounded-md p-2" onPress={() => inbox.markRead(entry.id)}>
-          <Text class="text-sm font-medium">{entry.title}</Text>
-          <Text class="text-xs">{`${entry.body} · ${t(entry.shownBySystem ? "platform.inbox.via_system" : "platform.inbox.via_toast")}`}</Text>
-        </View>
+        <ListRow
+          testID={`platform-inbox-${entry.id}`}
+          title={entry.title}
+          detail={`${entry.body} · ${t(entry.shownBySystem ? "platform.inbox.via_system" : "platform.inbox.via_toast")}`}
+          onPress={() => inbox.markRead(entry.id)}
+        />
       ))}
     </View>
   );
@@ -66,12 +69,11 @@ export function NotificationsCard(): JSX.Element {
             });
           }}
         />
-        <Text testID="platform-notifications-result" class="text-sm">
-          {(() => {
-            const answer = sent();
-            return answer === null ? "" : answer ? t("platform.notifications.sent") : t("platform.notifications.refused");
-          })()}
-        </Text>
+        <If when={() => sent() !== null}>
+          <Text testID="platform-notifications-result" class="text-sm">
+            {sent() ? t("platform.notifications.sent") : t("platform.notifications.refused")}
+          </Text>
+        </If>
         <Hint text="platform.notifications.note" />
         <Inbox />
       </View>

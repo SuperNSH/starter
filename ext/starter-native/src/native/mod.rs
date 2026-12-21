@@ -2,9 +2,9 @@
 //! elements use, and on each Apple platform the factories that make them
 //! (the crate's only `unsafe` code).
 
-/// The iOS view that softens the scroll edges under the navigation bar
-/// ([`crate::SoftEdges`]).
-pub const SOFT_EDGES: &str = "starter.soft-edges";
+/// The iOS view that hides the scroll views' own edge effects
+/// ([`crate::PlainEdges`]).
+pub const PLAIN_EDGES: &str = "starter.plain-edges";
 
 /// The UIKit or AppKit button ([`crate::NativeButton`]).
 pub const NATIVE_BUTTON: &str = "starter.native-button";
@@ -55,6 +55,8 @@ pub const MENUBAR_CHART: &str = "starter.menubar-chart";
 pub mod android;
 #[cfg(target_os = "ios")]
 pub mod ios;
+#[cfg(target_os = "linux")]
+pub mod linux;
 #[cfg(target_os = "macos")]
 pub mod macos;
 #[cfg(any(target_os = "ios", target_os = "macos", target_os = "android"))]

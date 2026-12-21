@@ -18,7 +18,7 @@ export function TreeView(): JSX.Element {
   const expanded = signal<string[]>(["src"]);
   const selected = signal("");
   return (
-    <View class="flex-1 gap-3">
+    <View class="gap-3">
       <SectionTitle>{t("lists.tree.title")}</SectionTitle>
       <Muted>{t("lists.tree.note")}</Muted>
       <TreeOf items={ITEMS} expanded={expanded} selected={selected} testID="tree" />

@@ -25,7 +25,7 @@ export function Scrubber() {
       <View class="flex-col gap-3">
         <View
           testID="scrub-pad"
-          class="items-center justify-center overflow-hidden rounded-(--radius) bg-muted"
+          class="items-center justify-center overflow-hidden rounded-lg border border-border bg-muted"
           style={{ height: HEIGHT }}
           panActivation={{ activeOffsetX: 10, failOffsetY: 10 }}
           onResponderGrant={(e: GestureResponderEvent) => {

@@ -1,11 +1,12 @@
 import { View, Text, createMotion, signal } from "nsh";
 import type { Signal } from "nsh";
 import { t } from "nsh/i18n";
+import { focusRing } from "../../ui/Button";
 import { ApiLine, MotionSection } from "./parts";
 
 const ROUTES = [
-  { title: "Route A — alpha", hint: "motion.transitions.leave_left" },
-  { title: "Route B — beta", hint: "motion.transitions.leave_right" },
+  { title: "Route A — alpha", key: "motion.transitions.route_a", hint: "motion.transitions.leave_left" },
+  { title: "Route B — beta", key: "motion.transitions.route_b", hint: "motion.transitions.leave_right" },
 ] as const;
 
 function Pane(props: { index: 0 | 1; route: Signal<number> }) {
@@ -26,11 +27,13 @@ function Pane(props: { index: 0 | 1; route: Signal<number> }) {
       class="items-center justify-center gap-1 rounded-(--radius) bg-secondary"
       onPress={leave}
       activeStyle={{ opacity: 0.85 }}
+      hoverStyle={{ opacity: 0.92 }}
+      focusVisibleStyle={focusRing()}
       role="button"
       accessibilityLabel={route.title}
     >
       <Text class="font-semibold text-secondary-foreground" style={{ fontSize: 17 }}>
-        {route.title}
+        {t(route.key)}
       </Text>
       <Text class="text-muted-foreground" style={{ fontSize: 13 }}>
         {t(route.hint)}

@@ -6,7 +6,6 @@ import { CarouselOf } from "../../../ui/Carousel";
 import { Section } from "../../../ui/Layout";
 import { Body, Label, Muted } from "../../../ui/Text";
 
-const LABELS = ["Overview", "Activity", "Settings"];
 const PLACES = ["gallery.tabs.mountains", "gallery.tabs.coast", "gallery.tabs.desert"] as const;
 const STYLES = ["underline", "pill", "outline", "segmented"] as const;
 type TabStyle = (typeof STYLES)[number];
@@ -14,6 +13,7 @@ type TabStyle = (typeof STYLES)[number];
 export function TabStylesSection(): JSX.Element {
   const selected = signal<Record<TabStyle, number>>({ underline: 0, pill: 0, outline: 0, segmented: 0 });
   const pick = (style: TabStyle, at: number) => selected.update((map) => ({ ...map, [style]: at }));
+  const labels = [t("gallery.tab_styles.overview"), t("gallery.tab_styles.activity"), t("gallery.tab_styles.settings")];
   const verticalPage = signal(0);
   const loopPage = signal(0);
   const verticalSlides = [0, 1, 2].map((n) => <Body>{t("gallery.tabs.vertical_slide", { n: n + 1 })}</Body>);
@@ -24,17 +24,17 @@ export function TabStylesSection(): JSX.Element {
         {STYLES.map((style) => (
           <View class="gap-1" testID={`tabs-${style}`}>
             <Label>{t(`gallery.tab_styles.${style}`)}</Label>
-            <TabBar selected={() => selected()[style]} labels={LABELS} onSelect={(at: number) => pick(style, at)} />
-            <Muted>{t("gallery.tab_styles.selected", { label: LABELS[selected()[style]] })}</Muted>
+            <TabBar variant={style} selected={() => selected()[style]} labels={labels} onSelect={(at: number) => pick(style, at)} />
+            <Muted>{t("gallery.tab_styles.selected", { label: labels[selected()[style]] })}</Muted>
           </View>
         ))}
         <Label>{t("gallery.tab_styles.carousel_vertical")}</Label>
         <View style={{ height: 120 }}>
-          <CarouselOf name="Vertical" pages={verticalSlides} page={verticalPage} testID="carousel-vertical" />
+          <CarouselOf name="Vertical" pages={verticalSlides} page={verticalPage} testID="carousel-vertical" class="size-full" />
         </View>
         <Label>{t("gallery.tab_styles.carousel_looping")}</Label>
         <View style={{ height: 120 }}>
-          <CarouselOf name="Looping" pages={loopingSlides} page={loopPage} testID="carousel-looping" />
+          <CarouselOf name="Looping" pages={loopingSlides} page={loopPage} testID="carousel-looping" class="size-full" />
         </View>
       </View>
     </Section>
