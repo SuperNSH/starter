@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
 import type { LayoutTreeNode } from "nsh/test";
-import { phoneHeaderFade } from "../src/shell/PageScreen";
+import { phoneHeaderFade, STATUS_FULL, STATUS_SHADE } from "../src/shell/PageScreen";
 import { EDGE_FULL } from "../src/shell/Sidebar";
 import { blurBands, edgeStrength, FULL_SHARE } from "../src/ui/ScrollEdge";
 
@@ -35,12 +35,41 @@ test("the_blur_steps_hand_over_with_no_gap_and_never_jump", () => {
   }
 });
 
-test("a_desktop_page_fades_out_above_the_status_bar", async () => {
+test("a_desktop_page_slides_behind_the_status_bar_and_blurs_only_there", async () => {
+  for (const platform of ["macos", "windows", "linux"] as const) {
+    const app = await open("..", { clock: { time: 0 }, width: 1100, height: 500, platform });
+    await app.waitFor("id:page-edge-foot");
+    const foot = app.layout("id:page-edge-foot")!;
+    const bar = app.layout("id:status-bar")!;
+    const list = app.layout("id:home-scroll")!;
+    expect(foot.height).toBe(25);
+    expect([foot.y, foot.height]).toEqual([bar.y, bar.height]);
+    expect(list.y + list.height).toBe(bar.y + bar.height);
+  }
+  expect(STATUS_FULL).toBe(0.5);
+  expect(STATUS_SHADE).toBe(0.7);
+});
+
+test("the_end_of_a_desktop_page_rests_clear_of_the_status_bar", async () => {
   const app = await open("..", { clock: { time: 0 }, width: 1100, height: 500, platform: "macos" });
-  await app.waitFor("id:page-edge-foot");
-  const foot = app.layout("id:page-edge-foot")!;
-  const list = app.layout("id:home-scroll")!;
-  expect(foot.y + foot.height).toBe(list.y + list.height);
+  await app.waitFor("id:status-bar");
+  const last = "text:Open a deep link";
+  await app.scroll("id:home-scroll", 5000);
+  await app.waitUntil(() => (app.layout(last)?.y ?? 9999) < 500, { timeout: 5000 });
+  const row = app.layout(last)!;
+  expect(row.y + row.height).toBeLessThanOrEqual(app.layout("id:status-bar")!.y);
+});
+
+test("the_music_player_keeps_its_controls_above_the_status_bar", async () => {
+  const app = await open("..", { clock: { time: 0 }, width: 1100, height: 700, platform: "macos" });
+  await app.waitFor("id:page-music");
+  await app.press("id:page-music");
+  await app.waitFor("id:music-dock");
+  const dock = app.layout("id:music-dock")!;
+  const bar = app.layout("id:status-bar")!;
+  expect(dock.y + dock.height).toBe(bar.y + bar.height);
+  const controls = app.layout("id:music-bar")!;
+  expect(controls.y + controls.height).toBe(bar.y);
 });
 
 test("phone_edges_reach_past_the_safe_areas_and_rest_content_is_clear", async () => {

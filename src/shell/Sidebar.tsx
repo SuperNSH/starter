@@ -6,7 +6,7 @@ import * as nav from "../store/nav";
 import { resetSidebarWidth, setSidebarWidth, sidebarRail, sidebarWidth, toggleRail } from "../store/shell";
 import { togglePalette } from "./Palette";
 import { Button } from "../ui/Button";
-import { GlassIconButton } from "../ui/GlassButton";
+import { GlassIconButton, glassPress, glassSide, glassSurface } from "../ui/GlassButton";
 import { edgeMask, ScrollEdge } from "../ui/ScrollEdge";
 import { showSettings } from "./SettingsWindow";
 import { hasWindowMaterial, liquidGlass, useGlass } from "../ui/Glass";
@@ -18,6 +18,7 @@ import { animated, comfortable, motion, sidebarOnLeft } from "./Pane";
 const RAIL_WIDTH = 52;
 const ROW_HEIGHT = 30;
 const ROW_GAP = 2;
+const BUBBLE_GAP = 6;
 const FOOTER = 44;
 const EASE_IN = 24;
 export const EDGE_FULL = 0;
@@ -47,7 +48,8 @@ function SidebarRow(props: { route: Route; glass: Accessor<boolean> }): JSX.Elem
   const capsule = () => glass() && !liquidGlass();
   const active = () => nav.current() === route;
   const rail = () => sidebarRail();
-  const iconTint = () => (active() ? (rail() ? token("primary") : token("foreground")) : token("muted-foreground"));
+  const bubble = () => rail() && glass();
+  const iconTint = () => (active() ? (rail() ? token("primary") : token("foreground")) : token(bubble() ? "foreground" : "muted-foreground"));
   const textTint = () => (active() ? token("foreground") : token("muted-foreground"));
   return (
     <Button
@@ -57,7 +59,7 @@ function SidebarRow(props: { route: Route; glass: Accessor<boolean> }): JSX.Elem
       selected={active()}
       testID={`nav-${page.key}`}
       class="w-full flex-row items-center gap-2"
-      style={{
+      style={[{
         height: ROW_HEIGHT,
         paddingHorizontal: sidebarRail() ? 0 : 8,
         justifyContent: sidebarRail() ? "center" : "flex-start",
@@ -66,10 +68,11 @@ function SidebarRow(props: { route: Route; glass: Accessor<boolean> }): JSX.Elem
         borderColor: "transparent",
         transitionProperty: "background-color, border-color, color",
         transitionDuration: motion("fast"),
-      }}
+      }, bubble() ? { ...glassSurface(true, "regular", null), width: glassSide(), height: glassSide(), minHeight: glassSide(), borderRadius: glassSide() / 2, alignSelf: "center" } : {}]}
+      activeStyle={bubble() ? glassPress() : undefined}
       hoverStyle={rail() ? { opacity: 0.8 } : { backgroundColor: hoverFill(glass) }}
       focusVisibleStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
-      selectedStyle={rail() ? { backgroundColor: "transparent" } : {
+      selectedStyle={rail() && !glass() ? { backgroundColor: "transparent" } : {
         backgroundColor: !glass() ? withAlpha(token("foreground"), SELECTED) : liquid() ? "transparent" : glassSelected(),
         borderColor: capsule() ? glassSelectedEdge() : "transparent",
         glassEffect: glass() && liquid() ? "regular interactive" : "none",
@@ -79,7 +82,7 @@ function SidebarRow(props: { route: Route; glass: Accessor<boolean> }): JSX.Elem
     >
       <View class="flex-1 flex-row items-center gap-2" style={{ justifyContent: sidebarRail() ? "center" : "flex-start" }}>
         <View class="items-center justify-center" style={{ width: 22, height: 22 }}>
-          <Image src={svgUri(lucide(page.icon))} style={{ width: rail() ? 17 : 15, height: rail() ? 17 : 15, tintColor: iconTint() }} />
+          <Image src={svgUri(lucide(page.icon))} style={{ width: bubble() ? 16 : rail() ? 17 : 15, height: bubble() ? 16 : rail() ? 17 : 15, tintColor: iconTint() }} />
         </View>
         <If when={!sidebarRail()}>
           {() => (
@@ -116,6 +119,7 @@ export function sidebarResizeEnd(): void {
 export function Sidebar(): JSX.Element {
   const glass = useGlass();
   const onMaterial = () => hasWindowMaterial(glass());
+  const rowGap = () => (sidebarRail() && glass() ? BUBBLE_GAP : ROW_GAP);
   const onLeft = () => sidebarOnLeft();
   const away = signal(0);
   const divided = () => !onMaterial() && !comfortable();
@@ -135,9 +139,9 @@ export function Sidebar(): JSX.Element {
         <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("top", TITLE_BAR, away(), EDGE_FULL) : undefined }}>
           <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("bottom", FOOTER, 1, EDGE_FULL) : undefined }}>
             <Scroll testID="sidebar-scroll" onScroll={(e) => away.set(Math.min(1, Math.max(0, e.offset.y / EASE_IN)))} class="flex-1">
-              <View class="px-2" style={{ gap: ROW_GAP, paddingTop: TITLE_BAR, paddingBottom: FOOTER + 16 }}>
+              <View class="px-2" style={{ gap: rowGap(), paddingTop: TITLE_BAR, paddingBottom: FOOTER + 16 }}>
                 {sidebarSections().map((section) => (
-                  <View style={{ gap: ROW_GAP, paddingTop: section.titleKey === null ? 2 : 14 }}>
+                  <View style={{ gap: rowGap(), paddingTop: section.titleKey === null ? 2 : 14 }}>
                     <If when={section.titleKey !== null && !sidebarRail()}>
                       {() => (
                         <Text

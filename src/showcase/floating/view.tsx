@@ -1,4 +1,4 @@
-import { Storage, Text, View, effect, platform, signal } from "nsh";
+import { Storage, Text, View, effect, signal } from "nsh";
 import { t } from "nsh/i18n";
 import { Button, ChoiceButton } from "../../ui/Button";
 import { SwitchRow } from "../../ui/Controls";
@@ -22,6 +22,7 @@ import {
 } from "./state";
 import type { Floating, PaletteId, Paint } from "./state";
 import { describeDock } from "./geometry";
+import { opensWindows } from "../../ui/Desktop";
 
 function frontId(f: Floating): PaletteId {
   const order = f.layout().order;
@@ -167,7 +168,7 @@ export function FloatingPage() {
               <Muted>{t("floating.palettes_note")}</Muted>
             </View>
           </Section>
-          <If when={platform.desktop}>
+          <If when={opensWindows()}>
             <Section title={t("floating.windows")}>
               <WindowSwitches f={f} />
             </Section>
@@ -177,7 +178,7 @@ export function FloatingPage() {
       <If when={f.sheet() !== null}>
         <SheetPanel f={f} id={f.sheet() ?? "Tools"} />
       </If>
-      <If when={platform.desktop}>
+      <If when={opensWindows()}>
         {PALETTE_IDS.map((id) => (
           <PoppedWindow f={f} id={id} />
         ))}

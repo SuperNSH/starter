@@ -8,6 +8,7 @@ import { Muted } from "../../ui/Text";
 import { frost } from "../../ui/Glass";
 import { digital } from "./clock";
 import type { SystemModel } from "./state";
+import { opensWindows } from "../../ui/Desktop";
 
 function NotchRow(): JSX.Element {
   if (platform.os !== "macos" || !Native.notchAvailable()) return <Muted>{t("system.floaters.notch_unavailable")}</Muted>;
@@ -34,7 +35,7 @@ function MenuBarRow(): JSX.Element {
 }
 
 function ClockRow(props: { sys: SystemModel }): JSX.Element {
-  if (!platform.desktop) return <Muted>{t("system.floaters.clock_unavailable")}</Muted>;
+  if (!opensWindows()) return <Muted>{t("system.floaters.clock_unavailable")}</Muted>;
   const open = signal(false);
   return (
     <View class="flex-col gap-1">

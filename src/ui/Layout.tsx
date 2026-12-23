@@ -3,7 +3,6 @@ import type { Accessor, JSX, ListProps, ScrollProps, ScrollRef, ViewProps } from
 import { split } from "nsh";
 import { SectionTitle } from "./Text";
 import { classes } from "./Style";
-import { ScrollEdge } from "./ScrollEdge";
 
 export function Card(props: ViewProps): JSX.Element {
   const [own, rest] = split(props, CHILDREN);
@@ -118,6 +117,8 @@ export function wideLayout(): boolean {
   return windowSize().width >= (platform.desktop ? WIDE_WINDOW : WIDE_TOUCH);
 }
 
+export const STATUS_BAR = 25;
+
 export function tabBarRoom(): number {
   if (wideLayout()) return 0;
   if (platform.os === "ios") return 64;
@@ -138,18 +139,6 @@ export interface PageScrollProps extends ScrollProps {
 
 const PAGE_SCROLL_OWN = ["top", "children", "ref"] as const;
 
-const FOOT = 48;
-
-function footed(scroller: JSX.Element): JSX.Element {
-  if (!platform.desktop) return scroller;
-  return (
-    <View class="flex-1">
-      {scroller}
-      <ScrollEdge side="bottom" height={FOOT} shade={1} testID="page-edge-foot" />
-    </View>
-  );
-}
-
 export const PageHold = context<(ms: number) => void>(() => {});
 
 export function PageScroll(props: PageScrollProps): JSX.Element {
@@ -162,7 +151,7 @@ export function PageScroll(props: PageScrollProps): JSX.Element {
     held = true;
     setTimeout(() => (held = false), ms);
   };
-  return footed(
+  return (
     <Scroll
       testID="page-scroll"
       {...rest}
@@ -184,13 +173,13 @@ export function PageScroll(props: PageScrollProps): JSX.Element {
       }}
       class={classes("flex-1", rest.class)}
       contentInset={{ top: own.top }}
-      scrollbarInset={{ top: room() }}
+      scrollbarInset={{ top: room(), bottom: wideLayout() ? STATUS_BAR : 0 }}
       bounces={pageBounces()}
     >
       <View class="w-full flex-col" style={{ paddingTop: room() }}>
         <PageHold.Provider value={hold}>{own.children}</PageHold.Provider>
       </View>
-    </Scroll>,
+    </Scroll>
   );
 }
 
@@ -200,7 +189,7 @@ export function PageList<T>(props: ListProps<T>): JSX.Element {
   const [own, rest] = split(props, PAGE_LIST_OWN);
   const room = PageTopRoom();
   const report = PageScrolled();
-  return footed(
+  return (
     <List
       {...rest}
       onScroll={(e) => {
@@ -208,21 +197,21 @@ export function PageList<T>(props: ListProps<T>): JSX.Element {
         own.onScroll?.(e);
       }}
       class={classes("flex-1", rest.class)}
-      scrollbarInset={{ top: room() }}
+      scrollbarInset={{ top: room(), bottom: wideLayout() ? STATUS_BAR : 0 }}
       header={<View style={{ paddingTop: room() + pageTop() }}>{own.header}</View>}
       footer={<View style={{ paddingBottom: pageBottom(24) }}>{own.footer}</View>}
     >
       {own.children}
-    </List>,
+    </List>
   );
 }
 
 export function pageBottom(gap: number): number {
-  return (platform.desktop ? Math.max(gap, FOOT) : gap) + bottomRoom();
+  return gap + bottomRoom();
 }
 
 function bottomRoom(): number {
-  const room = tabBarRoom();
+  const room = wideLayout() ? STATUS_BAR : tabBarRoom();
   if (platform.os === "ios") return room;
   return room + safeArea().bottom;
 }

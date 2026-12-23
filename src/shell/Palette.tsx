@@ -7,6 +7,7 @@ import { HOME } from "../app/routes";
 import { appLocale } from "../store/locale";
 import * as nav from "../store/nav";
 import { closePalette, openPalette, paletteOpen, requestCommandBar } from "../store/shell";
+import { opensWindows } from "../ui/Desktop";
 import { popoverGround, useGlass } from "../ui/Glass";
 import { COMMAND, lucide, svgUri, CHECK } from "../ui/Icons";
 import { withAlpha, backdrop } from "../ui/Tokens";
@@ -15,6 +16,7 @@ import { actions, enabled, run } from "./Commands";
 
 const CARD_WIDTH = 520;
 const CARD_HEIGHT = 396;
+const LIST_HEIGHT = 312;
 
 export function togglePalette(): void {
   if (commandBarAvailable()) {
@@ -66,7 +68,7 @@ export function paletteItems(): PaletteItems {
 export function PaletteDialog(): JSX.Element {
   return (
     <If
-      when={platform.desktop}
+      when={opensWindows()}
       else={
         <If when={paletteOpen()}>
           {() => (
@@ -158,7 +160,7 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
           backgroundColor: "transparent",
           borderWidth: 0,
         }}
-        listStyle={{ paddingHorizontal: 6, paddingVertical: 6, gap: 1 }}
+        listStyle={{ paddingHorizontal: 6, paddingVertical: 6, gap: 1, maxHeight: props.fill || !platform.desktop ? undefined : LIST_HEIGHT }}
         itemClass="rounded-lg px-2 py-0 text-sm focus:bg-accent selected:font-medium disabled:opacity-50"
         groupStyle={{
           paddingHorizontal: 10,
@@ -183,6 +185,7 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
         )}
         footer={<PaletteFooter api={api} typed={typed} />}
         onSelect={({ id }) => dispatch(id)}
+        onCancel={closePalette}
       />
     </View>
   );

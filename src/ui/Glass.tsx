@@ -1,11 +1,11 @@
 import { View, colorScheme, context, platform, split, token } from "nsh";
 import type { Backdrop } from "nsh/desktop";
-import type { Accessor, JSX, MacOSProps, MacOsBackdrop, OS, ViewProps, ViewStyle } from "nsh";
+import type { Accessor, JSX, MacOSProps, MacOsBackdrop, OS, ViewProps, ViewStyle, WindowsProps } from "nsh";
 import { Native } from "starter-native";
 import { mixWithWhite, withAlpha } from "./Tokens";
 
 export const GROUND_MAC = 0.62;
-export const GROUND_WINDOWS = 0.84;
+export const GROUND_WINDOWS = 0.7;
 export const GROUND_LINUX = 0.88;
 export const GROUND_LINUX_BLURRED = 0.74;
 export const TINT_DARK = 0.42;
@@ -155,6 +155,11 @@ export function macosProps(ground: Ground): MacOSProps {
   return ground.macosBackdrop === null ? {} : { backdrop: ground.macosBackdrop };
 }
 
+export function windowsProps(glass: boolean): WindowsProps {
+  // why: the window's own Acrylic adds a grey tint and turns off when the window loses focus; the view blur does neither.
+  return glass ? { backdrop: { material: "blur" } } : {};
+}
+
 const NEVER: Accessor<boolean> = () => false;
 const ALWAYS: Accessor<boolean> = () => true;
 // why: the provider reads its value once in nsh-js dom.rs provider_run, so the context carries the accessor itself.
@@ -211,7 +216,7 @@ export function ShellRoot(props: ShellRootProps): JSX.Element {
   const tint = own.tint ?? ALWAYS;
   return (
     <GlassContext.Provider value={own.glass}>
-      <View {...rest} style={[paint(() => shellGround(tint)), rest.style]} macos={macosProps(shellGround(tint))}>
+      <View {...rest} style={[paint(() => shellGround(tint)), rest.style]} macos={macosProps(shellGround(tint))} windows={windowsProps(own.glass())}>
         <If when={shellGround(tint).tint !== null}>
           <View testID="shell-tint" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, pointerEvents: "none" }} />
         </If>

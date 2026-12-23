@@ -11,7 +11,7 @@
     },
     {
       "name": "nsh-form",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "path": "../form",
       "exports": {
         "nsh-form": "tsx/index.ts"
@@ -46,7 +46,7 @@
     },
     {
       "name": "nsh-secure-storage",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "path": "../secure-storage",
       "module": "nsh-secure-storage/native",
       "exports": {

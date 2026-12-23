@@ -1,4 +1,4 @@
-import { PanResponder, Text, View, platform, token } from "nsh";
+import { PanResponder, Text, View, token } from "nsh";
 import { t } from "nsh/i18n";
 import { Window } from "nsh/desktop";
 import { IconSvgButton } from "../../ui/Button";
@@ -20,6 +20,7 @@ import type { Floating, PaletteId } from "./state";
 import { clampPos, zOf } from "./geometry";
 import type { Pos } from "./geometry";
 import { frost } from "../../ui/Glass";
+import { opensWindows } from "../../ui/Desktop";
 
 const COLLAPSE = lucide('<path d="m18 15-6-6-6 6"/>');
 const EXPAND = lucide('<path d="m6 9 6 6 6-6"/>');
@@ -78,7 +79,7 @@ function TitleBar(props: { f: Floating; id: PaletteId }) {
   return (
     <View class="flex-row items-center border-b border-border" style={{ height: TITLE_BAR, paddingRight: 4, gap: 2 }}>
       <Handle f={f} id={id} />
-      <If when={platform.desktop}>
+      <If when={opensWindows()}>
         <IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={POP_OUT} name={`Pop out ${title}`} onPress={() => f.popOut(id)} />
       </If>
       <If when={collapsed()} else={<IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={COLLAPSE} name={`Collapse ${title}`} onPress={toggleCollapsed} />}>

@@ -9,8 +9,8 @@ import { sidebarOpen } from "../store/shell";
 import { Button } from "../ui/Button";
 import { GlassIconButton } from "../ui/GlassButton";
 import { BACK, SEARCH, SIDEBAR } from "../ui/Icons";
-import { PageScrolled, PageTopRoom, tabBarRoom } from "../ui/Layout";
-import { edgeHeight, ScrollEdge } from "../ui/ScrollEdge";
+import { PageScrolled, PageTopRoom, STATUS_BAR, tabBarRoom } from "../ui/Layout";
+import { ScrollEdge } from "../ui/ScrollEdge";
 import { PlainEdges } from "starter-native";
 import { TITLE_BAR, desktop, onIos } from "./host";
 import { AccountMenu } from "./AccountMenu";
@@ -22,7 +22,10 @@ import { useGlass } from "../ui/Glass";
 const CONTENT_MAX = 1040;
 const LEAD = 12;
 const TRAIL = 12;
-const HEADER_SHADE = 0.4;
+const DESKTOP_SHADE = 0.4;
+const DESKTOP_FULL = 0;
+export const STATUS_SHADE = 0.7;
+export const STATUS_FULL = 0.5;
 const TAB_SHADE = 0.5;
 const PHONE_HEADER = 44;
 const BARE_EDGE_MIN = 80;
@@ -123,7 +126,7 @@ export function PageScreen(props: { route: Route }): JSX.Element {
   const compact = () => !desktop();
   const bare = () => compact() && route === HOME;
   const room = () => (bare() ? safeArea().top : ownHeader() ? headerBar() + safeArea().top : headerBar());
-  const tabEdge = () => phone && !pushed;
+  const tabEdge = () => phone && !pushed && compact();
   return (
     <NavPage
       title={routeTitle(route)}
@@ -155,6 +158,9 @@ export function PageScreen(props: { route: Route }): JSX.Element {
           </View>
           <If when={ios && onIos()}>{() => <PlainEdges />}</If>
         </View>
+        <If when={!compact()}>
+          {() => <ScrollEdge side="bottom" height={STATUS_BAR + safeArea().bottom} full={STATUS_FULL} shade={STATUS_SHADE} testID="page-edge-foot" />}
+        </If>
         <If when={tabEdge()}>
           {() => (
             <ScrollEdge
@@ -167,7 +173,7 @@ export function PageScreen(props: { route: Route }): JSX.Element {
         </If>
         <If
           when={compact()}
-          else={<ScrollEdge side="top" height={edgeHeight(room())} shade={HEADER_SHADE} shown={away()} testID="page-edge-top" />}
+          else={<ScrollEdge side="top" height={room()} full={DESKTOP_FULL} shade={DESKTOP_SHADE} shown={away()} testID="page-edge-top" />}
         >
           {() => (
             <ScrollEdge side="top" height={bare() ? Math.max(BARE_EDGE_MIN, room() * BARE_EDGE) : phoneHeaderFade(safeArea().top).height} shade={colorScheme() === "dark" ? PHONE_SHADE_DARK : PHONE_SHADE_LIGHT} full={bare() ? 0 : phoneHeaderFade(safeArea().top).full} shown={away()} testID="page-edge-top" />

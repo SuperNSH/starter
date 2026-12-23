@@ -8,8 +8,8 @@ import * as lifecycle from "../store/lifecycle";
 import * as nav from "../store/nav";
 import * as session from "../store/session";
 import { tasks } from "../store/tasks";
+import { STATUS_BAR } from "../ui/Layout";
 
-export const HEIGHT = 25;
 const WIDE = 1000;
 
 export function runningTasks(): number {
@@ -57,12 +57,13 @@ export function StatusBar(): JSX.Element {
   const wide = () => windowSize().width >= WIDE;
   return (
     <View
-      class="flex-row items-center gap-3"
+      testID="status-bar"
+      class="absolute left-0 right-0 bottom-0 flex-row items-center gap-3"
       style={{
+        height: STATUS_BAR + safeArea().bottom,
         paddingHorizontal: 12,
-        paddingVertical: 4,
-        paddingBottom: safeArea().bottom + 4,
-        backgroundColor: token("background"),
+        paddingBottom: safeArea().bottom,
+        pointerEvents: "none",
       }}
     >
       <If when={wide()}>

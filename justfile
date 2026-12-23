@@ -3,6 +3,10 @@ default:
 
 nsh := "nsh"
 
+brew-llvm := "/opt/homebrew/opt/llvm/bin"
+# why: the web build calls llvm-ar and a clang that targets wasm, and Apple's tools have neither.
+web-path := if path_exists(brew-llvm) == "true" { brew-llvm + ":" } else { "" }
+
 external-warnings := '^warn (nsh-microphone|nsh-secure-storage)/native exports items without a doc comment'
 
 nsh-version:
@@ -82,16 +86,16 @@ run-android:
     {{nsh}} run --target android
 
 run-web:
-    {{nsh}} run --target web
+    PATH="{{web-path}}$PATH" {{nsh}} run --target web
 
 package:
     {{nsh}} package --target macos
     {{nsh}} package --target ios-simulator
     {{nsh}} package --target android
-    {{nsh}} package --target web
+    PATH="{{web-path}}$PATH" {{nsh}} package --target web
 
 package-web:
-    scripts/release-package.sh web
+    PATH="{{web-path}}$PATH" scripts/release-package.sh web
 
 package-linux format='':
     scripts/release-package.sh linux .nsh/release {{ if format == '' { '' } else { '-- --format ' + format } }}

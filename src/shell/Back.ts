@@ -1,3 +1,4 @@
+import { platform } from "nsh";
 import { Application } from "nsh/desktop";
 import { BackHandler } from "nsh/mobile";
 import * as nav from "../store/nav";
@@ -5,6 +6,7 @@ import { armExit, exitArmed, hideExitPrompt, showExitPrompt } from "../store/she
 import { backStep } from "./backOrder";
 
 export function installBack(): () => void {
+  if (platform.os === "web") return () => {};
   return BackHandler.on("press", () => {
     const step = backStep(nav.depth(), exitArmed());
     if (step === "popPage") {

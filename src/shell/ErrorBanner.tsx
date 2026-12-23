@@ -4,16 +4,15 @@ import { parent as routeParent } from "../app/routes";
 import * as errors from "../store/errors";
 import * as nav from "../store/nav";
 import { Button } from "../ui/Button";
-import { tabBarRoom } from "../ui/Layout";
+import { STATUS_BAR, tabBarRoom } from "../ui/Layout";
 import { desktop } from "./host";
-import { HEIGHT as STATUS_HEIGHT } from "./StatusBar";
 import { toastGround } from "../ui/Glass";
 
 const GAP = 12;
 const DOT = " · ";
 
 function clearance(): number {
-  const bar = desktop() ? STATUS_HEIGHT : routeParent(nav.current()) === null ? tabBarRoom() : 0;
+  const bar = desktop() ? STATUS_BAR : routeParent(nav.current()) === null ? tabBarRoom() : 0;
   return bar + safeArea().bottom + GAP;
 }
 

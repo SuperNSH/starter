@@ -17,7 +17,7 @@ import { ErrorBanner } from "./ErrorBanner";
 import { ExitPrompt } from "./ExitPrompt";
 import { PaletteDialog, dispatch } from "./Palette";
 import { PageScreen } from "./PageScreen";
-import { SettingsWindow } from "./SettingsWindow";
+import { SettingsWindow, settingsInWindow } from "./SettingsWindow";
 import { Sidebar, sidebarResizeEnd, sidebarResizeMove } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { comfortable, motion, paneInset, paneRadius, sidebarOnLeft } from "./Pane";
@@ -117,7 +117,7 @@ export function Shell(): JSX.Element {
         {() => <DesktopShell />}
       </If>
       <PaletteDialog />
-      <If when={desktop()}>{() => <SettingsWindow />}</If>
+      <If when={settingsInWindow()}>{() => <SettingsWindow />}</If>
       <CommandBarBridge onRun={dispatch} />
       <ExitPrompt />
       <ToastHost />

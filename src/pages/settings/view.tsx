@@ -9,7 +9,7 @@ import { Button, ChoiceButton } from "../../ui/Button";
 import { SearchField, TextField } from "../../ui/Field";
 import { GroupCard, GroupRow, GroupSection } from "../../ui/GroupCard";
 import { DOWNLOAD, GEAR, GLOBE, PALETTE, SHIELD } from "../../ui/Icons";
-import { PageBody, PageScroll, PageTopRoom } from "../../ui/Layout";
+import { PageBody, PageScroll, PageTopRoom, pageBottom } from "../../ui/Layout";
 import { NavPill } from "../../ui/NavPill";
 import { Muted } from "../../ui/Text";
 import { withAlpha } from "../../ui/Tokens";
@@ -96,10 +96,11 @@ function SettingsSidebar(props: { query: string; onQuery: (value: string) => voi
   return (
     <View
       testID="settings-sidebar"
-      class="flex-col gap-3 px-2.5 pb-2.5"
+      class="flex-col gap-3 px-2.5"
       style={{
         width: 214,
         paddingTop: props.top + (props.inWindow && platform.os === "macos" ? 52 : 12),
+        paddingBottom: props.inWindow ? 10 : pageBottom(10),
         borderRightWidth: 1,
         borderColor: token("border"),
         backgroundColor: "transparent",

@@ -66,10 +66,19 @@ function fade(side: ScrollEdgeSide, color: string, alpha: number, full: number):
 
 const MASK_DEPTH = 0.9;
 
+function maskDepth(): number {
+  return platform.os === "windows" ? 1 : MASK_DEPTH;
+}
+
+function blursOnMaterial(): boolean {
+  // why: Windows paints a backdropFilter over the pixels it copied, so stacked ones turn a see-through ground black.
+  return platform.os !== "windows";
+}
+
 export function edgeMask(side: ScrollEdgeSide, height: number, amount: number, full = FULL_SHARE): string {
   const stops = Array.from({ length: EASE_STOPS + 1 }, (_, step) => {
     const at = step / EASE_STOPS;
-    return `${withAlpha(token("foreground"), 1 - edgeStrength(at, full) * MASK_DEPTH * amount)} ${at * height}px`;
+    return `${withAlpha(token("foreground"), 1 - edgeStrength(at, full) * maskDepth() * amount)} ${at * height}px`;
   });
   return `linear-gradient(${away(side)}, ${stops.join(", ")})`;
 }
@@ -107,21 +116,25 @@ export function ScrollEdge(props: ScrollEdgeProps): JSX.Element {
         pointerEvents: "none",
       }}
     >
-      {blurBands(props.full).map((band) => (
-        <View
-          style={{
-            position: "absolute",
-            top: props.side === "top" ? 0 : undefined,
-            bottom: props.side === "bottom" ? 0 : undefined,
-            right: 0,
-            left: 0,
-            height: props.height * band.end,
-            pointerEvents: "none",
-            backdropFilter: `blur(${band.radius}px)`,
-            maskImage: bandMask(props.side, band),
-          }}
-        />
-      ))}
+      <If when={props.surface !== null || blursOnMaterial()}>
+        {() =>
+          blurBands(props.full).map((band) => (
+            <View
+              style={{
+                position: "absolute",
+                top: props.side === "top" ? 0 : undefined,
+                bottom: props.side === "bottom" ? 0 : undefined,
+                right: 0,
+                left: 0,
+                height: props.height * band.end,
+                pointerEvents: "none",
+                backdropFilter: `blur(${band.radius}px)`,
+                maskImage: bandMask(props.side, band),
+              }}
+            />
+          ))
+        }
+      </If>
       <If when={props.surface !== null}>
         {() => (
           <View

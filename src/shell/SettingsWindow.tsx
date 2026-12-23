@@ -11,8 +11,12 @@ import { desktop } from "./host";
 
 export const SETTINGS_KEY = "mod+,";
 
+export function settingsInWindow(): boolean {
+  return desktop() && platform.os !== "web";
+}
+
 export function showSettings(): void {
-  if (!desktop()) {
+  if (!settingsInWindow()) {
     nav.open("settings");
     return;
   }
