@@ -33,7 +33,7 @@ export function CommandPalette(props: CommandPaletteProps): JSX.Element {
       searchBarStyle={{ padding: design.space.command.bar, borderBottomWidth: design.border.hairline, borderBottomColor: token("border") }}
       searchStyle={{ height: design.height.commandSearch, paddingHorizontal: design.space.command.search, fontSize: design.font.commandSearch, color: token("popover-foreground"), placeholderColor: placeholderInk() }}
       listStyle={{ padding: design.space.command.list, gap: design.space.command.listGap }}
-      itemClass="rounded-(--radius-overlay-inner) px-2 py-1.5 text-sm focus:bg-accent selected:font-medium"
+      itemClass="rounded-(--radius-overlay-inner) px-2 py-1.5 text-sm focus:bg-foreground/10 selected:font-medium"
       groupStyle={{ paddingTop: design.space.command.group, fontSize: design.font.commandGroup, fontWeight: design.weight.medium, color: token("muted-foreground") }}
       separatorStyle={{ height: design.height.commandRule, marginVertical: design.space.command.rule, backgroundColor: token("border") }}
       renderItem={(entry: CommandEntry) => (

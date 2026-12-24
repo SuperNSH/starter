@@ -16,9 +16,10 @@ import { TITLE_BAR, desktop, onIos } from "./host";
 import { AccountMenu } from "./AccountMenu";
 import { PageBoundary } from "./PageBoundary";
 import { togglePalette } from "./Palette";
-import { paneInset, sidebarOnLeft, toggleSidebarAnimated } from "./Pane";
+import { headerInset, paneInset, sidebarOnLeft, toggleSidebarAnimated } from "./Pane";
 import { useGlass } from "../ui/Glass";
 import * as design from "../ui/Design";
+import { windowButtonsRoom } from "../ui/WindowButtons";
 
 export const STATUS_SHADE: number = design.scrollEdge.statusShade;
 export const STATUS_FULL: number = design.scrollEdge.statusFull;
@@ -48,7 +49,7 @@ export function trailFor(controls: number, inset: number): number {
 
 function headerTrail(hasAction: boolean): number {
   if (hasAction && !platform.desktop) return titleBarArea().right;
-  return trailFor(titleBarArea().right, desktop() ? paneInset() : 0);
+  return trailFor(windowButtonsRoom(TITLE_BAR, headerInset()), desktop() ? paneInset() : 0);
 }
 
 function headerButton(svg: string, label: string, onPress: () => void): JSX.Element {

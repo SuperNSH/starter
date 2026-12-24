@@ -124,8 +124,8 @@ test("the_sidebar_fades_end_at_its_bars_with_rows_below_them_clear", async () =>
   const bottom = app.layout("id:sidebar-edge-bottom")!;
   expect(top.y).toBe(0);
   expect(top.height).toBe(52);
-  expect(bottom.height).toBe(16);
-  expect(bottom.y + bottom.height).toBe(456);
+  expect(bottom.height).toBe(44);
+  expect(bottom.y + bottom.height).toBe(500);
   expect(app.layout("id:nav-home")!.y).toBeGreaterThanOrEqual(top.height);
   expect(EDGE_FULL).toBe(0);
 });

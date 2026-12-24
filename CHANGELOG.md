@@ -15,6 +15,12 @@ All notable changes to this project are documented here. The format follows
 - A select opens the system's own menu on iOS and macOS. Android, Windows, Linux and the web draw a menu that looks like it, frosted under Glass. A select that searches or clears stays drawn everywhere.
 - Selects, comboboxes, the birth date calendar and menus open beside their field on phones. They were bottom sheets.
 - Glass on Windows and Linux is drawn by a shader that blurs, bends and tints what is behind it, as Android's does: buttons, pill tabs, button groups, the tab bar, menus, popovers, dialogs, sheets, toasts and the palette. Without a GPU the drawn look stays.
+- Settings on Windows and Linux goes behind the main window when that one is clicked, as on macOS, and still closes with it. It always stayed in front.
+- The window buttons are 32 points tall on Windows, where they filled the whole header, and drawn by the app on Linux, in line with the header.
+- The sidebar's rows fade under its footer the way they do under its header.
+- The command palette's search field has the focus as the palette opens on Linux, and the row under the pointer stands out in every theme.
+- The macOS command bar has a stronger tint, follows the interface style, marks the row under the pointer, and shows each row's group or shortcut at its right edge on Apple silicon.
+- A click on the command button while the palette is open closes it, where it used to open again at once.
 - The command palette follows the interface style: opaque in Classic. It was always translucent, which is unreadable where no backdrop filter is drawn, as on Linux.
 - Under Glass the sidebar and the page header sit on the window's ground instead of painting their own fill.
 

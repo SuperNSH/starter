@@ -415,7 +415,7 @@ export const layout = {
 };
 
 export const sidebar = {
-  rail: 52, footer: 44, easeIn: 24, end: 16, iconBox: 22, resizeHandle: 5, doubleTapMs: 300,
+  rail: 52, footer: 44, easeIn: 24, iconBox: 22, resizeHandle: 5, doubleTapMs: 300,
   edgeFull: 0, edgeFullUnblurred: 0.75, selected: 0.08, hover: 0.04, railHover: 0.8,
   row: { height: 30, gap: 2, bubbleGap: 6, padding: 8, capsule: 15 },
   selectedBlur: { radius: 24, saturate: 1.6 },
@@ -423,6 +423,10 @@ export const sidebar = {
   font: { row: 13, section: 11 },
   section: { first: 2, top: 16 },
   bar: { side: 8, gap: 4 },
+};
+
+export const windowButtons = {
+  windowsHeight: 32, side: 24, gap: 8, icon: 12, rest: 0.1, hover: 0.18, press: 0.26,
 };
 
 export const account = { avatar: 26, icon: 16 };

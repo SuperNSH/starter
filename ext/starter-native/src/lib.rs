@@ -19,7 +19,7 @@ mod system;
 
 use nsh_core::prelude::*;
 
-pub use command_bar::{CommandBar, CommandItem, HOTKEY_LABEL};
+pub use command_bar::{CommandBar, CommandBarGround, CommandItem, HOTKEY_LABEL};
 pub use controls::{NativeButton, NativeButtonStyle, NativeSegmented, NativeSwitch};
 pub use crash::{Crash, CrashReport};
 pub use kit::{

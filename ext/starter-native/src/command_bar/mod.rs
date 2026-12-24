@@ -1,8 +1,9 @@
 //! `CommandBar`: the macOS panel the person opens with ⌥Space or from the
 //! status item, listing the app's pages and actions.
 
-use nsh_core::{JsonValue, prelude::*};
+use nsh_core::{Color, JsonValue, prelude::*};
 
+use crate::json::{number, tint_json};
 use crate::native::COMMAND_BAR;
 
 /// Ranks the entries against what was typed (the macOS panel's list).
@@ -29,6 +30,18 @@ pub struct CommandItem {
     pub front: bool,
 }
 
+/// What the command bar's panel is made of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum CommandBarGround {
+    /// Liquid Glass tinted with `fill`; `Frost` before macOS 26.
+    Glass,
+    /// The windows behind it blurred, under `fill`.
+    Frost,
+    /// `fill` alone.
+    #[default]
+    Plain,
+}
+
 /// The props of [`CommandBar`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct CommandBarProps {
@@ -37,6 +50,13 @@ pub struct CommandBarProps {
     /// How many times the app asked to open the bar: each increase opens
     /// it.
     pub open: Prop<f64>,
+    /// What the panel is made of.
+    #[prop(default)]
+    pub ground: Prop<CommandBarGround>,
+    /// The panel's colour.
+    pub fill: Prop<Option<Color>>,
+    /// How opaque `fill` is, 0 to 1.
+    pub fill_alpha: Prop<f64>,
 }
 
 /// The events of a [`CommandBar`].
@@ -76,6 +96,15 @@ pub fn CommandBar(props: CommandBarProps, cx: Scope<CommandBarEvent>) -> impl In
             )
         })
         .prop("open", move || JsonValue::from(props.open.get() as u64))
+        .prop("ground", move || {
+            JsonValue::from(match props.ground.get() {
+                CommandBarGround::Glass => "glass",
+                CommandBarGround::Frost => "frost",
+                CommandBarGround::Plain => "plain",
+            })
+        })
+        .prop("fill", move || tint_json(props.fill.get()))
+        .prop("fillAlpha", move || number(props.fill_alpha.get()))
         .on_native_event(move |event: &NativeEvent| {
             if &*event.name == "run"
                 && let Some(id) = event.data["id"].as_str()

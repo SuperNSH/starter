@@ -1,13 +1,13 @@
 import { Image, effect, platform, signal, Text, token, untracked, View, type JSX, type Signal } from "nsh";
 import { Command, Dialog, type CommandEntry, type CommandItem, type CommandRef } from "nsh/base";
-import { Window } from "nsh/desktop";
+import { Window, currentWindow } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { page as pageOf, pageTitle, sidebar } from "../app/pages";
 import { HOME } from "../app/routes";
 import { appLocale } from "../store/locale";
 import * as nav from "../store/nav";
 import * as design from "../ui/Design";
-import { closePalette, openPalette, paletteOpen, requestCommandBar } from "../store/shell";
+import { blurPalette, closePalette, openPalette, paletteJustBlurred, paletteOpen, requestCommandBar } from "../store/shell";
 import { opensWindows } from "../ui/Desktop";
 import { popoverGround, shaderGlass, useMaterial } from "../ui/Glass";
 import { COMMAND, lucide, svgUri, CHECK } from "../ui/Icons";
@@ -22,7 +22,8 @@ export function togglePalette(): void {
     return;
   }
   if (paletteOpen()) closePalette();
-  else openPalette();
+  // why: a click on the palette's own button takes the window's focus, which closes the palette, before the press arrives.
+  else if (!paletteJustBlurred()) openPalette();
 }
 
 export function dispatch(id: string): void {
@@ -92,7 +93,8 @@ export function PaletteDialog(): JSX.Element {
           frame="none"
           open={paletteOpen()}
           onOpenChange={(event) => {
-            if (!event.open) closePalette();
+            if (event.reason === "blur") blurPalette();
+            else if (!event.open) closePalette();
           }}
           parent="main"
           defaultPosition="parentCenter"
@@ -117,6 +119,11 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
   const { items, notes, icons } = untracked(paletteItems);
   const api = signal<CommandRef | null>(null);
   const typed = signal(0);
+  const window = props.fill ? currentWindow() : null;
+  effect(() => {
+    // why: GTK drops the field's autoFocus when the window around it is only activated later.
+    if (window?.state()?.focused === true) api()?.focus();
+  });
   const material = useMaterial();
   const touch = !platform.desktop && !props.fill;
   const shrink = props.fill ? { flex: 1, minHeight: 0 } : { flexShrink: 1, minHeight: 0 };
@@ -159,7 +166,7 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
             borderWidth: 0,
           }}
           listStyle={[{ paddingHorizontal: design.palette.list.padding, paddingVertical: design.palette.list.padding, gap: design.palette.list.gap }, shrink, props.fill ? undefined : { maxHeight: design.palette.list.height }]}
-          itemClass="rounded-(--radius-overlay-inner) px-2 py-0 text-sm focus:bg-accent selected:font-medium disabled:opacity-50"
+          itemClass="rounded-(--radius-overlay-inner) px-2 py-0 text-sm focus:bg-foreground/10 selected:font-medium disabled:opacity-50"
           groupStyle={{
             paddingHorizontal: design.palette.group.side,
             paddingTop: design.palette.group.top,

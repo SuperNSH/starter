@@ -30,6 +30,10 @@ export const STAR: string = lucide('<path d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6
 
 export const STAR_FILLED: string = lucide('<path fill="black" d="M12 2.5l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-1z"/>');
 
+export const MAXIMIZE: string = lucide('<rect width="16" height="16" x="4" y="4" rx="1"/>');
+
+export const RESTORE: string = lucide('<rect width="12" height="12" x="4" y="8" rx="1"/><path d="M9 4h10a1 1 0 0 1 1 1v10"/>');
+
 export const CLOSE: string = lucide('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
 
 export const SEARCH: string = lucide('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>');

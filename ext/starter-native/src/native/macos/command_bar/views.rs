@@ -1,5 +1,3 @@
-//! The AppKit pieces the command bar's panel is built from.
-
 use nsh_platform_macos::objc2::{
     msg_send,
     rc::Retained,
@@ -8,6 +6,9 @@ use nsh_platform_macos::objc2::{
 
 pub(super) use super::super::objc::{class, ns_string, string_value};
 
+// why: AppKit numbers its text alignments differently on Intel and on Apple silicon (NSText.h).
+pub(super) const ALIGN_RIGHT: isize = if cfg!(target_arch = "aarch64") { 2 } else { 1 };
+
 pub(super) fn rect(x: f64, y: f64, w: f64, h: f64) -> nsh_platform_macos::objc2_foundation::NSRect {
     nsh_platform_macos::objc2_foundation::NSRect::new(
         nsh_platform_macos::objc2_foundation::NSPoint::new(x, y),
@@ -15,7 +16,15 @@ pub(super) fn rect(x: f64, y: f64, w: f64, h: f64) -> nsh_platform_macos::objc2_
     )
 }
 
-/// The SF Symbol `name`, where the system has it.
+pub(super) fn shows_dark(view: &AnyObject) -> bool {
+    // SAFETY: NSView's `effectiveAppearance`, NSAppearance's `name` and NSString's documented API.
+    unsafe {
+        let appearance: Retained<AnyObject> = msg_send![view, effectiveAppearance];
+        let name: Retained<AnyObject> = msg_send![&*appearance, name];
+        msg_send![&*name, containsString: &*ns_string("Dark")]
+    }
+}
+
 pub(super) fn symbol(name: &str) -> Option<Retained<AnyObject>> {
     let none: Option<&AnyObject> = None;
     // SAFETY: NSImage's SF Symbols factory (macOS 11).
@@ -28,8 +37,6 @@ pub(super) fn symbol(name: &str) -> Option<Retained<AnyObject>> {
     }
 }
 
-/// A one-line label: `text` at `frame`, in `size` points, secondary (the
-/// system's secondary label colour) or primary.
 pub(super) unsafe fn label(
     text: &str,
     frame: nsh_platform_macos::objc2_foundation::NSRect,
@@ -57,8 +64,6 @@ pub(super) unsafe fn label(
     }
 }
 
-/// The class `name`, made once over `superclass` answering YES to
-/// `selector` alone (a panel that becomes key, a view that is flipped).
 pub(super) fn yes_subclass(
     name: &std::ffi::CStr,
     superclass: &std::ffi::CStr,
