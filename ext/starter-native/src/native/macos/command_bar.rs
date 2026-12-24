@@ -1,10 +1,8 @@
-//! The command bar's controller: the one object that owns the panel, the
-//! status item and the ⌥Space hot key, and the bridge its component mounts.
-
 use std::{
     cell::{OnceCell, RefCell},
     ffi::c_void,
     rc::Rc,
+    time::{Duration, Instant},
 };
 
 use nsh_core::JsonValue;
@@ -21,6 +19,7 @@ use nsh_platform_macos::{
 
 use crate::native::COMMAND_BAR;
 
+mod ground;
 mod list;
 mod main_window;
 mod panel;
@@ -32,6 +31,7 @@ const TOP: f64 = 64.0;
 const FOOTER: f64 = 36.0;
 const ROW: f64 = 44.0;
 const RADIUS: f64 = 18.0;
+const TOGGLE_CLICK: Duration = Duration::from_millis(400);
 
 #[derive(Clone)]
 struct Item {
@@ -47,6 +47,7 @@ struct Views {
     panel: Retained<AnyObject>,
     field: Retained<AnyObject>,
     list: Retained<AnyObject>,
+    ground: ground::Ground,
 }
 
 #[derive(Default)]
@@ -56,10 +57,12 @@ struct State {
     selected: usize,
     rows: Vec<Retained<AnyObject>>,
     views: Option<Views>,
+    dress: ground::Dress,
     context: Option<ComponentContext>,
     bridge: Option<Retained<NSView>>,
     status: Option<Retained<AnyObject>>,
     main_patched: bool,
+    left: Option<Instant>,
 }
 
 define_class!(
@@ -95,9 +98,15 @@ define_class!(
             Bool::YES
         }
 
+        #[unsafe(method(mouseMoved:))]
+        fn moved(&self, event: &AnyObject) {
+            self.hover(event);
+        }
+
         #[unsafe(method(windowDidResignKey:))]
         fn resigned(&self, _note: &AnyObject) {
             self.hide();
+            self.ivars().borrow_mut().left = Some(Instant::now());
         }
 
         #[unsafe(method(pick:))]
@@ -189,7 +198,6 @@ extern "C" fn hot_key(_next: *mut c_void, _event: *mut c_void, _data: *mut c_voi
     0
 }
 
-/// Takes ⌥Space (key 49 with Option) for the bar, app-wide: `HOTKEY_LABEL`.
 fn register_hot_key() {
     let pressed = EventTypeSpec {
         event_class: u32::from_be_bytes(*b"keyb"),
@@ -263,6 +271,10 @@ impl NativeComponent for Bridge {
                     self.opened = seen;
                     bar.toggle();
                 }
+            }
+            "ground" | "fill" | "fillAlpha" => {
+                bar.ivars().borrow_mut().dress.set(name, value);
+                bar.dress();
             }
             _ => {}
         }

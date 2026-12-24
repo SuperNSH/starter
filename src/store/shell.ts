@@ -61,6 +61,18 @@ export function closePalette(): void {
   palette.set(false);
 }
 
+const TOGGLE_CLICK_MS = 400;
+let paletteBlurredAt = -Infinity;
+
+export function blurPalette(): void {
+  closePalette();
+  paletteBlurredAt = Date.now();
+}
+
+export function paletteJustBlurred(): boolean {
+  return Date.now() - paletteBlurredAt < TOGGLE_CLICK_MS;
+}
+
 const exitPrompt = signal(false);
 
 export function exitPromptOpen(): boolean {

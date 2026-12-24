@@ -1,10 +1,19 @@
-import { View, keymap, type JSX } from "nsh";
+import { View, keymap, token, type JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { CommandBar, type CommandItem } from "starter-native";
+import { CommandBar, type CommandBarGround, type CommandItem } from "starter-native";
 import { page as pageOf, pageTitle, sidebar } from "../app/pages";
 import { commandBarRequests } from "../store/shell";
+import * as design from "../ui/Design";
+import { useMaterial, type Material } from "../ui/Glass";
 import { actions, enabled } from "./Commands";
 import { commandBarAvailable } from "./host";
+
+const GROUNDS: Record<Material, { ground: CommandBarGround; alpha: number }> = {
+  glass: { ground: "glass", alpha: design.material.panel },
+  classic: { ground: "frost", alpha: design.material.popupFrost },
+  transparent: { ground: "plain", alpha: design.material.overlayClear },
+  solid: { ground: "plain", alpha: 1 },
+};
 
 function barItems(): CommandItem[] {
   const goTo = t("shell.palette.go_to");
@@ -27,5 +36,15 @@ function barItems(): CommandItem[] {
 
 export function CommandBarBridge(props: { onRun: (id: string) => void }): JSX.Element {
   if (!commandBarAvailable()) return <View />;
-  return <CommandBar items={barItems()} open={commandBarRequests()} onRun={(event) => props.onRun(event.id)} />;
+  const material = useMaterial();
+  return (
+    <CommandBar
+      items={barItems()}
+      open={commandBarRequests()}
+      ground={GROUNDS[material()].ground}
+      fill={token("popover")}
+      fillAlpha={GROUNDS[material()].alpha}
+      onRun={(event) => props.onRun(event.id)}
+    />
+  );
 }

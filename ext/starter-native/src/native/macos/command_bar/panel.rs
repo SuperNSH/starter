@@ -1,23 +1,24 @@
-//! The command bar's status item and its panel: the floating glass
-//! or blurred window with the search field, the list and the key hints.
-
 use nsh_platform_macos::objc2_foundation::{NSPoint, NSRect};
 use nsh_platform_macos::{
     objc2::{
         DefinedClass, msg_send,
         rc::Retained,
-        runtime::{AnyClass, AnyObject, Sel},
+        runtime::{AnyObject, Sel},
         sel,
     },
     objc2_app_kit::NSView,
 };
 
-use super::views::{class, label, ns_string, rect, symbol, yes_subclass};
-use super::{Controller, FOOTER, HEIGHT, RADIUS, TOP, Views, WIDTH};
+use super::ground::Ground;
+use super::views::{ALIGN_RIGHT, class, label, ns_string, rect, symbol, yes_subclass};
+use super::{Controller, FOOTER, HEIGHT, TOGGLE_CLICK, TOP, Views, WIDTH};
+
+const MOUSE_MOVED: usize = 0x02;
+const ACTIVE_IN_KEY_WINDOW: usize = 0x20;
+const IN_VISIBLE_RECT: usize = 0x200;
+const TRACK_MOVES: usize = MOUSE_MOVED | ACTIVE_IN_KEY_WINDOW | IN_VISIBLE_RECT;
 
 impl Controller {
-    /// Takes the status item with the bar's menu and the ⌥Space hot key:
-    /// once, as the controller is made.
     pub(super) fn install(&self) {
         super::register_hot_key();
         // SAFETY: NSStatusBar, NSStatusItem and NSMenu's documented API.
@@ -61,13 +62,11 @@ impl Controller {
         self.ivars().borrow_mut().status = Some(status);
     }
 
-    /// The panel and its search field, made on first use.
     pub(super) fn views(&self) -> (Retained<AnyObject>, Retained<AnyObject>) {
         if let Some(views) = &self.ivars().borrow().views {
             return (views.panel.clone(), views.field.clone());
         }
-        // SAFETY: NSPanel, NSGlassEffectView (or NSVisualEffectView),
-        // NSView, NSImageView, NSTextField, NSBox, NSScrollView,
+        // SAFETY: NSPanel, NSView, NSImageView, NSTextField, NSBox, NSScrollView,
         // NSTrackingArea and NSColor's documented API.
         let views = unsafe {
             let panel_class = yes_subclass(
@@ -100,47 +99,7 @@ impl Controller {
             let _: () = msg_send![&*root, setWantsLayer: true];
             let _: () = msg_send![&*panel, setContentView: &*root];
             let _: () = msg_send![&*panel, setHasShadow: false];
-            let backdrop: Retained<AnyObject> = match AnyClass::get(c"NSGlassEffectView") {
-                Some(glass) => {
-                    let backdrop: Retained<AnyObject> =
-                        msg_send![msg_send![glass, alloc], initWithFrame: frame];
-                    let _: () = msg_send![&*backdrop, setCornerRadius: RADIUS];
-                    let _: () = msg_send![&*backdrop, setStyle: 1_isize];
-                    if backdrop.class().responds_to(sel!(set_variant:)) {
-                        let _: () = msg_send![&*backdrop, set_variant: 3_isize];
-                    }
-                    let tint: Retained<AnyObject> = msg_send![
-                        class(c"NSColor"),
-                        colorWithRed: 0.0_f64,
-                        green: 0.0_f64,
-                        blue: 0.0_f64,
-                        alpha: 0.06_f64
-                    ];
-                    let _: () = msg_send![&*backdrop, setTintColor: &*tint];
-                    let inner: Retained<NSView> =
-                        msg_send![msg_send![class(c"NSView"), alloc], initWithFrame: frame];
-                    let _: () = msg_send![&*inner, setWantsLayer: true];
-                    let _: () = msg_send![&*inner, setAutoresizingMask: 2_usize | 16_usize];
-                    let _: () = msg_send![&*backdrop, setContentView: &*inner];
-                    backdrop
-                }
-                None => {
-                    let backdrop: Retained<AnyObject> = msg_send![
-                        msg_send![class(c"NSVisualEffectView"), alloc],
-                        initWithFrame: frame
-                    ];
-                    let _: () = msg_send![&*backdrop, setMaterial: 13_isize];
-                    let _: () = msg_send![&*backdrop, setBlendingMode: 0_isize];
-                    let _: () = msg_send![&*backdrop, setState: 1_isize];
-                    let _: () = msg_send![&*backdrop, setWantsLayer: true];
-                    let layer: Retained<AnyObject> = msg_send![&*backdrop, layer];
-                    let _: () = msg_send![&*layer, setCornerRadius: RADIUS];
-                    let _: () = msg_send![&*layer, setMasksToBounds: true];
-                    backdrop
-                }
-            };
-            let _: () = msg_send![&*backdrop, setAutoresizingMask: 2_usize | 16_usize];
-            let _: () = msg_send![&*root, addSubview: &*backdrop];
+            let ground = Ground::new(&root);
             let content: Retained<NSView> =
                 msg_send![msg_send![class(c"NSView"), alloc], initWithFrame: frame];
             let _: () = msg_send![&*root, addSubview: &*content];
@@ -193,6 +152,14 @@ impl Controller {
             let _: () = msg_send![&*scroll, setDrawsBackground: false];
             let _: () = msg_send![&*scroll, setHasVerticalScroller: true];
             let _: () = msg_send![&*scroll, setAutohidesScrollers: true];
+            let pointer: Retained<AnyObject> = msg_send![
+                msg_send![class(c"NSTrackingArea"), alloc],
+                initWithRect: rect(0.0, 0.0, 0.0, 0.0),
+                options: TRACK_MOVES,
+                owner: self,
+                userInfo: None::<&AnyObject>
+            ];
+            let _: () = msg_send![&*list, addTrackingArea: &*pointer];
             let clip: Retained<AnyObject> = msg_send![&*scroll, contentView];
             let _: () = msg_send![&*clip, setDrawsBackground: false];
             let _: () = msg_send![&*scroll, setDocumentView: &*list];
@@ -211,17 +178,22 @@ impl Controller {
                 12.0,
                 true,
             );
-            let _: () = msg_send![&*anywhere, setAlignment: 1_isize];
+            let _: () = msg_send![&*anywhere, setAlignment: ALIGN_RIGHT];
             let _: () = msg_send![&*content, addSubview: &*anywhere];
 
-            Views { panel, field, list }
+            Views {
+                panel,
+                field,
+                list,
+                ground,
+            }
         };
         let handles = (views.panel.clone(), views.field.clone());
         self.ivars().borrow_mut().views = Some(views);
+        self.dress();
         handles
     }
 
-    /// Shows the panel over the main screen, with an empty query.
     pub(super) fn show(&self) {
         let (panel, field) = self.views();
         // SAFETY: NSScreen and NSWindow's documented API.
@@ -244,7 +216,6 @@ impl Controller {
         }
     }
 
-    /// Orders the panel out.
     pub(super) fn hide(&self) {
         let panel = self
             .ivars()
@@ -257,9 +228,9 @@ impl Controller {
             // SAFETY: NSWindow's `orderOut:`.
             let _: () = unsafe { msg_send![&*panel, orderOut: none] };
         }
+        self.ivars().borrow_mut().left = None;
     }
 
-    /// Shows the panel, or hides it when it shows.
     pub(super) fn toggle(&self) {
         let panel = self
             .ivars()
@@ -269,9 +240,12 @@ impl Controller {
             .map(|v| v.panel.clone());
         // SAFETY: NSWindow's `isVisible`.
         let visible = panel.is_some_and(|p| unsafe { msg_send![&*p, isVisible] });
+        let left = self.ivars().borrow_mut().left.take();
+        // why: a click on the bar's own button takes the focus, which hides the bar, before the press arrives.
+        let just_left = left.is_some_and(|at| at.elapsed() < TOGGLE_CLICK);
         if visible {
             self.hide();
-        } else {
+        } else if !just_left {
             self.show();
         }
     }
