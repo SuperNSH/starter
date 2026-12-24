@@ -14,6 +14,7 @@ import { budgetError } from "./rules";
 import { numberInputProps, sliderProps, colorPickerProps, timeFieldProps } from "nsh-form";
 import { fieldHeight, fieldSurface } from "../../ui/Field";
 import { numberInputStyle } from "../../ui/Number";
+import * as design from "../../ui/Design";
 
 const REGIONS: { value: string; title: TranslationKey }[] = [
   { value: "eu", title: "forms.sign_up.region.eu" },
@@ -51,7 +52,7 @@ export function ProfileSection(props: SignUpContext): JSX.Element {
       <form.Field name="meetingTime">
         {(field) => (
           <FieldRow label="forms.sign_up.meeting_time">
-            <TimeField {...timeFieldProps(field)} testID="signup-time" class="flex-row items-center self-start" style={{ ...fieldSurface(), minHeight: fieldHeight(), paddingHorizontal: 12 }} segmentClass="rounded-sm px-0.5 focus:bg-accent" />
+            <TimeField {...timeFieldProps(field)} testID="signup-time" class="flex-row items-center self-start" style={{ ...fieldSurface(), minHeight: fieldHeight(), paddingHorizontal: design.space.field.side }} segmentClass="rounded-sm px-0.5 focus:bg-accent" />
           </FieldRow>
         )}
       </form.Field>

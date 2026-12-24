@@ -4,6 +4,7 @@ import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { Body, Label, Muted } from "../../../ui/Text";
 import { CHECK, svgUri } from "../../../ui/Icons";
+import * as design from "../../../ui/Design";
 
 const STEPS = [
   { title: "gallery.stepper.order", note: "gallery.stepper.order_note" },
@@ -36,7 +37,7 @@ function Dot(props: { at: number; step: () => number }): JSX.Element {
       }}
     >
       {current() === "done" ? (
-        <Image testID="stepper-done" src={svgUri(CHECK)} style={{ width: 14, height: 14, tintColor: token("primary-foreground") }} />
+        <Image testID="stepper-done" src={svgUri(CHECK)} style={{ width: design.showcase.icon.small, height: design.showcase.icon.small, tintColor: token("primary-foreground") }} />
       ) : (
         <Label style={{ color: token("muted-foreground") }}>{String(props.at + 1)}</Label>
       )}
@@ -47,7 +48,7 @@ function Dot(props: { at: number; step: () => number }): JSX.Element {
 function Line(props: { done: boolean; vertical: boolean }): JSX.Element {
   const color = props.done ? token("primary") : token("border");
   return props.vertical ? (
-    <View class="ml-[13px] min-h-4 w-0.5" style={{ backgroundColor: color }} />
+    <View class="ml-[13px] h-7 w-0.5" style={{ marginVertical: -6, backgroundColor: color }} />
   ) : (
     <View class="h-0.5 min-w-3 flex-1" style={{ backgroundColor: color }} />
   );

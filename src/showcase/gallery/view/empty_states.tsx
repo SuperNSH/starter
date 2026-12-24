@@ -10,7 +10,7 @@ export function EmptyStatesSection(): JSX.Element {
   const files = signal(0);
   const search = signal("");
   const card = (title: string, hint: string, action: string, onPress: () => void) => (
-    <View class="w-full items-center gap-2 rounded-lg border border-border px-4 py-6">
+    <View class="w-full items-center gap-2 rounded-(--radius-card) border border-border bg-card px-4 py-6">
       <SectionTitle>{title}</SectionTitle>
       <Muted>{hint}</Muted>
       <Button variant="outline" size="small" onPress={onPress}>
@@ -20,7 +20,7 @@ export function EmptyStatesSection(): JSX.Element {
   );
   return (
     <Section title={t("gallery.empty_states.title")}>
-      <View class="flex-col gap-3">
+      <View class="flex-col gap-4">
         <If when={inbox() === 0} else={<Body>{t("gallery.empty_states.messages", { n: inbox() })}</Body>}>
           {card(t("gallery.empty_states.no_messages"), t("gallery.empty_states.no_messages_hint"), t("gallery.empty_states.compose"), () => inbox.set(3))}
         </If>

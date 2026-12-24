@@ -122,7 +122,7 @@ test("the_tree_moves_with_the_arrow_keys", async () => {
 test("the_invoices_table_has_its_total_and_caption", async () => {
   const app = await start();
   expect(app.texts()).toContain("Invoices for this quarter");
-  expect(app.texts()).toContain("Total: 1539.99");
+  expect(app.texts()).toContain("Total: $1,539.99");
 });
 
 test("every_tab_style_moves_the_one_selection", async () => {

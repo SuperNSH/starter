@@ -45,7 +45,7 @@ function StatCard(props: { title: string; value: string }): JSX.Element {
   return (
     <Card class="min-w-[150px] flex-1">
       <Muted>{props.title}</Muted>
-      <Title>{props.value}</Title>
+      <Title class="tabular-nums">{props.value}</Title>
     </Card>
   );
 }
@@ -59,7 +59,7 @@ export function LayoutSection(): JSX.Element {
       <View class="flex-col gap-4">
         <Breadcrumb depth={depth} setDepth={(at: number) => depth.set(at)} />
         <Muted>{t("gallery.layout.at", { crumb: t(CRUMBS[depth()].key) })}</Muted>
-        <View class="flex-col gap-3 rounded-lg border border-border p-4">
+        <View class="flex-col gap-3 rounded-(--radius-card) border border-border bg-card p-4">
           <Label>{t("gallery.layout.notifications")}</Label>
           <View class="gap-2">
             <SwitchRow
@@ -95,7 +95,7 @@ export function LayoutSection(): JSX.Element {
             <SectionTitle>{t("gallery.layout.inbox")}</SectionTitle>
             <Muted>{t("gallery.layout.inbox_note")}</Muted>
           </Card>
-          <Card class="min-w-[260px] grow-[2]">
+          <Card class="min-w-[260px] flex-[2]">
             <SectionTitle>{t("gallery.layout.message")}</SectionTitle>
             <Muted>{t("gallery.layout.message_note")}</Muted>
           </Card>

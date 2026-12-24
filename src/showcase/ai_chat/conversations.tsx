@@ -9,6 +9,7 @@ import { newConversation, open, UNTITLED } from "./state";
 import type { Chat, Conversation } from "./state";
 import { shownTitle } from "./labels";
 import { preview } from "./markdown";
+import * as design from "../../ui/Design";
 
 export function previewOf(conversation: Conversation): string {
   const shown = [...conversation.messages].reverse().find((m) => m.text !== "");
@@ -52,7 +53,7 @@ export function ConversationList(props: { chat: Chat; onOpened?: () => void }): 
             </Button>
         </View>
         </View>
-        <View class="px-2 gap-0.5" style={{ paddingBottom: pageBottom(12) }}>
+        <View class="px-2 gap-0.5" style={{ paddingBottom: pageBottom(design.demo.list.bottom) }}>
           <Each of={props.chat.conversations()} key={(c) => c.id}>
             {(conversation) => <ConversationRow chat={props.chat} conversation={conversation} opened={opened} />}
           </Each>

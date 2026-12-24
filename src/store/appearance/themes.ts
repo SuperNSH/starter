@@ -4,7 +4,7 @@ import * as config from "../config";
 import { record } from "../undo";
 import { customTheme, customThemes, onThemesChanged } from "./custom";
 import { DEFAULT_THEME, oneOf, SCHEME_CHOICES, SWATCH_TOKENS, type CustomTheme, type Mode, type SchemeChoice, type ThemeEntry } from "./model";
-import { BASE, modes as presetModes, paletteOf, PALETTES, themeJson } from "./presets";
+import { BASE, modes as presetModes, overlay, paletteOf, PALETTES, themeJson } from "./presets";
 
 const preview = signal<string | null>(null);
 const previewDraft = signal<CustomTheme | null>(null);
@@ -73,9 +73,46 @@ function previewFor(mode: Mode): string | null {
   return applies ? key : null;
 }
 
+export interface ThemePreview {
+  readonly background: string;
+  readonly foreground: string;
+  readonly sidebar: string;
+  readonly card: string;
+  readonly border: string;
+  readonly primary: string;
+  readonly primaryForeground: string;
+  readonly dots: readonly string[];
+}
+
+export function previewColors(key: string, mode: Mode): ThemePreview {
+  const vars = varsOf(key, mode);
+  const base = BASE.cssVars[mode] ?? {};
+  const pick = (name: string, fallback = ""): string => String(vars[name] ?? base[name] ?? fallback);
+  const bg = pick("background");
+  const fg = pick("foreground");
+  const primary = pick("primary");
+  return {
+    background: bg,
+    foreground: fg,
+    sidebar: pick("sidebar", bg),
+    card: pick("card", bg),
+    border: pick("border", fg),
+    primary,
+    primaryForeground: pick("primary-foreground", bg),
+    dots: [
+      primary,
+      pick("chart-2", pick("info", primary)),
+      pick("chart-3", pick("success", primary)),
+      pick("chart-4", primary),
+      pick("chart-5", pick("warning", primary)),
+      pick("destructive", primary),
+    ],
+  };
+}
+
 function varsOf(key: string, mode: Mode): Vars {
   const custom = customTheme(key);
-  if (custom !== null) return { ...(BASE.cssVars[mode] ?? {}), ...custom.tokens };
+  if (custom !== null) return overlay(BASE.cssVars[mode] ?? {}, custom.tokens);
   const palette = paletteOf(key);
   return palette === null ? (BASE.cssVars[mode] ?? {}) : (themeJson(palette).cssVars[mode] ?? {});
 }
@@ -88,7 +125,7 @@ function sectionOf(key: string): Vars {
 function modeVars(key: string, mode: Mode): Vars {
   const draft = untracked(previewDraft);
   if (draft === null || draft.mode !== mode) return varsOf(key, mode);
-  return { ...(BASE.cssVars[mode] ?? {}), ...draft.tokens };
+  return overlay(BASE.cssVars[mode] ?? {}, draft.tokens);
 }
 
 export function applyTheme(): void {

@@ -1,5 +1,5 @@
 import { expect, open, test, type App, type ViewStyle } from "nsh/test";
-import { GROUND_LINUX, GROUND_LINUX_BLURRED, PANE_INSET, PANE_RADIUS, POPUP_FROST } from "../src/ui/Glass";
+import { GROUND_CLEAR, GROUND_LINUX, GROUND_MAC, GROUND_LINUX_BLURRED, PANE_INSET, PANE_RADIUS, POPUP_FROST } from "../src/ui/Glass";
 
 const ROOT = "id:shell-root";
 const SIDEBAR = "id:shell-sidebar";
@@ -13,14 +13,14 @@ const SIDEBAR_WIDTH = 232;
 const WINDOW_WIDTH = 1280;
 const WINDOW_HEIGHT = 800;
 const CAPSULE = 15;
-const ROW = 6;
+const ROW = 8;
 
 type Os = "linux" | "windows" | "macos" | "android" | "web";
 
-function start(os: Os, stored: Record<string, string> = {}, version: string | null = null, wide = true): Promise<App> {
+function start(os: Os, stored: Record<string, string> = {}, version: string | null = null, wide = true, colorScheme: "dark" | "light" = "dark"): Promise<App> {
   // why: headless reports platform.version "0.0" and the macOS glass paths are gated on 26, so a test names the version.
   const modules = version === null ? null : { nsh: { platform: { name: os, os, version, desktop: wide, idiom: wide ? "desktop" : "pad", catalyst: false } } };
-  return open("..", { clock: { time: 0 }, width: WINDOW_WIDTH, height: WINDOW_HEIGHT, platform: os, storage: stored, modules });
+  return open("..", { clock: { time: 0 }, width: WINDOW_WIDTH, height: WINDOW_HEIGHT, platform: os, colorScheme, storage: stored, modules });
 }
 
 function alpha(style: ViewStyle | null): number {
@@ -56,7 +56,7 @@ async function waitPane(app: App, inset: number): Promise<void> {
   );
 }
 
-async function setStyle(app: App, name: "Classic" | "Glass"): Promise<void> {
+async function setStyle(app: App, name: "Classic" | "Glass" | "Transparent" | "Solid"): Promise<void> {
   if (!app.shows(STYLE)) {
     await app.press("id:nav-settings");
     await app.waitFor(STYLE);
@@ -74,9 +74,9 @@ async function waitAlpha(app: App, testId: string, done: (a: number) => boolean)
   );
 }
 
-test("classic_keeps_the_window_opaque", async () => {
+test("solid_keeps_the_window_opaque", async () => {
   for (const os of ["linux", "windows"] as const) {
-    const app = await start(os, { "app.config": '{"schema_version":2,"interface_style":"classic"}' });
+    const app = await start(os, { "app.config": '{"schema_version":2,"interface_style":"solid"}' });
     expect(alpha(app.viewStyle(ROOT))).toBe(1);
     expect(alpha(app.viewStyle(SIDEBAR))).toBe(1);
     expect(alpha(app.viewStyle(HEADER))).toBe(0);
@@ -97,17 +97,18 @@ test("macos_opens_transparent_and_from_26_takes_liquid_glass", async () => {
   expect(app.shows(EDGE)).toBe(true);
   await waitPane(app, PANE_INSET);
   await app.waitUntil(() => paneCard(app.viewStyle(PANE)), { timeout: WAIT });
-  await app.press("id:nav-settings");
+  await app.press("id:nav-diagnostics");
+  await app.press("id:sidebar-settings");
   await app.waitFor(STYLE);
   await app.waitUntil(
     () => {
-      const style = app.viewStyle("id:nav-settings");
+      const style = app.viewStyle("id:nav-diagnostics");
       return style !== null && every(style.cornerRadii, CAPSULE) && alpha(style) === 0;
     },
     { timeout: WAIT },
   );
 
-  await setStyle(app, "Classic");
+  await setStyle(app, "Solid");
   await waitAlpha(app, ROOT, (a) => a === 1);
   await waitAlpha(app, SIDEBAR, (a) => a === 1);
   expect(alpha(app.viewStyle(HEADER))).toBe(0);
@@ -116,7 +117,7 @@ test("macos_opens_transparent_and_from_26_takes_liquid_glass", async () => {
   await app.waitUntil(() => paneCard(app.viewStyle(PANE)), { timeout: WAIT });
   await app.waitUntil(
     () => {
-      const style = app.viewStyle("id:nav-settings");
+      const style = app.viewStyle("id:nav-diagnostics");
       return style !== null && every(style.cornerRadii, ROW) && every(style.borderWidths ?? [0], 0) && alpha(style) > 0;
     },
     { timeout: WAIT },
@@ -133,16 +134,17 @@ test("macos_before_26_blurs_what_is_behind_the_window", async () => {
   const app = await start("macos", {}, "15.3");
   await waitAlpha(app, ROOT, (a) => a < 1);
   await waitPane(app, PANE_INSET);
-  await app.press("id:nav-settings");
+  await app.press("id:nav-diagnostics");
+  await app.press("id:sidebar-settings");
   await app.waitFor(STYLE);
   await app.waitUntil(
     () => {
-      const style = app.viewStyle("id:nav-settings");
+      const style = app.viewStyle("id:nav-diagnostics");
       return style !== null && every(style.cornerRadii, CAPSULE) && every(style.borderWidths, 1) && alpha(style) > 0;
     },
     { timeout: WAIT },
   );
-  await setStyle(app, "Classic");
+  await setStyle(app, "Solid");
   await waitAlpha(app, ROOT, (a) => a === 1);
   await setStyle(app, "Glass");
   await waitAlpha(app, ROOT, (a) => a < 1);
@@ -153,7 +155,7 @@ test("windows_opens_on_acrylic_under_a_wash_that_follows_the_setting", async () 
   await waitAlpha(app, ROOT, (a) => a < 1);
   await waitAlpha(app, SIDEBAR, (a) => a === 0);
 
-  await setStyle(app, "Classic");
+  await setStyle(app, "Solid");
   await waitAlpha(app, ROOT, (a) => a === 1);
   expect(paneCard(app.viewStyle(PANE))).toBe(true);
 
@@ -165,7 +167,7 @@ test("windows_opens_on_acrylic_under_a_wash_that_follows_the_setting", async () 
   await waitPane(app, PANE_INSET);
   await app.waitUntil(() => paneCard(app.viewStyle(PANE)), { timeout: WAIT });
 
-  await setStyle(app, "Classic");
+  await setStyle(app, "Solid");
   await waitAlpha(app, ROOT, (a) => a === 1);
   await waitPane(app, PANE_INSET);
   await app.waitUntil(() => paneCard(app.viewStyle(PANE)), { timeout: WAIT });
@@ -194,12 +196,12 @@ test("glass_frosts_the_palette_in_app_on_android_and_web", async () => {
 });
 
 test("the_stored_style_beats_the_system_default", async () => {
-  const classic = { "app.config": '{"schema_version":2,"interface_style":"classic"}' };
-  const mac = await start("macos", classic);
+  const solid = { "app.config": '{"schema_version":2,"interface_style":"solid"}' };
+  const mac = await start("macos", solid);
   expect(alpha(mac.viewStyle(ROOT))).toBe(1);
   expect(alpha(mac.viewStyle(SIDEBAR))).toBe(1);
 
-  const win = await start("windows", classic);
+  const win = await start("windows", solid);
   expect(alpha(win.viewStyle(ROOT))).toBe(1);
   expect(alpha(win.viewStyle(SIDEBAR))).toBe(1);
 });
@@ -208,17 +210,25 @@ test("linux_opens_translucent_and_follows_the_setting", async () => {
   const app = await start("linux");
   await waitAlpha(app, ROOT, (a) => near(a, Math.round(GROUND_LINUX * 255) / 255));
   await waitAlpha(app, SIDEBAR, (a) => a === 0);
-  await setStyle(app, "Classic");
+  await setStyle(app, "Solid");
   await waitAlpha(app, ROOT, (a) => a === 1);
   await waitAlpha(app, SIDEBAR, (a) => a === 1);
 });
 
 test("linux_is_clearer_when_the_desktop_blurs_behind_the_window", async () => {
-  const app = await open("..", { clock: { time: 0 }, width: WINDOW_WIDTH, height: WINDOW_HEIGHT, platform: "linux", modules: { "starter-native": { "Native.windowBlurs": () => true } } as never });
+  const app = await open("..", { clock: { time: 0 }, width: WINDOW_WIDTH, height: WINDOW_HEIGHT, platform: "linux", colorScheme: "dark", modules: { "starter-native": { "Native.windowBlurs": () => true } } as never });
   await waitAlpha(app, ROOT, (a) => near(a, Math.round(GROUND_LINUX_BLURRED * 255) / 255));
 });
 
-test("high_contrast_forces_classic", async () => {
+test("light_mode_stays_solid_even_when_glass_is_chosen", async () => {
+  for (const os of ["macos", "windows", "linux"] as const) {
+    const app = await start(os, { "app.config": '{"schema_version":2,"interface_style":"glass"}' }, os === "macos" ? "26.0" : null, true, "light");
+    expect(alpha(app.viewStyle(ROOT))).toBe(1);
+    expect(alpha(app.viewStyle(SIDEBAR))).toBe(1);
+  }
+});
+
+test("high_contrast_forces_solid", async () => {
   const highContrast = { "app.config": '{"schema_version":2,"palette":"high-contrast","interface_style":"glass"}' };
   const mac = await start("macos", highContrast);
   expect(alpha(mac.viewStyle(ROOT))).toBe(1);
@@ -248,6 +258,19 @@ test("a_tinted_glass_button_keeps_its_colour_on_every_desktop", async () => {
     await app.setColorScheme("dark");
     await app.press("id:nav-forms");
     await app.waitFor("id:signup-submit");
-    expect(alpha(app.viewStyle("id:signup-submit"))).toBeGreaterThan(0.9);
+    expect(alpha(app.viewStyle("id:signup-submit >> id:liquid-glass"))).toBeGreaterThan(0.9);
   }
+});
+
+test("classic_and_transparent_show_the_desktop_without_glass_shapes", async () => {
+  const app = await start("macos", {}, "26.0");
+  await app.press("id:nav-diagnostics");
+  await setStyle(app, "Classic");
+  await waitAlpha(app, ROOT, (a) => near(a, Math.round(GROUND_MAC * 255) / 255));
+  await waitAlpha(app, SIDEBAR, (a) => a === 0);
+  expect(every(app.viewStyle("id:nav-diagnostics")?.cornerRadii, ROW)).toBe(true);
+  await setStyle(app, "Transparent");
+  await waitAlpha(app, ROOT, (a) => near(a, Math.round(GROUND_CLEAR * 255) / 255));
+  await waitAlpha(app, SIDEBAR, (a) => a === 0);
+  expect(paneCard(app.viewStyle(PANE))).toBe(true);
 });

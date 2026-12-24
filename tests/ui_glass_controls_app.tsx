@@ -22,7 +22,7 @@ function App(): JSX.Element {
   const query = signal("");
   const notes = signal("");
   return (
-    <ShellRoot glass={() => true} class="flex-1 gap-3 p-4">
+    <ShellRoot material={() => "glass"} class="flex-1 gap-3 p-4">
       <Segmented testID="seg" accessibilityLabel="Range" options={RANGES} selected={() => range()} onSelect={(value) => range.set(value)} />
       <Text>{`range ${range()}`}</Text>
       <Segmented
@@ -38,7 +38,7 @@ function App(): JSX.Element {
       <Text>{`tab ${tab()}`}</Text>
       <SelectField testID="plan" name="Plan" placeholder="Choose" items={[choice("free", "Free"), choice("pro", "Pro")]} value={plan} />
       <Text>{`plan ${plan() ?? "none"}`}</Text>
-      <SelectField testID="plan-drawn" name="Drawn plan" placeholder="Pick" items={[choice("free", "Free"), choice("pro", "Pro")]} value={drawnPlan} />
+      <SelectField testID="plan-drawn" native={false} name="Drawn plan" placeholder="Pick" items={[choice("free", "Free"), choice("pro", "Pro")]} value={drawnPlan} />
       <Text>{`drawn plan ${drawnPlan() ?? "none"}`}</Text>
       <TextField testID="name" placeholder="Name" value={name()} onChange={(text) => name.set(text)} />
       <SearchField testID="find" placeholder="Search" value={query()} onChange={(text) => query.set(text)} />

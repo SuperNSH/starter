@@ -50,6 +50,15 @@ impl Native {
         ios()
     }
 
+    /// On Android, hands a key pressed while nothing has the focus to the
+    /// app's view; elsewhere does nothing.
+    pub fn keep_key_focus(cx: &mut ModuleCx) {
+        #[cfg(target_os = "android")]
+        drop(cx.run_on_main_thread(crate::native::android::keep_key_focus));
+        #[cfg(not(target_os = "android"))]
+        let _ = cx;
+    }
+
     /// Whether the desktop blurs what is behind the app's window: on
     /// Linux, GNOME 51 and later.
     pub fn window_blurs() -> bool {

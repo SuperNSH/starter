@@ -5,11 +5,14 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { SwitchRow } from "../../../ui/Controls";
-import { sheetGround, useLook } from "../../../ui/Glass";
+import { sheetGround } from "../../../ui/Glass";
+import { GlassPanel } from "../../../ui/LiquidGlass";
+import { panelCorners, sheetTop } from "../../../ui/Sheet";
 import { backdrop } from "../../../ui/Tokens";
 import { readSaid, sayKeyed, sayOf, sayWith, type Said } from "../said";
 import { Caption, SaidLine, StatusLine } from "./common";
 import { sheetReasonKey, sideKey } from "./reasons";
+import * as design from "../../../ui/Design";
 
 function detentHeight(detent: number): number {
   const height = windowSize().height;
@@ -17,8 +20,8 @@ function detentHeight(detent: number): number {
 }
 
 function panelStyle(side: Placement, detent: number, ground: ViewStyle): ViewStyle {
-  const edge: ViewStyle = { ...ground, borderWidth: 1, borderColor: token("border") };
-  if (side !== "bottom") return { ...edge, width: 340, borderTopLeftRadius: 12, borderBottomLeftRadius: 12 };
+  const edge: ViewStyle = { borderWidth: design.border.hairline, borderColor: token("border"), ...ground };
+  if (side !== "bottom") return { ...edge, width: 340, paddingTop: sheetTop(side, 20), borderTopLeftRadius: 12, borderBottomLeftRadius: 12 };
   return {
     ...edge,
     height: detentHeight(detent),
@@ -91,15 +94,13 @@ interface SheetHostProps {
 }
 
 function SheetHost(props: SheetHostProps): JSX.Element {
-  const look = useLook();
-  const ground = (): ViewStyle => (look() === "glass" ? sheetGround() : { backgroundColor: token("card") });
   return (
     <Sheet
       open={props.open()}
       side={props.side()}
       closeOnSwipe={props.side() === "bottom"}
       popupClass="flex-col gap-4 p-5 shadow-lg text-card-foreground"
-      popupStyle={panelStyle(props.side(), props.detent(), ground())}
+      popupStyle={panelStyle(props.side(), props.detent(), sheetGround())}
       backdropStyle={{ backgroundColor: backdrop() }}
       onOpenChange={(e) => {
         if (e.open) return;
@@ -107,6 +108,7 @@ function SheetHost(props: SheetHostProps): JSX.Element {
         props.open.set(false);
       }}
     >
+      <GlassPanel surface="dialog" radius={panelCorners(props.side())} />
       <View class="flex-col gap-3">
         <View class="flex-row items-center justify-between">
           <Text class="text-lg font-semibold text-foreground">{t("overlays.sheet.heading")}</Text>

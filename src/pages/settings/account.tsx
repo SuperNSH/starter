@@ -43,9 +43,9 @@ function SignedIn(props: { account: session.Account }) {
   );
 }
 
-export function AccountCard() {
+export function AccountCard(props: { untitled?: boolean }) {
   return (
-    <GroupSection title={t("settings.account.title")}>
+    <GroupSection title={props.untitled ? undefined : t("settings.account.title")}>
       <GroupCard>
         <If when={signedInAccount()}>{(account) => <SignedIn account={account()} />}</If>
         <If when={signedInAccount() === null}>

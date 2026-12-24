@@ -4,28 +4,23 @@ import { Button as BaseButton } from "nsh/base";
 import type { InputProps } from "nsh/base";
 import type { ImageStyle, InputStyle, JSX, ViewProps, ViewStyle } from "nsh";
 import { t } from "nsh/i18n";
-import { solidControl } from "./GlassButton";
+import { focusRing, solidControl } from "./GlassButton";
 import { CLOSE, SEARCH, svgUri } from "./Icons";
-import { fieldText, primaryRing } from "./Popups";
+import { fieldText } from "./Popups";
 import { Label } from "./Text";
 import { classes } from "./Style";
-import { withAlpha } from "./Tokens";
-
-const MULTILINE_FLOOR = 96;
-
-function touch(): boolean {
-  return !platform.desktop;
-}
+import { withAlpha, placeholderInk } from "./Tokens";
+import * as design from "./Design";
 
 export function fieldHeight(): number {
-  return touch() ? 48 : 36;
+  return design.sized(design.height.field);
 }
 
 function ink(): InputStyle {
   return {
     fontSize: fieldText(),
     color: token("foreground"),
-    placeholderColor: token("muted-foreground"),
+    placeholderColor: placeholderInk(),
     caretColor: token("primary"),
   };
 }
@@ -39,8 +34,8 @@ function frame(): InputStyle {
     ...(fieldSurface() as InputStyle),
     ...ink(),
     minHeight: fieldHeight(),
-    paddingHorizontal: 12,
-    paddingVertical: touch() ? 10 : 8,
+    paddingHorizontal: design.space.field.side,
+    paddingVertical: design.sized(design.space.field.block),
   };
 }
 
@@ -55,7 +50,7 @@ const FIELD_OWN = ["label", "children"] as const;
 export function Field(props: FieldProps): JSX.Element {
   const [own, rest] = split(props, FIELD_OWN);
   return (
-    <View {...rest} class={classes("flex-col gap-1.5", rest.class)}>
+    <View {...rest} class={classes("flex-col gap-2", rest.class)}>
       <Label>{own.label}</Label>
       {own.children}
     </View>
@@ -70,7 +65,7 @@ export function TextFieldFrame(props: TextFieldFrameProps): JSX.Element {
       {...props}
       class={classes(FRAME_CLASS, props.class)}
       style={[frame(), props.style]}
-      focusStyle={[primaryRing(), props.focusStyle]}
+      focusStyle={[focusRing(), props.focusStyle]}
     />
   );
 }
@@ -101,7 +96,7 @@ export type MultilineFieldProps = TextFieldProps;
 
 export function MultilineField(props: MultilineFieldProps): JSX.Element {
   const [own, rest] = split(props, ["style"] as const);
-  return <TextField {...rest} multiline autoCapitalize="sentences" style={[{ minHeight: MULTILINE_FLOOR }, own.style]} />;
+  return <TextField {...rest} multiline autoCapitalize="sentences" style={[{ minHeight: design.height.multilineField }, own.style]} />;
 }
 
 export type NumericFieldProps = TextFieldProps;
@@ -119,7 +114,7 @@ export interface SearchFieldProps {
 }
 
 function searchFrame(): ViewStyle {
-  return { ...fieldSurface(), height: fieldHeight(), paddingLeft: 12, paddingRight: 6, gap: 8 };
+  return { ...fieldSurface(), height: fieldHeight(), paddingLeft: design.space.field.side, paddingRight: design.space.field.searchEnd, gap: design.space.field.searchGap };
 }
 
 function glyph(side: number): ImageStyle {
@@ -128,8 +123,8 @@ function glyph(side: number): ImageStyle {
 
 export function SearchField(props: SearchFieldProps): JSX.Element {
   return (
-    <View class="w-full flex-row items-center" style={searchFrame()} focusWithinStyle={primaryRing()}>
-      <Image src={svgUri(SEARCH)} style={glyph(touch() ? 18 : 15)} />
+    <View class="w-full flex-row items-center" style={searchFrame()} focusWithinStyle={focusRing()}>
+      <Image src={svgUri(SEARCH)} style={glyph(design.sized(design.icon.search))} />
       <Input
         testID={props.testID}
         accessibilityLabel={props.label ?? props.placeholder}
@@ -155,12 +150,12 @@ export function SearchField(props: SearchFieldProps): JSX.Element {
           accessibilityLabel={t("ui.field.clear")}
           onPress={() => props.onChange("")}
           class="items-center justify-center rounded-full"
-          hitSlop={10}
-          style={{ width: 24, height: 24 }}
-          hoverStyle={{ backgroundColor: withAlpha(token("foreground"), 0.08) }}
-          focusVisibleStyle={primaryRing()}
+          hitSlop={design.space.hitSlop.fieldClear}
+          style={{ width: design.height.fieldClear, height: design.height.fieldClear }}
+          hoverStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.fieldClearHover) }}
+          focusVisibleStyle={focusRing()}
         >
-          <Image src={svgUri(CLOSE)} style={glyph(14)} />
+          <Image src={svgUri(CLOSE)} style={glyph(design.icon.fieldClear)} />
         </BaseButton>
       </If>
     </View>

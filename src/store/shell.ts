@@ -1,4 +1,5 @@
-import { signal } from "nsh";
+import { context, signal } from "nsh";
+import type { Route } from "../app/routes";
 import * as config from "./config";
 
 export const SIDEBAR_DEFAULT_WIDTH = 232;
@@ -107,3 +108,29 @@ export function openSettingsWindow(): void {
 export function closeSettingsWindow(): void {
   settingsWin.set(false);
 }
+
+const settingsDialog = signal(false);
+
+export function settingsModalOpen(): boolean {
+  return settingsDialog();
+}
+
+export function openSettingsModal(): void {
+  settingsDialog.set(true);
+}
+
+export function closeSettingsModal(): void {
+  settingsDialog.set(false);
+}
+
+const settingsAt = signal<{ route: Route }>({ route: "settings" });
+
+export function settingsTarget(): Route {
+  return settingsAt().route;
+}
+
+export function setSettingsTarget(route: Route): void {
+  settingsAt.set({ route });
+}
+
+export const SettingsContained = context(false);

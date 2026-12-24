@@ -2,6 +2,7 @@ import { Avatar, AvatarGroup } from "nsh/base";
 import type { AvatarGroupProps } from "nsh/base";
 import { split, token } from "nsh";
 import type { JSX, ViewStyle } from "nsh";
+import * as design from "./Design";
 
 export interface AvatarImageProps {
   src: string | null;
@@ -14,9 +15,9 @@ function muted(fill: boolean): ViewStyle {
   return {
     width: "100%",
     height: "100%",
-    borderRadius: 999,
+    borderRadius: design.radius.pill,
     backgroundColor: token("muted"),
-    borderWidth: 1,
+    borderWidth: design.border.hairline,
     borderColor: token("border"),
     alignItems: "center",
     justifyContent: "center",

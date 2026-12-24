@@ -274,7 +274,7 @@ test("the_theme_section_names_every_token_and_follows_the_appearance", async () 
   await app.waitFor("text:Showing the light values");
   await app.press("text:Toggle appearance");
   await app.waitFor("text:Showing the dark values");
-  await app.waitUntil(() => app.texts().some((text) => text.startsWith("2xl · 24 pt")));
+  await app.waitUntil(() => app.texts().some((text) => text.startsWith("xl · 20 pt")));
 });
 
 test("messaging_marks_read_reacts_and_gets_a_reply", async () => {

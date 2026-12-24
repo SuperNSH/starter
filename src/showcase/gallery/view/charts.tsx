@@ -4,6 +4,7 @@ import { t } from "nsh/i18n";
 import { Bar, Grid, Plot, RadialGrid, RadialLine, Rule } from "nsh/base/plot";
 import { Card, Section } from "../../../ui/Layout";
 import { Label, Muted } from "../../../ui/Text";
+import * as design from "../../../ui/Design";
 
 const CANDLES: [number, number, number, number][] = [
   [100, 106, 98, 104],
@@ -59,7 +60,7 @@ function candleRows(): CandleRow[] {
 function ChartCard(props: { title: string; caption: string; children: JSX.Element }): JSX.Element {
   return (
     <View class="min-w-[240px] flex-1 basis-[280px] grow">
-      <Card>
+      <Card class="flex-1">
         <Label>{props.title}</Label>
         {props.children}
         <Muted>{props.caption}</Muted>
@@ -81,7 +82,7 @@ function Candlestick(): JSX.Element {
         colorScale={{ type: "ordinal", domain: ["up", "down"], range: [token("chart-1"), token("chart-2")] }}
         yScale={{ type: "linear", domain: [90, 120] }}
         accessibilityLabel="Daily prices"
-        style={{ height: 180, width: "100%" }}
+        style={{ height: design.showcase.chartHeight, width: "100%" }}
       >
         <Grid y={[95, 105, 115]} style={{ stroke: token("border") }} />
         <Rule value="high" base="low" style={{ stroke: token("muted-foreground") }} />
@@ -101,16 +102,18 @@ function Radar(): JSX.Element {
           y="score"
           yScale={{ type: "linear", domain: [0, 100] }}
           accessibilityLabel="Review scores"
-          style={{ width: 180, height: 180 }}
+          style={{ width: design.showcase.chartHeight, height: design.showcase.chartHeight }}
         >
           <RadialGrid rings={[25, 50, 75, 100]} spokes style={{ stroke: token("border") }} />
           <RadialLine radius="score" closed dot style={{ stroke: token("chart-1") }} dotStyle={{ backgroundColor: token("chart-1") }} />
         </Plot>
-        <View class="flex-row flex-wrap justify-center gap-2">
-          {SCORES.map((row) => (
-            <Muted>{`${t(row.key)} ${row.score}`}</Muted>
-          ))}
-        </View>
+        {[SCORES.slice(0, 3), SCORES.slice(3)].map((line) => (
+          <View class="flex-row justify-center gap-2">
+            {line.map((row) => (
+              <Muted>{`${t(row.key)} ${row.score}`}</Muted>
+            ))}
+          </View>
+        ))}
       </View>
     </ChartCard>
   );
@@ -145,7 +148,7 @@ function StackedBars(): JSX.Element {
           xScale={{ type: "band", domain: months, paddingInner: 0.35, paddingOuter: 0.15 }}
           yScale={{ type: "linear", domain: [0, 600] }}
           accessibilityLabel="Visits by device"
-          style={{ width: "100%", height: 180 }}
+          style={{ width: "100%", height: design.showcase.chartHeight }}
         >
           <Grid y={[150, 300, 450, 600]} style={{ stroke: token("border") }} />
           {DEVICES.map((device) => (
@@ -154,7 +157,7 @@ function StackedBars(): JSX.Element {
         </Plot>
         <View class="flex-row gap-3">
           {DEVICES.map((device) => (
-            <View class="flex-row items-center gap-1.5">
+            <View class="flex-row items-center gap-2">
               <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: device.color() }} />
               <Muted>{t(device.key)}</Muted>
             </View>

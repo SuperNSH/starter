@@ -1,5 +1,5 @@
 import { safeArea, signal, Text, View } from "nsh";
-import type { JSX, ListRef, ReadonlyListSource } from "nsh";
+import type { JSX, ListRef } from "nsh";
 import { List } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
@@ -7,6 +7,7 @@ import { PageTopRoom, pageBottom, pageTop } from "../../ui/Layout";
 import { TextField } from "../../ui/Field";
 import { Muted, SectionTitle } from "../../ui/Text";
 import { history, Message, newerPage, olderPage, ROOM_END, WINDOW_BOTTOM, WINDOW_TOP } from "./chat_data";
+import * as design from "../../ui/Design";
 
 function Row(props: { id: () => number }): JSX.Element {
   return <View class="w-full">{() => bubble(history(props.id()))}</View>;
@@ -34,12 +35,6 @@ export function ChatView(props: { header: JSX.Element }): JSX.Element {
   const received = signal(ROOM_END);
   const draft = signal("");
   let list: ListRef | null = null;
-  const source: ReadonlyListSource<number> = {
-    get length() {
-      return ids().length;
-    },
-    at: (index: number) => ids()[index],
-  };
   const loadOlder = () => {
     const page = olderPage(olderUntil());
     if (page.length === 0) return;
@@ -66,9 +61,9 @@ export function ChatView(props: { header: JSX.Element }): JSX.Element {
       class="flex-1 gap-2"
       style={{
         paddingTop: room() + pageTop(),
-        paddingBottom: pageBottom(12),
-        paddingLeft: 16 + safeArea().left,
-        paddingRight: 16 + safeArea().right,
+        paddingBottom: pageBottom(design.demo.list.bottom),
+        paddingLeft: design.demo.list.side + safeArea().left,
+        paddingRight: design.demo.list.side + safeArea().right,
       }}
     >
       {props.header}
@@ -86,7 +81,7 @@ export function ChatView(props: { header: JSX.Element }): JSX.Element {
             list = node;
           }}
           testID="chat-list"
-          each={source}
+          each={ids()}
           estimatedItemSize={56}
           contentStyle={{ gap: 6, paddingHorizontal: 4 }}
           keyExtractor={(id: number) => String(id)}

@@ -1,18 +1,10 @@
 import { expect, open, test, type App, type OpenOptions } from "nsh/test";
 import { CONFIGURED, FakeUpdater, NOT_CONFIGURED } from "../src/services/updater";
 import { CHECKED_KEY } from "../src/store/update";
+import { chooseFromSystemMenu, systemMenu } from "./system_menu";
 
 const CONFIG = "app.config";
 
-async function choose(app: App, select: string, title: string): Promise<void> {
-  await app.scroll("id:settings-scroll", 300);
-  await app.press(select);
-  await app.press(`role:option[${title}]`);
-}
-
-function chosen(app: App, select: string): string | undefined {
-  return app.accessibility(select)?.value ?? undefined;
-}
 const CONFIGURED_HOST = { host: { params: { support: "configured", current: "1.0.0" } } };
 
 let current = new FakeUpdater();
@@ -108,22 +100,22 @@ test("the_appearance_survives_a_relaunch", async () => {
 
 test("a_palette_is_picked_saved_and_restored", async () => {
   const first = await openSettings();
-  await choose(first, "role:combobox[Palette]", "Gruvbox");
+  await chooseFromSystemMenu(first, "Palette", "Gruvbox");
   await first.waitUntil(() => stored(first).includes('"palette":"gruvbox"'), { timeout: 5000 });
   const storage = first.storage();
   await first.dispose();
 
   const second = await reopenSettings(storage);
-  await second.waitUntil(() => chosen(second, "role:combobox[Palette]") === "Gruvbox", { timeout: 5000 });
+  await second.waitUntil(() => systemMenu(second, "Palette").label === "Palette, Gruvbox", { timeout: 5000 });
 });
 
 test("the_nex_palette_is_picked_and_becomes_the_ground", async () => {
   const opened = await openSettings();
   const before = opened.viewStyle("id:shell-root")?.backgroundColor;
-  await choose(opened, "role:combobox[Palette]", "Nex");
+  await chooseFromSystemMenu(opened, "Palette", "Nex");
   await opened.waitUntil(() => stored(opened).includes('"palette":"nex"'), { timeout: 5000 });
   await opened.waitUntil(() => opened.viewStyle("id:shell-root")?.backgroundColor !== before, { timeout: 5000 });
-  await opened.waitUntil(() => chosen(opened, "role:combobox[Palette]") === "Nex", { timeout: 5000 });
+  await opened.waitUntil(() => systemMenu(opened, "Palette").label === "Palette, Nex", { timeout: 5000 });
 });
 
 test("the_interface_style_is_chosen_saved_and_restored", async () => {
@@ -193,7 +185,7 @@ test("appearance_and_palette_changes_undo_and_redo", async () => {
   await opened.waitFor("text:/^(The app is light.|当前为浅色。)$/");
   await opened.press("id:settings-scheme-dark");
   await opened.waitFor("text:/^(The app is dark.|当前为深色。)$/");
-  await choose(opened, "role:combobox[Palette]", "Flexoki");
+  await chooseFromSystemMenu(opened, "Palette", "Flexoki");
   await opened.waitUntil(() => stored(opened).includes('"palette":"flexoki"'), { timeout: 5000 });
 
   await opened.keyboard.press("mod+z");
@@ -275,4 +267,27 @@ test("a_configured_feed_is_checked_at_launch_once_a_day", async () => {
   await second.waitFor("id:settings-updates >> text:Version 1.0.0");
   await second.clock!.runFor(200);
   expect(fake.now().checks).toBe(checks + 1);
+});
+
+test("desktop_settings_switches_categories_embeds_themes_and_filters_search", async () => {
+  const opened = await openSettings({ platform: "macos", width: 1200, height: 800 });
+  await opened.waitFor("id:settings-sidebar");
+  await opened.waitFor("id:settings-appearance");
+  expect(opened.count("id:settings-name")).toBe(0);
+
+  await opened.press("id:settings-nav-themes");
+  await opened.waitFor("id:settings_themes-light");
+  await opened.waitFor("id:settings_themes-dark");
+  await opened.waitFor("id:settings_themes-import");
+
+  await opened.press("id:settings-nav-general");
+  await opened.waitFor("id:settings-name");
+  expect(opened.count("id:settings_themes-dark")).toBe(0);
+
+  await opened.type("id:settings-search", "theme");
+  await opened.waitFor("id:settings-nav-themes");
+  expect(opened.count("id:settings-nav-updates")).toBe(0);
+
+  await opened.type("id:settings-search", "zzzzz");
+  await opened.waitFor("id:settings-search-empty");
 });

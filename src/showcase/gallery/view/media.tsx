@@ -8,6 +8,7 @@ import { AvatarGroupOf, AvatarImage } from "../../../ui/Avatar";
 import { Section } from "../../../ui/Layout";
 import { Body, Label, Muted } from "../../../ui/Text";
 import { success, warning } from "../../../ui/Tokens";
+import * as design from "../../../ui/Design";
 
 const TILES = [{"key":"gallery.media.tile.square","ratio":1},{"key":"gallery.media.tile.classic","ratio":1.3333333333333333},{"key":"gallery.media.tile.wide","ratio":1.7777777777777777},{"key":"gallery.media.tile.portrait","ratio":0.75},{"key":"gallery.media.tile.panorama","ratio":2.3333333333333335},{"key":"gallery.media.tile.photo","ratio":1.5}] as const;
 
@@ -44,7 +45,7 @@ export function MediaSection(): JSX.Element {
     <Section title={t("gallery.media.title")}>
       <View class="flex-col gap-4">
         <Label>{t("gallery.media.tiles")}</Label>
-        <View class="flex-row flex-wrap gap-1">
+        <View class="flex-row flex-wrap gap-2">
           {TILES.map((item, at) => (
             <ChoiceButton name={t(item.key)} selected={selected() === at} onPress={() => selected.set(at)}>
               {t(item.key)}
@@ -58,7 +59,7 @@ export function MediaSection(): JSX.Element {
         <Muted>{t("gallery.media.attachments", { n: attachments().length })}</Muted>
         <View class="flex-col gap-2">
           {ATTACHMENTS.filter((item) => attachments().includes(item.name)).map((item) => (
-            <View class="flex-row items-center gap-2 rounded-md border border-border px-3 py-2">
+            <View class="flex-row items-center gap-2 rounded-(--radius-control) border border-border bg-card py-2 pl-3 pr-0">
               <Body class="flex-1">{item.name}</Body>
               <Muted>{`${item.size} · ${item.kind}`}</Muted>
               <Button
@@ -67,24 +68,24 @@ export function MediaSection(): JSX.Element {
                 name={`Remove ${item.name}`}
                 onPress={() => attachments.update((list) => list.filter((name) => name !== item.name))}
               >
-                <Image src={svgUri(CLOSE)} style={{ width: 14, height: 14, tintColor: token("muted-foreground") }} />
+                <Image src={svgUri(CLOSE)} style={{ width: design.showcase.icon.small, height: design.showcase.icon.small, tintColor: token("muted-foreground") }} />
               </Button>
             </View>
           ))}
         </View>
         <View class="flex-row flex-wrap items-center gap-4">
           {PRESENT.map((person) => (
-            <View testID={`presence-${person.presence}`} style={{ width: 32, height: 32 }}>
-              <AvatarImage src={null} name={person.name} size={32} />
+            <View testID={`presence-${person.presence}`} style={{ width: design.showcase.avatar.small, height: design.showcase.avatar.small }}>
+              <AvatarImage src={null} name={person.name} size={design.showcase.avatar.small} />
               <View
                 class="absolute right-0 bottom-0 rounded-full border-2 border-background"
                 style={{ width: 10, height: 10, backgroundColor: presenceDot(person.presence) }}
               />
             </View>
           ))}
-          <AvatarGroupOf limit={GROUP_LIMIT} size={32} overflow={<Text class="text-xs text-muted-foreground">{`+${PEOPLE.length - GROUP_LIMIT}`}</Text>}>
+          <AvatarGroupOf limit={GROUP_LIMIT} size={design.showcase.avatar.small} overflow={<Text class="text-xs text-muted-foreground">{`+${PEOPLE.length - GROUP_LIMIT}`}</Text>}>
             {PEOPLE.map((name) => (
-              <AvatarImage src={null} name={name} size={32} />
+              <AvatarImage src={null} name={name} size={design.showcase.avatar.small} />
             ))}
           </AvatarGroupOf>
         </View>

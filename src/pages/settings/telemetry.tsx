@@ -29,12 +29,12 @@ function note(mode: TelemetryMode): string {
   }
 }
 
-export function TelemetryCard() {
+export function TelemetryCard(props: { untitled?: boolean }) {
   return (
-    <GroupSection title={t("settings.telemetry.title")} footnote={note(telemetry.mode())}>
+    <GroupSection title={props.untitled ? undefined : t("settings.telemetry.title")} footnote={note(telemetry.mode())}>
       <GroupCard>
         <View class="w-full flex-col gap-2 py-3">
-          <Text class="text-[13px]" style={{ color: token("foreground") }}>
+          <Text class="text-sm font-medium" style={{ color: token("foreground") }}>
             {t("settings.telemetry.label")}
           </Text>
           <View testID="settings-telemetry" class="flex-row flex-wrap gap-2">

@@ -1,4 +1,5 @@
 import { expect, open, test, type App } from "nsh/test";
+import { pressClear } from "./clear";
 
 async function runFor(app: App, ms: number): Promise<void> {
   for (let left = ms; left > 0; left -= 250) await app.clock!.runFor(Math.min(250, left));
@@ -151,11 +152,15 @@ test("the_context_menu_opens_on_a_right_click", async () => {
   await app.waitFor("text:Copied");
 });
 
-test("the_menu_opens_as_a_sheet_on_a_phone", async () => {
+test("the_menu_opens_beside_its_button_on_a_phone", async () => {
   const app = await phone();
   await reveal(app, "id:actions-trigger");
-  await app.press("id:actions-trigger");
+  await pressClear(app, "id:overlays-scroll", "id:actions-trigger");
   await app.waitFor("role:menuitem[Rename]");
+  const button = app.layout("id:actions-trigger")!;
+  const row = app.layout("role:menuitem[Rename]")!;
+  expect(row.x).toBeGreaterThanOrEqual(button.x);
+  expect(row.width).toBeLessThan(button.width);
   await app.press("role:menuitem[Rename]");
   await app.waitFor("text:Renamed");
 });

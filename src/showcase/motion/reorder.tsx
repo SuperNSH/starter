@@ -5,6 +5,7 @@ import { Button } from "../../ui/Button";
 import { TabBar } from "../../ui/Tabs";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
 import type { Said } from "./parts";
+import * as design from "../../ui/Design";
 
 const FITTED: LayoutAnimationAnimation = { type: "spring", springDamping: 0.7 };
 const PRESETS: LayoutAnimationConfig[] = [
@@ -33,7 +34,7 @@ function Tile(props: { id: number }) {
       class="items-center justify-center rounded-lg"
       style={{ width: 44, height: 44, backgroundColor: token(TILE_TOKENS[props.id - 1]) }}
     >
-      <Text class="font-semibold text-card-foreground" style={{ fontSize: 15 }}>
+      <Text class="font-semibold text-card-foreground" style={{ fontSize: design.demo.text.row }}>
         {String(props.id)}
       </Text>
     </View>

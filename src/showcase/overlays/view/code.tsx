@@ -8,6 +8,7 @@ import { monoFamily } from "../../../ui/Text";
 import { withAlpha } from "../../../ui/Tokens";
 import { sayOf, sayWith, readSaid, type Said } from "../said";
 import { Caption, SaidLine, StatusLine } from "./common";
+import * as design from "../../../ui/Design";
 
 const SAMPLE = [
   "// The pipeline's retry policy.",
@@ -135,9 +136,9 @@ export function TextSection(): JSX.Element {
           heading1: { color: token("foreground") },
           heading2: { color: token("foreground") },
           codeBlock: {
-            borderWidth: 1,
+            borderWidth: design.border.hairline,
             borderColor: token("border"),
-            backgroundColor: withAlpha(token("muted"), 0.35),
+            backgroundColor: withAlpha(token("muted"), design.demo.mutedPane),
           },
           blockquote: { borderColor: token("primary") },
         }}

@@ -1,4 +1,4 @@
-import { cleanup, signal, View } from "nsh";
+import { cleanup, platform, signal, View, type JSX } from "nsh";
 import { t } from "nsh/i18n";
 import * as appearance from "../../../store/appearance";
 import type { CustomTheme } from "../../../store/appearance";
@@ -10,8 +10,10 @@ import { ColorField } from "../../../ui/ColorField";
 import { Field, TextField } from "../../../ui/Field";
 import { confirmDestructive } from "../../../ui/Dialog";
 import { SwitchRow } from "../../../ui/Controls";
-import { Badge, Card, PageBody, PageScroll } from "../../../ui/Layout";
-import { Muted, PageIntro, SectionTitle } from "../../../ui/Text";
+import { GroupCard, GroupSection } from "../../../ui/GroupCard";
+import { Badge, PageBody, PageScroll } from "../../../ui/Layout";
+import { Muted, PageIntro } from "../../../ui/Text";
+import * as design from "../../../ui/Design";
 import { groupsOf, type GroupId as Group } from "./groups";
 
 const MIN_TEXT_CONTRAST = 4.5;
@@ -59,28 +61,41 @@ function titleOf(group: Group): string {
   }
 }
 
-function TokenGroup(props: { group: Group; tokens: readonly string[]; draft: () => CustomTheme; onToken: (name: string, hex: string) => void }) {
+function pairsOf(names: readonly string[], size: number): string[][] {
+  const rows: string[][] = [];
+  for (let at = 0; at < names.length; at += size) rows.push(names.slice(at, at + size));
+  return rows;
+}
+
+function TokenGroup(props: { group: Group; tokens: readonly string[]; draft: () => CustomTheme; onToken: (name: string, hex: string) => void }): JSX.Element {
+  const perRow = design.sized(design.settings.tokenColumns);
   return (
-    <Card>
-      <SectionTitle>{titleOf(props.group)}</SectionTitle>
-      {props.tokens.map((name) => (
-        <ColorField
-          testID={`settings_theme-token-${name}`}
-          label={name}
-          value={() => props.draft().tokens[name] ?? ""}
-          onChange={(hex) => props.onToken(name, hex)}
-        />
-      ))}
-    </Card>
+    <GroupSection title={titleOf(props.group)}>
+      <GroupCard class="gap-3 py-3">
+        {pairsOf(props.tokens, perRow).map((row) => (
+          <View class="flex-row gap-3">
+            {row.map((name) => (
+              <ColorField
+                class="flex-1 min-w-0"
+                testID={`settings_theme-token-${name}`}
+                label={name}
+                value={() => props.draft().tokens[name] ?? ""}
+                onChange={(hex) => props.onToken(name, hex)}
+              />
+            ))}
+            {row.length < perRow ? <View class="flex-1" /> : null}
+          </View>
+        ))}
+      </GroupCard>
+    </GroupSection>
   );
 }
 
-export function ThemeScreen() {
-  const id = themeId(nav.current()) ?? "new-light";
-  const seed = seedOf(id);
+export function ThemeEditorContent(props: { id: string; onClose: () => void }): JSX.Element {
+  const seed = seedOf(props.id);
   const draft = signal<CustomTheme>(seed);
   const previewing = signal(false);
-  const existing = !id.startsWith("new-") && appearance.customTheme(id) !== null;
+  const existing = !props.id.startsWith("new-") && appearance.customTheme(props.id) !== null;
   cleanup(() => appearance.previewCustom(null));
 
   const edit = (next: CustomTheme) => {
@@ -90,7 +105,7 @@ export function ThemeScreen() {
   const setToken = (name: string, hex: string) => edit({ ...draft(), tokens: { ...draft().tokens, [name]: hex } });
   const leave = () => {
     appearance.previewCustom(null);
-    nav.pop();
+    props.onClose();
   };
   const save = () => {
     const current = draft();
@@ -102,15 +117,15 @@ export function ThemeScreen() {
   const remove = () => {
     confirmDestructive(t("settings_themes.delete_title"), t("settings_themes.delete_body"), t("settings_themes.delete_action"), (confirmed) => {
       if (!confirmed) return;
-      appearance.deleteCustomTheme(id);
+      appearance.deleteCustomTheme(props.id);
       leave();
     });
   };
 
   return (
-    <PageScroll top={0} testID="settings_theme-scroll">
-      <PageBody>
-        <PageIntro summary={t("settings_theme.summary")} />
+    <View class="w-full flex-col gap-6">
+      <PageIntro class="px-1" summary={t("settings_theme.summary")} />
+      <GroupCard class="gap-3 py-3">
         <Badge tone="info">{draft().mode === "dark" ? t("settings_theme.mode_dark") : t("settings_theme.mode_light")}</Badge>
         <Field label={t("settings_theme.name")}>
           <TextField testID="settings_theme-name" value={draft().name} onChange={(text) => edit({ ...draft(), name: text })} />
@@ -130,9 +145,6 @@ export function ThemeScreen() {
         <If when={contrastWarningOf(draft()) !== null}>
           <Muted testID="settings_theme-contrast">{contrastWarningOf(draft()) ?? ""}</Muted>
         </If>
-        {groupsOf(appearance.TOKEN_NAMES).map((group) => (
-          <TokenGroup group={group.id} tokens={group.tokens} draft={draft} onToken={setToken} />
-        ))}
         <View class="flex-row flex-wrap gap-2">
           <Button variant="outline" testID="settings_theme-revert" name={t("settings_theme.revert")} onPress={() => edit(seed)}>
             {t("settings_theme.revert")}
@@ -149,6 +161,20 @@ export function ThemeScreen() {
             </Button>
           </If>
         </View>
+      </GroupCard>
+      {groupsOf(appearance.TOKEN_NAMES).map((group) => (
+        <TokenGroup group={group.id} tokens={group.tokens} draft={draft} onToken={setToken} />
+      ))}
+    </View>
+  );
+}
+
+export function ThemeScreen(): JSX.Element {
+  const id = themeId(nav.current()) ?? "new-light";
+  return (
+    <PageScroll top={0} testID="settings_theme-scroll">
+      <PageBody class="self-center" style={{ maxWidth: design.settings.pageWidth.theme }}>
+        <ThemeEditorContent id={id} onClose={() => nav.pop()} />
       </PageBody>
     </PageScroll>
   );

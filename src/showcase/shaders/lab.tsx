@@ -8,6 +8,7 @@ import { Muted } from "../../ui/Text";
 import { DEMOS } from "./demos";
 import { Action, Readout, ShaderSection, SliderRow, Switch } from "./widgets";
 import type { Vec } from "../../store/viewport";
+import * as design from "../../ui/Design";
 
 const TICK_MS = 16;
 const SPEEDS: [number, string][] = [
@@ -89,7 +90,7 @@ function LabStage(props: { lab: Lab; index: number }): JSX.Element {
   if (failure !== null) {
     return (
       <View class="items-center justify-center rounded-lg border border-border bg-muted"
-        style={{ height: platform.desktop ? 340 : 260 }}>
+        style={{ height: design.sized(design.demo.stage.lab) }}>
         <Muted>{t("shaders.not_compiled", { name: demo?.name ?? "", error: failure.message })}</Muted>
       </View>
     );
@@ -101,7 +102,7 @@ function LabStage(props: { lab: Lab; index: number }): JSX.Element {
       source={demo?.source ?? ""}
       uniforms={uniformsOf(lab, props.index)}
       class="overflow-hidden rounded-lg border border-border bg-muted p-3"
-      style={{ height: platform.desktop ? 340 : 260 }}
+      style={{ height: design.sized(design.demo.stage.lab) }}
       onLayout={(e) => lab.size.set([e.bounds.size.width, e.bounds.size.height])}
       onStartShouldSetResponder={() => true}
       onResponderGrant={(e) => {

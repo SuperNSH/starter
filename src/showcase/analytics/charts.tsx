@@ -8,6 +8,7 @@ import { Muted } from "../../ui/Text";
 import { withAlpha } from "../../ui/Tokens";
 import { CHANNELS, daysOf, dailyRevenue, money, niceCeiling, orders, REGIONS, shortDate, split, today } from "./model";
 import type { Workspace } from "./state";
+import * as design from "../../ui/Design";
 
 interface Row {
   readonly revenue: number;
@@ -64,7 +65,7 @@ function RevenueChart(props: { ws: Workspace }): JSX.Element {
           style={{ height: 180 }}
         >
           <Grid y={quarters(top())} style={{ stroke: token("border") }} />
-          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), 0.15) }} />
+          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), design.demo.areaFill.base) }} />
           <Line curve="natural" style={{ stroke: token("chart-1") }} />
         </Plot>
         <Text class="text-xs tabular-nums text-muted-foreground">{caption()}</Text>
@@ -93,7 +94,7 @@ function ChannelChart(props: { ws: Workspace }): JSX.Element {
         yScale={{ type: "linear", domain: [0, top()] }}
         accessibilityLabel="Revenue per channel"
         class="w-full mb-5"
-        style={{ height: 160 }}
+        style={{ height: design.demo.chart.bar }}
       >
         <Grid y={quarters(top())} style={{ stroke: token("border") }} />
         <PlotAxis placement="bottom" labelClass="pt-1 text-xs text-muted-foreground" />
@@ -155,7 +156,7 @@ export function ChartSkeletons(): JSX.Element {
         <View class={`grow basis-[${basis}] min-w-[240px]`}>
           <Card>
             <Skeleton class="w-30 h-4" />
-            <SkeletonOf height={160} />
+            <SkeletonOf height={design.demo.chart.bar} />
           </Card>
         </View>
       ))}

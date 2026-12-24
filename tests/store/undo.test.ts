@@ -33,14 +33,14 @@ test("diagnostics_actions_and_undo_labels", async () => {
 
 test("undo_walks_back_over_navigation_and_appearance", async () => {
   const app = await openHarness({ "app.config": '{"schema_version":2,"interface_style":"classic"}' });
-  expect(row(app, "look")).toBe("default|classic|false|true");
+  expect(row(app, "look")).toBe("default|classic|classic|true");
   await app.press("id:b-open-items");
   await app.press("id:b-toggle-theme");
   await app.press("id:b-palette-gruvbox");
   await app.press("id:b-glass");
   await app.press("id:b-push-diagnostics");
   expect(row(app, "nav")).toBe("items,diagnostics");
-  expect(row(app, "look")).toBe("gruvbox|glass|true|true");
+  expect(row(app, "look")).toBe("gruvbox|glass|glass|true");
 
   await app.press("id:b-undo");
   await waitRow(app, "nav", /^items$/);
@@ -49,7 +49,7 @@ test("undo_walks_back_over_navigation_and_appearance", async () => {
   await app.press("id:b-undo");
   await waitRow(app, "look", /^default\|classic\|/);
   await app.press("id:b-undo");
-  await waitRow(app, "look", /^default\|classic\|false\|true$/);
+  await waitRow(app, "look", /^default\|classic\|classic\|true$/);
   await app.press("id:b-undo");
   await waitRow(app, "nav", /^$/);
   expect(row(app, "undo")).toMatch(/^0 to undo, 5 to redo:/);
@@ -59,7 +59,7 @@ test("undo_walks_back_over_navigation_and_appearance", async () => {
   await app.press("id:b-redo");
   await app.press("id:b-redo");
   await app.press("id:b-redo");
-  await waitRow(app, "look", /^gruvbox\|glass\|true\|true$/);
+  await waitRow(app, "look", /^gruvbox\|glass\|glass\|true$/);
   await app.press("id:b-redo");
   await waitRow(app, "nav", /^items,diagnostics$/);
 });
@@ -74,7 +74,7 @@ test("the_theme_and_palette_are_saved_with_the_change", async () => {
   expect(stored).toContain('"palette":"gruvbox"');
   expect(stored).toContain('"interface_style":"glass"');
   const again = await openHarness(app.storage());
-  expect(row(again, "look")).toBe("gruvbox|glass|true|true");
+  expect(row(again, "look")).toBe("gruvbox|glass|glass|true");
   expect(row(again, "config").split("|").slice(2, 5).join("|")).toBe("dark|gruvbox|glass");
 });
 

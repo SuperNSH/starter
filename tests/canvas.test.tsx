@@ -118,7 +118,7 @@ test("the_shape_editor_selects_moves_and_resizes", async () => {
   await app.drag("id:shape-edit", { x: -40, y: 0 });
   await app.waitFor("text:selected bounds: 14, 108 · 150 × 84");
   await app.drag("id:shape-edit", { x: 40, y: 0 });
-  await app.waitFor("text:selected bounds: 14, 108 · 188 × 84");
+  await app.waitFor("text:selected bounds: 14, 108 · 184 × 84");
   await app.press("id:shape-edit-reset >> text:Reset");
   await app.waitFor("text:selected bounds: none");
 });
@@ -139,7 +139,7 @@ test("the_bezier_editor_drags_a_control_point_and_reset_restores_it", async () =
   const app = await phone();
   await app.waitFor("text:c1 164, 120 · c2 250, 190");
   await app.drag("id:bezier", { x: 30, y: -20 });
-  await app.waitFor("text:c1 192, 100 · c2 250, 190");
+  await app.waitFor("text:c1 188, 100 · c2 250, 190");
   await app.press("id:bezier-reset >> text:Reset");
   await app.waitFor("text:c1 164, 120 · c2 250, 190");
 });

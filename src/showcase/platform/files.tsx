@@ -1,5 +1,5 @@
 import { Picker, platform, signal, Text, View } from "nsh";
-import { pickSavePath } from "nsh/desktop";
+import { FileDialog } from "nsh/desktop";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Hint, Panel, QuietButton } from "./widgets";
@@ -19,12 +19,12 @@ export function FilesCard(): JSX.Element {
           <QuietButton
             id="platform-files-open-folder"
             label="platform.files.open_folder"
-            onPress={() => void Picker.pickFolder().then((files) => show(files.length === 0 ? null : files.map((file) => file.name).join(", ")))}
+            onPress={() => void FileDialog.openFolder().then((folder) => show(folder))}
           />
           <QuietButton
             id="platform-files-save"
             label="platform.files.save"
-            onPress={() => void pickSavePath({ fileName: "notes.txt", title: "nsh-starter" }).then((path) => show(path))}
+            onPress={() => void FileDialog.saveFile({ fileName: "notes.txt", title: "nsh-starter" }).then((path) => show(path))}
           />
         </View>
         <If when={() => answer() !== ""}>

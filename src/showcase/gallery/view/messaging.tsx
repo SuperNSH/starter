@@ -6,7 +6,8 @@ import { TextField } from "../../../ui/Field";
 import { Badge, Card, Section } from "../../../ui/Layout";
 import { HEART, svgUri } from "../../../ui/Icons";
 import { Body, Muted } from "../../../ui/Text";
-import { withAlpha } from "../../../ui/Tokens";
+import { RADIUS_CARD, withAlpha } from "../../../ui/Tokens";
+import * as design from "../../../ui/Design";
 
 interface Message {
   id: number;
@@ -67,7 +68,7 @@ export function MessagingSection(): JSX.Element {
       <View class="flex-col gap-4">
         <View class="gap-2">
           {ROOMS.map((room, at) => (
-            <ChoiceButton name={room.name} selected={open() === at} onPress={pick(at)} testID={`messaging-room-${at}`} style={{ paddingVertical: 8, borderRadius: token("radius") }}>
+            <ChoiceButton name={room.name} selected={open() === at} onPress={pick(at)} testID={`messaging-room-${at}`} style={{ paddingVertical: 12, paddingHorizontal: 12, borderRadius: RADIUS_CARD }}>
               <View class="w-full flex-row items-center gap-3">
                 <View class="flex-1 items-start">
                   <Body>{room.name}</Body>
@@ -84,14 +85,14 @@ export function MessagingSection(): JSX.Element {
         <Card testID="messaging-thread">
           {thread().map((m) => (
             <View class={`gap-1 ${m.mine ? "items-end" : "items-start"}`}>
-              <View class="max-w-[280px] rounded-xl px-3 py-2" style={{ backgroundColor: m.mine ? withAlpha(token("primary"), 0.16) : token("muted") }}>
+              <View class="max-w-[280px] rounded-(--radius-card) px-3 py-2" style={{ backgroundColor: m.mine ? withAlpha(token("primary"), 0.16) : token("muted") }}>
                 <Body>{m.body}</Body>
               </View>
               <View class="flex-row items-center gap-2">
                 <Muted>{m.time}</Muted>
                 <Button variant="outline" size="small" name={`Like message ${m.id}`} onPress={like(m.id)}>
                   <View class="flex-row items-center gap-1">
-                    <Image src={svgUri(HEART)} style={{ width: 14, height: 14, tintColor: token("foreground") }} />
+                    <Image src={svgUri(HEART)} style={{ width: design.showcase.icon.small, height: design.showcase.icon.small, tintColor: token("foreground") }} />
                     <Body>{String(m.likes)}</Body>
                   </View>
                 </Button>

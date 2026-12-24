@@ -14,8 +14,10 @@ export const SAMPLE = "# Release notes\n\nVersion **2.4** brings *faster* lists 
 const CLASSES: TextViewClasses = {
   heading1: "text-xl font-semibold text-foreground",
   heading2: "text-base font-semibold text-foreground",
-  code: "font-mono rounded bg-muted px-1 text-xs",
-  codeBlock: "rounded-md bg-muted p-3",
+  code: "font-mono rounded-(--radius-chip) bg-muted px-1 text-xs",
+  codeBlock: "rounded-(--radius-control) bg-muted p-3",
+  codeBlockCode: "p-0",
+  table: "rounded-(--radius-control) overflow-hidden",
   link: "text-foreground underline",
 };
 

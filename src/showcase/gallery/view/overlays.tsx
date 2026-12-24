@@ -78,7 +78,7 @@ export function OverlaysSection(props: OverlaySignals): JSX.Element {
             }
             onOpenChange={(open: boolean) => popoverOpen.set(open)}
           >
-            <View class="w-[220px] flex-col gap-1">
+            <View class="w-[220px] flex-col gap-1 p-3">
               <Body>{t("gallery.surfaces.shipped")}</Body>
               <Muted>{t("gallery.surfaces.popover_note")}</Muted>
             </View>
@@ -94,7 +94,7 @@ export function OverlaysSection(props: OverlaySignals): JSX.Element {
               </Button>
             }
           >
-            <View class="w-[200px] flex-col">
+            <View class="w-[200px] flex-col p-3">
               <Body>Ada Lovelace</Body>
               <Muted>{t("gallery.surfaces.ada_note")}</Muted>
             </View>
@@ -113,7 +113,7 @@ export function OverlaysSection(props: OverlaySignals): JSX.Element {
           <MenuDivider />
           <DestructiveMenuEntry onSelect={() => {}}>{t("gallery.surfaces.delete_card")}</DestructiveMenuEntry>
         </ContextMenuOf>
-        <View testID="gallery-palette" class="overflow-hidden rounded-lg border border-border bg-popover">
+        <View testID="gallery-palette" class="overflow-hidden rounded-(--radius-overlay) border border-border bg-popover">
         <CommandPalette
           items={[
             commandEntry("open.gallery", t("gallery.surfaces.cmd.open")),
@@ -126,13 +126,13 @@ export function OverlaysSection(props: OverlaySignals): JSX.Element {
         />
         </View>
         <View class="flex-row flex-wrap gap-2">
-          <Button variant="outline" size="small" onPress={() => props.openDialog.set(true)}>
+          <Button variant="outline" onPress={() => props.openDialog.set(true)}>
             {t("gallery.surfaces.open_dialog")}
           </Button>
-          <Button variant="outline" size="small" onPress={() => props.openFormSheet.set(true)}>
+          <Button variant="outline" onPress={() => props.openFormSheet.set(true)}>
             {t("gallery.surfaces.open_page_sheet")}
           </Button>
-          <Button variant="outline" size="small" onPress={() => props.openFullDialog.set(true)}>
+          <Button variant="outline" onPress={() => props.openFullDialog.set(true)}>
             {t("gallery.surfaces.open_full_dialog")}
           </Button>
         </View>

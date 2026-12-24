@@ -9,6 +9,8 @@ import { popupSurface } from "../../ui/Popups";
 import { backdrop } from "../../ui/Tokens";
 import { STEPS, bands, cutout, isFirst, isLast, placeCard, progressLabel, type Rect } from "./tour";
 import { back, close, next, optedOut, progress, setOptedOut, size, spot } from "./state";
+import { GlassPanel } from "../../ui/LiquidGlass";
+import * as design from "../../ui/Design";
 
 const PAD = 8;
 const CARD_W = 340;
@@ -78,6 +80,7 @@ function Callout(): JSX.Element {
   const step = () => STEPS[current()?.at ?? 0];
   return (
     <View testID="tutorial-callout" accessibilityLabel="Tour" class="gap-3 rounded-lg border border-border p-4 shadow-lg" style={popupSurface()}>
+      <GlassPanel surface="popover" radius={design.radius.control} />
       <View class="flex-row items-center justify-between">
         <Muted accessibilityLiveRegion="polite" class="text-xs">
           {current() === null ? "" : progressLabel(current()!)}

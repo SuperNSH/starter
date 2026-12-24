@@ -40,7 +40,7 @@ export function DockWorkspace(props: DockWorkspaceProps): JSX.Element {
       onLayoutChange={(e) => own.layout.set(e.layout)}
       class="size-full"
       tabBarClass="flex-row items-center gap-1 border-b border-border bg-muted px-2 h-9"
-      tabClass="h-full flex-row items-center justify-center rounded-t-md px-3 text-xs text-muted-foreground hover:text-foreground selected:bg-card selected:font-medium selected:text-foreground"
+      tabClass="h-full flex-row items-center justify-center rounded-t-(--radius-control) px-3 text-xs text-muted-foreground hover:text-foreground focus:outline-2 focus:outline-ring selected:bg-card selected:font-medium selected:text-foreground"
       handleClass="w-1 bg-border group-hover:bg-ring group-active:bg-ring"
       handleThumbClass="h-8 w-1 rounded-full bg-muted-foreground opacity-0 transition-opacity group-hover:opacity-60"
       renderTab={(tab: DockTab) => (

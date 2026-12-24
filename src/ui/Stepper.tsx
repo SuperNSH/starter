@@ -1,13 +1,14 @@
-import { platform, token, View, Image } from "nsh";
+import { token, View, Image } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import type { JSX, ViewStyle } from "nsh";
 import { t } from "nsh/i18n";
 import { NativeStepper } from "starter-native";
-import { fieldSurface } from "./Field";
+import { fieldHeight, fieldSurface } from "./Field";
 import { focusRing } from "./GlassButton";
 import { nativeFor } from "./Mix";
 import { withAlpha } from "./Tokens";
 import { svgUri, MINUS, PLUS } from "./Icons";
+import * as design from "./Design";
 
 export interface StepperProps {
   value: number;
@@ -23,7 +24,7 @@ export interface StepperProps {
 }
 
 export function stepperSize(): { width: number; height: number } {
-  return platform.desktop ? { width: 80, height: 28 } : { width: 94, height: 32 };
+  return { width: design.sized(design.layout.stepperWidth), height: design.sized(design.height.stepper) };
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -46,14 +47,14 @@ function Half(props: HalfProps): JSX.Element {
       disabled={!props.enabled}
       onPress={props.onPress}
       class="flex-1 items-center justify-center"
-      hitSlop={{ top: 6, bottom: 6 }}
+      hitSlop={{ top: design.space.hitSlop.stepper, bottom: design.space.hitSlop.stepper }}
       style={{ height: "100%" }}
-      activeStyle={{ backgroundColor: withAlpha(token("foreground"), 0.1) }}
-      focusVisibleStyle={focusRing()}
+      activeStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.stepperPress) }}
+      focusVisibleStyle={{ ...focusRing(), outlineOffset: design.focus.inset }}
     >
       <Image
         src={svgUri(props.svg)}
-        style={{ width: platform.desktop ? 14 : 18, height: platform.desktop ? 14 : 18, tintColor: props.enabled ? token("foreground") : withAlpha(token("foreground"), 0.28) }}
+        style={{ width: design.sized(design.icon.stepper), height: design.sized(design.icon.stepper), tintColor: props.enabled ? token("foreground") : withAlpha(token("foreground"), design.alpha.stepperOff) }}
       />
     </BaseButton>
   );
@@ -68,8 +69,8 @@ export function Stepper(props: StepperProps): JSX.Element {
   };
   const pill = (): ViewStyle => {
     const base = stepperSize();
-    const height = props.height ?? base.height;
-    return { width: Math.max(base.width, height * 2.5), height, borderRadius: 8, overflow: "hidden", opacity: props.disabled ? 0.4 : 1 };
+    const height = props.height ?? fieldHeight();
+    return { width: Math.max(base.width, height * design.layout.stepperAspect), height, borderRadius: design.radius.control, overflow: "hidden", opacity: props.disabled ? design.opacity.stepperDisabled : 1 };
   };
   return (
     <If
@@ -83,7 +84,7 @@ export function Stepper(props: StepperProps): JSX.Element {
             onPress={() => move(-step())}
             testID={props.testID ? `${props.testID}-decrement` : undefined}
           />
-          <View style={{ width: 1, height: "50%", backgroundColor: withAlpha(token("foreground"), 0.18) }} />
+          <View style={{ width: design.border.hairline, height: "50%", backgroundColor: withAlpha(token("foreground"), design.alpha.stepperRule) }} />
           <Half
             svg={PLUS}
             name={t("ui.stepper.increment")}
@@ -95,7 +96,7 @@ export function Stepper(props: StepperProps): JSX.Element {
       }
     >
       {() => (
-        <View style={{ opacity: props.disabled ? 0.4 : 1, pointerEvents: props.disabled ? "none" : "auto" }}>
+        <View style={{ opacity: props.disabled ? design.opacity.stepperDisabled : 1, pointerEvents: props.disabled ? "none" : "auto" }}>
           <NativeStepper
             testID={props.testID}
             value={props.value}

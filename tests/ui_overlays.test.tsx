@@ -102,10 +102,11 @@ test("the_context_menu_opens_on_a_right_click", async () => {
   await app.waitFor("text:Copied");
 });
 
-test("the_menu_opens_as_a_sheet_on_a_phone", async () => {
+test("the_menu_opens_beside_its_button_on_a_phone", async () => {
   const app = await phone();
   await app.press("text:Menu");
   await app.waitFor("role:menuitem[First]");
+  expect(Math.abs(app.layout("role:menuitem[First]")!.y - app.layout("text:Menu")!.y)).toBeLessThan(80);
   await app.press("role:menuitem[First]");
   await app.waitFor("text:picked First");
 });

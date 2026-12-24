@@ -6,6 +6,7 @@ import { swatchColor } from "./paint";
 import { LAYER_KEY, SWATCH_KEY, TOOL_KEY } from "./keys";
 import { LAYERS, TOOLS, TOOL_NAME, countOn } from "./state";
 import type { Floating, PaletteId, Paint } from "./state";
+import * as design from "../../ui/Design";
 
 const EYE = lucide('<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>');
 const EYE_OFF = lucide('<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.75 0 8.8 3.1 10.5 7.5a10.75 10.75 0 0 1-1.37 2.38"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5A10.75 10.75 0 0 1 12 19c-4.75 0-8.8-3.1-10.5-7.5a10.75 10.75 0 0 1 3.1-4.45"/><path d="m2 2 20 20"/>');
@@ -46,8 +47,8 @@ function SwatchChip(props: { f: Floating; index: number }) {
   return (
     <View
       role="button"
-      hoverStyle={{ opacity: 0.85 }}
-      activeStyle={{ opacity: 0.7 }}
+      hoverStyle={{ opacity: design.demo.press.hover }}
+      activeStyle={{ opacity: design.demo.press.active }}
       focusVisibleStyle={focusRing()}
       accessibilityLabel={t(SWATCH_KEY[index])}
       accessibilityState={{ selected: selected() }}
@@ -56,11 +57,11 @@ function SwatchChip(props: { f: Floating; index: number }) {
       style={{
         width: side,
         height: side,
-        borderWidth: selected() ? 2 : 1,
+        borderWidth: selected() ? design.border.strong : design.border.hairline,
         borderColor: selected() ? token("foreground") : token("border"),
       }}
     >
-      <View class="rounded-full" style={{ width: 18, height: 18, backgroundColor: swatchColor(index) }} />
+      <View class="rounded-full" style={{ width: design.demo.swatch, height: design.demo.swatch, backgroundColor: swatchColor(index) }} />
     </View>
   );
 }
@@ -95,8 +96,8 @@ function LayerRow(props: { f: Floating; layer: number }) {
   return (
     <View class="flex-row items-center gap-1">
       <IconSvgButton
-        size={14}
-        style={{ width: LAYER_ROW, height: LAYER_ROW, borderRadius: 6, borderWidth: 0, backgroundColor: "transparent" }}
+        size={design.demo.icon.inline}
+        style={{ width: LAYER_ROW, height: LAYER_ROW, borderRadius: design.demo.radius.tool, borderWidth: 0, backgroundColor: "transparent" }}
         hoverStyle={{ backgroundColor: token("accent") }}
         svg={shown() ? EYE : EYE_OFF}
         name={`Show ${LAYERS[layer]}`}
@@ -104,8 +105,8 @@ function LayerRow(props: { f: Floating; layer: number }) {
       />
       <View
         role="button"
-        hoverStyle={{ opacity: 0.85 }}
-        activeStyle={{ opacity: 0.7 }}
+        hoverStyle={{ opacity: design.demo.press.hover }}
+        activeStyle={{ opacity: design.demo.press.active }}
         focusVisibleStyle={focusRing()}
         accessibilityLabel={LAYERS[layer]}
         accessibilityState={{ selected: active() }}

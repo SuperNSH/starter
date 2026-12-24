@@ -120,6 +120,7 @@ export function tokensFrom(colors: TerminalColors, names: readonly string[]): Re
     "warning-foreground": onFill(at(3)),
     info: at(6),
     "info-foreground": onFill(at(6)),
+    placeholder: lift(mix(bg, fg, 0.6), bg, TEXT_CONTRAST),
     up: at(2),
     down: at(1),
     "chart-1": at(4),

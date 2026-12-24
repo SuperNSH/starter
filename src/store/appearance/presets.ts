@@ -71,8 +71,9 @@ export function paletteOf(key: string): Palette | null {
   return PALETTES.find((palette) => palette.key === key) ?? null;
 }
 
-function merge(into: Vars, over: Vars): Vars {
-  return { ...into, ...over };
+export function overlay(base: Vars, over: Vars): Vars {
+  const muted = over["muted-foreground"];
+  return { ...base, ...(muted === undefined ? {} : { placeholder: muted }), ...over };
 }
 
 export function themeJson(palette: Palette): Theme {
@@ -80,9 +81,9 @@ export function themeJson(palette: Palette): Theme {
   if (!over) return BASE;
   return {
     cssVars: {
-      theme: merge(BASE.cssVars.theme ?? {}, over.cssVars.theme ?? {}),
-      light: merge(BASE.cssVars.light ?? {}, over.cssVars.light ?? {}),
-      dark: merge(BASE.cssVars.dark ?? {}, over.cssVars.dark ?? {}),
+      theme: overlay(BASE.cssVars.theme ?? {}, over.cssVars.theme ?? {}),
+      light: overlay(BASE.cssVars.light ?? {}, over.cssVars.light ?? {}),
+      dark: overlay(BASE.cssVars.dark ?? {}, over.cssVars.dark ?? {}),
     },
   };
 }

@@ -1,6 +1,6 @@
 import { Checkbox, Progress, Radio, RadioGroup, Switch } from "nsh/base";
 import type { RadioGroupProps } from "nsh/base";
-import { platform, reduceMotion, split, Text, token, View, Image } from "nsh";
+import { reduceMotion, split, Text, token, View, Image } from "nsh";
 import type { Accessor, JSX, Signal, ViewStyle } from "nsh";
 import { t } from "nsh/i18n";
 import { NativeRadioGroup, NativeSwitch } from "starter-native";
@@ -9,16 +9,13 @@ import { rippleRoom } from "./RippleRoom";
 import { classes } from "./Style";
 import { mixWithWhite, withAlpha } from "./Tokens";
 import { svgUri, CHECK, MINUS } from "./Icons";
+import * as design from "./Design";
 
-const ROW_CLASS = "flex-row items-center rounded-sm";
-const ROW_STYLE: ViewStyle = { outlineWidth: 2, outlineOffset: 2 };
+const ROW_CLASS = "flex-row items-center rounded-(--radius-chip)";
+const ROW_STYLE: ViewStyle = { outlineWidth: design.focus.width, outlineOffset: design.focus.offset };
 
 export function focus(): ViewStyle {
   return { ...ROW_STYLE, outlineColor: token("ring") };
-}
-
-export function touch(): boolean {
-  return !platform.desktop;
 }
 
 function write(value: Accessor<boolean>, onChange: ((next: boolean) => void) | undefined, next: boolean): void {
@@ -27,11 +24,11 @@ function write(value: Accessor<boolean>, onChange: ((next: boolean) => void) | u
 }
 
 function rowLabel(): { fontSize: number; color: string } {
-  return { fontSize: touch() ? 17 : 14, color: token("foreground") };
+  return { fontSize: design.sized(design.font.controlRow), color: token("foreground") };
 }
 
 function rowHeight(): number {
-  return touch() ? 44 : 32;
+  return design.sized(design.height.controlRow);
 }
 
 export function white(): string {
@@ -43,14 +40,14 @@ export function idle(alpha: number): string {
 }
 
 function motion(property: string): ViewStyle {
-  return reduceMotion() ? {} : { transitionProperty: property, transitionDuration: 240, transitionTimingFunction: "spring(380, 30)" };
+  return reduceMotion() ? {} : { transitionProperty: property, transitionDuration: design.motion.control.duration, transitionTimingFunction: design.motion.control.spring };
 }
 
 export function NativeRow(props: { disabled?: boolean; children: JSX.Element }): JSX.Element {
   return (
     <View
       class={classes(ROW_CLASS, "gap-3")}
-      style={{ minHeight: rowHeight(), opacity: props.disabled ? 0.5 : 1, pointerEvents: props.disabled ? "none" : "auto" }}
+      style={{ minHeight: rowHeight(), opacity: props.disabled ? design.opacity.disabled : 1, pointerEvents: props.disabled ? "none" : "auto" }}
     >
       {props.children}
     </View>
@@ -67,10 +64,9 @@ export interface SwitchRowProps {
   native?: boolean;
 }
 
-const SWITCH_PAD = 2;
-
 function switchSize(): { width: number; height: number; thumb: number } {
-  return touch() ? { width: 51, height: 31, thumb: 27 } : { width: 40, height: 24, thumb: 20 };
+  const { width, height, thumb } = design.layout.switch;
+  return { width: design.sized(width), height: design.sized(height), thumb: design.sized(thumb) };
 }
 
 export function switchTrack(on: boolean): ViewStyle {
@@ -78,10 +74,10 @@ export function switchTrack(on: boolean): ViewStyle {
   return {
     width: size.width,
     height: size.height,
-    padding: SWITCH_PAD,
+    padding: design.layout.switch.pad,
     borderRadius: size.height / 2,
     justifyContent: "center",
-    backgroundColor: on ? token("primary") : idle(0.28),
+    backgroundColor: on ? token("primary") : idle(design.alpha.switchOff),
     ...motion("colors"),
   };
 }
@@ -93,7 +89,7 @@ export function switchThumb(on: boolean): ViewStyle {
     height: size.thumb,
     borderRadius: size.thumb / 2,
     backgroundColor: white(),
-    translate: on ? size.width - size.thumb - 2 * SWITCH_PAD : 0,
+    translate: on ? size.width - size.thumb - 2 * design.layout.switch.pad : 0,
     ...motion("translate"),
   };
 }
@@ -112,12 +108,14 @@ export function SwitchRow(props: SwitchRowProps): JSX.Element {
           class={classes(ROW_CLASS, "gap-3")}
           style={{ minHeight: rowHeight() }}
           focusVisibleStyle={focus()}
-          disabledStyle={{ opacity: 0.5 }}
+          disabledStyle={{ opacity: design.opacity.disabled }}
           trackStyle={switchTrack(props.checked())}
           thumbClass="shadow-md"
           thumbStyle={switchThumb(props.checked())}
         >
-          <Text style={rowLabel()}>{props.label}</Text>
+          <If when={props.label !== ""}>
+            <Text style={rowLabel()}>{props.label}</Text>
+          </If>
         </Switch>
       }
     >
@@ -135,15 +133,18 @@ export function SwitchRow(props: SwitchRowProps): JSX.Element {
               if (!props.disabled) write(props.checked, props.onChange, e.on);
             }}
           />
-          <View
-            accessible
-            role="button"
-            onPress={() => {
-              if (!props.disabled) write(props.checked, props.onChange, !props.checked());
-            }}
-          >
-            <Text style={rowLabel()}>{props.label}</Text>
-          </View>
+          <If when={props.label !== ""}>
+            <View
+              accessible
+              role="button"
+              focusVisibleStyle={focus()}
+              onPress={() => {
+                if (!props.disabled) write(props.checked, props.onChange, !props.checked());
+              }}
+            >
+              <Text style={rowLabel()}>{props.label}</Text>
+            </View>
+          </If>
         </NativeRow>
       )}
     </If>
@@ -151,20 +152,20 @@ export function SwitchRow(props: SwitchRowProps): JSX.Element {
 }
 
 export function checkBox(filled: boolean): ViewStyle {
-  const side = touch() ? 22 : 20;
+  const side = design.sized(design.height.checkbox);
   return {
     width: side,
     height: side,
-    borderRadius: 6,
-    borderWidth: filled ? 0 : 1.5,
-    borderColor: idle(0.5),
+    borderRadius: design.radius.chip,
+    borderWidth: filled ? 0 : design.border.strong,
+    borderColor: idle(design.alpha.checkboxEdge),
     backgroundColor: filled ? token("primary") : "transparent",
     ...motion("colors"),
   };
 }
 
 function BoxMark(props: { mark: string | null }): JSX.Element {
-  const side = touch() ? 16 : 14;
+  const side = design.sized(design.icon.checkMark);
   return (
     <If when={props.mark}>
       {(svg) => <Image testID="check-mark" src={svgUri(svg())} style={{ width: side, height: side, tintColor: token("primary-foreground") }} />}
@@ -191,7 +192,7 @@ export function CheckboxRow(props: CheckboxRowProps): JSX.Element {
       class={classes(ROW_CLASS, "gap-3")}
       style={{ minHeight: rowHeight() }}
       focusVisibleStyle={focus()}
-      disabledStyle={{ opacity: 0.5 }}
+      disabledStyle={{ opacity: design.opacity.disabled }}
       indicatorClass="items-center justify-center"
       indicatorStyle={checkBox(props.checked())}
       indicator={<BoxMark mark={props.checked() ? CHECK : null} />}
@@ -228,7 +229,7 @@ export function CheckboxTriState(props: CheckboxTriStateProps): JSX.Element {
       class={classes(ROW_CLASS, "gap-3")}
       style={{ minHeight: rowHeight() }}
       focusVisibleStyle={focus()}
-      disabledStyle={{ opacity: 0.5 }}
+      disabledStyle={{ opacity: design.opacity.disabled }}
       indicatorClass="items-center justify-center"
       indicatorStyle={checkBox(all() || some())}
       indicator={<BoxMark mark={mark(all(), some())} />}
@@ -241,15 +242,15 @@ export function CheckboxTriState(props: CheckboxTriStateProps): JSX.Element {
 const DOT_CLASS = "items-center justify-center rounded-full border-2 transition-colors";
 
 function radioDot(on: boolean): ViewStyle {
-  return { width: 8, height: 8, borderRadius: 999, backgroundColor: on ? token("primary") : "transparent" };
+  return { width: design.height.radioDot, height: design.height.radioDot, borderRadius: design.radius.pill, backgroundColor: on ? token("primary") : "transparent" };
 }
 
 function radioRing(on: boolean): ViewStyle {
-  return { width: 18, height: 18, borderColor: on ? token("primary") : token("input") };
+  return { width: design.height.radioRing, height: design.height.radioRing, borderColor: on ? token("primary") : token("input") };
 }
 
 function radioFrame(): ViewStyle {
-  return { borderWidth: 2, borderStyle: "solid" };
+  return { borderWidth: design.border.strong, borderStyle: "solid" };
 }
 
 function RadioMark(props: { on: boolean }): JSX.Element {
@@ -279,7 +280,7 @@ export function RadioRow(props: RadioRowProps): JSX.Element {
       class={classes(ROW_CLASS, "gap-2")}
       style={{ minHeight: rowHeight() }}
       focusVisibleStyle={focus()}
-      disabledStyle={{ opacity: 0.5 }}
+      disabledStyle={{ opacity: design.opacity.disabled }}
     >
       <RadioMark on={props.checked()} />
       <Text style={rowLabel()}>{props.label}</Text>
@@ -321,7 +322,7 @@ export function RadioGroupControl(props: RadioGroupControlProps): JSX.Element {
               class={classes(ROW_CLASS, "gap-2")}
               style={{ minHeight: rowHeight() }}
               focusVisibleStyle={focus()}
-              disabledStyle={{ opacity: 0.5 }}
+              disabledStyle={{ opacity: design.opacity.disabled }}
             >
               <RadioMark on={on()} />
               <Text style={rowLabel()}>{option()}</Text>
@@ -348,7 +349,7 @@ export function RadioGroupControl(props: RadioGroupControlProps): JSX.Element {
   );
 }
 
-const PROGRESS_TRACK = "w-full h-1.5 rounded-full bg-accent overflow-hidden";
+const PROGRESS_TRACK = "w-full h-1.5 rounded-full bg-border overflow-hidden";
 
 export interface ProgressControlProps {
   value: number;
@@ -379,7 +380,7 @@ export function ProgressIndeterminate(props: ProgressIndeterminateProps): JSX.El
       testID={props.testID}
       trackClass={PROGRESS_TRACK}
       indicatorClass="h-full rounded-full bg-primary"
-      indicatorStyle={{ width: 64 }}
+      indicatorStyle={{ width: design.layout.progressSweep }}
     />
   );
 }

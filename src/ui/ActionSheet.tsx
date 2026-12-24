@@ -3,10 +3,10 @@ import { AlertDialog, Dialog } from "nsh/base";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "./Button";
-import { cardGround } from "./Dialog";
-import { useLook } from "./Glass";
+import { dialogGround } from "./Glass";
 import { nativeFor } from "./Mix";
 import { backdrop } from "./Tokens";
+import { GlassPanel } from "./LiquidGlass";
 
 export interface SheetAction {
   id: string;
@@ -38,7 +38,6 @@ function askSystem(props: ActionSheetOfProps): void {
 }
 
 export function ActionSheetOf(props: ActionSheetOfProps): JSX.Element {
-  const look = useLook();
   const system = () => props.native ?? nativeFor("actionSheet");
   const answer = (id: string | null) => {
     props.open.set(false);
@@ -59,7 +58,8 @@ export function ActionSheetOf(props: ActionSheetOfProps): JSX.Element {
       style={{ pointerEvents: "box-none" }}
       backdropStyle={{ backgroundColor: backdrop() }}
     >
-      <View class="w-full max-w-[320px] flex-col gap-2 rounded-xl border border-border p-4 shadow-lg" style={cardGround(look() === "glass")}>
+      <View class="w-full max-w-[320px] flex-col gap-2 rounded-(--radius-overlay) border border-border p-4 shadow-lg" style={dialogGround()}>
+        <GlassPanel surface="dialog" />
         <View class="flex-col items-center gap-1 px-2 pb-2">
           <Text class="text-base font-semibold text-card-foreground text-center">{props.title}</Text>
           <If when={props.message !== undefined}>

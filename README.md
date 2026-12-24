@@ -1,6 +1,6 @@
 # nsh-starter
 
-A production-grade application boilerplate for [Native Shell](https://nsh.dev) (NSH): clone it, rename it, ship it on macOS, iOS, Android and the web. It is also the living reference for what NSH 0.10.1 can do — most elements and base components ship in a real screen (`docs/coverage.md` lists the ones that do not yet), all async state runs on [`nsh-query`](../nsh-query) and every form on [`nsh-form`](../nsh-form).
+A production-grade application boilerplate for [Native Shell](https://nsh.dev) (NSH): clone it, rename it, ship it on macOS, iOS, Android and the web. It is also the living reference for what NSH 0.11.0 can do — most elements and base components ship in a real screen (`docs/coverage.md` lists the ones that do not yet), all async state runs on [`nsh-query`](../nsh-query) and every form on [`nsh-form`](../nsh-form).
 
 The app is Rust-first: one crate at the repo root is the UI, and `packages/remote-screen` is a TypeScript (TSX) feature published as a signed package and loaded on demand, proving the mixed path. There is no server and no account anywhere; a local fake API backs the data screens.
 
@@ -37,12 +37,12 @@ The app is Rust-first: one crate at the repo root is the UI, and `packages/remot
 
 - **macOS** with Xcode and an iOS simulator runtime (tested against iOS 27).
 - **Windows** with Visual Studio Build Tools (`Microsoft.VisualStudio.Workload.VCTools --includeRecommended`, which includes the MSVC linker `link.exe` and the Windows 10/11 SDK providing `kernel32.lib`), plus `nsh` installed via PowerShell (`irm https://nsh.dev/install.ps1 | iex`). The starter's Rust NSHMs (`starter-native`, `starter-media`, `nsh-microphone`, `nsh-secure-storage`) cannot compile on Windows without both MSVC and the Windows SDK.
-- **nsh 0.10.1**, from the release's installer:
+- **nsh 0.11.0**, from the release's installer:
   ```sh
-  curl -fsSL https://github.com/longbridge/nsh/releases/download/v0.10.1/install.sh | NSH_VERSION=v0.10.1 sh
+  curl -fsSL https://github.com/longbridge/nsh/releases/download/v0.11.0/install.sh | NSH_VERSION=v0.11.0 sh
   nsh component add android ios web
   ```
-  It installs into `~/.nsh` and links `~/.local/bin/nsh`. `nsh --version` must print 0.10.1. The NSHM crates pin 0.10.1 (`ext/*/Cargo.toml`), and the CLI must match them. Platform runtimes are components; a command that needs one also adds it on demand.
+  It installs into `~/.nsh` and links `~/.local/bin/nsh`. `nsh --version` must print 0.11.0. The NSHM crates still ask for 0.10.1 (`ext/*/Cargo.toml`); `nsh build` compiles the app against 0.11.0. Platform runtimes are components; a command that needs one also adds it on demand.
 - **Rust stable** with the cross-compile targets:
   ```sh
   rustup target add aarch64-apple-ios aarch64-apple-ios-sim \

@@ -13,6 +13,7 @@
       "secondary-foreground": "#979797",
       "muted": "#202020",
       "muted-foreground": "#828282",
+      "placeholder": "#828282",
       "accent": "#171717",
       "accent-foreground": "#ffffce",
       "destructive": "#593002",

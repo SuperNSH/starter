@@ -5,16 +5,19 @@ const MACOS_26 = { name: "macos", os: "macos", version: "26.0", idiom: "desktop"
 const OPEN = { platform: "macos", width: 900, height: 900, clock: {}, modules: { nsh: { platform: MACOS_26 } } } as const;
 
 test("the_glass_ground_drops_its_tint_when_tint_is_off", () => {
-  const on = ground("#ffffff", true, "macos", 26, false, true);
-  const off = ground("#ffffff", true, "macos", 26, false, false);
+  const on = ground("#0a0a0a", "glass", "macos", 26, true, true);
+  const off = ground("#0a0a0a", "glass", "macos", 26, true, false);
   expect(on.tint).not.toBeNull();
   expect(off.tint).toBeNull();
   expect(off.fill).toBe(on.fill);
   expect(off.glass).toBe(true);
+  const light = ground("#ffffff", "glass", "macos", 26, false, true);
+  expect(light.glass).toBe(false);
+  expect(light.tint).toBeNull();
 });
 
 test("the_tint_layer_is_drawn_only_while_tint_is_on", async () => {
-  const app = await open("./ui_appearance_app.tsx", OPEN);
+  const app = await open("./ui_appearance_app.tsx", { ...OPEN, colorScheme: "dark" });
   expect(app.count("id:shell-tint")).toBe(1);
   await app.press("id:settings-tint");
   await app.waitFor("text:tint off");
@@ -54,8 +57,8 @@ test("a_disabled_tile_takes_no_press", async () => {
 
 test("the_art_fills_its_tile", async () => {
   const app = await open("./ui_appearance_app.tsx", OPEN);
-  expect(app.layout("id:art-auto")!.height).toBe(64);
-  expect(app.layout("id:art-pane")!.height).toBe(64);
+  expect(app.layout("id:art-auto")!.height).toBe(58);
+  expect(app.layout("id:art-pane")!.height).toBe(58);
 });
 
 test("swatches_draw_one_chip_per_colour", async () => {

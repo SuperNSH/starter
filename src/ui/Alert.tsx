@@ -4,10 +4,11 @@ import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import type { SheetAction } from "./ActionSheet";
 import { Button } from "./Button";
-import { cardGround } from "./Dialog";
-import { useLook } from "./Glass";
+import { DISMISSIBLE } from "./Dialog";
+import { dialogGround } from "./Glass";
 import { nativeFor } from "./Mix";
 import { backdrop } from "./Tokens";
+import { GlassPanel } from "./LiquidGlass";
 
 export interface AlertOfProps {
   open: Signal<boolean>;
@@ -26,14 +27,13 @@ function askSystem(props: AlertOfProps): void {
     role: action.destructive ? "destructive" : "default",
   }));
   actions.push({ id: "cancel", label: t("ui.dialog.cancel"), role: "cancel" });
-  AlertDialog.show({ title: props.title, description: props.message, actions }).then(
+  AlertDialog.show({ ...DISMISSIBLE, title: props.title, description: props.message, actions }).then(
     (result) => props.onAnswer(result.action && result.action !== "cancel" ? result.action : null),
     () => props.onAnswer(null),
   );
 }
 
 export function AlertOf(props: AlertOfProps): JSX.Element {
-  const look = useLook();
   const system = () => props.native ?? nativeFor("alert");
   const answer = (id: string | null) => {
     props.open.set(false);
@@ -54,8 +54,9 @@ export function AlertOf(props: AlertOfProps): JSX.Element {
       style={{ pointerEvents: "box-none" }}
       backdropStyle={{ backgroundColor: backdrop() }}
     >
-      <View class="w-full max-w-[280px] flex-col gap-4 rounded-xl border border-border p-5 shadow-lg" style={cardGround(look() === "glass")}>
-        <View class="flex-col items-center gap-1.5">
+      <View class="w-full max-w-[300px] flex-col gap-4 rounded-(--radius-overlay) border border-border p-4 shadow-lg" style={dialogGround()}>
+        <GlassPanel surface="dialog" />
+        <View class="flex-col items-center gap-2">
           <Text class="text-base font-semibold text-card-foreground text-center">{props.title}</Text>
           <If when={props.message !== undefined}>
             <Text class="text-sm text-muted-foreground text-center">{props.message ?? ""}</Text>

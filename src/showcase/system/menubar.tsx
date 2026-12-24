@@ -10,6 +10,7 @@ import { CapabilityBadge } from "./badge";
 import { latest, type Metrics } from "./metrics";
 import type { SystemModel } from "./state";
 import { SIMULATED, SUPPORTED, words } from "./source";
+import * as design from "../../ui/Design";
 
 interface Point {
   readonly v: number;
@@ -25,7 +26,7 @@ function MiniChart(props: { sys: SystemModel; pick: (m: Metrics) => readonly num
       class="w-full"
       style={{ height: 56 }}
     >
-      <Area curve="natural" style={{ fill: withAlpha(token(props.tint), 0.18) }} />
+      <Area curve="natural" style={{ fill: withAlpha(token(props.tint), design.demo.areaFill.strong) }} />
       <Line curve="natural" style={{ stroke: token(props.tint) }} />
     </Plot>
   );

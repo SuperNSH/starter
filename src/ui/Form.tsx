@@ -6,6 +6,8 @@ import { focusRing } from "./Button";
 import { Label, Muted } from "./Text";
 import { fieldHeight, fieldSurface } from "./Field";
 import { fieldText } from "./Popups";
+import * as design from "./Design";
+import { placeholderInk } from "./Tokens";
 
 export type FieldLabelProps = ViewProps;
 
@@ -53,12 +55,12 @@ function shell(failed: boolean): InputStyle {
   return {
     ...(fieldSurface() as InputStyle),
     minHeight: fieldHeight(),
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: design.space.field.side,
+    paddingVertical: design.sized(design.space.form.block),
     fontSize: fieldText(),
     color: token("foreground"),
     ...(failed ? { borderColor: token("destructive") } : {}),
-    placeholderColor: token("muted-foreground"),
+    placeholderColor: placeholderInk(),
     caretColor: token("foreground"),
   };
 }
@@ -87,9 +89,9 @@ const BANNER_OWN = ["message", "tone", "children"] as const;
 
 export function MessageBanner(props: MessageBannerProps): JSX.Element {
   const [own, rest] = split(props, BANNER_OWN);
-  const border: ViewStyle = { borderWidth: 1, borderStyle: "solid", borderColor: own.tone };
+  const border: ViewStyle = { borderWidth: design.border.hairline, borderStyle: "solid", borderColor: own.tone };
   return (
-    <View {...rest} class="flex-row items-center gap-2 rounded-(--radius) bg-muted px-3 py-2" style={[border, rest.style]}>
+    <View {...rest} class="flex-row items-center gap-2 rounded-(--radius-control) bg-muted px-3 py-2" style={[border, rest.style]}>
       <Text class="text-sm" style={{ color: own.tone }}>
         {own.message}
       </Text>

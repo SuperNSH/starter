@@ -5,8 +5,8 @@ const CONFIG = "app.config";
 const THEMES = "app.themes.v1";
 
 async function choose(app: App, select: string, title: string): Promise<void> {
-  await app.press(select);
-  await app.press(`role:option[${title}]`);
+  await pressClear(app, "id:settings-scroll", select);
+  await app.chooseMenuItem(title);
 }
 
 function app(options: OpenOptions = {}): Promise<App> {
@@ -82,3 +82,14 @@ test("manage_themes_opens_the_themes_screen", async () => {
   await opened.waitFor("id:settings_themes-light");
   await opened.waitFor("id:settings_themes-dark");
 });
+
+for (const [width, rows] of [[360, 2], [402, 1], [411, 1]] as const) {
+  test(`the_four_interface_styles_fill_${rows}_even_rows_at_${width}`, async () => {
+    const opened = await openSettings({ platform: "android", width, height: 800 });
+    const boxes = ["glass", "classic", "transparent", "solid"].map((style) => opened.layout(`id:settings-style-${style}`));
+    const tops = boxes.map((box) => box?.y ?? -1);
+    expect(new Set(tops).size).toBe(rows);
+    expect(tops.filter((top) => top === tops[0]).length).toBe(4 / rows);
+    for (const box of boxes) expect((box?.x ?? 0) + (box?.width ?? width)).toBeLessThan(width - 24);
+  });
+}

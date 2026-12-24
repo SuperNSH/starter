@@ -2,6 +2,7 @@ import { signal, View } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { AlertDialog } from "nsh/base";
+import { DISMISSIBLE } from "../../ui/Dialog";
 import { platform, token } from "nsh";
 import { NativeColorWell, NativeDatePicker, NativeProgress, NativeSearchField, NativeSlider, NativeSpinner, NativeStepper, NativeTextField } from "starter-native";
 import { Button } from "../../ui/Button";
@@ -183,7 +184,7 @@ function ask(title: string, description: string, choices: string[], destructive:
   const actions: { id: string; label: string; role: Role }[] = choices.map((label) => ({ id: label, label, role: "default" }));
   if (destructive !== null) actions.push({ id: destructive, label: destructive, role: "destructive" });
   actions.push({ id: "cancel", label: cancel, role: "cancel" });
-  AlertDialog.show({ title, description, actions, presentation: sheet ? "actionSheet" : "alert" }).then(
+  AlertDialog.show({ ...DISMISSIBLE, title, description, actions, presentation: sheet ? "actionSheet" : "alert" }).then(
     (result) => answer.set(result.action && result.action !== "cancel" ? result.action : cancel),
     () => answer.set(cancel),
   );

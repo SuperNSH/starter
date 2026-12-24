@@ -1,5 +1,5 @@
 import { Clipboard, Picker } from "nsh";
-import { pickSavePath } from "nsh/desktop";
+import { FileDialog } from "nsh/desktop";
 import { writeFile } from "fs/promises";
 
 export interface Photo {
@@ -16,7 +16,7 @@ export async function pickPhoto(maxDimension: number): Promise<Photo | null> {
 }
 
 export function chooseExportPath(title: string): Promise<string | null> {
-  return pickSavePath({ fileName: "edited.png", title });
+  return FileDialog.saveFile({ fileName: "edited.png", title });
 }
 
 export async function writePng(path: string, bytes: Uint8Array): Promise<void> {

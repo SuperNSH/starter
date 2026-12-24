@@ -75,11 +75,11 @@ for (const desktop of [false, true]) {
       await capture(app, `settings-bottom-${scheme}-${width}`);
 
       await app.scroll("id:settings-scroll", -TO_BOTTOM);
-      await app.press("role:button[Sign in]");
+      await app.press("id:settings-scroll >> role:button[Sign in]");
       await app.waitFor("id:sign_in-email");
       await app.type("id:sign_in-email", "ada@example.com");
       await app.type("id:sign_in-password", "hunter22");
-      await app.press("role:button[Sign in]");
+      await app.press("id:sign_in-form >> role:button[Sign in]");
       await app.waitFor("id:sign_in-account", { timeout: 10_000 });
       await backToSettings(app);
       await app.waitFor("text:ada");

@@ -2,6 +2,7 @@ import { signal, token, View, WebView } from "nsh";
 import type { JSX, WebViewRef } from "nsh";
 import { t } from "nsh/i18n";
 import { Caption, Demo, ToolButton } from "./parts";
+import * as design from "../../ui/Design";
 
 export function pageHtml(): string {
   const inset = token("muted").toLowerCase();
@@ -39,7 +40,7 @@ export function Messaging(): JSX.Element {
         html={pageHtml()}
         onMessage={(e) => message.set(e.data)}
         class="overflow-hidden rounded-lg border border-border bg-muted"
-        style={{ height: 240 }}
+        style={{ height: design.demo.stage.canvas }}
       />
       <If when={() => message() !== "" || sent() > 0}>
         <View class="gap-1">

@@ -3,6 +3,8 @@ import type { CommandEntry, CommandItem, CommandRef } from "nsh/base";
 import { Text, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
+import * as design from "./Design";
+import { placeholderInk } from "./Tokens";
 
 export function commandEntry(id: string, label: string): CommandItem {
   return { id, label };
@@ -28,14 +30,14 @@ export function CommandPalette(props: CommandPaletteProps): JSX.Element {
       separator
       accessibilityLabel={t("ui.command.palette")}
       placeholder={props.placeholder}
-      searchBarStyle={{ padding: 8, borderBottomWidth: 1, borderBottomColor: token("border") }}
-      searchStyle={{ height: 36, paddingHorizontal: 12, fontSize: 14, color: token("popover-foreground"), placeholderColor: token("muted-foreground") }}
-      listStyle={{ padding: 4, gap: 2 }}
-      itemClass="rounded-md px-2 py-1.5 text-sm focus:bg-accent selected:font-medium"
-      groupStyle={{ paddingTop: 8, fontSize: 12, fontWeight: 500, color: token("muted-foreground") }}
-      separatorStyle={{ height: 1, marginVertical: 4, backgroundColor: token("border") }}
+      searchBarStyle={{ padding: design.space.command.bar, borderBottomWidth: design.border.hairline, borderBottomColor: token("border") }}
+      searchStyle={{ height: design.height.commandSearch, paddingHorizontal: design.space.command.search, fontSize: design.font.commandSearch, color: token("popover-foreground"), placeholderColor: placeholderInk() }}
+      listStyle={{ padding: design.space.command.list, gap: design.space.command.listGap }}
+      itemClass="rounded-(--radius-overlay-inner) px-2 py-1.5 text-sm focus:bg-accent selected:font-medium"
+      groupStyle={{ paddingTop: design.space.command.group, fontSize: design.font.commandGroup, fontWeight: design.weight.medium, color: token("muted-foreground") }}
+      separatorStyle={{ height: design.height.commandRule, marginVertical: design.space.command.rule, backgroundColor: token("border") }}
       renderItem={(entry: CommandEntry) => (
-        <View class="px-2 py-1.5">
+        <View>
           <Text class="text-sm text-popover-foreground">{entry.label}</Text>
         </View>
       )}

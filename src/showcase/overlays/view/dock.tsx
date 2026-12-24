@@ -9,6 +9,7 @@ import { backdrop } from "../../../ui/Tokens";
 import { readSaid, sayKeyed, sayWith, type Said } from "../said";
 import { Caption, StatusLine } from "./common";
 import { DockFrame } from "../../../ui/Dock";
+import * as design from "../../../ui/Design";
 
 type Note = { kind: "none" } | { kind: "layout"; center: DockNode } | { kind: "said"; said: Said };
 
@@ -166,7 +167,7 @@ export function DockSection(): JSX.Element {
               testID={"tab-" + tab.panel}
               class="h-full flex-row items-center justify-center"
             >
-              <Text class="text-xs text-foreground" style={{ fontWeight: tab.active ? 600 : 500 }}>
+              <Text class="text-xs text-foreground" style={{ fontWeight: tab.active ? design.weight.semibold : design.weight.medium }}>
                 {t(title(tab.panel))}
               </Text>
             </View>

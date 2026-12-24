@@ -10,6 +10,7 @@ import { Toolbar } from "./toolbar";
 import { createStage } from "./state";
 import { pageBottom, PageTopRoom } from "../../ui/Layout";
 import { lodAt, visibleRect } from "../../store/viewport";
+import * as design from "../../ui/Design";
 
 export function InfiniteCanvasPage(): JSX.Element {
   const stage = createStage();
@@ -45,16 +46,16 @@ export function InfiniteCanvasPage(): JSX.Element {
             <Hud stage={stage} counts={counts} frames={frames} />
           </View>
         </If>
-        <View class="absolute right-3" style={{ bottom: pageBottom(12) }}>
+        <View class="absolute right-3" style={{ bottom: pageBottom(design.demo.overlayInset) }}>
           <Minimap stage={stage} frame={mapFrame} />
         </View>
         <If when={!nothingSelected()}>
-          <View class="absolute left-3" style={{ bottom: pageBottom(12) }}>
+          <View class="absolute left-3" style={{ bottom: pageBottom(design.demo.overlayInset) }}>
             <Editor stage={stage} width={editorWidth} />
           </View>
         </If>
         <If when={nothingSelected() && wide()}>
-          <View class="absolute left-3" style={{ bottom: pageBottom(12) }}>
+          <View class="absolute left-3" style={{ bottom: pageBottom(design.demo.overlayInset) }}>
             <Hint />
           </View>
         </If>

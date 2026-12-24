@@ -1,18 +1,34 @@
 import { Toggle, ToggleGroup, Toolbar, ToolbarGroup, ToolbarSeparator } from "nsh/base";
 import type { ToggleProps } from "nsh/base";
-import { split, Text, token, View } from "nsh";
+import { colorScheme, context, split, Text, token, View } from "nsh";
 import type { Accessor, JSX, Signal, ViewProps, ViewStyle } from "nsh";
-import { useLook } from "./Glass";
-import { glassSurface, SOLID_RADIUS } from "./GlassButton";
+import { useMaterial } from "./Glass";
+import type { Material } from "./Glass";
+import { controlFrost, glassSurface, selectedPill } from "./GlassButton";
 import { GlassTrack } from "./Segmented";
 import type { TrackVariant } from "./Segmented";
+import * as design from "./Design";
 import { classes } from "./Style";
 import { withAlpha } from "./Tokens";
+import { LiquidGlass } from "./LiquidGlass";
 
-const CAPSULE = 999;
+const InBar = context<boolean>(false);
 
 function focus(offset: number): ViewStyle {
-  return { outlineWidth: 2, outlineOffset: offset, outlineColor: token("ring") };
+  return { outlineWidth: design.focus.width, outlineOffset: offset, outlineColor: token("ring") };
+}
+
+export function raisedPill(): ViewStyle {
+  return {
+    backgroundColor: selectedPill(),
+    boxShadow: colorScheme() === "dark" ? undefined : [{ ...design.shadow.indicator, color: withAlpha(token("foreground"), design.alpha.indicatorShadow) }],
+  };
+}
+
+function pressedSurface(material: Material, inBar: boolean): ViewStyle {
+  if (material === "glass") return { backgroundColor: selectedPill() };
+  if (inBar) return raisedPill();
+  return colorScheme() === "dark" ? { backgroundColor: selectedPill() } : controlFrost(token("muted"), material);
 }
 
 export interface TabBarProps extends ViewProps {
@@ -39,7 +55,9 @@ const TOGGLE_OWN = ["pressed", "onChange", "children"] as const;
 
 export function ToggleControl(props: ToggleControlProps): JSX.Element {
   const [own, rest] = split(props, TOGGLE_OWN);
-  const look = useLook();
+  const material = useMaterial();
+  const inBar = InBar();
+  const barred = (): ViewStyle => (inBar ? { height: design.sized(design.height.toggle) } : {});
   return (
     <Toggle
       {...rest}
@@ -49,34 +67,36 @@ export function ToggleControl(props: ToggleControlProps): JSX.Element {
         else if ("set" in own.pressed) (own.pressed as Signal<boolean>).set(e.pressed);
       }}
       class={classes(
-        "px-2 py-1.5 text-foreground transition-colors hover:bg-accent active:opacity-80 disabled:opacity-50",
+        "items-center justify-center px-2 py-1 text-foreground transition-colors hover:bg-accent active:opacity-80 disabled:opacity-50",
         rest.class,
       )}
       style={[
-        { borderRadius: look() === "glass" ? CAPSULE : SOLID_RADIUS },
-        own.pressed() ? { backgroundColor: look() === "glass" ? withAlpha(token("foreground"), 0.16) : token("background") } : {},
+        { borderRadius: design.radius.pill },
+        barred(),
+        own.pressed() ? pressedSurface(material(), inBar) : {},
         rest.style,
       ]}
-      focusVisibleStyle={focus(2)}
+      focusVisibleStyle={focus(design.focus.offset)}
     >
-      {typeof own.children === "string" ? <Text class="text-sm">{own.children}</Text> : <View class="flex-row items-center justify-center">{own.children}</View>}
+      {typeof own.children === "string" ? <Text class="text-sm font-medium">{own.children}</Text> : <View class="flex-row items-center justify-center">{own.children}</View>}
     </Toggle>
   );
 }
 
 export function ToggleBar(props: ViewProps): JSX.Element {
   const [own, rest] = split(props, ["children"] as const);
-  const look = useLook();
+  const material = useMaterial();
   return (
     <ToggleGroup
       {...rest}
-      class={classes("flex-row gap-1 self-start p-1", rest.class)}
+      class={classes("flex-row gap-1 self-start", rest.class)}
       style={[
-        look() === "glass" ? { ...glassSurface(true, "regular", null), borderRadius: CAPSULE } : { backgroundColor: token("muted"), borderRadius: SOLID_RADIUS + 2 },
+        material() === "glass" ? { ...glassSurface(true, "regular", null), borderRadius: design.radius.pill, padding: design.space.toggleBar.glass } : { ...controlFrost(token("muted"), material()), borderRadius: design.radius.pill, padding: design.space.toggleBar.solid },
         rest.style,
       ]}
     >
-      {own.children}
+      <LiquidGlass inPage radius={design.radius.pill} />
+      <InBar.Provider value={true}>{own.children}</InBar.Provider>
     </ToggleGroup>
   );
 }

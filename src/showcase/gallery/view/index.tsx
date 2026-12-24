@@ -9,10 +9,10 @@ import { PageBody, PageScroll } from "../../../ui/Layout";
 import { NavTile } from "../../../ui/Nav";
 import * as nav from "../../../store/nav";
 import { PageIntro, SectionTitle, Body, Muted } from "../../../ui/Text";
-import { ToastHost } from "../../../ui/Toast";
 import { GROUPS } from "./groups";
 import { Navigated, sectionTitle } from "./navigator";
 import { sectionEntries, type OverlaySignals } from "./sections";
+import * as design from "../../../ui/Design";
 
 const LISTED = 3;
 
@@ -25,14 +25,16 @@ export function GalleryPage(): JSX.Element {
   return (
     <View class="flex-1 bg-background text-foreground">
       <PageScroll top={0} testID="gallery-scroll">
-        <PageBody class="self-center max-w-[720px]">
+        <PageBody class="self-center" style={{ maxWidth: design.showcase.pageMax }}>
           <PageIntro summary={t("gallery.page.intro")} />
-          <View class="flex-row flex-wrap" style={{ gap: 12 }}>
+          <View class="flex-row flex-wrap gap-3">
             {GROUPS.map((group) => (
               <NavTile
                 testID={`gallery-group-${group.id}`}
                 title={t(group.titleKey)}
                 summary={groupSummary(group.sections)}
+                icon={group.icon}
+                count={String(group.sections.length)}
                 onPress={() => nav.push(`gallery/${group.id}`)}
               />
             ))}
@@ -53,26 +55,32 @@ export function GallerySections(props: { heading: string; titles: readonly strin
   };
   const unread = signal(false);
   const byDate = signal(true);
+  const entries = () => {
+    const all = sectionEntries(overlays);
+    return props.titles === null ? all : props.titles.flatMap((title) => all.filter((item) => item.title === title));
+  };
   return (
     <View class="flex-1 bg-background text-foreground">
       <PageScroll top={0} testID="gallery-scroll">
-        <PageBody class="self-center max-w-[720px]">
+        <PageBody class="self-center" style={{ maxWidth: design.showcase.pageMax }}>
           <PageIntro summary={t("gallery.page.intro")} />
-          <Navigated entries={sectionEntries(overlays).filter((item) => props.titles === null || props.titles.includes(item.title))} />
+          <Navigated entries={entries()} />
         </PageBody>
       </PageScroll>
-      <ToastHost />
       <DialogSheet open={overlays.openFormSheet} onCancel={() => overlays.openFormSheet.set(false)}>
-        <View class="flex-col gap-3">
+        <View class="flex-col gap-3 p-6">
           <SectionTitle>{t("gallery.page.invite.title")}</SectionTitle>
           <Muted>{t("gallery.page.invite.body")}</Muted>
+          <Button variant="outline" size="small" class="self-end" onPress={() => overlays.openFormSheet.set(false)}>
+            {t("gallery.page.done")}
+          </Button>
         </View>
       </DialogSheet>
       <DialogOf open={overlays.openFullDialog} onCancel={() => overlays.openFullDialog.set(false)}>
-        <View class="flex-col gap-3 p-4">
+        <View class="flex-col gap-3 p-6">
           <SectionTitle>{t("gallery.page.review.title")}</SectionTitle>
           <Body>{t("gallery.page.review.body")}</Body>
-          <Button variant="primary" size="small" onPress={() => overlays.openFullDialog.set(false)}>
+          <Button variant="primary" size="small" class="self-end" onPress={() => overlays.openFullDialog.set(false)}>
             {t("gallery.page.done")}
           </Button>
         </View>

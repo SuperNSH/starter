@@ -11,6 +11,7 @@ import { batteryLine, SIMULATED, SUPPORTED, type Capability } from "./source";
 import type { SystemModel } from "./state";
 import type { WidgetSize } from "./catalog";
 import { latest, rate, type Metrics } from "./metrics";
+import * as design from "../../ui/Design";
 
 const TAU = Math.PI * 2;
 const HOUR_MS = 3_600_000;
@@ -113,11 +114,11 @@ export function MetricWidget(props: MetricWidgetProps): JSX.Element {
       <View class="flex-row items-start justify-between gap-2">
         {props.meter === "network" ? (
           <View class="flex-row items-center gap-1">
-            <Image src={svgUri(ARROW_DOWN)} style={{ width: 14, height: 14, tintColor: token("foreground") }} />
+            <Image src={svgUri(ARROW_DOWN)} style={{ width: design.demo.icon.inline, height: design.demo.icon.inline, tintColor: token("foreground") }} />
             <Text testID={meta.id} class="text-sm font-medium tabular-nums text-foreground">
               {value()}
             </Text>
-            <Image src={svgUri(ARROW_UP)} style={{ width: 14, height: 14, tintColor: token("foreground") }} />
+            <Image src={svgUri(ARROW_UP)} style={{ width: design.demo.icon.inline, height: design.demo.icon.inline, tintColor: token("foreground") }} />
             <Text class="text-sm font-medium tabular-nums text-foreground">{rate(latest(props.sys.metrics().up))}</Text>
           </View>
         ) : (
@@ -138,7 +139,7 @@ export function MetricWidget(props: MetricWidgetProps): JSX.Element {
         style={{ height: chartHeight(props.size()) }}
       >
         {props.size() === "L" ? <Grid y={[0, 50, 100]} /> : null}
-        <Area curve="natural" style={{ fill: withAlpha(token(meta.tint), 0.18) }} />
+        <Area curve="natural" style={{ fill: withAlpha(token(meta.tint), design.demo.areaFill.strong) }} />
         <Line curve="natural" style={{ stroke: token(meta.tint) }} />
         {props.meter === "network" ? <Line y="up" curve="natural" style={{ stroke: token("chart-4") }} /> : null}
       </Plot>

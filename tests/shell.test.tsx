@@ -35,6 +35,7 @@ function linux(): Promise<App> {
 async function runCommand(app: App, name: string): Promise<void> {
   await app.keyboard.press("mod+k");
   await app.waitFor("text:Go to");
+  await app.type("id:palette-card", name);
   await app.press(`role:option[${name}]`);
   await app.waitFor("text:Go to", { state: "gone", timeout: WAIT });
 }
@@ -164,6 +165,7 @@ test("the_palette_opens_and_navigates", async () => {
   await app.waitFor("id:home-scroll");
   await app.keyboard.press("mod+k");
   await app.waitFor("text:Go to");
+  await app.type("id:palette-card", "Diagnostics");
   await app.press("role:option[Diagnostics]");
   await app.waitUntil(() => app.count("text:Go to") === 0 && app.count("text:Start sample task") >= 1, { timeout: WAIT });
 });
@@ -190,10 +192,10 @@ test("the_phone_header_is_one_44_point_row_under_the_safe_area_with_a_17_point_t
   expect(app.spanStyle("id:page-header >> text:Native vs app")?.fontSize).toBe(17);
 
   const wide = await open("..", { clock: { time: 0 }, width: 1280, height: 800, platform: "macos" });
-  await wide.press("id:nav-settings");
+  await wide.press("id:nav-diagnostics");
   await wide.waitFor("id:page-header");
   expect(wide.layout("id:page-header")?.height).toBe(52);
-  expect(wide.spanStyle("id:page-header >> text:Settings")?.fontSize).toBe(13);
+  expect(wide.spanStyle("id:page-header >> text:Diagnostics")?.fontSize).toBe(13);
 });
 
 test("the_header_keeps_its_buttons_clear_of_window_controls_on_the_right", () => {
@@ -234,7 +236,10 @@ test("desktop_commands_are_offered_where_they_work", async () => {
   await app.waitFor("text:Home");
   await app.keyboard.press("mod+k");
   await app.waitFor("text:Go to");
+  await app.type("id:palette-card", "Restart the app");
   expect(app.enabled("role:option[Restart the app]")).toBe(true);
+  await app.clear("id:palette-card");
+  await app.type("id:palette-card", "Open config folder");
   expect(app.shows("This platform keeps no files for the app")).toBe(true);
   expect(app.enabled("role:option[Open config folder]")).toBe(false);
 });

@@ -16,11 +16,11 @@ export type MixControl =
   | "actionSheet";
 
 const NATIVE_ON: Record<MixControl, readonly OS[]> = {
-  switch: ["ios"],
+  switch: ["ios", "macos"],
   checkbox: [],
   radio: ["android"],
   segmented: ["ios"],
-  select: [],
+  select: ["ios", "macos"],
   slider: ["ios", "macos"],
   stepper: ["ios"],
   date: ["ios"],

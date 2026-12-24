@@ -3,13 +3,13 @@ import { useMemoryForProcess } from "../src/services/secrets";
 import { Window } from "nsh/desktop";
 import { Startup } from "../src/app/startup";
 import { Shell } from "../src/shell/Shell";
-import { glassOn } from "../src/store/appearance";
+import { material as interfaceMaterial } from "../src/store/appearance";
 import { windowAttributes } from "../src/ui/Glass";
 
 useMemoryForProcess();
 
 function App() {
-  const material = () => windowAttributes(glassOn(), platform.os);
+  const material = () => windowAttributes(interfaceMaterial(), platform.os);
   return (
     <Window
       id="main"

@@ -6,8 +6,9 @@ import { t } from "nsh/i18n";
 import { focusRing } from "./Button";
 import { fieldHeight } from "./Field";
 import { nativeFor } from "./Mix";
+import * as design from "./Design";
 
-const THUMB_CLASS = "size-4 rounded-full border-2 border-background shadow-sm";
+const THUMB_CLASS = "size-4 rounded-full border-2 border-background shadow-sm focus-visible:outline-2 focus-visible:outline-ring";
 
 export interface ColorPickerOfProps {
   value: Signal<string>;
@@ -30,9 +31,9 @@ export function ColorPickerOf(props: ColorPickerOfProps): JSX.Element {
     >
       <ColorArea
         accessibilityLabel={t("ui.color.area")}
-        class="flex-1 rounded-(--radius)"
-        style={{ minHeight: 140 }}
-        panelClass="rounded-md border border-border"
+        class="flex-1 rounded-(--radius-control)"
+        style={{ minHeight: design.height.colorArea }}
+        panelClass="rounded-(--radius-control) border border-border"
         thumbClass={THUMB_CLASS}
       />
       <ColorSlider
@@ -40,14 +41,14 @@ export function ColorPickerOf(props: ColorPickerOfProps): JSX.Element {
         channel="hue"
         colorSpace="hsb"
         class="justify-center"
-        style={{ height: 16 }}
-        trackStyle={{ height: 10, borderRadius: 999 }}
+        style={{ height: design.height.colorHue }}
+        trackStyle={{ height: design.height.colorHueTrack, borderRadius: design.radius.pill }}
         thumbClass={THUMB_CLASS}
       />
       <ColorField
         accessibilityLabel={t("ui.color.hex")}
         format="hex"
-        class="rounded-(--radius) border border-input bg-background px-3 text-sm text-foreground"
+        class="rounded-(--radius-control) border border-input bg-background px-3 text-sm text-foreground focus:outline-2 focus:outline-ring"
         style={{ height: fieldHeight() }}
       />
     </ColorPicker>
@@ -87,12 +88,13 @@ export function ColorSwatchOf(props: ColorSwatchOfProps): JSX.Element {
       testID={own.testID}
       class="rounded-full"
       selectedStyle={focusRing()}
+      focusVisibleStyle={focusRing()}
       style={{
-        width: 28,
-        height: 28,
-        borderWidth: own.selected ? 2 : 0,
-        borderStyle: "solid",
-        borderColor: token("ring"),
+        width: design.height.colorSwatch,
+        height: design.height.colorSwatch,
+        outlineWidth: own.selected ? design.focus.width : 0,
+        outlineOffset: design.focus.offset,
+        outlineColor: token("ring"),
       }}
     />
   );

@@ -9,6 +9,7 @@ import { SectionTitle, Title, Muted } from "../../ui/Text";
 import { Cover, GlyphButton, PLAYLIST_ADD, PLAY_NEXT, QUEUE_ADD } from "./parts";
 import { albumById, albums, formatTime, totalMinutes, trackOf, type AlbumId, type TrackId } from "./model";
 import type { MusicState } from "./state";
+import * as design from "../../ui/Design";
 
 const TILE_MIN = 150;
 const GAP = 16;
@@ -54,9 +55,9 @@ function AlbumTile(props: { music: MusicState; id: AlbumId; tile: () => number }
     <BaseButton
       accessibilityLabel={album.title + " by " + album.artist}
       onPress={() => props.music.openAlbum.set(props.id)}
-      style={{ width: props.tile(), gap: 8, borderRadius: 8 }}
-      hoverStyle={{ opacity: 0.9 }}
-      activeStyle={{ opacity: 0.8 }}
+      style={{ width: props.tile(), gap: 8, borderRadius: design.demo.radius.artwork }}
+      hoverStyle={{ opacity: design.opacity.buttonHover }}
+      activeStyle={{ opacity: design.opacity.press }}
       focusVisibleStyle={focusRing()}
     >
       <Cover album={props.id} size={props.tile} label={"Cover of " + album.title} />
@@ -142,7 +143,7 @@ function TrackRow(props: { music: MusicState; album: AlbumId; index: number; id:
         onPress={() => props.music.playAlbum(props.album, props.index)}
         style={{ flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, borderRadius: SOLID_RADIUS }}
         hoverStyle={{ backgroundColor: token("accent") }}
-        activeStyle={{ opacity: 0.8 }}
+        activeStyle={{ opacity: design.opacity.press }}
         focusVisibleStyle={focusRing()}
       >
         <Text class="text-sm text-muted-foreground" style={{ width: 20 }}>{String(track.number)}</Text>

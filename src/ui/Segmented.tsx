@@ -1,44 +1,41 @@
-import { platform, split, Text, token } from "nsh";
+import { colorScheme, platform, split, Text, token } from "nsh";
 import { Tab, Tabs } from "nsh/base";
 import type { Accessor, JSX, ViewProps, ViewStyle } from "nsh";
 import { NativeSegmented } from "starter-native";
 import { focusRing } from "./Button";
-import { useLook } from "./Glass";
-import type { Look } from "./Glass";
-import { glassSurface, SOLID_RADIUS } from "./GlassButton";
+import { useMaterial } from "./Glass";
+import type { Material } from "./Glass";
+import { controlFrost, glassSurface, selectedPill, SOLID_RADIUS } from "./GlassButton";
 import { nativeFor } from "./Mix";
 import { classes } from "./Style";
 import { withAlpha } from "./Tokens";
+import * as design from "./Design";
+import { LiquidGlass } from "./LiquidGlass";
 
 export type TrackSize = "segment" | "tab";
 
-const INSET = 3;
-
-export function trackHeight(size: TrackSize): number {
-  if (platform.desktop) return size === "tab" ? 36 : 32;
-  return size === "tab" ? 44 : 38;
+export function trackHeight(): number {
+  return design.sized(design.height.segmentTrack);
 }
 
 function labelSize(size: TrackSize): number {
-  if (platform.desktop) return size === "tab" ? 14 : 13;
-  return size === "tab" ? 16 : 15;
+  return design.sized(size === "tab" ? design.font.tab : design.font.segment);
 }
 
 function sidePadding(size: TrackSize, entries: number): number {
-  if (platform.desktop) return size === "tab" ? 16 : 14;
-  if (entries > 3) return 8;
-  return size === "tab" ? 22 : 18;
+  if (!platform.desktop && entries > design.layout.segmentCrowd) return design.space.segmented.crowded;
+  return design.sized(size === "tab" ? design.space.segmented.tab : design.space.segmented.segment);
 }
 
-function pill(height: number): ViewStyle {
+function capsule(height: number, inset: number): ViewStyle {
   return {
-    top: INSET,
-    bottom: INSET,
-    borderRadius: (height - INSET * 2) / 2,
-    backgroundColor: withAlpha(token("foreground"), 0.16),
-    borderWidth: 1,
-    borderColor: withAlpha(token("foreground"), 0.1),
-    boxShadow: [{ x: 0, y: 2, blur: 8, color: withAlpha(token("background"), 0.5) }],
+    top: inset,
+    bottom: inset,
+    borderRadius: (height - inset * 2) / 2,
+    backgroundColor: withAlpha(token("foreground"), design.alpha.capsuleFill),
+    borderWidth: design.border.hairline,
+    borderColor: withAlpha(token("foreground"), design.alpha.capsuleEdge),
+    boxShadow: [{ ...design.shadow.capsule, color: withAlpha(token("background"), design.alpha.capsuleShadow) }],
   };
 }
 
@@ -61,47 +58,52 @@ export interface GlassTrackProps extends ViewProps {
 const TRACK_OWN = ["entries", "selected", "onSelect", "size", "variant", "children"] as const;
 
 export function GlassTrack(props: GlassTrackProps): JSX.Element {
-  const look = useLook();
-  return <Track {...props} look={look()} />;
+  const material = useMaterial();
+  return <Track {...props} material={material()} />;
 }
 
-function trackStyle(look: Look, height: number, variant: TrackVariant): ViewStyle {
-  if (variant === "underline") return { borderBottomWidth: 1, borderColor: token("border") };
+function trackStyle(material: Material, height: number, variant: TrackVariant): ViewStyle {
+  if (variant === "underline") return { borderBottomWidth: design.border.hairline, borderColor: token("border") };
   if (variant === "pill") return {};
-  if (variant === "outline") return { borderWidth: 1, borderColor: token("border"), borderRadius: SOLID_RADIUS + 2 };
-  if (look === "glass") return { ...glassSurface(true, "regular", null), borderRadius: height / 2 };
-  return { backgroundColor: token("muted"), borderRadius: SOLID_RADIUS + 2 };
+  if (variant === "outline") return { borderWidth: design.border.hairline, borderColor: token("border"), borderRadius: SOLID_RADIUS };
+  if (material === "glass") return { ...glassSurface(true, "regular", null), borderRadius: height / 2 };
+  return { ...controlFrost(token("muted"), material), borderRadius: height / 2 };
 }
 
-function indicator(look: Look, height: number, variant: TrackVariant): ViewStyle {
-  if (variant === "underline") return { bottom: 0, height: 2, borderRadius: 1, backgroundColor: token("primary") };
-  if (variant === "pill") return { top: INSET, bottom: INSET, borderRadius: height / 2, backgroundColor: withAlpha(token("primary"), 0.16) };
-  if (variant === "outline") return { top: INSET, bottom: INSET, borderRadius: SOLID_RADIUS, borderWidth: 1, borderColor: token("primary"), backgroundColor: withAlpha(token("primary"), 0.08) };
-  if (look === "glass") return pill(height);
+function indicator(material: Material, height: number, variant: TrackVariant): ViewStyle {
+  const inset = design.space.segmented.inset;
+  if (variant === "underline") return { bottom: 0, height: design.height.underline, borderRadius: design.radius.underline, backgroundColor: token("primary") };
+  if (variant === "pill") return { top: inset, bottom: inset, borderRadius: height / 2, backgroundColor: withAlpha(token("primary"), design.alpha.pillIndicator) };
+  if (variant === "outline") return { top: inset, bottom: inset, borderRadius: design.radius.controlInner, borderWidth: design.border.hairline, borderColor: token("primary"), backgroundColor: withAlpha(token("primary"), design.alpha.outlineIndicator) };
+  if (material === "glass") return capsule(height, inset);
   return {
-    top: INSET,
-    bottom: INSET,
-    borderRadius: SOLID_RADIUS,
-    backgroundColor: token("background"),
-    boxShadow: [{ x: 0, y: 1, blur: 3, color: withAlpha(token("foreground"), 0.1) }],
+    top: inset,
+    bottom: inset,
+    borderRadius: (height - inset * 2) / 2,
+    backgroundColor: selectedPill(),
+    boxShadow: colorScheme() === "dark" ? undefined : [{ ...design.shadow.indicator, color: withAlpha(token("foreground"), design.alpha.indicatorShadow) }],
   };
 }
 
 // why: nsh/base Tabs springs its indicator to the selected tab natively, and moves it at once under reduced motion.
-function Track(props: GlassTrackProps & { look: Look }): JSX.Element {
-  const [own, rest] = split(props, [...TRACK_OWN, "look"] as const);
-  const round = (side: number) => (own.look === "glass" ? side / 2 : SOLID_RADIUS);
-  const height = () => trackHeight(own.size);
+function Track(props: GlassTrackProps & { material: Material }): JSX.Element {
+  const [own, rest] = split(props, [...TRACK_OWN, "material"] as const);
+  const height = () => trackHeight();
   const variant = () => own.variant ?? "segmented";
-  const inner = () => height() - INSET * 2;
+  const padding = () => (variant() === "underline" || variant() === "pill" ? 0 : design.space.segmented.inset);
+  const inner = () => height() - design.space.segmented.inset * 2;
+  const round = (side: number) => (variant() === "pill" || variant() === "segmented" ? side / 2 : design.radius.controlInner);
   return (
     <Tabs
       {...rest}
       orientation="horizontal"
       class={classes("flex-row self-start items-center", rest.class)}
-      style={[{ height: height(), padding: INSET, gap: 2 }, trackStyle(own.look, height(), variant()), rest.style]}
-      indicatorStyle={indicator(own.look, height(), variant())}
+      style={[{ height: height(), padding: padding(), gap: design.space.segmented.gap }, trackStyle(own.material, height(), variant()), rest.style]}
+      indicatorStyle={indicator(own.material, height(), variant())}
     >
+      <If when={variant() === "segmented"}>
+        <LiquidGlass inPage radius={height() / 2} />
+      </If>
       <Each of={own.entries as GlassTrackEntry[]} key="index">
         {(entry, at) => {
           const on = () => own.selected() === at();
@@ -113,10 +115,10 @@ function Track(props: GlassTrackProps & { look: Look }): JSX.Element {
               onPress={() => own.onSelect(at())}
               class="items-center justify-center"
               style={{ height: inner(), paddingHorizontal: sidePadding(own.size, own.entries.length), borderRadius: round(inner()) }}
-              disabledStyle={{ opacity: 0.5 }}
+              disabledStyle={{ opacity: design.opacity.disabled }}
               focusVisibleStyle={focusRing()}
             >
-              <Text style={{ fontSize: labelSize(own.size), fontWeight: 500, numberOfLines: 1, color: on() ? token("foreground") : token("muted-foreground") }}>{entry().label}</Text>
+              <Text style={{ fontSize: labelSize(own.size), fontWeight: design.weight.medium, numberOfLines: 1, color: on() ? token("foreground") : token("muted-foreground") }}>{entry().label}</Text>
             </Tab>
           );
         }}

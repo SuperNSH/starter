@@ -9,9 +9,7 @@ import * as eventBus from "../store/eventBus";
 import { Button } from "../ui/Button";
 import { TextField } from "../ui/Field";
 import { hugOnDesktop } from "../ui/Style";
-
-const HEADER_HEIGHT = 52;
-const GAP = 24;
+import * as design from "../ui/Design";
 
 export function isDone(): Promise<boolean> {
   return Storage.getItem(FIRST_RUN_KEY).then((marker) => marker !== null);
@@ -26,7 +24,7 @@ function FirstRunHeader(props: { title: string }): JSX.Element {
   return (
     <View
       class="flex-row items-center"
-      style={{ height: HEADER_HEIGHT, paddingHorizontal: 16, backgroundColor: token("background") }}
+      style={{ height: design.height.firstRunHeader, paddingHorizontal: design.space.firstRun.side, backgroundColor: token("background") }}
     >
       <Text role="header" class={platform.desktop ? "text-[13px] font-semibold" : "text-[17px] font-semibold"} style={{ color: token("foreground") }}>
         {props.title}
@@ -52,7 +50,7 @@ export function FirstRunPage(props: { onComplete: () => void }): JSX.Element {
   return (
     <NavPage title={title} header={<FirstRunHeader title={title} />} style={{ backgroundColor: token("background") }}>
       <Scroll class="flex-1">
-        <View class="flex-1" style={{ padding: GAP, justifyContent: "center", gap: GAP }}>
+        <View class="flex-1" style={{ padding: design.space.firstRun.body, justifyContent: "center", gap: design.space.firstRun.body }}>
           <View class="gap-2">
             <Text class="text-xl font-semibold" style={{ color: token("foreground") }}>
               {t("shell.first_run.welcome", { name: appInfo().name ?? "" })}

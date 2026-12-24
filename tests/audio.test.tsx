@@ -131,12 +131,12 @@ test("zoom_scroll_and_fit_change_the_window", async () => {
   await opened.press("label:Zoom in");
   await opened.waitFor("text:Zoom 4× · 1.50 s shown from 0.00 s");
   await opened.drag("label:Scroll", { x: 200, y: 0 });
-  await opened.waitFor("text:Zoom 4× · 1.50 s shown from 1.23 s");
+  await opened.waitFor("text:Zoom 4× · 1.50 s shown from 1.24 s");
   await opened.press("label:Zoom to fit");
   await opened.waitFor("text:Zoom 1× · 6.00 s shown from 0.00 s");
   await opened.drag("id:audio-waveform", { x: -260, y: 0 });
   await opened.press("label:Zoom to selection");
-  await opened.waitFor("text:Zoom 2.916083916083916× · 2.06 s shown from 1.04 s");
+  await opened.waitFor("text:Zoom 2.8881118881118875× · 2.08 s shown from 1.02 s");
 });
 
 test("the_live_meter_moves_on_the_clock_and_holds_when_stopped", async () => {

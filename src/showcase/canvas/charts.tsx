@@ -4,6 +4,7 @@ import { t } from "nsh/i18n";
 import { Area, Bar, Grid, Line, Plot, PlotAxis } from "nsh/base/plot";
 import { withAlpha } from "../../ui/Tokens";
 import { Caption, Demo, ToolButton, roundAway, seriesColor } from "./parts";
+import * as design from "../../ui/Design";
 
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -89,10 +90,10 @@ export function Charts(): JSX.Element {
           y="sessions"
           accessibilityLabel="Sessions per day"
           class="w-full"
-          style={{ height: 150 }}
+          style={{ height: design.demo.chart.canvas }}
         >
           <Grid y={[0, 1500, 3000]} class="stroke-border" />
-          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), 0.15) }} />
+          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), design.demo.areaFill.base) }} />
           <Line curve="natural" style={{ stroke: token("chart-1"), strokeWidth: 2 }} />
         </Plot>
         <Legend entries={[{ tint: 0, label: "canvas.charts.sessions" }]} />
@@ -105,7 +106,7 @@ export function Charts(): JSX.Element {
           yScale={{ type: "linear", domain: [0, 500] }}
           accessibilityLabel="Orders per day and channel"
           class="w-full mb-5"
-          style={{ height: 150 }}
+          style={{ height: design.demo.chart.canvas }}
         >
           <Grid y={[0, 250, 500]} class="stroke-border" />
           <PlotAxis placement="bottom" labelClass="pt-1 text-xs text-muted-foreground" format={(value) => t(DAY_KEYS[value] ?? DAY_KEYS[0])} />

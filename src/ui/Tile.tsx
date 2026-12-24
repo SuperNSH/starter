@@ -1,9 +1,11 @@
 import { split, Text, token, View } from "nsh";
 import type { JSX, ViewProps } from "nsh";
+import { Button as BaseButton } from "nsh/base";
 import type { ButtonProps as BaseButtonProps } from "nsh/base";
-import { Button, focusRing } from "./Button";
-import { Label } from "./Text";
+import { focusRing } from "./Button";
 import { classes } from "./Style";
+import { withAlpha } from "./Tokens";
+import * as design from "./Design";
 
 export interface TileProps extends Omit<BaseButtonProps, "accessibilityLabel" | "children" | "role" | "accessibilityState"> {
   label: string;
@@ -17,29 +19,56 @@ export interface TileProps extends Omit<BaseButtonProps, "accessibilityLabel" | 
 
 const TILE_OWN = ["label", "selected", "width", "height", "children"] as const;
 
-/** A choice drawn as a card: a radio that reports `checked` to screen readers. */
 export function Tile(props: TileProps): JSX.Element {
   const [own, rest] = split(props, TILE_OWN);
+  const frameWidth = () => own.width ?? design.layout.tileWidth;
+  const frameHeight = () => own.height ?? design.height.tile;
   return (
-    <Button
+    <BaseButton
       {...rest}
-      name={own.label}
+      accessibilityLabel={own.label}
       role="radio"
       accessibilityState={{ checked: own.selected, disabled: rest.disabled }}
-      variant="outline"
-      class={classes("flex-col items-center justify-center gap-2 p-2 rounded-(--radius)", rest.class)}
-      style={[
-        { width: own.width ?? 112, minHeight: own.height ?? 96 },
-        { borderWidth: own.selected ? 2 : 1, borderColor: own.selected ? token("primary") : token("border") },
-        rest.style,
-      ]}
+      class={classes("flex-col items-center gap-2 transition-colors", rest.class)}
+      style={[{ width: frameWidth() + design.space.tile.outset, paddingHorizontal: design.space.tile.side, paddingVertical: design.space.tile.block }, rest.style]}
+      hoverStyle={{ opacity: design.opacity.tileHover }}
+      activeStyle={{ opacity: design.opacity.tilePress }}
+      disabledStyle={{ opacity: design.opacity.tileDisabled }}
       focusVisibleStyle={focusRing()}
     >
-      <View class="flex-1 w-full items-center justify-center gap-2">
-        {own.children}
-        <Label>{own.label}</Label>
+      <View
+        class="overflow-hidden"
+        style={{
+          width: frameWidth(),
+          height: frameHeight(),
+          borderRadius: design.radius.control + design.radius.tileStep,
+          padding: design.space.tile.well,
+          borderWidth: design.border.strong,
+          borderColor: own.selected ? token("primary") : "transparent",
+        }}
+      >
+        <View
+          class="flex-1 overflow-hidden"
+          style={{
+            borderRadius: design.radius.control - design.radius.tileStep,
+            borderWidth: design.border.hairline,
+            borderColor: own.selected ? withAlpha(token("primary"), design.alpha.tileEdge) : token("border"),
+          }}
+        >
+          {own.children}
+        </View>
       </View>
-    </Button>
+      <Text
+        class="text-xs text-center"
+        style={{
+          fontWeight: own.selected ? design.weight.semibold : design.weight.regular,
+          color: own.selected ? token("foreground") : token("muted-foreground"),
+          numberOfLines: 1,
+        }}
+      >
+        {own.label}
+      </Text>
+    </BaseButton>
   );
 }
 
@@ -49,11 +78,10 @@ export interface TileGroupProps extends ViewProps {
 
 const TILE_GROUP_OWN = ["accessibilityLabel", "children"] as const;
 
-/** The tiles of one choice, read by screen readers as one radio group. */
 export function TileGroup(props: TileGroupProps): JSX.Element {
   const [own, rest] = split(props, TILE_GROUP_OWN);
   return (
-    <View {...rest} role="radiogroup" accessibilityLabel={own.accessibilityLabel} class={classes("flex-row flex-wrap gap-3", rest.class)}>
+    <View {...rest} role="radiogroup" accessibilityLabel={own.accessibilityLabel} class={classes("flex-row flex-wrap gap-2", rest.class)}>
       {own.children}
     </View>
   );

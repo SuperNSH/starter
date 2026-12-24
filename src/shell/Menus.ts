@@ -1,20 +1,20 @@
-import { colorScheme, keymap, type OS } from "nsh";
+import { colorScheme, keymap } from "nsh";
 import type { MenuItem } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { sidebar, title as routeTitle } from "../app/pages";
 import { parse, type Route } from "../app/routes";
-import { PALETTES, palette, setPalette, toggle } from "../store/appearance";
+import { cycleInterfaceStyle, PALETTES, palette, setPalette, toggle } from "../store/appearance";
 import { CHOICES, appLocale, setAppLocale } from "../store/locale";
 import * as nav from "../store/nav";
 import { redo, undo } from "../store/undo";
-import { actions, run } from "./Commands";
+import { actions, run, styles } from "./Commands";
 import { toggleSidebarAnimated } from "./Pane";
 import { togglePalette } from "./Palette";
 import { SETTINGS_KEY, showSettings } from "./SettingsWindow";
-import { pageKey, sidebarKey } from "./host";
+import { pageKey, sidebarKey, STYLE_KEY, THEME_KEY } from "./host";
 
 const NUMBERED = 9;
-const NOT_TOOLS = ["action:undo", "action:redo", "action:light", "action:dark"];
+const NOT_TOOLS = ["action:undo", "action:redo", "action:light", "action:dark", "action:next_style"];
 
 export function numberedPages(): [number, Route][] {
   return sidebar().slice(0, NUMBERED).map((route, at) => [at + 1, route]);
@@ -61,7 +61,7 @@ export function menus(): MenuItem[] {
         { label: `${t("shell.command.undo")}  ${keymap.label("mod+z")}`, onSelect: undo },
         { label: `${t("shell.command.redo")}  ${keymap.label("mod+shift+z")}`, onSelect: redo },
         separator(),
-        { label: t("shell.menu.app.appearance"), checked: dark, onSelect: toggle },
+        { label: `${t("shell.menu.app.appearance")}  ${keymap.label(THEME_KEY)}`, checked: dark, onSelect: toggle },
         separator(),
         { role: "quit" },
       ],
@@ -87,6 +87,14 @@ export function menus(): MenuItem[] {
         {
           label: t("shell.menu.language"),
           submenu: CHOICES.map(([code, name]) => ({ label: name, checked: code === language, onSelect: () => setAppLocale(code) })),
+        },
+        {
+          label: t("shell.menu.style"),
+          submenu: [
+            ...styles().map((c) => ({ label: c.title, checked: c.checked, onSelect: () => run(c.id) })),
+            separator(),
+            { label: `${t("shell.command.next_style")}  ${keymap.label(STYLE_KEY)}`, onSelect: cycleInterfaceStyle },
+          ],
         },
         {
           label: t("shell.menu.theme"),

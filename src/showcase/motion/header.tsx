@@ -3,6 +3,7 @@ import { t } from "nsh/i18n";
 import { frost } from "../../ui/Glass";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
 import type { Said } from "./parts";
+import * as design from "../../ui/Design";
 
 const HEADER = 52;
 
@@ -26,7 +27,7 @@ export function CollapsingHeader() {
                   class="flex-row items-center rounded-(--radius) border border-border bg-card"
                   style={{ height: 44, paddingLeft: 12, paddingRight: 12 }}
                 >
-                  <Text class="flex-1 text-card-foreground" style={{ fontSize: 14 }}>
+                  <Text class="flex-1 text-card-foreground" style={{ fontSize: design.demo.text.body }}>
                     {t("motion.header.row", { n: i + 1 })}
                   </Text>
                 </View>
@@ -44,7 +45,7 @@ export function CollapsingHeader() {
               opacity: shown.interpolate({ inputRange: [0, HEADER], outputRange: [1, 0] }),
             }}
           >
-            <Text class="font-semibold text-secondary-foreground" style={{ fontSize: 15 }}>
+            <Text class="font-semibold text-secondary-foreground" style={{ fontSize: design.demo.text.row }}>
               {t("motion.header.now_playing")}
             </Text>
           </View>

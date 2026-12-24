@@ -21,6 +21,7 @@ import { clampPos, zOf } from "./geometry";
 import type { Pos } from "./geometry";
 import { frost } from "../../ui/Glass";
 import { opensWindows } from "../../ui/Desktop";
+import * as design from "../../ui/Design";
 
 const COLLAPSE = lucide('<path d="m18 15-6-6-6 6"/>');
 const EXPAND = lucide('<path d="m6 9 6 6 6-6"/>');
@@ -68,7 +69,7 @@ function Handle(props: { f: Floating; id: PaletteId }) {
   );
 }
 
-const TITLE_BUTTON = { width: 26, height: 26, borderRadius: 6, borderWidth: 0, backgroundColor: "transparent" };
+const TITLE_BUTTON = { width: 26, height: 26, borderRadius: design.demo.radius.tool, borderWidth: 0, backgroundColor: "transparent" };
 
 function TitleBar(props: { f: Floating; id: PaletteId }) {
   const { f, id } = props;
@@ -80,12 +81,12 @@ function TitleBar(props: { f: Floating; id: PaletteId }) {
     <View class="flex-row items-center border-b border-border" style={{ height: TITLE_BAR, paddingRight: 4, gap: 2 }}>
       <Handle f={f} id={id} />
       <If when={opensWindows()}>
-        <IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={POP_OUT} name={`Pop out ${title}`} onPress={() => f.popOut(id)} />
+        <IconSvgButton size={design.demo.icon.inline} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={POP_OUT} name={`Pop out ${title}`} onPress={() => f.popOut(id)} />
       </If>
-      <If when={collapsed()} else={<IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={COLLAPSE} name={`Collapse ${title}`} onPress={toggleCollapsed} />}>
-        <IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={EXPAND} name={`Expand ${title}`} onPress={toggleCollapsed} />
+      <If when={collapsed()} else={<IconSvgButton size={design.demo.icon.inline} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={COLLAPSE} name={`Collapse ${title}`} onPress={toggleCollapsed} />}>
+        <IconSvgButton size={design.demo.icon.inline} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={EXPAND} name={`Expand ${title}`} onPress={toggleCollapsed} />
       </If>
-      <IconSvgButton size={14} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={CLOSE} name={`Close ${title}`} onPress={close} />
+      <IconSvgButton size={design.demo.icon.inline} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={CLOSE} name={`Close ${title}`} onPress={close} />
     </View>
   );
 }

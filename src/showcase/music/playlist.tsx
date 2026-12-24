@@ -9,6 +9,7 @@ import { svgUri } from "../../ui/Icons";
 import { CLOSE, Cover, DOWN, EmptyLine, GRIP, GlyphButton, Panel, Status, UP } from "./parts";
 import { albumOf, artistOf, formatTime, titleOf, totalMinutes, trackOf } from "./model";
 import type { Entry, MusicState } from "./state";
+import * as design from "../../ui/Design";
 
 const ROW = 56;
 
@@ -60,14 +61,14 @@ function PlaylistRow(props: { music: MusicState; entry: Entry; index: () => numb
           if (steps !== 0 && !event.cancelled) props.music.moveEntry(props.entry.id, steps);
         }}
       >
-        <Image src={svgUri(GRIP)} style={{ width: 16, height: 16, tintColor: token("muted-foreground") }} />
+        <Image src={svgUri(GRIP)} style={{ width: design.demo.icon.row, height: design.demo.icon.row, tintColor: token("muted-foreground") }} />
       </View>
       <BaseButton
         accessibilityLabel={named("Play")}
         onPress={() => props.music.playPlaylist(props.index())}
         style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4, borderRadius: SOLID_RADIUS }}
         hoverStyle={{ backgroundColor: token("accent") }}
-        activeStyle={{ opacity: 0.8 }}
+        activeStyle={{ opacity: design.opacity.press }}
         focusVisibleStyle={focusRing()}
       >
         <Cover album={albumOf(track.id)} size={() => 36} />

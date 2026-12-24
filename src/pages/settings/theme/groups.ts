@@ -5,8 +5,8 @@ export const GROUP_ORDER: readonly GroupId[] = ["surfaces", "accents", "lines", 
 export function groupOf(token: string): GroupId {
   if (token.startsWith("chart-")) return "charts";
   if (token.startsWith("sidebar")) return "sidebar";
-  if (token === "ring" || token === "pane-edge" || token === "glass-selected-edge") return "lines";
-  if (token === "backdrop" || token.startsWith("glass-")) return "surfaces";
+  if (["border", "input", "ring", "pane-edge", "glass-selected-edge"].includes(token)) return "lines";
+  if (["background", "foreground", "backdrop", "placeholder"].includes(token) || /^(card|popover|muted|glass-)/.test(token)) return "surfaces";
   return "accents";
 }
 

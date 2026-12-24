@@ -2,7 +2,7 @@ import { expect, open, test } from "nsh/test";
 import type { LayoutTreeNode } from "nsh/test";
 import { phoneHeaderFade, STATUS_FULL, STATUS_SHADE } from "../src/shell/PageScreen";
 import { EDGE_FULL } from "../src/shell/Sidebar";
-import { blurBands, edgeStrength, FULL_SHARE } from "../src/ui/ScrollEdge";
+import { BLUR_STEPS, blurBands, edgeStrength, FULL_SHARE } from "../src/ui/ScrollEdge";
 
 const PHONE = { width: 402, height: 874 };
 const SAFE = { ios: { top: 62, bottom: 34 }, android: { top: 24, bottom: 48 } };
@@ -42,8 +42,9 @@ test("a_desktop_page_slides_behind_the_status_bar_and_blurs_only_there", async (
     const foot = app.layout("id:page-edge-foot")!;
     const bar = app.layout("id:status-bar")!;
     const list = app.layout("id:home-scroll")!;
-    expect(foot.height).toBe(25);
-    expect([foot.y, foot.height]).toEqual([bar.y, bar.height]);
+    expect(bar.height).toBe(25);
+    expect(foot.height).toBe(platform === "linux" ? 33 : 25);
+    expect(foot.y + foot.height).toBe(bar.y + bar.height);
     expect(list.y + list.height).toBe(bar.y + bar.height);
   }
   expect(STATUS_FULL).toBe(0.5);
@@ -79,7 +80,9 @@ test("phone_edges_reach_past_the_safe_areas_and_rest_content_is_clear", async ()
     await app.waitFor("id:home-scroll");
     expect(app.viewStyle("id:page-edge-top")?.opacity).toBe(0);
     expect(app.layout("text:nsh-starter")!.y).toBeGreaterThan(safe.top + 20);
-    expect(app.layout("id:page-edge-top")!.height).toBeGreaterThan(safe.top * 1.9);
+    const head = app.layout("id:page-edge-top")!.height;
+    if (os === "ios") expect(head).toBeGreaterThan(safe.top * 1.9);
+    else expect(head).toBe(safe.top + 16);
     const bottom = app.layout("id:page-edge-bottom")!;
     expect(bottom.y + bottom.height).toBe(PHONE.height);
     expect(bottom.height).toBe(((os === "ios" ? 64 : 72) + safe.bottom) / 2);
@@ -121,8 +124,8 @@ test("the_sidebar_fades_end_at_its_bars_with_rows_below_them_clear", async () =>
   const bottom = app.layout("id:sidebar-edge-bottom")!;
   expect(top.y).toBe(0);
   expect(top.height).toBe(52);
-  expect(bottom.height).toBe(44);
-  expect(bottom.y + bottom.height).toBe(500);
+  expect(bottom.height).toBe(16);
+  expect(bottom.y + bottom.height).toBe(456);
   expect(app.layout("id:nav-home")!.y).toBeGreaterThanOrEqual(top.height);
   expect(EDGE_FULL).toBe(0);
 });
@@ -130,7 +133,7 @@ test("the_sidebar_fades_end_at_its_bars_with_rows_below_them_clear", async () =>
 test("a_see_through_sidebar_fades_its_rows_and_paints_no_tint", async () => {
   const layers = async (style: string) => {
     const modules = { nsh: { platform: { name: "macos", os: "macos", version: "26.0", desktop: true, idiom: "desktop", catalyst: false } } };
-    const app = await open("..", { clock: { time: 0 }, width: 1100, height: 500, platform: "macos", modules, storage: { "app.config": JSON.stringify({ schema_version: 2, interface_style: style }) } });
+    const app = await open("..", { clock: { time: 0 }, width: 1100, height: 500, platform: "macos", colorScheme: "dark", modules, storage: { "app.config": JSON.stringify({ schema_version: 2, theme: "dark", interface_style: style }) } });
     await app.waitFor("id:sidebar-scroll");
     const find = (nodes: LayoutTreeNode[]): LayoutTreeNode | undefined => {
       for (const node of nodes) {
@@ -141,5 +144,8 @@ test("a_see_through_sidebar_fades_its_rows_and_paints_no_tint", async () => {
     };
     return find(app.layoutTree())!.children.length;
   };
-  expect(await layers("classic")).toBe((await layers("glass")) + 1);
+  expect(await layers("glass")).toBe(BLUR_STEPS.length);
+  expect(await layers("classic")).toBe(BLUR_STEPS.length);
+  expect(await layers("transparent")).toBe(0);
+  expect(await layers("solid")).toBe(1);
 });

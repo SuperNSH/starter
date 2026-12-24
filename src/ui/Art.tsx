@@ -1,96 +1,155 @@
 import { colorScheme, token, View } from "nsh";
 import type { JSX, ViewStyle } from "nsh";
-import { withAlpha } from "./Tokens";
+import type { Material } from "./Glass";
+import { glassSurface } from "./GlassButton";
+import { artWallpaper, artWallpaperHi, artWallpaperMid, glassHighlight, withAlpha } from "./Tokens";
+import { LiquidGlass } from "./LiquidGlass";
 
 export type Scheme = "auto" | "light" | "dark";
-export type InterfaceStyle = "classic" | "glass";
 export type PaneLayout = "comfortable" | "compact";
 
 export interface ArtProps {
   testID?: string;
 }
 
-function frame(): ViewStyle {
-  return { width: "100%", height: 64, flexDirection: "row", overflow: "hidden", borderRadius: 8, borderWidth: 1, borderColor: token("border") };
+function wallpaper(): ViewStyle {
+  const deep = artWallpaper();
+  const mid = artWallpaperMid();
+  const hi = artWallpaperHi();
+  return {
+    backgroundColor: deep,
+    backgroundImage: [
+      `linear-gradient(122deg, transparent 0%, transparent 44%, ${withAlpha(hi, 0.55)} 44%, ${mid} 68%, transparent 68%)`,
+      `linear-gradient(64deg, transparent 0%, transparent 28%, ${mid} 28%, ${deep} 58%, transparent 58%)`,
+      `linear-gradient(160deg, ${mid} 0%, ${deep} 100%)`,
+    ].join(", "),
+  };
 }
 
-function MiniWindow(props: { inverse: boolean }): JSX.Element {
-  const bg = () => (props.inverse ? token("foreground") : token("background"));
-  const chrome = () => (props.inverse ? withAlpha(token("background"), 0.14) : token("muted"));
-  const bar = () => (props.inverse ? token("background") : token("primary"));
-  const sub = () => withAlpha(props.inverse ? token("background") : token("foreground"), 0.28);
-  const dot = () => withAlpha(props.inverse ? token("background") : token("foreground"), 0.3);
+function TrafficDots(): JSX.Element {
   return (
-    <View style={{ flex: 1, flexDirection: "row", backgroundColor: bg() }}>
-      <View style={{ width: 20, padding: 5, gap: 3, backgroundColor: chrome(), borderRightWidth: 1, borderColor: withAlpha(props.inverse ? token("background") : token("foreground"), 0.08) }}>
-        <View style={{ flexDirection: "row", gap: 2, marginBottom: 2 }}>
-          <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: dot() }} />
-          <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: dot() }} />
-          <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: dot() }} />
-        </View>
-        <View style={{ height: 3, width: "100%", borderRadius: 2, backgroundColor: bar() }} />
-        <View style={{ height: 3, width: "75%", borderRadius: 2, backgroundColor: sub() }} />
-      </View>
-      <View style={{ flex: 1, padding: 7, gap: 4 }}>
-        <View style={{ height: 4, width: "68%", borderRadius: 2, backgroundColor: bar() }} />
-        <View style={{ height: 4, width: "44%", borderRadius: 2, backgroundColor: sub() }} />
-        <View style={{ flex: 1, marginTop: 2, borderRadius: 4, backgroundColor: withAlpha(props.inverse ? token("background") : token("muted"), props.inverse ? 0.1 : 0.7) }} />
-      </View>
+    <View class="flex-row" style={{ gap: 1 }}>
+      <View style={{ width: 2.5, height: 2.5, borderRadius: 1.25, backgroundColor: token("destructive") }} />
+      <View style={{ width: 2.5, height: 2.5, borderRadius: 1.25, backgroundColor: token("warning") }} />
+      <View style={{ width: 2.5, height: 2.5, borderRadius: 1.25, backgroundColor: token("success") }} />
     </View>
   );
 }
 
-function MiniScheme(props: { dark: boolean }): JSX.Element {
-  return <MiniWindow inverse={props.dark !== (colorScheme() === "dark")} />;
+function MiniWindow(props: { dark: boolean }): JSX.Element {
+  const inverse = () => props.dark !== (colorScheme() === "dark");
+  const bg = () => (inverse() ? token("foreground") : token("background"));
+  const chrome = () => (inverse() ? withAlpha(token("background"), 0.14) : token("sidebar"));
+  const pane = () => (inverse() ? withAlpha(token("background"), 0.08) : token("card"));
+  const edge = () => (inverse() ? withAlpha(token("background"), 0.2) : token("border"));
+  const bar = () => token("primary");
+  const sub = () => withAlpha(inverse() ? token("background") : token("foreground"), 0.24);
+  return (
+    <View
+      style={{
+        width: 50,
+        height: 40,
+        borderRadius: 6,
+        overflow: "hidden",
+        flexDirection: "row",
+        backgroundColor: bg(),
+        borderWidth: 1,
+        borderColor: edge(),
+      }}
+    >
+      <View style={{ width: 17, padding: 3, gap: 2.5, backgroundColor: chrome(), borderRightWidth: 1, borderColor: edge() }}>
+        <TrafficDots />
+        <View style={{ height: 2.5, width: "100%", borderRadius: 1, backgroundColor: bar() }} />
+        <View style={{ height: 2.5, width: "70%", borderRadius: 1, backgroundColor: sub() }} />
+      </View>
+      <View style={{ flex: 1, padding: 4, gap: 3 }}>
+        <View style={{ height: 3, width: "68%", borderRadius: 1.5, backgroundColor: bar() }} />
+        <View style={{ height: 2.5, width: "44%", borderRadius: 1.5, backgroundColor: sub() }} />
+        <View style={{ flex: 1, borderRadius: 3, borderWidth: 1, borderColor: edge(), backgroundColor: pane() }} />
+      </View>
+    </View>
+  );
 }
 
 export function SchemeArt(props: ArtProps & { scheme: Scheme }): JSX.Element {
-  if (props.scheme === "auto") {
-    return (
-      <View testID={props.testID} style={frame()}>
-        <MiniScheme dark={false} />
-        <MiniScheme dark={true} />
-      </View>
-    );
-  }
   return (
-    <View testID={props.testID} style={frame()}>
-      <MiniScheme dark={props.scheme === "dark"} />
+    <View testID={props.testID} class="w-full items-center justify-center" style={[wallpaper(), { flex: 1 }]}>
+      <If
+        when={props.scheme === "auto"}
+        else={<MiniWindow dark={props.scheme === "dark"} />}
+      >
+        {() => (
+          <View style={{ width: 50, height: 40 }}>
+            <MiniWindow dark />
+            <View class="absolute left-0 top-0 bottom-0 overflow-hidden" style={{ width: 25 }}>
+              <MiniWindow dark={false} />
+            </View>
+          </View>
+        )}
+      </If>
     </View>
   );
 }
 
-export function StyleArt(props: ArtProps & { style: InterfaceStyle }): JSX.Element {
-  if (props.style === "classic") {
-    return (
-      <View testID={props.testID} style={{ ...frame(), backgroundColor: token("muted") }}>
-        <View style={{ flex: 1, margin: 6, borderRadius: 6, borderWidth: 1, borderColor: token("border"), backgroundColor: token("card"), alignItems: "center", justifyContent: "center" }}>
-          <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: token("border"), backgroundColor: token("muted") }} />
-        </View>
-      </View>
-    );
+function orb(style: Material): ViewStyle {
+  const rim = withAlpha(token("icon-glyph"), 0.32);
+  switch (style) {
+    case "glass":
+      return { ...glassSurface(true, "regular", null), borderColor: glassHighlight() };
+    case "classic":
+      return { backgroundColor: withAlpha(artWallpaper(), 0.62), backdropFilter: "blur(6px) saturate(1.4)", borderColor: rim };
+    case "transparent":
+      return { backgroundColor: withAlpha(artWallpaper(), 0.36), borderColor: rim };
+    case "solid":
+      return { backgroundColor: artWallpaper(), borderColor: rim };
   }
+}
+
+export function StyleArt(props: ArtProps & { style: Material }): JSX.Element {
   return (
-    <View testID={props.testID} style={{ ...frame(), backgroundColor: token("primary") }}>
-      <View style={{ flex: 1, margin: 6, borderRadius: 6, borderWidth: 1, borderColor: token("glass-selected-edge"), backgroundColor: withAlpha(token("card"), 0.5), alignItems: "center", justifyContent: "center" }}>
-        <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: token("glass-selected-edge"), backgroundColor: withAlpha(token("card"), 0.65) }} />
+    <View testID={props.testID} class="w-full items-center justify-center" style={[wallpaper(), { flex: 1 }]}>
+      <View style={[{ borderWidth: 1 }, orb(props.style), { width: 38, height: 38, borderRadius: 19 }]}>
+        <If when={props.style === "glass"}>
+          <LiquidGlass inPage always radius={19} />
+        </If>
       </View>
     </View>
   );
 }
 
 export function PaneArt(props: ArtProps & { pane: PaneLayout }): JSX.Element {
-  if (props.pane === "comfortable") {
-    return (
-      <View testID={props.testID} style={{ ...frame(), backgroundColor: token("background") }}>
-        <View style={{ flex: 1, margin: 6, borderRadius: 6, borderWidth: 1, borderColor: token("border"), backgroundColor: token("card") }} />
-      </View>
-    );
-  }
+  const compact = () => props.pane === "compact";
   return (
-    <View testID={props.testID} style={{ ...frame(), backgroundColor: token("card") }}>
-      <View style={{ width: 20, backgroundColor: token("muted") }} />
-      <View style={{ width: 1, backgroundColor: token("pane-edge") }} />
+    <View testID={props.testID} class="w-full" style={{ flex: 1, backgroundColor: token("muted"), padding: 6 }}>
+      <View
+        class="flex-1 overflow-hidden flex-row"
+        style={{
+          borderRadius: 5,
+          backgroundColor: token("sidebar"),
+          borderWidth: 1,
+          borderColor: token("border"),
+        }}
+      >
+        <View style={{ width: 20, padding: 4, gap: 2.5 }}>
+          <TrafficDots />
+          <View style={{ height: 2.5, width: "90%", borderRadius: 1, backgroundColor: token("primary") }} />
+          <View style={{ height: 2.5, width: "65%", borderRadius: 1, backgroundColor: withAlpha(token("foreground"), 0.22) }} />
+        </View>
+        <View
+          class="flex-1"
+          style={
+            compact()
+              ? { backgroundColor: token("background"), borderLeftWidth: 1, borderColor: token("border") }
+              : {
+                  margin: 4,
+                  borderRadius: 4,
+                  borderWidth: 1,
+                  borderColor: token("border"),
+                  backgroundColor: token("background"),
+                }
+          }
+        />
+      </View>
     </View>
   );
 }

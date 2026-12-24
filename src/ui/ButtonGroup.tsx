@@ -1,13 +1,14 @@
 import { platform, split, Text, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import type { JSX, ViewProps, ViewStyle } from "nsh";
-import { useLook } from "./Glass";
-import type { Look } from "./Glass";
-import { focusRing, glassSurface, SOLID_RADIUS } from "./GlassButton";
+import { useMaterial } from "./Glass";
+import type { Material } from "./Glass";
+import { controlFrost, focusRing, glassSurface, selectedPill } from "./GlassButton";
 import { classes } from "./Style";
+import { raisedPill } from "./Tabs";
 import { withAlpha } from "./Tokens";
-
-const INSET = 3;
+import * as design from "./Design";
+import { LiquidGlass } from "./LiquidGlass";
 
 export interface ButtonGroupItem {
   label: string;
@@ -23,29 +24,43 @@ export interface ButtonGroupProps extends ViewProps {
 const GROUP_OWN = ["items", "vertical", "children"] as const;
 
 function segmentHeight(): number {
-  return platform.desktop ? 26 : 38;
+  return design.sized(design.height.groupSegment);
 }
 
-function segmentRadius(look: Look): number {
-  return look === "glass" ? segmentHeight() / 2 : SOLID_RADIUS - INSET;
+function frameRadius(): number {
+  return segmentHeight() / 2 + design.space.group.inset + design.border.hairline;
 }
 
-function frame(look: Look): ViewStyle {
-  if (look === "glass") return { ...glassSurface(true, "regular", null), borderRadius: segmentRadius(look) + INSET };
-  return { backgroundColor: token("background"), borderWidth: 1, borderColor: token("border"), borderRadius: SOLID_RADIUS };
+function frame(material: Material): ViewStyle {
+  const radius = frameRadius();
+  if (material === "glass") return { ...glassSurface(true, "regular", null), borderRadius: radius };
+  return { ...controlFrost(token("muted"), material), borderWidth: design.border.hairline, borderColor: token("border"), borderRadius: radius };
+}
+
+function segmentShape(vertical: boolean, first: boolean, last: boolean): ViewStyle {
+  const round = segmentHeight() / 2;
+  const start = first ? round : 0;
+  const end = last ? round : 0;
+  return {
+    borderTopLeftRadius: start,
+    borderTopRightRadius: vertical ? start : end,
+    borderBottomRightRadius: end,
+    borderBottomLeftRadius: vertical ? end : start,
+  };
 }
 
 function divider(vertical: boolean): ViewStyle {
-  const line = { backgroundColor: withAlpha(token("foreground"), 0.12) };
-  return vertical ? { ...line, height: 1, marginHorizontal: 8 } : { ...line, width: 1, marginVertical: 6 };
+  const line = { backgroundColor: withAlpha(token("foreground"), design.alpha.groupRule) };
+  return vertical ? { ...line, height: design.border.hairline, marginHorizontal: design.space.group.ruleInsetAcross } : { ...line, width: design.border.hairline, marginVertical: design.space.group.ruleInsetAlong };
 }
 
 export function ButtonGroup(props: ButtonGroupProps): JSX.Element {
   const [own, rest] = split(props, GROUP_OWN);
-  const look = useLook();
+  const material = useMaterial();
   const vertical = () => own.vertical ?? false;
   return (
-    <View {...rest} class={classes("self-start", vertical() ? "flex-col" : "flex-row", rest.class)} style={[{ padding: INSET, gap: 2 }, frame(look()), rest.style]}>
+    <View {...rest} class={classes("self-start", vertical() ? "flex-col" : "flex-row", rest.class)} style={[{ padding: design.space.group.inset, gap: design.space.group.gap }, frame(material()), rest.style]}>
+      <LiquidGlass inPage radius={frameRadius()} />
       <Each of={own.items as ButtonGroupItem[]} key="index">
         {(item, at) => (
           <>
@@ -56,14 +71,15 @@ export function ButtonGroup(props: ButtonGroupProps): JSX.Element {
               accessibilityLabel={item().label}
               selected={item().selected ?? false}
               onPress={() => item().onPress()}
-              class="flex-row items-center justify-center"
-              style={{ height: segmentHeight(), paddingHorizontal: platform.desktop ? 12 : 16, borderRadius: segmentRadius(look()) }}
-              hoverStyle={{ backgroundColor: withAlpha(token("foreground"), 0.06) }}
-              activeStyle={{ backgroundColor: withAlpha(token("foreground"), 0.12) }}
-              selectedStyle={{ backgroundColor: withAlpha(token("primary"), look() === "glass" ? 0.32 : 0.18) }}
-              focusVisibleStyle={{ ...focusRing(), outlineOffset: 0 }}
+              class="flex-row items-center justify-center transition-colors"
+              hitSlop={platform.desktop ? 0 : { top: design.space.hitSlop.groupSegment, bottom: design.space.hitSlop.groupSegment }}
+              style={[{ height: segmentHeight(), paddingHorizontal: design.sized(design.space.group.side) }, segmentShape(vertical(), at() === 0, at() === own.items.length - 1)]}
+              hoverStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.groupHover) }}
+              activeStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.groupPress) }}
+              selectedStyle={material() === "glass" ? { backgroundColor: selectedPill() } : raisedPill()}
+              focusVisibleStyle={{ ...focusRing(), outlineOffset: design.focus.flush }}
             >
-              <Text style={{ fontSize: platform.desktop ? 13 : 15, fontWeight: 500, numberOfLines: 1, color: token("foreground") }}>{item().label}</Text>
+              <Text style={{ fontSize: design.sized(design.font.groupSegment), fontWeight: design.weight.medium, numberOfLines: 1, color: token("foreground") }}>{item().label}</Text>
             </BaseButton>
           </>
         )}
