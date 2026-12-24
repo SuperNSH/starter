@@ -137,35 +137,33 @@ export function Sidebar(): JSX.Element {
       }}
     >
       <View class="flex-1">
-        <View class="flex-1" style={{ marginBottom: design.sidebar.footer }}>
-          <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("top", TITLE_BAR, away(), edgeFull(), edgeDepth()) : undefined }}>
-            <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("bottom", design.sidebar.end, 1, 0, 1) : undefined }}>
-              <Scroll testID="sidebar-scroll" onScroll={(e) => away.set(Math.min(1, Math.max(0, e.offset.y / design.sidebar.easeIn)))} class="flex-1">
-                <View class="px-2" style={{ gap: rowGap(), paddingTop: TITLE_BAR, paddingBottom: design.sidebar.end }}>
-                  {sidebarSections().map((section) => (
-                    <View style={{ gap: rowGap(), paddingTop: section.titleKey === null ? design.sidebar.section.first : design.sidebar.section.top }}>
-                      <If when={section.titleKey !== null && !sidebarRail()}>
-                        {() => (
-                          <Text
-                            testID={`sidebar-section-${section.titleKey === null ? "" : section.titleKey.slice(section.titleKey.lastIndexOf(".") + 1)}`}
-                            class="px-2 pb-1 font-medium"
-                            style={{ fontSize: design.sidebar.font.section, color: token("muted-foreground") }}
-                          >
-                            {section.titleKey === null ? "" : t(section.titleKey)}
-                          </Text>
-                        )}
-                      </If>
-                      {section.routes.map((route) => (
-                        <SidebarRow route={route} glass={glass} />
-                      ))}
-                    </View>
-                  ))}
-                </View>
-              </Scroll>
-            </View>
+        <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("top", TITLE_BAR, away(), edgeFull(), edgeDepth()) : undefined }}>
+          <View class="flex-1" style={{ maskImage: onMaterial() ? edgeMask("bottom", design.sidebar.footer, 1, edgeFull(), edgeDepth()) : undefined }}>
+            <Scroll testID="sidebar-scroll" onScroll={(e) => away.set(Math.min(1, Math.max(0, e.offset.y / design.sidebar.easeIn)))} class="flex-1">
+              <View class="px-2" style={{ gap: rowGap(), paddingTop: TITLE_BAR, paddingBottom: design.sidebar.footer }}>
+                {sidebarSections().map((section) => (
+                  <View style={{ gap: rowGap(), paddingTop: section.titleKey === null ? design.sidebar.section.first : design.sidebar.section.top }}>
+                    <If when={section.titleKey !== null && !sidebarRail()}>
+                      {() => (
+                        <Text
+                          testID={`sidebar-section-${section.titleKey === null ? "" : section.titleKey.slice(section.titleKey.lastIndexOf(".") + 1)}`}
+                          class="px-2 pb-1 font-medium"
+                          style={{ fontSize: design.sidebar.font.section, color: token("muted-foreground") }}
+                        >
+                          {section.titleKey === null ? "" : t(section.titleKey)}
+                        </Text>
+                      )}
+                    </If>
+                    {section.routes.map((route) => (
+                      <SidebarRow route={route} glass={glass} />
+                    ))}
+                  </View>
+                ))}
+              </View>
+            </Scroll>
           </View>
-          <ScrollEdge side="bottom" height={design.sidebar.end} full={0} shade={1} surface={onMaterial() ? null : token("sidebar")} testID="sidebar-edge-bottom" />
         </View>
+        <ScrollEdge side="bottom" height={design.sidebar.footer} full={edgeFull()} surface={onMaterial() ? null : token("sidebar")} testID="sidebar-edge-bottom" />
         <ScrollEdge side="top" height={TITLE_BAR} full={edgeFull()} surface={onMaterial() ? null : token("sidebar")} shown={away() > 0} testID="sidebar-edge-top" />
         <View
           class="flex-row items-center"

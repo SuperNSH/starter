@@ -11,9 +11,10 @@ import * as design from "../ui/Design";
 import { paneEdge } from "../ui/Tokens";
 import { MobileTabBar, ThemedTabBar, systemTabIcon, tabItem } from "../ui/TabBar";
 import { ToastHost } from "../ui/Toast";
+import { WindowButtons } from "../ui/WindowButtons";
 import { CommandBarBridge } from "./CommandBar";
 import { installChrome } from "./Chrome";
-import { desktop } from "./host";
+import { TITLE_BAR, desktop } from "./host";
 import { ErrorBanner } from "./ErrorBanner";
 import { ExitPrompt } from "./ExitPrompt";
 import { PaletteDialog, dispatch } from "./Palette";
@@ -21,7 +22,7 @@ import { PageScreen } from "./PageScreen";
 import { SettingsHost } from "./SettingsWindow";
 import { Sidebar, sidebarResizeEnd, sidebarResizeMove } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
-import { comfortable, motion, paneInset, paneRadius, sidebarOnLeft } from "./Pane";
+import { comfortable, headerInset, motion, paneInset, paneRadius, sidebarOnLeft } from "./Pane";
 
 function PageStack(): JSX.Element {
   return (
@@ -116,6 +117,7 @@ export function Shell(): JSX.Element {
       <If when={desktop()} else={<PhoneShell />}>
         {() => <DesktopShell />}
       </If>
+      <WindowButtons bar={TITLE_BAR} inset={headerInset()} />
       <PaletteDialog />
       <SettingsHost />
       <CommandBarBridge onRun={dispatch} />

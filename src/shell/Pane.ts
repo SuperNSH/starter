@@ -1,6 +1,7 @@
 import { LayoutAnimation } from "nsh";
 import * as appearance from "../store/appearance";
 import { toggleSidebar } from "../store/shell";
+import { border } from "../ui/Design";
 import { PANE_INSET, PANE_RADIUS } from "../ui/Glass";
 
 export function comfortable(): boolean {
@@ -9,6 +10,10 @@ export function comfortable(): boolean {
 
 export function paneInset(): number {
   return comfortable() ? PANE_INSET : 0;
+}
+
+export function headerInset(): number {
+  return comfortable() ? PANE_INSET + border.hairline : 0;
 }
 
 export function paneRadius(): number {

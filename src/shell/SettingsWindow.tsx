@@ -1,6 +1,6 @@
 import { Keyboard, View, cleanup, effect, platform, untracked, type JSX } from "nsh";
 import { Dialog } from "nsh/base";
-import { Window } from "nsh/desktop";
+import { Window, type WindowOptions } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { page as pageOf } from "../app/pages";
 import * as nav from "../store/nav";
@@ -24,6 +24,7 @@ import { backdrop } from "../ui/Tokens";
 import * as design from "../ui/Design";
 import { desktop } from "./host";
 import { GlassPanel } from "../ui/LiquidGlass";
+import { WindowButtons, windowTitleBar } from "../ui/WindowButtons";
 
 export const SETTINGS_KEY = "mod+,";
 
@@ -112,6 +113,20 @@ export function SettingsHost(): JSX.Element {
   );
 }
 
+function placement(): Pick<WindowOptions, "parent" | "defaultPosition"> {
+  // why: Windows and Linux always keep a window that has a parent in front of that parent.
+  if (platform.os === "macos") return { parent: "main", defaultPosition: "parentCenter" };
+  const main = untracked(() => Window.get("main")?.state()?.contentBounds);
+  if (!main) return { defaultPosition: "center" };
+  const { width, height } = design.settings.window;
+  return {
+    defaultPosition: {
+      x: main.origin.x + (main.size.width - width) / 2,
+      y: main.origin.y + (main.size.height - height) / 2,
+    },
+  };
+}
+
 function SettingsWindow(): JSX.Element {
   return (
     <Window
@@ -121,9 +136,9 @@ function SettingsWindow(): JSX.Element {
         if (!event.open) closeSettingsWindow();
       }}
       title={t("settings.title")}
-      titleBar={{ style: "hidden", height: design.settings.titleBar }}
-      parent="main"
-      defaultPosition="parentCenter"
+      titleBar={windowTitleBar(design.settings.titleBar, 0)}
+      parent={placement().parent}
+      defaultPosition={placement().defaultPosition}
       defaultSize={{ width: design.settings.window.width, height: design.settings.window.height }}
       minSize={{ width: design.settings.window.minWidth, height: design.settings.window.minHeight }}
       transparent={platform.os === "macos" || windowAttributes(appearance.material(), platform.os).transparent}
@@ -137,6 +152,7 @@ function SettingsWindow(): JSX.Element {
         class="flex-1 flex-col text-foreground"
       >
         <SettingsContent />
+        <WindowButtons bar={design.settings.titleBar} inset={0} />
       </ShellRoot>
     </Window>
   );
