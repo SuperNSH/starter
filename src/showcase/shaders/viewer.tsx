@@ -9,6 +9,7 @@ import { PITCH_LIMIT, project } from "./render";
 import type { Face } from "./render";
 import { Action, Readout, ShaderSection, SliderRow, Switch } from "./widgets";
 import type { Vec } from "../../store/viewport";
+import * as design from "../../ui/Design";
 
 export type Source = { kind: "builtin"; at: number } | { kind: "file"; name: string; text: string | null; error: string | null };
 
@@ -147,7 +148,7 @@ export function ModelViewer(): JSX.Element {
           testID="shaders-model-view"
           accessibilityLabel="3D model"
           class="rounded-lg border border-border bg-muted"
-          style={{ height: platform.desktop ? 340 : 280 }}
+          style={{ height: design.sized(design.demo.stage.viewer) }}
           draw={(cx, s) => {
             painted += 1;
             drawFaces(cx, s.width, s.height, faces(), wireframe());

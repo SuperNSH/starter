@@ -8,6 +8,7 @@ import { withAlpha } from "../../../ui/Tokens";
 import { Section } from "../../../ui/Layout";
 import { Body, Label, Muted } from "../../../ui/Text";
 import { Button } from "../../../ui/Button";
+import * as design from "../../../ui/Design";
 
 const HEART = "<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>";
 
@@ -90,11 +91,11 @@ export function IconsLabelsSection(): JSX.Element {
     <Section title={t("gallery.icons_labels.title")}>
       <View class="flex-col gap-4">
         <Label>{t("gallery.icons_labels.icons")}</Label>
-        <View class="flex-row flex-wrap gap-3">
+        <View class="flex-row flex-wrap gap-2">
           {CATALOG.map(([name, body]) => (
-            <View class="w-[72px] items-center gap-1">
-              <Icon body={body} size={20} color={token("foreground")} />
-              <Muted>{name}</Muted>
+            <View class="w-[84px] items-center gap-2 rounded-(--radius-control) border border-border bg-card py-3 px-1">
+              <Icon body={body} size={design.showcase.icon.large} color={token("foreground")} />
+              <Muted class="text-xs" numberOfLines={1}>{name}</Muted>
             </View>
           ))}
         </View>
@@ -109,7 +110,7 @@ export function IconsLabelsSection(): JSX.Element {
         <View class="flex-row flex-wrap gap-3">
           {colors.map((entry) => (
             <View class="flex-row items-center gap-1">
-              <Icon body={CATALOG[4][1]} size={16} color={entry.color()} />
+              <Icon body={CATALOG[4][1]} size={design.showcase.icon.regular} color={entry.color()} />
               <Muted>{t(entry.key)}</Muted>
             </View>
           ))}
@@ -123,13 +124,15 @@ export function IconsLabelsSection(): JSX.Element {
           />
           <Muted>{t(liked() ? "gallery.icons_labels.liked" : "gallery.icons_labels.not_liked")}</Muted>
         </View>
-        <Label>{t("gallery.icons_labels.highlighting")}</Label>
-        <TextField
-          value={query()}
-          onChange={(next: string) => query.set(next)}
-          placeholder={t("gallery.icons_labels.search")}
-          testID="label-search"
-        />
+        <View class="flex-col gap-2">
+          <Label>{t("gallery.icons_labels.highlighting")}</Label>
+          <TextField
+            value={query()}
+            onChange={(next: string) => query.set(next)}
+            placeholder={t("gallery.icons_labels.search")}
+            testID="label-search"
+          />
+        </View>
         <Highlighted label="Design system documentation" query={() => query()} />
         <Highlighted label="Document history · Shared docs" query={() => query()} />
         <Highlighted label="AAA中文BB" query={() => query()} />

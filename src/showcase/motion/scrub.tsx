@@ -3,6 +3,7 @@ import type { GestureResponderEvent } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
+import * as design from "../../ui/Design";
 
 const HEIGHT = 150;
 
@@ -60,14 +61,14 @@ export function Scrubber() {
                 style={{
                   width: held() ? 18 : 12,
                   height: held() ? 18 : 12,
-                  borderWidth: 2,
+                  borderWidth: design.border.strong,
                   borderColor: token("background"),
                 }}
               />
             </View>
           </If>
           <If when={at() === null}>
-            <Text class="text-muted-foreground" style={{ fontSize: 14 }}>
+            <Text class="text-muted-foreground" style={{ fontSize: design.demo.text.body }}>
               {t("motion.scrub.hint")}
             </Text>
           </If>

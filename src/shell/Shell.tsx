@@ -5,10 +5,11 @@ import { parent as routeParent } from "../app/routes";
 import * as appearance from "../store/appearance";
 import * as nav from "../store/nav";
 import { sidebarOpen } from "../store/shell";
-import { ShellRoot, hasWindowMaterial, nativeGlass, useGlass } from "../ui/Glass";
+import { ShellRoot, hasWindowMaterial, nativeGlass, useGlass, useMaterial } from "../ui/Glass";
 import { lucide } from "../ui/Icons";
+import * as design from "../ui/Design";
 import { paneEdge } from "../ui/Tokens";
-import { MobileTabBar, ThemedTabBar, tabItem } from "../ui/TabBar";
+import { MobileTabBar, ThemedTabBar, systemTabIcon, tabItem } from "../ui/TabBar";
 import { ToastHost } from "../ui/Toast";
 import { CommandBarBridge } from "./CommandBar";
 import { installChrome } from "./Chrome";
@@ -17,7 +18,7 @@ import { ErrorBanner } from "./ErrorBanner";
 import { ExitPrompt } from "./ExitPrompt";
 import { PaletteDialog, dispatch } from "./Palette";
 import { PageScreen } from "./PageScreen";
-import { SettingsWindow, settingsInWindow } from "./SettingsWindow";
+import { SettingsHost } from "./SettingsWindow";
 import { Sidebar, sidebarResizeEnd, sidebarResizeMove } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { comfortable, motion, paneInset, paneRadius, sidebarOnLeft } from "./Pane";
@@ -32,12 +33,12 @@ function PageStack(): JSX.Element {
 
 function DesktopShell(): JSX.Element {
   installChrome();
-  const glass = useGlass();
-  const edge = () => (hasWindowMaterial(glass()) ? paneEdge() : token("border"));
+  const material = useMaterial();
+  const edge = () => (hasWindowMaterial(material()) ? paneEdge() : token("border"));
   return (
     <View
       class="flex-1 flex-row"
-      style={{ backgroundColor: hasWindowMaterial(glass()) ? "transparent" : token("sidebar") }}
+      style={{ backgroundColor: hasWindowMaterial(material()) ? "transparent" : token("sidebar") }}
       onMouseMove={(e) => sidebarResizeMove(e.pagePosition.x)}
       onMouseUp={sidebarResizeEnd}
     >
@@ -48,7 +49,7 @@ function DesktopShell(): JSX.Element {
         style={{
           margin: paneInset(),
           borderRadius: paneRadius(),
-          borderWidth: comfortable() ? 1 : 0,
+          borderWidth: comfortable() ? design.border.hairline : 0,
           borderColor: comfortable() ? edge() : "transparent",
           backgroundColor: comfortable() ? token("background") : "transparent",
         }}
@@ -77,7 +78,7 @@ function PhoneShell(): JSX.Element {
   const glass = useGlass();
   const systemBar = () => platform.os === "ios" && glass() && nativeGlass();
   const labels = routes.map((route) => ({ page: pageOf(route), title: pageTitle(pageOf(route)) }));
-  const pushed = () => routeParent(nav.current()) !== null;
+  const pushed = () => routeParent(nav.current()) !== null || nav.current() === "settings";
   return (
     <View class="flex-1 flex-col">
       <PageStack />
@@ -93,7 +94,7 @@ function PhoneShell(): JSX.Element {
       >
         <If
           when={!systemBar()}
-          else={<MobileTabBar items={labels.map(({ page, title }) => tabItem(title, page.symbol))} selected={selected} onChange={openTab} />}
+          else={<MobileTabBar items={labels.map(({ page, title }) => tabItem(title, systemTabIcon(page.icon)))} selected={selected} onChange={openTab} />}
         >
           {() => (
             <ThemedTabBar
@@ -109,15 +110,14 @@ function PhoneShell(): JSX.Element {
   );
 }
 
-// store's glassOn() reads untracked, so the shell follows the style through this tracked accessor.
 export function Shell(): JSX.Element {
   return (
-    <ShellRoot glass={() => appearance.interfaceStyle() === appearance.GLASS && appearance.offersGlass()} tint={() => appearance.tintWithTheme()} testID="shell-root" class="flex-1 text-foreground">
+    <ShellRoot material={appearance.material} tint={() => appearance.tintWithTheme()} testID="shell-root" class="flex-1 text-foreground">
       <If when={desktop()} else={<PhoneShell />}>
         {() => <DesktopShell />}
       </If>
       <PaletteDialog />
-      <If when={settingsInWindow()}>{() => <SettingsWindow />}</If>
+      <SettingsHost />
       <CommandBarBridge onRun={dispatch} />
       <ExitPrompt />
       <ToastHost />

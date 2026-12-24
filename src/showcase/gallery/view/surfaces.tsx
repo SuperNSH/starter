@@ -17,6 +17,7 @@ import { TreeOf, treeRow } from "../../../ui/Tree";
 import { Card, Section } from "../../../ui/Layout";
 import { Body, Muted } from "../../../ui/Text";
 import { sectionTitle } from "./navigator";
+import * as design from "../../../ui/Design";
 
 const RICH_DOC = {
   type: "doc",
@@ -63,15 +64,15 @@ export function DataSection(): JSX.Element {
         />
         <DataTableOf
           columns={[
-            { ...column("symbol", t("gallery.surfaces.symbol"), 120), grow: 1 },
-            { ...column("last", t("gallery.surfaces.last"), 90), grow: 1 },
-            { ...column("change", t("gallery.surfaces.change"), 90), grow: 1 },
+            { ...column("symbol", t("gallery.surfaces.symbol"), 100), grow: 1 },
+            { ...column("last", t("gallery.surfaces.last"), 100), grow: 1 },
+            { ...column("change", t("gallery.surfaces.change"), 100), grow: 1 },
           ]}
           data={[
             { symbol: "AAPL", last: 231.5, change: 1.2 },
             { symbol: "MSFT", last: 412, change: -0.4 },
           ]}
-          style={{ height: 160 }}
+          style={{ height: 110 }}
         />
         <TreeOf
           items={[treeRow("src", "src", [treeRow("src/ui", "ui"), treeRow("src/shell.rs", "shell.rs")])]}
@@ -92,9 +93,9 @@ export function LinkSection(): JSX.Element {
     <Section title={sectionTitle("Link and scroll bar")}>
       <View class="flex-col gap-4">
         <LinkOut href="https://nsh.dev">{t("gallery.surfaces.docs_link")}</LinkOut>
-        <View class="relative overflow-hidden rounded-lg border border-border" style={{ height: 120 }}>
+        <View class="relative overflow-hidden rounded-(--radius-card) border border-border bg-card" style={{ height: design.showcase.frameHeight }}>
           <Scroll class="flex-1" ref={(node: ViewRef) => rail.set(node)}>
-            <View class="flex-col gap-1 p-3">
+            <View class="flex-col gap-1 p-4">
               {lines.map((n) => (
                 <Body>{t("gallery.surfaces.line", { n })}</Body>
               ))}
@@ -136,7 +137,7 @@ export function SurfacesSection(): JSX.Element {
           ]}
           value={accordion}
         />
-        <View style={{ height: 120 }}>
+        <View style={{ height: design.showcase.frameHeight }}>
           <CarouselOf
             name="Gallery"
             pages={SLIDES.map((key) => <Body>{t(key)}</Body>)}
@@ -144,27 +145,27 @@ export function SurfacesSection(): JSX.Element {
             class="size-full"
           />
         </View>
-        <View style={{ height: 140 }} class="overflow-hidden rounded-lg border border-border">
+        <View style={{ height: 140 }} class="overflow-hidden rounded-(--radius-card) border border-border bg-card">
           <ResizablePanels axis="vertical" sizes={sizes}>
             <ResizablePanelOf>
-              <View class="p-3"><Body>{t("gallery.surfaces.top_pane")}</Body></View>
+              <View class="p-4"><Body>{t("gallery.surfaces.top_pane")}</Body></View>
             </ResizablePanelOf>
             <ResizablePanelOf>
-              <View class="p-3"><Muted>{t("gallery.surfaces.drag")}</Muted></View>
+              <View class="p-4"><Muted>{t("gallery.surfaces.drag")}</Muted></View>
             </ResizablePanelOf>
           </ResizablePanels>
         </View>
-        <View style={{ height: 120 }} class="overflow-hidden rounded-lg border border-border">
+        <View style={{ height: design.showcase.frameHeight }} class="overflow-hidden rounded-(--radius-card) border border-border bg-card">
           <ResizablePanels axis="horizontal" sizes={rowSizes}>
             <ResizablePanelOf>
-              <View class="p-3"><Body>{t("gallery.surfaces.leading_pane")}</Body></View>
+              <View class="p-4"><Body>{t("gallery.surfaces.leading_pane")}</Body></View>
             </ResizablePanelOf>
             <ResizablePanelOf>
-              <View class="p-3"><Muted>{t("gallery.surfaces.drag")}</Muted></View>
+              <View class="p-4"><Muted>{t("gallery.surfaces.drag")}</Muted></View>
             </ResizablePanelOf>
           </ResizablePanels>
         </View>
-        <View style={{ height: 220 }} class="overflow-hidden rounded-lg border border-border">
+        <View style={{ height: 220 }} class="overflow-hidden rounded-(--radius-card) border border-border bg-card">
           <DockWorkspace
             panels={[
               { key: "files", title: t("gallery.surfaces.files"), content: "main.rs" },
@@ -174,7 +175,9 @@ export function SurfacesSection(): JSX.Element {
           />
         </View>
         <Field label={t("gallery.surfaces.notes")}>
-          <EditorOf name="Notes" value={notes} language="rust" onChange={(next: string) => notes.set(next)} />
+          <View style={{ height: design.showcase.frameHeight }}>
+            <EditorOf name="Notes" value={notes} language="rust" onChange={(next: string) => notes.set(next)} />
+          </View>
         </Field>
         <RichEditorOf content={RICH_DOC} placeholder={t("gallery.surfaces.placeholder")} />
         <DiffViewOf oldValue={"fn main() {}\n"} newValue={"fn main() {\n    println!(\"hi\");\n}\n"} />

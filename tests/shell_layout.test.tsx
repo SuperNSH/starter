@@ -134,12 +134,13 @@ test("the_motion_off_hides_and_shows_the_sidebar_without_an_animation", async ()
 test("the_tint_switch_reaches_the_shell_root", async () => {
   const app = await start("26.0");
   await openSettings(app);
+  await app.press("id:settings-scheme-dark");
   await app.press("id:settings-style-glass");
-  await app.waitUntil(() => app.layout(TINT) !== null, { timeout: WAIT });
+  await app.waitUntil(() => app.count(TINT) === 2, { timeout: WAIT });
   await app.press("id:settings-tint");
-  await app.waitUntil(() => app.layout(TINT) === null, { timeout: WAIT });
+  await app.waitUntil(() => app.count(TINT) === 0, { timeout: WAIT });
   await app.press("id:settings-tint");
-  await app.waitUntil(() => app.layout(TINT) !== null, { timeout: WAIT });
+  await app.waitUntil(() => app.count(TINT) === 2, { timeout: WAIT });
 });
 
 test("the_sidebar_lists_the_pages_under_their_sections", async () => {

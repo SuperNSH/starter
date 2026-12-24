@@ -8,16 +8,17 @@ import { Section } from "../../../ui/Layout";
 import { STAR, STAR_FILLED, svgUri } from "../../../ui/Icons";
 import { Label, Muted } from "../../../ui/Text";
 import { withAlpha } from "../../../ui/Tokens";
+import * as design from "../../../ui/Design";
 
 function look(vertical: boolean) {
   const thick = platform.desktop ? 4 : 6;
   const grip = platform.desktop ? 28 : 36;
-  const rail = { borderRadius: 3, backgroundColor: withAlpha(token("muted-foreground"), 0.25) };
+  const rail = { borderRadius: design.radius.sliderRail, backgroundColor: withAlpha(token("muted-foreground"), design.alpha.sliderRail) };
   return {
     trackClass: vertical ? "items-center" : "justify-center",
-    trackStyle: vertical ? { width: grip, height: 160 } : { height: grip },
-    indicatorStyle: vertical ? { ...rail, width: thick, height: 160 } : { ...rail, height: thick },
-    rangeStyle: { borderRadius: 3, backgroundColor: token("primary") },
+    trackStyle: vertical ? { width: grip, height: design.showcase.tallSlider } : { height: grip },
+    indicatorStyle: vertical ? { ...rail, width: thick, height: design.showcase.tallSlider } : { ...rail, height: thick },
+    rangeStyle: { borderRadius: design.radius.sliderRail, backgroundColor: token("primary") },
     thumbStyle: sliderThumb(),
     thumbClass: "shadow-md",
   };
@@ -56,9 +57,6 @@ export function RatingsSection(): JSX.Element {
           ))}
         </View>
         <View class="flex-row gap-2">
-          <Button variant="ghost" size="small" name="Clear rating" onPress={() => stars.set(0)}>
-            {t("gallery.ratings.clear")}
-          </Button>
           <Button
             variant="outline"
             size="small"
@@ -67,17 +65,20 @@ export function RatingsSection(): JSX.Element {
           >
             {t(locked() ? "gallery.ratings.unlock" : "gallery.ratings.lock")}
           </Button>
+          <Button variant="ghost" size="small" name="Clear rating" onPress={() => stars.set(0)}>
+            {t("gallery.ratings.clear")}
+          </Button>
         </View>
         <Muted>{ratingsStatus(stars(), locked())}</Muted>
-        <View class="gap-1.5">
+        <View class="gap-2">
           <Label>{t("gallery.ratings.range")}</Label>
           <SliderControl name="Price low" value={low} min={0} max={100} />
           <SliderControl name="Price high" value={high} min={0} max={100} />
           <Muted>{t("gallery.ratings.price", { low: low(), high: high() })}</Muted>
         </View>
-        <View class="gap-1.5">
+        <View class="gap-2">
           <Label>{t("gallery.ratings.level", { n: level() })}</Label>
-          <View style={{ height: 160 }} class="items-start" testID="rating-level">
+          <View style={{ height: design.showcase.tallSlider }} class="items-start" testID="rating-level">
             <Slider
               {...look(true)}
               axis="vertical"
@@ -89,7 +90,7 @@ export function RatingsSection(): JSX.Element {
             />
           </View>
         </View>
-        <View class="gap-1.5">
+        <View class="gap-2">
           <Label>{t("gallery.ratings.speed", { n: speed() })}</Label>
           <Slider
             {...look(false)}

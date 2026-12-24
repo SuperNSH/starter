@@ -3,6 +3,7 @@ import { t } from "nsh/i18n";
 import * as session from "../../store/session";
 import { PageBody, PageScroll } from "../../ui/Layout";
 import { PageIntro } from "../../ui/Text";
+import * as design from "../../ui/Design";
 import { AccountCard, signedInAccount } from "./account";
 import { clearEmailForm, createEmailForm, EmailFormCard } from "./form";
 import { ProviderChooser } from "./chooser";
@@ -11,7 +12,7 @@ export function SignInPage() {
   const state = createEmailForm();
   return (
     <PageScroll top={0} testID="sign_in-scroll">
-      <PageBody class="self-center max-w-[480px]">
+      <PageBody class="self-center" style={{ maxWidth: design.pages.signInWidth }}>
         <PageIntro summary={t("sign_in.summary")} />
         <If when={signedInAccount()}>
           {(account) => (

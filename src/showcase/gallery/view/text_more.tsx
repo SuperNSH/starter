@@ -25,7 +25,7 @@ export function TextMoreSection(): JSX.Element {
         <SwitchRow label={t("gallery.text_more.stacked")} name="Stacked" checked={stacked} onChange={(next: boolean) => stacked.set(next)} />
         <View class="gap-2" testID="fact-list">
           {FACTS.map((fact, at) => (
-            <View class={stacked() ? "flex-col gap-1 px-3 py-2" : "flex-row gap-4 px-3 py-2"}>
+            <View class={stacked() ? "flex-col gap-1 py-2" : "flex-row gap-4 py-2"}>
               <View style={stacked() ? {} : { width: 140, flexShrink: 0 }}>
                 <Label>{t(fact.term)}</Label>
               </View>
@@ -43,6 +43,7 @@ export function TextMoreSection(): JSX.Element {
           <Button
             variant="ghost"
             size="small"
+            class="self-start"
             name={t(expanded() ? "gallery.text_more.show_less" : "gallery.text_more.show_more")}
             onPress={() => expanded.update((on) => !on)}
           >

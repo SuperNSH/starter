@@ -228,6 +228,7 @@ export function PopupCompare(): JSX.Element {
       advice={t("native_vs_app.pop_up_select.advice")}
       app={
         <SelectField
+          native={false}
           name={t("native_vs_app.plan.label")}
           items={plans.map((p) => choice(p, p))}
           value={plan}

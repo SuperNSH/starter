@@ -8,6 +8,8 @@ import { CLOSE, svgUri } from "../../../ui/Icons";
 import { toastGround } from "../../../ui/Glass";
 import { readSaid, sayWith } from "../said";
 import { Caption, StatusLine } from "./common";
+import * as design from "../../../ui/Design";
+import { GlassPanel } from "../../../ui/LiquidGlass";
 
 const LIMIT = 3;
 const TICK = 50;
@@ -120,6 +122,7 @@ function ToastCard(props: ToastCardProps): JSX.Element {
       startingClass="opacity-0 translate-y-4"
       endingClass="opacity-0 scale-95"
     >
+      <GlassPanel surface="toast" />
       <View class="flex-1 flex-col gap-1">
         <Text class="text-sm font-medium text-card-foreground">{t(data.title)}</Text>
         {data.description ? <Text class="text-xs text-muted-foreground">{t(data.description)}</Text> : null}
@@ -130,7 +133,7 @@ function ToastCard(props: ToastCardProps): JSX.Element {
         </Button>
       ) : null}
       <Button testID="toast-close" variant="ghost" size="small" name={t("ui.toast.dismiss")} onPress={() => props.dismiss(props.entry().id)}>
-        <Image src={svgUri(CLOSE)} style={{ width: 14, height: 14, tintColor: token("muted-foreground") }} />
+        <Image src={svgUri(CLOSE)} style={{ width: design.icon.toastClose, height: design.icon.toastClose, tintColor: token("muted-foreground") }} />
       </Button>
     </Toast>
   );

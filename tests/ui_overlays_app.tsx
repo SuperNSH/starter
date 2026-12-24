@@ -21,7 +21,7 @@ function App(): JSX.Element {
   const copied = signal(false);
   const hint = signal(false);
   return (
-    <ShellRoot glass={glass} testID="shell-root" class="flex-1 gap-3 p-4">
+    <ShellRoot material={() => (glass() ? "glass" : "solid")} testID="shell-root" class="flex-1 gap-3 p-4">
       <Button testID="open-dialog" name="Open dialog" onPress={() => dialog.set(true)}>Open dialog</Button>
       <Button testID="toggle-escape" name="Escape closes" onPress={() => escapeCloses.set(!escapeCloses())}>Escape closes</Button>
       <Text testID="cancel-note">{cancelNote()}</Text>

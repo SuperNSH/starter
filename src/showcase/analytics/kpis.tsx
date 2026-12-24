@@ -9,6 +9,7 @@ import { ARROW_DOWN, ARROW_UP, svgUri } from "../../ui/Icons";
 import { withAlpha } from "../../ui/Tokens";
 import { deltaText, type Kpi } from "./model";
 import type { Workspace } from "./state";
+import * as design from "../../ui/Design";
 
 const LABELS: Record<Kpi["key"], TranslationKey> = {
   revenue: "analytics.kpi.revenue",
@@ -33,7 +34,7 @@ function Delta(props: { kpi: () => Kpi }): JSX.Element {
   };
   return (
     <View class="flex-row items-center gap-1">
-      {delta() === null ? null : <Image src={svgUri(rising() ? ARROW_UP : ARROW_DOWN)} style={{ width: 12, height: 12, tintColor: color() }} />}
+      {delta() === null ? null : <Image src={svgUri(rising() ? ARROW_UP : ARROW_DOWN)} style={{ width: design.demo.icon.trend, height: design.demo.icon.trend, tintColor: color() }} />}
       <Text class="text-xs font-medium tabular-nums" style={{ color: color() }}>
         {delta() === null ? t("analytics.kpi.no_prior") : deltaText(props.kpi(), delta() ?? 0)}
       </Text>
@@ -55,9 +56,9 @@ function KpiCard(props: { ws: Workspace; at: number }): JSX.Element {
           y="v"
           accessibilityLabel="Trend"
           class="w-full"
-          style={{ height: 36 }}
+          style={{ height: design.demo.chart.spark }}
         >
-          <Area curve="linear" style={{ fill: withAlpha(token("chart-1"), 0.12) }} />
+          <Area curve="linear" style={{ fill: withAlpha(token("chart-1"), design.demo.areaFill.soft) }} />
           <Line curve="linear" style={{ stroke: token("chart-1") }} />
         </Plot>
       </Card>
@@ -84,7 +85,7 @@ export function KpiSkeletons(): JSX.Element {
           <Card class="gap-2">
             <Skeleton class="w-20 h-4" />
             <SkeletonOf height={28} class="w-36" />
-            <SkeletonOf height={36} />
+            <SkeletonOf height={design.demo.chart.spark} />
           </Card>
         </View>
       ))}

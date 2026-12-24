@@ -6,6 +6,7 @@ import { Section } from "../../../ui/Layout";
 import { info, success, warning, withAlpha } from "../../../ui/Tokens";
 import { token } from "nsh";
 import { Keycap } from "../../../ui/Keycap";
+import * as design from "../../../ui/Design";
 
 const NAMED: Record<string, [string, string]> = {
   cmd: ["⌘", "Ctrl"],
@@ -52,17 +53,17 @@ function Kbd(props: { keys: string; outlined: boolean }): JSX.Element {
 }
 
 function TagRow(props: { title: string; outline: boolean; corner: "default" | "rounded" | "square" }): JSX.Element {
-  const radius = props.corner === "rounded" ? "rounded-full" : props.corner === "square" ? "rounded-none" : "rounded-md";
+  const radius = props.corner === "rounded" ? "rounded-full" : props.corner === "square" ? "rounded-none" : "rounded-(--radius-chip)";
   return (
-    <View class="gap-1.5">
+    <View class="gap-2">
       <Label>{props.title}</Label>
       <View class="flex-row flex-wrap gap-2">
         {TONES.map((tone) => (
           <View
             class={`self-start border px-2 py-0.5 ${radius}`}
             style={{
-              borderColor: withAlpha(tone.color(), props.outline ? 1 : 0.2),
-              backgroundColor: props.outline ? undefined : withAlpha(tone.color(), 0.12),
+              borderColor: withAlpha(tone.color(), props.outline ? 1 : design.alpha.badgeEdge),
+              backgroundColor: props.outline ? undefined : withAlpha(tone.color(), design.alpha.badgeFill),
             }}
           >
             <Label style={{ color: tone.color() }}>{t(tone.key)}</Label>
@@ -77,7 +78,7 @@ export function KeysTagsSection(): JSX.Element {
   return (
     <Section title={t("gallery.keys_tags.title")}>
       <View class="flex-col gap-4">
-        <View class="gap-1.5">
+        <View class="gap-2">
           <Label>{t("gallery.keys_tags.kbd")}</Label>
           <View class="flex-row flex-wrap gap-2" testID="kbd-default">
             {KEYS.map((keys) => (
@@ -85,7 +86,7 @@ export function KeysTagsSection(): JSX.Element {
             ))}
           </View>
         </View>
-        <View class="gap-1.5">
+        <View class="gap-2">
           <Muted>{t("gallery.keys_tags.outlined_note")}</Muted>
           <View class="flex-row flex-wrap gap-2" testID="kbd-outlined">
             {["cmd-shift-p", "cmd-ctrl-t", "enter"].map((keys) => (
@@ -97,11 +98,11 @@ export function KeysTagsSection(): JSX.Element {
         <TagRow title={t("gallery.keys_tags.outline")} outline corner="default" />
         <TagRow title={t("gallery.keys_tags.rounded")} outline={false} corner="rounded" />
         <TagRow title={t("gallery.keys_tags.square")} outline={false} corner="square" />
-        <View class="gap-1.5">
+        <View class="gap-2">
           <Label>{t("gallery.keys_tags.colors")}</Label>
           <View class="flex-row flex-wrap gap-2">
             {COLOR_TAGS.map((tag) => (
-              <View class="self-start rounded-md px-2 py-0.5" style={{ backgroundColor: withAlpha(tag.color(), 0.15) }}>
+              <View class="self-start rounded-(--radius-chip) px-2 py-0.5" style={{ backgroundColor: withAlpha(tag.color(), design.showcase.tintFill) }}>
                 <Label style={{ color: tag.color() }}>{t(tag.key)}</Label>
               </View>
             ))}

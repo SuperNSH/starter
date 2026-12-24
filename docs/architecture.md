@@ -1,6 +1,8 @@
 # Architecture
 
-nsh-starter is a [Native Shell](https://nsh.dev) (NSH) 0.9.0 application boilerplate. One Rust crate at the repo root is the app; `packages/remote-screen` is a TypeScript (TSX) feature delivered as a signed package. There is no server: `src/services/fake_api.rs` is the backend, with latency and failure switches, so the data screens run offline.
+This document describes the Rust UI on [Native Shell](https://nsh.dev) (NSH) 0.9, now frozen in `legacy/rust-ui/`; source paths below are inside it. The app today is TSX on NSH 0.11, and `AGENTS.md` maps it.
+
+One Rust crate at the repo root is the app; `packages/remote-screen` is a TypeScript (TSX) feature delivered as a signed package. There is no server: `src/services/fake_api.rs` is the backend, with latency and failure switches, so the data screens run offline.
 
 `AGENTS.md` is the map and the rules. This file explains how the parts work together.
 

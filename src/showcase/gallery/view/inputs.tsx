@@ -14,6 +14,7 @@ import { CalendarOf, DatePickerOf, TimeFieldOf } from "../../../ui/Pickers";
 import { NumberField, OtpField } from "../../../ui/Number";
 import { ColorPickerOf, ColorSwatchOf } from "../../../ui/Color";
 import { Muted } from "../../../ui/Text";
+import * as design from "../../../ui/Design";
 
 const TABS = ["gallery.selection.overview", "gallery.selection.activity", "gallery.selection.logs"] as const;
 
@@ -123,11 +124,11 @@ export function SelectionSection(): JSX.Element {
           </Button>
         </ToolbarBar>
         <View class="flex-row items-center gap-3">
-          <AvatarImage src={null} name="Ada Lovelace" size={40} />
-          <AvatarGroupOf limit={2} size={32}>
-            <AvatarImage src={null} name="Grace Hopper" size={32} />
-            <AvatarImage src={null} name="Alan Turing" size={32} />
-            <AvatarImage src={null} name="Edsger Dijkstra" size={32} />
+          <AvatarImage src={null} name="Ada Lovelace" size={design.showcase.avatar.large} />
+          <AvatarGroupOf limit={2} size={design.showcase.avatar.small}>
+            <AvatarImage src={null} name="Grace Hopper" size={design.showcase.avatar.small} />
+            <AvatarImage src={null} name="Alan Turing" size={design.showcase.avatar.small} />
+            <AvatarImage src={null} name="Edsger Dijkstra" size={design.showcase.avatar.small} />
           </AvatarGroupOf>
         </View>
       </View>

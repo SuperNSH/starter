@@ -4,11 +4,14 @@
 mod apply;
 mod control;
 mod jvm;
+mod keys;
 mod make;
 
 use std::rc::Rc;
 
 use nsh::{ComponentContext, Components};
+
+pub(crate) use keys::keep_key_focus;
 
 use crate::native::props::{KINDS, Kind};
 use crate::native::{NATIVE_BUTTON, NATIVE_SWITCH};

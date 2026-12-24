@@ -9,6 +9,7 @@ import { Card } from "../../ui/Layout";
 import { Muted, SectionTitle } from "../../ui/Text";
 import { paintCover } from "./covers";
 import type { AlbumId } from "./model";
+import * as design from "../../ui/Design";
 
 export const PLAY = lucide('<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>');
 export const PAUSE = lucide('<rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/>');
@@ -31,7 +32,7 @@ export const PLAYLIST_ADD = lucide('<path d="M11 12H3"/><path d="M16 6H3"/><path
 
 export function Cover(props: { album: AlbumId; size: () => number; label?: string }): JSX.Element {
   return (
-    <View style={{ width: props.size(), height: props.size(), borderRadius: 8, overflow: "hidden" }}>
+    <View style={{ width: props.size(), height: props.size(), borderRadius: design.demo.radius.artwork, overflow: "hidden" }}>
       <Canvas
         accessibilityLabel={props.label}
         style={{ width: props.size(), height: props.size() }}
@@ -58,13 +59,13 @@ export function GlyphButton(props: GlyphButtonProps): JSX.Element {
       disabled={props.disabled ? props.disabled() : false}
       style={{ minWidth: side, minHeight: side, borderRadius: SOLID_RADIUS, alignItems: "center", justifyContent: "center" }}
       hoverStyle={{ backgroundColor: token("accent") }}
-      activeStyle={{ opacity: 0.8 }}
+      activeStyle={{ opacity: design.opacity.press }}
       focusVisibleStyle={focusRing()}
-      disabledStyle={{ opacity: 0.5 }}
+      disabledStyle={{ opacity: design.opacity.disabled }}
     >
       <Image
         src={svgUri(props.glyph())}
-        style={{ width: 16, height: 16, tintColor: props.active && props.active() ? token("primary") : token("muted-foreground") }}
+        style={{ width: design.demo.icon.row, height: design.demo.icon.row, tintColor: props.active && props.active() ? token("primary") : token("muted-foreground") }}
       />
     </BaseButton>
   );
@@ -80,14 +81,14 @@ export function PlayButton(props: PlayButtonProps): JSX.Element {
     <BaseButton
       accessibilityLabel={props.playing() ? "Pause" : "Play"}
       onPress={() => props.onPress()}
-      style={{ width: 40, height: 40, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: token("primary") }}
+      style={{ width: 40, height: 40, borderRadius: design.radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: token("primary") }}
       hoverStyle={{ opacity: 0.88 }}
-      activeStyle={{ opacity: 0.8 }}
+      activeStyle={{ opacity: design.opacity.press }}
       focusVisibleStyle={focusRing()}
     >
       <Image
         src={svgUri(props.playing() ? PAUSE : PLAY)}
-        style={{ width: 16, height: 16, tintColor: token("primary-foreground") }}
+        style={{ width: design.demo.icon.row, height: design.demo.icon.row, tintColor: token("primary-foreground") }}
       />
     </BaseButton>
   );

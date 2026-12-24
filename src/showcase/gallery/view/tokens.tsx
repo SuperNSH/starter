@@ -39,13 +39,13 @@ export function TokensSection(): JSX.Element {
           testID="token-composer"
         />
         <View class="flex-row flex-wrap items-center gap-1">
-          {pieces(draft()).map((piece) =>
+          {pieces(draft()).filter((piece) => piece.kind === "token" || piece.text.trim() !== "").map((piece) =>
             piece.kind === "token" ? (
-              <View class="rounded-md bg-muted px-1.5 py-0.5">
+              <View class="rounded-(--radius-chip) bg-muted px-1.5 py-0.5">
                 <Body>{piece.label}</Body>
               </View>
             ) : (
-              <Body>{piece.text}</Body>
+              <Body>{piece.text.trim()}</Body>
             ),
           )}
         </View>

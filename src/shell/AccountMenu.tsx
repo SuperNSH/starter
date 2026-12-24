@@ -8,10 +8,11 @@ import { Button } from "../ui/Button";
 import { useGlass } from "../ui/Glass";
 import { focusRing, glassSide, toolbarHover, toolbarSurface } from "../ui/GlassButton";
 import { lucide, svgUri } from "../ui/Icons";
-import { MenuDivider, MenuEntry, popupSurfaceProps } from "../ui/Popups";
+import { LiquidGlass, MenuGlass } from "../ui/LiquidGlass";
+import { MenuDivider, MenuEntry, menuSurfaceProps } from "../ui/Popups";
+import * as design from "../ui/Design";
 import { run } from "./Commands";
 
-const AVATAR = 26;
 const ALPHANUMERIC = /[\p{L}\p{N}]/u;
 const PERSON = '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>';
 
@@ -37,12 +38,13 @@ function AccountTrigger(props: { label: string; initial: string }): JSX.Element 
       hoverStyle={toolbarHover(glass())}
       focusVisibleStyle={focusRing()}
     >
+      <LiquidGlass radius={side() / 2} />
       <If
         when={props.initial !== ""}
-        else={<Image src={svgUri(lucide(PERSON))} style={{ width: 16, height: 16, tintColor: token("foreground") }} />}
+        else={<Image src={svgUri(lucide(PERSON))} style={{ width: design.account.icon, height: design.account.icon, tintColor: token("foreground") }} />}
       >
         {() => (
-          <View class="items-center justify-center" style={{ width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: token("primary") }}>
+          <View class="items-center justify-center" style={{ width: design.account.avatar, height: design.account.avatar, borderRadius: design.account.avatar / 2, backgroundColor: token("primary") }}>
             <Text class="text-xs font-semibold" style={{ color: token("primary-foreground") }}>
               {props.initial}
             </Text>
@@ -56,12 +58,12 @@ function AccountTrigger(props: { label: string; initial: string }): JSX.Element 
 function ShellMenu(props: { label: string; initial: string; children: JSX.Element }): JSX.Element {
   return (
     <Menu
-      offset={4}
+      offset={design.space.popup.menu}
       align="end"
-      {...popupSurfaceProps()}
+      {...menuSurfaceProps()}
       trigger={<AccountTrigger label={props.label} initial={props.initial} />}
     >
-      {props.children}
+      <MenuGlass>{props.children}</MenuGlass>
     </Menu>
   );
 }

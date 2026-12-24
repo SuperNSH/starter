@@ -13,6 +13,7 @@ import { dataClient, FEED_KEY } from "./queries";
 import { applyLike, feedEdits, openPost, recordQuery, refreshFeed, reloads, revertLike, type FeedEdits } from "./state";
 import * as api from "../../services/fakeApi";
 import type { Post, PostPage } from "../../services/fakeApi";
+import * as design from "../../ui/Design";
 
 export function commentLine(count: number): string {
   if (count === 0) return t("data.no_comments");
@@ -62,12 +63,10 @@ export function FeedPage(): JSX.Element {
     const edits = feedEdits();
     return (feed.data?.pages ?? []).flatMap((page) => page.posts).map((post) => applyEdits(post, edits));
   });
-  const source: ReadonlyListSource<Post> = {
-    get length() {
-      return rows().length;
-    },
-    at: (index: number) => rows()[index],
-  };
+  const source = computed((): ReadonlyListSource<Post> => {
+    const posts = rows();
+    return { length: posts.length, at: (index: number) => posts[index] };
+  });
   const like = useMutation<Post, unknown, LikeVariables>(
     () => ({
       mutationFn: ({ postId, to }: LikeVariables) => api.like(postId, to),
@@ -114,7 +113,7 @@ export function FeedPage(): JSX.Element {
     <PageList
       {...pull}
       testID="feed-list"
-      each={source}
+      each={source()}
       estimatedItemSize={120}
       keyExtractor={(post: Post) => String(post.id)}
       loadMoreThreshold={1}
@@ -130,10 +129,10 @@ export function FeedPage(): JSX.Element {
           ) : null}
           {loaded() || failed() ? null : (
             <View class="items-center gap-3 p-4">
-              <SkeletonOf height={88} />
-              <SkeletonOf height={88} />
-              <SkeletonOf height={88} />
-              <SkeletonOf height={88} />
+              <SkeletonOf height={design.demo.feedSkeleton} />
+              <SkeletonOf height={design.demo.feedSkeleton} />
+              <SkeletonOf height={design.demo.feedSkeleton} />
+              <SkeletonOf height={design.demo.feedSkeleton} />
             </View>
           )}
           {failed() ? (

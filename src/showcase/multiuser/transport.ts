@@ -15,7 +15,6 @@ function messageOf(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-// Throws when the WebSocket global refuses the URL (for example, a host missing from capabilities).
 export function connect(url: string): Link {
   const inbox: LinkEvent[] = [];
   const socket = new WebSocket(url);
@@ -23,7 +22,8 @@ export function connect(url: string): Link {
   socket.onmessage = (e) => {
     if (typeof e.data === "string") inbox.push({ tag: "message", text: e.data });
   };
-  socket.onerror = (e) => inbox.push({ tag: "error", why: e.message });
+  // why: the web build hands over the browser's own error event, which has no message.
+  socket.onerror = (e) => inbox.push({ tag: "error", why: e.message || "the connection failed" });
   socket.onclose = (e) =>
     inbox.push(e.code === 4403 ? { tag: "refused", why: e.reason } : { tag: "close", code: e.code, reason: e.reason });
   return {
@@ -40,9 +40,7 @@ export function connect(url: string): Link {
     close() {
       try {
         socket.close();
-      } catch {
-        // already closed
-      }
+      } catch {}
     },
   };
 }

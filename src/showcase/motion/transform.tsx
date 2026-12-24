@@ -4,6 +4,7 @@ import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { hugOnDesktop } from "../../ui/Style";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
+import * as design from "../../ui/Design";
 
 const SIZE = 160;
 
@@ -48,7 +49,7 @@ export function PinchRotate() {
             onPinchEnd={(e) => pinched.set(e.scale)}
             onRotationEnd={(e) => turned.set(Math.round(e.rotation))}
           >
-            <Text class="font-semibold text-primary-foreground" style={{ fontSize: 15 }}>
+            <Text class="font-semibold text-primary-foreground" style={{ fontSize: design.demo.text.row }}>
               {t("motion.transform.drag_me")}
             </Text>
           </View>

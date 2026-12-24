@@ -38,14 +38,13 @@ export function CodeEditorSection(): JSX.Element {
           </View>
           <Button
             variant="outline"
-            size="small"
             name="Go to line"
             onPress={() => caret.set(parsed())}
           >
             {t("gallery.code_editor.go")}
           </Button>
         </View>
-        <View style={{ height: 280 }} class="rounded-(--radius) border border-border">
+        <View style={{ height: 280 }}>
           <EditorOf name="Large file" value={source} language="text" onChange={(next: string) => source.set(next)} testID="large-editor" />
         </View>
         <Muted>{t("gallery.code_editor.lines", { n: LARGE_LINES })}</Muted>

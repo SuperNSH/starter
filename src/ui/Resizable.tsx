@@ -4,6 +4,7 @@ import { split, token } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { classes } from "./Style";
+import * as design from "./Design";
 
 const HANDLE_THUMB_CLASS = "rounded-full bg-muted-foreground opacity-0 transition-opacity group-hover:opacity-60";
 
@@ -24,7 +25,7 @@ export function ResizablePanels(props: ResizablePanelsProps): JSX.Element {
       axis={own.axis}
       onResize={(e) => own.sizes.set(e.sizes)}
       class={classes("size-full", rest.class)}
-      handleClass={horizontal ? "w-1.5" : "h-1.5"}
+      handleClass={horizontal ? "w-1" : "h-1"}
       handleStyle={{ backgroundColor: token("border") }}
       handleAccessibilityLabel={t("ui.resizable.resize")}
       handleThumbClass={horizontal ? `h-8 w-1 ${HANDLE_THUMB_CLASS}` : `h-1 w-8 ${HANDLE_THUMB_CLASS}`}
@@ -41,7 +42,7 @@ export interface ResizablePanelOfProps {
 
 export function ResizablePanelOf(props: ResizablePanelOfProps): JSX.Element {
   return (
-    <ResizablePanel minSize={props.minSize ?? 80} class="min-w-0 flex-col overflow-hidden">
+    <ResizablePanel minSize={props.minSize ?? design.layout.panelMin} class="min-w-0 flex-col overflow-hidden">
       {props.children}
     </ResizablePanel>
   );

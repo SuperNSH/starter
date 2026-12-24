@@ -5,6 +5,7 @@ import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { Caption, Demo, seriesColor, ToolButton } from "./parts";
 import type { Vec } from "./world";
+import * as design from "../../ui/Design";
 
 export const ANCHOR_SIDE = 12;
 export const CONTROL_SIDE = 10;
@@ -83,7 +84,7 @@ export function BezierEditor(): JSX.Element {
         testID="bezier"
         accessibilityLabel="Bézier editor"
         class="rounded-lg border border-border bg-muted"
-        style={{ height: 240 }}
+        style={{ height: design.demo.stage.canvas }}
         draw={(cx) => drawBezier(cx, points(), dragging())}
         onStartShouldSetResponder={(e) => handleAt([e.locationX, e.locationY], points()) !== null}
         onResponderGrant={(e) => {

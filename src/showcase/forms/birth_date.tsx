@@ -1,10 +1,11 @@
 import { DatePicker } from "nsh/base";
 import type { CalendarEntry } from "nsh/base";
-import { Image, platform, Text, token, View } from "nsh";
+import { Image, Text, token, View } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { CHEVRON_LEFT, CHEVRON_RIGHT, svgUri } from "../../ui/Icons";
-import { PopupTriggerFrame, popupSurfaceProps } from "../../ui/Popups";
+import { dropdownSurface, dropdownSurfaceProps, PopupTriggerFrame } from "../../ui/Popups";
+import * as design from "../../ui/Design";
 
 const WEEKDAYS = ["ui.pickers.weekday.0", "ui.pickers.weekday.1", "ui.pickers.weekday.2", "ui.pickers.weekday.3", "ui.pickers.weekday.4", "ui.pickers.weekday.5", "ui.pickers.weekday.6"] as const;
 const MONTHS = ["ui.pickers.month.1", "ui.pickers.month.2", "ui.pickers.month.3", "ui.pickers.month.4", "ui.pickers.month.5", "ui.pickers.month.6", "ui.pickers.month.7", "ui.pickers.month.8", "ui.pickers.month.9", "ui.pickers.month.10", "ui.pickers.month.11", "ui.pickers.month.12"] as const;
@@ -21,7 +22,6 @@ function cellLabel(item: CalendarEntry): string {
   }
 }
 
-/** The date as the picker's trigger writes it: `2011/11/11`. */
 export function slashDate(iso: string): string {
   return iso.split("T")[0].replaceAll("-", "/");
 }
@@ -33,7 +33,6 @@ export interface BirthDatePickerProps {
 }
 
 export function BirthDatePicker(props: BirthDatePickerProps): JSX.Element {
-  const surface = popupSurfaceProps();
   return (
     <DatePicker
       accessibilityLabel={props.name}
@@ -44,18 +43,17 @@ export function BirthDatePicker(props: BirthDatePickerProps): JSX.Element {
         if (typeof next === "string" && next.length > 0) props.onPick(next.split("T")[0]);
       }}
       renderItem={(item) => (
-        <View class="items-center justify-center" style={{ width: 32, height: 32 }}>
+        <View class="items-center justify-center" style={{ width: design.demo.calendarArrow, height: design.demo.calendarArrow }}>
           {item.kind === "previous" || item.kind === "next" ? (
-            <Image src={svgUri(item.kind === "previous" ? CHEVRON_LEFT : CHEVRON_RIGHT)} style={{ width: 16, height: 16, tintColor: token("foreground") }} />
+            <Image src={svgUri(item.kind === "previous" ? CHEVRON_LEFT : CHEVRON_RIGHT)} style={{ width: design.icon.chevron, height: design.icon.chevron, tintColor: token("foreground") }} />
           ) : (
-            <Text class="text-xs">{cellLabel(item)}</Text>
+            <Text class="text-xs text-popover-foreground">{cellLabel(item)}</Text>
           )}
         </View>
       )}
-      offset={4}
-      popupClass={surface.popupClass}
-      popupStyle={platform.desktop ? [surface.popupStyle, { width: 320, padding: 2 }] : [surface.popupStyle, { width: "100%", padding: 2 }]}
-      backdropStyle={surface.backdropStyle}
+      {...dropdownSurfaceProps()}
+      offset={design.space.popup.menu}
+      popupStyle={[dropdownSurface(), { width: design.layout.calendarPopup }]}
       trigger={<PopupTriggerFrame testID={props.name} summary={props.value() ? slashDate(props.value() as string) : t("forms.sign_up.pick_date")} chevron />}
     />
   );

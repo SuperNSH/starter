@@ -1,5 +1,5 @@
 import { expect, open, test, type App } from "nsh/test";
-import { FROST, FROST_WITHOUT_BLUR, blursInApp, frost } from "../src/ui/Glass";
+import { FROST, FROST_WITHOUT_BLUR, blursInApp, frostOf } from "../src/ui/Glass";
 
 const PHONE = { width: 390, height: 844 };
 const TAB = "id:tab-home";
@@ -7,18 +7,18 @@ const BAR = "id:shell-tabbar";
 const CLASSIC = { "app.config": '{"schema_version":2,"interface_style":"classic"}' };
 const GLASS = { "app.config": '{"schema_version":2,"interface_style":"glass"}' };
 
-function phone(os: "ios" | "android", version: string, storage: Record<string, string>): Promise<App> {
+function phone(os: "ios" | "android", version: string, storage: Record<string, string>, colorScheme: "dark" | "light" = "dark"): Promise<App> {
   const modules = { nsh: { platform: { name: os, os, version, desktop: false, idiom: "phone", catalyst: false } } };
-  return open("..", { clock: { time: 0 }, ...PHONE, platform: os, storage, modules });
+  return open("..", { clock: { time: 0 }, ...PHONE, platform: os, colorScheme, storage, modules });
 }
 
-test("classic_floats_a_translucent_bar_on_every_phone", async () => {
+test("classic_floats_a_translucent_bar_in_dark_and_solid_bar_in_light", async () => {
   for (const [os, version] of [["ios", "26.0"], ["ios", "18.0"], ["android", "36"]] as const) {
-    const app = await phone(os, version, CLASSIC);
+    const app = await phone(os, version, CLASSIC, "dark");
     await app.waitFor(TAB);
     const bar = app.layout(BAR);
-    expect(bar?.x).toBe(20);
-    expect(bar?.width).toBe(PHONE.width - 40);
+    expect(bar?.x).toBe(16);
+    expect(bar?.width).toBe(PHONE.width - 32);
     expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThan(PHONE.height);
     const style = app.viewStyle(BAR);
     const alpha = parseInt((style?.backgroundColor ?? "").slice(7, 9), 16) / 255;
@@ -27,6 +27,12 @@ test("classic_floats_a_translucent_bar_on_every_phone", async () => {
     await app.press("id:tab-forms");
     await app.waitFor("id:forms-scroll");
   }
+  const light = await phone("android", "36", GLASS, "light");
+  await light.waitFor(TAB);
+  const lightStyle = light.viewStyle(BAR);
+  const lightAlpha = parseInt((lightStyle?.backgroundColor ?? "").slice(7, 9), 16) / 255;
+  expect(lightAlpha).toBe(1);
+  expect(lightStyle?.cornerRadii).toEqual([9999, 9999, 9999, 9999]);
 });
 
 test("ios_keeps_the_system_bar_only_where_it_is_real_glass", async () => {
@@ -41,8 +47,10 @@ test("what_cannot_blur_is_nearly_opaque", () => {
   expect(blursInApp("android", 30)).toBe(false);
   expect(blursInApp("android", 31)).toBe(true);
   expect(blursInApp("linux", 0)).toBe(false);
-  expect(frost("#000000", "ios", 18).backdropFilter).toBe("blur(14px) saturate(1.4)");
-  expect(frost("#000000", "android", 30).backdropFilter).toBeUndefined();
+  expect(frostOf("#000000", "classic", "ios", 18).backdropFilter).toBe("blur(14px) saturate(1.4)");
+  expect(frostOf("#000000", "classic", "android", 30).backdropFilter).toBeUndefined();
+  expect(frostOf("#000000", "transparent", "ios", 26).backdropFilter).toBeUndefined();
+  expect(frostOf("#000000", "solid", "ios", 26)).toEqual({ backgroundColor: "#000000" });
   expect(FROST_WITHOUT_BLUR).toBeGreaterThan(FROST);
 });
 
@@ -68,7 +76,7 @@ test("a_classic_phone_header_lines_its_back_button_up_with_the_page", async () =
   await glass.waitFor(TAB);
   await glass.press("id:tab-data");
   await glass.waitFor("role:button[Back]");
-  expect(glass.layout("role:button[Back]")?.x).toBe(12);
+  expect(glass.layout("role:button[Back]")?.x).toBe(16);
 });
 
 test("a_phone_page_starts_below_its_header", async () => {

@@ -5,6 +5,7 @@ import { Button } from "../../ui/Button";
 import { PageList } from "../../ui/Layout";
 import { Muted } from "../../ui/Text";
 import { quoteRows, sortQuotes, type Quote, type QuoteKey } from "./data";
+import * as design from "../../ui/Design";
 
 const ROWS = 3000;
 const SORTABLE: QuoteKey[] = ["name", "price", "change"];
@@ -14,12 +15,10 @@ export function QuotesView(props: { header: JSX.Element }): JSX.Element {
   const key = signal<QuoteKey | null>(null);
   const descending = signal(false);
   const shown = computed(() => (key() === null ? ALL : sortQuotes(ALL, key() as QuoteKey, descending())));
-  const source: ReadonlyListSource<Quote> = {
-    get length() {
-      return shown().length;
-    },
-    at: (index: number) => shown()[index],
-  };
+  const source = computed((): ReadonlyListSource<Quote> => {
+    const rows = shown();
+    return { length: rows.length, at: (index: number) => rows[index] };
+  });
   const press = (column: QuoteKey) => {
     if (key() === column) descending.set(!descending());
     else {
@@ -36,10 +35,10 @@ export function QuotesView(props: { header: JSX.Element }): JSX.Element {
   return (
     <PageList
       testID="quotes-table"
-      each={source}
+      each={source()}
       estimatedItemSize={44}
       keyExtractor={(quote: Quote) => quote.symbol}
-      contentStyle={{ paddingLeft: 16 + safeArea().left, paddingRight: 16 + safeArea().right }}
+      contentStyle={{ paddingLeft: design.demo.list.side + safeArea().left, paddingRight: design.demo.list.side + safeArea().right }}
       header={
         <View class="gap-3">
           {props.header}

@@ -15,6 +15,7 @@ import { Bitmap } from "starter-media";
 import { decodeImage } from "./pixels";
 import { chooseExportPath, copyText, pickPhoto, writePng } from "./queries";
 import type { Photo } from "./queries";
+import * as design from "../../ui/Design";
 
 export function AdjustPanel(props: { ed: Editor }) {
   const { ed } = props;
@@ -63,8 +64,8 @@ function HistoryRow(props: { ed: Editor; row: Accessor<Row> }) {
   return (
     <View
       role="button"
-      hoverStyle={{ opacity: 0.85 }}
-      activeStyle={{ opacity: 0.7 }}
+      hoverStyle={{ opacity: design.demo.press.hover }}
+      activeStyle={{ opacity: design.demo.press.active }}
       focusVisibleStyle={focusRing()}
       accessibilityState={{ selected: row().at }}
       onPress={() => ed.travel(t("image_editor.showing"), (h: History<Bitmap>) => jump(h, row().index))}

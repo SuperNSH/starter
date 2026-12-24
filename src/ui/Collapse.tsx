@@ -4,8 +4,9 @@ import type { JSX, Signal } from "nsh";
 import { Button, focusRing } from "./Button";
 import { CHEVRON_DOWN, svgUri } from "./Icons";
 import { classes } from "./Style";
+import * as design from "./Design";
 
-const SECTION_CLASS = "rounded-(--radius) border border-border bg-card";
+const SECTION_CLASS = "rounded-(--radius-card) border border-border bg-card";
 
 export interface CollapsibleSectionProps {
   trigger: JSX.Element;
@@ -18,11 +19,11 @@ const SECTION_OWN = ["trigger", "open", "children"] as const;
 export function CollapsibleSection(props: CollapsibleSectionProps): JSX.Element {
   const [own] = split(props, SECTION_OWN);
   return (
-    <Collapsible open={own.open()} reveal class={classes(SECTION_CLASS, "px-4 py-2")} content={own.children}>
-      <Button variant="ghost" size="small" style={{ paddingHorizontal: 0 }} onPress={() => own.open.set(!own.open())}>
+    <Collapsible open={own.open()} reveal class={classes(SECTION_CLASS, "px-4 py-2")} content={<View class="pt-1 pb-1">{own.children}</View>}>
+      <Button variant="ghost" size="small" style={{ paddingHorizontal: design.space.collapse.trigger, marginHorizontal: -design.space.collapse.trigger, backgroundColor: "transparent" }} onPress={() => own.open.set(!own.open())}>
         <View class="w-full flex-row items-center justify-between">
           {typeof own.trigger === "string" ? <Text class="text-sm font-medium text-foreground">{own.trigger}</Text> : own.trigger}
-          <Image src={svgUri(CHEVRON_DOWN)} style={{ width: 14, height: 14, tintColor: token("muted-foreground"), transform: [{ rotate: own.open() ? "180deg" : "0deg" }] }} />
+          <Image src={svgUri(CHEVRON_DOWN)} style={{ width: design.icon.disclosure, height: design.icon.disclosure, tintColor: token("muted-foreground"), transform: [{ rotate: own.open() ? "180deg" : "0deg" }] }} />
         </View>
       </Button>
     </Collapsible>
@@ -62,10 +63,10 @@ export function AccordionOf(props: AccordionOfProps): JSX.Element {
             <AccordionHeader level={3}>
               <AccordionTrigger
                 class="min-h-11 flex-row items-center justify-between px-4 py-2 transition-colors hover:bg-accent active:opacity-80"
-                focusVisibleStyle={{ outlineWidth: 2, outlineOffset: -2, outlineColor: token("ring") }}
+                focusVisibleStyle={{ outlineWidth: design.focus.width, outlineOffset: design.focus.inset, outlineColor: token("ring") }}
               >
                 <Text class="text-sm font-medium text-card-foreground">{entry().title}</Text>
-                <Image src={svgUri(CHEVRON_DOWN)} style={{ width: 14, height: 14, tintColor: token("muted-foreground"), transform: [{ rotate: own.value().includes(entry().id) ? "180deg" : "0deg" }] }} />
+                <Image src={svgUri(CHEVRON_DOWN)} style={{ width: design.icon.disclosure, height: design.icon.disclosure, tintColor: token("muted-foreground"), transform: [{ rotate: own.value().includes(entry().id) ? "180deg" : "0deg" }] }} />
               </AccordionTrigger>
             </AccordionHeader>
             <AccordionPanel reveal keepMounted accessibilityLabel={entry().title}>

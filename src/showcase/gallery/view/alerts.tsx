@@ -2,6 +2,7 @@ import { Image, signal, View, token } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { AlertDialog, HoverCard } from "nsh/base";
+import { DISMISSIBLE } from "../../../ui/Dialog";
 import type { AlertDialogOptions } from "nsh/base";
 import { Button, IconSvgButton } from "../../../ui/Button";
 import { CHECK, CLOSE, INFO, svgUri, TRIANGLE_ALERT } from "../../../ui/Icons";
@@ -10,6 +11,8 @@ import { popupSurfaceProps } from "../../../ui/Popups";
 import { Section } from "../../../ui/Layout";
 import { Body, Label, Muted } from "../../../ui/Text";
 import { sectionTitle } from "./navigator";
+import * as design from "../../../ui/Design";
+import { PopupGlass } from "../../../ui/LiquidGlass";
 
 type Answer =
   | { kind: "none" }
@@ -34,7 +37,7 @@ function answerLine(answer: Answer): string {
 
 async function ask(options: AlertDialogOptions, answer: Signal<Answer>): Promise<void> {
   try {
-    const result = await AlertDialog.show(options);
+    const result = await AlertDialog.show({ ...DISMISSIBLE, ...options });
     answer.set(result.action ? { kind: "chose", action: result.action, value: result.value ?? null } : { kind: "closed" });
   } catch (error) {
     answer.set({ kind: "failed", error: String(error) });
@@ -44,10 +47,10 @@ async function ask(options: AlertDialogOptions, answer: Signal<Answer>): Promise
 function Alert(props: { color: string; icon: string; children: JSX.Element }): JSX.Element {
   return (
     <View
-      class="flex-row gap-3 rounded-lg border p-3"
-      style={{ borderColor: withAlpha(props.color, 0.4), backgroundColor: withAlpha(props.color, 0.08) }}
+      class="flex-row gap-3 rounded-(--radius-card) border p-4"
+      style={{ borderColor: withAlpha(props.color, 0.36), backgroundColor: withAlpha(props.color, 0.08) }}
     >
-      <Image src={svgUri(props.icon)} class="mt-0.5" style={{ width: 16, height: 16, tintColor: props.color }} />
+      <Image src={svgUri(props.icon)} class="mt-0.5" style={{ width: design.showcase.icon.regular, height: design.showcase.icon.regular, tintColor: props.color }} />
       <View class="flex-1 gap-0.5">{props.children}</View>
     </View>
   );
@@ -60,7 +63,7 @@ export function AlertsSection(): JSX.Element {
   const answer = signal<Answer>({ kind: "none" });
   const banner = (at: number, color: string, text: JSX.Element) => (
     <If when={open()[at]}>
-      <View class="flex-row items-center gap-2 px-3 py-1" style={{ backgroundColor: withAlpha(color, 0.15) }}>
+      <View class="flex-row items-center gap-2 px-3 py-1" style={{ backgroundColor: withAlpha(color, design.showcase.tintFill) }}>
         <View class="flex-1">{text}</View>
         <IconSvgButton
           quiet
@@ -83,6 +86,7 @@ export function AlertsSection(): JSX.Element {
         </Button>
       }
     >
+      <PopupGlass />
       <View class="max-w-[220px] p-3">
         <Muted>{t("gallery.alerts.hover_opened", { ms })}</Muted>
       </View>
@@ -90,7 +94,7 @@ export function AlertsSection(): JSX.Element {
   );
   return (
     <Section title={t("gallery.alerts.title")}>
-      <View class="flex-col gap-3">
+      <View class="flex-col gap-4">
         <Alert color={info()} icon={INFO}>
           <Body class="text-sm font-semibold">{t("gallery.alerts.info_title")}</Body>
           <Muted>{t("gallery.alerts.info_body")}</Muted>
@@ -107,109 +111,115 @@ export function AlertsSection(): JSX.Element {
           <Body class="text-sm font-semibold">{t("gallery.alerts.danger_title")}</Body>
           <Muted>{t("gallery.alerts.danger_body")}</Muted>
         </Alert>
-        <Label>{t("gallery.alerts.banners")}</Label>
-        <View class="overflow-hidden rounded-(--radius)">
-          {banner(0, info(), <Body>{t("gallery.alerts.banner_info")}</Body>)}
-          {banner(1, success(), <Body>{t("gallery.alerts.banner_success")}</Body>)}
-          {banner(2, warning(), <Body>{t("gallery.alerts.banner_warning")}</Body>)}
-          {banner(3, token("destructive"), <Body>{t("gallery.alerts.banner_danger")}</Body>)}
+        <View class="flex-col gap-2">
+          <Label>{t("gallery.alerts.banners")}</Label>
+          <View class="overflow-hidden rounded-(--radius-control) border border-border">
+            {banner(0, info(), <Body>{t("gallery.alerts.banner_info")}</Body>)}
+            {banner(1, success(), <Body>{t("gallery.alerts.banner_success")}</Body>)}
+            {banner(2, warning(), <Body>{t("gallery.alerts.banner_warning")}</Body>)}
+            {banner(3, token("destructive"), <Body>{t("gallery.alerts.banner_danger")}</Body>)}
+          </View>
+          <If when={!open().some((flag) => flag)}>
+            <Button variant="ghost" size="small" onPress={() => open.set([true, true, true, true])}>
+              {t("gallery.alerts.show_banners")}
+            </Button>
+          </If>
         </View>
-        <If when={!open().some((flag) => flag)}>
-          <Button variant="ghost" size="small" onPress={() => open.set([true, true, true, true])}>
-            {t("gallery.alerts.show_banners")}
-          </Button>
-        </If>
-        <Label>{t("gallery.alerts.alert_dialog")}</Label>
-        <View class="flex-row flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="small"
-            onPress={() =>
-              ask(
-                {
-                  title: t("gallery.alerts.discard_title"),
-                  description: t("gallery.alerts.discard_body"),
-                  actions: [
-                    { id: "keep", label: t("gallery.alerts.keep_editing"), role: "cancel" },
-                    { id: "discard", label: t("gallery.alerts.discard"), role: "destructive" },
-                  ],
-                },
-                answer,
-              )
-            }
-          >
-            {t("gallery.alerts.discard_draft")}
-          </Button>
-          <Button
-            variant="outline"
-            size="small"
-            onPress={() =>
-              ask(
-                {
-                  title: t("gallery.alerts.permission_title"),
-                  description: t("gallery.alerts.permission_body"),
-                  closeOnEscape: false,
-                  closeOnBackdropPress: false,
-                  actions: [
-                    { id: "deny", label: t("gallery.alerts.deny"), role: "cancel" },
-                    { id: "allow", label: t("gallery.alerts.allow") },
-                  ],
-                },
-                answer,
-              )
-            }
-          >
-            {t("gallery.alerts.request_permission")}
-          </Button>
-          <Button
-            variant="outline"
-            size="small"
-            onPress={() =>
-              ask(
-                {
-                  title: t("gallery.alerts.share_title"),
-                  presentation: "actionSheet",
-                  actions: [
-                    { id: "link", label: t("gallery.alerts.copy_link") },
-                    { id: "mail", label: t("gallery.alerts.email") },
-                    { id: "cancel", label: t("gallery.alerts.cancel"), role: "cancel" },
-                  ],
-                },
-                answer,
-              )
-            }
-          >
-            {t("gallery.alerts.share_options")}
-          </Button>
-          <Button
-            variant="outline"
-            size="small"
-            onPress={() =>
-              ask(
-                {
-                  title: t("gallery.alerts.rename_title"),
-                  input: {
-                    defaultValue: t("gallery.alerts.rename_default"),
-                    selectTextOnFocus: true,
-                    required: true,
+        <View class="flex-col gap-2">
+          <Label>{t("gallery.alerts.alert_dialog")}</Label>
+          <View class="flex-row flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="small"
+              onPress={() =>
+                ask(
+                  {
+                    title: t("gallery.alerts.discard_title"),
+                    description: t("gallery.alerts.discard_body"),
+                    actions: [
+                      { id: "keep", label: t("gallery.alerts.keep_editing"), role: "cancel" },
+                      { id: "discard", label: t("gallery.alerts.discard"), role: "destructive" },
+                    ],
                   },
-                  actions: [
-                    { id: "cancel", label: t("gallery.alerts.cancel"), role: "cancel" },
-                    { id: "rename", label: t("gallery.alerts.rename_action") },
-                  ],
-                },
-                answer,
-              )
-            }
-          >
-            {t("gallery.alerts.rename")}
-          </Button>
+                  answer,
+                )
+              }
+            >
+              {t("gallery.alerts.discard_draft")}
+            </Button>
+            <Button
+              variant="outline"
+              size="small"
+              onPress={() =>
+                ask(
+                  {
+                    title: t("gallery.alerts.permission_title"),
+                    description: t("gallery.alerts.permission_body"),
+                    closeOnEscape: false,
+                    closeOnBackdropPress: false,
+                    actions: [
+                      { id: "deny", label: t("gallery.alerts.deny"), role: "cancel" },
+                      { id: "allow", label: t("gallery.alerts.allow") },
+                    ],
+                  },
+                  answer,
+                )
+              }
+            >
+              {t("gallery.alerts.request_permission")}
+            </Button>
+            <Button
+              variant="outline"
+              size="small"
+              onPress={() =>
+                ask(
+                  {
+                    title: t("gallery.alerts.share_title"),
+                    presentation: "actionSheet",
+                    actions: [
+                      { id: "link", label: t("gallery.alerts.copy_link") },
+                      { id: "mail", label: t("gallery.alerts.email") },
+                      { id: "cancel", label: t("gallery.alerts.cancel"), role: "cancel" },
+                    ],
+                  },
+                  answer,
+                )
+              }
+            >
+              {t("gallery.alerts.share_options")}
+            </Button>
+            <Button
+              variant="outline"
+              size="small"
+              onPress={() =>
+                ask(
+                  {
+                    title: t("gallery.alerts.rename_title"),
+                    input: {
+                      defaultValue: t("gallery.alerts.rename_default"),
+                      selectTextOnFocus: true,
+                      required: true,
+                    },
+                    actions: [
+                      { id: "cancel", label: t("gallery.alerts.cancel"), role: "cancel" },
+                      { id: "rename", label: t("gallery.alerts.rename_action") },
+                    ],
+                  },
+                  answer,
+                )
+              }
+            >
+              {t("gallery.alerts.rename")}
+            </Button>
+          </View>
+          <Muted>{answerLine(answer())}</Muted>
         </View>
-        <Muted>{answerLine(answer())}</Muted>
-        <Label>{t("gallery.alerts.hover_timing")}</Label>
-        <View class="flex-row flex-wrap gap-3">
-          {timedCard(200, t("gallery.alerts.fast_open"))}
-          {timedCard(1000, t("gallery.alerts.slow_open"))}
+        <View class="flex-col gap-2">
+          <Label>{t("gallery.alerts.hover_timing")}</Label>
+          <View class="flex-row flex-wrap gap-3">
+            {timedCard(200, t("gallery.alerts.fast_open"))}
+            {timedCard(1000, t("gallery.alerts.slow_open"))}
+          </View>
         </View>
       </View>
     </Section>

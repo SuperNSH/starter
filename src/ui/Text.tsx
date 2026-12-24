@@ -33,7 +33,7 @@ export function SectionTitle(props: TextControlProps): JSX.Element {
 export function Body(props: TextControlProps): JSX.Element {
   const [own, rest] = split(props, CHILDREN);
   return (
-    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes("text-sm text-foreground", rest.class)}>
+    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes("text-sm font-normal text-foreground", rest.class)}>
       {own.children}
     </Text>
   );
@@ -42,7 +42,7 @@ export function Body(props: TextControlProps): JSX.Element {
 export function Muted(props: TextControlProps): JSX.Element {
   const [own, rest] = split(props, CHILDREN);
   return (
-    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes("text-sm text-muted-foreground", rest.class)}>
+    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes("text-sm font-normal text-muted-foreground", rest.class)}>
       {own.children}
     </Text>
   );
@@ -60,7 +60,7 @@ export function Label(props: TextControlProps): JSX.Element {
 export function Code(props: TextControlProps): JSX.Element {
   const [own, rest] = split(props, CHILDREN);
   return (
-    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes("rounded-(--radius) bg-muted px-1 font-mono text-xs text-foreground", rest.class)}>
+    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes("rounded-(--radius-chip) bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground", rest.class)}>
       {own.children}
     </Text>
   );

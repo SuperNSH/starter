@@ -4,6 +4,7 @@ import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Layout";
 import { Text } from "nsh";
 import { SectionTitle } from "../../ui/Text";
+import * as design from "../../ui/Design";
 
 export function Section(props: { title: string }) {
   return <SectionTitle>{props.title}</SectionTitle>;
@@ -16,7 +17,7 @@ export function Panel(props: { children?: JSX.Element }) {
 export function Row(props: { label: string; value: string; tone?: string }) {
   return (
     <View class="w-full flex-row items-start gap-3">
-      <Text class="w-[120px] shrink-0 text-sm text-muted-foreground">{props.label}</Text>
+      <Text class="shrink-0 text-sm text-muted-foreground" style={{ width: design.pages.diagnosticsLabel }}>{props.label}</Text>
       <Text class="flex-1 text-sm" style={{ color: props.tone ?? undefined }}>
         {props.value}
       </Text>

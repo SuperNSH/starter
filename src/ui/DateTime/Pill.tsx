@@ -1,22 +1,25 @@
-import { platform, Text, token, View } from "nsh";
+import { Text, token, View } from "nsh";
 import { Popover } from "nsh/base";
 import type { Accessor, JSX, ViewStyle } from "nsh";
-import { nativeGlass, popoverGround, useGlass } from "../Glass";
-import { solidControl } from "../GlassButton";
+import { nativeGlass, popoverGround, shaderGlass, useGlass } from "../Glass";
+import { fieldHeight } from "../Field";
+import { focusRing, solidControl } from "../GlassButton";
+import * as design from "../Design";
+import { PopupGlass } from "../LiquidGlass";
 
 const MOTION_CLASS = "shadow-lg transition-all duration-150 ease-out";
 const START_CLASS = "opacity-0 scale-95";
 
 export function pillHeight(): number {
-  return platform.desktop ? 32 : 40;
+  return fieldHeight();
 }
 
 function panel(glass: boolean): ViewStyle {
   return {
     ...popoverGround(),
-    borderRadius: platform.desktop ? 20 : 28,
-    padding: platform.desktop ? 12 : 14,
-    borderWidth: glass && nativeGlass() ? 0 : 1,
+    borderRadius: design.radius.overlay,
+    padding: design.space.pill.panel,
+    borderWidth: glass && (nativeGlass() || shaderGlass()) ? 0 : design.border.hairline,
     borderColor: token("border"),
   };
 }
@@ -38,8 +41,8 @@ export function PillPopover(props: PillPopoverProps): JSX.Element {
       open={props.open()}
       onOpenChange={(e) => props.onOpenChange(e.open && !props.disabled)}
       align="start"
-      offset={8}
-      margin={8}
+      offset={design.space.popup.pill}
+      margin={design.space.popup.margin}
       popupClass={MOTION_CLASS}
       popupStyle={panel(glass())}
       popupStartingClass={START_CLASS}
@@ -54,14 +57,16 @@ export function PillPopover(props: PillPopoverProps): JSX.Element {
           class="flex-row self-start items-center justify-center"
           style={[
             solidControl(),
-            { height: pillHeight(), paddingHorizontal: platform.desktop ? 12 : 14, opacity: props.disabled ? 0.4 : 1 },
+            { height: pillHeight(), paddingHorizontal: design.sized(design.space.pill.side), opacity: props.disabled ? design.opacity.pillDisabled : 1 },
           ]}
-          activeStyle={{ opacity: 0.7 }}
+          activeStyle={{ opacity: design.opacity.pillPress }}
+          focusVisibleStyle={focusRing()}
         >
-          <Text style={{ fontSize: platform.desktop ? 15 : 17, color: token("foreground"), numberOfLines: 1 }}>{props.label}</Text>
+          <Text style={{ fontSize: design.sized(design.font.pill), color: token("foreground"), numberOfLines: 1 }}>{props.label}</Text>
         </View>
       }
     >
+      <PopupGlass />
       {props.children}
     </Popover>
   );

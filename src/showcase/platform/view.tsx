@@ -11,11 +11,12 @@ import { PickerCard } from "./picker";
 import { SafeAreaCard } from "./safe_area";
 import { SpeechCard } from "./speech";
 import { TabBarCard } from "./tabbar";
+import * as design from "../../ui/Design";
 
 export function PlatformPage(): JSX.Element {
   return (
     <PageScroll top={0} testID="platform-page-scroll">
-      <PageBody style={{ paddingBottom: pageBottom(24 + keyboardFrame().height) }}>
+      <PageBody style={{ paddingBottom: pageBottom(design.space.page.bottom + keyboardFrame().height) }}>
         <SafeAreaCard />
         <ClipboardCard />
         <PickerCard />

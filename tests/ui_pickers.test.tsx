@@ -33,9 +33,9 @@ test("the_drawn_stepper_steps_and_greys_the_end_it_reached", async () => {
 
 test("the_drawn_stepper_is_a_rounded_pill_of_the_ios_size_on_touch", async () => {
   const desk = await start();
-  expect(desk.layout("id:seats")).toMatchObject({ width: 80, height: 28 });
+  expect(desk.layout("id:seats")).toMatchObject({ width: 85, height: 34 });
   const phone = await start("android");
-  expect(phone.layout("id:seats")).toMatchObject({ width: 94, height: 32 });
+  expect(phone.layout("id:seats")).toMatchObject({ width: 115, height: 46 });
   expect(phone.viewStyle("id:seats")!.cornerRadii).toEqual([8, 8, 8, 8]);
 });
 

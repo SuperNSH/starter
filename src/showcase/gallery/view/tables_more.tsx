@@ -16,6 +16,10 @@ export function invoiceTotal(rows: string[][]): number {
   return rows.reduce((sum, row) => sum + Number(row[2].replace(/[$,]/g, "")), 0);
 }
 
+export function dollars(amount: number): string {
+  return `$${amount.toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ",")}`;
+}
+
 export function TablesMoreSection(): JSX.Element {
   const expanded = signal(["src", "src/gallery"]);
   const selected = signal("src/main.rs");
@@ -39,7 +43,7 @@ export function TablesMoreSection(): JSX.Element {
           header={[t("gallery.tables_more.invoice"), t("gallery.tables_more.status"), t("gallery.tables_more.amount")]}
           rows={INVOICES}
         />
-        <Muted>{t("gallery.tables_more.total", { total: invoiceTotal(INVOICES).toFixed(2) })}</Muted>
+        <Muted>{t("gallery.tables_more.total", { total: dollars(invoiceTotal(INVOICES)) })}</Muted>
       </View>
     </Section>
   );

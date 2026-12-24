@@ -7,6 +7,7 @@ import { contextLabel, Cover, GlyphButton, HEART, HEART_FILLED, MUTED, NEXT, Pla
 import { albumOf, artistOf, formatTime, titleOf } from "./model";
 import { nextRepeat, repeatName } from "./player";
 import type { MusicState } from "./state";
+import * as design from "../../ui/Design";
 
 const VOLUME_MIN_WIDTH = 600;
 
@@ -102,7 +103,7 @@ export function NowPlayingBar(props: { music: MusicState }): JSX.Element {
                 m.act((player) => player.setVolume(value / 100));
               }}
               class="flex-1 rounded-full"
-              style={{ minWidth: 80 }}
+              style={{ minWidth: design.demo.player.slider }}
               trackClass="h-6 justify-center"
               indicatorClass="h-1 rounded-full bg-foreground/15"
               rangeClass="rounded-full bg-primary"
@@ -113,7 +114,7 @@ export function NowPlayingBar(props: { music: MusicState }): JSX.Element {
         ) : null}
       </View>
       <View class="flex-row items-center gap-2">
-        <View testID="music-elapsed" style={{ width: 44 }}>
+        <View testID="music-elapsed" style={{ width: design.demo.player.time }}>
           <Text class="text-xs tabular-nums text-muted-foreground">{formatTime(m.player().positionMs)}</Text>
         </View>
         <Slider
@@ -127,13 +128,13 @@ export function NowPlayingBar(props: { music: MusicState }): JSX.Element {
             m.act((player) => player.seek(Math.floor(secs) * 1000));
           }}
           class="flex-1 rounded-full"
-          style={{ minWidth: 80 }}
+          style={{ minWidth: design.demo.player.slider }}
           trackClass="h-6 justify-center"
           indicatorClass="h-1 rounded-full bg-foreground/15"
           rangeClass="rounded-full bg-primary"
           thumbClass="size-3.5 rounded-full bg-background border-2 border-primary shadow-sm"
         />
-        <View testID="music-remaining" style={{ width: 44 }}>
+        <View testID="music-remaining" style={{ width: design.demo.player.time }}>
           <Text class="text-xs tabular-nums text-muted-foreground">
             {"-" + formatTime(Math.max(m.player().durationMs() - m.player().positionMs, 0))}
           </Text>

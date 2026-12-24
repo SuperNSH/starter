@@ -180,7 +180,7 @@ test("export_writes_a_png_where_the_save_dialog_points", async () => {
   const saved: { path: string; bytes: Uint8Array }[] = [];
   const app = await desktop({
     modules: {
-      "nsh/desktop": { pickSavePath: async () => PICK_SAVE },
+      "nsh/desktop": { "FileDialog.saveFile": async () => PICK_SAVE },
       "fs/promises": {
         writeFile: async (path: string, bytes: Uint8Array) => {
           saved.push({ path, bytes: Uint8Array.from(Object.values(bytes)) });

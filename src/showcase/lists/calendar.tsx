@@ -6,6 +6,7 @@ import { Text, View as Box } from "nsh";
 import { t } from "nsh/i18n";
 import { CHEVRON_LEFT, CHEVRON_RIGHT, svgUri } from "../../ui/Icons";
 import { Muted, SectionTitle } from "../../ui/Text";
+import * as design from "../../ui/Design";
 
 const OPENING = "2026-11-12";
 
@@ -27,7 +28,7 @@ function calendarLabel(entry: CalendarEntry): string {
 
 function calendarItem(entry: CalendarEntry): JSX.Element {
   if (entry.kind === "previous" || entry.kind === "next") {
-    return <Image src={svgUri(entry.kind === "previous" ? CHEVRON_LEFT : CHEVRON_RIGHT)} style={{ width: 16, height: 16, tintColor: token("foreground") }} />;
+    return <Image src={svgUri(entry.kind === "previous" ? CHEVRON_LEFT : CHEVRON_RIGHT)} style={{ width: design.icon.chevron, height: design.icon.chevron, tintColor: token("foreground") }} />;
   }
   return <Text class={entry.today ? "text-sm font-semibold" : "text-sm"}>{calendarLabel(entry)}</Text>;
 }
@@ -47,7 +48,7 @@ export function CalendarView(): JSX.Element {
         testID="calendar"
         value={picked() ?? undefined}
         renderItem={(entry: CalendarEntry) => (
-          <Box class="items-center justify-center" style={{ width: 32, height: 32 }}>
+          <Box class="items-center justify-center" style={{ width: design.demo.calendarArrow, height: design.demo.calendarArrow }}>
             {calendarItem(entry)}
           </Box>
         )}

@@ -23,3 +23,7 @@ shell.first_run.body: "一个真实应用的起点：导航、表单、数据，
 shell.first_run.name: "我们该怎么称呼你？"
 shell.first_run.placeholder: "你的名字"
 shell.first_run.start: "开始"
+shell.command.style: "%{name}样式"
+shell.command.next_style: "下一个界面样式"
+shell.palette.styles: "界面样式"
+shell.menu.style: "界面样式"

@@ -7,6 +7,8 @@ import { popupSurface, popupSurfaceProps } from "../../../ui/Popups";
 import { sayOf, type Said } from "../said";
 import { Caption, SaidLine, StatusLine } from "./common";
 import { hoverReasonKey, popupNote } from "./reasons";
+import * as design from "../../../ui/Design";
+import { PopupGlass } from "../../../ui/LiquidGlass";
 
 function Initials(props: { text: string; size: number }): JSX.Element {
   return (
@@ -32,7 +34,7 @@ export function HoverSection(): JSX.Element {
           placement="bottom"
           align="start"
           offset={6}
-          margin={8}
+          margin={design.space.popup.margin}
           openDelay={150}
           closeDelay={200}
           onOpenChange={(e) => {
@@ -45,7 +47,7 @@ export function HoverSection(): JSX.Element {
                 testID="hover-card-trigger"
                 role="button"
                 class="min-h-9 flex-row items-center rounded-full bg-accent px-3 py-2"
-                hoverStyle={{ opacity: 0.9 }}
+                hoverStyle={{ opacity: design.opacity.buttonHover }}
                 activeStyle={{ backgroundColor: token("muted") }}
                 focusVisibleStyle={focusRing()}
               >
@@ -55,6 +57,7 @@ export function HoverSection(): JSX.Element {
             </View>
           }
         >
+          <PopupGlass />
           <View class="w-[280px] flex-col gap-3 p-4">
             <View class="flex-row items-center gap-3">
               <Initials text="MC" size={44} />
@@ -98,6 +101,7 @@ export function TooltipSection(): JSX.Element {
               }}
             >
               <View class="max-w-[240px] rounded-lg border border-border px-3 py-1.5 shadow-lg" style={popupSurface()}>
+                <PopupGlass radius={design.radius.control} />
                 <Text class="text-xs text-popover-foreground">{t("overlays.tooltip.hint")}</Text>
               </View>
             </Tooltip>

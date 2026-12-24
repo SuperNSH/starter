@@ -11,7 +11,7 @@ async function start(options: { platform?: "macos" | "ios" | "windows" | "androi
 }
 
 test("a_switch_row_reports_the_new_value", async () => {
-  const app = await start();
+  const app = await start({ platform: "windows" });
   expect(app.texts()).toContain("wifi on");
   expect(app.accessibility("id:switch-wifi")!.checked).toBe("true");
   await app.press("id:switch-wifi");
@@ -20,7 +20,7 @@ test("a_switch_row_reports_the_new_value", async () => {
 });
 
 test("the_drawn_switch_track_takes_the_primary_colour_when_on", async () => {
-  const app = await start();
+  const app = await start({ platform: "windows" });
   const on = app.viewStyle("id:switch-track")!.backgroundColor;
   await app.press("id:switch-wifi");
   const off = app.viewStyle("id:switch-track")!.backgroundColor;
@@ -73,16 +73,18 @@ function nativeName(app: App, selector: string): string | null {
 }
 
 test("each_control_is_native_only_where_the_mix_table_says", async () => {
-  const ios = await start({ platform: "ios" });
-  expect(nativeName(ios, "id:switch-wifi")).toBe("starter.native-switch");
-  expect(nativeName(ios, "id:check-terms")).toBeNull();
-  expect(nativeName(ios, "id:slider")).toBe("starter.kit-slider");
-  expect(nativeName(ios, "id:plan")).toBeNull();
-  for (const os of ["macos", "android", "web"] as const) {
+  for (const os of ["ios", "macos"] as const) {
+    const apple = await start({ platform: os });
+    expect(nativeName(apple, "id:switch-wifi")).toBe("starter.native-switch");
+    expect(nativeName(apple, "id:check-terms")).toBeNull();
+    expect(nativeName(apple, "id:slider")).toBe("starter.kit-slider");
+    expect(nativeName(apple, "id:plan")).toBeNull();
+  }
+  for (const os of ["windows", "android", "web"] as const) {
     const drawn = await start({ platform: os });
     expect(nativeName(drawn, "id:switch-wifi")).toBeNull();
     expect(nativeName(drawn, "id:check-terms")).toBeNull();
-    expect(nativeName(drawn, "id:slider")).toBe(os === "macos" ? "starter.kit-slider" : null);
+    expect(nativeName(drawn, "id:slider")).toBeNull();
     expect(nativeName(drawn, "id:plan")).toBe(os === "android" ? "starter.kit-radio" : null);
   }
 });
@@ -131,11 +133,11 @@ test("the_drawn_checkbox_fills_with_primary_when_checked", async () => {
   const app = await start({ platform: "android" });
   const primary = app.viewStyle("id:primary-swatch")!.backgroundColor;
   expect(app.viewStyle("id:check-box")!.backgroundColor ?? null).toBeNull();
-  expect(app.viewStyle("id:check-box")!.borderWidths).toEqual([1.5, 1.5, 1.5, 1.5]);
+  expect(app.viewStyle("id:check-box")!.borderWidths).toEqual([2, 2, 2, 2]);
   await app.press("id:check-terms");
   expect(app.accessibility("id:check-terms")!.checked).toBe("true");
   expect(app.viewStyle("id:check-box")!.backgroundColor).toBe(primary);
-  expect(app.viewStyle("id:check-box")!.cornerRadii).toEqual([6, 6, 6, 6]);
+  expect(app.viewStyle("id:check-box")!.cornerRadii).toEqual([4, 4, 4, 4]);
   expect(app.shows("id:check-mark")).toBe(true);
 });
 
@@ -179,6 +181,7 @@ test("a_drawn_select_field_chooses_an_item_and_shows_its_title", async () => {
   await app.waitFor("text:Blue");
   await app.press("text:Blue");
   await app.waitFor("text:blue");
+  await app.waitFor("role:option", { state: "gone" });
   expect(app.count("text:Blue")).toBe(1);
 });
 
@@ -255,7 +258,7 @@ test("a_checkable_menu_entry_flips_its_mark_and_keeps_the_menu_open", async () =
 test("a_badge_and_a_nav_row_take_their_look_from_the_theme", async () => {
   const app = await start();
   expect(app.viewStyle("id:badge-success")!.backgroundColor).toBe("#017b37ff");
-  expect(app.viewStyle("id:badge-success")!.cornerRadii).toEqual([9999, 9999, 9999, 9999]);
+  expect(app.viewStyle("id:badge-success")!.cornerRadii).toEqual([4, 4, 4, 4]);
   expect(app.accessibility("role:button[Home]")!.selected).toBe(true);
 });
 

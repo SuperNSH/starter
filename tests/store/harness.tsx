@@ -148,7 +148,7 @@ function Harness(): JSX.Element {
     }],
     ["note", () => note()],
     ["phase", () => lifecycle.currentPhase()],
-    ["look", () => `${appearance.palette()}|${appearance.interfaceStyle()}|${appearance.glassOn()}|${appearance.offersGlass()}`],
+    ["look", () => `${appearance.palette()}|${appearance.interfaceStyle()}|${appearance.material()}|${appearance.offersMaterials()}`],
     ["locale", () => `${locale.appLocale()}|${t("diagnostics.probe.off")}|${locale.pageTitle("diagnostics.page_title", "fallback")}`],
     ["hotkey", () => {
       const current = hotkey.status();

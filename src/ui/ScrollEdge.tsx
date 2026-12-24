@@ -1,14 +1,14 @@
 import { platform, token, View } from "nsh";
-import type { JSX } from "nsh";
-import { blursInApp, major } from "./Glass";
+import type { Accessor, JSX } from "nsh";
+import { blurs, blursInApp, major, useChosenMaterial } from "./Glass";
 import { withAlpha } from "./Tokens";
+import * as design from "./Design";
 
 export type ScrollEdgeSide = "top" | "bottom";
 
-export const FULL_SHARE = 0.25;
-const EASE_STOPS = 12;
+export const FULL_SHARE: number = design.scrollEdge.fullShare;
 
-export const BLUR_STEPS = [0.75, 1.5, 3, 6, 10, 16] as const;
+export const BLUR_STEPS = design.blur.scrollEdgeSteps;
 const STRONGEST = BLUR_STEPS[BLUR_STEPS.length - 1];
 
 export function edgeStrength(at: number, full = FULL_SHARE): number {
@@ -57,17 +57,27 @@ function bandMask(side: ScrollEdgeSide, band: BlurBand): string {
 }
 
 function fade(side: ScrollEdgeSide, color: string, alpha: number, full: number): string {
-  const stops = Array.from({ length: EASE_STOPS + 1 }, (_, step) => {
-    const at = full + ((1 - full) * step) / EASE_STOPS;
+  const stops = Array.from({ length: design.scrollEdge.easeStops + 1 }, (_, step) => {
+    const at = full + ((1 - full) * step) / design.scrollEdge.easeStops;
     return `${withAlpha(color, alpha * edgeStrength(at, full))} ${at * 100}%`;
   });
   return `linear-gradient(${away(side)}, ${withAlpha(color, alpha)} 0%, ${stops.join(", ")})`;
 }
 
-const MASK_DEPTH = 0.9;
+export function useSoftEdge(): Accessor<boolean> {
+  const material = useChosenMaterial();
+  return () => {
+    const unblurred = material() === "classic" && (platform.os === "windows" || platform.os === "linux");
+    return !unblurred && blurs(material()) && blursInApp(platform.os, major(platform.version));
+  };
+}
+
+export function solidEdge(solid: number, tail: number): { height: number; full: number } {
+  return { height: solid + tail, full: solid / (solid + tail) };
+}
 
 function maskDepth(): number {
-  return platform.os === "windows" ? 1 : MASK_DEPTH;
+  return platform.os === "windows" ? 1 : design.scrollEdge.maskDepth;
 }
 
 function blursOnMaterial(): boolean {
@@ -75,18 +85,16 @@ function blursOnMaterial(): boolean {
   return platform.os !== "windows";
 }
 
-export function edgeMask(side: ScrollEdgeSide, height: number, amount: number, full = FULL_SHARE): string {
-  const stops = Array.from({ length: EASE_STOPS + 1 }, (_, step) => {
-    const at = step / EASE_STOPS;
-    return `${withAlpha(token("foreground"), 1 - edgeStrength(at, full) * maskDepth() * amount)} ${at * height}px`;
+export function edgeMask(side: ScrollEdgeSide, height: number, amount: number, full = FULL_SHARE, depth = maskDepth()): string {
+  const stops = Array.from({ length: design.scrollEdge.easeStops + 1 }, (_, step) => {
+    const at = step / design.scrollEdge.easeStops;
+    return `${withAlpha(token("foreground"), 1 - edgeStrength(at, full) * depth * amount)} ${at * height}px`;
   });
   return `linear-gradient(${away(side)}, ${stops.join(", ")})`;
 }
 
-const BEYOND_BAR = 1.65;
-
 export function edgeHeight(bar: number): number {
-  return Math.round(bar * BEYOND_BAR);
+  return Math.round(bar * design.scrollEdge.beyondBar);
 }
 
 export interface ScrollEdgeProps {
@@ -100,7 +108,8 @@ export interface ScrollEdgeProps {
 }
 
 export function ScrollEdge(props: ScrollEdgeProps): JSX.Element {
-  const shade = () => (blursInApp(platform.os, major(platform.version)) ? (props.shade ?? 0.35) : 1);
+  const soft = useSoftEdge();
+  const shade = () => (soft() ? (props.shade ?? design.scrollEdge.shade) : 1);
   return (
     <View
       testID={props.testID}
@@ -116,7 +125,7 @@ export function ScrollEdge(props: ScrollEdgeProps): JSX.Element {
         pointerEvents: "none",
       }}
     >
-      <If when={props.surface !== null || blursOnMaterial()}>
+      <If when={soft() && (props.surface !== null || blursOnMaterial())}>
         {() =>
           blurBands(props.full).map((band) => (
             <View

@@ -4,6 +4,7 @@ import { split, Text, token, View } from "nsh";
 import type { JSX, ViewProps, ViewStyle } from "nsh";
 import { t } from "nsh/i18n";
 import { classes } from "./Style";
+import * as design from "./Design";
 
 export interface TableOfProps extends ViewProps {
   header: string[];
@@ -14,12 +15,12 @@ const TABLE_OWN = ["header", "rows", "children"] as const;
 
 export function TableOf(props: TableOfProps): JSX.Element {
   const [own, rest] = split(props, TABLE_OWN);
-  const edge: ViewStyle = { borderWidth: 1, borderStyle: "solid", borderColor: token("border") };
+  const edge: ViewStyle = { borderWidth: design.border.hairline, borderStyle: "solid", borderColor: token("border") };
   return (
     <Table
       {...rest}
       accessibilityLabel={t("ui.table.label")}
-      class={classes("w-full flex-col rounded-(--radius) bg-card overflow-hidden", rest.class)}
+      class={classes("w-full flex-col rounded-(--radius-card) bg-card overflow-hidden", rest.class)}
       style={[edge, rest.style]}
     >
       <TableHeader class="border-b border-border bg-muted">
@@ -58,7 +59,7 @@ export function column(key: string, title: string, width: number): DataTableColu
 
 function tableClasses(): DataTableClasses {
   return {
-    root: "rounded-lg border border-border bg-card overflow-hidden",
+    root: "rounded-(--radius-card) border border-border bg-card overflow-hidden",
     header: "border-b border-border bg-muted",
     headerCell: "px-3 py-2 text-xs font-medium text-muted-foreground",
     row: "border-b border-border",
@@ -88,11 +89,11 @@ export function DataTableOf(props: DataTableOfProps): JSX.Element {
       {...rest}
       columns={own.columns}
       data={own.data}
-      rowHeight={36}
+      rowHeight={design.height.tableRow}
       stripe
       classes={tableClasses()}
-      class={classes("rounded-(--radius)", rest.class)}
-      style={[{ borderWidth: 1, borderStyle: "solid", borderColor: token("border") }, rest.style]}
+      class={classes("rounded-(--radius-card)", rest.class)}
+      style={[{ borderWidth: design.border.hairline, borderStyle: "solid", borderColor: token("border") }, rest.style]}
     />
   );
 }

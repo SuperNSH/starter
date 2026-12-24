@@ -7,11 +7,8 @@ import { lucide, svgUri } from "../../ui/Icons";
 import { Chevron, NavRow, NavTile } from "../../ui/Nav";
 import { PageScroll, PageBody } from "../../ui/Layout";
 import { Muted, SectionTitle } from "../../ui/Text";
+import * as design from "../../ui/Design";
 
-const GAP = 12;
-const WIDE = 1100;
-const MEDIUM = 640;
-const MARK = 44;
 const MARK_GLYPH =
   '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>' +
   '<path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>';
@@ -27,10 +24,10 @@ function pageCount(): number {
 function Hero() {
   return (
     <View class="flex-row items-start gap-4">
-      <View class="items-center justify-center" style={{ width: MARK, height: MARK, borderRadius: 11, backgroundColor: token("primary") }}>
-        <Image src={svgUri(lucide(MARK_GLYPH))} style={{ width: 22, height: 22, tintColor: token("primary-foreground") }} />
+      <View class="items-center justify-center" style={{ width: design.height.brandMark, height: design.height.brandMark, borderRadius: design.radius.brandMark, backgroundColor: token("primary") }}>
+        <Image src={svgUri(lucide(MARK_GLYPH))} style={{ width: design.icon.brandMark, height: design.icon.brandMark, tintColor: token("primary-foreground") }} />
       </View>
-      <View class="flex-1 min-w-0" style={{ gap: 2 }}>
+      <View class="flex-1 min-w-0" style={{ gap: design.space.home.hero }}>
         <Text class="text-xl font-semibold text-foreground">{t("home.hero.title")}</Text>
         <Muted>{t("home.intro")}</Muted>
         <Text class="text-xs text-muted-foreground" style={{ numberOfLines: 2 }}>
@@ -51,7 +48,7 @@ function SectionLabel(props: { text: string; testID?: string }) {
 
 function columns(): number {
   const width = windowSize().width;
-  return width >= WIDE ? 3 : width >= MEDIUM ? 2 : 1;
+  return width >= design.layout.homeColumns.three ? 3 : width >= design.layout.homeColumns.two ? 2 : 1;
 }
 
 function rowsOf(routes: Route[], size: number): (Route | null)[][] {
@@ -81,11 +78,11 @@ function Tile(props: { route: Route }) {
 
 function TileGrid(props: { routes: Route[] }) {
   return (
-    <View class="flex-col" style={{ gap: GAP }}>
+    <View class="flex-col" style={{ gap: design.space.home.grid }}>
       {() =>
         rowsOf(props.routes, columns()).map((row) => (
-          <View class="flex-row" style={{ gap: GAP }}>
-            {row.map((route) => (route === null ? <View class="flex-1" style={{ flexBasis: 0, borderWidth: 1, borderColor: "transparent" }} /> : <Tile route={route} />))}
+          <View class="flex-row" style={{ gap: design.space.home.grid }}>
+            {row.map((route) => (route === null ? <View class="flex-1" style={{ flexBasis: 0, borderWidth: design.border.hairline, borderColor: "transparent" }} /> : <Tile route={route} />))}
           </View>
         ))
       }
@@ -98,7 +95,7 @@ function PushedRows() {
   return (
     <View class="overflow-hidden rounded-lg border border-border bg-card">
       {rows.map((row, index) => (
-        <View style={index > 0 ? { borderTopWidth: 1, borderColor: token("border") } : undefined}>
+        <View style={index > 0 ? { borderTopWidth: design.border.hairline, borderColor: token("border") } : undefined}>
           <NavRow
             testID={row.testId}
             label={t(row.labelKey)}

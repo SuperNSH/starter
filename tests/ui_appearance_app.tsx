@@ -14,7 +14,7 @@ function App(): JSX.Element {
   const tint = signal(true);
   const blank = signal("");
   return (
-    <ShellRoot glass={() => true} tint={tint} testID="shell-root" class="flex-1 gap-4 p-4">
+    <ShellRoot material={() => "glass"} tint={tint} testID="shell-root" class="flex-1 gap-4 p-4">
       <TileGroup accessibilityLabel="Color scheme" testID="scheme-group">
         <Tile testID="settings-scheme-auto" label="Auto" selected={scheme() === "auto"} onPress={() => scheme.set("auto")}>
           <SchemeArt scheme="auto" testID="art-auto" />
@@ -49,7 +49,9 @@ function App(): JSX.Element {
         onSelect={(value) => pane.set(value)}
       />
       <Text>{`pane ${pane()}`}</Text>
-      <PaneArt pane="compact" testID="art-pane" />
+      <Tile label="Pane" selected={false} onPress={() => {}}>
+        <PaneArt pane="compact" testID="art-pane" />
+      </Tile>
       <Swatches testID="swatches" colours={["#1e90ff", "#ff8800", "#22aa55"]} />
       <ColorField testID="hex-blank" label="Hex" value={() => blank()} onChange={(hex) => blank.set(hex)} />
       <Text>{`blank ${blank()}`}</Text>

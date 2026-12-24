@@ -7,6 +7,7 @@ import { hugOnDesktop } from "../../ui/Style";
 import { destructiveForeground } from "../../ui/Tokens";
 import { ApiLine, MotionSection, said } from "./parts";
 import type { Said } from "./parts";
+import * as design from "../../ui/Design";
 
 const OPEN = 96;
 const FLING_AWAY = -180;
@@ -69,22 +70,22 @@ function SwipeRow(props: { task: Task; rows: Signal<Task[]>; log: Signal<Said[]>
         role="button"
         accessibilityLabel={`Delete ${props.task.title}`}
         activeStyle={{ opacity: 0.7 }}
-        hoverStyle={{ opacity: 0.9 }}
+        hoverStyle={{ opacity: design.opacity.buttonHover }}
         focusVisibleStyle={focusRing()}
       >
-        <Text class="font-semibold" style={{ fontSize: 13, color: destructiveForeground() }}>
+        <Text class="font-semibold" style={{ fontSize: design.demo.text.caption, color: destructiveForeground() }}>
           {t("motion.swipe.delete")}
         </Text>
       </View>
       <View
         testID={props.task.title}
         class="flex-row items-center rounded-(--radius) border border-border bg-card"
-        style={{ height: 56, paddingLeft: 14, paddingRight: 14, gap: 10, transform: [{ translateX: x }] }}
+        style={{ height: design.demo.motionRow.height, paddingLeft: design.demo.motionRow.side, paddingRight: design.demo.motionRow.side, gap: design.demo.motionRow.gap, transform: [{ translateX: x }] }}
         pan={{ x }}
         onPanEnd={onPanEnd}
       >
         <View class="rounded-full bg-primary" style={{ width: 10, height: 10 }} />
-        <Text class="font-medium text-card-foreground" style={{ fontSize: 15 }}>
+        <Text class="font-medium text-card-foreground" style={{ fontSize: design.demo.text.row }}>
           {t(props.task.key)}
         </Text>
       </View>

@@ -4,14 +4,15 @@ import type { Accessor, JSX, Signal } from "nsh";
 import { Section } from "../../ui/Layout";
 import { SliderControl } from "../../ui/Slider";
 import { Label, Muted } from "../../ui/Text";
+import * as design from "../../ui/Design";
 
 export function SwatchChip(props: { selected: Accessor<boolean>; name: string; fill: string; onPress: () => void }) {
   const side = platform.desktop ? 30 : 44;
   return (
     <View
       role="button"
-      hoverStyle={{ opacity: 0.85 }}
-      activeStyle={{ opacity: 0.7 }}
+      hoverStyle={{ opacity: design.demo.press.hover }}
+      activeStyle={{ opacity: design.demo.press.active }}
       focusVisibleStyle={focusRing()}
       accessibilityLabel={props.name}
       accessibilityState={{ selected: props.selected() }}
@@ -20,11 +21,11 @@ export function SwatchChip(props: { selected: Accessor<boolean>; name: string; f
       style={{
         width: side,
         height: side,
-        borderWidth: props.selected() ? 2 : 1,
+        borderWidth: props.selected() ? design.border.strong : design.border.hairline,
         borderColor: props.selected() ? token("ring") : token("border"),
       }}
     >
-      <View class="rounded-full" style={{ width: 18, height: 18, backgroundColor: props.fill, borderWidth: 1, borderColor: token("border") }} />
+      <View class="rounded-full" style={{ width: design.demo.swatch, height: design.demo.swatch, backgroundColor: props.fill, borderWidth: design.border.hairline, borderColor: token("border") }} />
     </View>
   );
 }

@@ -3,21 +3,21 @@ import type { ViewRef } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { AlertDialog, Dialog } from "nsh/base";
+import { DISMISSIBLE } from "../../../ui/Dialog";
 import type { AlertDialogAction } from "nsh/base";
 import { Button } from "../../../ui/Button";
 import { SwitchRow } from "../../../ui/Controls";
 import { TextField } from "../../../ui/Field";
-import { useLook } from "../../../ui/Glass";
-import { cardGround } from "../../../ui/Dialog";
+import { dialogGround } from "../../../ui/Glass";
 import { monoFamily } from "../../../ui/Text";
 import { backdrop } from "../../../ui/Tokens";
 import { sayOf, sayWith, type Said } from "../said";
 import { Caption, SaidLine, StatusLine } from "./common";
+import { GlassPanel } from "../../../ui/LiquidGlass";
 
 export function DialogSection(): JSX.Element {
   const open = signal(false);
   const escapeCloses = signal(true);
-  const look = useLook();
   const name = signal("release-notes.md");
   const draft = signal("");
   const status = signal<Said>(sayOf("overlays.status.closed"));
@@ -84,8 +84,9 @@ export function DialogSection(): JSX.Element {
       >
         <View
           class="w-full max-w-[440px] flex-col gap-4 rounded-xl border border-border p-6 shadow-lg text-card-foreground"
-          style={cardGround(look() === "glass")}
+          style={dialogGround()}
         >
+          <GlassPanel surface="dialog" />
           <Text class="text-lg font-semibold text-card-foreground">{t("overlays.dialog.heading")}</Text>
           <TextField
             testID="rename-field"
@@ -115,6 +116,7 @@ export function AlertSection(): JSX.Element {
     const remove: AlertDialogAction = { id: "delete", label: t("overlays.alert.delete"), role: "destructive" };
     const duplicate: AlertDialogAction = { id: "duplicate", label: t("overlays.alert.duplicate") };
     AlertDialog.show({
+      ...DISMISSIBLE,
       title: t("overlays.alert.question"),
       description: t("overlays.alert.detail"),
       presentation: isSheet ? "actionSheet" : "alert",

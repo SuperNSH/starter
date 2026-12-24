@@ -48,7 +48,21 @@ function trackOpen(route: Route): void {
   analyticsTrack("page_open", { page: route });
 }
 
+let presentSettings: ((route: Route) => void) | null = null;
+
+export function setSettingsPresenter(present: ((route: Route) => void) | null): void {
+  presentSettings = present;
+}
+
+export function isSettings(route: Route): boolean {
+  return route === "settings" || route.startsWith("settings/");
+}
+
 export function open(route: Route): void {
+  if (presentSettings !== null && isSettings(route)) {
+    presentSettings(route);
+    return;
+  }
   record(goToLabel(route), { kind: "nav", routes: untracked(pushed) });
   trackOpen(route);
   stack.setRoutes(route === HOME ? [HOME] : pages(route));
@@ -80,6 +94,13 @@ export function push(route: Route): void {
   record(goToLabel(route), { kind: "nav", routes: untracked(pushed) });
   trackOpen(route);
   if (!untracked(pushed).includes(route)) stack.push(route);
+  remember();
+}
+
+export function pushOnTop(route: Route): void {
+  record(goToLabel(route), { kind: "nav", routes: untracked(pushed) });
+  trackOpen(route);
+  stack.push(route);
   remember();
 }
 

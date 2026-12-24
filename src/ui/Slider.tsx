@@ -3,25 +3,26 @@ import { token } from "nsh";
 import type { JSX, Signal, ViewStyle } from "nsh";
 import { t } from "nsh/i18n";
 import { NativeSlider } from "starter-native";
-import { focus, touch, idle, white, NativeRow } from "./Controls";
+import { focus, idle, white, NativeRow } from "./Controls";
 import { nativeFor } from "./Mix";
 import { withAlpha } from "./Tokens";
+import * as design from "./Design";
 
 export function sliderThumb(): ViewStyle {
-  const side = touch() ? 28 : 24;
+  const side = design.sized(design.height.sliderThumb);
   return {
     width: side,
     height: side,
     borderRadius: side / 2,
     backgroundColor: white(),
-    borderWidth: 1,
+    borderWidth: design.border.hairline,
     borderColor: token("input"),
-    boxShadow: [{ x: 0, y: 1, blur: 4, color: withAlpha(token("backdrop"), 0.25) }],
+    boxShadow: [{ ...design.shadow.sliderThumb, color: withAlpha(token("backdrop"), design.alpha.sliderShadow) }],
   };
 }
 
 function sliderRail(): ViewStyle {
-  return { height: touch() ? 6 : 4, borderRadius: 3, backgroundColor: idle(0.25) };
+  return { height: design.sized(design.height.sliderRail), borderRadius: design.radius.sliderRail, backgroundColor: idle(design.alpha.sliderRail) };
 }
 
 export interface SliderControlProps {
@@ -51,11 +52,11 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
           testID={props.testID}
           class="rounded-full"
           focusVisibleStyle={focus()}
-          disabledStyle={{ opacity: 0.5 }}
+          disabledStyle={{ opacity: design.opacity.disabled }}
           trackClass="justify-center"
-          trackStyle={{ height: touch() ? 36 : 28 }}
+          trackStyle={{ height: design.sized(design.height.sliderTrack) }}
           indicatorStyle={sliderRail()}
-          rangeStyle={{ borderRadius: 3, backgroundColor: token("primary") }}
+          rangeStyle={{ borderRadius: design.radius.sliderRail, backgroundColor: token("primary") }}
           thumbClass="shadow-md"
           thumbStyle={sliderThumb()}
         />

@@ -1,27 +1,54 @@
-import { View } from "nsh";
+import { Text, token, View, type JSX } from "nsh";
 import { t } from "nsh/i18n";
 import * as appearance from "../../../store/appearance";
 import { GroupCard, GroupSection } from "../../../ui/GroupCard";
-import { Muted } from "../../../ui/Text";
-import { PaletteRow, ModeThemeRow, ManageThemesRow } from "./pickers";
-import { SchemeRow, StyleRow, TintRow, PaneRow, SidebarRow, AnimationRow } from "./rows";
+import { ManageThemesRow, ModeThemeRow, PaletteRow } from "./pickers";
+import { AnimationRow, PaneRow, SchemeRow, SidebarRow, StyleRow, TintRow } from "./rows";
 
-export function AppearanceCard() {
+function schemeLine(): string {
+  return appearance.appearance() === "dark" ? t("settings.appearance.dark") : t("settings.appearance.light");
+}
+
+export function AppearanceCard(props: { untitled?: boolean; onOpenThemes?: () => void }): JSX.Element {
   return (
-    <GroupSection title={t("settings.appearance.title")} footnote={t("settings_appearance.theme_note")}>
-      <GroupCard testID="settings-appearance" class="gap-3 py-3">
-        <Muted>{appearance.appearance() === "dark" ? t("settings.appearance.dark") : t("settings.appearance.light")}</Muted>
-        <SchemeRow />
-        <PaletteRow />
-        <ModeThemeRow mode="light" />
-        <ModeThemeRow mode="dark" />
-        <ManageThemesRow />
-        <StyleRow />
-        <TintRow />
-        <PaneRow />
-        <SidebarRow />
-        <AnimationRow />
-      </GroupCard>
-    </GroupSection>
+    <View class="w-full flex-col gap-6">
+      <GroupSection
+        title={props.untitled ? undefined : t("settings.appearance.title")}
+        suffix={schemeLine()}
+        footnote={t("settings_appearance.theme_note")}
+      >
+        <GroupCard testID="settings-appearance" class="py-0">
+          <View class="flex-col gap-4 py-4">
+            <SchemeRow />
+            <StyleRow />
+          </View>
+          <TintRow />
+          <PaletteRow />
+          <ModeThemeRow mode="light" />
+          <ModeThemeRow mode="dark" />
+          <ManageThemesRow onOpen={props.onOpenThemes} />
+        </GroupCard>
+        <If when={props.untitled}>
+          {() => (
+            <Text class="px-1 text-xs" style={{ color: token("muted-foreground") }}>
+              {schemeLine()}
+            </Text>
+          )}
+        </If>
+      </GroupSection>
+
+      <GroupSection title={t("settings_appearance.workspace")}>
+        <GroupCard class="py-0">
+          <PaneRow />
+          <SidebarRow />
+        </GroupCard>
+      </GroupSection>
+
+      <GroupSection title={t("settings_appearance.motion")}>
+        <GroupCard class="py-0">
+          <AnimationRow />
+        </GroupCard>
+      </GroupSection>
+    </View>
   );
 }

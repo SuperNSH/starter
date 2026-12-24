@@ -5,6 +5,7 @@ import { PaintCanvas } from "./paint";
 import { FloatingPalette } from "./palette";
 import { PALETTE_IDS, layoutPalette } from "./state";
 import type { Floating } from "./state";
+import * as design from "../../ui/Design";
 
 export function compact(): boolean {
   return windowSize().width < 640;
@@ -25,7 +26,7 @@ function Hud(props: { f: Floating }) {
   return (
     <View
       class="absolute flex-row gap-3 rounded-full px-2 py-1"
-      style={[{ left: 12, bottom: 12, zIndex: 100, pointerEvents: "none" }, frost(token("foreground"))]}
+      style={[{ left: design.demo.overlayInset, bottom: design.demo.overlayInset, zIndex: 100, pointerEvents: "none" }, frost(token("foreground"))]}
     >
       <Text testID="floating-cursor" class="text-xs" style={{ color: token("background") }}>
         {cursorText(f.cursor())}

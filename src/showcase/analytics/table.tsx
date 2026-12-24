@@ -12,8 +12,8 @@ import { cents, channelName, dateOf, regionName, shortDate, thousands, type Orde
 import { DENSITIES, PAGE_SIZE, rowHeight, type Workspace } from "./state";
 import { pressed } from "./model";
 import { ARROW_DOWN, ARROW_UP, svgUri } from "../../ui/Icons";
+import * as design from "../../ui/Design";
 
-const WIDE = 640;
 
 interface Column {
   readonly key: SortKey;
@@ -79,8 +79,8 @@ function HeaderCell(props: { ws: Workspace; column: Column }): JSX.Element {
     <View style={cellStyle(props.column)} class={`flex-row items-center px-2 ${props.column.numeric ? "justify-end" : ""}`}>
       <Button variant="ghost" size="small" style={{ paddingHorizontal: 0 }} name={`Sort by ${props.column.title}`} onPress={() => props.ws.sort.set(pressed(props.ws.sort(), props.column.key))}>
         <View class="flex-row items-center gap-1">
-          <Text style={{ color: token("foreground"), fontSize: buttonFontSize("small"), fontWeight: 500, numberOfLines: 1 }}>{t(props.column.label)}</Text>
-          {sorted() ? <Image src={svgUri(sort().ascending ? ARROW_UP : ARROW_DOWN)} style={{ width: 12, height: 12, tintColor: token("foreground") }} /> : null}
+          <Text style={{ color: token("foreground"), fontSize: buttonFontSize("small"), fontWeight: design.weight.medium, numberOfLines: 1 }}>{t(props.column.label)}</Text>
+          {sorted() ? <Image src={svgUri(sort().ascending ? ARROW_UP : ARROW_DOWN)} style={{ width: design.demo.icon.trend, height: design.demo.icon.trend, tintColor: token("foreground") }} /> : null}
         </View>
       </Button>
     </View>
@@ -185,7 +185,7 @@ export function OrdersTable(props: { ws: Workspace }): JSX.Element {
     if (!ws.sheetOpen() && ws.cursor() !== null) rows?.focus();
   });
   return (
-    <Card class="gap-0" onLayout={(e) => wide.set(e.bounds.size.width >= WIDE)}>
+    <Card class="gap-0" onLayout={(e) => wide.set(e.bounds.size.width >= design.demo.wide)}>
       <View class="flex-row items-center justify-between pb-2">
         <SectionTitle>{t("analytics.table.title")}</SectionTitle>
         <View class="flex-row items-center gap-3">

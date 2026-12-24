@@ -23,3 +23,7 @@ shell.first_run.body: "A starting point for a real app: navigation, forms, data,
 shell.first_run.name: "What should we call you?"
 shell.first_run.placeholder: "Your name"
 shell.first_run.start: "Get started"
+shell.command.style: "%{name} style"
+shell.command.next_style: "Next interface style"
+shell.palette.styles: "Interface style"
+shell.menu.style: "Interface style"

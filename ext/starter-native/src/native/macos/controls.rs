@@ -124,6 +124,15 @@ impl Control {
                             let _: () = msg_send![view, setBezelStyle: 7_usize];
                         }
                     }
+                    if AnyClass::get(c"NSGlassEffectView").is_some() {
+                        let glass = props.style == "glass";
+                        let circle = glass && props.title.is_empty();
+                        if glass {
+                            let _: () = msg_send![view, setBezelStyle: 16_usize];
+                        }
+                        let _: () =
+                            msg_send![view, setBorderShape: if circle { 3_isize } else { 0_isize }];
+                    }
                 }
                 Kind::Switch => switch::set_tint(view, props.tint.map(color).as_deref()),
                 Kind::Segmented => {

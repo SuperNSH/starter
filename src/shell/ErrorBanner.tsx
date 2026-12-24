@@ -5,15 +5,16 @@ import * as errors from "../store/errors";
 import * as nav from "../store/nav";
 import { Button } from "../ui/Button";
 import { STATUS_BAR, tabBarRoom } from "../ui/Layout";
+import * as design from "../ui/Design";
 import { desktop } from "./host";
 import { toastGround } from "../ui/Glass";
+import { GlassPanel } from "../ui/LiquidGlass";
 
-const GAP = 12;
 const DOT = " · ";
 
 function clearance(): number {
   const bar = desktop() ? STATUS_BAR : routeParent(nav.current()) === null ? tabBarRoom() : 0;
-  return bar + safeArea().bottom + GAP;
+  return bar + safeArea().bottom + design.notice.gap;
 }
 
 function detailLine(error: { code: string; detail?: string }, earlier: number): string {
@@ -31,12 +32,13 @@ export function ErrorBanner(): JSX.Element {
     <View class="absolute left-0 right-0" style={{ bottom: clearance() }}>
       <If when={last()}>
         {(error) => (
-          <View class="px-4">
+          <View style={{ paddingLeft: design.notice.side + safeArea().left, paddingRight: design.notice.side + safeArea().right }}>
             <View
               role="alert"
-              class="w-full flex-row items-start gap-3 rounded-xl px-4 py-3 shadow-lg"
-              style={{ ...toastGround(), borderWidth: 1, borderColor: token("destructive") }}
+              class="w-full flex-row items-start gap-3 rounded-(--radius-overlay) px-4 py-3 shadow-lg"
+              style={{ ...toastGround(), borderWidth: design.border.hairline, borderColor: token("destructive") }}
             >
+              <GlassPanel surface="toast" />
               <View class="flex-1 gap-1">
                 <Text class="text-sm" style={{ color: token("foreground") }}>
                   {error().message}

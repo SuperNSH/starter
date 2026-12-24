@@ -31,7 +31,7 @@ export function ShimmerSection(): JSX.Element {
   return (
     <Section title={t("gallery.shimmer.title")}>
       <View class="flex-col gap-3">
-        <View class="overflow-hidden rounded-md bg-muted px-3 py-2" testID="shimmer-text">
+        <View class="overflow-hidden rounded-(--radius-control) bg-muted px-3 py-2" testID="shimmer-text">
           <Body>{t("gallery.shimmer.loading")}</Body>
           <View class="absolute top-0 bottom-0 w-12 opacity-40" style={{ left: band(progress(), 240, 48), backgroundColor: token("background") }} />
         </View>

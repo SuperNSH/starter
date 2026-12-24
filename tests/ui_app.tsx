@@ -1,8 +1,8 @@
-import { mount, platform, signal, Text, token, View } from "nsh";
+import { colorScheme, mount, platform, signal, Text, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { DialogCard } from "../src/ui/Dialog";
 import { Button, IconSvgButton } from "../src/ui/Button";
-import { ground, paint, popoverGround, ShellRoot, useGlass } from "../src/ui/Glass";
+import { ground, paint, popoverGround, ShellRoot, useGlass, useMaterial } from "../src/ui/Glass";
 import { SEARCH } from "../src/ui/Icons";
 import { SheetOf } from "../src/ui/Sheet";
 import { DropdownMenu, MenuEntry } from "../src/ui/Popups";
@@ -21,7 +21,7 @@ function App(): JSX.Element {
   const searched = signal(0);
   const chosen = signal(0);
   return (
-    <ShellRoot glass={glass} testID="shell-root" class="flex-1 gap-4 p-4">
+    <ShellRoot material={() => (glass() ? "glass" : "solid")} testID="shell-root" class="flex-1 gap-4 p-4">
       <View testID="toggle" role="button" accessibilityLabel="Toggle glass" onPress={() => glass.set(!glass())} class="bg-card">
         <Text>Toggle</Text>
       </View>
@@ -71,7 +71,7 @@ function App(): JSX.Element {
         <MenuEntry onSelect={() => chosen.set(1)}>First</MenuEntry>
         <MenuEntry onSelect={() => chosen.set(2)}>Second</MenuEntry>
       </DropdownMenu>
-      <View testID="painted" class="h-4" style={paint(() => ground(token("card"), useGlass()(), platform.os, 0, false))} />
+      <View testID="painted" class="h-4" style={paint(() => ground(token("card"), useMaterial()(), platform.os, 0, colorScheme() === "dark"))} />
       <View testID="popover" class="h-4" style={popoverGround()} />
       <Probe />
       <ToastHost />

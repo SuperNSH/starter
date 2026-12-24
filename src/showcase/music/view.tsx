@@ -10,6 +10,7 @@ import { PlaylistPanel } from "./playlist";
 import { QueuePanel } from "./queue";
 import { NowPlayingBar } from "./bar";
 import { createMusic } from "./state";
+import * as design from "../../ui/Design";
 
 const TICK_MS = 250;
 
@@ -27,7 +28,7 @@ export function MusicPage(): JSX.Element {
   return (
     <View class="flex-1 flex-col bg-background">
       <PageScroll top={0}>
-        <PageBody style={{ paddingBottom: (wideLayout() ? 24 : pageBottom(24)) + dock() }}>
+        <PageBody style={{ paddingBottom: (wideLayout() ? design.space.page.bottom : pageBottom(design.space.page.bottom)) + dock() }}>
           <PageIntro summary={<Text>{summary()}</Text>} />
           <View class="flex-row flex-wrap gap-6">
             <View style={{ flexGrow: 2, flexBasis: 460, minWidth: 0 }}>

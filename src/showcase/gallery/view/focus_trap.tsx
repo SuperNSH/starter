@@ -26,7 +26,7 @@ export function FocusTrapSection(): JSX.Element {
           {t("gallery.focus_trap.open")}
         </Button>
         <If when={open()}>
-          <View class="gap-2 rounded-lg border border-border p-4">
+          <View class="gap-2 rounded-(--radius-card) border border-border bg-card p-4">
             <View class="flex-row flex-wrap gap-2">
               {FIELDS.map((field, index) => (
                 <Button variant="ghost" size="small" name={field.name} onPress={() => at.set(index)}>

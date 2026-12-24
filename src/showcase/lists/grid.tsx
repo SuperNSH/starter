@@ -6,6 +6,7 @@ import { Button, ChoiceButton } from "../../ui/Button";
 import { STAR, STAR_FILLED, svgUri } from "../../ui/Icons";
 import { Card, PageList } from "../../ui/Layout";
 import { Muted, SectionTitle } from "../../ui/Text";
+import * as design from "../../ui/Design";
 
 const CARDS = 2000;
 const IDS = Array.from({ length: CARDS }, (_, i) => i + 1);
@@ -33,7 +34,7 @@ export function GridView(props: { header: JSX.Element }): JSX.Element {
       numColumns={3}
       estimatedItemSize={110}
       keyExtractor={(id: number) => String(id)}
-      contentStyle={{ paddingLeft: 16 + safeArea().left, paddingRight: 16 + safeArea().right }}
+      contentStyle={{ paddingLeft: design.demo.list.side + safeArea().left, paddingRight: design.demo.list.side + safeArea().right }}
       ref={(node: ListRef) => {
         list = node;
       }}
@@ -69,7 +70,7 @@ export function GridView(props: { header: JSX.Element }): JSX.Element {
             <Button name={`Star ${id()}`} variant="ghost" size="small" selected={starred().has(id())} onPress={() => toggle(id())}>
               <Image
                 src={svgUri(starred().has(id()) ? STAR_FILLED : STAR)}
-                style={{ width: 16, height: 16, tintColor: token(starred().has(id()) ? "primary" : "muted-foreground") }}
+                style={{ width: design.demo.icon.row, height: design.demo.icon.row, tintColor: token(starred().has(id()) ? "primary" : "muted-foreground") }}
               />
             </Button>
           </Card>

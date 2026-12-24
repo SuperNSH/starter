@@ -7,6 +7,7 @@ import { Section } from "../../../ui/Layout";
 import { Label, Muted } from "../../../ui/Text";
 import { svgUri } from "../../../ui/Icons";
 import { Spinner } from "./loading";
+import * as design from "../../../ui/Design";
 
 const RING_TRACK = svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><circle cx="48" cy="48" r="44" fill="none" stroke="currentColor" stroke-width="8"/></svg>');
 
@@ -58,8 +59,8 @@ export function RingsSection(): JSX.Element {
           </Button>
         </View>
         <View class="flex-row items-center gap-4">
-          <Spinner size={16} />
-          <Spinner size={24} />
+          <Spinner size={design.showcase.spinner.small} />
+          <Spinner size={design.showcase.spinner.medium} />
           <Muted>{t("gallery.rings.spinners")}</Muted>
         </View>
       </View>

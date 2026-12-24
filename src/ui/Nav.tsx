@@ -1,20 +1,18 @@
-import { Image, platform, split, Text, token, View } from "nsh";
+import { Image, split, Text, token, View } from "nsh";
 import type { ButtonProps as BaseButtonProps } from "nsh/base";
 import type { JSX, ViewProps } from "nsh";
 import { Button, focusRing } from "./Button";
 import { CHEVRON_RIGHT, svgUri } from "./Icons";
 import { classes } from "./Style";
+import { withAlpha } from "./Tokens";
+import * as design from "./Design";
 
-const ROW_CLASS = "w-full flex-row items-center rounded-(--radius) transition-colors hover:bg-accent";
-
-function rowHeight(desktop: number, touch: number): number {
-  return platform.desktop ? desktop : touch;
-}
+const ROW_CLASS = "w-full flex-row items-center rounded-(--radius-control) transition-colors hover:bg-accent";
 
 export function Chevron(props: Omit<ViewProps, "children">): JSX.Element {
   return (
     <View {...props}>
-      <Image src={svgUri(CHEVRON_RIGHT)} style={{ width: 16, height: 16, tintColor: token("muted-foreground") }} />
+      <Image src={svgUri(CHEVRON_RIGHT)} style={{ width: design.icon.chevron, height: design.icon.chevron, tintColor: token("muted-foreground") }} />
     </View>
   );
 }
@@ -36,10 +34,10 @@ export function NavRow(props: NavRowProps): JSX.Element {
       {...rest}
       variant="ghost"
       name={own.label}
-      class={classes(ROW_CLASS, "py-0.5 px-1", rest.class)}
-      style={[{ minHeight: rowHeight(36, 44) }, rest.style]}
+      class={classes(ROW_CLASS, rest.class)}
+      style={[{ minHeight: design.sized(design.height.navRow), paddingHorizontal: 0 }, rest.style]}
       selectedStyle={{ backgroundColor: token("accent"), borderColor: token("primary") }}
-      activeStyle={{ opacity: 0.8 }}
+      activeStyle={{ opacity: design.opacity.rowPress }}
       focusVisibleStyle={focusRing()}
     >
       <View testID={own.testID} class="flex-1 flex-row items-center gap-2 px-2 py-1.5">
@@ -69,8 +67,8 @@ export function ListRow(props: ListRowProps): JSX.Element {
       name={own.title}
       variant="ghost"
       class={classes(ROW_CLASS, rest.class)}
-      style={[{ minHeight: rowHeight(44, 56) }, rest.style]}
-      activeStyle={{ opacity: 0.8 }}
+      style={[{ minHeight: design.sized(design.height.listRow), paddingHorizontal: 0 }, rest.style]}
+      activeStyle={{ opacity: design.opacity.rowPress }}
       focusVisibleStyle={focusRing()}
     >
       <View testID={own.testID} class="flex-1 flex-row items-center gap-3 px-2 py-2">
@@ -91,16 +89,13 @@ export function ListRow(props: ListRowProps): JSX.Element {
 export interface NavTileProps extends Omit<BaseButtonProps, "accessibilityLabel"> {
   title: string;
   summary: string;
-  /** SVG markup of the glyph drawn in the tile's badge. */
   icon?: string;
+  count?: string;
   testID?: string;
   onPress: () => void;
 }
 
-const NAV_TILE_OWN = ["title", "summary", "icon", "testID", "children"] as const;
-const TILE_RADIUS = 10;
-const BADGE = 32;
-const GLYPH = 16;
+const NAV_TILE_OWN = ["title", "summary", "icon", "count", "testID", "children"] as const;
 
 export function NavTile(props: NavTileProps): JSX.Element {
   const [own, rest] = split(props, NAV_TILE_OWN);
@@ -110,30 +105,38 @@ export function NavTile(props: NavTileProps): JSX.Element {
       name={own.title}
       variant="ghost"
       class={classes("grow basis-64 border bg-card", rest.class)}
-      style={[{ minHeight: 64, borderRadius: TILE_RADIUS, borderColor: token("border"), paddingHorizontal: 0, alignItems: "stretch", justifyContent: "flex-start" }, rest.style]}
-      hoverStyle={{ backgroundColor: token("accent") }}
-      activeStyle={{ opacity: 0.85 }}
+      style={[{ minHeight: design.height.navTile, borderRadius: design.radius.card, borderColor: token("border"), paddingHorizontal: 0, alignItems: "stretch", justifyContent: "flex-start" }, rest.style]}
+      hoverStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.navTileHover), borderColor: withAlpha(token("primary"), design.alpha.navTileHoverEdge) }}
+      activeStyle={{ opacity: design.opacity.navTilePress }}
       focusVisibleStyle={focusRing()}
     >
-      <View testID={own.testID} class="flex-1 flex-row items-start gap-3 p-3">
+      <View testID={own.testID} class="flex-1 flex-row items-center gap-3 p-4">
         <If when={own.icon}>
           {(icon) => (
             <View
               class="items-center justify-center"
-              style={{ width: BADGE, height: BADGE, borderRadius: 8, backgroundColor: token("muted") }}
+              style={{ width: design.height.tileBadge, height: design.height.tileBadge, borderRadius: design.radius.control, backgroundColor: withAlpha(token("primary"), design.alpha.badgeFill), borderWidth: design.border.hairline, borderColor: withAlpha(token("primary"), design.alpha.badgeEdge) }}
             >
-              <Image src={svgUri(icon())} style={{ width: GLYPH, height: GLYPH, tintColor: token("foreground") }} />
+              <Image src={svgUri(icon())} style={{ width: design.icon.tileBadge, height: design.icon.tileBadge, tintColor: token("primary") }} />
             </View>
           )}
         </If>
-        <View class="flex-1 min-w-0" style={{ gap: 2 }}>
-          <Text class="text-[13px] font-semibold text-card-foreground" style={{ numberOfLines: 1 }}>
+        <View class="flex-1 min-w-0 gap-1">
+          <Text class="text-sm font-semibold text-card-foreground" style={{ numberOfLines: 1 }}>
             {own.title}
           </Text>
-          <Text class="text-xs text-muted-foreground" style={{ numberOfLines: 2, lineHeight: 16 }}>
+          <Text class="text-xs text-muted-foreground" style={{ numberOfLines: 2, lineHeight: design.font.tileSummaryLine }}>
             {own.summary}
           </Text>
         </View>
+        <If when={own.count !== undefined}>
+          {() => (
+            <Text class="font-mono text-xs text-muted-foreground">
+              {own.count ?? ""}
+            </Text>
+          )}
+        </If>
+        <Chevron />
       </View>
     </Button>
   );

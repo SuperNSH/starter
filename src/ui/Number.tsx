@@ -1,21 +1,24 @@
 import { NumberInput, OtpInput } from "nsh/base";
-import { platform, split, token, View } from "nsh";
+import { split, token, View } from "nsh";
 import type { InputStyle, JSX, Signal, ViewStyle } from "nsh";
-import { fieldSurface } from "./Field";
+import { fieldHeight, fieldSurface } from "./Field";
+import { fieldText } from "./Popups";
 import { nativeFor } from "./Mix";
-import { Stepper, stepperSize } from "./Stepper";
+import { Stepper } from "./Stepper";
+import * as design from "./Design";
+import { placeholderInk } from "./Tokens";
 
 const HIDDEN: ViewStyle = { display: "none" };
 
 export function numberInputStyle(height: number): InputStyle {
   return {
     ...(fieldSurface() as InputStyle),
-    width: platform.desktop ? 88 : 104,
+    width: design.sized(design.layout.numberWidth),
     height,
-    paddingHorizontal: 12,
-    fontSize: platform.desktop ? 14 : 17,
+    paddingHorizontal: design.space.field.side,
+    fontSize: fieldText(),
     color: token("foreground"),
-    placeholderColor: token("muted-foreground"),
+    placeholderColor: placeholderInk(),
   };
 }
 
@@ -40,10 +43,8 @@ export function NumberField(props: NumberFieldProps): JSX.Element {
     if (own.onChange) own.onChange(next);
     else own.value.set(next);
   };
-  const drawn = () => !((own.native ?? true) && nativeFor("stepper"));
-  const side = () => (drawn() ? (platform.desktop ? 32 : 44) : stepperSize().height);
   return (
-    <View class="flex-row items-center" style={{ gap: 12 }}>
+    <View class="flex-row items-center" style={{ gap: design.space.number.gap }}>
       <NumberInput
         {...rest}
         accessibilityLabel={own.name ?? undefined}
@@ -54,7 +55,7 @@ export function NumberField(props: NumberFieldProps): JSX.Element {
         min={min()}
         max={max()}
         step={1}
-        inputStyle={numberInputStyle(side())}
+        inputStyle={numberInputStyle(fieldHeight())}
         decrementButtonStyle={HIDDEN}
         incrementButtonStyle={HIDDEN}
       />
@@ -65,7 +66,6 @@ export function NumberField(props: NumberFieldProps): JSX.Element {
         max={max()}
         onChange={report}
         native={own.native}
-        height={side()}
         testID={own.testID ? `${own.testID}-stepper` : undefined}
       />
     </View>
@@ -99,7 +99,8 @@ export function OtpField(props: OtpFieldProps): JSX.Element {
       }}
       class="flex-row items-center gap-3 self-start"
       groupClass="flex-row gap-2"
-      cellClass="h-10 w-9 items-center justify-center rounded-md border border-input bg-background text-base text-center text-foreground focus:border-ring focus:outline-2 focus:outline-ring disabled:opacity-50"
+      cellClass="w-9 items-center justify-center rounded-(--radius-control) border border-input bg-background text-base text-center text-foreground focus:border-ring focus:outline-2 focus:outline-ring disabled:opacity-50"
+      cellStyle={{ height: fieldHeight(), backgroundColor: fieldSurface().backgroundColor }}
       caretClass="h-5 w-0.5 rounded-full bg-foreground"
     />
   );

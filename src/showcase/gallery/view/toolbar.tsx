@@ -9,6 +9,7 @@ import { ToggleControl, ToolbarBar, ToolbarDivider, ToolbarGroupOf } from "../..
 import { Section } from "../../../ui/Layout";
 import { Muted } from "../../../ui/Text";
 import { sectionTitle } from "./navigator";
+import * as design from "../../../ui/Design";
 
 type ToolbarLog =
   | "gallery.toolbar.log.ready"
@@ -29,7 +30,7 @@ export function ToolbarSection(): JSX.Element {
   return (
     <Section title={sectionTitle("Toolbar")}>
       <View class="flex-col gap-3">
-        <View class="rounded-(--radius) border border-border p-1">
+        <View class="rounded-(--radius-card) border border-border bg-card p-1">
           <ToolbarBar>
             <ToolbarGroupOf>
               <Button variant="ghost" size="small" name="New" onPress={did("gallery.toolbar.log.new")}>
@@ -47,16 +48,16 @@ export function ToolbarSection(): JSX.Element {
             <ToolbarDivider />
             <ToolbarGroupOf>
               <ToggleControl pressed={bold} accessibilityLabel="Bold" onChange={(next: boolean) => bold.set(next)}>
-                <Image src={svgUri(BOLD)} style={{ width: 16, height: 16, tintColor: token("foreground") }} />
+                <Image src={svgUri(BOLD)} style={{ width: design.showcase.icon.regular, height: design.showcase.icon.regular, tintColor: token("foreground") }} />
               </ToggleControl>
               <ToggleControl pressed={italic} accessibilityLabel="Italic" onChange={(next: boolean) => italic.set(next)}>
-                <Image src={svgUri(ITALIC)} style={{ width: 16, height: 16, tintColor: token("foreground") }} />
+                <Image src={svgUri(ITALIC)} style={{ width: design.showcase.icon.regular, height: design.showcase.icon.regular, tintColor: token("foreground") }} />
               </ToggleControl>
             </ToolbarGroupOf>
           </ToolbarBar>
         </View>
-        <View class="flex-row flex-wrap items-center gap-2 rounded-(--radius) border border-border p-1">
-          <View class="min-w-[140px]">
+        <View class="flex-row flex-wrap items-center gap-2 rounded-(--radius-card) border border-border bg-card p-1">
+          <View style={{ minWidth: design.showcase.controlColumn }}>
             <SelectField
               name="Font"
               items={[choice("inter", "Inter"), choice("sf", "SF Pro"), choice("georgia", "Georgia")]}
@@ -65,7 +66,7 @@ export function ToolbarSection(): JSX.Element {
               placeholder={t("gallery.toolbar.font")}
             />
           </View>
-          <View class="min-w-[140px]">
+          <View style={{ minWidth: design.showcase.controlColumn }}>
             <SelectField
               name="Market"
               items={[
@@ -78,7 +79,7 @@ export function ToolbarSection(): JSX.Element {
               placeholder={t("gallery.toolbar.market")}
             />
           </View>
-          <View class="min-w-[140px] flex-1">
+          <View class="flex-1" style={{ minWidth: design.showcase.controlColumn }}>
             <TextField
               value={search()}
               onChange={(next: string) => search.set(next)}

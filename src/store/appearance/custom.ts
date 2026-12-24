@@ -7,7 +7,7 @@ import { importFile } from "../../services/themeImport";
 import * as config from "../config";
 import { reportError } from "../errors";
 import { DEFAULT_THEME, TOKEN_NAMES, type CustomTheme, type Mode } from "./model";
-import { BASE, paletteOf, themeJson } from "./presets";
+import { BASE, overlay, paletteOf, themeJson } from "./presets";
 
 export const THEMES_KEY = "app.themes.v1";
 
@@ -46,7 +46,7 @@ export function seedTokens(source: string, mode: Mode): Record<string, string> {
   const custom = customTheme(source);
   const palette = custom === null ? paletteOf(source) : null;
   const resolved: Readonly<Record<string, string | number>> =
-    custom !== null ? { ...(BASE.cssVars[mode] ?? {}), ...custom.tokens } : (palette === null ? BASE.cssVars[mode] : themeJson(palette).cssVars[mode]) ?? {};
+    custom !== null ? overlay(BASE.cssVars[mode] ?? {}, custom.tokens) : (palette === null ? BASE.cssVars[mode] : themeJson(palette).cssVars[mode]) ?? {};
   const out: Record<string, string> = {};
   for (const name of TOKEN_NAMES) {
     const seeded = applied ? undefined : resolved[name];

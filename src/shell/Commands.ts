@@ -17,9 +17,17 @@ import * as nav from "../store/nav";
 import * as session from "../store/session";
 import { spawnTask, tasks } from "../store/tasks";
 import * as undo from "../store/undo";
+import { STYLE_KEY, THEME_KEY } from "./host";
 
 const TOUR_KEY = "tutorial";
 const THEME_PREFIX = "theme:";
+const STYLE_PREFIX = "style:";
+const STYLE_NAMES = {
+  glass: "settings_appearance.style_glass",
+  classic: "settings_appearance.style_classic",
+  transparent: "settings_appearance.style_transparent",
+  solid: "settings_appearance.style_solid",
+} as const;
 const TICKS = 5;
 const TICK_MS = 1000;
 const LOG_LINES = 20;
@@ -115,10 +123,30 @@ export function actions(): Command[] {
       !signedIn,
       "shell.reason.signed_out",
     ),
-    checked(command("action:light", "shell.command.light", "shell.palette.appearance", "sun.max"), !dark),
-    checked(command("action:dark", "shell.command.dark", "shell.palette.appearance", "moon"), dark),
+    checked(scheme(command("action:light", "shell.command.light", "shell.palette.appearance", "sun.max"), dark), !dark),
+    checked(scheme(command("action:dark", "shell.command.dark", "shell.palette.appearance", "moon"), !dark), dark),
+    shortcut(command("action:next_style", "shell.command.next_style", "shell.palette.styles", "square.stack"), STYLE_KEY),
+    ...styles(),
     ...themes(),
   ];
+}
+
+function scheme(c: Command, switchesTo: boolean): Command {
+  return switchesTo ? shortcut(c, THEME_KEY) : c;
+}
+
+export function styles(): Command[] {
+  const current = appearance.interfaceStyle();
+  return appearance.INTERFACE_STYLES.map((style) => ({
+    id: `${STYLE_PREFIX}${style}`,
+    title: t("shell.command.style", { name: t(STYLE_NAMES[style]) }),
+    subtitle: null,
+    group: t("shell.palette.styles"),
+    symbol: "square.on.square",
+    shortcut: null,
+    reason: null,
+    checked: style === current,
+  }));
 }
 
 export function themes(): Command[] {
@@ -178,8 +206,15 @@ export function run(id: string): void {
     appearance.setPalette(id.slice(THEME_PREFIX.length));
     return;
   }
+  if (id.startsWith(STYLE_PREFIX)) {
+    const style = appearance.INTERFACE_STYLES.find((s) => s === id.slice(STYLE_PREFIX.length));
+    if (style !== undefined) appearance.setInterfaceStyle(style);
+    return;
+  }
   if (!actions().some((c) => c.id === id && enabled(c))) return;
   switch (id) {
+    case "action:next_style":
+      return appearance.cycleInterfaceStyle();
     case "action:undo":
       return undo.undo();
     case "action:redo":

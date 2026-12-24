@@ -17,12 +17,6 @@ async function runFor(app: App, ms: number): Promise<void> {
   for (let left = ms; left > 0; left -= 250) await app.clock!.runFor(Math.min(250, left));
 }
 
-/** The date picker's popup: the top-level view shorter than the screen (no testID or role reaches it). */
-function sheetFrame(app: App, screenHeight: number): { frame: { width: number; height: number; y: number } } | null {
-  const roots = app.layoutTree() as unknown as { frame: { width: number; height: number; y: number } }[];
-  return roots.find((node) => node.frame.height > 0 && node.frame.height < screenHeight && node.frame.y > 0) ?? null;
-}
-
 async function desktop(storage: Record<string, string> = {}): Promise<App> {
   const app = await open("./forms_app.tsx", { clock: { time: 1793188800000 }, storage, modules: { "starter-native": crashStub() } as never });
   await app.waitFor("text:Create account");
@@ -64,13 +58,17 @@ test("the_birth_date_calendar_names_its_weekdays", async () => {
   await app.waitFor("text:Sa");
 });
 
-test("the_birth_date_sheet_spans_the_phone_screen", async () => {
+test("the_birth_date_calendar_opens_beside_its_field_on_a_phone", async () => {
   const app = await phone();
   await app.press("text:Pick a date");
   await app.waitFor("text:Mo");
-  const screen = app.layout("id:forms-harness");
-  const sheet = sheetFrame(app, 844);
-  expect(sheet?.frame.width ?? 0).toBeGreaterThanOrEqual((screen?.width ?? 0) - 1);
+  const field = app.layout("id:signup-birth-date")!;
+  const calendar = ["text:Mo", "text:22"].map((part) => app.layout(part)!);
+  const gapsAbove = calendar.map((part) => field.y - part.y - part.height);
+  const gapsBelow = calendar.map((part) => part.y - field.y - field.height);
+  const gaps = gapsAbove.every((gap) => gap >= 0) ? gapsAbove : gapsBelow;
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
+  expect(Math.min(...gaps)).toBeLessThan(120);
 });
 
 test("errors_wait_for_submit_then_follow_edits", async () => {

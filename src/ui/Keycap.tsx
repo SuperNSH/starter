@@ -1,5 +1,6 @@
 import { Text, token, View, type JSX } from "nsh";
 import { withAlpha } from "./Tokens";
+import * as design from "./Design";
 
 const MAC_MODIFIERS = "⌃⌥⇧⌘";
 
@@ -37,18 +38,19 @@ export interface KeycapProps {
 export function Keycap(props: KeycapProps): JSX.Element {
   return (
     <View
-      class="items-center justify-center rounded-[5px]"
+      class="items-center justify-center"
       style={{
-        minWidth: 20,
-        height: 20,
-        paddingHorizontal: 5,
-        borderWidth: 1,
-        borderColor: withAlpha(token("foreground"), 0.14),
-        backgroundColor: props.muted ? withAlpha(token("foreground"), 0.04) : withAlpha(token("foreground"), 0.08),
+        minWidth: design.height.keycap,
+        height: design.height.keycap,
+        paddingHorizontal: design.space.keycap.side,
+        borderRadius: design.radius.chip,
+        borderWidth: design.border.hairline,
+        borderColor: withAlpha(token("foreground"), design.alpha.keycapEdge),
+        backgroundColor: props.muted ? withAlpha(token("foreground"), design.alpha.keycapMuted) : withAlpha(token("foreground"), design.alpha.keycapFill),
       }}
     >
       <Text
-        class="text-[11px] font-medium"
+        class="font-sans text-xs font-medium"
         style={{
           color: props.muted ? token("muted-foreground") : token("foreground"),
           numberOfLines: 1,

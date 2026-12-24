@@ -5,14 +5,16 @@ import { t, type TranslationKey } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { CHECK, CHEVRON_RIGHT, svgUri } from "../../../ui/Icons";
 import { TextField } from "../../../ui/Field";
-import { DestructiveMenuEntry, MenuDivider, popupSurfaceProps } from "../../../ui/Popups";
+import { DestructiveMenuEntry, MenuDivider, menuRowClass, menuSurfaceProps, popupSurfaceProps } from "../../../ui/Popups";
 import { monoFamily } from "../../../ui/Text";
 import { withAlpha } from "../../../ui/Tokens";
 import { sayOf, sayWith, type Said } from "../said";
 import { Caption, SaidLine, Shortcut, StatusLine, TriggerChip } from "./common";
 import { popupNote, popupReasonKey } from "./reasons";
+import * as design from "../../../ui/Design";
+import { MenuGlass, PopupGlass } from "../../../ui/LiquidGlass";
 
-const ROW_CLASS = "flex-row items-center justify-between gap-3 rounded-sm px-2 py-1.5 hover:bg-accent active:bg-accent focus:bg-accent disabled:opacity-50";
+const ROW_CLASS = menuRowClass();
 
 interface Person {
   name: string;
@@ -24,7 +26,7 @@ function GroupLabel(props: { label: TranslationKey }): JSX.Element {
 }
 
 function RowLabel(props: { label: TranslationKey }): JSX.Element {
-  return <Text class="text-sm text-popover-foreground">{t(props.label)}</Text>;
+  return <Text class="flex-1 text-sm text-popover-foreground">{t(props.label)}</Text>;
 }
 
 function MenuRow(props: { accessibilityLabel?: string; onSelect?: () => void; children?: JSX.Element }): JSX.Element {
@@ -62,7 +64,7 @@ export function PopoverSection(): JSX.Element {
         <Button variant="outline" onPress={() => copied.set(true)}>
           {t("overlays.popover.copy")}
         </Button>
-        <Text class="text-xs text-muted-foreground">
+        <Text class="flex-1 text-xs text-muted-foreground">
           {copied() ? t("overlays.popover.copied") : t("overlays.popover.hint")}
         </Text>
       </View>
@@ -72,13 +74,14 @@ export function PopoverSection(): JSX.Element {
         placement="bottom"
         align="end"
         offset={6}
-        margin={8}
+        margin={design.space.popup.margin}
         onOpenChange={(e) => {
           open.set(e.open);
           status.set(popupNote(e.open, popupReasonKey(e.reason)));
         }}
         trigger={<TriggerChip testID="share-trigger" label="overlays.popover.share" />}
       >
+        <PopupGlass />
         <View class="w-[300px] flex-col gap-3 p-3">
           <Text class="text-base font-semibold text-popover-foreground">{t("overlays.popover.heading")}</Text>
           <View class="flex-row gap-2">
@@ -115,63 +118,66 @@ export function MenuSection(): JSX.Element {
   return (
     <View class="flex-col gap-3">
       <Menu
-        {...popupSurfaceProps()}
+        {...menuSurfaceProps()}
         placement="bottom"
         align="start"
         offset={4}
-        margin={8}
+        margin={design.space.popup.margin}
         trigger={<TriggerChip testID="actions-trigger" label="overlays.menu.trigger" />}
       >
-        <GroupLabel label="overlays.menu.document" />
-        <MenuRow accessibilityLabel="Rename" onSelect={() => last.set(sayOf("overlays.menu.renamed"))}>
-          <RowLabel label="overlays.menu.rename" />
-          <Shortcut keys="⌘R" />
-        </MenuRow>
-        <MenuRow accessibilityLabel="Duplicate" onSelect={() => last.set(sayOf("overlays.menu.duplicated"))}>
-          <RowLabel label="overlays.menu.duplicate" />
-        </MenuRow>
-        <MenuItem
-          accessibilityLabel="Show line numbers"
-          checked={lineNumbers()}
-          onSelect={() => {
-            lineNumbers.set(!lineNumbers());
-            last.set(sayOf("overlays.menu.toggled"));
-          }}
-          indicatorClass="opacity-0 checked:opacity-100"
-          indicator={<Image src={svgUri(CHECK)} style={{ width: 14, height: 14, tintColor: token("primary") }} />}
-          class={ROW_CLASS}
-        >
-          <RowLabel label="overlays.menu.line_numbers" />
-          <Text class="text-sm"> </Text>
-        </MenuItem>
-        <MenuDivider />
-        <GroupLabel label="overlays.menu.export" />
-        <Submenu
-          offset={4}
-          trigger={
-            <MenuItem class={ROW_CLASS}>
-              <RowLabel label="overlays.menu.export_as" />
-              <Image src={svgUri(CHEVRON_RIGHT)} style={{ width: 14, height: 14, tintColor: token("muted-foreground") }} />
-            </MenuItem>
-          }
-          back={
-            <MenuItem class={ROW_CLASS}>
-              <RowLabel label="overlays.menu.back" />
-            </MenuItem>
-          }
-        >
-          <MenuRow
-            accessibilityLabel="Export as Markdown"
-            onSelect={() => last.set(sayWith("overlays.menu.exported", "Markdown"))}
+        <MenuGlass>
+          <GroupLabel label="overlays.menu.document" />
+          <MenuRow accessibilityLabel="Rename" onSelect={() => last.set(sayOf("overlays.menu.renamed"))}>
+            <RowLabel label="overlays.menu.rename" />
+            <Shortcut keys="R" />
+          </MenuRow>
+          <MenuRow accessibilityLabel="Duplicate" onSelect={() => last.set(sayOf("overlays.menu.duplicated"))}>
+            <RowLabel label="overlays.menu.duplicate" />
+          </MenuRow>
+          <MenuItem
+            accessibilityLabel="Show line numbers"
+            checked={lineNumbers()}
+            onSelect={() => {
+              lineNumbers.set(!lineNumbers());
+              last.set(sayOf("overlays.menu.toggled"));
+            }}
+            indicatorClass="opacity-0 checked:opacity-100"
+            indicator={<Image src={svgUri(CHECK)} style={{ width: design.icon.menuCheck, height: design.icon.menuCheck, tintColor: token("primary") }} />}
+            class={ROW_CLASS}
           >
-            <Text class="text-sm text-popover-foreground">Markdown</Text>
-          </MenuRow>
-          <MenuRow accessibilityLabel="Export as HTML" onSelect={() => last.set(sayWith("overlays.menu.exported", "HTML"))}>
-            <Text class="text-sm text-popover-foreground">HTML</Text>
-          </MenuRow>
-        </Submenu>
-        <MenuDivider />
-        <DestructiveMenuEntry onSelect={() => last.set(sayOf("overlays.menu.deleted"))}>{t("overlays.menu.delete")}</DestructiveMenuEntry>
+            <RowLabel label="overlays.menu.line_numbers" />
+          </MenuItem>
+          <MenuDivider />
+          <GroupLabel label="overlays.menu.export" />
+          <Submenu
+            offset={4}
+            trigger={
+              <MenuItem class={ROW_CLASS}>
+                <RowLabel label="overlays.menu.export_as" />
+                <Image src={svgUri(CHEVRON_RIGHT)} style={{ width: design.demo.icon.inline, height: design.demo.icon.inline, tintColor: token("muted-foreground") }} />
+              </MenuItem>
+            }
+            back={
+              <MenuItem class={ROW_CLASS}>
+                <RowLabel label="overlays.menu.back" />
+              </MenuItem>
+            }
+          >
+            <MenuGlass>
+              <MenuRow
+                accessibilityLabel="Export as Markdown"
+                onSelect={() => last.set(sayWith("overlays.menu.exported", "Markdown"))}
+              >
+                <Text class="text-sm text-popover-foreground">Markdown</Text>
+              </MenuRow>
+              <MenuRow accessibilityLabel="Export as HTML" onSelect={() => last.set(sayWith("overlays.menu.exported", "HTML"))}>
+                <Text class="text-sm text-popover-foreground">HTML</Text>
+              </MenuRow>
+            </MenuGlass>
+          </Submenu>
+          <MenuDivider />
+          <DestructiveMenuEntry onSelect={() => last.set(sayOf("overlays.menu.deleted"))}>{t("overlays.menu.delete")}</DestructiveMenuEntry>
+        </MenuGlass>
       </Menu>
       <Caption note="overlays.menu.note" />
       <SaidLine note={last} />
@@ -185,7 +191,7 @@ export function ContextSection(): JSX.Element {
   return (
     <View class="flex-col gap-3">
       <ContextMenu
-        {...popupSurfaceProps()}
+        {...menuSurfaceProps()}
         trigger={
           <View
             testID="file-card"
@@ -199,15 +205,17 @@ export function ContextSection(): JSX.Element {
           </View>
         }
       >
-        <MenuRow accessibilityLabel="Copy" onSelect={() => last.set(sayOf("overlays.context.copied"))}>
-          <RowLabel label="overlays.context.copy" />
-          <Shortcut keys="⌘C" />
-        </MenuRow>
-        <MenuRow accessibilityLabel="Move to archive" onSelect={() => last.set(sayOf("overlays.context.archived"))}>
-          <RowLabel label="overlays.context.archive" />
-        </MenuRow>
-        <MenuDivider />
-        <DestructiveMenuEntry onSelect={() => last.set(sayOf("overlays.menu.deleted"))}>{t("overlays.context.delete")}</DestructiveMenuEntry>
+        <MenuGlass>
+          <MenuRow accessibilityLabel="Copy" onSelect={() => last.set(sayOf("overlays.context.copied"))}>
+            <RowLabel label="overlays.context.copy" />
+            <Shortcut keys="C" />
+          </MenuRow>
+          <MenuRow accessibilityLabel="Move to archive" onSelect={() => last.set(sayOf("overlays.context.archived"))}>
+            <RowLabel label="overlays.context.archive" />
+          </MenuRow>
+          <MenuDivider />
+          <DestructiveMenuEntry onSelect={() => last.set(sayOf("overlays.menu.deleted"))}>{t("overlays.context.delete")}</DestructiveMenuEntry>
+        </MenuGlass>
       </ContextMenu>
       <Caption note="overlays.context.note" />
       <SaidLine note={last} />

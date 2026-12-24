@@ -46,14 +46,14 @@ test("the_pickers_start_on_the_engines_today", async () => {
 
 test("the_starter_default_badge_follows_the_mix_table", async () => {
   const mac = await start("macos");
-  for (const id of ["buttons-app", "switch-app", "checkbox-app", "radio-app", "segmented-app", "tabs-app", "select-app", "slider-system", "stepper-app", "date-app", "time-app", "color-system", "alerts-app"]) {
+  for (const id of ["buttons-app", "switch-system", "checkbox-app", "radio-app", "segmented-app", "tabs-app", "select-system", "slider-system", "stepper-app", "date-app", "time-app", "color-system", "alerts-app"]) {
     expect(mac.count(`id:compare-${id}-default`)).toBe(1);
   }
   expect(mac.count("id:compare-slider-app-default")).toBe(0);
   expect(mac.count("id:compare-checkbox-system-default")).toBe(0);
-  expect(mac.count("id:compare-switch-system-default")).toBe(0);
+  expect(mac.count("id:compare-switch-app-default")).toBe(0);
   const ios = await start("ios");
-  for (const id of ["switch-system", "segmented-system", "stepper-system", "date-system", "time-system", "fields-app", "alerts-system"]) {
+  for (const id of ["switch-system", "segmented-system", "select-system", "stepper-system", "date-system", "time-system", "fields-app", "alerts-system"]) {
     expect(ios.count(`id:compare-${id}-default`)).toBe(1);
   }
   expect(ios.count("id:compare-switch-app-default")).toBe(0);

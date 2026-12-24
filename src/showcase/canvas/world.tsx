@@ -4,6 +4,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { Caption, Demo, roundAway, ToolButton } from "./parts";
+import * as design from "../../ui/Design";
 
 export type Vec = [number, number];
 
@@ -129,7 +130,7 @@ export function WorldBoard(): JSX.Element {
         testID="world-board"
         accessibilityLabel="Infinite board"
         class="rounded-lg border border-border bg-muted"
-        style={{ height: 240 }}
+        style={{ height: design.demo.stage.canvas }}
         draw={(cx, s) => drawWorld(cx, s.width, s.height, pan(), zoom(), nodes(), selected())}
         onLayout={(e) => size.set([e.bounds.size.width, e.bounds.size.height])}
         onStartShouldSetResponder={() => true}

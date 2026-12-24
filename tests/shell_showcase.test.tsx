@@ -3,7 +3,7 @@ import { expect, open, test, type App } from "nsh/test";
 
 const WAIT = 5000;
 
-// The app's own engine sets the in-memory secret store before App mounts: the test engine cannot reach the app's module state.
+// why: the test engine cannot reach the app's module state, so this app sets the in-memory secret store itself.
 const MEMORY_APP = "./fixtures/shell/app_memory.tsx";
 
 function phone(): Promise<App> {
@@ -18,9 +18,15 @@ function linux(): Promise<App> {
   return open("..", { clock: { time: 0 }, width: 1280, height: 800, platform: "linux" });
 }
 
+async function search(app: App, text: string): Promise<void> {
+  await app.clear("id:palette-card");
+  await app.type("id:palette-card", text);
+}
+
 async function runCommand(app: App, name: string): Promise<void> {
   await app.keyboard.press("mod+k");
   await app.waitFor("text:Go to");
+  await app.type("id:palette-card", name);
   await app.press(`role:option[${name}]`);
   await app.waitFor("text:Go to", { state: "gone", timeout: WAIT });
 }
@@ -60,9 +66,13 @@ test("the_palette_lists_and_runs_the_shell_commands", async () => {
   await app.waitFor("id:home-scroll");
   await app.keyboard.press("mod+k");
   await app.waitFor("text:Go to");
+  await search(app, "Desktop apps only");
   expect(app.count("text:Desktop apps only")).toBeGreaterThanOrEqual(3);
+  await search(app, "Restart the app");
   expect(app.enabled("role:option[Restart the app]")).toBe(false);
+  await search(app, "Five one-second");
   expect(app.shows("Five one-second ticks in the background")).toBe(true);
+  await app.clear("id:palette-card");
   const card = app.layout("id:palette-card");
   expect(card).not.toBeNull();
   expect((card as { width: number }).width).toBeLessThan(560);
@@ -81,9 +91,10 @@ test("the_palette_lists_and_runs_the_shell_commands", async () => {
   await runCommand(app, "Gruvbox");
   await runCommand(app, "Dark appearance");
   await app.keyboard.press("mod+k");
-  await app.waitFor("text:Gruvbox");
-  await app.waitFor("text:Dark appearance");
+  await app.waitFor("text:Go to");
+  await search(app, "Gruvbox");
   expect(app.accessibility("role:option[Gruvbox]")!.checked).toBe("true");
+  await search(app, "appearance");
   expect(app.accessibility("role:option[Dark appearance]")!.checked).toBe("true");
   expect(app.shows("Light appearance")).toBe(true);
 });
@@ -107,8 +118,8 @@ test("leaving_a_page_that_replaced_the_menu_brings_the_shell_menu_back", async (
   await app.press("id:nav-platform");
   await app.waitFor("id:status-route >> text:Platform");
   await app.waitUntil(() => set.some((menu) => has(menu, "File")), { timeout: WAIT });
-  await app.press("id:nav-settings");
-  await app.waitFor("id:status-route >> text:Settings");
+  await app.press("id:nav-diagnostics");
+  await app.waitFor("id:status-route >> text:Diagnostics");
   await app.waitUntil(() => {
     const menu = set.at(-1) ?? [];
     return has(menu, "Tools") && !has(menu, "File");

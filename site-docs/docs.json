@@ -1,0 +1,64 @@
+{
+  "$schema": "https://supernsh.dev/schemas/site-docs.v1.json",
+  "slug": "starter",
+  "name": "nsh-starter",
+  "shortName": "Starter",
+  "tagline": "Production-grade Rust-first Native Shell boilerplate targeting macOS, iOS, Android, Windows, Linux, and web with signed TSX remote screens.",
+  "surface": "Template",
+  "install": {
+    "tsx": "nsh create my-app --template starter",
+    "rust": "git clone https://github.com/SuperNSH/starter.git my-app"
+  },
+  "targets": ["macOS", "iOS", "Android", "Windows", "Linux", "Web"],
+  "features": [
+    {
+      "title": "Rust-first app shell",
+      "body": "Ships typed routes, deep links, 24 palettes, command palette, tray icon, and nav_stack out of the box."
+    },
+    {
+      "title": "Signed TSX remote screens",
+      "body": "Includes packages/remote-screen with key generation, nsh publish, and runtime signature verification."
+    },
+    {
+      "title": "Real reference screens",
+      "body": "Demonstrates nsh-query, nsh-form, WGSL shaders, infinite canvas, audio, overlays, and i18n with zero backend required."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Shell",
+      "file": "snippets/quickstart.sh",
+      "displayFile": "terminal",
+      "lang": "bash"
+    },
+    {
+      "label": "TSX",
+      "file": "snippets/remote-screen.tsx",
+      "displayFile": "packages/remote-screen/src/index.tsx",
+      "lang": "typescript"
+    }
+  ],
+  "groups": [
+    {
+      "label": "Getting Started",
+      "tab": "get-started",
+      "items": [
+        { "slug": "overview", "file": "overview.md", "title": "Overview & Quick Start", "lang": "both" }
+      ]
+    },
+    {
+      "label": "Guides",
+      "tab": "guides",
+      "items": [
+        { "slug": "guides/project-structure", "file": "guides/project-structure.md", "title": "Project Structure", "lang": "rust" }
+      ]
+    },
+    {
+      "label": "Examples",
+      "tab": "examples",
+      "items": [
+        { "slug": "examples/remote-screen", "file": "examples/remote-screen.md", "title": "Signed Remote Screen", "lang": "tsx" }
+      ]
+    }
+  ]
+}

@@ -69,7 +69,7 @@ export function CompanyListSection(): JSX.Element {
           placeholder={t("gallery.company_list.search")}
           testID="company-search"
         />
-        <Scroll class="rounded-lg border border-border" style={{ height: 320 }} testID="company-list" onScroll={(e) => {
+        <Scroll class="rounded-(--radius-card) border border-border bg-card" style={{ height: 320 }} testID="company-list" onScroll={(e) => {
           if (e.offset.y + e.size.height >= e.contentSize.height - 2) more();
         }}>
           <View class="gap-2 p-3">

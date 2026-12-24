@@ -1,11 +1,24 @@
 import { token } from "nsh";
 import type { Tokens } from "nsh";
+import * as design from "./Design";
 
 type ColorToken = keyof { [K in keyof Tokens as Tokens[K] extends string ? K : never]: string };
+
+export const RADIUS_CONTROL = design.radius.control;
+export const RADIUS_CONTROL_INNER = design.radius.controlInner;
+export const RADIUS_CHIP = design.radius.chip;
+export const RADIUS_CARD = design.radius.card;
+export const RADIUS_CARD_INNER = design.radius.cardInner;
+export const RADIUS_OVERLAY = design.radius.overlay;
+export const RADIUS_OVERLAY_INNER = design.radius.overlayInner;
 
 function read(name: ColorToken, fallback: () => string): string {
   const value = token(name);
   return value.length > 0 ? value : fallback();
+}
+
+export function placeholderInk(): string {
+  return read("placeholder", () => token("muted-foreground"));
 }
 
 export function destructiveForeground(): string {
@@ -44,6 +57,10 @@ export function glassHover(): string {
   return read("glass-hover", () => token("accent"));
 }
 
+export function glassHighlight(): string {
+  return read("glass-highlight", () => withAlpha(token("foreground"), design.alpha.glassHighlight));
+}
+
 export function glassSelected(): string {
   return read("glass-selected", () => token("accent"));
 }
@@ -53,10 +70,23 @@ export function glassSelectedEdge(): string {
 }
 
 export function glassSelectedTint(): string {
-  return read("glass-selected-tint", () => withAlpha(token("foreground"), 0.1));
+  return read("glass-selected-tint", () => withAlpha(token("foreground"), design.alpha.glassSelectedTint));
+}
+
+export function artWallpaper(): string {
+  return read("art-wallpaper", () => token("background"));
+}
+
+export function artWallpaperMid(): string {
+  return read("art-wallpaper-mid", () => token("muted"));
+}
+
+export function artWallpaperHi(): string {
+  return read("art-wallpaper-hi", () => token("primary"));
 }
 
 export const CUSTOM_TOKENS = [
+  "placeholder",
   "destructive-foreground",
   "success",
   "success-foreground",
@@ -69,9 +99,13 @@ export const CUSTOM_TOKENS = [
   "backdrop",
   "pane-edge",
   "glass-hover",
+  "glass-highlight",
   "glass-selected",
   "glass-selected-edge",
   "glass-selected-tint",
+  "art-wallpaper",
+  "art-wallpaper-mid",
+  "art-wallpaper-hi",
   "icon-glyph",
   "icon-silver-glyph",
   "icon-general-hi",
@@ -140,14 +174,12 @@ function fromOklab(l: number, a: number, b: number): string {
   );
 }
 
-/** `color` mixed with white in Oklab: `amount` is the share of `color` that stays (CSS's `color-mix(in oklab, color amount%, white)`). */
 export function mixWithWhite(hex: string, amount: number): string {
   const [l, a, b] = toOklab(hex);
   const rest = 1 - amount;
   return fromOklab(l * amount + rest, a * amount, b * amount);
 }
 
-/** The hue of `hex` in degrees, 0 to 360. */
 export function hue(hex: string): number {
   const [r, g, b] = channels(hex);
   const max = Math.max(r, g, b);

@@ -32,6 +32,7 @@ export function Navigated(props: { entries: Entry[] }): JSX.Element {
         <Button
           variant="outline"
           size="small"
+          style={{ paddingHorizontal: 8 }}
           onPress={() => nodes[at]?.reveal({ vertical: "start", animated: !reduceMotion() })}
         >
           {sectionTitle(item.title)}
@@ -40,7 +41,7 @@ export function Navigated(props: { entries: Entry[] }): JSX.Element {
     ));
   return (
     <View class="flex-col gap-6">
-      <View class="flex-col gap-2">
+      <View class="flex-col gap-3">
         <Field label={t("gallery.nav.search.label")}>
           <TextField
             value={query()}
@@ -54,12 +55,12 @@ export function Navigated(props: { entries: Entry[] }): JSX.Element {
             {chips()}
           </View>
         ) : (
-          <Scroll horizontal scrollbar={false} testID="gallery-chips">
-            <View class="flex-row gap-2 py-1">{chips()}</View>
+          <Scroll horizontal scrollbar={false} style={{ marginHorizontal: -16 }} testID="gallery-chips">
+            <View class="flex-row gap-2 px-4 py-1">{chips()}</View>
           </Scroll>
         )}
         <If when={noneMatch()}>
-          <View class="items-center gap-2 py-6">
+          <View class="items-center gap-2 rounded-(--radius-card) border border-border py-8">
             <SectionTitle>{t("gallery.nav.search.none")}</SectionTitle>
             <Muted>{t("gallery.nav.search.none_hint")}</Muted>
             <Button variant="outline" size="small" onPress={() => query.set("")}>
@@ -68,19 +69,21 @@ export function Navigated(props: { entries: Entry[] }): JSX.Element {
           </View>
         </If>
       </View>
-      {props.entries.map((item, at) => (
-        <If when={shown(item)}>
-          <View
-            class="flex-col"
-            testID={`gallery-section-${slug(item.title)}`}
-            ref={(node: ViewRef) => {
-              nodes[at] = node;
-            }}
-          >
-            {item.build()}
-          </View>
-        </If>
-      ))}
+      <View class="flex-col gap-8">
+        {props.entries.map((item, at) => (
+          <If when={shown(item)}>
+            <View
+              class={at === 0 ? "flex-col" : "flex-col border-t border-border pt-6"}
+              testID={`gallery-section-${slug(item.title)}`}
+              ref={(node: ViewRef) => {
+                nodes[at] = node;
+              }}
+            >
+              {item.build()}
+            </View>
+          </If>
+        ))}
+      </View>
     </View>
   );
 }

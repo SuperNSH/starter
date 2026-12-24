@@ -5,6 +5,7 @@ import { TabBar } from "../../../ui/Tabs";
 import { CarouselOf } from "../../../ui/Carousel";
 import { Section } from "../../../ui/Layout";
 import { Body, Label, Muted } from "../../../ui/Text";
+import * as design from "../../../ui/Design";
 
 const PLACES = ["gallery.tabs.mountains", "gallery.tabs.coast", "gallery.tabs.desert"] as const;
 const STYLES = ["underline", "pill", "outline", "segmented"] as const;
@@ -28,13 +29,17 @@ export function TabStylesSection(): JSX.Element {
             <Muted>{t("gallery.tab_styles.selected", { label: labels[selected()[style]] })}</Muted>
           </View>
         ))}
-        <Label>{t("gallery.tab_styles.carousel_vertical")}</Label>
-        <View style={{ height: 120 }}>
-          <CarouselOf name="Vertical" pages={verticalSlides} page={verticalPage} testID="carousel-vertical" class="size-full" />
+        <View class="gap-1">
+          <Label>{t("gallery.tab_styles.carousel_vertical")}</Label>
+          <View style={{ height: design.showcase.frameHeight }}>
+            <CarouselOf name="Vertical" pages={verticalSlides} page={verticalPage} testID="carousel-vertical" class="size-full" />
+          </View>
         </View>
-        <Label>{t("gallery.tab_styles.carousel_looping")}</Label>
-        <View style={{ height: 120 }}>
-          <CarouselOf name="Looping" pages={loopingSlides} page={loopPage} testID="carousel-looping" class="size-full" />
+        <View class="gap-1">
+          <Label>{t("gallery.tab_styles.carousel_looping")}</Label>
+          <View style={{ height: design.showcase.frameHeight }}>
+            <CarouselOf name="Looping" pages={loopingSlides} page={loopPage} testID="carousel-looping" class="size-full" />
+          </View>
         </View>
       </View>
     </Section>

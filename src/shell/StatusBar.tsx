@@ -9,8 +9,7 @@ import * as nav from "../store/nav";
 import * as session from "../store/session";
 import { tasks } from "../store/tasks";
 import { STATUS_BAR } from "../ui/Layout";
-
-const WIDE = 1000;
+import * as design from "../ui/Design";
 
 export function runningTasks(): number {
   return tasks().filter((task) => task.state === "running").length;
@@ -54,14 +53,14 @@ function Segment(props: { testID?: string; text: string; flex?: boolean; tone?: 
 }
 
 export function StatusBar(): JSX.Element {
-  const wide = () => windowSize().width >= WIDE;
+  const wide = () => windowSize().width >= design.layout.wideStatusBar;
   return (
     <View
       testID="status-bar"
       class="absolute left-0 right-0 bottom-0 flex-row items-center gap-3"
       style={{
         height: STATUS_BAR + safeArea().bottom,
-        paddingHorizontal: 12,
+        paddingHorizontal: design.space.statusBar.side,
         paddingBottom: safeArea().bottom,
         pointerEvents: "none",
       }}

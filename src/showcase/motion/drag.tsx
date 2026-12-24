@@ -2,6 +2,7 @@ import { LayoutAnimation, Text, View, createAnimatedValue, signal, token } from 
 import type { PanEvent, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { ApiLine, MotionSection, roundAway } from "./parts";
+import * as design from "../../ui/Design";
 
 const ROW = 64;
 const ITEMS = [
@@ -47,10 +48,10 @@ function DragRow(props: { slot: number; order: Signal<number[]>; dragging: Signa
         testID={ITEMS[props.slot].name}
         class="flex-row items-center rounded-(--radius) border bg-secondary"
         style={{
-          height: 56,
-          paddingLeft: 14,
-          paddingRight: 14,
-          gap: 10,
+          height: design.demo.motionRow.height,
+          paddingLeft: design.demo.motionRow.side,
+          paddingRight: design.demo.motionRow.side,
+          gap: design.demo.motionRow.gap,
           transform: [{ translateY: y }],
           borderColor: dragged() ? token("primary") : token("border"),
         }}
@@ -63,7 +64,7 @@ function DragRow(props: { slot: number; order: Signal<number[]>; dragging: Signa
             <View style={{ width: 16, height: 2, borderRadius: 1, backgroundColor: token("muted-foreground") }} />
           ))}
         </View>
-        <Text class="font-medium text-secondary-foreground" style={{ fontSize: 15 }}>
+        <Text class="font-medium text-secondary-foreground" style={{ fontSize: design.demo.text.row }}>
           {t(ITEMS[props.slot].key)}
         </Text>
       </View>

@@ -1,4 +1,4 @@
-import { platform, setColorScheme, signal, untracked } from "nsh";
+import { setColorScheme, signal, untracked } from "nsh";
 import { track } from "../../services/analytics";
 import * as config from "../config";
 import { contrast, parseColor } from "../../services/color";
@@ -6,7 +6,7 @@ import { record } from "../undo";
 import { HIGH_CONTRAST, modes, PALETTES, paletteOf, themeJson, type Palette } from "./presets";
 import { activePalette, appearance, applySchemeChoice, applyTheme, schemeChoice } from "./themes";
 import { loadCustomThemes } from "./custom";
-import { type InterfaceStyle, type SchemeChoice } from "./model";
+import { INTERFACE_STYLES, oneOf, type InterfaceStyle, type SchemeChoice } from "./model";
 
 export { HIGH_CONTRAST, modes, PALETTES, paletteOf, themeJson, type Palette };
 export function contrastRatio(a: string, b: string): number | null {
@@ -20,13 +20,7 @@ export * from "./custom";
 export * from "./layout";
 export * from "./motion";
 
-export const CLASSIC: InterfaceStyle = "classic";
-
-export const GLASS: InterfaceStyle = "glass";
-
-function styleOf(key: string): InterfaceStyle | null {
-  return key === "classic" || key === "glass" ? key : null;
-}
+const DEFAULT_STYLE: InterfaceStyle = "glass";
 
 export function dark(): boolean {
   return appearance() === "dark";
@@ -43,18 +37,18 @@ export function setDark(on: boolean): void {
   applySchemeChoice(on ? "dark" : "light");
 }
 
-const style = signal<InterfaceStyle>(CLASSIC);
+const style = signal<InterfaceStyle>("classic");
 
 export function interfaceStyle(): InterfaceStyle {
   return style();
 }
 
-export function glassOn(): boolean {
-  return untracked(interfaceStyle) === GLASS && offersGlass();
+export function material(): InterfaceStyle {
+  return offersMaterials() ? interfaceStyle() : "solid";
 }
 
-export function offersGlass(): boolean {
-  return untracked(palette) !== HIGH_CONTRAST;
+export function offersMaterials(): boolean {
+  return palette() !== HIGH_CONTRAST;
 }
 
 export function applyStyle(next: InterfaceStyle): void {
@@ -70,6 +64,14 @@ export function setInterfaceStyle(next: InterfaceStyle): void {
     track("interface_style_change", { style: next });
   }
   applyStyle(next);
+}
+
+export function nextInterfaceStyle(): InterfaceStyle {
+  return INTERFACE_STYLES[(INTERFACE_STYLES.indexOf(interfaceStyle()) + 1) % INTERFACE_STYLES.length];
+}
+
+export function cycleInterfaceStyle(): void {
+  setInterfaceStyle(untracked(nextInterfaceStyle));
 }
 
 export function palette(): string {
@@ -105,14 +107,10 @@ export function applyKey(key: string): void {
   applyTheme();
 }
 
-function defaultStyle(): InterfaceStyle {
-  return platform.os === "web" ? CLASSIC : GLASS;
-}
-
 export async function restore(): Promise<void> {
   const choice = schemeChoice();
   setColorScheme(choice === "auto" ? "system" : choice);
-  style.set(styleOf(config.peek().interfaceStyle) ?? defaultStyle());
+  style.set(oneOf(INTERFACE_STYLES, config.peek().interfaceStyle, DEFAULT_STYLE));
   applyTheme();
   await loadCustomThemes();
 }

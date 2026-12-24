@@ -8,6 +8,7 @@ import { ProgressControl, ProgressIndeterminate } from "../../ui/Controls";
 import { Body, Muted } from "../../ui/Text";
 import * as update from "../../store/update";
 import type { UpdatePhase } from "../../store/update";
+import * as design from "../../ui/Design";
 
 function megabytes(bytes: number): string {
   return `${(bytes / 1_000_000).toFixed(1)} MB`;
@@ -54,16 +55,16 @@ function Action(props: { testID: string; label: string; onPress: () => void }) {
   );
 }
 
-export function UpdatesCard() {
+export function UpdatesCard(props: { untitled?: boolean }) {
   return (
     <GroupSection
-      title={t("settings.updates.title")}
+      title={props.untitled ? undefined : t("settings.updates.title")}
       footnote={update.phase().kind === "notConfigured" ? t("settings.updates.how") : undefined}
     >
       <GroupCard testID="settings-updates">
         <GroupRow
           first
-          icon={<AppIcon tone="updates" svg={DOWNLOAD} size={32} />}
+          icon={<AppIcon tone="updates" svg={DOWNLOAD} size={design.settings.updatesIcon} />}
           label={statusText(update.phase())}
           labelTestID="settings-updates-status"
           description={t("settings.updates.version", { version: update.currentVersion() })}

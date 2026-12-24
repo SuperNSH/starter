@@ -1,4 +1,4 @@
-import { Image, linkedSignal, platform, Text, token, View } from "nsh";
+import { Image, linkedSignal, Text, token, View } from "nsh";
 import type { Accessor, ImageStyle, JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { focusRing } from "../GlassButton";
@@ -6,9 +6,10 @@ import { BACK, CHEVRON_RIGHT, svgUri } from "../Icons";
 import { withAlpha } from "../Tokens";
 import { dayTitle, monthTitle, parseIso, shiftMonth, todayIso, weekdayNames, weeks } from "./dates";
 import type { MonthOf } from "./dates";
+import * as design from "../Design";
 
 export function dayCell(): number {
-  return platform.desktop ? 36 : 44;
+  return design.sized(design.height.calendarCell);
 }
 
 function child(testID: string | undefined, part: string): string | undefined {
@@ -23,7 +24,7 @@ interface ChevronProps {
 }
 
 function Chevron(props: ChevronProps): JSX.Element {
-  const side = () => (platform.desktop ? 18 : 22);
+  const side = () => design.sized(design.icon.calendarChevron);
   return (
     <View
       accessible
@@ -33,8 +34,8 @@ function Chevron(props: ChevronProps): JSX.Element {
       onPress={props.onPress}
       class="items-center justify-center rounded-full"
       style={{ width: dayCell(), height: dayCell(), borderRadius: dayCell() / 2 }}
-      hoverStyle={{ backgroundColor: withAlpha(token("foreground"), 0.08) }}
-      activeStyle={{ opacity: 0.6 }}
+      hoverStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.calendarHover) }}
+      activeStyle={{ opacity: design.opacity.calendarPress }}
       focusVisibleStyle={focusRing()}
     >
       <Image src={svgUri(props.svg)} style={{ width: side(), height: side(), tintColor: token("primary") } as ImageStyle} />
@@ -63,11 +64,11 @@ function DayButton(props: DayProps): JSX.Element {
           accessibilityState={{ selected: props.selected }}
           onPress={() => props.onPick(props.iso ?? "")}
           class="items-center justify-center"
-          style={{ width: dayCell(), height: dayCell(), borderRadius: dayCell() / 2, borderWidth: props.today && !props.selected ? 1 : 0, borderColor: token("primary"), backgroundColor: props.selected ? token("primary") : "transparent" }}
-          hoverStyle={props.selected ? undefined : { backgroundColor: withAlpha(token("foreground"), 0.08) }}
+          style={{ width: dayCell(), height: dayCell(), borderRadius: dayCell() / 2, borderWidth: props.today && !props.selected ? design.border.hairline : 0, borderColor: token("primary"), backgroundColor: props.selected ? token("primary") : "transparent" }}
+          hoverStyle={props.selected ? undefined : { backgroundColor: withAlpha(token("foreground"), design.alpha.calendarHover) }}
           focusVisibleStyle={focusRing()}
         >
-          <Text style={{ fontSize: platform.desktop ? 15 : 20, fontWeight: props.selected || props.today ? 600 : 400, color: ink() }}>
+          <Text style={{ fontSize: design.sized(design.font.calendarDay), fontWeight: props.selected || props.today ? design.weight.semibold : design.weight.regular, color: ink() }}>
             {String(parseIso(props.iso)?.day ?? "")}
           </Text>
         </View>
@@ -89,9 +90,9 @@ export function MonthCalendar(props: MonthCalendarProps): JSX.Element {
   });
   const today = todayIso();
   return (
-    <View testID={props.testID} class="flex-col" style={{ width: dayCell() * 7, gap: 4 }}>
+    <View testID={props.testID} class="flex-col" style={{ width: dayCell() * 7, gap: design.space.calendar.gap }}>
       <View class="flex-row items-center" style={{ height: dayCell() }}>
-        <Text testID={child(props.testID, "title")} style={{ flex: 1, paddingLeft: 8, fontSize: platform.desktop ? 15 : 17, fontWeight: 600, color: token("foreground") }}>
+        <Text testID={child(props.testID, "title")} style={{ flex: 1, paddingLeft: design.space.calendar.title, fontSize: design.sized(design.font.calendarTitle), fontWeight: design.weight.semibold, color: token("foreground") }}>
           {monthTitle(shown())}
         </Text>
         <Chevron svg={BACK} name={t("ui.pickers.previous_month")} onPress={() => shown.set(shiftMonth(shown(), -1))} testID={child(props.testID, "previous")} />
@@ -100,7 +101,7 @@ export function MonthCalendar(props: MonthCalendarProps): JSX.Element {
       <View class="flex-row">
         <Each of={weekdayNames()} key="index">
           {(name) => (
-            <Text style={{ width: dayCell(), textAlign: "center", fontSize: platform.desktop ? 11 : 13, fontWeight: 600, color: token("muted-foreground") }}>{name()}</Text>
+            <Text style={{ width: dayCell(), textAlign: "center", fontSize: design.sized(design.font.calendarWeekday), fontWeight: design.weight.semibold, color: token("muted-foreground") }}>{name()}</Text>
           )}
         </Each>
       </View>

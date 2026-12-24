@@ -1,4 +1,4 @@
-import { Text } from "nsh";
+import { platform, Text } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
@@ -23,8 +23,10 @@ export function SaidLine(props: { note: Accessor<Said> }): JSX.Element {
   return <StatusLine>{readSaid(props.note())}</StatusLine>;
 }
 
+const COMMAND_PREFIX = platform.os === "macos" || platform.os === "ios" ? "⌘" : "Ctrl+";
+
 export function Shortcut(props: { keys: string }): JSX.Element {
-  return <KeyCombo label={props.keys} muted />;
+  return <KeyCombo label={`${COMMAND_PREFIX}${props.keys}`} muted />;
 }
 
 export function Framed(props: { title: TranslationKey; children?: JSX.Element }): JSX.Element {
