@@ -1,3 +1,4 @@
+import type { ScreenAnimation } from "nsh/types";
 import type { Component } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import type { Route } from "./routes";
@@ -7,7 +8,7 @@ import { PAGE as ITEMS_PAGE, DETAIL as ITEMS_DETAIL } from "../pages/items/mod";
 import { PAGE as SIGN_IN_PAGE } from "../pages/sign_in/mod";
 import { PAGE as SETTINGS_PAGE, ThemesScreen, ThemeScreen } from "../pages/settings/mod";
 import { PAGE as DIAGNOSTICS_PAGE } from "../pages/diagnostics/mod";
-import { PAGE as GALLERY_PAGE, GROUP as GALLERY_GROUP } from "../showcase/gallery/mod";
+import { PAGE as GALLERY_PAGE, GROUP as GALLERY_GROUP, SHARED as GALLERY_SHARED } from "../showcase/gallery/mod";
 import { PAGE as NATIVE_VS_APP_PAGE } from "../showcase/native_vs_app/mod";
 import { PAGE as FORMS_PAGE } from "../showcase/forms/mod";
 import { PAGE as DATA_PAGE, ITEM as DATA_ITEM, DEVTOOLS as DATA_DEVTOOLS } from "../showcase/data/mod";
@@ -50,6 +51,7 @@ export interface Page {
   symbol: string;
   action?: HeaderAction | null;
   idTitle?: (id: number) => string;
+  animation?: ScreenAnimation;
   content: Content;
 }
 
@@ -116,6 +118,7 @@ const ID_PAGES: Readonly<Record<string, Page>> = {
   items: ITEMS_DETAIL,
   "data/item": DATA_ITEM,
   gallery: GALLERY_GROUP,
+  "gallery/shared": GALLERY_SHARED,
 };
 
 export function page(route: Route): Page {

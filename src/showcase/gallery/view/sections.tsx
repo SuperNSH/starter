@@ -31,6 +31,8 @@ import { ShimmerSection } from "./shimmer";
 import { EmptyStatesSection } from "./empty_states";
 import { AlertsSection } from "./alerts";
 import { RingsSection } from "./rings";
+import { BottomSheetSection } from "./bottom_sheet";
+import { SharedElementSection } from "./shared_element";
 
 export interface OverlaySignals {
   openDialog: Signal<boolean>;
@@ -80,5 +82,7 @@ export function sectionEntries(overlays: OverlaySignals): Entry[] {
     entry("Empty states", "empty state blank no results outline background avatar", () => <EmptyStatesSection />),
     entry("Alerts and hover cards", "alert banner alert dialog confirm permission hover card timing", () => <AlertsSection />),
     entry("Progress and spinners", "circular ring spinner loading button progress", () => <RingsSection />),
+    entry("Bottom sheet", "bottom sheet drag detent expand swipe", () => <BottomSheetSection />),
+    entry("Shared element", "shared element transition hero animate screen", () => <SharedElementSection />),
   ];
 }

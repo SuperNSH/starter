@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Bottom sheets that rest at several heights: pull the handle to fill the screen, scroll to the last row at any height, and optionally expand on scroll. Phone sheets have a handle and close on a downward swipe. The UI gallery shows them under Overlays.
+- A shared element demo in the UI gallery, under Surfaces and layout: a tile and its name move into the screen it opens.
 - A Glass interface style (Settings ▸ Appearance ▸ Interface style). On macOS the desktop shows through the window (Liquid Glass on macOS 26 and later, an under-window blur before) and on Windows 11 Acrylic does; popovers, sheets, dialogs, toasts and the palette frost in place on macOS, iOS, Android and the web. The setting is saved, restored and undoable; "system" picks Glass on macOS and Classic elsewhere, and the high-contrast palette forces Classic.
 - The Nex palette (`themes/presets/nex.json`): Primer-like roles whose text meets AA on its fills.
 

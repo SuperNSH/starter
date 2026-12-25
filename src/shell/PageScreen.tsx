@@ -140,6 +140,7 @@ export function PageScreen(props: { route: Route }): JSX.Element {
       headerBackVisible={inTabs ? false : undefined}
       popOnSwipe={inTabs ? false : undefined}
       headerVisible={false}
+      animation={page.animation}
       style={{ backgroundColor: token("background") }}
     >
       <View class="flex-1 flex-col">

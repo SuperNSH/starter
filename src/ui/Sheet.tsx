@@ -1,7 +1,8 @@
 import { Sheet } from "nsh/base";
 import type { OpenChangeReason } from "nsh/base";
-import { platform, View, windowSize } from "nsh";
-import type { JSX, Signal, ViewStyle } from "nsh";
+import { effect, platform, safeArea, Scroll, signal, untracked, View, windowSize } from "nsh";
+import type { JSX, ScrollEvent, Signal, ViewStyle } from "nsh";
+import type { SheetDetent } from "nsh/types";
 import { t } from "nsh/i18n";
 import { NativeButton } from "starter-native";
 import { sheetGround, useGlass } from "./Glass";
@@ -18,6 +19,9 @@ export interface SheetOfProps {
   title: string;
   badge?: JSX.Element;
   height?: number;
+  detents?: SheetDetent[];
+  expandOnScroll?: boolean;
+  footer?: JSX.Element;
   closeOnSwipe?: boolean;
   onClose?: (reason: OpenChangeReason) => void;
   children?: JSX.Element;
@@ -26,8 +30,15 @@ export interface SheetOfProps {
 const ROUND = design.radius.overlay;
 const FLOATS_FROM = design.layout.dialogWidth.large + 2 * design.space.xl;
 
-function floating(): boolean {
+function wide(): boolean {
   return platform.desktop || windowSize().width >= FLOATS_FROM;
+}
+
+function heightOf(detent: SheetDetent): number {
+  const screen = windowSize().height;
+  const room = screen - safeArea().top;
+  const height = detent === "medium" ? screen / 2 : detent === "large" ? room : "height" in detent ? detent.height : room * detent.fraction;
+  return Math.min(Math.max(height, 0), room);
 }
 
 function Close(props: { open: Signal<boolean> }): JSX.Element {
@@ -40,23 +51,65 @@ function Close(props: { open: Signal<boolean> }): JSX.Element {
   );
 }
 
+function Grabber(): JSX.Element {
+  return <View class="h-1 w-8 rounded-full bg-muted-foreground/40" />;
+}
+
 export function SheetOf(props: SheetOfProps): JSX.Element {
-  const tall = (): ViewStyle => (props.height === undefined ? {} : { height: props.height });
+  const picked = signal<SheetDetent | null>(null);
+  const pulls = () => props.detents !== undefined;
+  const floating = () => !pulls() && wide();
+  const byHeight = () => [...(props.detents ?? [])].sort((a, b) => heightOf(a) - heightOf(b));
+  const resting = () => picked() ?? byHeight()[0];
+  const tallest = () => byHeight()[byHeight().length - 1];
+  const hidden = () => (pulls() ? heightOf(tallest()) - heightOf(resting()) : 0);
+  const atTallest = () => hidden() === 0;
+  const tall = (): ViewStyle => (props.height === undefined || pulls() ? {} : { height: props.height });
+  effect(() => {
+    if (props.open()) untracked(() => picked.set(null));
+  });
+  const follow = (e: ScrollEvent) => {
+    if (props.expandOnScroll && e.offset.y > 0 && !atTallest()) picked.set(tallest());
+  };
+  const header = () => (
+    <View class="flex-row items-center gap-3">
+      <View class="flex-1 flex-row items-center gap-3">
+        <SectionTitle class="shrink">{props.title}</SectionTitle>
+        {props.badge}
+      </View>
+      <Close open={props.open} />
+    </View>
+  );
+  const fitted = () => (
+    <View class="w-full flex-col gap-3" style={floating() ? { padding: design.space.xl } : [bottomSafeAreaPlus(design.space.lg), { paddingTop: design.space.xs }]}>
+      {header()}
+      {props.children}
+      {props.footer}
+    </View>
+  );
+  const scrolling = () => (
+    <View class="w-full flex-1 min-h-0 flex-col gap-3" style={{ paddingHorizontal: design.space.lg }}>
+      {header()}
+      <Scroll testID="sheet-scroll" class="flex-1 min-h-0" onScroll={follow}>
+        <View class="flex-col gap-3">{props.children}</View>
+        <View testID="sheet-spare" style={{ height: hidden() + design.space.lg + ("footer" in props ? 0 : safeArea().bottom) }} />
+      </Scroll>
+    </View>
+  );
   const panel = () => (
     <>
       <GlassPanel surface="dialog" radius={floating() ? ROUND : [ROUND, ROUND, 0, 0]} />
-      <View class="w-full flex-col gap-3" style={floating() ? { padding: design.space.xl } : bottomSafeAreaPlus(design.space.lg)}>
-        <View class="flex-row items-center gap-3">
-          <View class="flex-1 flex-row items-center gap-3">
-            <SectionTitle class="shrink">{props.title}</SectionTitle>
-            {props.badge}
-          </View>
-          <Close open={props.open} />
-        </View>
-        {props.children}
-      </View>
+      <If when={pulls()} else={fitted()}>
+        {scrolling}
+      </If>
     </>
   );
+  const pinned = () => (
+    <View class="w-full border-t border-border" style={[sheetGround(), bottomSafeAreaPlus(design.space.lg)]}>
+      {props.footer}
+    </View>
+  );
+  const docked = (): ViewStyle => (wide() ? { maxWidth: design.layout.dialogWidth.large, marginLeft: "auto", marginRight: "auto" } : {});
   return (
     <Sheet
       open={props.open()}
@@ -65,12 +118,26 @@ export function SheetOf(props: SheetOfProps): JSX.Element {
         props.open.set(e.open);
       }}
       side="bottom"
-      closeOnSwipe={props.closeOnSwipe}
+      closeOnSwipe={floating() ? props.closeOnSwipe : (props.closeOnSwipe ?? true)}
+      detents={props.detents}
+      detent={pulls() ? resting() : undefined}
+      onDetentChange={(e) => picked.set(e.detent)}
+      grabber={!floating()}
+      grabberClass="w-full items-center justify-center pt-2"
+      grabberStyle={{ zIndex: 1 }}
+      grabberContent={<Grabber />}
+      grabberAccessibilityLabel={t("ui.sheet.grabber")}
+      footer={pulls() && "footer" in props ? pinned() : undefined}
       popupClass={floating() ? undefined : "shadow-overlay text-card-foreground"}
       popupStyle={
         floating()
           ? { width: "100%", alignItems: "center", padding: design.space.xl, pointerEvents: "box-none" }
-          : [sheetGround(), { width: "100%", maxHeight: design.layout.sheetMaxHeight, borderTopLeftRadius: ROUND, borderTopRightRadius: ROUND }, tall()]
+          : [
+              sheetGround(),
+              { width: "100%", borderTopLeftRadius: ROUND, borderTopRightRadius: ROUND },
+              pulls() ? docked() : { maxHeight: design.layout.sheetMaxHeight },
+              tall(),
+            ]
       }
       backdropStyle={{ backgroundColor: backdrop() }}
     >

@@ -1,6 +1,7 @@
 import type { Page } from "../../app/pages";
 import { toggle } from "../../store/appearance";
 import { GalleryGroupPage, groupTitle } from "./group";
+import { GallerySharedPage, sharedTitle } from "./shared";
 import { GalleryPage } from "./view";
 
 export const PAGE: Page = {
@@ -21,6 +22,17 @@ export const GROUP: Page = {
   symbol: PAGE.symbol,
   idTitle: groupTitle,
   content: { kind: "id", component: GalleryGroupPage },
+};
+
+export const SHARED: Page = {
+  key: "gallery_shared",
+  titleKey: "gallery.page_title",
+  summaryKey: "gallery.page_summary",
+  icon: PAGE.icon,
+  symbol: PAGE.symbol,
+  idTitle: sharedTitle,
+  animation: "shared",
+  content: { kind: "id", component: GallerySharedPage },
 };
 
 export { GalleryPage };
