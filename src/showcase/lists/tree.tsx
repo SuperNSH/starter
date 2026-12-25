@@ -3,6 +3,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { TreeOf, treeRow } from "../../ui/Tree";
 import { Muted, SectionTitle } from "../../ui/Text";
+import * as design from "../../ui/Design";
 
 const ITEMS = [
   treeRow("src", "src", [
@@ -20,7 +21,9 @@ export function TreeView(): JSX.Element {
   return (
     <View class="gap-3">
       <SectionTitle>{t("lists.tree.title")}</SectionTitle>
-      <TreeOf items={ITEMS} expanded={expanded} selected={selected} testID="tree" />
+      <View class="w-full" style={{ maxWidth: design.layout.fieldMax }}>
+        <TreeOf items={ITEMS} expanded={expanded} selected={selected} testID="tree" />
+      </View>
       <Muted testID="tree-status">{t("lists.tree.selected", { id: selected() })}</Muted>
     </View>
   );

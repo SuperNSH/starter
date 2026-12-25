@@ -5,7 +5,7 @@ import { useQuery } from "nsh-query";
 import { Stepper } from "../../ui/Stepper";
 import { Muted } from "../../ui/Text";
 import { nowMs } from "../../services/time";
-import { LabAction, LabCard, Readout, StatusBadge } from "./parts";
+import { LabAction, LabCard, LabRow, Readout, StatusBadge } from "./parts";
 import { labClient, labKey } from "./queries";
 
 const MAX_FAILURES = 5;
@@ -50,32 +50,36 @@ export function RetryCard(): JSX.Element {
   };
   return (
     <LabCard testID="query_lab-retry" title="query_lab.retries.title">
-      <View class="flex-row items-center justify-between gap-3">
-        <Muted class="flex-1">{t("query_lab.retries.failures", { n: failures() })}</Muted>
+      <View class="flex-row items-center gap-3">
+        <Muted>{t("query_lab.retries.failures", { n: failures() })}</Muted>
         <Stepper testID="query_lab-failures" name={t("query_lab.retries.failures", { n: failures() })} value={failures()} max={MAX_FAILURES} onChange={(next) => failures.set(next)} />
       </View>
       <Muted>{t("query_lab.retries.backoff", { delays: "500 ms, 1000 ms, 2000 ms" })}</Muted>
-      <StatusBadge status={status()} />
-      {() => <Muted>{t("query_lab.retries.failed", { n: log().filter((line) => line.failed).length })}</Muted>}
-      <Readout testID="query_lab-retry-result" text={result()} />
+      <LabRow>
+        <LabAction
+          name="Run flaky query"
+          label={t("query_lab.retries.run")}
+          onPress={() => {
+            run.failFirst = failures();
+            run.attempt = 0;
+            run.startedAt = nowMs();
+            log.set([]);
+            void flaky.refetch();
+          }}
+        />
+        <View>
+          <StatusBadge status={status()} />
+        </View>
+        <View>{() => <Muted>{t("query_lab.retries.failed", { n: log().filter((line) => line.failed).length })}</Muted>}</View>
+        <Readout testID="query_lab-retry-result" text={result()} />
+      </LabRow>
       {() => (
-        <View class="gap-1">
+        <View class="flex-row flex-wrap gap-3">
           {log().map((line) => (
             <Muted>{line.text}</Muted>
           ))}
         </View>
       )}
-      <LabAction
-        name="Run flaky query"
-        label={t("query_lab.retries.run")}
-        onPress={() => {
-          run.failFirst = failures();
-          run.attempt = 0;
-          run.startedAt = nowMs();
-          log.set([]);
-          void flaky.refetch();
-        }}
-      />
     </LabCard>
   );
 }

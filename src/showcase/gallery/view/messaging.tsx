@@ -120,7 +120,7 @@ export function MessagingSection(): JSX.Element {
           </If>
           <View class="flex-row gap-2">
             <View class="flex-1">
-              <TextField value={draft()} onChange={(next: string) => draft.set(next)} onSubmit={send} placeholder={t("gallery.messaging.placeholder")} />
+              <TextField value={draft()} onChange={(next: string) => draft.set(next)} onSubmit={send} placeholder={t("gallery.messaging.placeholder")} style={{ maxWidth: "100%" }} />
             </View>
             <Button variant="primary" size="small" disabled={draft().trim() === ""} onPress={send}>
               {t("gallery.messaging.send")}

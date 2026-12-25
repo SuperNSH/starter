@@ -102,7 +102,6 @@ export function LoadingSection(): JSX.Element {
                 ? t("gallery.loading.upload_done")
                 : t("gallery.loading.upload", { pct: Math.round(upload() * 100) })}
             </Body>
-            <View class="flex-1" />
             <Button variant="outline" size="small" disabled={uploading()} onPress={() => { upload.set(0); uploading.set(true); }}>
               {t("gallery.loading.start_upload")}
             </Button>
@@ -116,8 +115,7 @@ export function LoadingSection(): JSX.Element {
         <View class="gap-2">
           <View class="flex-row items-center gap-3">
             <Body>{t(loaded() ? "gallery.loading.profile_loaded" : "gallery.loading.profile_loading")}</Body>
-            <View class="flex-1" />
-            <Button variant="ghost" size="small" style={{ marginRight: -design.sized(design.space.button.small) }} onPress={reload}>
+            <Button variant="ghost" size="small" onPress={reload}>
               {t("gallery.loading.reload")}
             </Button>
           </View>

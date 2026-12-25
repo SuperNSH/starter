@@ -6,7 +6,7 @@ import type { TranslationKey } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { canvasFont } from "../../ui/Fonts";
 import { Stage } from "../../ui/Layout";
-import { Caption, Demo, seriesColor } from "./parts";
+import { Caption, Controls, Demo, seriesColor } from "./parts";
 import type { Vec } from "./world";
 
 const CARD: Vec = [88, 36];
@@ -125,14 +125,16 @@ export function SharedBoard(): JSX.Element {
           onResponderTerminate={() => dragging.set(false)}
         />
       </Stage>
-      <Caption testID="collab-note" text={() => t("canvas.collab.note", { peers: PEERS, tick: tick() })} />
-      <Caption
-        testID="collab-selection"
-        text={() => {
-          const i = selected();
-          return t("canvas.selected", { name: i === null ? t("canvas.none") : t(CARDS[i]?.key ?? "canvas.collab.card.plan") });
-        }}
-      />
+      <Controls>
+        <Caption testID="collab-note" text={() => t("canvas.collab.note", { peers: PEERS, tick: tick() })} />
+        <Caption
+          testID="collab-selection"
+          text={() => {
+            const i = selected();
+            return t("canvas.selected", { name: i === null ? t("canvas.none") : t(CARDS[i]?.key ?? "canvas.collab.card.plan") });
+          }}
+        />
+      </Controls>
     </Demo>
   );
 }

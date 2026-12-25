@@ -2,9 +2,10 @@ import { platform, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Native } from "starter-native";
+import { Columns, Stack } from "../../ui/Columns";
 import { PageBody, PageScroll } from "../../ui/Layout";
 import { Caption, PageIntro } from "../../ui/Text";
-import { ActionSheetCompare, AlertCompare, DialogCompare, SheetCompare } from "./rows_asking";
+import { Pair } from "./compare";import { ActionSheetCompare, AlertCompare, DialogCompare, SheetCompare } from "./rows_asking";
 import { CalendarCompare, ColorCompare, DateCompare, ProgressCompare, SliderCompare, StepperCompare, TextCompare, TimeCompare } from "./rows_values";
 import { ButtonCompare, CheckboxCompare, GlassCompare, PopupCompare, RadioCompare, SegmentedCompare, SwitchCompare, TabsCompare } from "./rows";
 
@@ -22,26 +23,44 @@ export function NativeVsAppPage(): JSX.Element {
       <PageScroll top={0} testID="native-scroll">
         <PageBody>
           <PageIntro summary={t("native_vs_app.summary")} />
-          <GlassCompare />
-          <ButtonCompare />
-          <SwitchCompare />
-          <CheckboxCompare />
-          <RadioCompare />
-          <SegmentedCompare />
-          <TabsCompare />
-          <PopupCompare />
-          <TextCompare />
-          <SliderCompare volume={volume} />
-          <ProgressCompare volume={volume} />
-          <StepperCompare />
-          <DateCompare />
-          <TimeCompare />
-          <CalendarCompare />
-          <ColorCompare />
-          <AlertCompare />
-          <DialogCompare />
-          <SheetCompare />
-          <ActionSheetCompare />
+          <Columns>
+            <Stack>
+              <GlassCompare />
+              <ButtonCompare />
+              <Pair>
+                <SwitchCompare />
+                <CheckboxCompare />
+              </Pair>
+              <Pair>
+                <RadioCompare />
+                <SegmentedCompare />
+              </Pair>
+              <TabsCompare />
+              <PopupCompare />
+              <TextCompare />
+            </Stack>
+            <Stack>
+              <Pair>
+                <SliderCompare volume={volume} />
+                <ProgressCompare volume={volume} />
+              </Pair>
+              <Pair>
+                <StepperCompare />
+                <DateCompare />
+              </Pair>
+              <TimeCompare />
+              <Pair>
+                <CalendarCompare />
+                <ColorCompare />
+              </Pair>
+              <AlertCompare />
+              <Pair>
+                <DialogCompare />
+                <SheetCompare />
+              </Pair>
+              <ActionSheetCompare />
+            </Stack>
+          </Columns>
           <Caption>{platformNote()}</Caption>
         </PageBody>
       </PageScroll>

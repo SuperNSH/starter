@@ -20,6 +20,10 @@ export function roundAway(x: number): number {
   return Math.sign(x) * Math.round(Math.abs(x));
 }
 
+export function Row(props: { children?: JSX.Element }) {
+  return <View class="flex-row flex-wrap items-center gap-3">{props.children}</View>;
+}
+
 export function MotionSection(props: { title: string; children: JSX.Element }) {
   return (
     <Section title={props.title}>
@@ -30,16 +34,16 @@ export function MotionSection(props: { title: string; children: JSX.Element }) {
 
 export function ApiLine(props: { label: string; api: string }) {
   return (
-    <View class="flex-col gap-1">
+    <Row>
       <Caption>{props.label}</Caption>
-      <Code class="self-start">{props.api}</Code>
-    </View>
+      <Code>{props.api}</Code>
+    </Row>
   );
 }
 
 export function StatusLine(props: { testId: string; status: Accessor<Said> }) {
   return (
-    <View testID={props.testId}>
+    <View testID={props.testId} class="shrink">
       <Body>{props.status().text()}</Body>
     </View>
   );

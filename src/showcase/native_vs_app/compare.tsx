@@ -5,6 +5,8 @@ import { Native } from "starter-native";
 import backdrop from "../../../assets/canvas/photo.png";
 import { Badge, Card, Section } from "../../ui/Layout";
 import type { BadgeTone } from "../../ui/Layout";
+import { fitColumns, Stack } from "../../ui/Columns";
+import * as design from "../../ui/Design";
 import { nativeFor } from "../../ui/Mix";
 import type { MixControl } from "../../ui/Mix";
 import { Code } from "../../ui/Text";
@@ -49,6 +51,15 @@ function systemControls(): boolean {
 
 function systemChosen(starter: CompareProps["starter"]): boolean {
   return starter !== undefined && starter !== "app" && nativeFor(starter);
+}
+
+export function Pair(props: { children: JSX.Element }): JSX.Element {
+  if (systemControls()) return <Stack>{props.children}</Stack>;
+  return (
+    <View class="w-full" style={{ display: "grid", gridTemplateColumns: fitColumns(design.layout.fieldMin), gap: design.space.xl, alignItems: "flex-start" }}>
+      {props.children}
+    </View>
+  );
 }
 
 export function Compare(props: CompareProps): JSX.Element {

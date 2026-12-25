@@ -1,10 +1,11 @@
 import type { JSX, ScrollEvent, ScrollRef, Signal } from "nsh";
-import { cleanup, effect, signal, token } from "nsh";
+import { cleanup, effect, platform, signal, token, View } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { Muted, PageIntro } from "../../ui/Text";
 import { NavPage } from "nsh/base";
 import { PageScroll, PageBody } from "../../ui/Layout";
+import { Columns, Stack } from "../../ui/Columns";
 import { MessageBanner } from "../../ui/Form";
 import { success } from "../../ui/Tokens";
 import { confirmDiscard } from "./chrome";
@@ -92,19 +93,29 @@ export function SignUpPage(props: SignUpPageProps): JSX.Element {
       >
         <PageBody>
           <PageIntro summary={t("forms.page_summary")} />
-          <AccountSection {...ctx} />
-          <ProfileSection {...ctx} />
-          <PreferencesSection {...ctx} />
-          <VerifySection {...ctx} verdict={verdict} refused={() => outcome.refused()} />
-          <ConsentSection {...ctx} />
-          <Button testID="signup-submit" class={hugOnDesktop()} onPress={() => void submit()}>
-            {submitting() ? t("forms.sign_up.creating") : t("forms.sign_up.create")}
-          </Button>
-          {submitting() ? <Muted testID="signup-status">{t("forms.sign_up.contacting")}</Muted> : null}
-          {outcome.created() === null ? null : <MessageBanner message={t("forms.sign_up.created", { email: outcome.created() ?? "" })} tone={success()} />}
-          <Button variant="outline" testID="signup-open-settings" class={hugOnDesktop()} onPress={props.onOpenSettings}>
-            {t("forms.sign_up.open_settings")}
-          </Button>
+          <Columns testID="signup-columns">
+            <Stack testID="signup-column-start">
+              <AccountSection {...ctx} />
+              <ProfileSection {...ctx} />
+            </Stack>
+            <Stack testID="signup-column-end">
+              <PreferencesSection {...ctx} />
+              <VerifySection {...ctx} verdict={verdict} refused={() => outcome.refused()} />
+            </Stack>
+          </Columns>
+          <View testID="signup-actions" class="w-full flex-col gap-3">
+            <ConsentSection {...ctx} />
+            <View class={platform.desktop ? "flex-row flex-wrap items-center gap-2" : "gap-3"}>
+              <Button testID="signup-submit" class={hugOnDesktop()} onPress={() => void submit()}>
+                {submitting() ? t("forms.sign_up.creating") : t("forms.sign_up.create")}
+              </Button>
+              <Button variant="outline" testID="signup-open-settings" class={hugOnDesktop()} onPress={props.onOpenSettings}>
+                {t("forms.sign_up.open_settings")}
+              </Button>
+              {submitting() ? <Muted testID="signup-status">{t("forms.sign_up.contacting")}</Muted> : null}
+            </View>
+            {outcome.created() === null ? null : <MessageBanner message={t("forms.sign_up.created", { email: outcome.created() ?? "" })} tone={success()} />}
+          </View>
         </PageBody>
       </PageScroll>
     </NavPage>
@@ -113,7 +124,7 @@ export function SignUpPage(props: SignUpPageProps): JSX.Element {
 
 async function revealFirstError(ctx: SignUpContext, scroll: ScrollRef | null, offset: number): Promise<void> {
   if (scroll === null) return;
-  const order = [["email", "email"], ["password", "password"], ["confirm", "confirmPassword"], ["username", "username"], ["phone", "phone"], ["referral", "referral"]] as const;
+  const order = [["email", "email"], ["username", "username"], ["password", "password"], ["confirm", "confirmPassword"], ["phone", "phone"], ["referral", "referral"]] as const;
   for (const [key, name] of order) {
     if ((ctx.form.getFieldMeta(name)?.errors ?? []).length === 0) continue;
     const row = await ctx.refs.get(key)?.measure();

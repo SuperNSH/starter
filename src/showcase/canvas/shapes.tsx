@@ -4,7 +4,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { Stage } from "../../ui/Layout";
-import { Caption, Demo, seriesColor, ToolButton } from "./parts";
+import { Caption, Controls, Demo, seriesColor, ToolButton } from "./parts";
 import type { Vec } from "./world";
 
 export type Kind = "rect" | "ellipse" | "triangle";
@@ -195,20 +195,22 @@ export function ShapeEditing(): JSX.Element {
           onResponderTerminate={() => drag.set(null)}
         />
       </Stage>
-      <View class="flex-row gap-2">
-        <ToolButton
-          testID="shape-edit-reset"
-          label={() => t("canvas.action.reset")}
-          onPress={() =>
-            batch(() => {
-              shapes.set(START.map((s) => ({ ...s })));
-              selected.set(null);
-              drag.set(null);
-            })
-          }
-        />
-      </View>
-      <Caption testID="shape-edit-selection" text={selectionText} />
+      <Controls>
+        <View class="flex-row gap-2">
+          <ToolButton
+            testID="shape-edit-reset"
+            label={() => t("canvas.action.reset")}
+            onPress={() =>
+              batch(() => {
+                shapes.set(START.map((s) => ({ ...s })));
+                selected.set(null);
+                drag.set(null);
+              })
+            }
+          />
+        </View>
+        <Caption testID="shape-edit-selection" text={selectionText} />
+      </Controls>
     </Demo>
   );
 }

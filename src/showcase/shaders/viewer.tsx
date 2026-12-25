@@ -189,16 +189,20 @@ export function ModelViewer(): JSX.Element {
             }}
           />
         </Stage>
-        <Readout testID="shaders-model" text={() => figures()[0]} />
-        <Readout testID="shaders-bounds" text={() => figures()[1]} />
-        <Readout testID="shaders-fps" text={() => t("shaders.model.fps", { fps: fps() })} />
-        <Readout testID="shaders-camera" text={() => camera()} />
+        <View class="flex-row flex-wrap gap-x-4 gap-y-1">
+          <Readout testID="shaders-model" text={() => figures()[0]} />
+          <Readout testID="shaders-bounds" text={() => figures()[1]} />
+          <Readout testID="shaders-fps" text={() => t("shaders.model.fps", { fps: fps() })} />
+          <Readout testID="shaders-camera" text={() => camera()} />
+        </View>
         <View class="flex-row flex-wrap gap-4">
           <Switch label={t("shaders.model.wireframe")} checked={() => wireframe()} onChange={(v) => wireframe.set(v)} />
           <Switch label={t("shaders.model.auto_rotate")} checked={() => spinning()} onChange={(v) => spinning.set(v)} />
         </View>
-        <SliderRow label={t("shaders.model.distance")} value={distance} min={MIN_DISTANCE} max={MAX_DISTANCE} />
-        <View class="flex-row">
+        <View class="flex-row flex-wrap items-end gap-4">
+          <View style={{ flexGrow: 1, flexBasis: design.layout.fieldMin, maxWidth: design.layout.fieldMax }}>
+            <SliderRow label={t("shaders.model.distance")} value={distance} min={MIN_DISTANCE} max={MAX_DISTANCE} />
+          </View>
           <Action
             label={() => t("shaders.model.reset_camera")}
             onPress={() => {

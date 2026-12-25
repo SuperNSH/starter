@@ -46,9 +46,22 @@ Name the role: `rounded-(--radius-…)` with `control` (8), `control-inner` (4),
 
 Cards are outlined: `Card`, `GroupCard`, or `Stage` for a drawing area or preview inside a card. No grey filled panels and no card inside a card: use divided rows (`GroupRow`, `Divider`).
 
-## Page width
+## Page layout
 
-Every screen fills one container, `design.layout.contentMax` wide with `PageBody`'s side padding. A screen sets no `maxWidth` of its own; only sign-in and Settings are narrower. Tiles go in `TileGrid` (`src/ui/TileGrid.tsx`): three, two or one column by window width.
+This is a desktop app before it is a web page: no page has a centred container. Every page fills its pane and starts on the same left edge, `design.space.page` in, and the header's buttons, the content and the status bar all start and end on that margin. A screen never sets `maxWidth` on its body or `self-center` on its content. Room is used, not padded away:
+
+| Content | Layout |
+|---|---|
+| Tiles | `TileGrid`, which adds columns as the pane grows |
+| Sections of settings, demos or facts | `Columns` with a `Stack` per column, two or three side by side, balanced in height |
+| Many small demos or cards | `Lanes` with a `Lane` each: three across on a wide pane, and a lane that wraps lays its own cards side by side |
+| Form fields | `FieldGrid` inside the card, short fields side by side. A field, a select and a slider stop at `design.layout.fieldMax`, a multiline field at `design.layout.noteMax`; only a composer or a player's scrubber opts out with `maxWidth: "100%"` |
+| Facts to read: a label and its value | `Facts` with a `Fact` each: the value under its label, several to a row. Never a full-width row with the value at the far end |
+| A list whose rows open something | `ListDetail`: the list at the left, the open row at the right, one pane when narrow |
+| Tables, charts, editors, canvases | the full width |
+| Running text | starts at the left edge, at most `design.layout.textMax` wide |
+
+`Columns`, `Stack`, `FieldGrid`, `Facts` and `ListDetail` are in `src/ui/Columns.tsx`; all fall back to one column on a phone. Settings opens in its own window, where the detail column starts at the left and stops at `design.layout.textMax`.
 
 ## States
 

@@ -7,6 +7,7 @@ import { Button, IconSvgButton } from "../../../ui/Button";
 import { CHECK, CLOSE, INFO, svgUri, TRIANGLE_ALERT } from "../../../ui/Icons";
 import { info, success, warning, withAlpha } from "../../../ui/Tokens";
 import { HoverCardOf } from "../../../ui/Popups";
+import { FieldGrid } from "../../../ui/Columns";
 import { Card, Section, Stage } from "../../../ui/Layout";
 import { Body, Label, Muted, RowLabel } from "../../../ui/Text";
 import * as design from "../../../ui/Design";
@@ -87,6 +88,7 @@ export function AlertsSection(): JSX.Element {
   return (
     <Section title={t("gallery.alerts.title")}>
       <View class="flex-col gap-4">
+        <FieldGrid>
         <Alert color={info()} icon={INFO}>
           <RowLabel>{t("gallery.alerts.info_title")}</RowLabel>
           <Muted>{t("gallery.alerts.info_body")}</Muted>
@@ -103,6 +105,7 @@ export function AlertsSection(): JSX.Element {
           <RowLabel>{t("gallery.alerts.danger_title")}</RowLabel>
           <Muted>{t("gallery.alerts.danger_body")}</Muted>
         </Alert>
+        </FieldGrid>
         <View class="flex-col gap-2">
           <Label>{t("gallery.alerts.banners")}</Label>
           <If

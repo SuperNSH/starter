@@ -7,6 +7,7 @@ import { TextField } from "../../../ui/Field";
 import { EditorOf } from "../../../ui/Editor";
 import { Section } from "../../../ui/Layout";
 import { Muted } from "../../../ui/Text";
+import * as design from "../../../ui/Design";
 
 export const LARGE_LINES = 10000;
 
@@ -43,7 +44,7 @@ export function CodeEditorSection(): JSX.Element {
     <Section title={t("gallery.code_editor.title")}>
       <View class="flex-col gap-3">
         <View class="flex-row items-center gap-2">
-          <View class="flex-1">
+          <View style={{ width: design.layout.fieldMin }}>
             <TextField
               value={target()}
               onChange={(next: string) => target.set(next)}

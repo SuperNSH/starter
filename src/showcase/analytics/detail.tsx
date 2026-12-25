@@ -1,10 +1,10 @@
 import { Scroll, View, token, windowSize } from "nsh";
 import type { JSX } from "nsh";
-import { t } from "nsh/i18n";
+import { t, type TranslationKey } from "nsh/i18n";
 import { Bar, Plot } from "nsh/base/plot";
-import { GroupRow } from "../../ui/GroupCard";
+import { Fact } from "../../ui/Columns";
 import { SheetOf } from "../../ui/Sheet";
-import { Body, Muted } from "../../ui/Text";
+import { Muted } from "../../ui/Text";
 import * as design from "../../ui/Design";
 import { withAlpha } from "../../ui/Tokens";
 import { cents, channelName, dateOf, longDate, niceCeiling, orders, regionName, type Order } from "./model";
@@ -54,15 +54,22 @@ function HistoryChart(props: { order: Order }): JSX.Element {
 }
 
 function Details(props: { order: Order }): JSX.Element {
+  const facts = (): [TranslationKey, string][] => [
+    ["analytics.column.customer", props.order.customer],
+    ["analytics.column.date", longDate(dateOf(props.order))],
+    ["analytics.column.region", regionName(props.order)],
+    ["analytics.column.channel", channelName(props.order)],
+    ["analytics.column.amount", cents(props.order.cents)],
+  ];
   return (
     <Scroll style={{ maxHeight: windowSize().height * HEIGHT_SHARE }}>
       <View class="flex-row flex-wrap gap-4">
-        <View class="grow basis-[220px] flex-col">
-          <GroupRow first label={t("analytics.column.customer")} control={<Body>{props.order.customer}</Body>} />
-          <GroupRow label={t("analytics.column.date")} control={<Body>{longDate(dateOf(props.order))}</Body>} />
-          <GroupRow label={t("analytics.column.region")} control={<Body>{regionName(props.order)}</Body>} />
-          <GroupRow label={t("analytics.column.channel")} control={<Body>{channelName(props.order)}</Body>} />
-          <GroupRow label={t("analytics.column.amount")} control={<Body>{cents(props.order.cents)}</Body>} />
+        <View class="grow basis-[220px] flex-row flex-wrap content-start gap-4">
+          {facts().map(([label, value]) => (
+            <View class="grow basis-[100px]">
+              <Fact label={t(label)} value={value} />
+            </View>
+          ))}
         </View>
         <View class="grow basis-[220px] flex-col">
           <HistoryChart order={props.order} />

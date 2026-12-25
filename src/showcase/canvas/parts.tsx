@@ -29,6 +29,10 @@ export function Demo(props: DemoProps): JSX.Element {
   );
 }
 
+export function Controls(props: { children: JSX.Element }): JSX.Element {
+  return <View class="flex-row flex-wrap items-center gap-x-4 gap-y-2">{props.children}</View>;
+}
+
 export interface CaptionProps {
   testID: string;
   text: () => string;

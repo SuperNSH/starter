@@ -186,3 +186,37 @@ test("pure: the card goes below, then above, then inside", () => {
   const tall: Rect = { x: 0, y: 100, w: 50, h: 600 };
   expect(placeCard(tall, 300, 150, 390, 800, 16).y).toBe(634);
 });
+
+test("the_chart_and_the_orders_sit_side_by_side_until_the_window_is_narrow", async () => {
+  const wide = await openTutorial({ width: 1280, height: 900, platform: "macos" });
+  const chart = wide.layout("id:tutorial-column-chart")!;
+  const orders = wide.layout("id:tutorial-column-orders")!;
+  expect(orders.y).toBe(chart.y);
+  expect(orders.x).toBeGreaterThan(chart.x + chart.width);
+  expect(wide.layout("id:tutorial-search")!.width).toBe(320);
+  const narrow = await openTutorial({ width: 390, height: 700 });
+  const top = narrow.layout("id:tutorial-column-chart")!;
+  const below = narrow.layout("id:tutorial-column-orders")!;
+  expect(below.x).toBe(top.x);
+  expect(below.y).toBeGreaterThan(top.y + top.height);
+});
+
+test("the_filters_and_the_tour_button_share_the_toolbar", async () => {
+  const opened = await openTutorial({ width: 1512, height: 944, platform: "macos" });
+  await opened.press("role:button[Skip the tour]");
+  await opened.waitFor("id:tutorial-callout", { state: "gone", timeout: 2000 });
+  const middle = (selector: string) => {
+    const box = opened.layout(selector)!;
+    return box.y + box.height / 2;
+  };
+  for (const selector of ["role:switch[Only active customers]", "role:button[Export the dashboard]", "role:button[Take the tour]"]) {
+    expect(Math.abs(middle(selector) - middle("id:tutorial-search"))).toBeLessThan(8);
+  }
+});
+
+test("a_1200_window_keeps_the_chart_beside_the_orders", async () => {
+  const opened = await openTutorial({ width: 1200, height: 800, platform: "macos" });
+  const chart = opened.layout("id:tutorial-column-chart")!;
+  const orders = opened.layout("id:tutorial-column-orders")!;
+  expect(orders.y).toBe(chart.y);
+});

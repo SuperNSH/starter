@@ -291,3 +291,29 @@ test("desktop_settings_switches_categories_embeds_themes_and_filters_search", as
   await opened.type("id:settings-search", "zzzzz");
   await opened.waitFor("id:settings-search-empty");
 });
+
+test("settings_sections_sit_in_two_columns_on_a_tablet_and_stack_on_a_phone", async () => {
+  const tablet = await openSettings({ platform: "android", width: 1200, height: 800 });
+  expect(tablet.count("id:settings-sidebar")).toBe(0);
+  const left = tablet.layout("id:settings-left")!;
+  const right = tablet.layout("id:settings-right")!;
+  expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
+  expect(right.y).toBe(left.y);
+  expect(right.x + right.width).toBeGreaterThan(1100);
+  await tablet.dispose();
+
+  const phone = await openSettings({ platform: "android", width: 390, height: 760 });
+  const top = phone.layout("id:settings-left")!;
+  const below = phone.layout("id:settings-right")!;
+  expect(below.x).toBe(top.x);
+  expect(below.y).toBeGreaterThanOrEqual(top.y + top.height);
+});
+
+test("the_name_and_save_share_a_row", async () => {
+  const opened = await openSettings({ platform: "android", width: 1200, height: 800 });
+  const field = opened.layout("id:settings-name")!;
+  const save = opened.layout("id:settings-save")!;
+  expect(save.x).toBeGreaterThanOrEqual(field.x + field.width);
+  expect(save.y).toBeLessThan(field.y + field.height);
+  expect(field.width).toBeLessThanOrEqual(360);
+});

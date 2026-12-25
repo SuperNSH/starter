@@ -1,4 +1,4 @@
-import { platform } from "nsh";
+import { platform, View } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
@@ -6,6 +6,14 @@ import { KeyCombo } from "../../../ui/Keycap";
 import { Card, Section } from "../../../ui/Layout";
 import { Caption as SmallText } from "../../../ui/Text";
 import { readSaid, type Said } from "../said";
+
+export function Row(props: { children?: JSX.Element }): JSX.Element {
+  return <View class="flex-row flex-wrap items-center gap-3">{props.children}</View>;
+}
+
+export function Readout(props: { children?: JSX.Element }): JSX.Element {
+  return <View class="shrink flex-col gap-1">{props.children}</View>;
+}
 
 export function Caption(props: { note: TranslationKey }): JSX.Element {
   return <SmallText>{t(props.note)}</SmallText>;

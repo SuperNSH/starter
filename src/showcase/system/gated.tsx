@@ -87,7 +87,6 @@ function PairedList(props: { sys: SystemModel }): JSX.Element {
           {devices().map((device) => (
             <View class="flex-row items-center gap-2">
               <Body>{device.name}</Body>
-              <View class="flex-1" />
               <Caption>{device.connected ? t("system.bluetooth.connected") : t("system.bluetooth.not_connected")}</Caption>
             </View>
           ))}

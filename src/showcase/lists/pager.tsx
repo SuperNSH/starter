@@ -1,6 +1,7 @@
 import { computed, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
+import { Columns } from "../../ui/Columns";
 import { GroupCard, GroupRow } from "../../ui/GroupCard";
 import { PaginationOf } from "../../ui/Pagination";
 import { Muted, SectionTitle } from "../../ui/Text";
@@ -19,7 +20,17 @@ export function PagerView(): JSX.Element {
     <View class="gap-3">
       <SectionTitle>{t("lists.pager.title")}</SectionTitle>
       <Muted testID="pager-caption">{t("lists.pager.caption", { page: page(), pages: PAGES })}</Muted>
-      <GroupCard>{() => rows().map((row, at) => <GroupRow first={at === 0} label={row} />)}</GroupCard>
+      <Columns>
+        {[0, 1].map((side) => (
+          <GroupCard>
+            {() =>
+              rows()
+                .slice((side * PER_PAGE) / 2, ((side + 1) * PER_PAGE) / 2)
+                .map((row, at) => <GroupRow first={at === 0} label={row} />)
+            }
+          </GroupCard>
+        ))}
+      </Columns>
       <PaginationOf page={page} totalPages={PAGES} onSelect={(to) => page.set(to)} testID="pager" />
     </View>
   );

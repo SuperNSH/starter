@@ -21,8 +21,9 @@ function polled(app: App): number {
   return Number(line?.match(/\d+/)?.[0] ?? 0);
 }
 
-async function top(app: App, selector: string): Promise<number> {
-  return (await app.layout(selector))?.y ?? Number.NaN;
+async function place(app: App, selector: string): Promise<number> {
+  const box = await app.layout(selector);
+  return box ? box.y * 10_000 + box.x : Number.NaN;
 }
 
 test("a_fresh_cache_serves_a_remount_and_a_stale_one_loads_again", async () => {
@@ -211,9 +212,9 @@ test("the_devtools_count_filter_and_sort_the_registry", async () => {
   await app.waitFor("id:query_lab-fetching >> text:0");
   const flaky = "id:query_lab-registry >> text:lab::flaky";
   const todos = "id:query_lab-registry >> text:lab::todos";
-  expect(await top(app, flaky)).toBeLessThan(await top(app, todos));
+  expect(await place(app, flaky)).toBeLessThan(await place(app, todos));
   await app.press("role:tab[Status]");
-  expect(await top(app, flaky)).toBeGreaterThan(await top(app, todos));
+  expect(await place(app, flaky)).toBeGreaterThan(await place(app, todos));
   await app.press("label:Show failed");
   await app.waitFor(todos, { state: "gone" });
   await app.waitFor(flaky);

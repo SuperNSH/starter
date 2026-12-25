@@ -96,7 +96,7 @@ export function Timeout(props: { log: Log }): JSX.Element {
   };
   const pending = () => state().kind === "pending";
   return (
-    <View class="gap-3">
+    <View class="flex-row flex-wrap items-center gap-3">
       <View class="flex-row flex-wrap gap-2">
         <Button variant="outline" disabled={pending()} onPress={call(2)}>
           {t("errors.timeout.call_2")}

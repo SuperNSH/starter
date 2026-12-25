@@ -1,4 +1,5 @@
 import { signal } from "nsh";
+import { Lane, Lanes } from "../../ui/Columns";
 import { t } from "nsh/i18n";
 import { PageBody, PageScroll } from "../../ui/Layout";
 import { PageIntro } from "../../ui/Text";
@@ -20,20 +21,29 @@ export function MotionPage() {
     <PageScroll
       top={0}
       testID="motion-page-scroll"
-      class="bg-background"    >
+      class="bg-background"
+    >
       <PageBody>
         <PageIntro summary={t("motion.summary")} />
-        <CalmMotion calm={calm} />
-        <SpringTween calm={calm} />
-        <Composites calm={calm} />
-        <RouteFlip />
-        <LayoutReorder />
-        <SwipeRows />
-        <PinchRotate />
-        <CollapsingHeader />
-        <Scrubber />
-        <DropReorder />
-        <SharedCard />
+        <Lanes>
+          <Lane>
+            <CalmMotion calm={calm} />
+            <SpringTween calm={calm} />
+            <Composites calm={calm} />
+            <Scrubber />
+          </Lane>
+          <Lane>
+            <LayoutReorder />
+            <PinchRotate />
+            <CollapsingHeader />
+          </Lane>
+          <Lane>
+            <SwipeRows />
+            <DropReorder />
+            <RouteFlip />
+            <SharedCard />
+          </Lane>
+        </Lanes>
       </PageBody>
     </PageScroll>
   );

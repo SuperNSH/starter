@@ -4,6 +4,7 @@ import { t } from "nsh/i18n";
 import type { SelectItem } from "nsh/base";
 import { Field } from "../../../ui/Field";
 import { ComboboxField, SelectField, choice } from "../../../ui/Select";
+import { FieldGrid } from "../../../ui/Columns";
 import { Section } from "../../../ui/Layout";
 import { Muted } from "../../../ui/Text";
 import { sectionTitle } from "./navigator";
@@ -48,7 +49,8 @@ export function PickersMoreSection(): JSX.Element {
   ];
   return (
     <Section title={sectionTitle("More pickers")}>
-      <View class="flex-col gap-4">
+      <FieldGrid>
+        <View class="flex-col gap-2">
         <Field label={t("gallery.pickers.frameworks")}>
           <ComboboxField
             name="Frameworks"
@@ -60,6 +62,8 @@ export function PickersMoreSection(): JSX.Element {
           />
         </Field>
         <Muted>{chosenLine(frameworks().map((value) => titleOf(kits, value)))}</Muted>
+        </View>
+        <View class="flex-col gap-2">
         <Field label={t("gallery.pickers.groceries")}>
           <SelectField
             name="Groceries"
@@ -70,7 +74,8 @@ export function PickersMoreSection(): JSX.Element {
           />
         </Field>
         <Muted>{t("gallery.pickers.groceries_picked", { picked: titleOf(groceries(), food()) })}</Muted>
-      </View>
+        </View>
+      </FieldGrid>
     </Section>
   );
 }

@@ -1,6 +1,7 @@
 import { signal, Clipboard, View } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
+import * as design from "../../ui/Design";
 import { Body } from "../../ui/Text";
 import { ActionButton, DraftField, Panel, QuietButton } from "./widgets";
 
@@ -20,8 +21,10 @@ export function ClipboardCard(): JSX.Element {
   return (
     <Panel title="platform.clipboard.title">
       <View class="flex-col gap-2">
-        <DraftField id="platform-clipboard-draft" placeholder="platform.clipboard.placeholder" value={() => draft()} onChange={edit} />
-        <View class="flex-row gap-2">
+        <View class="flex-row flex-wrap items-center gap-2">
+          <View class="flex-1" style={{ minWidth: design.layout.factMin, maxWidth: design.layout.fieldMax }}>
+            <DraftField id="platform-clipboard-draft" placeholder="platform.clipboard.placeholder" value={() => draft()} onChange={edit} />
+          </View>
           <ActionButton id="platform-clipboard-copy" label="platform.clipboard.copy" disabled={draft() === ""} onPress={copy} />
           <QuietButton id="platform-clipboard-paste" label="platform.clipboard.paste" onPress={paste} />
         </View>

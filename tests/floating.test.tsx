@@ -252,3 +252,24 @@ test("a_press_brings_a_panel_to_the_front", () => {
   expect(zOf(order, "tools")).toBe(3);
   expect(zOf(order, "colors")).toBe(1);
 });
+
+test("the_palette_readout_and_the_window_switches_share_a_row_on_a_desktop", async () => {
+  const app = await desktop();
+  await app.waitFor("id:floating-windows");
+  const palettes = app.layout("id:floating-column-palettes")!;
+  const windows = app.layout("id:floating-column-windows")!;
+  expect(windows.y).toBe(palettes.y);
+  expect(windows.x).toBeGreaterThan(palettes.x + palettes.width);
+  const alone = await web();
+  await alone.waitFor("id:floating-front");
+  expect(alone.layout("id:floating-column-palettes")!.width).toBe(alone.layout("id:floating-workspace")!.width);
+});
+
+test("the_window_switches_sit_side_by_side", async () => {
+  const app = await desktop();
+  await app.waitFor("role:switch[Click-through]");
+  const through = app.layout("role:switch[Click-through]")!;
+  const onTop = app.layout("role:switch[Always on top]")!;
+  expect(onTop.y).toBe(through.y);
+  expect(onTop.x).toBeGreaterThan(through.x + through.width);
+});

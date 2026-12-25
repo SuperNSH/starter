@@ -46,7 +46,7 @@ function Separator(props: { label: string }): JSX.Element {
 
 function StatCard(props: { title: string; value: string }): JSX.Element {
   return (
-    <Card class="min-w-[150px] flex-1 gap-2">
+    <Card class="min-w-[104px] flex-1 gap-2">
       <Muted>{props.title}</Muted>
       <Title class="tabular-nums">{props.value}</Title>
     </Card>
@@ -97,10 +97,22 @@ export function LayoutSection(): JSX.Element {
           <Muted>{t("gallery.layout.shared")}</Muted>
         </View>
         <View class="flex-row flex-wrap" style={{ gap: compact() ? design.space.sm : design.space.lg }} testID="layout-grid">
-          <StatCard title={t("gallery.layout.revenue")} value="$48.2k" />
-          <StatCard title={t("gallery.layout.users")} value="2,340" />
-          <StatCard title={t("gallery.layout.churn")} value="1.8 %" />
-          <StatCard title={t("gallery.layout.nps")} value="62" />
+          {[
+            [
+              { key: "gallery.layout.revenue", value: "$48.2k" },
+              { key: "gallery.layout.users", value: "2,340" },
+            ] as const,
+            [
+              { key: "gallery.layout.churn", value: "1.8 %" },
+              { key: "gallery.layout.nps", value: "62" },
+            ] as const,
+          ].map((pair) => (
+            <View class="flex-1 min-w-[224px] flex-row" style={{ gap: compact() ? design.space.sm : design.space.lg }}>
+              {pair.map((stat) => (
+                <StatCard title={t(stat.key)} value={stat.value} />
+              ))}
+            </View>
+          ))}
         </View>
         <View class="flex-row flex-wrap gap-4">
           <Card class="min-w-[220px] flex-1">

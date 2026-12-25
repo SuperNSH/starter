@@ -3,10 +3,11 @@ import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import type { Query } from "nsh-query";
 import { ChoiceButton } from "../../ui/Button";
+import { Fact, Facts, fitColumns } from "../../ui/Columns";
+import * as design from "../../ui/Design";
 import { Segmented } from "../../ui/Segmented";
-import { GroupRow } from "../../ui/GroupCard";
 import { Divider } from "../../ui/Layout";
-import { Label, Muted, SectionTitle } from "../../ui/Text";
+import { Label, Muted } from "../../ui/Text";
 import { LabAction, LabCard, StatusBadge, age, keyName, useNow } from "./parts";
 import { cancelLoads, labClient, wasCancelled } from "./queries";
 import { cacheTick, cancelledAt, labState } from "./state";
@@ -66,52 +67,53 @@ export function InspectorCard(): JSX.Element {
   const rows = () => registry(entries(), PREFIX, filter(), sort());
   return (
     <LabCard testID="query_lab-inspector" title="query_lab.inspector.title">
-      <View class="w-full">
-        <Tile first testID="query_lab-total" label={t("query_lab.inspector.queries")} value={() => totals().queries} />
+      <Facts>
+        <Tile testID="query_lab-total" label={t("query_lab.inspector.queries")} value={() => totals().queries} />
         <Tile testID="query_lab-fetching" label={t("query_lab.inspector.fetching")} value={fetching} />
         <Tile testID="query_lab-failed" label={t("query_lab.filter.failed")} value={() => totals().failed} />
         <Tile testID="query_lab-cached" label={t("query_lab.inspector.cached")} value={() => totals().cached} />
         <Tile testID="query_lab-mutations" label={t("query_lab.inspector.mutations")} value={() => mutations().length} />
-      </View>
+      </Facts>
       <Muted>{t("query_lab.inspector.totals", { hits: totals().hits, retries: totals().retries, requests: requestCount() })}</Muted>
-      <Label>{t("query_lab.sort.status")}</Label>
-      <View class="flex-row flex-wrap gap-2">
-        {FILTERS.map((choice) => (
-          <ChoiceButton name={choice.name} selected={filter() === choice.value} onPress={() => filter.set(choice.value)}>
-            {t(choice.label)}
-          </ChoiceButton>
-        ))}
-      </View>
-      <Label>{t("query_lab.inspector.sort")}</Label>
-      <Segmented
-        testID="query_lab-sort"
-        accessibilityLabel={t("query_lab.inspector.sort")}
-        options={SORTS.map((choice) => ({ value: choice.value, label: t(choice.label) }))}
-        selected={sort}
-        onSelect={(next) => sort.set(next as Sort)}
-      />
-      <View testID="query_lab-registry" class="gap-2">
-        {() => {
-          const shown = rows();
-          if (shown.length === 0) return <Muted>{t("query_lab.inspector.no_match")}</Muted>;
-          return shown.map((entry, index) => <RegistryRow entry={entry} now={now} first={index === 0} />);
-        }}
-      </View>
-      <Label>{t("query_lab.inspector.mutations")}</Label>
-      <View testID="query_lab-mutation-log" class="gap-1">
-        {() => {
-          const list = mutations();
-          if (list.length === 0) return <Muted>{t("query_lab.inspector.no_mutation")}</Muted>;
-          return list.map((mutation) => (
-            <Muted>
-              {t("query_lab.inspector.mutation_line", {
-                key: mutation.options.mutationKey ? keyName(mutation.options.mutationKey) : t("query_lab.inspector.anonymous"),
-                status: mutationStatus(mutation.state.status),
-                retries: mutation.state.failureCount,
-              })}
-            </Muted>
-          ));
-        }}
+      <View class="w-full flex-row flex-wrap items-start gap-6">
+        <View class="gap-2">
+          <Label>{t("query_lab.sort.status")}</Label>
+          <View class="flex-row flex-wrap gap-2">
+            {FILTERS.map((choice) => (
+              <ChoiceButton name={choice.name} selected={filter() === choice.value} onPress={() => filter.set(choice.value)}>
+                {t(choice.label)}
+              </ChoiceButton>
+            ))}
+          </View>
+        </View>
+        <View class="gap-2">
+          <Label>{t("query_lab.inspector.sort")}</Label>
+          <Segmented
+            testID="query_lab-sort"
+            accessibilityLabel={t("query_lab.inspector.sort")}
+            options={SORTS.map((choice) => ({ value: choice.value, label: t(choice.label) }))}
+            selected={sort}
+            onSelect={(next) => sort.set(next as Sort)}
+          />
+        </View>
+        <View class="gap-2">
+          <Label>{t("query_lab.inspector.mutations")}</Label>
+          <View testID="query_lab-mutation-log" class="gap-1">
+            {() => {
+              const list = mutations();
+              if (list.length === 0) return <Muted>{t("query_lab.inspector.no_mutation")}</Muted>;
+              return list.map((mutation) => (
+                <Muted>
+                  {t("query_lab.inspector.mutation_line", {
+                    key: mutation.options.mutationKey ? keyName(mutation.options.mutationKey) : t("query_lab.inspector.anonymous"),
+                    status: mutationStatus(mutation.state.status),
+                    retries: mutation.state.failureCount,
+                  })}
+                </Muted>
+              ));
+            }}
+          </View>
+        </View>
       </View>
       <View class="flex-row flex-wrap gap-2">
         <LabAction name="Invalidate all lab keys" label={t("query_lab.inspector.invalidate_all")} onPress={() => void labClient.invalidateQueries({ queryKey: ["lab"] })} />
@@ -134,6 +136,17 @@ export function InspectorCard(): JSX.Element {
           }}
         />
       </View>
+      <View
+        testID="query_lab-registry"
+        class="w-full"
+        style={{ display: "grid", gridTemplateColumns: fitColumns(design.layout.tileMin, "auto-fill"), columnGap: design.space.xl, rowGap: design.space.md }}
+      >
+        {() => {
+          const shown = rows();
+          if (shown.length === 0) return <Muted>{t("query_lab.inspector.no_match")}</Muted>;
+          return shown.map((entry) => <RegistryRow entry={entry} now={now} />);
+        }}
+      </View>
     </LabCard>
   );
 }
@@ -150,13 +163,15 @@ function mutationStatus(status: string): string {
   return t("query_lab.inspector.idle");
 }
 
-function Tile(props: { testID: string; label: string; value: () => number; first?: boolean }): JSX.Element {
+function Tile(props: { testID: string; label: string; value: () => number }): JSX.Element {
   return (
-    <GroupRow testID={props.testID} first={props.first} label={props.label} control={<SectionTitle>{() => String(props.value())}</SectionTitle>} />
+    <View testID={props.testID}>
+      <Fact label={props.label} value={String(props.value())} />
+    </View>
   );
 }
 
-function RegistryRow(props: { entry: Entry; now: () => number; first: boolean }): JSX.Element {
+function RegistryRow(props: { entry: Entry; now: () => number }): JSX.Element {
   const parts = props.entry.key.split("::");
   const entry = props.entry;
   const query = () => labClient.getQueryCache().find({ queryKey: parts });
@@ -165,9 +180,7 @@ function RegistryRow(props: { entry: Entry; now: () => number; first: boolean })
   const stale = () => loadedAt() === 0 || query()?.isStale() === true;
   return (
     <View class="gap-1">
-      <If when={!props.first}>
-        <Divider />
-      </If>
+      <Divider />
       <View class="flex-row items-center gap-2">
         <Label class="flex-1 font-mono">{entry.key}</Label>
         <StatusBadge status={entry.status} />

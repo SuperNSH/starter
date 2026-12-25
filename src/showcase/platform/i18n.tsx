@@ -9,7 +9,7 @@ import { Panel } from "./widgets";
 
 function Direction(props: { label: "platform.rtl.ltr" | "platform.rtl.rtl"; rtl: boolean }): JSX.Element {
   return (
-    <View class="flex-col gap-1">
+    <View class="flex-1 flex-col gap-1">
       <Caption>{t(props.label)}</Caption>
       <View class="flex-row gap-2" style={{ direction: props.rtl ? "rtl" : "ltr" }}>
         <Badge>{t("platform.rtl.first")}</Badge>
@@ -25,19 +25,23 @@ export function LanguageCard(): JSX.Element {
   return (
     <Panel title="platform.i18n.title">
       <View class="flex-col gap-2">
-        <Segmented
-          testID="platform-language"
-          accessibilityLabel={t("platform.i18n.title")}
-          options={CHOICES.map(([value, label]) => ({ value, label }))}
-          selected={shown}
-          onSelect={setAppLocale}
-        />
-        <Body testID="platform-locale-code" class="tabular-nums">
-          {`${t("platform.i18n.current")}: ${shown()}`}
-        </Body>
+        <View class="flex-row flex-wrap items-center gap-3">
+          <Segmented
+            testID="platform-language"
+            accessibilityLabel={t("platform.i18n.title")}
+            options={CHOICES.map(([value, label]) => ({ value, label }))}
+            selected={shown}
+            onSelect={setAppLocale}
+          />
+          <Body testID="platform-locale-code" class="tabular-nums">
+            {`${t("platform.i18n.current")}: ${shown()}`}
+          </Body>
+        </View>
         <Divider />
-        <Direction label="platform.rtl.ltr" rtl={false} />
-        <Direction label="platform.rtl.rtl" rtl={true} />
+        <View class="flex-row flex-wrap gap-4">
+          <Direction label="platform.rtl.ltr" rtl={false} />
+          <Direction label="platform.rtl.rtl" rtl={true} />
+        </View>
       </View>
     </Panel>
   );

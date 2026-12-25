@@ -2,6 +2,8 @@ import { signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
+import { fitColumns } from "../../../ui/Columns";
+import * as design from "../../../ui/Design";
 import { Card, Section } from "../../../ui/Layout";
 import { EmptyState, ErrorState } from "../../../ui/States";
 import { Body } from "../../../ui/Text";
@@ -25,7 +27,7 @@ export function EmptyStatesSection(): JSX.Element {
   );
   return (
     <Section title={t("gallery.empty_states.title")}>
-      <View class="flex-col gap-4">
+      <View class="w-full" style={{ display: "grid", gridTemplateColumns: fitColumns(design.layout.tileMin), gap: design.space.lg }}>
         <If when={inbox() === 0} else={<Body>{t("gallery.empty_states.messages", { n: inbox() })}</Body>}>
           {card(t("gallery.empty_states.no_messages"), t("gallery.empty_states.no_messages_hint"), t("gallery.empty_states.compose"), () => inbox.set(3))}
         </If>

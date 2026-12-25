@@ -67,3 +67,12 @@ test("the_cards_sit_under_their_section_in_order", async () => {
     }
   }
 });
+
+test("the_rows_under_the_cards_sit_side_by_side", async () => {
+  const opened = await app();
+  await opened.waitFor("text:Everything the boilerplate demonstrates, one page each.");
+  await opened.setViewport(1280, 900);
+  const [first, second] = homeRows().map((row) => opened.layout(`id:${row.testId}`)!);
+  expect(second.y).toBe(first.y);
+  expect(second.x).toBeGreaterThan(first.x + first.width);
+});

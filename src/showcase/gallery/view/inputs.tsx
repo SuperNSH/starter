@@ -6,6 +6,7 @@ import { CheckboxRow, CheckboxTriState, ProgressControl, ProgressIndeterminate, 
 import { SliderControl } from "../../../ui/Slider";
 import { TabBar, ToggleBar, ToggleControl } from "../../../ui/Tabs";
 import { AvatarGroupOf, AvatarImage } from "../../../ui/Avatar";
+import { FieldGrid } from "../../../ui/Columns";
 import { Badge, Section } from "../../../ui/Layout";
 import { Chevron, ListRow, NavRow } from "../../../ui/Nav";
 import { CalendarOf, DatePickerOf, TimeFieldOf } from "../../../ui/Pickers";
@@ -43,12 +44,17 @@ export function FieldsSection(): JSX.Element {
   return (
     <Section title={t("gallery.fields.title")}>
       <View class="flex-col gap-4">
-        <Field label={t("gallery.fields.display_name")}>
-          <TextField value={name()} onChange={(next: string) => name.set(next)} placeholder="Ada Lovelace" />
-        </Field>
-        <Field label={t("gallery.fields.password")}>
-          <PasswordField value={password()} onChange={(next: string) => password.set(next)} placeholder="••••••••" />
-        </Field>
+        <FieldGrid>
+          <Field label={t("gallery.fields.display_name")}>
+            <TextField value={name()} onChange={(next: string) => name.set(next)} placeholder="Ada Lovelace" />
+          </Field>
+          <Field label={t("gallery.fields.password")}>
+            <PasswordField value={password()} onChange={(next: string) => password.set(next)} placeholder="••••••••" />
+          </Field>
+          <Field label={t("gallery.fields.amount")}>
+            <TextNumericField value={amount()} onChange={(next: string) => amount.set(next)} placeholder="0" />
+          </Field>
+        </FieldGrid>
         <Field label={t("gallery.fields.about_you")}>
           <MultilineField
             testID="gallery-multiline"
@@ -56,9 +62,6 @@ export function FieldsSection(): JSX.Element {
             onChange={(next: string) => bio.set(next)}
             placeholder={t("gallery.fields.about_you_hint")}
           />
-        </Field>
-        <Field label={t("gallery.fields.amount")}>
-          <TextNumericField value={amount()} onChange={(next: string) => amount.set(next)} placeholder="0" />
         </Field>
         <If when={`${name()}${password()}${bio()}${amount()}` !== ""}>
           <Muted>{`${name()} ${password() === "" ? "" : "•••"} ${bio()} ${amount()}`}</Muted>
@@ -84,22 +87,26 @@ export function ControlsSection(): JSX.Element {
   return (
     <Section title={t("gallery.controls.title")}>
       <View class="flex-col gap-4">
-        <SwitchRow label="Wi-Fi" name="Wi-Fi" checked={wifi} onChange={(next: boolean) => wifi.set(next)} />
-        <Muted>{t(wifi() ? "gallery.controls.wifi_on" : "gallery.controls.wifi_off")}</Muted>
-        <CheckboxRow
-          label={t("gallery.controls.subscribe")}
-          checked={subscribe}
-          onChange={(next: boolean) => subscribe.set(next)}
-        />
-        <View class="flex-col">
-          <CheckboxTriState label={t("gallery.controls.select_all")} selected={channels} total={CHANNELS.length} />
-          <View class="flex-col pl-8">
-            {CHANNELS.map((key, at) => (
-              <CheckboxRow label={t(key)} checked={() => holds(at)} onChange={(next: boolean) => tick(at, next)} />
-            ))}
+        <View class="flex-row flex-wrap items-start gap-8" testID="gallery-choices">
+          <View class="flex-col gap-3">
+            <SwitchRow label="Wi-Fi" name="Wi-Fi" checked={wifi} onChange={(next: boolean) => wifi.set(next)} />
+            <Muted>{t(wifi() ? "gallery.controls.wifi_on" : "gallery.controls.wifi_off")}</Muted>
+            <CheckboxRow
+              label={t("gallery.controls.subscribe")}
+              checked={subscribe}
+              onChange={(next: boolean) => subscribe.set(next)}
+            />
           </View>
+          <View class="flex-col">
+            <CheckboxTriState label={t("gallery.controls.select_all")} selected={channels} total={CHANNELS.length} />
+            <View class="flex-col pl-8">
+              {CHANNELS.map((key, at) => (
+                <CheckboxRow label={t(key)} checked={() => holds(at)} onChange={(next: boolean) => tick(at, next)} />
+              ))}
+            </View>
+          </View>
+          <RadioGroupControl options={plans} value={plan} testID="gallery-plan" />
         </View>
-        <RadioGroupControl options={plans} value={plan} testID="gallery-plan" />
         <SliderControl value={level} min={0} max={100} />
         <ProgressControl value={level()} />
         <ProgressIndeterminate />
@@ -117,10 +124,13 @@ export function SelectionSection(): JSX.Element {
   return (
     <Section title={t("gallery.selection.title")}>
       <View class="flex-col gap-4">
-        <View testID="selection-tabs">
-          <TabBar selected={tab} labels={TABS.map((key) => t(key))} onSelect={(at: number) => tab.set(at)} />
+        <View class="flex-row flex-wrap items-center gap-3">
+          <View testID="selection-tabs">
+            <TabBar selected={tab} labels={TABS.map((key) => t(key))} onSelect={(at: number) => tab.set(at)} />
+          </View>
+          <Muted>{t("gallery.selection.showing", { tab: t(TABS[tab()]) })}</Muted>
         </View>
-        <Muted>{t("gallery.selection.showing", { tab: t(TABS[tab()]) })}</Muted>
+        <View class="flex-row flex-wrap items-center gap-6">
         <ToggleBar>
           <ToggleControl pressed={bold} onChange={(next: boolean) => bold.set(next)}>
             {t("gallery.selection.bold")}
@@ -136,6 +146,7 @@ export function SelectionSection(): JSX.Element {
             <AvatarImage src={null} name="Alan Turing" size={design.height.strip} />
             <AvatarImage src={null} name="Edsger Dijkstra" size={design.height.strip} />
           </AvatarGroupOf>
+        </View>
         </View>
       </View>
     </Section>
@@ -195,28 +206,34 @@ export function PickersSection(): JSX.Element {
   return (
     <Section title={t("gallery.pickers.title")}>
       <View class="flex-col gap-4">
-        <CalendarOf value={chosen} onChange={(next: string | null) => chosen.set(next)} />
-        <DatePickerOf
-          name="Start date"
-          value={chosen}
-          placeholder={t("gallery.pickers.pick_date")}
-          onChange={(next: string | null) => chosen.set(next)}
-        />
-        <Field label={t("gallery.pickers.start_time")}>
-          <TimeFieldOf name="Start time" value={time} onChange={(next: string) => time.set(next)} />
-        </Field>
-        <Field label={t("gallery.pickers.seats")}>
-          <NumberField
-            name="Seats"
-            value={count}
-            placeholder="1"
-            onChange={(next: number | null) => count.set(next)}
-          />
-        </Field>
-        <Field label={t("gallery.pickers.code")}>
-          <OtpField name="Code" value={code} length={6} groups={2} onChange={(next: string) => code.set(next)} />
-        </Field>
-        <ColorPickerOf value={accent} onChange={(color) => custom.set(color)} />
+        <View class="flex-row flex-wrap items-start gap-6">
+          <CalendarOf value={chosen} onChange={(next: string | null) => chosen.set(next)} />
+          <View class="flex-1 min-w-[240px] flex-col items-start gap-4" testID="gallery-picker-fields">
+            <DatePickerOf
+              name="Start date"
+              value={chosen}
+              placeholder={t("gallery.pickers.pick_date")}
+              onChange={(next: string | null) => chosen.set(next)}
+            />
+            <Field label={t("gallery.pickers.start_time")}>
+              <TimeFieldOf name="Start time" value={time} onChange={(next: string) => time.set(next)} />
+            </Field>
+            <Field label={t("gallery.pickers.seats")}>
+              <NumberField
+                name="Seats"
+                value={count}
+                placeholder="1"
+                onChange={(next: number | null) => count.set(next)}
+              />
+            </Field>
+            <Field label={t("gallery.pickers.code")}>
+              <OtpField name="Code" value={code} length={6} groups={2} onChange={(next: string) => code.set(next)} />
+            </Field>
+          </View>
+        </View>
+        <View class="w-full" testID="gallery-color" style={{ maxWidth: design.layout.fieldMax }}>
+          <ColorPickerOf value={accent} onChange={(color) => custom.set(color)} />
+        </View>
         <View class="flex-row gap-2">
           {ACCENTS.map((name, at) => (
             <SwatchButton

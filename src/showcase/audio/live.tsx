@@ -164,16 +164,17 @@ export function LiveInput(): JSX.Element {
         </Stage>
         <View class="flex-row flex-wrap items-center gap-2">
           <Readout testID="audio-levels" content={levelsText} />
-          <View class="flex-1" />
-          <View testID="audio-clip">
-            <Badge tone={read((l) => l.clipped) ? "danger" : "neutral"}>{read((l) => l.clipped) ? clipOn() : clipOff()}</Badge>
+          <View class="ml-auto flex-row items-center gap-2">
+            <View testID="audio-clip">
+              <Badge tone={read((l) => l.clipped) ? "danger" : "neutral"}>{read((l) => l.clipped) ? clipOn() : clipOff()}</Badge>
+            </View>
+            <SmallButton
+              label={text("audio.live.reset")}
+              name="Reset clip"
+              disabled={() => !read((l) => l.clipped)}
+              onPress={() => change((l) => l.resetClip())}
+            />
           </View>
-          <SmallButton
-            label={text("audio.live.reset")}
-            name="Reset clip"
-            disabled={() => !read((l) => l.clipped)}
-            onPress={() => change((l) => l.resetClip())}
-          />
         </View>
         <FieldRow label={text("audio.live.gain")}>
           <ValueSlider

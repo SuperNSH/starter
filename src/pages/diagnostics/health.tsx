@@ -12,7 +12,8 @@ import * as errors from "../../store/errors";
 import * as hotkey from "../../store/hotkey";
 import { openWelcome } from "../../store/shell";
 import type { Probe } from "../../store/connectivity";
-import { Action, Actions, Group, Note, Row } from "./parts";
+import { Fact, Facts } from "../../ui/Columns";
+import { Action, Actions, Block, Group, Note } from "./parts";
 import { summary } from "./summary";
 
 export function ActionsCard() {
@@ -66,14 +67,16 @@ export function PathsCard() {
   const crashes = crash.dir();
   return (
     <Group title={t("diagnostics.folders.title")}>
-      <Row first label={t("diagnostics.folders.data")} value={data ?? t("diagnostics.folders.none")} />
-      <Row
-        label={t("diagnostics.folders.config")}
-        value={`${data === null ? t("diagnostics.folders.none") : `${data}/storage.json`} (${t("diagnostics.folders.key")} ${config.CONFIG_KEY})`}
-      />
-      <Row label={t("diagnostics.folders.crashes")} value={crashes ?? t("diagnostics.folders.none")} />
-      <Row label={t("diagnostics.folders.logs")} value={logs ?? t("diagnostics.folders.none")} />
-      <Row label={t("diagnostics.folders.cache")} value={t("diagnostics.folders.cache_engine")} />
+      <Block first>
+        <Fact label={t("diagnostics.folders.data")} value={data ?? t("diagnostics.folders.none")} />
+        <Fact
+          label={t("diagnostics.folders.config")}
+          value={`${data === null ? t("diagnostics.folders.none") : `${data}/storage.json`} (${t("diagnostics.folders.key")} ${config.CONFIG_KEY})`}
+        />
+        <Fact label={t("diagnostics.folders.crashes")} value={crashes ?? t("diagnostics.folders.none")} />
+        <Fact label={t("diagnostics.folders.logs")} value={logs ?? t("diagnostics.folders.none")} />
+        <Fact label={t("diagnostics.folders.cache")} value={t("diagnostics.folders.cache_engine")} />
+      </Block>
     </Group>
   );
 }
@@ -116,9 +119,13 @@ export function ConnectivityCard() {
   };
   return (
     <Group testID="diagnostics-connectivity" title={t("diagnostics.connectivity.title")}>
-      <Row first label={t("diagnostics.connectivity.status")} value={t(net().online ? "diagnostics.connectivity.online" : "diagnostics.connectivity.offline")} />
-      <Row label={t("diagnostics.connectivity.network")} value={networkLine()} />
-      <Row label={t("diagnostics.connectivity.probe")} value={probeLabel(net().probe)} />
+      <Block first>
+        <Facts>
+          <Fact label={t("diagnostics.connectivity.status")} value={t(net().online ? "diagnostics.connectivity.online" : "diagnostics.connectivity.offline")} />
+          <Fact label={t("diagnostics.connectivity.network")} value={networkLine()} />
+          <Fact label={t("diagnostics.connectivity.probe")} value={probeLabel(net().probe)} />
+        </Facts>
+      </Block>
       <Actions>
         <Action label={t("diagnostics.connectivity.check")} onPress={() => connectivity.check()} />
       </Actions>
@@ -140,14 +147,18 @@ export function PlatformCard() {
   };
   return (
     <Group title={t("diagnostics.platform.title")}>
-      <Row first label={t("diagnostics.platform.notifications")} value={permission() ?? t("diagnostics.platform.asking")} />
-      <Row
-        label={t("diagnostics.platform.secure_storage")}
-        value={secure() ?? (checking() ? t("diagnostics.probe.checking") : t("diagnostics.probe.not_checked"))}
-      />
-      <Row label={t("diagnostics.platform.shortcut")} value={shortcutText()} />
-      <Row label={t("diagnostics.platform.undo")} value={undoText()} />
-      <Row label={t("diagnostics.platform.undo_labels")} value={undoLabels()} />
+      <Block first>
+        <Facts>
+          <Fact label={t("diagnostics.platform.notifications")} value={permission() ?? t("diagnostics.platform.asking")} />
+          <Fact
+            label={t("diagnostics.platform.secure_storage")}
+            value={secure() ?? (checking() ? t("diagnostics.probe.checking") : t("diagnostics.probe.not_checked"))}
+          />
+          <Fact label={t("diagnostics.platform.shortcut")} value={shortcutText()} />
+          <Fact label={t("diagnostics.platform.undo")} value={undoText()} />
+          <Fact label={t("diagnostics.platform.undo_labels")} value={undoLabels()} />
+        </Facts>
+      </Block>
       <Actions>
         <Action label={t("diagnostics.platform.check_secure")} onPress={checkSecure} />
       </Actions>

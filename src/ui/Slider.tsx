@@ -69,6 +69,10 @@ function single(value: number | readonly number[]): number {
   return typeof value === "number" ? value : value[0];
 }
 
+function lengthCap(uprightLength: number | undefined): ViewStyle {
+  return uprightLength === undefined ? { maxWidth: design.layout.fieldMax } : {};
+}
+
 export function SliderControl(props: SliderControlProps): JSX.Element {
   const label = () => props.name ?? t("ui.controls.value");
   const step = () => props.step ?? 1;
@@ -97,7 +101,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
           accessibilityLabel={label()}
           testID={props.testID}
           class={classes("rounded-full", props.class)}
-          style={props.style}
+          style={[lengthCap(props.uprightLength), props.style]}
           focusVisibleStyle={focusRing()}
           disabledStyle={dimmed(props.uprightLength !== undefined)}
           trackClass={props.uprightLength === undefined ? "justify-center" : "items-center"}
@@ -110,7 +114,7 @@ export function SliderControl(props: SliderControlProps): JSX.Element {
       }
     >
       {() => (
-        <NativeRow disabled={props.disabled} class={props.class} style={[props.uprightLength === undefined ? {} : track(props.uprightLength), props.style]}>
+        <NativeRow disabled={props.disabled} class={props.class} style={[props.uprightLength === undefined ? lengthCap(undefined) : track(props.uprightLength), props.style]}>
           <NativeSlider
             style={props.uprightLength === undefined ? {} : { height: props.uprightLength }}
             vertical={props.uprightLength !== undefined}

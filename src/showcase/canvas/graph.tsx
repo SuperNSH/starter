@@ -5,7 +5,7 @@ import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { canvasFont } from "../../ui/Fonts";
 import { Stage } from "../../ui/Layout";
-import { Caption, Demo, ToolButton } from "./parts";
+import { Caption, Controls, Demo, ToolButton } from "./parts";
 import type { Vec } from "./world";
 
 export const NODE = { w: 96, h: 40 };
@@ -144,24 +144,26 @@ export function NodeGraph(): JSX.Element {
           }}
         />
       </Stage>
-      <View class="flex-row gap-2">
-        <ToolButton
-          testID="node-graph-reset"
-          label={() => t("canvas.action.reset")}
-          onPress={() =>
-            batch(() => {
-              nodes.set(START.map((p): Vec => [p[0], p[1]]));
-              selected.set([]);
-              marquee.set(null);
-            })
-          }
+      <Controls>
+        <View class="flex-row gap-2">
+          <ToolButton
+            testID="node-graph-reset"
+            label={() => t("canvas.action.reset")}
+            onPress={() =>
+              batch(() => {
+                nodes.set(START.map((p): Vec => [p[0], p[1]]));
+                selected.set([]);
+                marquee.set(null);
+              })
+            }
+          />
+        </View>
+        <Caption testID="node-graph-selection" text={() => t("canvas.graph.selected", { n: selected().length })} />
+        <Caption
+          testID="node-graph-first"
+          text={() => t("canvas.graph.first", { x: Math.trunc(nodes()[0]?.[0] ?? 0), y: Math.trunc(nodes()[0]?.[1] ?? 0) })}
         />
-      </View>
-      <Caption testID="node-graph-selection" text={() => t("canvas.graph.selected", { n: selected().length })} />
-      <Caption
-        testID="node-graph-first"
-        text={() => t("canvas.graph.first", { x: Math.trunc(nodes()[0]?.[0] ?? 0), y: Math.trunc(nodes()[0]?.[1] ?? 0) })}
-      />
+      </Controls>
     </Demo>
   );
 }

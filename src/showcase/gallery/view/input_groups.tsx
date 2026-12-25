@@ -7,12 +7,13 @@ import type { TextFieldFrameProps } from "../../../ui/Field";
 import { Label, Muted } from "../../../ui/Text";
 import { KeyCombo } from "../../../ui/Keycap";
 import { SEARCH, svgUri } from "../../../ui/Icons";
+import { fitColumns } from "../../../ui/Columns";
 import { Section } from "../../../ui/Layout";
 import { stepper } from "./stepper";
 import * as design from "../../../ui/Design";
 
 const API_KEY = "nsh_live_3f9a";
-const INSIDE: InputStyle = { flex: 1, backgroundColor: "transparent", borderWidth: 0, borderRadius: 0, boxShadow: [] };
+const INSIDE: InputStyle = { flex: 1, maxWidth: "100%", backgroundColor: "transparent", borderWidth: 0, borderRadius: 0, boxShadow: [] };
 
 function GroupInput(props: TextFieldFrameProps): JSX.Element {
   return <TextFieldFrame {...props} style={INSIDE} focusStyle={{ outlineWidth: 0 }} />;
@@ -50,7 +51,7 @@ export function InputGroupsSection(): JSX.Element {
       <View class="flex-col gap-3">
         <View class="gap-2">
           <Label>{t("gallery.input_groups.input_group")}</Label>
-          <View class="flex-col gap-3">
+          <View class="w-full" style={{ display: "grid", gridTemplateColumns: fitColumns(280), gap: design.space.md }}>
             <InputGroup prefix={<Muted>https://</Muted>} suffix={<Muted>.com</Muted>}>
               <GroupInput
                 value={site()}
@@ -114,9 +115,9 @@ export function InputGroupsSection(): JSX.Element {
         </Muted>
         <View class="gap-2">
           <Label>{t("gallery.input_groups.stepper")}</Label>
-          <View class="flex-col gap-3">
-            {stepper(step, false)}
-            {stepper(step, true)}
+          <View class="flex-row flex-wrap items-start gap-8">
+            <View class="flex-1 min-w-[240px]">{stepper(step, false)}</View>
+            <View class="flex-1 min-w-[240px]">{stepper(step, true)}</View>
           </View>
         </View>
       </View>

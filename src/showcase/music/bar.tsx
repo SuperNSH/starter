@@ -44,11 +44,12 @@ export function NowPlayingBar(props: { music: MusicState }): JSX.Element {
   return (
     <View
       testID="music-bar"
-      class="flex-col gap-1 px-4 py-2"
+      class="flex-col gap-1 py-2"
+      style={{ paddingHorizontal: design.sized(design.space.page) }}
       onLayout={(event) => width.set(event.bounds.size.width)}
     >
       <View class="flex-row flex-wrap items-center gap-4">
-        <View class="flex-row items-center gap-3" style={{ flexGrow: 1, flexBasis: 220, minWidth: 0 }}>
+        <View class="flex-row items-center gap-3" style={{ flexGrow: 1, flexBasis: 160, minWidth: 0 }}>
           <Cover album={albumOf(current() ?? 0)} size={() => 44} />
           <View class="flex-1" style={{ minWidth: 0 }}>
             <RowLabel numberOfLines={1}>{titleLine()}</RowLabel>
@@ -110,7 +111,7 @@ export function NowPlayingBar(props: { music: MusicState }): JSX.Element {
           <Caption class="tabular-nums">{formatTime(m.player().positionMs)}</Caption>
         </View>
         <View class="flex-1" style={{ minWidth: design.layout.panelMin }}>
-          <SliderControl name="Seek" value={seek} min={0} max={Math.max(Math.floor(m.player().durationMs() / 1000), 1)} disabled={nothing()} />
+          <SliderControl style={{ maxWidth: "100%" }} name="Seek" value={seek} min={0} max={Math.max(Math.floor(m.player().durationMs() / 1000), 1)} disabled={nothing()} />
         </View>
         <View testID="music-remaining" style={{ width: design.showcase.timeColumn }}>
           <Caption class="tabular-nums">{"-" + formatTime(Math.max(m.player().durationMs() - m.player().positionMs, 0))}</Caption>

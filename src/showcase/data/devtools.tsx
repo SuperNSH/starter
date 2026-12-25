@@ -2,6 +2,7 @@ import { effect, View, signal, cleanup } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Caption, Label, PageIntro, RowLabel } from "../../ui/Text";
+import { Columns, Stack } from "../../ui/Columns";
 import { Card, Divider, PageBody, PageScroll, Section } from "../../ui/Layout";
 import { GroupCard } from "../../ui/GroupCard";
 import { EmptyState } from "../../ui/States";
@@ -26,8 +27,14 @@ export function DataDevtoolsPage(): JSX.Element {
     <PageScroll testID="devtools-scroll" top={0}>
       <PageBody>
         <PageIntro summary={t("data.devtools.summary")} />
-        <ApiSection />
-        <CacheSection />
+        <Columns>
+          <Stack>
+            <ApiSection />
+          </Stack>
+          <Stack>
+            <CacheSection />
+          </Stack>
+        </Columns>
       </PageBody>
     </PageScroll>
   );
@@ -125,12 +132,14 @@ function EntryRow(props: { entry: QueryInfo; now: Accessor<number>; first: boole
     <View class="w-full flex-col">
       {props.first ? null : <Divider />}
       <View class="gap-1 py-3">
-        <View class="flex-row items-center gap-2">
+        <View class="flex-row flex-wrap items-center gap-2">
           <Label>{props.entry.key.map(String).join(", ")}</Label>
           <Caption>{status()}</Caption>
+          <View class="flex-1 flex-row justify-end">
+            <Caption>{String(props.entry.key[0]) === "post" ? `${ago()}, ${verdict()}` : ago()}</Caption>
+          </View>
         </View>
         <Caption>{note()}</Caption>
-        <Caption>{String(props.entry.key[0]) === "post" ? `${ago()}, ${verdict()}` : ago()}</Caption>
       </View>
     </View>
   );

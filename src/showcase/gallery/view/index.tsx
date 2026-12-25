@@ -11,7 +11,7 @@ import { TileGrid } from "../../../ui/TileGrid";
 import { notify } from "../../../ui/Toast";
 import * as nav from "../../../store/nav";
 import { PageIntro, HeaderTitle, Body, Muted } from "../../../ui/Text";
-import { GROUPS } from "./groups";
+import { GROUPS, sectionsOf, type Block } from "./groups";
 import { Navigated } from "./navigator";
 import { sectionEntries, type OverlaySignals } from "./sections";
 
@@ -30,8 +30,6 @@ export function GalleryPage(): JSX.Element {
                 summary={t(group.summaryKey)}
                 icon={group.icon}
                 count={String(group.sections.length)}
-                class="flex-1"
-                style={{ flexBasis: 0 }}
                 onPress={() => nav.push(`gallery/${group.id}`)}
               />
             )}
@@ -42,7 +40,7 @@ export function GalleryPage(): JSX.Element {
   );
 }
 
-export function GallerySections(props: { heading: string; titles: readonly string[] | null }): JSX.Element {
+export function GallerySections(props: { heading: string; blocks: readonly Block[] | null }): JSX.Element {
   const overlays: OverlaySignals = {
     openDialog: signal(false),
     openSheet: signal(false),
@@ -51,13 +49,15 @@ export function GallerySections(props: { heading: string; titles: readonly strin
   };
   const unread = signal(false);
   const byDate = signal(true);
-  const entries = () => {
+  const laid = () => {
     const all = sectionEntries(overlays);
-    return props.titles === null ? all : props.titles.flatMap((title) => all.filter((item) => item.title === title));
+    const blocks = props.blocks ?? all.map((item) => item.title);
+    return { blocks, entries: sectionsOf(blocks).flatMap((title) => all.filter((item) => item.title === title)) };
   };
+  const { blocks, entries } = laid();
   return (
     <View class="flex-1 bg-background text-foreground">
-      <Navigated intro={t("gallery.page.intro")} entries={entries()} />
+      <Navigated intro={t("gallery.page.intro")} entries={entries} blocks={blocks} />
       <DialogSheet open={overlays.openFormSheet} onCancel={() => overlays.openFormSheet.set(false)}>
         <View class="flex-col gap-3 p-6">
           <HeaderTitle>{t("gallery.page.invite.title")}</HeaderTitle>

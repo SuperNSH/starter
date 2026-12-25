@@ -250,3 +250,31 @@ test("pure: a missing file is an app error caused by the os", async () => {
   const chain = chainOf(error as never).map((link) => link.code);
   expect(chain).toEqual(["settings.load", "io"]);
 });
+
+test("errors_sections_sit_in_two_columns_and_stack_when_narrow", async () => {
+  const wide = await openErrors({ platform: "macos", width: 1400, height: 900 });
+  const left = wide.layout("id:errors-left")!;
+  const right = wide.layout("id:errors-right")!;
+  expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
+  expect(right.y).toBe(left.y);
+  expect(right.width).toBeCloseTo(left.width, 0);
+  await wide.dispose();
+
+  const narrow = await openErrors({ platform: "android", width: 390, height: 800 });
+  const top = narrow.layout("id:errors-left")!;
+  const below = narrow.layout("id:errors-right")!;
+  expect(below.x).toBe(top.x);
+  expect(below.y).toBeGreaterThanOrEqual(top.y + top.height);
+  expect(top.x + top.width).toBeLessThanOrEqual(390);
+});
+
+test("a_button_has_its_status_beside_it", async () => {
+  const opened = await openErrors({ platform: "macos", width: 1400, height: 900 });
+  const button = opened.layout("role:button[Read a missing file]")!;
+  const status = opened.layout("text:Nothing read yet.")!;
+  expect(status.x).toBeGreaterThan(button.x + button.width);
+  expect(status.y).toBeLessThan(button.y + button.height);
+  const count = opened.layout("text:0 entries")!;
+  const clear = opened.layout("role:button[Clear log]")!;
+  expect(clear.x - (count.x + count.width)).toBeLessThan(40);
+});

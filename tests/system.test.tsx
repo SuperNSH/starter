@@ -208,3 +208,29 @@ test("the_battery_bar_fills_as_far_as_its_readout_says", async () => {
   const fill = bar.children[0].children[0];
   expect(Math.abs(fill.frame.width / bar.frame.width - 0.72)).toBeLessThan(0.005);
 });
+
+test("the_controls_and_the_widgets_sit_in_two_columns_until_the_window_is_narrow", async () => {
+  const wide = await app();
+  await wide.waitFor("id:system-widget-count");
+  const controls = wide.layout("id:system-column-controls")!;
+  const widgets = wide.layout("id:system-column-widgets")!;
+  expect(widgets.y).toBe(controls.y);
+  expect(widgets.x).toBeGreaterThan(controls.x + controls.width);
+  const narrow = await open("./system_app.tsx", { width: 700, height: 3600, clock: { time: 0 }, platform: "ios" });
+  await narrow.waitFor("id:system-widget-count");
+  const top = narrow.layout("id:system-column-controls")!;
+  const below = narrow.layout("id:system-column-widgets")!;
+  expect(below.x).toBe(top.x);
+  expect(below.y).toBeGreaterThan(top.y + top.height);
+});
+
+test("a_readout_sits_by_its_name_and_the_levels_share_a_row", async () => {
+  const opened = await open("./system_app.tsx", { width: 1600, height: 1200, clock: { time: 0 }, platform: "macos", storage: null });
+  await reads(opened, "system-battery", "72%");
+  const name = opened.layout("text:Volume")!;
+  const readout = opened.layout("id:system-volume")!;
+  expect(readout.x - (name.x + name.width)).toBeLessThan(160);
+  const battery = opened.layout("id:system-battery")!;
+  expect(readout.y).toBe(battery.y);
+  expect(readout.x).toBeGreaterThan(battery.x + battery.width);
+});

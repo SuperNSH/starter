@@ -4,7 +4,7 @@ import { t } from "nsh/i18n";
 import { useQuery } from "nsh-query";
 import { client, get, send } from "../../services/http";
 import { Caption, Muted } from "../../ui/Text";
-import { LabAction, LabCard, Readout, StatusBadge } from "./parts";
+import { LabAction, LabCard, LabRow, Readout, StatusBadge } from "./parts";
 import { labClient, labKey } from "./queries";
 import { preview } from "./http";
 
@@ -52,11 +52,13 @@ export function HttpCard(): JSX.Element {
   };
   return (
     <LabCard testID="query_lab-http" title="query_lab.http.title">
-      <View class="flex-row items-center gap-2">
-        <StatusBadge status={status()} />
+      <LabRow>
+        <View>
+          <StatusBadge status={status()} />
+        </View>
+        <Readout testID="query_lab-http-result" text={result()} />
         <Muted>{url() ?? ""}</Muted>
-      </View>
-      <Readout testID="query_lab-http-result" text={result()} />
+      </LabRow>
       <Caption testID="query_lab-http-body" class="font-mono">{http.data?.preview ?? ""}</Caption>
       <View class="flex-row flex-wrap gap-2">
         {ENDPOINTS.map((endpoint) => (

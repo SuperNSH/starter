@@ -65,31 +65,33 @@ export function NotificationsCard(): JSX.Element {
             return answer === null ? t("platform.notifications.checking") : t(PERMISSION_KEYS[answer]);
           })()}
         </Body>
-        <If when={permission() === "default"}>
-          <QuietButton
-            id="platform-notifications-ask"
-            label="platform.notifications.ask"
-            onPress={() => void Notifications.requestPermission().then((answer) => permission.set(answer))}
+        <View class="flex-row flex-wrap items-center gap-3">
+          <If when={permission() === "default"}>
+            <QuietButton
+              id="platform-notifications-ask"
+              label="platform.notifications.ask"
+              onPress={() => void Notifications.requestPermission().then((answer) => permission.set(answer))}
+            />
+          </If>
+          <ActionButton
+            id="platform-notifications-send"
+            label="platform.notifications.send"
+            onPress={() => {
+              const title = t("platform.notifications.demo_title");
+              const body = t("platform.notifications.demo_body");
+              void Notifications.show({ id: "starter-demo", title, body }).then((shown) => {
+                sent.set(shown);
+                inbox.record(title, body, shown);
+                if (!shown) notify(title);
+              });
+            }}
           />
-        </If>
-        <ActionButton
-          id="platform-notifications-send"
-          label="platform.notifications.send"
-          onPress={() => {
-            const title = t("platform.notifications.demo_title");
-            const body = t("platform.notifications.demo_body");
-            void Notifications.show({ id: "starter-demo", title, body }).then((shown) => {
-              sent.set(shown);
-              inbox.record(title, body, shown);
-              if (!shown) notify(title);
-            });
-          }}
-        />
-        <If when={sent() !== null}>
-          <Body testID="platform-notifications-result">
-            {sent() ? t("platform.notifications.sent") : t("platform.notifications.refused")}
-          </Body>
-        </If>
+          <If when={sent() !== null}>
+            <Body testID="platform-notifications-result" class="shrink">
+              {sent() ? t("platform.notifications.sent") : t("platform.notifications.refused")}
+            </Body>
+          </If>
+        </View>
         <Inbox />
       </View>
     </Panel>

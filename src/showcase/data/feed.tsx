@@ -2,17 +2,17 @@ import { computed, effect, safeArea, signal, untracked, token, View } from "nsh"
 import type { JSX } from "nsh";
 import type { ReadonlyListSource } from "nsh";
 import { t } from "nsh/i18n";
-import { useInfiniteQuery, useMutation } from "nsh-query";
+import { useMutation } from "nsh-query";
 import { PageList } from "../../ui/Layout";
 import { Caption } from "../../ui/Text";
 import { ErrorState } from "../../ui/States";
 import { MessageBanner } from "../../ui/Form";
 import { online } from "../../store/connectivity";
 import { PostCard, PostSkeleton } from "./post";
-import { dataClient, FEED_KEY } from "./queries";
-import { applyLike, feedEdits, openPost, recordQuery, refreshFeed, reloads, revertLike, type FeedEdits } from "./state";
+import { dataClient, postKey, type Feed } from "./queries";
+import { applyLike, feedEdits, refreshFeed, reloads, revertLike, type FeedEdits } from "./state";
 import * as api from "../../services/fakeApi";
-import type { Post, PostPage } from "../../services/fakeApi";
+import type { Post } from "../../services/fakeApi";
 import * as design from "../../ui/Design";
 
 export function applyEdits(post: Post, edits: FeedEdits): Post {
@@ -31,28 +31,14 @@ interface LikeVariables {
   to: boolean;
 }
 
-export function FeedPage(): JSX.Element {
-  const feed = useInfiniteQuery(
-    () => ({
-      queryKey: FEED_KEY,
-      initialPageParam: 0,
-      queryFn: async ({ pageParam }: { pageParam: number }): Promise<PostPage> => {
-        recordQuery(FEED_KEY, "loading", `page ${pageParam}`);
-        try {
-          const page = await api.postsPage(pageParam);
-          recordQuery(FEED_KEY, "loaded", `${page.posts.length} posts, more ${page.nextCursor !== null}`);
-          return page;
-        } catch (error) {
-          recordQuery(FEED_KEY, "error", String(error));
-          throw error;
-        }
-      },
-      getNextPageParam: (page: PostPage) => page.nextCursor ?? undefined,
-      retry: 2,
-      retryDelay: 200,
-    }),
-    dataClient,
-  );
+export interface FeedPageProps {
+  feed: Feed;
+  selected: () => number | null;
+  open: (id: number) => void;
+}
+
+export function FeedPage(props: FeedPageProps): JSX.Element {
+  const feed = props.feed;
   const rows = computed(() => {
     const edits = feedEdits();
     return (feed.data?.pages ?? []).flatMap((page) => page.posts).map((post) => applyEdits(post, edits));
@@ -61,16 +47,26 @@ export function FeedPage(): JSX.Element {
     const posts = rows();
     return { length: posts.length, at: (index: number) => posts[index] };
   });
-  const like = useMutation<Post, unknown, LikeVariables>(
+  const like = useMutation<Post, unknown, LikeVariables, { detail?: Post }>(
     () => ({
       mutationFn: ({ postId, to }: LikeVariables) => api.like(postId, to),
       onMutate: ({ postId, to }: LikeVariables) => {
         const post = untracked(rows).find((candidate) => candidate.id === postId);
-        if (!post || post.liked === to) return;
-        applyLike(postId, to, to ? post.likes + 1 : Math.max(0, post.likes - 1));
+        if (!post || post.liked === to) return {};
+        const likes = to ? post.likes + 1 : Math.max(0, post.likes - 1);
+        applyLike(postId, to, likes);
+        const detail = dataClient.getQueryData<Post>(postKey(postId));
+        if (detail) dataClient.setQueryData<Post>(postKey(postId), { ...detail, liked: to, likes });
+        return { detail };
       },
-      onSuccess: (post: Post) => applyLike(post.id, post.liked, post.likes),
-      onError: (_error: unknown, variables: LikeVariables) => revertLike(variables.postId),
+      onSuccess: (post: Post) => {
+        applyLike(post.id, post.liked, post.likes);
+        if (dataClient.getQueryData<Post>(postKey(post.id))) dataClient.setQueryData<Post>(postKey(post.id), post);
+      },
+      onError: (_error: unknown, variables: LikeVariables, context?: { detail?: Post }) => {
+        revertLike(variables.postId);
+        if (context?.detail) dataClient.setQueryData<Post>(postKey(variables.postId), context.detail);
+      },
     }),
     dataClient,
   );
@@ -138,7 +134,7 @@ export function FeedPage(): JSX.Element {
     >
       {(post: () => Post) => (
         <View class="pb-3">
-          <PostCard post={post()} onOpen={() => openPost(post().id)} onLike={(to) => like.mutate({ postId: post().id, to })} />
+          <PostCard post={post()} selected={props.selected() === post().id} onOpen={() => props.open(post().id)} onLike={(to) => like.mutate({ postId: post().id, to })} />
         </View>
       )}
     </PageList>

@@ -12,6 +12,7 @@ import { Segmented } from "../../ui/Segmented";
 import type { HourCycle } from "nsh/base";
 import { SearchField, TextField } from "../../ui/Field";
 import { Body } from "../../ui/Text";
+import * as design from "../../ui/Design";
 import { Compare } from "./compare";
 import { hslOf, isoOf, msOfDay, todayIso } from "./dates";
 
@@ -168,7 +169,11 @@ export function ColorCompare(): JSX.Element {
       starter="color"
       id="color"
       title={t("native_vs_app.color.title")}
-      app={<ColorPickerOf native={false} value={tint} />}
+      app={
+        <View class="w-full" testID="color-app" style={{ maxWidth: design.layout.fieldMax }}>
+          <ColorPickerOf native={false} value={tint} />
+        </View>
+      }
       native={() => <NativeColorWell label={t("native_vs_app.color.title")} value={tint()} onChange={(e) => tint.set(e.color)} />}
       readout={() => {
         const hsl = hslOf(tint());

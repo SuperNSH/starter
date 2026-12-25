@@ -6,7 +6,7 @@ import { Stage } from "../../../ui/Layout";
 import { ResizablePanelOf, ResizablePanels } from "../../../ui/Resizable";
 import { Caption as SmallText, RowLabel } from "../../../ui/Text";
 import { sayWith, type Said } from "../said";
-import { SaidLine } from "./common";
+import { Row, SaidLine } from "./common";
 
 const MIN = 120;
 const MAX = 560;
@@ -31,14 +31,15 @@ export function PanelsSection(): JSX.Element {
   };
   return (
     <View class="flex-col gap-3">
-      <View class="flex-row flex-wrap gap-2">
+      <Row>
         <Button variant="outline" disabled={sizes()[0] >= MAX} onPress={() => step(STEP)}>
           {t("overlays.panels.wider")}
         </Button>
         <Button variant="outline" disabled={sizes()[0] <= MIN} onPress={() => step(-STEP)}>
           {t("overlays.panels.narrower")}
         </Button>
-      </View>
+        <SaidLine note={status} />
+      </Row>
       <ResizablePanels
         axis="horizontal"
         sizes={sizes}
@@ -53,7 +54,6 @@ export function PanelsSection(): JSX.Element {
           <Lane title="overlays.panels.viewer" note="overlays.panels.viewer_note" />
         </ResizablePanelOf>
       </ResizablePanels>
-      <SaidLine note={status} />
     </View>
   );
 }

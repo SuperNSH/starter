@@ -5,9 +5,8 @@ import { Card, Section } from "../../ui/Layout";
 import { TextField } from "../../ui/Field";
 import { EmptyState } from "../../ui/States";
 import { SwatchButton } from "../../ui/Swatches";
-import { classes } from "../../ui/Style";
 import { Caption } from "../../ui/Text";
-import { computed, effect, platform, signal, View } from "nsh";
+import { computed, effect, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { keyOf } from "./model";
@@ -47,7 +46,7 @@ export function ToolBar(props: { state: Multiuser }): JSX.Element {
           {toolName(kind)}
         </ChoiceButton>
       ))}
-      <View class={classes("flex-row items-center gap-2", platform.desktop ? "ml-auto" : undefined)}>
+      <View class="flex-row items-center gap-2">
         <Button
           variant="outline"
           size="small"
@@ -107,7 +106,7 @@ export function StatusLines(props: { state: Multiuser }): JSX.Element {
     return session.notice === "not_undone" ? t("multiuser.not_undone") : "";
   });
   return (
-    <View class="flex-col gap-1">
+    <View class="flex-row flex-wrap gap-x-6 gap-y-1">
       <Caption testID="mu-status">{line()}</Caption>
       <Caption testID="mu-selection">{selection()}</Caption>
       <Caption testID="mu-notice">{notice()}</Caption>

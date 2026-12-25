@@ -34,6 +34,7 @@ function frame(): InputStyle {
   return {
     ...(fieldSurface() as InputStyle),
     ...ink(),
+    maxWidth: design.layout.fieldMax,
     minHeight: fieldHeight(),
     paddingHorizontal: design.space.md,
     paddingVertical: design.sized(design.space.block),
@@ -98,7 +99,7 @@ export type MultilineFieldProps = TextFieldProps;
 
 export function MultilineField(props: MultilineFieldProps): JSX.Element {
   const [own, rest] = split(props, ["style"] as const);
-  return <TextField {...rest} multiline autoCapitalize="sentences" style={[{ minHeight: design.height.multiline }, own.style]} />;
+  return <TextField {...rest} multiline autoCapitalize="sentences" style={[{ minHeight: design.height.multiline, maxWidth: design.layout.noteMax }, own.style]} />;
 }
 
 export type NumericFieldProps = TextFieldProps;
@@ -116,7 +117,7 @@ export interface SearchFieldProps {
 }
 
 function searchFrame(): ViewStyle {
-  return { ...fieldSurface(), height: fieldHeight(), paddingLeft: design.space.md, paddingRight: design.space.sm, gap: design.space.sm };
+  return { ...fieldSurface(), maxWidth: design.layout.fieldMax, height: fieldHeight(), paddingLeft: design.space.md, paddingRight: design.space.sm, gap: design.space.sm };
 }
 
 function glyph(side: number): ImageStyle {

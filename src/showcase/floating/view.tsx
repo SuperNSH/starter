@@ -1,6 +1,7 @@
 import { Storage, View, effect, signal } from "nsh";
 import { t } from "nsh/i18n";
 import { Button, ChoiceButton } from "../../ui/Button";
+import { Columns, Stack } from "../../ui/Columns";
 import { SwitchRow } from "../../ui/Controls";
 import { Card, PageBody, PageScroll, Section } from "../../ui/Layout";
 import { SheetOf } from "../../ui/Sheet";
@@ -98,18 +99,20 @@ function WindowSwitches(props: { f: Floating }) {
     });
   return (
     <View class="flex-col gap-2">
-      <SwitchRow
-        label={t("floating.windows.click_through")}
-        name="Click-through"
-        checked={f.clickThrough}
-        onChange={(on) => f.clickThrough.set(on)}
-      />
-      <SwitchRow
-        label={t("floating.windows.on_top")}
-        name="Always on top"
-        checked={f.onTop}
-        onChange={(on) => f.onTop.set(on)}
-      />
+      <View class="flex-row flex-wrap items-center gap-6">
+        <SwitchRow
+          label={t("floating.windows.click_through")}
+          name="Click-through"
+          checked={f.clickThrough}
+          onChange={(on) => f.clickThrough.set(on)}
+        />
+        <SwitchRow
+          label={t("floating.windows.on_top")}
+          name="Always on top"
+          checked={f.onTop}
+          onChange={(on) => f.onTop.set(on)}
+        />
+      </View>
       <View testID="floating-windows">
         <Caption>{state()}</Caption>
       </View>
@@ -144,21 +147,27 @@ export function FloatingPage() {
             <Body testID="floating-paint">{paintText(f.paint())}</Body>
             <Caption>{t("floating.workspace_note")}</Caption>
           </Section>
-          <Section title={t("floating.palettes")}>
-            <Card class="gap-1">
-              {PALETTE_IDS.map((id) => (
-                <PositionLine f={f} id={id} />
-              ))}
-              <Caption testID="floating-front">{t("floating.front", { v: t(PALETTE_TITLE_KEY[frontId(f)]) })}</Caption>
-            </Card>
-          </Section>
-          <If when={opensWindows()}>
-            <Section title={t("floating.windows")}>
-              <Card>
-                <WindowSwitches f={f} />
-              </Card>
-            </Section>
-          </If>
+          <Columns>
+            <Stack testID="floating-column-palettes">
+              <Section title={t("floating.palettes")}>
+                <Card class="gap-1">
+                  {PALETTE_IDS.map((id) => (
+                    <PositionLine f={f} id={id} />
+                  ))}
+                  <Caption testID="floating-front">{t("floating.front", { v: t(PALETTE_TITLE_KEY[frontId(f)]) })}</Caption>
+                </Card>
+              </Section>
+            </Stack>
+            <If when={opensWindows()}>
+              <Stack testID="floating-column-windows">
+                <Section title={t("floating.windows")}>
+                  <Card>
+                    <WindowSwitches f={f} />
+                  </Card>
+                </Section>
+              </Stack>
+            </If>
+          </Columns>
         </PageBody>
       </PageScroll>
       <If when={f.sheet() !== null}>

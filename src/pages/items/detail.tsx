@@ -1,8 +1,10 @@
 import { View } from "nsh";
 import { t } from "nsh/i18n";
-import { Badge, PageBody, PageScroll } from "../../ui/Layout";
+import { Card, Divider, PageBody, PageScroll } from "../../ui/Layout";
+import { Fact, Facts } from "../../ui/Columns";
 import { Body, Muted, Title } from "../../ui/Text";
 import { ErrorState } from "../../ui/States";
+import * as design from "../../ui/Design";
 import { errorText, useItem } from "./queries";
 import { Skeletons } from "./parts";
 
@@ -21,11 +23,14 @@ export function ItemsDetailPage(props: { id: number }) {
           <View testID="items_detail-body" class="flex-col gap-3">
             <Title>{item.data?.title ?? ""}</Title>
             <Muted>{`${t("items.by")} ${item.data?.author ?? ""}`}</Muted>
-            <Body>{item.data?.body ?? ""}</Body>
-            <View class="flex-row gap-2">
-              <Badge>{`${t("items.likes")} ${item.data?.likes ?? 0}`}</Badge>
-              <Badge>{`${t("items.comments")} ${item.data?.comments ?? 0}`}</Badge>
-            </View>
+            <Card>
+              <Body style={{ maxWidth: design.layout.textMax }}>{item.data?.body ?? ""}</Body>
+              <Divider />
+              <Facts>
+                <Fact testID="items_detail-likes" label={t("items.likes")} value={String(item.data?.likes ?? 0)} />
+                <Fact testID="items_detail-comments" label={t("items.comments")} value={String(item.data?.comments ?? 0)} />
+              </Facts>
+            </Card>
           </View>
         </If>
       </PageBody>

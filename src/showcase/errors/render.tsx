@@ -9,18 +9,16 @@ import * as design from "../../ui/Design";
 
 export function RenderTrigger(props: { broken: () => boolean; onBreak: () => void }): JSX.Element {
   return (
-    <View class="gap-3">
+    <View class="flex-row flex-wrap items-center gap-3">
+      <Button variant="danger" onPress={props.onBreak}>
+        {t("errors.render.break")}
+      </Button>
       <Muted>
         {(() => {
           if (props.broken()) throw new Error("the page's layout read a section that does not exist");
           return t("errors.render.ok");
         })()}
       </Muted>
-      <View class="flex-row">
-        <Button variant="danger" onPress={props.onBreak}>
-          {t("errors.render.break")}
-        </Button>
-      </View>
     </View>
   );
 }

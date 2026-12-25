@@ -1,6 +1,7 @@
 import { Badge, Card, Section } from "../../ui/Layout";
 import { Button } from "../../ui/Button";
 import { Body } from "../../ui/Text";
+import { View } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { cleanup, signal } from "nsh";
 import type { JSX, Signal } from "nsh";
@@ -26,6 +27,10 @@ export function LabCard(props: { testID: string; title: TranslationKey; children
       <Card>{props.children}</Card>
     </Section>
   );
+}
+
+export function LabRow(props: { children: JSX.Element }): JSX.Element {
+  return <View class="w-full flex-row flex-wrap items-center gap-3">{props.children}</View>;
 }
 
 export function useNow(): Signal<number> {

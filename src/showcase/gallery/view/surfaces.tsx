@@ -132,7 +132,8 @@ export function SurfacesSection(): JSX.Element {
             class="size-full"
           />
         </View>
-        <Stage style={{ height: 140 }}>
+        <View class="flex-row flex-wrap gap-4">
+        <Stage class="flex-1 min-w-[240px]" style={{ height: design.height.editor }}>
           <ResizablePanels axis="vertical" sizes={sizes}>
             <ResizablePanelOf>
               <View class="p-4"><Body>{t("gallery.surfaces.top_pane")}</Body></View>
@@ -142,7 +143,7 @@ export function SurfacesSection(): JSX.Element {
             </ResizablePanelOf>
           </ResizablePanels>
         </Stage>
-        <Stage style={{ height: design.height.editor }}>
+        <Stage class="flex-1 min-w-[240px]" style={{ height: design.height.editor }}>
           <ResizablePanels axis="horizontal" sizes={rowSizes}>
             <ResizablePanelOf>
               <View class="p-4"><Body>{t("gallery.surfaces.leading_pane")}</Body></View>
@@ -152,6 +153,7 @@ export function SurfacesSection(): JSX.Element {
             </ResizablePanelOf>
           </ResizablePanels>
         </Stage>
+        </View>
         <Stage style={{ height: 220 }}>
           <DockWorkspace
             panels={[

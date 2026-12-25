@@ -1,9 +1,8 @@
-import { Text, View, batch, computed, createAnimatedValue, signal } from "nsh";
+import { Text, View, batch, computed, createAnimatedValue, platform, signal } from "nsh";
 import type { PanEvent } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
-import { hugOnDesktop } from "../../ui/Style";
-import { ApiLine, MotionSection, StatusLine, said } from "./parts";
+import { ApiLine, MotionSection, Row, StatusLine, said } from "./parts";
 import { Stage } from "../../ui/Layout";
 
 const SIZE = 160;
@@ -54,10 +53,14 @@ export function PinchRotate() {
             </Text>
           </View>
         </Stage>
-        <StatusLine testId="transform-status" status={status} />
-        <Button variant="secondary" size="small" class={hugOnDesktop()} onPress={reset}>
-          {t("motion.transform.reset")}
-        </Button>
+        <Row>
+          <View class={platform.desktop ? undefined : "w-full"}>
+            <Button variant="secondary" size="small" onPress={reset}>
+              {t("motion.transform.reset")}
+            </Button>
+          </View>
+          <StatusLine testId="transform-status" status={status} />
+        </Row>
         <ApiLine label={t("motion.transform.api")} api="pan + pinch + rotation" />
       </View>
     </MotionSection>

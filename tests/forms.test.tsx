@@ -329,3 +329,30 @@ test("the_header_back_asks_before_a_draft_is_lost", async () => {
   await app.waitFor("id:confirm-cancel", { state: "gone" });
   expect(await app.value("id:signup-email")).toBe("ada@example.com");
 });
+
+test("the_desktop_pairs_the_sections_and_short_fields_side_by_side", async () => {
+  const app = await inShell({ width: 1512, height: 944, platform: "macos" }, "id:nav-forms");
+  const start = app.layout("id:signup-column-start")!;
+  const end = app.layout("id:signup-column-end")!;
+  expect(end.y).toBe(start.y);
+  expect(end.x).toBeGreaterThan(start.x + start.width);
+  for (const [left, right] of [["email", "username"], ["password", "confirm"], ["phone", "referral"]]) {
+    const a = app.layout(`id:signup-${left}`)!;
+    const b = app.layout(`id:signup-${right}`)!;
+    expect(b.y).toBe(a.y);
+    expect(b.x).toBeGreaterThan(a.x + a.width);
+  }
+});
+
+test("a_phone_stacks_the_sections_and_fields_in_one_column", async () => {
+  const app = await inShell({ width: 390, height: 844, platform: "android" }, "id:tab-forms");
+  const start = app.layout("id:signup-column-start")!;
+  const end = app.layout("id:signup-column-end")!;
+  expect(end.x).toBe(start.x);
+  expect(end.y).toBeGreaterThanOrEqual(start.y + start.height);
+  const email = app.layout("id:signup-email")!;
+  const username = app.layout("id:signup-username")!;
+  expect(username.x).toBe(email.x);
+  expect(username.y).toBeGreaterThanOrEqual(email.y + email.height);
+  expect(email.x + email.width).toBeLessThanOrEqual(390);
+});

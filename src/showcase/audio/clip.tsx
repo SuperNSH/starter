@@ -229,9 +229,11 @@ export function ClipPlayer(): JSX.Element {
             onChange={(start) => transport.update((tr) => scroll(tr, start))}
           />
         </FieldRow>
-        <Readout testID="audio-position" content={positionText} />
-        <Readout testID="audio-selection" content={selectionText} />
-        <Readout testID="audio-zoom" content={zoomText} />
+        <View class="flex-row flex-wrap gap-x-6 gap-y-2">
+          <Readout testID="audio-position" content={positionText} />
+          <Readout testID="audio-selection" content={selectionText} />
+          <Readout testID="audio-zoom" content={zoomText} />
+        </View>
       </View>
     </Panel>
   );

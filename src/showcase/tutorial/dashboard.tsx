@@ -1,8 +1,10 @@
 import { View, signal, token } from "nsh";
-import type { JSX } from "nsh";
+import type { JSX, ViewProps } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { SwitchRow } from "../../ui/Controls";
+import { Columns, Stack } from "../../ui/Columns";
+import * as design from "../../ui/Design";
 import { Card, Section } from "../../ui/Layout";
 import { SearchField } from "../../ui/Field";
 import { Segmented } from "../../ui/Segmented";
@@ -46,16 +48,31 @@ export function Dashboard(): JSX.Element {
   const orders = () => matching(query(), active());
   return (
     <View class="gap-6">
-      <Target index={0}>
-        <SearchField value={query()} onChange={query.set} placeholder={t("tutorial.search")} />
-      </Target>
-      <Target index={1}>
-        <Segmented
-          options={RANGES.map(({ value, label }) => ({ value, label: t(label) }))}
-          selected={() => shown().value}
-          onSelect={(value) => range.set(RANGES.findIndex((option) => option.value === value))}
-        />
-      </Target>
+      <View class="flex-row flex-wrap items-center gap-3">
+        <Target index={0} style={{ width: design.layout.dialogWidth.small, maxWidth: "100%" }}>
+          <SearchField value={query()} onChange={query.set} placeholder={t("tutorial.search")} />
+        </Target>
+        <Target index={1}>
+          <Segmented
+            options={RANGES.map(({ value, label }) => ({ value, label: t(label) }))}
+            selected={() => shown().value}
+            onSelect={(value) => range.set(RANGES.findIndex((option) => option.value === value))}
+          />
+        </Target>
+        <Target index={4}>
+          <View class="flex-row flex-wrap items-center gap-6">
+            <SwitchRow label={t("tutorial.only_active")} checked={active} onChange={active.set} />
+            <Button variant="outline" name="Export the dashboard" onPress={() => notify(t("tutorial.exported"))}>
+              {t("tutorial.export")}
+            </Button>
+          </View>
+        </Target>
+        <View class="grow flex-row justify-end">
+          <Button variant="primary" name="Take the tour" onPress={start}>
+            {t("tutorial.take")}
+          </Button>
+        </View>
+      </View>
       <Target index={2}>
         <View class="flex-row flex-wrap gap-3">
           <Metric label="tutorial.metric.revenue" value={`$${(38.3 * shown().scale).toFixed(1)}k`} change={shown().revenue} />
@@ -63,37 +80,35 @@ export function Dashboard(): JSX.Element {
           <Metric label="tutorial.metric.churn" value={shown().churn} change={shown().churnChange} fallIsGood />
         </View>
       </Target>
-      <Target index={3}>
-        <Chart range={range} />
-      </Target>
-      <Target index={4}>
-        <View class="flex-row flex-wrap items-center justify-between gap-3">
-          <SwitchRow label={t("tutorial.only_active")} checked={active} onChange={active.set} />
-          <Button variant="outline" name="Export the dashboard" onPress={() => notify(t("tutorial.exported"))}>
-            {t("tutorial.export")}
-          </Button>
-        </View>
-      </Target>
-      <Section title={t("tutorial.orders")}>
-        <If when={orders().length > 0} else={<Card><EmptyState title={t("tutorial.orders.empty")} /></Card>}>
-          <TableOf header={[t("tutorial.table.order"), t("tutorial.table.customer"), t("tutorial.table.total")]} rows={orders()} />
-        </If>
-      </Section>
-      <Target index={5}>
-        <View class="flex-row flex-wrap items-center gap-3">
-          <Button variant="secondary" onPress={start}>
-            {t("tutorial.restart")}
-          </Button>
-        </View>
+      <Columns min={360}>
+        <Stack testID="tutorial-column-chart">
+          <Target index={3}>
+            <Chart range={range} />
+          </Target>
+        </Stack>
+        <Stack testID="tutorial-column-orders">
+          <Section title={t("tutorial.orders")}>
+            <If when={orders().length > 0} else={<Card><EmptyState title={t("tutorial.orders.empty")} /></Card>}>
+              <TableOf header={[t("tutorial.table.order"), t("tutorial.table.customer"), t("tutorial.table.total")]} rows={orders()} />
+            </If>
+          </Section>
+        </Stack>
+      </Columns>
+      <Target index={5} class="self-start">
+        <Button variant="secondary" onPress={start}>
+          {t("tutorial.restart")}
+        </Button>
       </Target>
     </View>
   );
 }
 
-function Target(props: { index: number; children: JSX.Element }): JSX.Element {
+function Target(props: { index: number; class?: string; style?: ViewProps["style"]; children: JSX.Element }): JSX.Element {
   return (
     <View
       testID={TARGETS[props.index]}
+      class={props.class}
+      style={props.style}
       ref={(node) => {
         refs.targets[props.index] = node;
       }}

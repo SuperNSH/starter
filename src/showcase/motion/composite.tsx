@@ -2,7 +2,7 @@ import { Animated, Easing, Text, View, createAnimatedValue, reduceMotion, signal
 import type { Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
-import { ApiLine, MotionSection, StatusLine, said } from "./parts";
+import { ApiLine, MotionSection, Row, StatusLine, said } from "./parts";
 import type { Said } from "./parts";
 
 const TRAVEL = 36;
@@ -64,24 +64,26 @@ export function Composites(props: { calm: Signal<boolean> }) {
   return (
     <MotionSection title={t("motion.composite.title")}>
       <View class="flex-col gap-3">
-        <View class="flex-row items-start overflow-hidden" style={{ gap: 12, height: TRAVEL + 20 }}>
-          {ys.map((y, i) => (
+        <View class="flex-row flex-wrap items-start gap-4">
+          <View class="flex-row items-start overflow-hidden" style={{ gap: 12, height: TRAVEL + 20 }}>
+            {ys.map((y, i) => (
+              <View
+                class="rounded-full"
+                style={{ width: 20, height: 20, backgroundColor: token(CHARTS[i]), transform: [{ translateY: y }] }}
+              />
+            ))}
+          </View>
+          <View class="rounded-full bg-muted" style={{ width: TRAVEL * 4 + 24, height: 20 }}>
             <View
-              class="rounded-full"
-              style={{ width: 20, height: 20, backgroundColor: token(CHARTS[i]), transform: [{ translateY: y }] }}
+              class="absolute rounded-full bg-primary"
+              style={{ left: 2, top: 2, width: 16, height: 16, transform: [{ translateX: knob }] }}
             />
-          ))}
+          </View>
+          <View class="items-center justify-center rounded-full bg-primary" style={{ width: 28, height: 28, opacity: pulse }}>
+            <Text class="text-xs font-semibold text-primary-foreground">3</Text>
+          </View>
         </View>
-        <View class="rounded-full bg-muted" style={{ width: TRAVEL * 4 + 24, height: 20 }}>
-          <View
-            class="absolute rounded-full bg-primary"
-            style={{ left: 2, top: 2, width: 16, height: 16, transform: [{ translateX: knob }] }}
-          />
-        </View>
-        <View class="items-center justify-center rounded-full bg-primary" style={{ width: 28, height: 28, opacity: pulse }}>
-          <Text class="text-xs font-semibold text-primary-foreground">3</Text>
-        </View>
-        <View class="flex-row flex-wrap gap-2">
+        <Row>
           <Button variant="secondary" size="small" onPress={runStagger}>
             {t("motion.composite.stagger")}
           </Button>
@@ -91,8 +93,8 @@ export function Composites(props: { calm: Signal<boolean> }) {
           <Button variant="secondary" size="small" name={t("motion.composite.pulse_name")} onPress={runBlink}>
             {t("motion.composite.pulse")}
           </Button>
-        </View>
-        <StatusLine testId="composite-status" status={status} />
+          <StatusLine testId="composite-status" status={status} />
+        </Row>
         <ApiLine label={t("motion.composite.api")} api="Animated.sequence / stagger / keyframes" />
       </View>
     </MotionSection>

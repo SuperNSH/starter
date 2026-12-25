@@ -8,6 +8,7 @@ import * as design from "../../ui/Design";
 import { MESSAGE_CIRCLE, svgUri } from "../../ui/Icons";
 import { Card, Skeleton } from "../../ui/Layout";
 import { LikeButton } from "../../ui/LikeButton";
+import { rowSelectedWash } from "../../ui/State";
 import { Body, Caption, Label, RowLabel, SectionTitle } from "../../ui/Text";
 
 const HOUR = 60;
@@ -20,9 +21,11 @@ export function postAge(minutes: number): string {
 }
 
 function commentLine(count: number): string {
-  if (count === 0) return t("data.comment");
-  if (count === 1) return t("data.one_comment");
-  return t("data.comments", { n: count });
+  return count === 0 ? t("data.comment") : commentCount(count);
+}
+
+export function commentCount(count: number): string {
+  return count === 1 ? t("data.one_comment") : t("data.comments", { n: count });
 }
 
 export function PostContent(props: { post: Post }): JSX.Element {
@@ -37,7 +40,7 @@ export function PostContent(props: { post: Post }): JSX.Element {
       </View>
       <View class="flex-col gap-1">
         <SectionTitle>{props.post.title}</SectionTitle>
-        <Body>{props.post.body}</Body>
+        <Body style={{ maxWidth: design.layout.textMax }}>{props.post.body}</Body>
       </View>
     </View>
   );
@@ -77,6 +80,7 @@ export function PostActions(props: PostActionsProps): JSX.Element {
 
 export interface PostCardProps {
   post: Post;
+  selected?: boolean;
   onOpen: () => void;
   onLike: (to: boolean) => void;
 }
@@ -84,7 +88,7 @@ export interface PostCardProps {
 export function PostCard(props: PostCardProps): JSX.Element {
   return (
     <Card testID={`data-post-${props.post.id}`}>
-      <Button name={`Post ${props.post.id}, ${props.post.title}`} variant="ghost" class="absolute inset-0 rounded-(--radius-card)" onPress={props.onOpen} />
+      <Button name={`Post ${props.post.id}, ${props.post.title}`} variant="ghost" class="absolute inset-0 rounded-(--radius-card)" selected={props.selected} selectedStyle={rowSelectedWash()} onPress={props.onOpen} />
       <PostContent post={props.post} />
       <PostActions post={props.post} onLike={props.onLike}>
         <Button name={`Comment on post ${props.post.id}`} variant="ghost" size="small" onPress={props.onOpen}>

@@ -6,7 +6,7 @@ import { SwitchRow } from "../../../ui/Controls";
 import { SegmentedLabels } from "../../../ui/Segmented";
 import { SheetOf } from "../../../ui/Sheet";
 import { readSaid, sayKeyed, sayOf, sayWith, type Said } from "../said";
-import { SaidLine, StatusLine } from "./common";
+import { Row, SaidLine, StatusLine } from "./common";
 import { Caption } from "../../../ui/Text";
 import { sheetReasonKey } from "./reasons";
 
@@ -30,7 +30,7 @@ export function SheetSection(): JSX.Element {
   const status = signal<Said>(sayOf("overlays.status.closed"));
   return (
     <View class="flex-col gap-3">
-      <View class="flex-row">
+      <Row>
         <Button
           variant="outline"
           onPress={() => {
@@ -40,24 +40,30 @@ export function SheetSection(): JSX.Element {
         >
           {t("overlays.sheet.open")}
         </Button>
-      </View>
+        <SaidLine note={status} />
+      </Row>
       <If when={compact()}>
         <SegmentedLabels testID="overlays-sheet-height" labels={HEIGHTS.map(({ key }) => t(key))} selected={detent} onSelect={detent.set} />
         <StatusLine>{readSaid(sayWith("overlays.sheet.detent_of", String(detent())))}</StatusLine>
       </If>
-      <SwitchRow
-        label={t("overlays.sheet.push")}
-        name={t("overlays.sheet.push", { locale: "en" })}
-        checked={push}
-        onChange={(next) => push.set(next)}
-      />
-      <SwitchRow
-        label={t("overlays.sheet.mentions")}
-        name={t("overlays.sheet.mentions", { locale: "en" })}
-        checked={mentions}
-        onChange={(next) => mentions.set(next)}
-      />
-      <SaidLine note={status} />
+      <Row>
+        <View>
+          <SwitchRow
+            label={t("overlays.sheet.push")}
+            name={t("overlays.sheet.push", { locale: "en" })}
+            checked={push}
+            onChange={(next) => push.set(next)}
+          />
+        </View>
+        <View>
+          <SwitchRow
+            label={t("overlays.sheet.mentions")}
+            name={t("overlays.sheet.mentions", { locale: "en" })}
+            checked={mentions}
+            onChange={(next) => mentions.set(next)}
+          />
+        </View>
+      </Row>
       <SheetOf
         open={open}
         title={t("overlays.sheet.heading")}

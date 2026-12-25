@@ -18,19 +18,20 @@ interface Column {
   readonly key: SortKey;
   readonly title: string;
   readonly label: TranslationKey;
-  readonly width: number | null;
+  readonly width: number;
+  readonly share: number;
   readonly narrow: boolean;
   readonly numeric: boolean;
 }
 
 const COLUMNS: readonly Column[] = [
-  { key: "order", title: "Order", label: "analytics.column.order", width: 76, narrow: true, numeric: false },
-  { key: "date", title: "Date", label: "analytics.column.date", width: 72, narrow: false, numeric: false },
-  { key: "customer", title: "Customer", label: "analytics.column.customer", width: null, narrow: true, numeric: false },
-  { key: "region", title: "Region", label: "analytics.column.region", width: 120, narrow: false, numeric: false },
-  { key: "channel", title: "Channel", label: "analytics.column.channel", width: 80, narrow: false, numeric: false },
-  { key: "amount", title: "Amount", label: "analytics.column.amount", width: 100, narrow: true, numeric: true },
-  { key: "status", title: "Status", label: "analytics.column.status", width: 92, narrow: false, numeric: false },
+  { key: "order", title: "Order", label: "analytics.column.order", width: 76, share: 1, narrow: true, numeric: false },
+  { key: "date", title: "Date", label: "analytics.column.date", width: 72, share: 1, narrow: false, numeric: false },
+  { key: "customer", title: "Customer", label: "analytics.column.customer", width: 96, share: 2, narrow: true, numeric: false },
+  { key: "region", title: "Region", label: "analytics.column.region", width: 120, share: 2, narrow: false, numeric: false },
+  { key: "channel", title: "Channel", label: "analytics.column.channel", width: 80, share: 1, narrow: false, numeric: false },
+  { key: "amount", title: "Amount", label: "analytics.column.amount", width: 100, share: 1, narrow: true, numeric: true },
+  { key: "status", title: "Status", label: "analytics.column.status", width: 92, share: 1, narrow: false, numeric: false },
 ];
 
 const STATUS_KEYS: Record<Status, TranslationKey> = {
@@ -68,7 +69,7 @@ export function StatusBadge(props: { status: Status }): JSX.Element {
 }
 
 function cellStyle(column: Column) {
-  return column.width === null ? { flexGrow: 1, minWidth: 96 } : { width: column.width };
+  return { flexBasis: column.width, flexGrow: column.share, flexShrink: 0, minWidth: 0 };
 }
 
 function HeaderCell(props: { ws: Workspace; column: Column }): JSX.Element {

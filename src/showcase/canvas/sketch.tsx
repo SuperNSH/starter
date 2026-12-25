@@ -5,7 +5,7 @@ import { t } from "nsh/i18n";
 import { ChoiceButton } from "../../ui/Button";
 import { Stage } from "../../ui/Layout";
 import { canvasFont } from "../../ui/Fonts";
-import { Caption, Demo, seriesColor, ToolButton } from "./parts";
+import { Caption, Controls, Demo, seriesColor, ToolButton } from "./parts";
 import { strokes, type Point, type Stroke } from "./state";
 
 export type { Point, Stroke } from "./state";
@@ -85,12 +85,14 @@ export function Sketch(): JSX.Element {
             </ChoiceButton>
           ))}
         </View>
-        <View class="ml-auto flex-row items-center gap-2">
+      </View>
+      <Controls>
+        <View class="flex-row gap-2">
           <ToolButton label={() => t("canvas.action.undo")} disabled={() => strokes().length === 0} onPress={() => strokes.set(strokes().slice(0, -1))} />
           <ToolButton label={() => t("canvas.action.clear")} disabled={() => strokes().length === 0} onPress={() => strokes.set([])} />
         </View>
-      </View>
-      <Caption testID="stroke-count" text={count} />
+        <Caption testID="stroke-count" text={count} />
+      </Controls>
     </Demo>
   );
 }

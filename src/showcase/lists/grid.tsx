@@ -9,10 +9,12 @@ import { Body, Muted, SectionTitle } from "../../ui/Text";
 import * as design from "../../ui/Design";
 
 const CARDS = 2000;
+const FEWEST_COLUMNS = 3;
 const IDS = Array.from({ length: CARDS }, (_, i) => i + 1);
 
 export function GridView(props: { header: JSX.Element }): JSX.Element {
   const starred = signal<Set<number>>(new Set());
+  const columns = signal(FEWEST_COLUMNS);
   const visible = signal({ first: 1, last: 1 });
   let list: ListRef | null = null;
   const source: ReadonlyListSource<number> = {
@@ -31,10 +33,11 @@ export function GridView(props: { header: JSX.Element }): JSX.Element {
     <PageList
       testID="grid"
       each={source}
-      numColumns={3}
+      numColumns={columns()}
+      onLayout={(e) => columns.set(Math.max(FEWEST_COLUMNS, Math.floor(e.bounds.size.width / design.layout.tileMin)))}
       estimatedItemSize={110}
       keyExtractor={(id: number) => String(id)}
-      contentStyle={{ paddingLeft: design.sized(design.space.page) + safeArea().left, paddingRight: design.sized(design.space.page) + safeArea().right }}
+      contentStyle={{ paddingLeft: design.sized(design.space.page) - design.space.xs + safeArea().left, paddingRight: design.sized(design.space.page) - design.space.xs + safeArea().right }}
       ref={(node: ListRef) => {
         list = node;
       }}
@@ -44,7 +47,7 @@ export function GridView(props: { header: JSX.Element }): JSX.Element {
         visible.set({ first: Math.min(...ids), last: Math.max(...ids) });
       }}
       header={
-        <View class="gap-3 pb-3">
+        <View class="gap-3 px-1 pb-3">
           {props.header}
           <SectionTitle>{t("lists.grid.title")}</SectionTitle>
           <View class="flex-row flex-wrap items-center gap-2">
