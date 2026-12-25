@@ -26,6 +26,7 @@ All notable changes to this project are documented here. The format follows
 - The brand's design rules hold on every screen: one type scale, one spacing scale, corners by role, two shadows, one look per state, and popups that only fade. `docs/design.md` has them, and `just rules` checks them.
 - Every screen but Native vs app uses the app's own set of controls, and every group of choices shows which one is selected. The gallery's native controls and the Platform page's tab bar card are gone.
 - Native vs app gives the alert, the dialog, the sheet and the action sheet a row each. On iOS the system's own sheet is beside the app's.
+- A post on Data looks like a social post: the author's picture, name and time at the top, then the text, then the like and comment buttons, all inside the card. The page of a post and the loading placeholders match.
 - The slider is the system's own on macOS, and the segments on iOS are the system's grey.
 - Every sheet opens from the bottom, with its title and a close button in one row, and floats where the window has room. The notification settings and the order details used to open at the right side.
 - The command palette and the macOS command bar have more room, and their icons, text and footer line up.

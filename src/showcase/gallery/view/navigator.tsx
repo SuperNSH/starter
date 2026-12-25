@@ -59,7 +59,7 @@ export function Navigated(props: { intro: string; entries: Entry[] }): JSX.Eleme
     ));
   return (
     <PageScroll top={0} testID="gallery-scroll" onScroll={(e) => void follow(e)}>
-      <PageBody style={{ maxWidth: design.showcase.pageMax }}>
+      <PageBody>
         <PageIntro summary={props.intro} />
         <View class="flex-col gap-6">
           <View class="flex-col gap-3">

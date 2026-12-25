@@ -9,6 +9,7 @@ import { MonthCalendar } from "./DateTime/Month";
 import { PillPopover } from "./DateTime/Pill";
 import { WheelColon, WheelColumn, WheelPair } from "./DateTime/Wheel";
 import { nativeFor } from "./Mix";
+import { Segmented } from "./Segmented";
 import * as design from "./Design";
 
 export interface CalendarOfProps {
@@ -100,6 +101,7 @@ export interface TimeFieldOfProps extends Omit<TimeFieldProps, "value" | "onChan
   name?: string | null;
   value: Accessor<string>;
   onChange?: (next: string) => void;
+  onHourCycleChange?: (next: HourCycle) => void;
   native?: boolean;
 }
 
@@ -112,7 +114,16 @@ export function TimeFieldOf(props: TimeFieldOfProps): JSX.Element {
     else (props.value as Signal<string>).set(next);
   };
   const part = (name: string) => (props.testID ? `${props.testID}-${name}` : undefined);
-  const cycle = (): HourCycle => props.hourCycle ?? userHourCycle();
+  const pickedCycle = signal<HourCycle | null>(null);
+  const cycle = (): HourCycle => pickedCycle() ?? props.hourCycle ?? userHourCycle();
+  const cycles = () => [
+    { value: "h12", label: t("ui.pickers.h12"), testID: part("cycle-h12") },
+    { value: "h23", label: t("ui.pickers.h23"), testID: part("cycle-h23") },
+  ];
+  const pickCycle = (next: HourCycle) => {
+    if (props.onHourCycleChange) props.onHourCycleChange(next);
+    else pickedCycle.set(next);
+  };
   const afternoon = () => (clock().hour >= 12 ? 12 : 0);
   const native = () => (
     <View class="flex-row" style={{ opacity: props.disabled ? design.opacity.disabled : 1, pointerEvents: props.disabled ? "none" : "auto" }}>
@@ -141,6 +152,7 @@ export function TimeFieldOf(props: TimeFieldOfProps): JSX.Element {
       disabled={props.disabled}
       testID={props.testID}
     >
+      <Segmented options={cycles()} selected={cycle} onSelect={(next) => pickCycle(next as HourCycle)} class="self-center mb-3" testID={part("cycle")} />
       <WheelPair>
         <If
           when={cycle() === "h12"}

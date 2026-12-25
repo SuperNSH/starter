@@ -7,6 +7,10 @@ export const DETAIL_TTL_MS = 2_000;
 
 const POST_COUNT = 30;
 
+const FIRST_POST_AGE_MINUTES = 12;
+
+const POST_GAP_MINUTES = 95;
+
 const TITLES = [
   "Shipping a Rust shell",
   "Why cells recycle",
@@ -65,6 +69,7 @@ export interface Post {
   readonly liked: boolean;
   readonly comments: number;
   readonly revision: number;
+  readonly ageMinutes: number;
 }
 
 export interface Comment {
@@ -122,6 +127,7 @@ function dataset(): Dataset {
       liked: i % 5 === 0,
       comments: count,
       revision: 0,
+      ageMinutes: FIRST_POST_AGE_MINUTES + i * POST_GAP_MINUTES,
     });
   }
   return { posts, comments, nextCommentId };

@@ -1,4 +1,4 @@
-import { expect, test } from "nsh/test";
+import { expect, open, test } from "nsh/test";
 import { t } from "nsh/i18n";
 import { HOME, SCHEME, fromUrl, id, parent, parse } from "../src/app/routes";
 import type { Route } from "../src/app/routes";
@@ -113,4 +113,20 @@ test("the appearance screens are pushed from Settings and have records", () => {
   expect(page("settings/theme/new-light").key).toBe("settings_theme");
   expect(sidebar()).not.toContain("settings/themes");
   expect(tabs()).not.toContain("settings/themes");
+});
+
+test("home, the gallery and native vs app share one container and one tile grid", async () => {
+  const app = await open("..", { platform: "macos", clock: {}, width: 1280, height: 800 });
+  const edges = async (first: string, last: string) => {
+    await app.waitFor(`id:${first}`);
+    const [left, right] = [app.layout(`id:${first}`)!, app.layout(`id:${last}`)!];
+    return { left: left.x, right: right.x + right.width };
+  };
+  const home = await edges("page-gallery", "page-forms");
+  await app.press("id:page-gallery");
+  expect(await edges("gallery-group-1", "gallery-group-3")).toEqual(home);
+  await app.press("id:nav-native_vs_app");
+  const compared = await edges("compare-dialog-app", "compare-dialog-app");
+  expect(Math.abs(compared.left - home.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(compared.right - home.right)).toBeLessThanOrEqual(1);
 });

@@ -3,24 +3,17 @@ import type { JSX } from "nsh";
 import type { ReadonlyListSource } from "nsh";
 import { t } from "nsh/i18n";
 import { useInfiniteQuery, useMutation } from "nsh-query";
-import { Button } from "../../ui/Button";
-import { PageList, SkeletonOf } from "../../ui/Layout";
-import { Caption, RowLabel } from "../../ui/Text";
+import { PageList } from "../../ui/Layout";
+import { Caption } from "../../ui/Text";
 import { ErrorState } from "../../ui/States";
 import { MessageBanner } from "../../ui/Form";
-import { LikeButton } from "../../ui/LikeButton";
 import { online } from "../../store/connectivity";
+import { PostCard, PostSkeleton } from "./post";
 import { dataClient, FEED_KEY } from "./queries";
 import { applyLike, feedEdits, openPost, recordQuery, refreshFeed, reloads, revertLike, type FeedEdits } from "./state";
 import * as api from "../../services/fakeApi";
 import type { Post, PostPage } from "../../services/fakeApi";
 import * as design from "../../ui/Design";
-
-export function commentLine(count: number): string {
-  if (count === 0) return t("data.no_comments");
-  if (count === 1) return t("data.one_comment");
-  return t("data.comments", { n: count });
-}
 
 export function applyEdits(post: Post, edits: FeedEdits): Post {
   const like = edits.likes[post.id];
@@ -115,7 +108,7 @@ export function FeedPage(): JSX.Element {
       {...pull}
       testID="feed-list"
       each={source()}
-      estimatedItemSize={120}
+      estimatedItemSize={design.showcase.feedPost}
       contentStyle={{ paddingLeft: design.sized(design.space.page) + safeArea().left, paddingRight: design.sized(design.space.page) + safeArea().right }}
       keyExtractor={(post: Post) => String(post.id)}
       loadMoreThreshold={1}
@@ -126,11 +119,11 @@ export function FeedPage(): JSX.Element {
         <View class="gap-3">
           {offline() ? <MessageBanner message={online() ? t("data.feed.offline_switch") : t("data.feed.offline_device")} tone={token("warning")} /> : null}
           {loaded() || failed() ? null : (
-            <View class="items-center gap-3">
-              <SkeletonOf height={design.showcase.feedSkeleton} />
-              <SkeletonOf height={design.showcase.feedSkeleton} />
-              <SkeletonOf height={design.showcase.feedSkeleton} />
-              <SkeletonOf height={design.showcase.feedSkeleton} />
+            <View class="gap-3">
+              <PostSkeleton />
+              <PostSkeleton />
+              <PostSkeleton />
+              <PostSkeleton />
             </View>
           )}
           {failed() ? <ErrorState message={t("data.feed.failed")} onRetry={() => void feed.refetch()} retryTestID="feed-retry" /> : null}
@@ -143,27 +136,11 @@ export function FeedPage(): JSX.Element {
         </View>
       }
     >
-      {(post: () => Post) => <PostRow post={post} onLike={(to) => like.mutate({ postId: post().id, to })} />}
-    </PageList>
-  );
-}
-
-function PostRow(props: { post: () => Post; onLike: (to: boolean) => void }): JSX.Element {
-  return <View class="flex-row items-center gap-3 pb-3">{() => PostCells(props.post(), props.onLike)}</View>;
-}
-
-function PostCells(post: Post, onLike: (to: boolean) => void): JSX.Element {
-  return (
-    <View class="flex-1 flex-row items-center gap-3">
-      <Button name={`Post ${post.id}, ${post.title}`} variant="ghost" class="flex-1 items-stretch rounded-(--radius-card) border border-border bg-card p-4" onPress={() => openPost(post.id)}>
-        <View class="flex-1 gap-1">
-          <RowLabel>{post.title}</RowLabel>
-          <Caption class="line-clamp-2">{post.body}</Caption>
-          <Caption>{post.author}</Caption>
-          <Caption>{commentLine(post.comments)}</Caption>
+      {(post: () => Post) => (
+        <View class="pb-3">
+          <PostCard post={post()} onOpen={() => openPost(post().id)} onLike={(to) => like.mutate({ postId: post().id, to })} />
         </View>
-      </Button>
-      <LikeButton name={`Like post ${post.id}`} liked={post.liked} likes={post.likes} onPress={() => onLike(!post.liked)} />
-    </View>
+      )}
+    </PageList>
   );
 }

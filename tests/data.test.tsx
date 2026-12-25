@@ -146,6 +146,30 @@ test("the_devtools_list_the_keys_the_feature_loaded", async () => {
   await app.waitFor("text:/rev 1, 3 likes/");
 });
 
+test("a_post_card_holds_its_author_text_and_actions", async () => {
+  const app = await dataApp();
+  await app.waitFor("label:Post 2, Why cells recycle");
+  await settle(app);
+  const card = app.layout("id:data-post-2")!;
+  const author = app.layout("id:data-post-2 >> text:Grace Hopper")!;
+  const title = app.layout("id:data-post-2 >> text:Why cells recycle")!;
+  const like = app.layout("role:button[Like post 2]")!;
+  const comment = app.layout("role:button[Comment on post 2]")!;
+  expect(author.y + author.height).toBeLessThanOrEqual(title.y);
+  for (const action of [like, comment]) {
+    expect(action.y).toBeGreaterThanOrEqual(title.y + title.height);
+    expect(action.y + action.height).toBeLessThanOrEqual(card.y + card.height);
+    expect(action.x).toBeGreaterThanOrEqual(card.x);
+    expect(action.x + action.width).toBeLessThanOrEqual(card.x + card.width);
+  }
+  await app.press("role:button[Like post 2]");
+  await settle(app);
+  await app.waitFor("role:button[Like post 2] >> text:11");
+  expect(app.count("id:data-item-scroll")).toBe(0);
+  await app.press("role:button[Comment on post 2]");
+  await app.waitFor("id:data-item-scroll");
+});
+
 test("the_feed_banner_shows_when_the_device_is_offline", async () => {
   const app = await feedOnly();
   await app.waitFor("label:Post 1, Shipping a Rust shell");

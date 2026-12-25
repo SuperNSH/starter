@@ -132,7 +132,7 @@ export function TimeCompare(): JSX.Element {
   const app = (
     <View class="flex-col items-start gap-3">
       <Segmented native={false} options={cycles} selected={cycle} onSelect={(next) => cycle.set(next as HourCycle)} testID="time-cycle" />
-      <TimeFieldOf native={false} hourCycle={cycle()} name={t("native_vs_app.start_time")} value={time} testID="time-app" />
+      <TimeFieldOf native={false} hourCycle={cycle()} onHourCycleChange={(next) => cycle.set(next)} name={t("native_vs_app.start_time")} value={time} testID="time-app" />
     </View>
   );
   return (

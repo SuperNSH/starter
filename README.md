@@ -57,7 +57,7 @@ git clone https://github.com/SuperNSH/starter.git
 cd starter
 just check       # nsh check, nsh build, cargo fmt and clippy over ext/
 just test        # nsh test
-just run-macos   # or run-ios, run-android, run-web
+just run-macos   # or run-linux, run-ios, run-android, run-web
 ```
 
 ## Commands

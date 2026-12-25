@@ -114,7 +114,7 @@ Also, from the brief: a comment is one or two lines and states a fact about some
 | `just rules` | the architecture rules alone |
 | `just smoke` | the smoke suites (`tests/smoke/`) and the remote-screen package gates |
 | `just legacy-check`, `just legacy-test` | the frozen Rust UI, on nsh 0.9 (no 0.9 install remains on this Mac) |
-| `just run-macos`, `run-ios`, `run-android`, `run-web` | the app on that target |
+| `just run-macos`, `run-linux`, `run-ios`, `run-android`, `run-web` | the app on that target |
 | `just new-app ../acme acme com.acme.app` | a new app from this starter, without the demo screens (the script still expects the Rust tree) |
 
 `just` runs the `nsh` on PATH and refuses one that is not 0.11.

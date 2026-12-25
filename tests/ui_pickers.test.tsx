@@ -17,6 +17,10 @@ async function start(platform: "macos" | "ios" | "android" = "macos"): Promise<A
   return open("./ui_pickers_app.tsx", { platform, width: 900, height: 2400, clock: { time: NOON_19_DEC_2026 } });
 }
 
+async function runFor(app: App, ms: number): Promise<void> {
+  for (let at = 0; at < ms; at += 50) await app.clock!.runFor(50);
+}
+
 test("the_drawn_stepper_steps_and_greys_the_end_it_reached", async () => {
   const app = await start();
   expect(app.texts()).toContain("seats 2");
@@ -126,6 +130,22 @@ test("the_calendar_pages_months_with_its_chevrons", async () => {
   expect(app.texts()).toContain("November 2026");
 });
 
+test("the_calendar_title_opens_month_and_year_wheels", async () => {
+  const app = await start();
+  await app.press("id:cal-title");
+  await app.waitFor("id:cal-year");
+  expect(app.shows("id:cal-next")).toBe(false);
+  expect(app.accessibility("id:cal-year-2026")!.selected).toBe(true);
+  await app.press("id:cal-year-2024");
+  await app.press("id:cal-month-February");
+  await app.press("id:cal-title");
+  await app.waitFor("id:cal-year", { state: "gone" });
+  expect(app.texts()).toContain("February 2024");
+  expect(app.texts()).toContain("day 2026-12-19");
+  await app.press("id:cal-day-2024-02-29");
+  expect(app.texts()).toContain("day 2024-02-29");
+});
+
 test("a_12_hour_time_field_shows_am_pm_and_its_period_wheel_moves_the_hour", async () => {
   const app = await start();
   expect(app.texts()).toContain("9:30 AM");
@@ -137,6 +157,48 @@ test("a_12_hour_time_field_shows_am_pm_and_its_period_wheel_moves_the_hour", asy
   await app.press("id:evening-hour-12");
   expect(app.texts()).toContain("evening 12:30");
   expect(app.texts()).toContain("12:30 PM");
+});
+
+test("a_wheel_that_stops_off_its_row_settles_back_on_it", async () => {
+  const app = await start();
+  await app.press("id:evening");
+  await app.waitFor("id:evening-minute");
+  await runFor(app, 1000);
+  const band = app.layout("id:evening-hour-9")!.y;
+  await app.scroll("id:evening-minute", 13 * 32 - 6);
+  await runFor(app, 1000);
+  expect(app.texts()).toContain("evening 09:43");
+  expect(app.layout("id:evening-minute-43")!.y).toBe(band);
+  await app.scroll("id:evening-minute", -6);
+  await runFor(app, 1000);
+  expect(app.texts()).toContain("evening 09:43");
+  expect(app.layout("id:evening-minute-43")!.y).toBe(band);
+});
+
+test("the_time_popover_switches_between_12_and_24_hours_and_keeps_the_time", async () => {
+  const app = await start();
+  await app.press("id:evening");
+  await app.waitFor("id:evening-period");
+  await app.press("id:evening-period-PM");
+  expect(app.accessibility("id:evening-cycle-h12")!.selected).toBe(true);
+  await app.press("id:evening-cycle-h23");
+  await app.waitFor("id:evening-period", { state: "gone" });
+  expect(app.accessibility("id:evening-hour-21")!.selected).toBe(true);
+  expect(app.shows("id:evening >> text:21:30")).toBe(true);
+  await app.press("id:evening-cycle-h12");
+  await app.waitFor("id:evening-period");
+  expect(app.accessibility("id:evening-period-PM")!.selected).toBe(true);
+  expect(app.shows("id:evening >> text:9:30 PM")).toBe(true);
+  expect(app.texts()).toContain("evening 21:30");
+});
+
+test("a_time_field_whose_hour_cycle_is_owned_outside_reports_the_switch", async () => {
+  const app = await start();
+  await app.press("id:owned");
+  await app.waitFor("id:owned-cycle");
+  await app.press("id:owned-cycle-h12");
+  expect(app.texts()).toContain("owned h12");
+  expect(app.shows("id:owned >> text:9:30 AM")).toBe(true);
 });
 
 test("a_time_field_without_an_hour_cycle_follows_the_users_setting", async () => {

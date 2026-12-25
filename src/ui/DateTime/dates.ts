@@ -70,6 +70,10 @@ export function monthTitle(shown: MonthOf): string {
   return format({ month: "long", year: "numeric" }, Date.UTC(shown.year, shown.month - 1, 1, 12));
 }
 
+export function monthNames(): string[] {
+  return Array.from({ length: 12 }, (_, month) => format({ month: "long" }, Date.UTC(2023, month, 1, 12)));
+}
+
 export function weekdayNames(): string[] {
   return Array.from({ length: 7 }, (_, day) => format({ weekday: "short" }, Date.UTC(2023, 0, 1 + day, 12)).toUpperCase());
 }

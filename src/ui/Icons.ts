@@ -14,6 +14,8 @@ export const BACK: string = lucide('<path d="m15 18-6-6 6-6"/>');
 
 export const HEART: string = lucide('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>');
 
+export const MESSAGE_CIRCLE: string = lucide('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>');
+
 export const HEART_FILLED: string = lucide('<path fill="black" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>');
 
 export const CHECK: string = lucide('<path d="M20 6 9 17l-5-5"/>');
@@ -54,6 +56,7 @@ export const COMMAND: string = lucide('<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1
 
 export const CHEVRON_DOWN: string = lucide('<path d="m6 9 6 6 6-6"/>');
 
+export const CHEVRON_UP: string = lucide('<path d="m18 15-6-6-6 6"/>');
 export const CHEVRON_RIGHT: string = lucide('<path d="m9 18 6-6-6-6"/>');
 
 export const SHARE: string = lucide('<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>');

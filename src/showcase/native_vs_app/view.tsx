@@ -4,7 +4,6 @@ import { t } from "nsh/i18n";
 import { Native } from "starter-native";
 import { PageBody, PageScroll } from "../../ui/Layout";
 import { Caption, PageIntro } from "../../ui/Text";
-import * as design from "../../ui/Design";
 import { ActionSheetCompare, AlertCompare, DialogCompare, SheetCompare } from "./rows_asking";
 import { CalendarCompare, ColorCompare, DateCompare, ProgressCompare, SliderCompare, StepperCompare, TextCompare, TimeCompare } from "./rows_values";
 import { ButtonCompare, CheckboxCompare, GlassCompare, PopupCompare, RadioCompare, SegmentedCompare, SwitchCompare, TabsCompare } from "./rows";
@@ -21,7 +20,7 @@ export function NativeVsAppPage(): JSX.Element {
   return (
     <View class="flex-1 bg-background text-foreground">
       <PageScroll top={0} testID="native-scroll">
-        <PageBody style={{ maxWidth: design.showcase.pageMax }}>
+        <PageBody>
           <PageIntro summary={t("native_vs_app.summary")} />
           <GlassCompare />
           <ButtonCompare />

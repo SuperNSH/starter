@@ -6,6 +6,7 @@ import { withAlpha } from "../Tokens";
 import * as design from "../Design";
 
 const SETTLE_MS = 500;
+const ON_ROW = 0.5;
 
 export function wheelRow(): number {
   return design.sized(design.height.row);
@@ -19,6 +20,7 @@ export interface WheelColumnProps {
   count?: number;
   labels?: readonly string[];
   value: number;
+  width?: number;
   onPick: (index: number) => void;
   name: (text: string) => string;
   testID?: string;
@@ -30,15 +32,16 @@ export function WheelColumn(props: WheelColumnProps): JSX.Element {
   const mounted = Date.now();
   const count = () => props.labels?.length ?? props.count ?? 0;
   const label = (index: number) => props.labels?.[index] ?? String(index).padStart(2, "0");
+  const settleOn = (index: number) => scroller?.scrollTo({ y: index * wheelRow(), animated: pace("fast") > 0 });
   const pick = (index: number) => {
     if (index !== props.value) props.onPick(index);
-    scroller?.scrollTo({ y: index * wheelRow(), animated: pace("fast") > 0 });
+    settleOn(index);
   };
   return (
     <Scroll
       ref={(ref) => (scroller = ref)}
       testID={props.testID}
-      style={{ width: design.sized(design.layout.wheelWidth), height: wheelRow() * design.layout.wheelVisible }}
+      style={{ width: props.width ?? design.sized(design.layout.wheelWidth), height: wheelRow() * design.layout.wheelVisible }}
       contentOffset={{ y: props.value * wheelRow() }}
       snapToInterval={wheelRow()}
       decelerationRate="fast"
@@ -51,6 +54,8 @@ export function WheelColumn(props: WheelColumnProps): JSX.Element {
         }
         const index = clampIndex(Math.round(e.offset.y / wheelRow()), count());
         if (index !== props.value) props.onPick(index);
+        // why: nsh on macOS ends a snap where a press catches it, between two rows, and scrolls no further.
+        if (Math.abs(e.offset.y - index * wheelRow()) >= ON_ROW) settleOn(index);
       }}
     >
       <View style={{ height: wheelRow() * ((design.layout.wheelVisible - 1) / 2) }} />
