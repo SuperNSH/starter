@@ -46,6 +46,10 @@ Name the role: `rounded-(--radius-…)` with `control` (8), `control-inner` (4),
 
 Cards are outlined: `Card`, `GroupCard`, or `Stage` for a drawing area or preview inside a card. No grey filled panels and no card inside a card: use divided rows (`GroupRow`, `Divider`).
 
+## Page width
+
+Every screen fills one container, `design.layout.contentMax` wide with `PageBody`'s side padding. A screen sets no `maxWidth` of its own; only sign-in and Settings are narrower. Tiles go in `TileGrid` (`src/ui/TileGrid.tsx`): three, two or one column by window width.
+
 ## States
 
 | State | Look |

@@ -1,4 +1,4 @@
-import { View, windowSize } from "nsh";
+import { View } from "nsh";
 import { t } from "nsh/i18n";
 import { homeRows, page, pageSummary, pageTitle, sidebarSections } from "../../app/pages";
 import type { Route } from "../../app/routes";
@@ -9,6 +9,7 @@ import { lucide } from "../../ui/Icons";
 import { Chevron, NavRow, NavTile } from "../../ui/Nav";
 import { Divider, PageScroll, PageBody } from "../../ui/Layout";
 import { Caption, Title } from "../../ui/Text";
+import { TileGrid } from "../../ui/TileGrid";
 import * as design from "../../ui/Design";
 
 function sectionId(key: string | null): string {
@@ -27,21 +28,6 @@ function Hero() {
   );
 }
 
-function columns(): number {
-  const width = windowSize().width;
-  return width >= design.layout.threeColumns ? 3 : width >= design.layout.wideContent ? 2 : 1;
-}
-
-function rowsOf(routes: Route[], size: number): (Route | null)[][] {
-  const rows: (Route | null)[][] = [];
-  for (let start = 0; start < routes.length; start += size) {
-    const row: (Route | null)[] = routes.slice(start, start + size);
-    while (row.length < size) row.push(null);
-    rows.push(row);
-  }
-  return rows;
-}
-
 function Tile(props: { route: Route }) {
   const found = page(props.route);
   return (
@@ -54,20 +40,6 @@ function Tile(props: { route: Route }) {
       style={{ flexBasis: 0 }}
       onPress={() => nav.open(props.route)}
     />
-  );
-}
-
-function TileGrid(props: { routes: Route[] }) {
-  return (
-    <View class="flex-col" style={{ gap: design.space.md }}>
-      {() =>
-        rowsOf(props.routes, columns()).map((row) => (
-          <View class="flex-row" style={{ gap: design.space.md }}>
-            {row.map((route) => (route === null ? <View class="flex-1" style={{ flexBasis: 0, borderWidth: design.border.hairline, borderColor: "transparent" }} /> : <Tile route={route} />))}
-          </View>
-        ))
-      }
-    </View>
   );
 }
 
@@ -98,7 +70,7 @@ export function HomePage() {
         <Hero />
         {sections.map((section) => (
           <GroupSection title={section.titleKey === null ? "" : t(section.titleKey)} testID={`home-section-${sectionId(section.titleKey)}`}>
-            <TileGrid routes={section.routes} />
+            <TileGrid items={section.routes} tile={(route) => <Tile route={route} />} />
           </GroupSection>
         ))}
         <GroupSection title={t("home.more")}>

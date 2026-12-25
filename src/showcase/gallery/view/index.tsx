@@ -7,32 +7,35 @@ import { SheetOf } from "../../../ui/Sheet";
 import { SwitchRow } from "../../../ui/Controls";
 import { PageBody, PageScroll } from "../../../ui/Layout";
 import { NavTile } from "../../../ui/Nav";
+import { TileGrid } from "../../../ui/TileGrid";
 import { notify } from "../../../ui/Toast";
 import * as nav from "../../../store/nav";
 import { PageIntro, HeaderTitle, Body, Muted } from "../../../ui/Text";
 import { GROUPS } from "./groups";
 import { Navigated } from "./navigator";
 import { sectionEntries, type OverlaySignals } from "./sections";
-import * as design from "../../../ui/Design";
 
 export function GalleryPage(): JSX.Element {
   return (
     <View class="flex-1 bg-background text-foreground">
       <PageScroll top={0} testID="gallery-scroll">
-        <PageBody style={{ maxWidth: design.showcase.pageMax }}>
+        <PageBody>
           <PageIntro summary={t("gallery.page.intro")} />
-          <View class="flex-row flex-wrap gap-3">
-            {GROUPS.map((group) => (
+          <TileGrid
+            items={GROUPS}
+            tile={(group) => (
               <NavTile
                 testID={`gallery-group-${group.id}`}
                 title={t(group.titleKey)}
                 summary={t(group.summaryKey)}
                 icon={group.icon}
                 count={String(group.sections.length)}
+                class="flex-1"
+                style={{ flexBasis: 0 }}
                 onPress={() => nav.push(`gallery/${group.id}`)}
               />
-            ))}
-          </View>
+            )}
+          />
         </PageBody>
       </PageScroll>
     </View>
