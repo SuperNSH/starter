@@ -2,7 +2,7 @@ import { Image, platform, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Native } from "starter-native";
-import backdrop from "../../../assets/canvas/photo.png";
+import backdrop from "../../../assets/canvas/dunes.svg";
 import { Badge, Card, Section } from "../../ui/Layout";
 import type { BadgeTone } from "../../ui/Layout";
 import { fitColumns, Stack } from "../../ui/Columns";

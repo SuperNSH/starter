@@ -2,7 +2,7 @@ import { colorScheme, Image, platform, reduceMotion, split, Text, token, View } 
 import { Button as BaseButton } from "nsh/base";
 import type { ButtonProps as BaseButtonProps } from "nsh/base";
 import type { ImageStyle, JSX, ViewStyle } from "nsh";
-import { blursInApp, frost, FROST_WITHOUT_BLUR, frostOf, major, nativeGlass, shaderGlass, useGlass, useMaterial } from "./Glass";
+import { blursInApp, drawnGlass, frost, FROST_WITHOUT_BLUR, frostOf, major, nativeGlass, useGlass, useMaterial } from "./Glass";
 import type { Material } from "./Glass";
 import { svgUri } from "./Icons";
 import { LiquidGlass } from "./LiquidGlass";
@@ -63,7 +63,7 @@ export function glassSurface(glass: boolean, material: GlassMaterial, tint: stri
       borderColor: withAlpha(token("border"), design.glass.flatEdge),
     };
   }
-  if (shaderGlass()) {
+  if (drawnGlass()) {
     return {
       backgroundColor: "transparent",
       borderWidth: 0,
@@ -137,7 +137,7 @@ export function selectedTint(): string {
 }
 
 export function glassSwell(): ViewStyle {
-  return shaderGlass() && !reduceMotion() ? { transform: [{ scale: design.liquid.pressScale }] } : {};
+  return drawnGlass() && !reduceMotion() ? { transform: [{ scale: design.liquid.pressScale }] } : {};
 }
 
 export function glassPress(): ViewStyle {
@@ -181,7 +181,7 @@ export function GlassIconButton(props: GlassIconButtonProps): JSX.Element {
       focusVisibleStyle={[focusRing(), rest.focusVisibleStyle]}
       disabledStyle={[disabledDim(), rest.disabledStyle]}
     >
-      <LiquidGlass inBar={own.material === undefined} radius={side() / 2} clear={own.material === "clear"} veil={veil()} />
+      <LiquidGlass inBar={own.material === undefined} radius={side() / 2} clear={own.material === "clear"} opaque={own.prominent} veil={veil()} />
       <Image
         src={svgUri(own.svg)}
         style={{ width: icon(), height: icon(), tintColor: own.prominent ? token("primary-foreground") : token("foreground") } as ImageStyle}
@@ -222,7 +222,7 @@ export function GlassButton(props: GlassButtonProps): JSX.Element {
       focusVisibleStyle={[focusRing(), rest.focusVisibleStyle]}
       disabledStyle={[disabledDim(), rest.disabledStyle]}
     >
-      <LiquidGlass radius={height() / 2} clear={own.material === "clear"} veil={own.prominent ? primaryVeil() : null} />
+      <LiquidGlass radius={height() / 2} clear={own.material === "clear"} opaque={own.prominent} veil={own.prominent ? primaryVeil() : null} />
       <If when={own.svg !== undefined}>
         {() => <Image src={svgUri(own.svg ?? "")} style={{ width: design.sized(design.icon.compact), height: design.sized(design.icon.compact), tintColor: ink() } as ImageStyle} />}
       </If>

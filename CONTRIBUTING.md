@@ -18,7 +18,7 @@ No check is weakened, skipped or deleted to get a pass. Everything green before 
 
 ```sh
 just check       # nsh check, nsh build (no warnings), cargo fmt and clippy over ext/
-just test        # nsh test
+just test        # every test, Rust and TSX
 just rules       # the architecture rules
 just smoke       # every page opens, and the remote-screen package gates
 ```

@@ -10,7 +10,7 @@ import { Button } from "../ui/Button";
 import { GlassIconButton, glassPress, glassSide, glassSurface } from "../ui/GlassButton";
 import { edgeMask, ScrollEdge } from "../ui/ScrollEdge";
 import { showSettings } from "./SettingsWindow";
-import { blurs, hasWindowMaterial, liquidGlass, shaderGlass, useGlass, useMaterial } from "../ui/Glass";
+import { blurs, drawnGlass, hasWindowMaterial, liquidGlass, useGlass, useMaterial } from "../ui/Glass";
 import { COMMAND, GEAR, SIDEBAR, lucide, svgUri } from "../ui/Icons";
 import { glassHover, glassSelected, glassSelectedEdge, glassSelectedTint, withAlpha } from "../ui/Tokens";
 import * as design from "../ui/Design";
@@ -42,7 +42,7 @@ function SidebarRow(props: { route: Route; current: Accessor<Route>; glass: Acce
   const active = () => props.current() === route;
   const rail = () => sidebarRail();
   const bubble = () => rail() && glass();
-  const shaped = () => glass() && shaderGlass() && !rail() && active();
+  const shaped = () => glass() && drawnGlass() && !rail() && active();
   const iconTint = () => (active() ? (rail() ? token("primary") : token("foreground")) : token(bubble() ? "foreground" : "muted-foreground"));
   const textTint = () => (active() ? token("foreground") : token("muted-foreground"));
   return (

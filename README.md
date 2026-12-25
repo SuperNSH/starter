@@ -56,7 +56,7 @@ The UI is TSX on NSH 0.11, with [`nsh-query`](https://github.com/SuperNSH/query)
 git clone https://github.com/SuperNSH/starter.git
 cd starter
 just check       # nsh check, nsh build, cargo fmt and clippy over ext/
-just test        # nsh test
+just test        # every test, Rust and TSX
 just run-macos   # or run-linux, run-ios, run-android, run-web
 ```
 

@@ -25,7 +25,7 @@ function capsule(height: number, inset: number): ViewStyle {
     top: inset,
     bottom: inset,
     borderRadius: (height - inset * 2) / 2,
-    backgroundColor: withAlpha(token("foreground"), design.alpha.tint),
+    backgroundColor: selectedPill(),
     borderWidth: design.border.hairline,
     borderColor: withAlpha(token("foreground"), design.alpha.light),
     boxShadow: [{ ...design.shadow.capsule, color: withAlpha(token("background"), design.alpha.half) }],

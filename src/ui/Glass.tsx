@@ -106,6 +106,14 @@ export function shaderGlass(): boolean {
   return (platform.os === "windows" || platform.os === "linux") && shadersAvailable();
 }
 
+export function webGlass(): boolean {
+  return platform.os === "web";
+}
+
+export function drawnGlass(): boolean {
+  return shaderGlass() || webGlass();
+}
+
 export function hasWindowMaterial(material: Material, os: OS = platform.os): boolean {
   return material !== "solid" && showsMaterial(os);
 }
@@ -213,7 +221,7 @@ export function useChosenMaterial(): Accessor<Material> {
 }
 
 export function materialOf(chosen: Material, dark: boolean): Material {
-  return dark ? chosen : "solid";
+  return dark || (chosen === "glass" && webGlass()) ? chosen : "solid";
 }
 
 export function useMaterial(): Accessor<Material> {
@@ -250,7 +258,7 @@ export function shellGround(tint: Accessor<boolean> = ALWAYS): Ground {
 }
 
 function holdsGlass(): boolean {
-  return shownMaterial() === "glass" && shaderGlass();
+  return shownMaterial() === "glass" && drawnGlass();
 }
 
 function panelFill(surface: Surface): "popover" | "card" {
@@ -258,7 +266,8 @@ function panelFill(surface: Surface): "popover" | "card" {
 }
 
 export function panelVeil(surface: Surface): string {
-  return withAlpha(token(panelFill(surface)), design.material[surface === "popover" ? "panel" : surface]);
+  const alpha = design.material[surface === "popover" ? "panel" : surface];
+  return withAlpha(token(panelFill(surface)), webGlass() ? Math.min(alpha, design.lens[colorScheme()].panel) : alpha);
 }
 
 function surfaceGround(fill: "popover" | "card", surface: Surface, holdsShader = true): ViewStyle {
