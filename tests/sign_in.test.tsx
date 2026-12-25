@@ -1,5 +1,7 @@
 import { expect, open, test, type App, type StubRequest, type StubResponse } from "nsh/test";
 import { pkceFromVerifier } from "../src/services/auth/pkce";
+import * as design from "../src/ui/Design";
+import { crashStub } from "./store/crashStub";
 
 const ISSUER = "https://localhost";
 
@@ -192,4 +194,43 @@ test("settings_shows_the_provider_expiry_and_token_store_and_signs_out", async (
   expect(opened.shows("id:settings-account-store >> text:memory (tests)")).toBe(true);
   await opened.press("role:button[Sign out]");
   await opened.waitFor("text:You are not signed in.");
+});
+
+async function inShell(width: number, height: number): Promise<App> {
+  const opened = await open("..", { platform: "macos", width, height, clock: { time: 0 }, modules: { "starter-native": crashStub() } as never });
+  await opened.waitFor("id:page-sign_in");
+  await opened.press("id:page-sign_in");
+  await opened.waitFor("id:sign_in-email");
+  return opened;
+}
+
+test("the_desktop_starts_the_form_on_the_page_margin_with_the_providers_beside_it", async () => {
+  const opened = await inShell(1512, 944);
+  const page = opened.layout("id:sign_in-scroll")!;
+  const form = opened.layout("id:sign_in-form")!;
+  const providers = opened.layout("id:sign_in-providers")!;
+  expect(form.x - page.x).toBe(design.space.page.desktop);
+  expect(providers.y).toBe(form.y);
+  expect(providers.x).toBeGreaterThan(form.x + form.width);
+  expect(page.x + page.width - (providers.x + providers.width)).toBe(design.space.page.desktop);
+});
+
+test("a_narrow_window_stacks_the_providers_under_the_form", async () => {
+  const opened = await inShell(700, 700);
+  const form = opened.layout("id:sign_in-form")!;
+  const providers = opened.layout("id:sign_in-providers")!;
+  expect(providers.x).toBe(form.x);
+  expect(providers.y).toBeGreaterThanOrEqual(form.y + form.height);
+});
+
+test("the_signed_in_account_keeps_to_one_column", async () => {
+  const opened = await app();
+  await openSignIn(opened);
+  await opened.setViewport(1512, 944);
+  const form = opened.layout("id:sign_in-form")!;
+  await signIn(opened, "ada@example.com", "hunter22");
+  await opened.waitFor("id:sign_in-account");
+  const account = opened.layout("id:sign_in-account")!;
+  expect(account.x).toBe(form.x);
+  expect(account.width).toBe(form.width);
 });

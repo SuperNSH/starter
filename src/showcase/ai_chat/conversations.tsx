@@ -39,7 +39,7 @@ export function ConversationList(props: { chat: Chat; onOpened?: () => void }): 
     <View class="flex-1" testID="ai_chat-conversations">
       <PageScroll top={0}>
         <View style={{ paddingTop: pageTop() }}>
-          <View class="flex-row items-center justify-between px-3 py-2">
+          <View class="flex-row items-center justify-between py-2 pr-3" style={{ paddingLeft: design.sized(design.space.page) }}>
             <SectionTitle>{t("ai_chat.chats")}</SectionTitle>
             <Button
               variant="outline"
@@ -55,7 +55,7 @@ export function ConversationList(props: { chat: Chat; onOpened?: () => void }): 
             </Button>
           </View>
         </View>
-        <View class="px-3" style={{ paddingBottom: pageBottom(design.space.md) }}>
+        <View class="pr-3" style={{ paddingLeft: design.sized(design.space.page), paddingBottom: pageBottom(design.space.md) }}>
           <Each of={props.chat.conversations()} key={(c) => c.id}>
             {(conversation, index) => <ConversationRow chat={props.chat} conversation={conversation} first={index() === 0} opened={opened} />}
           </Each>

@@ -4,7 +4,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { Stage } from "../../ui/Layout";
-import { Caption, Demo, ToolButton } from "./parts";
+import { Caption, Controls, Demo, ToolButton } from "./parts";
 
 const BARS = 48;
 const PERIOD = 33;
@@ -47,15 +47,17 @@ export function FrameLoop(): JSX.Element {
           draw={(cx, size) => drawSweep(cx, size.width, size.height, tick())}
         />
       </Stage>
-      <View class="flex-row gap-2">
-        <ToolButton
-          testID="sim-toggle"
-          label={() => t(playing() ? "canvas.action.pause" : "canvas.action.play")}
-          onPress={() => playing.set(!playing())}
-        />
-        <ToolButton testID="frame-loop-reset" label={() => t("canvas.action.reset")} onPress={() => tick.set(0)} />
-      </View>
-      <Caption testID="tick-count" text={() => t("canvas.tick", { n: tick() })} />
+      <Controls>
+        <View class="flex-row gap-2">
+          <ToolButton
+            testID="sim-toggle"
+            label={() => t(playing() ? "canvas.action.pause" : "canvas.action.play")}
+            onPress={() => playing.set(!playing())}
+          />
+          <ToolButton testID="frame-loop-reset" label={() => t("canvas.action.reset")} onPress={() => tick.set(0)} />
+        </View>
+        <Caption testID="tick-count" text={() => t("canvas.tick", { n: tick() })} />
+      </Controls>
     </Demo>
   );
 }

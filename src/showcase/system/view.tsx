@@ -3,6 +3,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { System } from "starter-native";
 import { simulatedForProcess } from "../../services/system";
+import { Columns, Stack } from "../../ui/Columns";
 import { PageBody, PageScroll, Section } from "../../ui/Layout";
 import { Caption, PageIntro } from "../../ui/Text";
 import { loadBoard } from "./catalog";
@@ -37,19 +38,25 @@ export function SystemPage(): JSX.Element {
       <PageScroll top={0} testID="system-scroll">
         <PageBody>
           <PageIntro summary={t("system.summary")} />
-          <Section title={t("system.section.controls")}>
-            <ControlsPanel sys={sys} />
-            <Caption>{words(sys.source.note())}</Caption>
-          </Section>
-          <Section title={t("system.section.widgets")}>
-            <WidgetBoard sys={sys} />
-          </Section>
-          <Section title={t("system.section.floaters")}>
-            <FloatersSection sys={sys} />
-          </Section>
-          <Section title={t("system.section.menu_bar")}>
-            <MenuBarPreview sys={sys} />
-          </Section>
+          <Columns>
+            <Stack testID="system-column-controls">
+              <Section title={t("system.section.controls")}>
+                <ControlsPanel sys={sys} />
+                <Caption>{words(sys.source.note())}</Caption>
+              </Section>
+              <Section title={t("system.section.floaters")}>
+                <FloatersSection sys={sys} />
+              </Section>
+            </Stack>
+            <Stack testID="system-column-widgets">
+              <Section title={t("system.section.widgets")}>
+                <WidgetBoard sys={sys} />
+              </Section>
+              <Section title={t("system.section.menu_bar")}>
+                <MenuBarPreview sys={sys} />
+              </Section>
+            </Stack>
+          </Columns>
         </PageBody>
       </PageScroll>
     </View>

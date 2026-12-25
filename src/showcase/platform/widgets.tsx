@@ -2,7 +2,6 @@ import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { TextField } from "../../ui/Field";
-import { GroupRow } from "../../ui/GroupCard";
 import { Card, Section } from "../../ui/Layout";
 import { Body, Caption } from "../../ui/Text";
 
@@ -11,20 +10,6 @@ export function Panel(props: { title: TranslationKey; children: JSX.Element }): 
     <Section title={t(props.title)}>
       <Card>{props.children}</Card>
     </Section>
-  );
-}
-
-export function InfoRow(props: { label: TranslationKey; value: () => string; first?: boolean; testID?: string }): JSX.Element {
-  return (
-    <GroupRow
-      first={props.first}
-      label={t(props.label)}
-      control={
-        <Body testID={props.testID} class="tabular-nums text-right">
-          {props.value()}
-        </Body>
-      }
-    />
   );
 }
 

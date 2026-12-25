@@ -6,6 +6,7 @@ import { t } from "nsh/i18n";
 import { NAMES } from "./session";
 import type { Multiuser } from "./state";
 import { peerTint } from "./labels";
+import * as design from "../../ui/Design";
 
 export function ReplicasPanel(props: { state: Multiuser }): JSX.Element {
   const { session, rev } = props.state;
@@ -33,7 +34,7 @@ export function ReplicasPanel(props: { state: Multiuser }): JSX.Element {
           return (
             <View class="flex-row items-center gap-2">
               <View class="size-3 rounded-full" style={{ backgroundColor: peerTint(r) }} />
-              <Body class="flex-1">
+              <Body style={{ width: design.layout.fieldMin, flexShrink: 1 }}>
                 {t("multiuser.replicas.row", { name, objects: row().objects, ops: row().ops })}
               </Body>
               {row().same ? (

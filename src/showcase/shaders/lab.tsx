@@ -3,11 +3,12 @@ import { Shaders } from "starter-native";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { ChoiceButton } from "../../ui/Button";
-import { TabBar, ToolbarDivider } from "../../ui/Tabs";
+import { TabBar } from "../../ui/Tabs";
 import { Stage } from "../../ui/Layout";
 import { ErrorState } from "../../ui/States";
 import { Caption, Label } from "../../ui/Text";
 import { DEMOS } from "./demos";
+import { FieldGrid } from "../../ui/Columns";
 import { Action, Readout, ShaderSection, SliderRow, Switch } from "./widgets";
 import type { Vec } from "../../store/viewport";
 import * as design from "../../ui/Design";
@@ -125,8 +126,10 @@ function Params(props: { lab: Lab; index: number }): JSX.Element {
   if (props.index === 0) {
     return (
       <View class="gap-3">
-        <SliderRow label={t("shaders.scale")} value={lab.scale} min={1} max={20} />
-        <SliderRow label={t("shaders.swirl")} value={lab.swirl} min={0} max={100} />
+        <FieldGrid>
+          <SliderRow label={t("shaders.scale")} value={lab.scale} min={1} max={20} />
+          <SliderRow label={t("shaders.swirl")} value={lab.swirl} min={0} max={100} />
+        </FieldGrid>
       </View>
     );
   }
@@ -162,8 +165,10 @@ function Params(props: { lab: Lab; index: number }): JSX.Element {
   if (props.index === 2) {
     return (
       <View class="gap-3">
-        <SliderRow label={t("shaders.amplitude")} value={lab.amplitude} min={0} max={100} />
-        <SliderRow label={t("shaders.rings")} value={lab.rings} min={5} max={60} />
+        <FieldGrid>
+          <SliderRow label={t("shaders.amplitude")} value={lab.amplitude} min={0} max={100} />
+          <SliderRow label={t("shaders.rings")} value={lab.rings} min={5} max={60} />
+        </FieldGrid>
         <Readout
           testID="shaders-pointer"
           text={() => t("shaders.touch_at", { x: lab.pointer()[0].toFixed(2), y: lab.pointer()[1].toFixed(2) })}
@@ -173,26 +178,32 @@ function Params(props: { lab: Lab; index: number }): JSX.Element {
   }
   return (
     <View class="gap-3">
-      <SliderRow label={t("shaders.blend")} value={lab.blend} min={0} max={100} />
-      <SliderRow label={t("shaders.light")} value={lab.light} min={0} max={360} />
+      <FieldGrid>
+        <SliderRow label={t("shaders.blend")} value={lab.blend} min={0} max={100} />
+        <SliderRow label={t("shaders.light")} value={lab.light} min={0} max={360} />
+      </FieldGrid>
     </View>
   );
 }
 
-function Transport(props: { lab: Lab }): JSX.Element {
+function Transport(props: { lab: Lab; clock: () => string }): JSX.Element {
   const lab = props.lab;
   return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <View testID="shaders-play">
-        <Action label={() => t(lab.playing() ? "shaders.pause" : "shaders.play")} onPress={() => lab.playing.set(!lab.playing())} />
+    <View class="gap-2">
+      <View class="flex-row flex-wrap items-center gap-2">
+        <View testID="shaders-play">
+          <Action label={() => t(lab.playing() ? "shaders.pause" : "shaders.play")} onPress={() => lab.playing.set(!lab.playing())} />
+        </View>
+        <Action label={() => t("shaders.restart")} onPress={() => lab.time.set(0)} />
+        <Readout testID="shaders-clock" text={() => props.clock()} />
       </View>
-      <Action label={() => t("shaders.restart")} onPress={() => lab.time.set(0)} />
-      <ToolbarDivider />
-      {SPEEDS.map(([v, name]) => (
-        <ChoiceButton name={name} selected={lab.speed() === v} onPress={() => lab.speed.set(v)}>
-          {name}
-        </ChoiceButton>
-      ))}
+      <View class="flex-row flex-wrap gap-2">
+        {SPEEDS.map(([v, name]) => (
+          <ChoiceButton name={name} selected={lab.speed() === v} onPress={() => lab.speed.set(v)}>
+            {name}
+          </ChoiceButton>
+        ))}
+      </View>
     </View>
   );
 }
@@ -237,8 +248,7 @@ export function ShaderLab(): JSX.Element {
           </If>
         ))}
         <If when={DEMOS[lab.demo()]?.about}>{(about) => <Caption>{t(about())}</Caption>}</If>
-        <Transport lab={lab} />
-        <Readout testID="shaders-clock" text={() => clock()} />
+        <Transport lab={lab} clock={clock} />
         {DEMOS.map((_, i) => (
           <If when={lab.demo() === i}>
             <Params lab={lab} index={i} />

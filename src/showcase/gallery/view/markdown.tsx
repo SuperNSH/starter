@@ -2,6 +2,7 @@ import { signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
+import { Columns, Stack } from "../../../ui/Columns";
 import { MarkdownOf } from "../../../ui/Editor";
 import { MultilineField } from "../../../ui/Field";
 import { Section } from "../../../ui/Layout";
@@ -15,24 +16,26 @@ export function MarkdownSection(): JSX.Element {
   const edits = signal(0);
   return (
     <Section title={sectionTitle("Markdown")}>
-      <View class="flex-col gap-3">
-        <MultilineField
-          value={text()}
-          onChange={(next: string) => {
-            text.set(next);
-            edits.update((n) => n + 1);
-          }}
-          placeholder={t("gallery.markdown.placeholder")}
-          testID="markdown-source"
-        />
-        <Button variant="outline" size="small" class="self-start" name="Reset the sample" disabled={text() === SAMPLE} onPress={() => text.set(SAMPLE)}>
-          {t("gallery.markdown.reset")}
-        </Button>
-        <View testID="markdown-preview">
+      <Columns>
+        <Stack class="gap-3">
+          <MultilineField
+            value={text()}
+            onChange={(next: string) => {
+              text.set(next);
+              edits.update((n) => n + 1);
+            }}
+            placeholder={t("gallery.markdown.placeholder")}
+            testID="markdown-source"
+          />
+          <Button variant="outline" size="small" class="self-start" name="Reset the sample" disabled={text() === SAMPLE} onPress={() => text.set(SAMPLE)}>
+            {t("gallery.markdown.reset")}
+          </Button>
+          <Muted>{t("gallery.markdown.edits", { n: edits() })}</Muted>
+        </Stack>
+        <View class="w-full min-w-0" testID="markdown-preview">
           <MarkdownOf markdown={text()} links="open" testID="markdown-view" />
         </View>
-        <Muted>{t("gallery.markdown.edits", { n: edits() })}</Muted>
-      </View>
+      </Columns>
     </Section>
   );
 }

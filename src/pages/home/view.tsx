@@ -4,10 +4,11 @@ import { homeRows, page, pageSummary, pageTitle, sidebarSections } from "../../a
 import type { Route } from "../../app/routes";
 import * as nav from "../../store/nav";
 import { BrandMark } from "../../ui/BrandMark";
-import { GroupCard, GroupSection } from "../../ui/GroupCard";
+import { Button } from "../../ui/Button";
+import { GroupSection } from "../../ui/GroupCard";
 import { lucide } from "../../ui/Icons";
-import { Chevron, NavRow, NavTile } from "../../ui/Nav";
-import { Divider, PageScroll, PageBody } from "../../ui/Layout";
+import { NavTile } from "../../ui/Nav";
+import { PageScroll, PageBody } from "../../ui/Layout";
 import { Caption, Title } from "../../ui/Text";
 import { TileGrid } from "../../ui/TileGrid";
 import * as design from "../../ui/Design";
@@ -36,29 +37,20 @@ function Tile(props: { route: Route }) {
       title={pageTitle(found)}
       summary={pageSummary(found)}
       icon={lucide(found.icon)}
-      class="flex-1"
-      style={{ flexBasis: 0 }}
       onPress={() => nav.open(props.route)}
     />
   );
 }
 
 function MoreRows() {
-  const rows = homeRows();
   return (
-    <GroupCard class="py-1">
-      {rows.map((row, index) => (
-        <View class="w-full flex-col">
-          {index > 0 ? <Divider /> : null}
-          <NavRow
-            testID={row.testId}
-            label={t(row.labelKey)}
-            trailing={<Chevron />}
-            onPress={() => (row.nav === "push" ? nav.push(row.route) : nav.open(row.route))}
-          />
-        </View>
+    <View class="flex-row flex-wrap gap-2">
+      {homeRows().map((row) => (
+        <Button variant="outline" testID={row.testId} onPress={() => (row.nav === "push" ? nav.push(row.route) : nav.open(row.route))}>
+          {t(row.labelKey)}
+        </Button>
       ))}
-    </GroupCard>
+    </View>
   );
 }
 

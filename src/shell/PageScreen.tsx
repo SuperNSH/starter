@@ -8,7 +8,7 @@ import * as nav from "../store/nav";
 import { sidebarOpen } from "../store/shell";
 import { Button } from "../ui/Button";
 import { useGlass } from "../ui/Glass";
-import { GlassIconButton } from "../ui/GlassButton";
+import { GlassIconButton, glassSide } from "../ui/GlassButton";
 import { BACK, SEARCH, SIDEBAR } from "../ui/Icons";
 import { PageScrolled, PageTopRoom, STATUS_BAR, tabBarRoom } from "../ui/Layout";
 import { ScrollEdge, solidEdge, useSoftEdge } from "../ui/ScrollEdge";
@@ -30,10 +30,14 @@ export function phoneHeaderFade(statusBar: number): { height: number; full: numb
   return { height, full: (statusBar * design.scrollEdge.statusBarFull) / height };
 }
 
-function headerLead(width: number, bareBack: boolean): number {
-  const column = Math.max(0, (width - design.layout.contentMax) / 2);
-  const flush = bareBack && !platform.desktop;
-  const content = column + (flush ? 0 : design.sized(design.space.page)) + safeArea().left;
+function bareOverhang(): number {
+  return (glassSide() - design.sized(design.icon.control)) / 2;
+}
+
+function headerLead(bareButton: boolean): number {
+  const flush = bareButton && !platform.desktop;
+  const margin = design.sized(design.space.page) - (bareButton ? bareOverhang() : 0);
+  const content = (flush ? 0 : margin) + safeArea().left;
   if (desktop() && sidebarOpen() && sidebarOnLeft()) return content;
   const edge = flush ? 0 : design.sized(design.space.side);
   return Math.max(titleBarArea().left + edge - (desktop() ? paneInset() : 0), content);
@@ -44,12 +48,14 @@ export function headerBar(): number {
 }
 
 export function trailFor(controls: number, inset: number): number {
-  return Math.max(controls + design.space.md - inset, design.space.md);
+  return Math.max(controls + design.space.md - inset, design.sized(design.space.page));
 }
 
-function headerTrail(hasAction: boolean): number {
+function headerTrail(hasAction: boolean, bareButton: boolean): number {
   if (hasAction && !platform.desktop) return titleBarArea().right;
-  return trailFor(windowButtonsRoom(TITLE_BAR, headerInset()), desktop() ? paneInset() : 0);
+  const controls = windowButtonsRoom(TITLE_BAR, headerInset());
+  const trail = trailFor(controls, desktop() ? paneInset() : 0);
+  return bareButton && platform.desktop && controls === 0 ? trail - bareOverhang() : trail;
 }
 
 function headerButton(svg: string, label: string, onPress: () => void): JSX.Element {
@@ -65,10 +71,9 @@ function HeaderAction(props: { action: NonNullable<ReturnType<typeof pageOf>["ac
 }
 
 function PageHeader(props: { route: Route; inPage: boolean }): JSX.Element {
-  const width = signal(0);
   const glass = useGlass();
-  const lead = () => headerLead(width(), !glass() && props.route !== HOME);
   const leading = () => props.route !== HOME || (desktop() && !sidebarOpen());
+  const lead = () => headerLead(!glass() && leading());
   const action = pageOf(props.route).action;
   return (
     <View
@@ -82,11 +87,10 @@ function PageHeader(props: { route: Route; inPage: boolean }): JSX.Element {
         paddingTop: props.inPage ? "env(safe-area-inset-top)" : 0,
         height: props.inPage ? headerBar() + safeArea().top : headerBar(),
         paddingLeft: lead(),
-        paddingRight: headerTrail(action !== undefined),
+        paddingRight: headerTrail(action !== undefined, !glass()),
         backgroundColor: "transparent",
       }}
       desktop={{ windowDrag: true }}
-      onLayout={(e) => width.set(e.bounds.size.width)}
     >
       <If when={desktop() && !sidebarOpen()}>
         {() => headerButton(SIDEBAR, t("shell.sidebar.show"), toggleSidebarAnimated)}
@@ -140,24 +144,22 @@ export function PageScreen(props: { route: Route }): JSX.Element {
     >
       <View class="flex-1 flex-col">
         <View
-          class="flex-1 items-center"
+          class="flex-1"
           style={{ backgroundColor: token("background") }}
         >
-          <View class="flex-1 w-full" style={{ maxWidth: design.layout.contentMax }}>
-            <PageTopRoom.Provider value={room}>
-              <PageScrolled.Provider value={(next) => away.set(next)}>
-                <PageBoundary>
-                  {content.kind === "plain" ? (
-                    <content.component id={id} />
-                  ) : id === undefined ? (
-                    <View />
-                  ) : (
-                    <content.component id={id} />
-                  )}
-                </PageBoundary>
-              </PageScrolled.Provider>
-            </PageTopRoom.Provider>
-          </View>
+          <PageTopRoom.Provider value={room}>
+            <PageScrolled.Provider value={(next) => away.set(next)}>
+              <PageBoundary>
+                {content.kind === "plain" ? (
+                  <content.component id={id} />
+                ) : id === undefined ? (
+                  <View />
+                ) : (
+                  <content.component id={id} />
+                )}
+              </PageBoundary>
+            </PageScrolled.Provider>
+          </PageTopRoom.Provider>
           <If when={ios && onIos()}>{() => <PlainEdges />}</If>
         </View>
         <If when={!compact()}>

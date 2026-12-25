@@ -6,7 +6,7 @@ import { ToastHost } from "../src/ui/Toast";
 function App(): JSX.Element {
   return (
     <>
-      <GallerySections heading="UI gallery" titles={null} />
+      <GallerySections heading="UI gallery" blocks={null} />
       <ToastHost />
     </>
   );

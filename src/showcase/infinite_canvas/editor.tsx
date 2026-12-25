@@ -41,7 +41,7 @@ export function Editor(props: { stage: Stage; width: () => number }): JSX.Elemen
 
 export function Hint(): JSX.Element {
   return (
-    <View class="rounded-(--radius-overlay) border border-border px-3 py-2 shadow-overlay" style={frost(token("card"))}>
+    <View class="min-w-0 shrink rounded-(--radius-overlay) border border-border px-3 py-2 shadow-overlay" style={frost(token("card"))}>
       <Caption>{t("infinite_canvas.hint")}</Caption>
     </View>
   );

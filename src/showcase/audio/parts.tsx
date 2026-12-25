@@ -68,7 +68,7 @@ export function ValueSlider(props: ValueSliderProps): JSX.Element {
     update: (fn: (value: number) => number) => props.onChange(fn(get()) / scale()),
   });
   return (
-    <View class="flex-1" style={{ minWidth: design.layout.panelMin }}>
+    <View class="flex-1" style={{ minWidth: design.layout.panelMin, maxWidth: design.layout.fieldMax }}>
       <SliderControl name={props.name} value={bound} min={props.min * scale()} max={Math.round(props.max() * scale())} disabled={props.disabled?.()} />
     </View>
   );

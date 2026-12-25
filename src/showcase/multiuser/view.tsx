@@ -1,6 +1,8 @@
-import { effect, View } from "nsh";
+import { effect, signal, View, windowSize } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
+import { Columns, Stack } from "../../ui/Columns";
+import * as design from "../../ui/Design";
 import { PageBody, PageScroll, Section } from "../../ui/Layout";
 import { PageIntro } from "../../ui/Text";
 import { Board } from "./board";
@@ -14,8 +16,15 @@ import { Inspector, StatusLines, ToolBar } from "./toolbar";
 import { TICK_MS } from "./session";
 import { createMultiuser } from "./state";
 
+const SIDE_PANEL = 340;
+const BOARD_MIN = 420;
+const BOARD_CHROME = 340;
+
 export function MultiuserPage(): JSX.Element {
   const state = createMultiuser();
+  const width = signal(0);
+  const wide = () => width() >= design.layout.splitFrom;
+  const boardHeight = () => (wide() ? Math.max(BOARD_MIN, windowSize().height - BOARD_CHROME) : BOARD_MIN);
   effect(() => {
     const id = setInterval(() => state.tick(), TICK_MS);
     return () => clearInterval(id);
@@ -25,26 +34,33 @@ export function MultiuserPage(): JSX.Element {
       <PageScroll top={0} testID="mu-scroll">
         <PageBody>
           <PageIntro summary={t("multiuser.summary")} />
-          <Presence state={state} />
-          <View class="flex-col gap-3">
-            <ToolBar state={state} />
-            <Board state={state} height={420} />
-            <StatusLines state={state} />
-            <Inspector state={state} />
+          <View
+            class={wide() ? "w-full flex-row items-start gap-6" : "w-full flex-col gap-6"}
+            onLayout={(e) => width.set(e.bounds.size.width)}
+          >
+            <View testID="mu-main" class={wide() ? "flex-1 min-w-0 flex-col gap-3" : "w-full flex-col gap-3"}>
+              <ToolBar state={state} />
+              <Board state={state} height={boardHeight()} />
+              <StatusLines state={state} />
+            </View>
+            <View testID="mu-side" class="flex-col gap-6" style={{ width: wide() ? SIDE_PANEL : "100%" }}>
+              <Presence state={state} />
+              <Inspector state={state} />
+              <ConflictPanel state={state} />
+            </View>
           </View>
-          <LivePanel state={state} />
-          <ConflictPanel state={state} />
-          <View class="flex-row flex-wrap gap-4">
-            <View class="flex-1 min-w-[300px]">
+          <Columns>
+            <Stack>
+              <LivePanel state={state} />
               <NetworkPanel state={state} />
-            </View>
-            <View class="flex-1 min-w-[300px]">
+            </Stack>
+            <Stack>
               <ReplicasPanel state={state} />
-            </View>
-          </View>
-          <Section title={t("multiuser.op_log")}>
-            <OpLog state={state} />
-          </Section>
+              <Section title={t("multiuser.op_log")}>
+                <OpLog state={state} />
+              </Section>
+            </Stack>
+          </Columns>
         </PageBody>
       </PageScroll>
     </View>

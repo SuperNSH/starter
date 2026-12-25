@@ -5,6 +5,7 @@ import { Button } from "../../ui/Button";
 import { confirmDestructive } from "../../ui/Dialog";
 import { TextField } from "../../ui/Field";
 import { HeaderTitle } from "../../ui/Text";
+import * as design from "../../ui/Design";
 import { shownTitle } from "./labels";
 import { deleteCurrent, rename, titleOf, untouched, UNTITLED } from "./state";
 import type { Chat } from "./state";
@@ -17,7 +18,7 @@ export function Header(props: { chat: Chat; onList?: () => void }): JSX.Element 
     renaming.set(false);
   };
   return (
-    <View class="flex-row items-center gap-2 px-4 py-2">
+    <View class="flex-row items-center gap-2 py-2" style={{ paddingHorizontal: design.sized(design.space.page) }}>
       {props.onList ? (
         <Button variant="ghost" size="small" name={t("ai_chat.back")} onPress={() => props.onList?.()}>
           {t("ai_chat.chats")}

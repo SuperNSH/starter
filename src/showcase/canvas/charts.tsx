@@ -4,7 +4,7 @@ import { t } from "nsh/i18n";
 import { Area, Bar, Grid, Line, Plot, PlotAxis } from "nsh/base/plot";
 import { Caption as Hint } from "../../ui/Text";
 import { withAlpha } from "../../ui/Tokens";
-import { Caption, Demo, ToolButton, roundAway, seriesColor } from "./parts";
+import { Caption, Controls, Demo, ToolButton, roundAway, seriesColor } from "./parts";
 import * as design from "../../ui/Design";
 
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -97,8 +97,10 @@ export function Charts(): JSX.Element {
           <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), design.alpha.tint) }} />
           <Line curve="natural" style={{ stroke: token("chart-1"), strokeWidth: 2 }} />
         </Plot>
-        <Legend entries={[{ tint: 0, label: "canvas.charts.sessions" }]} />
-        <Caption testID="line-total" text={lineTotal} />
+        <Controls>
+          <Legend entries={[{ tint: 0, label: "canvas.charts.sessions" }]} />
+          <Caption testID="line-total" text={lineTotal} />
+        </Controls>
       </View>
       <View class="gap-2">
         <Plot<OrderRow>
@@ -114,13 +116,15 @@ export function Charts(): JSX.Element {
           <Bar value="web" style={{ fill: token("chart-2") }} cornerRadii={3} />
           <Bar value="store" style={{ fill: token("chart-3") }} cornerRadii={3} />
         </Plot>
-        <Legend
-          entries={[
-            { tint: 1, label: "canvas.charts.web" },
-            { tint: 2, label: "canvas.charts.store" },
-          ]}
-        />
-        <Caption testID="bar-total" text={barTotal} />
+        <Controls>
+          <Legend
+            entries={[
+              { tint: 1, label: "canvas.charts.web" },
+              { tint: 2, label: "canvas.charts.store" },
+            ]}
+          />
+          <Caption testID="bar-total" text={barTotal} />
+        </Controls>
       </View>
       <View class="flex-row">
         <ToolButton label={() => t("canvas.charts.new_data")} onPress={() => seed.set(seed() + 1)} />

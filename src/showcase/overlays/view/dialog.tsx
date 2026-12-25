@@ -10,7 +10,7 @@ import { DialogCard } from "../../../ui/Dialog";
 import { TextField } from "../../../ui/Field";
 import { Muted } from "../../../ui/Text";
 import { sayOf, sayWith, type Said } from "../said";
-import { SaidLine, StatusLine } from "./common";
+import { Readout, Row, SaidLine, StatusLine } from "./common";
 
 export function DialogSection(): JSX.Element {
   const open = signal(false);
@@ -59,8 +59,10 @@ export function DialogSection(): JSX.Element {
         checked={escapeCloses}
         onChange={(next) => escapeCloses.set(next)}
       />
-      <SaidLine note={status} />
-      <SaidLine note={focusNote} />
+      <Row>
+        <SaidLine note={status} />
+        <SaidLine note={focusNote} />
+      </Row>
       <DialogCard
         open={open}
         title={t("overlays.dialog.heading")}
@@ -118,7 +120,7 @@ export function AlertSection(): JSX.Element {
   const remove = () => ({ id: "delete", label: t("overlays.alert.delete"), destructive: true });
   return (
     <View class="flex-col gap-3">
-      <View class="flex-row flex-wrap gap-2">
+      <Row>
         <Button variant="danger" disabled={!draftExists()} onPress={() => asking.set(true)}>
           {t("overlays.alert.open")}
         </Button>
@@ -130,9 +132,11 @@ export function AlertSection(): JSX.Element {
             {t("overlays.alert.new_draft")}
           </Button>
         </If>
-      </View>
-      <SaidLine note={lastAnswer} />
-      <StatusLine>{draftExists() ? t("overlays.alert.draft_kept") : t("overlays.alert.draft_deleted")}</StatusLine>
+        <Readout>
+          <SaidLine note={lastAnswer} />
+          <StatusLine>{draftExists() ? t("overlays.alert.draft_kept") : t("overlays.alert.draft_deleted")}</StatusLine>
+        </Readout>
+      </Row>
       <AlertOf
         open={asking}
         title={t("overlays.alert.question")}

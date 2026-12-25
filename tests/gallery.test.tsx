@@ -359,3 +359,20 @@ test("danger_looks_the_same_in_glass_and_classic", async () => {
   expect(fills[0]).toMatch(/^#/);
   expect(fills[0]).toBe(fills[1]);
 });
+
+test("short_fields_and_buttons_share_a_row", async () => {
+  const app = await start(1280, 16000);
+  await app.waitFor("text:Display name");
+  const pairs = [
+    ["text:Display name", "text:Password"],
+    ["text:Fruit", "text:Tags >> nth=0"],
+    ["role:button[Enable the delete below]", "role:button[Delete account]"],
+  ];
+  for (const [left, right] of pairs) {
+    const a = app.layout(left)!;
+    const b = app.layout(right)!;
+    expect(b.x).toBeGreaterThan(a.x);
+    expect(Math.abs(b.y + b.height / 2 - (a.y + a.height / 2))).toBeLessThan(2);
+  }
+  expect(app.layout("id:gallery-color")!.width).toBeLessThanOrEqual(360);
+});

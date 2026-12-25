@@ -1,6 +1,8 @@
 import { ChoiceButton } from "../../ui/Button";
 import { Card, Section } from "../../ui/Layout";
+import { Columns } from "../../ui/Columns";
 import { SwitchRow } from "../../ui/Controls";
+import * as design from "../../ui/Design";
 import { SliderControl } from "../../ui/Slider";
 import { Caption, Muted, RowLabel } from "../../ui/Text";
 import { computed, effect, signal, View } from "nsh";
@@ -73,28 +75,36 @@ export function NetworkPanel(props: { state: Multiuser }): JSX.Element {
   return (
     <Section title={t("multiuser.net.title")}>
       <Card testID="mu-network">
-        <RowLabel testID="mu-latency">{t("multiuser.net.latency", { ms: Math.round(latency()) })}</RowLabel>
-        <SliderControl name="Latency" value={latency} min={0} max={1500} />
-        <Presets value={latency} options={LATENCIES} />
-        <RowLabel testID="mu-loss">{t("multiuser.net.loss", { pct: Math.round(loss()) })}</RowLabel>
-        <SliderControl name="Packet loss" value={loss} min={0} max={50} />
-        <Presets value={loss} options={DROPS} />
-        <SwitchRow
-          label={t("multiuser.net.work_offline")}
-          checked={offline}
-          onChange={(next: boolean) => {
-            session.setOffline(next);
-            changed();
-          }}
-        />
-        <SwitchRow
-          label={t("multiuser.net.peers_live")}
-          checked={live}
-          onChange={(next: boolean) => {
-            session.live = next;
-            changed();
-          }}
-        />
+        <Columns min={design.layout.factMin * 2}>
+          <View class="min-w-0 flex-col gap-3">
+            <RowLabel testID="mu-latency">{t("multiuser.net.latency", { ms: Math.round(latency()) })}</RowLabel>
+            <SliderControl name="Latency" value={latency} min={0} max={1500} />
+            <Presets value={latency} options={LATENCIES} />
+          </View>
+          <View class="min-w-0 flex-col gap-3">
+            <RowLabel testID="mu-loss">{t("multiuser.net.loss", { pct: Math.round(loss()) })}</RowLabel>
+            <SliderControl name="Packet loss" value={loss} min={0} max={50} />
+            <Presets value={loss} options={DROPS} />
+          </View>
+        </Columns>
+        <View class="flex-row flex-wrap items-center gap-x-6 gap-y-2">
+          <SwitchRow
+            label={t("multiuser.net.work_offline")}
+            checked={offline}
+            onChange={(next: boolean) => {
+              session.setOffline(next);
+              changed();
+            }}
+          />
+          <SwitchRow
+            label={t("multiuser.net.peers_live")}
+            checked={live}
+            onChange={(next: boolean) => {
+              session.live = next;
+              changed();
+            }}
+          />
+        </View>
         <Muted testID="mu-queue">{queue()}</Muted>
         <Caption testID="mu-stats">{stats()}</Caption>
       </Card>

@@ -4,8 +4,9 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { DiffViewOf, EditorOf, MarkdownOf } from "../../../ui/Editor";
 import { Segmented } from "../../../ui/Segmented";
+import * as design from "../../../ui/Design";
 import { sayOf, sayWith, readSaid, type Said } from "../said";
-import { SaidLine, StatusLine } from "./common";
+import { Row, SaidLine, StatusLine } from "./common";
 
 const SAMPLE = [
   "// The pipeline's retry policy.",
@@ -95,15 +96,18 @@ export function DiffSection(): JSX.Element {
   const stats = signal<DiffStats | null>(null);
   return (
     <View class="flex-col gap-3">
-      <Segmented
-        testID="overlays-diff-layout"
-        options={[
-          { value: "split", label: t("overlays.diff.split") },
-          { value: "unified", label: t("overlays.diff.unified") },
-        ]}
-        selected={layout}
-        onSelect={(next) => layout.set(next as DiffLayout)}
-      />
+      <Row>
+        <Segmented
+          testID="overlays-diff-layout"
+          options={[
+            { value: "split", label: t("overlays.diff.split") },
+            { value: "unified", label: t("overlays.diff.unified") },
+          ]}
+          selected={layout}
+          onSelect={(next) => layout.set(next as DiffLayout)}
+        />
+        <StatusLine>{statsText(stats())}</StatusLine>
+      </Row>
       <DiffViewOf
         oldValue={SAMPLE}
         newValue={SAMPLE_EDITED}
@@ -112,7 +116,6 @@ export function DiffSection(): JSX.Element {
         style={{ height: 240 }}
         onStatsChange={(next) => stats.set(next)}
       />
-      <StatusLine>{statsText(stats())}</StatusLine>
     </View>
   );
 }
@@ -120,7 +123,7 @@ export function DiffSection(): JSX.Element {
 export function TextSection(): JSX.Element {
   const lastLink = signal<Said>(sayOf("overlays.text_view.none"));
   return (
-    <View class="flex-col gap-3">
+    <View class="flex-col gap-3" style={{ maxWidth: design.layout.textMax }}>
       <MarkdownOf markdown={LONG_DOCUMENT} onLinkPress={(url) => lastLink.set(sayWith("overlays.text_view.link", url))} />
       <SaidLine note={lastLink} />
     </View>

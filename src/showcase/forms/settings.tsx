@@ -1,9 +1,10 @@
-import { cleanup, Storage, signal, token } from "nsh";
+import { cleanup, Storage, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { createForm, inputProps, numberInputProps } from "nsh-form";
 import { NavPage } from "nsh/base";
 import { PageScroll, PageBody } from "../../ui/Layout";
+import { Columns, FieldGrid, Stack } from "../../ui/Columns";
 import { Button } from "../../ui/Button";
 import { ErrorLine } from "../../ui/Form";
 import { TextField } from "../../ui/Field";
@@ -18,6 +19,7 @@ import { confirmDiscard, FieldRow, FieldSection, RadioChoices } from "./chrome";
 import { shownError } from "./signup_form";
 import { SERVER_LATENCY_MS } from "./rules";
 import { hugOnDesktop } from "../../ui/Style";
+import * as design from "../../ui/Design";
 
 export const SETTINGS_KEY = "forms.settings";
 
@@ -136,85 +138,99 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
       <PageScroll testID="forms-settings-scroll" top={0}>
         <PageBody>
           <Title>{t("forms.settings.title")}</Title>
-          <FieldSection title="forms.settings.account">
-            <form.Field name="name" validators={{ onChange: ({ value }) => (value.trim() === "" ? t("forms.settings.name_required") : undefined) }}>
-              {(field) => (
-                <FieldRow label="forms.settings.name" error={shownError(field().state.meta.errors, attempts())}>
-                  <TextField {...inputProps(field)} onChange={(text) => field().handleChange(text)} testID="settings-name" placeholder={t("forms.settings.name_placeholder")} />
-                </FieldRow>
-              )}
-            </form.Field>
-          </FieldSection>
-          <FieldSection title="forms.settings.reading">
-            <form.Field name="startPage">
-              {(field) => (
-                <FieldRow label="forms.settings.start_page">
-                  <SelectField
-                    name={t("forms.settings.start_page")}
-                    testID="settings-start-page"
-                    placeholder={t("forms.settings.pick_page")}
-                    items={START_PAGES.map((p) => choice(p.value, t(p.title)))}
-                    value={() => field().state.value as string}
-                    onChange={(next) => field().handleChange(next ?? "feed")}
-                  />
-                </FieldRow>
-              )}
-            </form.Field>
-            <form.Field name="editorStyle">
-              {(field) => (
-                <FieldRow label="forms.settings.editor_style">
-                  <RadioChoices
-                    name={t("forms.settings.editor_style")}
-                    testID="settings-editor-style"
-                    choices={EDITOR_STYLES}
-                    value={() => field().state.value as string}
-                    onPick={(style) => field().handleChange(style)}
-                  />
-                </FieldRow>
-              )}
-            </form.Field>
-            <form.Field name="fontScale">
-              {(field) => (
-                <FieldRow label="forms.settings.text_size">
-                  <SliderControl
-                    name={t("forms.settings.text_size")}
-                    value={() => field().state.value as number}
-                    onChange={(next) => field().handleChange(next)}
-                    min={0.8}
-                    max={1.6}
-                    step={0.1}
-                    testID="settings-text-size"
-                  />
-                  <Muted>{`${(field().state.value as number).toFixed(1)}×`}</Muted>
-                  <NumberField
-                    ref={numberInputProps(field).ref}
-                    onFocus={numberInputProps(field).onFocus}
-                    onBlur={numberInputProps(field).onBlur}
-                    name={t("forms.settings.text_size")}
-                    value={() => field().state.value as number | null}
-                    onChange={(next) => field().handleChange(next as number)}
-                    placeholder={t("forms.settings.text_size")}
-                    min={0.8}
-                    max={1.6}
-                    step={0.1}
-                    testID="settings-font-scale"
-                  />
-                </FieldRow>
-              )}
-            </form.Field>
-          </FieldSection>
-          <FieldSection title="forms.settings.delivery">
-            <form.Field name="notifications">
-              {(field) => (
-                <SwitchRow label={t("forms.settings.push")} testID="settings-push" checked={() => field().state.value as boolean} onChange={(on) => field().handleChange(on)} />
-              )}
-            </form.Field>
-            <form.Field name="weeklyDigest">
-              {(field) => (
-                <SwitchRow label={t("forms.settings.digest")} testID="settings-digest" checked={() => field().state.value as boolean} onChange={(on) => field().handleChange(on)} />
-              )}
-            </form.Field>
-          </FieldSection>
+          <Columns testID="settings-columns">
+            <Stack testID="settings-column-start">
+              <FieldSection title="forms.settings.account">
+                <form.Field name="name" validators={{ onChange: ({ value }) => (value.trim() === "" ? t("forms.settings.name_required") : undefined) }}>
+                  {(field) => (
+                    <FieldRow label="forms.settings.name" error={shownError(field().state.meta.errors, attempts())}>
+                      <TextField {...inputProps(field)} onChange={(text) => field().handleChange(text)} testID="settings-name" placeholder={t("forms.settings.name_placeholder")} />
+                    </FieldRow>
+                  )}
+                </form.Field>
+              </FieldSection>
+              <FieldSection title="forms.settings.delivery">
+                <form.Field name="notifications">
+                  {(field) => (
+                    <SwitchRow label={t("forms.settings.push")} testID="settings-push" checked={() => field().state.value as boolean} onChange={(on) => field().handleChange(on)} />
+                  )}
+                </form.Field>
+                <form.Field name="weeklyDigest">
+                  {(field) => (
+                    <SwitchRow label={t("forms.settings.digest")} testID="settings-digest" checked={() => field().state.value as boolean} onChange={(on) => field().handleChange(on)} />
+                  )}
+                </form.Field>
+              </FieldSection>
+            </Stack>
+            <Stack testID="settings-column-end">
+              <FieldSection title="forms.settings.reading">
+                <FieldGrid>
+                  <form.Field name="startPage">
+                    {(field) => (
+                      <FieldRow label="forms.settings.start_page">
+                        <SelectField
+                          name={t("forms.settings.start_page")}
+                          testID="settings-start-page"
+                          placeholder={t("forms.settings.pick_page")}
+                          items={START_PAGES.map((p) => choice(p.value, t(p.title)))}
+                          value={() => field().state.value as string}
+                          onChange={(next) => field().handleChange(next ?? "feed")}
+                        />
+                      </FieldRow>
+                    )}
+                  </form.Field>
+                  <form.Field name="editorStyle">
+                    {(field) => (
+                      <FieldRow label="forms.settings.editor_style">
+                        <RadioChoices
+                          name={t("forms.settings.editor_style")}
+                          testID="settings-editor-style"
+                          choices={EDITOR_STYLES}
+                          value={() => field().state.value as string}
+                          onPick={(style) => field().handleChange(style)}
+                        />
+                      </FieldRow>
+                    )}
+                  </form.Field>
+                </FieldGrid>
+                <form.Field name="fontScale">
+                  {(field) => (
+                    <FieldRow label="forms.settings.text_size">
+                      <View class="w-full flex-row flex-wrap items-center gap-3">
+                        <View class="flex-1" style={{ minWidth: design.layout.factMin, maxWidth: design.layout.fieldMax }}>
+                          <SliderControl
+                            name={t("forms.settings.text_size")}
+                            value={() => field().state.value as number}
+                            onChange={(next) => field().handleChange(next)}
+                            min={0.8}
+                            max={1.6}
+                            step={0.1}
+                            testID="settings-text-size"
+                          />
+                        </View>
+                        <Muted>{`${(field().state.value as number).toFixed(1)}×`}</Muted>
+                        <View>
+                          <NumberField
+                            ref={numberInputProps(field).ref}
+                            onFocus={numberInputProps(field).onFocus}
+                            onBlur={numberInputProps(field).onBlur}
+                            name={t("forms.settings.text_size")}
+                            value={() => field().state.value as number | null}
+                            onChange={(next) => field().handleChange(next as number)}
+                            placeholder={t("forms.settings.text_size")}
+                            min={0.8}
+                            max={1.6}
+                            step={0.1}
+                            testID="settings-font-scale"
+                          />
+                        </View>
+                      </View>
+                    </FieldRow>
+                  )}
+                </form.Field>
+              </FieldSection>
+            </Stack>
+          </Columns>
           <Button testID="settings-save" class={hugOnDesktop()} onPress={() => void form.handleSubmit()}>
             {submitting() ? t("forms.settings.saving") : savedOk() && !dirty() ? t("forms.settings.saved") : t("forms.settings.save")}
           </Button>

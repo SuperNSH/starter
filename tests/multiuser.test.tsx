@@ -362,3 +362,11 @@ test("the_demo_peers_edits_stay_on_this_board", async () => {
   const bo = await joined("bots", "Bo");
   await bo.waitFor("text:/^4 objects/");
 });
+
+test("on_a_wide_window_the_panels_sit_beside_the_board", async () => {
+  const app = await start(1280);
+  await app.waitFor("id:mu-side");
+  const board = app.layout("id:mu-board")!;
+  const side = app.layout("id:mu-side")!;
+  expect(side.x).toBeGreaterThan(board.x + board.width);
+});

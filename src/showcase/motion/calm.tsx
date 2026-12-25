@@ -4,7 +4,7 @@ import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { Stage } from "../../ui/Layout";
 import { SwitchRow } from "../../ui/Controls";
-import { ApiLine, MotionSection, StatusLine, instant, said } from "./parts";
+import { ApiLine, MotionSection, Row, StatusLine, instant, said } from "./parts";
 import type { Said } from "./parts";
 
 const DRAWER = 220;
@@ -48,10 +48,12 @@ export function CalmMotion(props: { calm: Signal<boolean> }) {
             <Text class="text-sm font-semibold text-primary-foreground">{t("motion.calm.drawer")}</Text>
           </View>
         </Stage>
-        <Button variant="secondary" size="small" class="self-start" onPress={reveal}>
-          {open() ? t("motion.calm.shut") : t("motion.calm.reveal")}
-        </Button>
-        <StatusLine testId="calm-status" status={status} />
+        <Row>
+          <Button variant="secondary" size="small" class="self-start" onPress={reveal}>
+            {open() ? t("motion.calm.shut") : t("motion.calm.reveal")}
+          </Button>
+          <StatusLine testId="calm-status" status={status} />
+        </Row>
         <ApiLine label={t("motion.calm.api")} api="reduceMotion()" />
       </View>
     </MotionSection>

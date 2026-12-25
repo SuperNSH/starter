@@ -3,6 +3,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { TabBar } from "../../../ui/Tabs";
 import { CarouselOf } from "../../../ui/Carousel";
+import { fitColumns } from "../../../ui/Columns";
 import { Section } from "../../../ui/Layout";
 import { Body, Label, Muted } from "../../../ui/Text";
 import * as design from "../../../ui/Design";
@@ -22,6 +23,7 @@ export function TabStylesSection(): JSX.Element {
   return (
     <Section title={t("gallery.tab_styles.title")}>
       <View class="flex-col gap-4">
+        <View class="w-full" style={{ display: "grid", gridTemplateColumns: fitColumns(280), gap: design.space.lg }}>
         {STYLES.map((style) => (
           <View class="gap-1" testID={`tabs-${style}`}>
             <Label>{t(`gallery.tab_styles.${style}`)}</Label>
@@ -29,17 +31,20 @@ export function TabStylesSection(): JSX.Element {
             <Muted>{t("gallery.tab_styles.selected", { label: labels[selected()[style]] })}</Muted>
           </View>
         ))}
-        <View class="gap-1">
+        </View>
+        <View class="flex-row flex-wrap gap-4">
+        <View class="flex-1 min-w-[240px] gap-1">
           <Label>{t("gallery.tab_styles.carousel_vertical")}</Label>
           <View style={{ height: design.height.editor }}>
             <CarouselOf name="Vertical" vertical pages={verticalSlides} page={verticalPage} testID="carousel-vertical" class="size-full" />
           </View>
         </View>
-        <View class="gap-1">
+        <View class="flex-1 min-w-[240px] gap-1">
           <Label>{t("gallery.tab_styles.carousel_looping")}</Label>
           <View style={{ height: design.height.editor }}>
             <CarouselOf name="Looping" looping pages={loopingSlides} page={loopPage} testID="carousel-looping" class="size-full" />
           </View>
+        </View>
         </View>
       </View>
     </Section>

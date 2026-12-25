@@ -17,8 +17,7 @@ export function CrashReports(props: { log: Log }): JSX.Element {
   };
   return (
     <View class="gap-3">
-      <Muted>{summary()}</Muted>
-      <View class="flex-row">
+      <View class="flex-row flex-wrap items-center gap-3">
         <Button
           variant="outline"
           disabled={web}
@@ -30,6 +29,7 @@ export function CrashReports(props: { log: Log }): JSX.Element {
         >
           {t("errors.crash.trigger")}
         </Button>
+        <Muted>{summary()}</Muted>
       </View>
     </View>
   );

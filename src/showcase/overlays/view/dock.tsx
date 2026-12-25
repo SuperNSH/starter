@@ -6,7 +6,7 @@ import { Button, ChoiceButton } from "../../../ui/Button";
 import { Caption as SmallText, RowLabel } from "../../../ui/Text";
 import { TreeOf, treeRow } from "../../../ui/Tree";
 import { readSaid, sayKeyed, sayWith, type Said } from "../said";
-import { Caption, StatusLine } from "./common";
+import { Caption, Row, StatusLine } from "./common";
 import { DockWorkspace } from "../../../ui/Dock";
 
 type Note = { kind: "none" } | { kind: "layout"; center: DockNode } | { kind: "said"; said: Said };
@@ -151,8 +151,10 @@ export function DockSection(): JSX.Element {
         }}
         onPanelRemove={(panel) => status.set({ kind: "said", said: sayKeyed("overlays.dock.closed", title(panel)) })}
       />
-      <StatusLine>{statusText(status())}</StatusLine>
-      <StatusLine>{readSaid(sayWith("overlays.dock.layout", describe(layout().center)))}</StatusLine>
+      <Row>
+        <StatusLine>{readSaid(sayWith("overlays.dock.layout", describe(layout().center)))}</StatusLine>
+        <StatusLine>{statusText(status())}</StatusLine>
+      </Row>
     </View>
   );
 }

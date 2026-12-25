@@ -28,9 +28,11 @@ export function AdjustPanel(props: { ed: Editor }) {
         <SliderRow name="Contrast" label={t("image_editor.contrast")} value={ed.contrast} min={-100} max={100} />
         <SliderRow name="Saturation" label={t("image_editor.saturation")} value={ed.saturation} min={-100} max={100} />
         <SliderRow name="Blur" label={t("image_editor.blur")} value={ed.blur} min={0} max={8} />
-        <SwitchRow label={t("image_editor.grayscale")} name="Grayscale" checked={ed.grayscale} onChange={(on) => ed.grayscale.set(on)} />
-        <SwitchRow label={t("image_editor.sepia")} name="Sepia" checked={ed.sepia} onChange={(on) => ed.sepia.set(on)} />
-        <SwitchRow label={t("image_editor.invert")} name="Invert" checked={ed.invert} onChange={(on) => ed.invert.set(on)} />
+        <View testID="editor-filters" class="flex-row flex-wrap items-center gap-x-4 gap-y-2">
+          <SwitchRow label={t("image_editor.grayscale")} name="Grayscale" checked={ed.grayscale} onChange={(on) => ed.grayscale.set(on)} />
+          <SwitchRow label={t("image_editor.sepia")} name="Sepia" checked={ed.sepia} onChange={(on) => ed.sepia.set(on)} />
+          <SwitchRow label={t("image_editor.invert")} name="Invert" checked={ed.invert} onChange={(on) => ed.invert.set(on)} />
+        </View>
         <Divider />
         <SwitchRow label={t("image_editor.show_before")} name="Show before" checked={ed.before} onChange={(on) => ed.before.set(on)} />
         <View testID="editor-adjust">

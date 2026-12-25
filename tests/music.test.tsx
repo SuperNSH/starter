@@ -343,6 +343,14 @@ test("the_grid_fits_columns_to_the_width", () => {
   expect(tile * columns + 16 * (columns - 1)).toBeLessThanOrEqual(900 + 0.5);
 });
 
+test("the_tiles_are_whole_points_and_leave_no_tile_to_wrap", () => {
+  for (const width of [538.67, 723, 747]) {
+    const [columns, tile] = gridColumns(width);
+    expect(Number.isInteger(tile)).toBe(true);
+    expect(tile * columns + 16 * (columns - 1)).toBeLessThan(width);
+  }
+});
+
 const SHELL_SIZES = [
   { platform: "ios" as const, width: 390, height: 844 },
   { platform: "macos" as const, width: 1200, height: 800 },

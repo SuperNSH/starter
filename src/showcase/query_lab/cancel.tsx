@@ -4,7 +4,7 @@ import { t } from "nsh/i18n";
 import { useQuery } from "nsh-query";
 import { Muted } from "../../ui/Text";
 import { nowMs } from "../../services/time";
-import { LabAction, LabCard, Readout, StatusBadge, useNow } from "./parts";
+import { LabAction, LabCard, LabRow, Readout, StatusBadge, useNow } from "./parts";
 import { cancelLoads, labClient, labKey, wasCancelled } from "./queries";
 import type { Status } from "./registry";
 import { labState, cacheTick } from "./state";
@@ -33,7 +33,7 @@ export function CancelCard(): JSX.Element {
   const elapsed = () => Math.floor(Math.max(0, now() - startedAt()) / 1000);
   return (
     <LabCard testID="query_lab-cancel" title="query_lab.cancel.title">
-      <View class="flex-row gap-2">
+      <LabRow>
         <LabAction
           name="Start slow load"
           label={t("query_lab.cancel.start")}
@@ -49,15 +49,21 @@ export function CancelCard(): JSX.Element {
           disabled={!slow.isFetching}
           onPress={() => cancelLoads("slow")}
         />
-      </View>
-      <StatusBadge status={status()} />
-      {() => (slow.isFetching ? <Muted>{t("query_lab.cancel.loading", { s: elapsed() })}</Muted> : null)}
-      <Readout testID="query_lab-cancel-result" text={slow.data ?? t("query_lab.cancel.no_report")} />
-      {() => {
-        cacheTick();
-        return <Muted>{t("query_lab.cancel.finished", { n: labState().slowDone })}</Muted>;
-      }}
-      <Muted>{t("query_lab.cancel.takes", { s: SLOW_SECONDS })}</Muted>
+        <View>
+          <StatusBadge status={status()} />
+        </View>
+        <View>{() => (slow.isFetching ? <Muted>{t("query_lab.cancel.loading", { s: elapsed() })}</Muted> : null)}</View>
+      </LabRow>
+      <LabRow>
+        <Readout testID="query_lab-cancel-result" text={slow.data ?? t("query_lab.cancel.no_report")} />
+        <View>
+          {() => {
+            cacheTick();
+            return <Muted>{t("query_lab.cancel.finished", { n: labState().slowDone })}</Muted>;
+          }}
+        </View>
+        <Muted>{t("query_lab.cancel.takes", { s: SLOW_SECONDS })}</Muted>
+      </LabRow>
     </LabCard>
   );
 }

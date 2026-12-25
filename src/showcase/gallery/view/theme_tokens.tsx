@@ -1,9 +1,10 @@
-import { platform, Text, token, View } from "nsh";
+import { Text, token, View } from "nsh";
 import type { ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import type { TranslationKey } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
+import { Columns, fitColumns } from "../../../ui/Columns";
 import { Card, Section } from "../../../ui/Layout";
 import { Caption, Label, Muted } from "../../../ui/Text";
 import { disabledDim, hoverWash, pressWash, rowSelectedWash } from "../../../ui/State";
@@ -71,9 +72,9 @@ export function ThemeSection(): JSX.Element {
         {GROUPS.map((group) => (
           <View class="flex-col gap-2">
             <Label>{t(GROUP_KEYS[group.title as keyof typeof GROUP_KEYS])}</Label>
-            <View class="flex-row flex-wrap gap-2">
+            <View style={{ display: "grid", gridTemplateColumns: fitColumns(design.layout.fieldMin, "auto-fill"), gap: design.space.sm }}>
               {group.tokens.map((name) => (
-                <View class={`min-w-[216px] basis-[240px] grow flex-row items-center gap-2 rounded-(--radius-card) border border-border bg-card p-2 ${platform.desktop ? "max-w-[242px]" : ""}`}>
+                <View class="min-w-0 flex-row items-center gap-2 rounded-(--radius-card) border border-border bg-card p-2">
                   <View
                     class="size-8 shrink-0 rounded-(--radius-card-inner) border border-input"
                     style={{ backgroundColor: String(token(name)) }}
@@ -87,25 +88,12 @@ export function ThemeSection(): JSX.Element {
             </View>
           </View>
         ))}
-        <Card>
-          <Label>{t("gallery.theme.type_scale")}</Label>
-          <View class="flex-col gap-2">
-            {SCALE.map((step) => (
-              <Text
-                class="text-foreground"
-                style={{ fontSize: step.size, fontWeight: step.weight }}
-              >
-                {`${step.name} · ${step.size} pt · The quick brown fox`}
-              </Text>
-            ))}
-          </View>
-        </Card>
         <View class="flex-col gap-2">
           <Label>{t("gallery.theme.radii")}</Label>
-          <View class="flex-row flex-wrap gap-2">
+          <View style={{ display: "grid", gridTemplateColumns: fitColumns(design.layout.fieldMin, "auto-fill"), gap: design.space.sm }}>
             {RADII.map((item) => (
               <View
-                class="min-w-[160px] max-w-[176px] grow items-center justify-center border border-border bg-card p-3"
+                class="items-center justify-center border border-border bg-card p-3"
                 style={{ borderRadius: item.radius }}
               >
                 <Caption class="font-mono">{item.label}</Caption>
@@ -123,17 +111,32 @@ export function ThemeSection(): JSX.Element {
             ))}
           </View>
         </View>
-        <Card>
-          <Label>{t("gallery.theme.spacing")}</Label>
-          <View class="flex-col gap-2">
-            {SPACING.map((step) => (
-              <View class="flex-row items-center gap-3">
-                <Caption class="w-8 font-mono">{String(step)}</Caption>
-                <View class="h-2 rounded-full" style={{ width: step, backgroundColor: token("primary") }} />
-              </View>
-            ))}
-          </View>
-        </Card>
+        <Columns>
+          <Card>
+            <Label>{t("gallery.theme.type_scale")}</Label>
+            <View class="flex-col gap-2">
+              {SCALE.map((step) => (
+                <Text
+                  class="text-foreground"
+                  style={{ fontSize: step.size, fontWeight: step.weight }}
+                >
+                  {`${step.name} · ${step.size} pt · The quick brown fox`}
+                </Text>
+              ))}
+            </View>
+          </Card>
+          <Card>
+            <Label>{t("gallery.theme.spacing")}</Label>
+            <View class="flex-col gap-2">
+              {SPACING.map((step) => (
+                <View class="flex-row items-center gap-3">
+                  <Caption class="w-8 font-mono">{String(step)}</Caption>
+                  <View class="h-2 rounded-full" style={{ width: step, backgroundColor: token("primary") }} />
+                </View>
+              ))}
+            </View>
+          </Card>
+        </Columns>
         <View class="flex-col gap-2">
           <Label>{t("gallery.theme.states")}</Label>
           <View class="flex-row flex-wrap gap-2">

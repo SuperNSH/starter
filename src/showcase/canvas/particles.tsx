@@ -4,7 +4,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { Stage } from "../../ui/Layout";
-import { Caption, Demo, seriesColor, ToolButton } from "./parts";
+import { Caption, Controls, Demo, seriesColor, ToolButton } from "./parts";
 
 export const DOTS = 48;
 const PERIOD = 16;
@@ -100,24 +100,26 @@ export function ParticleField(): JSX.Element {
           }}
         />
       </Stage>
-      <View class="flex-row gap-2">
-        <ToolButton
-          testID="particles-toggle"
-          label={() => t(playing() ? "canvas.action.pause" : "canvas.action.play")}
-          onPress={() => playing.set(!playing())}
-        />
-        <ToolButton
-          testID="particles-reset"
-          label={() => t("canvas.action.reset")}
-          onPress={() =>
-            batch(() => {
-              dots.set(seededDots());
-              tick.set(0);
-            })
-          }
-        />
-      </View>
-      <Caption testID="particles-readout" text={() => t("canvas.particles.readout", { dots: dots().length, tick: tick() })} />
+      <Controls>
+        <View class="flex-row gap-2">
+          <ToolButton
+            testID="particles-toggle"
+            label={() => t(playing() ? "canvas.action.pause" : "canvas.action.play")}
+            onPress={() => playing.set(!playing())}
+          />
+          <ToolButton
+            testID="particles-reset"
+            label={() => t("canvas.action.reset")}
+            onPress={() =>
+              batch(() => {
+                dots.set(seededDots());
+                tick.set(0);
+              })
+            }
+          />
+        </View>
+        <Caption testID="particles-readout" text={() => t("canvas.particles.readout", { dots: dots().length, tick: tick() })} />
+      </Controls>
     </Demo>
   );
 }

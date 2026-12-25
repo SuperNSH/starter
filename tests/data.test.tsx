@@ -189,3 +189,34 @@ test("a_pull_to_refresh_refetches_the_feed", async () => {
   expect(requests()).toBe(before + 1);
   await app.waitFor("label:Post 1, Shipping a Rust shell");
 });
+
+async function wideData(): Promise<App> {
+  const app = await open("..", { width: 1280, height: 800, platform: "macos", clock: {}, modules: { "starter-native": crashStub() } as never });
+  await settle(app);
+  await app.press("id:page-data");
+  await settle(app);
+  return app;
+}
+
+test("on_a_wide_window_the_open_post_sits_beside_the_feed", async () => {
+  const app = await wideData();
+  await app.waitFor("id:data_item-body >> text:Shipping a Rust shell");
+  const card = app.layout("id:data-post-1")!;
+  const body = app.layout("id:data_item-body")!;
+  expect(body.x).toBeGreaterThan(card.x + card.width);
+  await app.press("role:button[Comment on post 3]");
+  await settle(app);
+  await app.waitFor("id:data_item-body >> text:Signals over snapshots");
+  await app.waitFor("id:data_item-body >> text:2 comments");
+  expect(app.count("id:data-item-scroll")).toBe(1);
+  expect(app.count("id:data-post-1")).toBe(1);
+});
+
+test("a_like_in_the_feed_reaches_the_open_post", async () => {
+  const app = await wideData();
+  await app.waitFor("id:data_item-body >> role:button[Like post 1] >> text:3");
+  await app.press("id:data-post-1 >> role:button[Like post 1]");
+  await app.waitFor("id:data_item-body >> role:button[Like post 1] >> text:2");
+  await settle(app);
+  await app.waitFor("id:data_item-body >> role:button[Like post 1] >> text:2");
+});

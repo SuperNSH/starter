@@ -19,6 +19,7 @@ export interface FeedEdits {
   comments: Record<number, number>;
 }
 
+export const openedPost = signal<number | null>(null);
 export const reloads = signal(0);
 export const feedEdits = signal<FeedEdits>({ likes: {}, comments: {} });
 export const queryLog = signal<QueryInfo[]>([]);

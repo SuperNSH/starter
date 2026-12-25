@@ -13,6 +13,7 @@ import { trayAppliesTo } from "../src/shell/Tray";
 import { PALETTES } from "../src/store/appearance";
 import { eventOf, transition } from "../src/store/lifecycle";
 import { UndoHistory, type Change } from "../src/store/undo";
+import * as design from "../src/ui/Design";
 
 const WAIT = 5000;
 const COLLAPSE = 1000;
@@ -199,7 +200,7 @@ test("the_phone_header_is_one_44_point_row_under_the_safe_area_with_an_18_point_
 });
 
 test("the_header_keeps_its_buttons_clear_of_window_controls_on_the_right", () => {
-  expect(trailFor(0, 8)).toBe(12);
+  expect(trailFor(0, 8)).toBe(design.sized(design.space.page));
   expect(trailFor(120, 8)).toBe(124);
   expect(trailFor(120, 0)).toBe(132);
 });

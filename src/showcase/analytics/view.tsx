@@ -14,6 +14,7 @@ import { ChartRow, ChartSkeletons } from "./charts";
 import { OrdersTable, TableSkeleton } from "./table";
 import { CHANNELS, REGIONS, RANGES, type Range } from "./model";
 import { createWorkspace, type Preview, type Workspace } from "./state";
+import * as design from "../../ui/Design";
 
 const RANGE_KEYS: Record<Range, TranslationKey> = {
   "7d": "analytics.range.7d",
@@ -50,7 +51,7 @@ function Filters(props: { ws: Workspace }): JSX.Element {
         selected={ws.range}
         onSelect={(range) => ws.range.set(range as Range)}
       />
-      <View class="grow basis-[160px]">
+      <View class="grow basis-[160px]" style={{ maxWidth: design.layout.selectMinWidth }}>
         <SelectField
           name={t("analytics.column.region")}
           items={segmentItems("analytics.filter.all_regions", REGIONS)}
@@ -58,7 +59,7 @@ function Filters(props: { ws: Workspace }): JSX.Element {
           onChange={(next) => ws.region.set(segmentChange(next))}
         />
       </View>
-      <View class="grow basis-[160px]">
+      <View class="grow basis-[160px]" style={{ maxWidth: design.layout.selectMinWidth }}>
         <SelectField
           name={t("analytics.column.channel")}
           items={segmentItems("analytics.filter.all_channels", CHANNELS)}
@@ -66,7 +67,7 @@ function Filters(props: { ws: Workspace }): JSX.Element {
           onChange={(next) => ws.channel.set(segmentChange(next))}
         />
       </View>
-      <View class="grow-[2] basis-[220px]">
+      <View testID="analytics-search" class="grow-[2] basis-[220px]" style={{ maxWidth: design.layout.dialogWidth.small }}>
         <SearchField
           label="Search orders"
           placeholder={t("analytics.filter.search")}
@@ -74,9 +75,11 @@ function Filters(props: { ws: Workspace }): JSX.Element {
           onChange={(text) => ws.search.set(text)}
         />
       </View>
-      <Button variant="outline" name="Export CSV" disabled={ws.shown() !== "live"} onPress={() => ws.exportCsv()}>
-        {t("analytics.export")}
-      </Button>
+      <View class="grow flex-row justify-end">
+        <Button variant="outline" name="Export CSV" disabled={ws.shown() !== "live"} onPress={() => ws.exportCsv()}>
+          {t("analytics.export")}
+        </Button>
+      </View>
     </View>
   );
 }

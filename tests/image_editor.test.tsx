@@ -303,3 +303,12 @@ test("jumping_shows_an_entry_and_keeps_the_rest", () => {
   h = jump(h, 9);
   expect(h.at).toBe(0);
 });
+
+test("on_a_wide_window_the_panels_sit_beside_the_stage", async () => {
+  const app = await open("./image_editor_app.tsx", { platform: "macos", width: 1280, height: 900, clock: {} });
+  await app.waitFor("id:editor-history");
+  const stage = app.layout("id:editor-stage")!;
+  const side = app.layout("id:editor-side")!;
+  expect(side.x).toBeGreaterThan(stage.x + stage.width);
+  expect(stage.height).toBeGreaterThan(440);
+});

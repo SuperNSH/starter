@@ -6,7 +6,7 @@ import { Badge } from "../../ui/Layout";
 import { PaginationOf } from "../../ui/Pagination";
 import { Segmented } from "../../ui/Segmented";
 import { Muted } from "../../ui/Text";
-import { LabAction, LabCard, Readout, StatusBadge } from "./parts";
+import { LabAction, LabCard, LabRow, Readout, StatusBadge } from "./parts";
 import { labClient, labKey } from "./queries";
 import { FEED_PAGES, PAGES, USERS, readFeedPage, readPage, readProjects } from "./api";
 
@@ -21,15 +21,19 @@ export function DependentCard(): JSX.Element {
   );
   return (
     <LabCard testID="query_lab-dependent" title="query_lab.dependent.title">
-      <Segmented
-        testID="query_lab-user"
-        accessibilityLabel={t("query_lab.dependent.title")}
-        options={USERS.map(({ id, name }) => ({ value: String(id), label: name }))}
-        selected={() => String(user())}
-        onSelect={(id) => user.set(Number(id))}
-      />
-      <StatusBadge status={projects.data === undefined ? "loadingEmpty" : "success"} />
-      <Readout testID="query_lab-projects" text={projects.data ? projects.data.join(", ") : t("query_lab.dependent.waiting")} />
+      <LabRow>
+        <Segmented
+          testID="query_lab-user"
+          accessibilityLabel={t("query_lab.dependent.title")}
+          options={USERS.map(({ id, name }) => ({ value: String(id), label: name }))}
+          selected={() => String(user())}
+          onSelect={(id) => user.set(Number(id))}
+        />
+        <View>
+          <StatusBadge status={projects.data === undefined ? "loadingEmpty" : "success"} />
+        </View>
+        <Readout testID="query_lab-projects" text={projects.data ? projects.data.join(", ") : t("query_lab.dependent.waiting")} />
+      </LabRow>
     </LabCard>
   );
 }
@@ -53,8 +57,12 @@ export function PagedCard(): JSX.Element {
       {() =>
         rows.data && rows.isPlaceholderData ? <Muted>{t("query_lab.paged.showing", { shown: rows.data.page, next: page() })}</Muted> : null
       }
-      <Muted>{t("query_lab.paged.page", { n: page(), of: PAGES })}</Muted>
-      <PaginationOf testID="query_lab-pager" page={page} totalPages={PAGES} onSelect={(to) => page.set(to)} />
+      <LabRow>
+        <View>
+          <PaginationOf testID="query_lab-pager" page={page} totalPages={PAGES} onSelect={(to) => page.set(to)} />
+        </View>
+        <Muted>{t("query_lab.paged.page", { n: page(), of: PAGES })}</Muted>
+      </LabRow>
     </LabCard>
   );
 }
@@ -75,7 +83,6 @@ export function InfiniteCard(): JSX.Element {
     (feed.hasNextPage ? "" : t("query_lab.infinite.end"));
   return (
     <LabCard testID="query_lab-infinite" title="query_lab.infinite.title">
-      <Muted>{counts()}</Muted>
       {() => (
         <View class="flex-row flex-wrap gap-2">
           {entries().map((entry) => (
@@ -83,12 +90,15 @@ export function InfiniteCard(): JSX.Element {
           ))}
         </View>
       )}
-      <LabAction
-        name="Load more entries"
-        label={t("query_lab.infinite.more")}
-        disabled={!feed.hasNextPage}
-        onPress={() => void feed.fetchNextPage()}
-      />
+      <LabRow>
+        <LabAction
+          name="Load more entries"
+          label={t("query_lab.infinite.more")}
+          disabled={!feed.hasNextPage}
+          onPress={() => void feed.fetchNextPage()}
+        />
+        <Muted>{counts()}</Muted>
+      </LabRow>
     </LabCard>
   );
 }

@@ -5,6 +5,7 @@ import { Button, IconSvgButton } from "../../../ui/Button";
 import { GlassIconButton } from "../../../ui/GlassButton";
 import { ELLIPSIS, PLUS } from "../../../ui/Icons";
 import { Field } from "../../../ui/Field";
+import { FieldGrid } from "../../../ui/Columns";
 import { ComboboxField, SelectField, choice } from "../../../ui/Select";
 import { Badge, Divider, Section, Skeleton, SkeletonOf } from "../../../ui/Layout";
 import { Body, Caption, Code, HeaderTitle, Label, Muted, RowLabel, SectionTitle, Title } from "../../../ui/Text";
@@ -15,6 +16,7 @@ export function ChoicesSection(): JSX.Element {
   return (
     <Section title={t("gallery.choices.title")}>
       <View class="flex-col gap-4">
+        <FieldGrid>
         <Field label={t("gallery.choices.fruit")}>
           <SelectField
             name="Fruit"
@@ -37,6 +39,7 @@ export function ChoicesSection(): JSX.Element {
             placeholder={t("gallery.choices.type_to_tag")}
           />
         </Field>
+        </FieldGrid>
         <Muted>
           {t("gallery.choices.summary", { fruit: fruit() ?? t("gallery.pickers.none"), tags: tags().join(", ") || t("gallery.pickers.none") })}
         </Muted>
@@ -71,12 +74,12 @@ export function ButtonsSection(): JSX.Element {
           <GlassIconButton size="small" svg={PLUS} name="New item, small" onPress={noop} />
           <GlassIconButton size="small" svg={ELLIPSIS} name="Disabled, small" disabled onPress={noop} />
         </View>
-        <Button variant="primary" class="self-start" disabled onPress={noop}>{t("gallery.buttons.disabled")}</Button>
-        <View class="flex-col gap-2">
-          <Button variant="outline" size="small" class="self-start" onPress={() => disabled.set(false)}>
+        <View class="flex-row flex-wrap items-center gap-2" testID="gallery-button-states">
+          <Button variant="primary" disabled onPress={noop}>{t("gallery.buttons.disabled")}</Button>
+          <Button variant="outline" size="small" onPress={() => disabled.set(false)}>
             {t("gallery.buttons.enable_delete")}
           </Button>
-          <Button variant="danger" class="self-start" disabled={disabled()} onPress={noop}>
+          <Button variant="danger" disabled={disabled()} onPress={noop}>
             {t("gallery.buttons.delete_account")}
           </Button>
         </View>

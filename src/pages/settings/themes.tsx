@@ -183,7 +183,7 @@ export function ThemesContent(props: { onEdit?: (id: string) => void }): JSX.Ele
 export function ThemesScreen(): JSX.Element {
   return (
     <PageScroll top={0} testID="settings_themes-scroll">
-      <PageBody style={{ maxWidth: design.settings.pageWidth.themes }}>
+      <PageBody>
         <ThemesContent />
       </PageBody>
     </PageScroll>

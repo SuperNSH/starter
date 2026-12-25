@@ -16,7 +16,7 @@ const GAP = 16;
 
 export function gridColumns(width: number): [number, number] {
   const columns = Math.max(Math.floor((width + GAP) / (TILE_MIN + GAP)), 2);
-  const tile = Math.max((width - GAP * (columns - 1)) / columns, 0);
+  const tile = Math.max(Math.floor((width - 1 - GAP * (columns - 1)) / columns), 0);
   return [columns, tile];
 }
 

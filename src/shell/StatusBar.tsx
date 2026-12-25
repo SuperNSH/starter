@@ -74,7 +74,7 @@ export function StatusBar(): JSX.Element {
       class="absolute left-0 right-0 bottom-0 flex-row items-center gap-3"
       style={{
         height: STATUS_BAR + safeArea().bottom,
-        paddingHorizontal: design.space.md,
+        paddingHorizontal: design.sized(design.space.page),
         paddingBottom: safeArea().bottom,
         pointerEvents: "none",
       }}

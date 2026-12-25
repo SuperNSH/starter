@@ -71,7 +71,7 @@ function Body(props: { sys: SystemModel; kind: WidgetKind; size: Accessor<Widget
 }
 
 function widthOf(size: WidgetSize): number | "100%" {
-  return size === "S" ? 164 : size === "M" ? 340 : "100%";
+  return size === "S" ? 164 : size === "M" ? 260 : "100%";
 }
 
 function heightOf(size: WidgetSize): number {
@@ -87,7 +87,7 @@ interface WidgetProps {
 function WidgetCard(props: WidgetProps): JSX.Element {
   const size = (): WidgetSize => sizeOf(props.sys.board(), props.kind);
   return (
-    <Card testID={`system-widget-${slugOf(props.kind)}`} style={{ width: widthOf(size()), minHeight: heightOf(size()) }}>
+    <Card testID={`system-widget-${slugOf(props.kind)}`} style={{ flexGrow: 1, flexBasis: widthOf(size()), maxWidth: "100%", minHeight: heightOf(size()) }}>
       <Caption>{t(titleKey(props.kind))}</Caption>
       <Body sys={props.sys} kind={props.kind} size={size} />
       {props.editing() ? <EditBar sys={props.sys} kind={props.kind} size={size} /> : null}

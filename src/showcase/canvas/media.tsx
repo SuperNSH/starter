@@ -6,7 +6,7 @@ import photoTiny from "../../../assets/canvas/photo-tiny.png";
 import placeholder from "../../../assets/canvas/placeholder.png";
 import clip from "../../../assets/canvas/loop.mp4";
 import { Stage } from "../../ui/Layout";
-import { Caption, Demo, ToolButton } from "./parts";
+import { Caption, Controls, Demo, ToolButton } from "./parts";
 
 export function clock(seconds: number): string {
   const s = Math.max(0, Math.trunc(seconds));
@@ -92,7 +92,7 @@ function Player(): JSX.Element {
           onError={() => error.set("failed")}
         />
       </Stage>
-      <View class="flex-row items-center gap-2">
+      <Controls>
         <ToolButton
           testID="video-play"
           label={() => t(playing() ? "canvas.action.pause" : "canvas.action.play")}
@@ -100,7 +100,8 @@ function Player(): JSX.Element {
           onPress={() => playing.set(!playing())}
         />
         <Caption testID="video-time" text={readout} />
-      </View>
+        <Caption testID="clip-note" text={() => t("canvas.media.clip_note")} />
+      </Controls>
     </View>
   );
 }
@@ -110,7 +111,6 @@ export function Media(): JSX.Element {
     <Demo title={t("canvas.media.title")}>
       <Images />
       <Player />
-      <Caption testID="clip-note" text={() => t("canvas.media.clip_note")} />
     </Demo>
   );
 }

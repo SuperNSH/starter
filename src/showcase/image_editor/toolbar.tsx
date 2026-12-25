@@ -8,6 +8,7 @@ import { SWATCH_NAME, SWATCH_TOKEN, TOOLS, TOOL_NAME } from "./state";
 import type { Editor, Tool } from "./state";
 import { TOOL_KEY } from "./keys";
 import { canRedo, canUndo, redo, undo, current } from "./history";
+import * as design from "../../ui/Design";
 
 function selectTool(ed: Editor, tool: Tool): void {
   ed.tool.set(tool);
@@ -42,7 +43,7 @@ function Ink(props: { ed: Editor }) {
           />
         ))}
       </View>
-      <View style={{ flexGrow: 1, minWidth: 180 }}>
+      <View style={{ flexGrow: 1, minWidth: 180, maxWidth: design.layout.fieldMin }}>
         <SliderRow name="Size" label={t("image_editor.size")} value={ed.size} min={1} max={40} />
       </View>
     </View>
@@ -71,15 +72,17 @@ function Actions(props: { ed: Editor }) {
       <Button variant="outline" size="small" onPress={() => ed.transform(t("image_editor.flip_vertical"), (i) => i.flipV())}>
         {t("image_editor.flip_v")}
       </Button>
-      <Button variant="outline" size="small" onPress={() => ed.zoomBy(1 / 1.25)}>
-        {t("image_editor.zoom_out")}
-      </Button>
-      <Button variant="outline" size="small" onPress={() => ed.zoomBy(1.25)}>
-        {t("image_editor.zoom_in")}
-      </Button>
-      <Button variant="outline" size="small" onPress={() => ed.fit()}>
-        {t("image_editor.fit")}
-      </Button>
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button variant="outline" size="small" onPress={() => ed.zoomBy(1 / 1.25)}>
+          {t("image_editor.zoom_out")}
+        </Button>
+        <Button variant="outline" size="small" onPress={() => ed.zoomBy(1.25)}>
+          {t("image_editor.zoom_in")}
+        </Button>
+        <Button variant="outline" size="small" onPress={() => ed.fit()}>
+          {t("image_editor.fit")}
+        </Button>
+      </View>
     </View>
   );
 }

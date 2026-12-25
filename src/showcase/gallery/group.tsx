@@ -9,5 +9,5 @@ export function groupTitle(id: number): string {
 }
 
 export function GalleryGroupPage(props: { id: number }): JSX.Element {
-  return <GallerySections heading={groupTitle(props.id)} titles={groupOf(props.id)?.sections ?? []} />;
+  return <GallerySections heading={groupTitle(props.id)} blocks={groupOf(props.id)?.blocks ?? []} />;
 }

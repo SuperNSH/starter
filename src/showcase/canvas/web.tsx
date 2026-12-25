@@ -3,7 +3,7 @@ import type { JSX, WebViewRef } from "nsh";
 import { t } from "nsh/i18n";
 import { buttonFontSize, buttonHeight } from "../../ui/Button";
 import { Stage } from "../../ui/Layout";
-import { Caption, Demo, ToolButton } from "./parts";
+import { Caption, Controls, Demo, ToolButton } from "./parts";
 import * as design from "../../ui/Design";
 
 export function pageHtml(): string {
@@ -46,17 +46,7 @@ export function Messaging(): JSX.Element {
           style={{ height: design.showcase.canvas }}
         />
       </Stage>
-      <If when={message() !== "" || sent() > 0}>
-        <View class="gap-1">
-          <If when={message() !== ""}>
-            <Caption testID="from-page" text={fromPage} />
-          </If>
-          <If when={sent() > 0}>
-            <Caption testID="to-page" text={toPage} />
-          </If>
-        </View>
-      </If>
-      <View class="flex-row">
+      <Controls>
         <ToolButton
           testID="post-to-page"
           label={() => t("canvas.web.post")}
@@ -66,7 +56,13 @@ export function Messaging(): JSX.Element {
             web?.postMessage("hi #" + n);
           }}
         />
-      </View>
+        <If when={message() !== ""}>
+          <Caption testID="from-page" text={fromPage} />
+        </If>
+        <If when={sent() > 0}>
+          <Caption testID="to-page" text={toPage} />
+        </If>
+      </Controls>
     </Demo>
   );
 }

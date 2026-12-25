@@ -82,7 +82,7 @@ export function ChatView(): JSX.Element {
         </List>
       </View>
       <View class="flex-row gap-2">
-        <TextField class="flex-1" testID="chat-draft" value={draft()} onChange={(text) => draft.set(text)} accessibilityLabel={t("lists.chat.message")} placeholder={t("lists.chat.message")} />
+        <TextField class="flex-1" style={{ maxWidth: "100%" }} testID="chat-draft" value={draft()} onChange={(text) => draft.set(text)} accessibilityLabel={t("lists.chat.message")} placeholder={t("lists.chat.message")} />
         <Button testID="chat-send" name={t("lists.chat.send")} variant="primary" size="small" disabled={draft().trim() === ""} onPress={send}>{t("lists.chat.send")}</Button>
       </View>
     </View>

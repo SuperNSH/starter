@@ -4,7 +4,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { Stage } from "../../ui/Layout";
-import { Caption, Demo, seriesColor, ToolButton } from "./parts";
+import { Caption, Controls, Demo, seriesColor, ToolButton } from "./parts";
 import type { Vec } from "./world";
 import * as design from "../../ui/Design";
 
@@ -109,18 +109,20 @@ export function BezierEditor(): JSX.Element {
           }}
         />
       </Stage>
-      <View class="flex-row gap-2">
-        <ToolButton
-          testID="bezier-reset"
-          label={() => t("canvas.action.reset")}
-          onPress={() =>
-            batch(() => {
-              points.set(START.map((p): Vec => [p[0], p[1]]));
-            })
-          }
-        />
-      </View>
-      <Caption testID="bezier-controls" text={() => controlsText(points())} />
+      <Controls>
+        <View class="flex-row gap-2">
+          <ToolButton
+            testID="bezier-reset"
+            label={() => t("canvas.action.reset")}
+            onPress={() =>
+              batch(() => {
+                points.set(START.map((p): Vec => [p[0], p[1]]));
+              })
+            }
+          />
+        </View>
+        <Caption testID="bezier-controls" text={() => controlsText(points())} />
+      </Controls>
     </Demo>
   );
 }

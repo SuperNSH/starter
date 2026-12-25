@@ -22,7 +22,7 @@ A page is one folder, one route, one record in the page table and one test. The 
    export { DiagnosticsPage };
    ```
 
-   `icon` is the inside of a Lucide SVG. `symbol` is the SF Symbol the system uses for it. An `action` adds a button to the header.
+   `icon` is the inside of a Lucide SVG. `symbol` is the SF Symbol the system uses for it. An `action` adds a button to the header. The page fills its pane: lay it out with the pieces under "Page layout" in [design.md](../design.md).
 
    `view.tsx` is the layout, built from `src/ui` (never `nsh/base`: `just rules` checks it). An app page has no intro line:
 

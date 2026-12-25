@@ -51,14 +51,13 @@ export function FsError(props: { log: Log }): JSX.Element {
   };
   return (
     <View class="gap-3">
-      <View class="flex-row">
+      <View class="flex-row flex-wrap items-center gap-3">
         <Button variant="outline" onPress={() => void read()}>
           {t("errors.fs.read")}
         </Button>
+        {failure() === null ? <Muted>{t("errors.fs.empty")}</Muted> : null}
       </View>
-      {failure() === null ? (
-        <Muted>{t("errors.fs.empty")}</Muted>
-      ) : (
+      {failure() === null ? null : (
         <View testID="errors-fs-chain" class="gap-2">
           {chainOf(failure()!).map((link, depth) => (
             <Link depth={depth} error={link} />

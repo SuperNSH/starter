@@ -30,6 +30,7 @@ export function RatingsSection(): JSX.Element {
   return (
     <Section title={t("gallery.ratings.title")}>
       <View class="flex-col gap-4">
+        <View class="flex-row flex-wrap items-center gap-4">
         <View class="flex-row gap-1" testID="rating">
           {[1, 2, 3, 4, 5].map((n) => (
             <ChoiceButton name={`${n} stars`} selected={stars() >= n} onPress={pick(n)}>
@@ -54,6 +55,9 @@ export function RatingsSection(): JSX.Element {
           </Button>
         </View>
         <Muted>{ratingsStatus(stars(), locked())}</Muted>
+        </View>
+        <View class="flex-row flex-wrap items-start gap-8">
+        <View class="flex-1 min-w-[240px] flex-col gap-4">
         <View class="gap-2">
           <Label>{t("gallery.ratings.range")}</Label>
           <SliderControl name="Price low" value={low} min={0} max={100} />
@@ -61,12 +65,14 @@ export function RatingsSection(): JSX.Element {
           <Muted>{t("gallery.ratings.price", { low: low(), high: high() })}</Muted>
         </View>
         <View class="gap-2">
+          <Label>{t("gallery.ratings.speed", { n: speed() })}</Label>
+          <SliderControl name="Speed" testID="rating-speed" value={speed} min={1} max={1000} logarithmic />
+        </View>
+        </View>
+        <View class="gap-2">
           <Label>{t("gallery.ratings.level", { n: level() })}</Label>
           <SliderControl name="Level" testID="rating-level" value={level} min={0} max={100} uprightLength={design.showcase.chart} />
         </View>
-        <View class="gap-2">
-          <Label>{t("gallery.ratings.speed", { n: speed() })}</Label>
-          <SliderControl name="Speed" testID="rating-speed" value={speed} min={1} max={1000} logarithmic />
         </View>
       </View>
     </Section>

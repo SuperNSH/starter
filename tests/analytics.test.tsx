@@ -185,3 +185,30 @@ test("arrow_keys_move_the_highlight_and_return_opens_it", async () => {
   await opened.keyboard.press("escape");
   expect(opened.accessibility(order(10))?.selected).toBe(false);
 });
+
+test("a_wide_window_lines_up_the_metrics_and_the_charts", async () => {
+  const opened = await loaded(1280);
+  const tiles = ["revenue", "orders", "aov", "refunds"].map((key) => opened.layout(`id:analytics-kpi-${key}`)!);
+  for (const tile of tiles) expect(tile.y).toBe(tiles[0].y);
+  const charts = ["revenue", "by_channel", "by_region"].map((key) => opened.layout(`id:analytics-chart-${key}`)!);
+  for (const chart of charts) {
+    expect(chart.y).toBe(charts[0].y);
+    expect(chart.height).toBe(charts[0].height);
+  }
+  expect(opened.layout("id:analytics-search")!.width).toBeLessThanOrEqual(320);
+});
+
+test("the_table_columns_share_the_spare_width", async () => {
+  const opened = await loaded(1280, "macos");
+  await opened.waitFor("label:Sort by Region");
+  const x = (title: string) => opened.layout(`label:Sort by ${title}`)!.x;
+  expect(x("Date") - x("Order")).toBeGreaterThan(100);
+  expect(x("Region") - x("Customer")).toBeLessThan(360);
+});
+
+test("a_narrower_window_pairs_the_two_small_charts", async () => {
+  const opened = await loaded(964, "macos");
+  const [revenue, channel, region] = ["revenue", "by_channel", "by_region"].map((key) => opened.layout(`id:analytics-chart-${key}`)!);
+  expect(channel.y).toBeGreaterThan(revenue.y);
+  expect(region.y).toBe(channel.y);
+});

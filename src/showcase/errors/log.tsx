@@ -27,7 +27,7 @@ export function LogView(props: { log: Log }): JSX.Element {
   const entries = () => props.log.entries();
   return (
     <View class="gap-3">
-      <View class="flex-row items-center justify-between">
+      <View class="flex-row items-center gap-3">
         <Muted>{`${entries().length} ${t(entries().length === 1 ? "errors.log.entry" : "errors.log.entries")}`}</Muted>
         <Button variant="outline" size="small" disabled={entries().length === 0} onPress={() => props.log.clear()}>
           {t("errors.log.clear")}

@@ -7,6 +7,7 @@ import { themeId } from "../../app/routes";
 import { SettingsContained, settingsTarget } from "../../store/shell";
 import { AppIcon, type AppIconTone } from "../../ui/AppIcon";
 import { Button } from "../../ui/Button";
+import { Columns, Stack } from "../../ui/Columns";
 import { Segmented } from "../../ui/Segmented";
 import { SearchField, TextField } from "../../ui/Field";
 import { useGlass } from "../../ui/Glass";
@@ -296,18 +297,22 @@ export function SettingsPage(): JSX.Element {
         </If>
         <PageTopRoom.Provider value={headerSpace}>
           <PageScroll top={0} testID="settings-scroll" class="flex-1">
-            <PageBody class={contained ? "self-center" : undefined} style={{ maxWidth: design.settings.pageWidth.main }}>
+            <PageBody style={columns() ? { maxWidth: design.layout.textMax } : undefined}>
               <If
                 when={columns()}
                 else={
-                  <>
-                    <AccountCard />
-                    <NameCard />
-                    <LanguageCard />
-                    <AppearanceCard />
-                    <TelemetryCard />
-                    <UpdatesCard />
-                  </>
+                  <Columns>
+                    <Stack testID="settings-left">
+                      <AccountCard />
+                      <NameCard />
+                      <LanguageCard />
+                      <TelemetryCard />
+                      <UpdatesCard />
+                    </Stack>
+                    <Stack testID="settings-right">
+                      <AppearanceCard />
+                    </Stack>
+                  </Columns>
                 }
               >
                 {() => (
@@ -339,17 +344,19 @@ function NameCard(): JSX.Element {
   };
   return (
     <GroupSection title={t("settings.name.title")}>
-      <GroupCard class="gap-3 py-3">
-        <TextField
-          testID="settings-name"
-          accessibilityLabel={t("settings.name.title")}
-          value={name()}
-          onChange={(text) => {
-            name.set(text);
-            saved.set(false);
-          }}
-        />
+      <GroupCard class="py-3">
         <View class="flex-row flex-wrap items-center gap-3">
+          <View class="flex-1" style={{ minWidth: design.layout.selectMinWidth, maxWidth: design.layout.fieldMax }}>
+            <TextField
+              testID="settings-name"
+              accessibilityLabel={t("settings.name.title")}
+              value={name()}
+              onChange={(text) => {
+                name.set(text);
+                saved.set(false);
+              }}
+            />
+          </View>
           <View testID="settings-save">
             <Button name={t("settings.name.save")} onPress={save}>
               {t("settings.name.save")}

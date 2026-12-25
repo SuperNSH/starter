@@ -6,6 +6,7 @@ import { contrastRatio } from "../../../store/appearance";
 import * as nav from "../../../store/nav";
 import { themeId } from "../../../app/routes";
 import { Button } from "../../../ui/Button";
+import { Columns, Stack } from "../../../ui/Columns";
 import { ColorField } from "../../../ui/ColorField";
 import { Field, TextField } from "../../../ui/Field";
 import { ErrorLine } from "../../../ui/Form";
@@ -123,47 +124,51 @@ export function ThemeEditorContent(props: { id: string; onClose: () => void }): 
     });
   };
 
+  const groups = groupsOf(appearance.TOKEN_NAMES);
+  const tokenGroup = (group: (typeof groups)[number]) => <TokenGroup group={group.id} tokens={group.tokens} draft={draft} onToken={setToken} />;
+
   return (
-    <View class="w-full flex-col gap-6">
-      <GroupCard class="gap-3 py-3">
-        <Badge tone="info">{draft().mode === "dark" ? t("settings_theme.mode_dark") : t("settings_theme.mode_light")}</Badge>
-        <Field label={t("settings_theme.name")}>
-          <TextField testID="settings_theme-name" value={draft().name} onChange={(text) => edit({ ...draft(), name: text })} />
-        </Field>
-        <ErrorLine error={nameErrorOf(draft())} />
-        <SwitchRow
-          label={t("settings_theme.preview")}
-          testID="settings_theme-preview"
-          checked={previewing}
-          onChange={(on) => {
-            previewing.set(on);
-            appearance.previewCustom(on ? draft() : null);
-          }}
-        />
-        <If when={contrastWarningOf(draft()) !== null}>
-          <Caption testID="settings_theme-contrast">{contrastWarningOf(draft()) ?? ""}</Caption>
-        </If>
-        <View class="flex-row flex-wrap gap-2">
-          <Button variant="outline" testID="settings_theme-revert" name={t("settings_theme.revert")} onPress={() => edit(seed)}>
-            {t("settings_theme.revert")}
-          </Button>
-          <Button variant="ghost" testID="settings_theme-cancel" name={t("settings_theme.cancel")} onPress={leave}>
-            {t("settings_theme.cancel")}
-          </Button>
-          <Button testID="settings_theme-save" name={t("settings_theme.save")} disabled={nameErrorOf(draft()) !== null} onPress={save}>
-            {t("settings_theme.save")}
-          </Button>
-          <If when={existing}>
-            <Button variant="danger" testID="settings_theme-delete" name={t("settings_theme.delete")} onPress={remove}>
-              {t("settings_theme.delete")}
-            </Button>
-          </If>
-        </View>
-      </GroupCard>
-      {groupsOf(appearance.TOKEN_NAMES).map((group) => (
-        <TokenGroup group={group.id} tokens={group.tokens} draft={draft} onToken={setToken} />
-      ))}
-    </View>
+    <Columns>
+      <Stack>
+          <GroupCard class="gap-3 py-3">
+            <Badge tone="info">{draft().mode === "dark" ? t("settings_theme.mode_dark") : t("settings_theme.mode_light")}</Badge>
+            <Field label={t("settings_theme.name")}>
+              <TextField testID="settings_theme-name" value={draft().name} onChange={(text) => edit({ ...draft(), name: text })} />
+            </Field>
+            <ErrorLine error={nameErrorOf(draft())} />
+            <SwitchRow
+              label={t("settings_theme.preview")}
+              testID="settings_theme-preview"
+              checked={previewing}
+              onChange={(on) => {
+                previewing.set(on);
+                appearance.previewCustom(on ? draft() : null);
+              }}
+            />
+            <If when={contrastWarningOf(draft()) !== null}>
+              <Caption testID="settings_theme-contrast">{contrastWarningOf(draft()) ?? ""}</Caption>
+            </If>
+            <View class="flex-row flex-wrap gap-2">
+              <Button variant="outline" testID="settings_theme-revert" name={t("settings_theme.revert")} onPress={() => edit(seed)}>
+                {t("settings_theme.revert")}
+              </Button>
+              <Button variant="ghost" testID="settings_theme-cancel" name={t("settings_theme.cancel")} onPress={leave}>
+                {t("settings_theme.cancel")}
+              </Button>
+              <Button testID="settings_theme-save" name={t("settings_theme.save")} disabled={nameErrorOf(draft()) !== null} onPress={save}>
+                {t("settings_theme.save")}
+              </Button>
+              <If when={existing}>
+                <Button variant="danger" testID="settings_theme-delete" name={t("settings_theme.delete")} onPress={remove}>
+                  {t("settings_theme.delete")}
+                </Button>
+              </If>
+            </View>
+          </GroupCard>
+        {groups.slice(0, 1).map(tokenGroup)}
+      </Stack>
+      <Stack>{groups.slice(1).map(tokenGroup)}</Stack>
+    </Columns>
   );
 }
 
@@ -171,7 +176,7 @@ export function ThemeScreen(): JSX.Element {
   const id = themeId(nav.current()) ?? "new-light";
   return (
     <PageScroll top={0} testID="settings_theme-scroll">
-      <PageBody style={{ maxWidth: design.settings.pageWidth.theme }}>
+      <PageBody>
         <ThemeEditorContent id={id} onClose={() => nav.pop()} />
       </PageBody>
     </PageScroll>

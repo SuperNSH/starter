@@ -3,6 +3,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Bubble } from "../../ui/Bubble";
 import { Button } from "../../ui/Button";
+import * as design from "../../ui/Design";
 import { PageScrolled, PageTopRoom, pageTop } from "../../ui/Layout";
 import { Body, Caption, Muted } from "../../ui/Text";
 import { EmptyState } from "../../ui/States";
@@ -64,7 +65,7 @@ function MessageList(props: { chat: Chat; onList?: () => void }): JSX.Element {
     <List
       testID="ai_chat-messages"
       class="flex-1"
-      contentClass="px-4 gap-4"
+      contentStyle={{ gap: design.space.lg }}
       each={messagesOf(props.chat)}
       keyExtractor={(m) => String(m.id)}
       initialScrollAtEnd={true}
@@ -90,7 +91,7 @@ function MessageList(props: { chat: Chat; onList?: () => void }): JSX.Element {
 
 function MessageRow(props: { chat: Chat; message: () => Message; last: () => boolean }): JSX.Element {
   return (
-    <View class="w-full">
+    <View style={{ paddingHorizontal: design.sized(design.space.page) }}>
       {props.message().role === "user" ? (
         <Bubble mine text={props.message().text} footer={<Caption>{`${t("ai_chat.you")} · ${clockTime(props.message().atMs)}`}</Caption>} />
       ) : (
@@ -105,7 +106,7 @@ function Assistant(props: { chat: Chat; message: () => Message; last: () => bool
   return (
     <View class="w-full gap-2">
       <Caption>{`${modelTitle(props.message().model)} · ${clockTime(props.message().atMs)}`}</Caption>
-      {status() === "thinking" ? <Typing /> : <Blocks blocks={parse(props.message().text)} />}
+      <View style={{ maxWidth: design.layout.textMax }}>{status() === "thinking" ? <Typing /> : <Blocks blocks={parse(props.message().text)} />}</View>
       {status() === "failed" ? <Failure chat={props.chat} /> : null}
       {status() === "done" || status() === "stopped" ? (
         <Actions chat={props.chat} message={props.message} last={props.last} />

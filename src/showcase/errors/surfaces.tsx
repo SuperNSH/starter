@@ -4,6 +4,7 @@ import { t } from "nsh/i18n";
 import { appError } from "../../services/error";
 import * as errors from "../../store/errors";
 import { Button } from "../../ui/Button";
+import { FieldGrid } from "../../ui/Columns";
 import { Field, TextField } from "../../ui/Field";
 import { ErrorLine } from "../../ui/Form";
 import { notify } from "../../ui/Toast";
@@ -100,23 +101,25 @@ export function Inline(props: { log: Log }): JSX.Element {
   };
   return (
     <View class="gap-3">
-      <Field label={t("errors.fields.email")}>
-        <View class="gap-1">
-          <TextField
-            testID="errors-email"
-            value={email()}
-            onChange={(text) => email.set(text)}
-            placeholder="name@example.com"
-          />
-          <ErrorLine error={emailError()} />
-        </View>
-      </Field>
-      <Field label={t("errors.fields.age")}>
-        <View class="gap-1">
-          <TextField testID="errors-age" value={age()} onChange={(text) => age.set(text)} placeholder="34" keyboardType="number-pad" />
-          <ErrorLine error={ageError()} />
-        </View>
-      </Field>
+      <FieldGrid>
+        <Field label={t("errors.fields.email")}>
+          <View class="gap-1">
+            <TextField
+              testID="errors-email"
+              value={email()}
+              onChange={(text) => email.set(text)}
+              placeholder="name@example.com"
+            />
+            <ErrorLine error={emailError()} />
+          </View>
+        </Field>
+        <Field label={t("errors.fields.age")}>
+          <View class="gap-1">
+            <TextField testID="errors-age" value={age()} onChange={(text) => age.set(text)} placeholder="34" keyboardType="number-pad" />
+            <ErrorLine error={ageError()} />
+          </View>
+        </Field>
+      </FieldGrid>
       <View class="flex-row items-center gap-3">
         <Button variant="primary" onPress={validate}>
           {t("errors.fields.validate")}

@@ -22,14 +22,13 @@ export interface RowProps {
 export function Row(props: RowProps): JSX.Element {
   return (
     <View class="flex-col gap-2">
-      <View class="flex-row items-center gap-2">
+      <View class="flex-row flex-wrap items-center gap-2">
         <RowLabel>{words(props.title)}</RowLabel>
         <CapabilityBadge capability={props.capability} />
-        {props.flag ? <Badge tone="warning">{words(props.flag)}</Badge> : null}
-        <View class="flex-1" />
         <View testID={props.readoutId}>
           <Muted class="tabular-nums">{props.capability.kind === "unavailable" ? "–" : props.readout()}</Muted>
         </View>
+        {props.flag ? <Badge tone="warning">{words(props.flag)}</Badge> : null}
       </View>
       {props.capability.kind === "unavailable" ? <Caption>{words(props.capability.reason)}</Caption> : props.children}
     </View>

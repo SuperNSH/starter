@@ -214,3 +214,28 @@ test("crash_reports_across_launches", async () => {
   await second.press("role:button[Upload reports]");
   await second.waitFor("text:/No endpoint: reports stay on this device/");
 });
+
+test("diagnostics_sections_sit_in_two_columns_and_stack_when_narrow", async () => {
+  const wide = await openDiagnostics({ platform: "macos", width: 1400, height: 900 });
+  const left = wide.layout("id:diagnostics-left")!;
+  const right = wide.layout("id:diagnostics-right")!;
+  expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
+  expect(right.y).toBe(left.y);
+  expect(right.width).toBeCloseTo(left.width, 0);
+  await wide.dispose();
+
+  const narrow = await openDiagnostics({ platform: "android", width: 390, height: 800 });
+  const top = narrow.layout("id:diagnostics-left")!;
+  const below = narrow.layout("id:diagnostics-right")!;
+  expect(below.x).toBe(top.x);
+  expect(below.y).toBeGreaterThanOrEqual(top.y + top.height);
+  expect(top.x + top.width).toBeLessThanOrEqual(390);
+});
+
+test("short_facts_sit_side_by_side", async () => {
+  const opened = await openDiagnostics({ platform: "macos", width: 1600, height: 900 });
+  const name = opened.layout("text:Name")!;
+  const version = opened.layout("text:Version")!;
+  expect(version.y).toBe(name.y);
+  expect(version.x).toBeGreaterThan(name.x + name.width);
+});

@@ -3,7 +3,7 @@ import type { LayoutAnimationAnimation, LayoutAnimationConfig } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { SegmentedLabels } from "../../ui/Segmented";
-import { ApiLine, MotionSection, StatusLine, said } from "./parts";
+import { ApiLine, MotionSection, Row, StatusLine, said } from "./parts";
 import type { Said } from "./parts";
 const FITTED: LayoutAnimationAnimation = { type: "spring", springDamping: 0.7 };
 const PRESETS: LayoutAnimationConfig[] = [
@@ -69,15 +69,15 @@ export function LayoutReorder() {
             {(id) => <Tile id={id()} />}
           </Each>
         </View>
-        <View class="flex-row gap-2">
+        <Row>
           <Button variant="secondary" size="small" onPress={reverse}>
             {t("motion.layout.reverse")}
           </Button>
           <Button variant="secondary" size="small" onPress={shuffleNow}>
             {t("motion.layout.shuffle")}
           </Button>
-        </View>
-        <StatusLine testId="layout-status" status={status} />
+          <StatusLine testId="layout-status" status={status} />
+        </Row>
         <ApiLine label={t("motion.layout.api")} api="LayoutAnimation.configureNext" />
       </View>
     </MotionSection>

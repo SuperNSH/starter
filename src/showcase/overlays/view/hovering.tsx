@@ -6,7 +6,7 @@ import { Button } from "../../../ui/Button";
 import { HoverCardOf, TooltipOf } from "../../../ui/Popups";
 import { Body, Caption as SmallText, Muted, RowLabel, SectionTitle } from "../../../ui/Text";
 import { readSaid, sayOf, sayWith, type Said } from "../said";
-import { Caption, SaidLine, StatusLine, commandKey } from "./common";
+import { Caption, Readout, Row, SaidLine, StatusLine, commandKey } from "./common";
 import { hoverReasonKey, popupNote } from "./reasons";
 
 export function HoverSection(): JSX.Element {
@@ -45,8 +45,10 @@ export function HoverSection(): JSX.Element {
         <Muted>{t("overlays.hover.mentioned")}</Muted>
       </View>
       <Caption note="overlays.hover.note" />
-      <SaidLine note={status} />
-      <StatusLine>{following() ? t("overlays.hover.following") : t("overlays.hover.not_following")}</StatusLine>
+      <Row>
+        <SaidLine note={status} />
+        <StatusLine>{following() ? t("overlays.hover.following") : t("overlays.hover.not_following")}</StatusLine>
+      </Row>
     </View>
   );
 }
@@ -61,7 +63,7 @@ export function TooltipSection(): JSX.Element {
   };
   return (
     <View class="flex-col gap-3">
-      <View class="flex-row flex-wrap items-center gap-3">
+      <Row>
         <Button
           testID="save-chip"
           variant="primary"
@@ -77,10 +79,12 @@ export function TooltipSection(): JSX.Element {
         <Button variant="outline" onPress={() => show(!shown())}>
           {t("overlays.tooltip.toggle")}
         </Button>
-      </View>
+        <Readout>
+          <SaidLine note={status} />
+          <StatusLine>{readSaid(sayWith("overlays.tooltip.saves", String(saves())))}</StatusLine>
+        </Readout>
+      </Row>
       <Caption note="overlays.tooltip.note" />
-      <SaidLine note={status} />
-      <StatusLine>{readSaid(sayWith("overlays.tooltip.saves", String(saves())))}</StatusLine>
     </View>
   );
 }

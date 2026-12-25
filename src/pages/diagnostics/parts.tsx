@@ -1,7 +1,7 @@
 import { View } from "nsh";
 import type { JSX } from "nsh";
 import { Button } from "../../ui/Button";
-import { GroupCard, GroupRow, GroupSection } from "../../ui/GroupCard";
+import { GroupCard, GroupSection } from "../../ui/GroupCard";
 import { Divider } from "../../ui/Layout";
 import { Muted } from "../../ui/Text";
 
@@ -13,8 +13,15 @@ export function Group(props: { title: string; testID?: string; children?: JSX.El
   );
 }
 
-export function Row(props: { label: string; value: string; first?: boolean }) {
-  return <GroupRow first={props.first} label={props.label} description={props.value} />;
+export function Block(props: { first?: boolean; children?: JSX.Element }) {
+  return (
+    <View class="w-full flex-col">
+      <If when={!props.first}>
+        <Divider />
+      </If>
+      <View class="w-full flex-col gap-3 py-3">{props.children}</View>
+    </View>
+  );
 }
 
 export function Note(props: { value: string; first?: boolean; class?: string }) {

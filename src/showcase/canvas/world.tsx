@@ -5,7 +5,7 @@ import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { canvasFont } from "../../ui/Fonts";
 import { Stage } from "../../ui/Layout";
-import { Caption, Demo, roundAway, ToolButton } from "./parts";
+import { Caption, Controls, Demo, roundAway, ToolButton } from "./parts";
 import * as design from "../../ui/Design";
 
 export type Vec = [number, number];
@@ -167,22 +167,24 @@ export function WorldBoard(): JSX.Element {
           onPinch={(e) => zoomBy(1 + e.delta)}
         />
       </Stage>
-      <View class="flex-row flex-wrap gap-2">
-        <ToolButton label={() => t("canvas.world.zoom_in")} onPress={() => zoomBy(1.25)} />
-        <ToolButton label={() => t("canvas.world.zoom_out")} onPress={() => zoomBy(0.8)} />
-        <ToolButton
-          label={() => t("canvas.world.recenter")}
-          onPress={() =>
-            batch(() => {
-              zoom.set(1);
-              pan.set([0, 0]);
-            })
-          }
-        />
-      </View>
-      <Caption testID="world-readout" text={cameraText} />
-      <Caption testID="world-center" text={underText} />
-      <Caption testID="world-selection" text={selectionText} />
+      <Controls>
+        <View class="flex-row gap-2">
+          <ToolButton label={() => t("canvas.world.zoom_in")} onPress={() => zoomBy(1.25)} />
+          <ToolButton label={() => t("canvas.world.zoom_out")} onPress={() => zoomBy(0.8)} />
+          <ToolButton
+            label={() => t("canvas.world.recenter")}
+            onPress={() =>
+              batch(() => {
+                zoom.set(1);
+                pan.set([0, 0]);
+              })
+            }
+          />
+        </View>
+        <Caption testID="world-readout" text={cameraText} />
+        <Caption testID="world-center" text={underText} />
+        <Caption testID="world-selection" text={selectionText} />
+      </Controls>
     </Demo>
   );
 }

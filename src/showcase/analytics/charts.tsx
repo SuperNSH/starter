@@ -33,7 +33,7 @@ function quarters(top: number): number[] {
 function ChartCard(props: { title: TranslationKey; figure: () => string; basis: string; children: JSX.Element }): JSX.Element {
   return (
     <View class={`grow basis-[${props.basis}] min-w-[240px] max-w-full`}>
-      <Card>
+      <Card class="flex-1" testID={`analytics-chart-${props.title.split(".")[2]}`}>
         <View class="flex-col gap-1">
           <Muted>{t(props.title)}</Muted>
           <Title class="tabular-nums">{props.figure()}</Title>
@@ -118,7 +118,7 @@ function RegionChart(props: { ws: Workspace }): JSX.Element {
   };
   return (
     <ChartCard title="analytics.chart.by_region" figure={figure} basis="260px">
-      <View class="flex-row items-center gap-4">
+      <View class="grow flex-row items-center gap-4">
         <Plot<Row>
           data={split2().map((revenue) => ({ revenue }))}
           accessibilityLabel="Revenue per region"
@@ -143,8 +143,21 @@ export function ChartRow(props: { ws: Workspace }): JSX.Element {
   return (
     <View class="flex-row flex-wrap gap-3">
       <RevenueChart ws={props.ws} />
-      <ChannelChart ws={props.ws} />
-      <RegionChart ws={props.ws} />
+      <View class="grow basis-[532px] flex-row flex-wrap content-stretch gap-3">
+        <ChannelChart ws={props.ws} />
+        <RegionChart ws={props.ws} />
+      </View>
+    </View>
+  );
+}
+
+function ChartSkeleton(props: { basis: "420px" | "260px" }): JSX.Element {
+  return (
+    <View class={`grow basis-[${props.basis}] min-w-[240px] max-w-full`}>
+      <Card class="flex-1">
+        <Skeleton class="w-32 h-4" />
+        <SkeletonOf height={design.showcase.chart} />
+      </Card>
     </View>
   );
 }
@@ -152,14 +165,11 @@ export function ChartRow(props: { ws: Workspace }): JSX.Element {
 export function ChartSkeletons(): JSX.Element {
   return (
     <View class="flex-row flex-wrap gap-3">
-      {(["420px", "260px", "260px"] as const).map((basis) => (
-        <View class={`grow basis-[${basis}] min-w-[240px] max-w-full`}>
-          <Card>
-            <Skeleton class="w-32 h-4" />
-            <SkeletonOf height={design.showcase.chart} />
-          </Card>
-        </View>
-      ))}
+      <ChartSkeleton basis="420px" />
+      <View class="grow basis-[532px] flex-row flex-wrap content-stretch gap-3">
+        <ChartSkeleton basis="260px" />
+        <ChartSkeleton basis="260px" />
+      </View>
     </View>
   );
 }

@@ -64,3 +64,16 @@ test("the_starter_default_badge_follows_the_mix_table", async () => {
   expect(ios.count("id:compare-switch-app-default")).toBe(0);
   expect(ios.count("id:compare-sheet-system")).toBe(1);
 });
+
+test("lone_app_cards_share_a_row_and_the_colour_stops_at_a_field", async () => {
+  const web = await open("./native_vs_app_app.tsx", { platform: "web", width: 1512, height: 2400, clock: { time: 0 }, modules: { "starter-native": { "Native.onMacOs": false, "Native.onIos": false, "Native.windowBlurs": false } } });
+  await web.waitFor("text:Liquid Glass");
+  const left = web.layout("id:compare-switch-app")!;
+  const right = web.layout("id:compare-checkbox-app")!;
+  expect(right.y).toBe(left.y);
+  expect(right.x).toBeGreaterThan(left.x + left.width);
+  const mac = await open("./native_vs_app_app.tsx", { platform: "macos", width: 1512, height: 2400, clock: { time: 0 } });
+  await mac.waitFor("text:Liquid Glass");
+  expect(mac.layout("id:color-app")!.width).toBeLessThanOrEqual(360);
+  expect(mac.layout("id:compare-checkbox-app")!.y).toBeGreaterThan(mac.layout("id:compare-switch-app")!.y);
+});

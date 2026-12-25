@@ -32,7 +32,8 @@ export function InfiniteCanvasPage(): JSX.Element {
   });
   const wide = computed(() => stage.view()[0] >= 600);
   const mapFrame = computed(() => frameFor(wide() ? 1024 : 390));
-  const editorWidth = computed(() => Math.min(340, Math.max(160, stage.view()[0] - frameFor(stage.view()[0])[0] - 36)));
+  const side = design.sized(design.space.page);
+  const editorWidth = computed(() => Math.min(340, Math.max(160, stage.view()[0] - frameFor(stage.view()[0])[0] - 2 * side - design.space.md)));
   const headerRoom = PageTopRoom();
   const nothingSelected = (): boolean => stage.selection().length === 0;
 
@@ -42,20 +43,20 @@ export function InfiniteCanvasPage(): JSX.Element {
       <View class="flex-1 overflow-hidden bg-muted">
         <Board stage={stage} />
         <If when={stage.hud()}>
-          <View class="absolute top-3 left-3">
+          <View class="absolute top-3" style={{ left: side }}>
             <Hud stage={stage} counts={counts} frames={frames} />
           </View>
         </If>
-        <View class="absolute right-3" style={{ bottom: pageBottom(design.space.md) }}>
+        <View class="absolute" style={{ right: side, bottom: pageBottom(design.space.md) }}>
           <Minimap stage={stage} frame={mapFrame} />
         </View>
         <If when={!nothingSelected()}>
-          <View class="absolute left-3" style={{ bottom: pageBottom(design.space.md) }}>
+          <View class="absolute" style={{ left: side, bottom: pageBottom(design.space.md) }}>
             <Editor stage={stage} width={editorWidth} />
           </View>
         </If>
         <If when={nothingSelected() && wide()}>
-          <View class="absolute left-3" style={{ bottom: pageBottom(design.space.md) }}>
+          <View class="absolute flex-row" style={{ left: side, right: mapFrame()[0] + side + design.space.md, bottom: pageBottom(design.space.md) }}>
             <Hint />
           </View>
         </If>

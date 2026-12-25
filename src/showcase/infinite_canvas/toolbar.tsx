@@ -10,6 +10,7 @@ import { Label } from "../../ui/Text";
 import { zoomLabel } from "./perf";
 import type { Stage } from "./state";
 import { ZOOM_STEP } from "./state";
+import * as design from "../../ui/Design";
 
 const FIT = lucide('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>');
 const HOME = lucide('<circle cx="12" cy="12" r="10"/><path d="M22 12h-4"/><path d="M6 12H2"/><path d="M12 6V2"/><path d="M12 22v-4"/>');
@@ -31,7 +32,7 @@ export function Toolbar(props: { stage: Stage }): JSX.Element {
   const wide = () => stage.view()[0] >= ONE_LINE;
   const hasSelection = computed(() => stage.selection().length > 0);
   return (
-    <View class="flex-row px-3 py-2">
+    <View class="flex-row py-2" style={{ paddingHorizontal: design.sized(design.space.page) }}>
       <ToolbarBar class="w-full flex-wrap">
         <SegmentedLabels selected={() => stage.sizeIx()} labels={["1k", "5k", "20k"]} onSelect={(ix) => stage.setSize(ix)} />
         <Divider wide={wide} />

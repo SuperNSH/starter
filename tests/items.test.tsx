@@ -32,17 +32,17 @@ test("a_row_opens_its_item_and_back_returns_to_the_list", async () => {
   await opened.waitFor("id:items-row-3");
 });
 
-test("on_a_wide_window_the_list_presents_the_item_itself", async () => {
+test("on_a_wide_window_the_open_item_sits_beside_the_list", async () => {
   const opened = await app({ width: 1280, height: 800, platform: "macos" });
   await opened.waitFor("text:Everything the boilerplate demonstrates, one page each.");
   await opened.press("id:page-items");
-  await opened.waitFor("id:items-row-2");
-  await opened.press("id:items-row-2");
-  await opened.waitFor("id:items_detail-body");
-  await opened.waitFor("role:button[Back]");
-  await opened.press("role:button[Back]");
-  await opened.waitFor("id:items_detail-body", { state: "gone", timeout: 5000 });
-  await opened.waitFor("id:items-row-2");
+  await opened.waitFor("id:items-row-3");
+  await opened.waitFor("text:By Ada Lovelace");
+  await opened.press("id:items-row-3");
+  await opened.waitFor("text:By Alan Kay");
+  const row = opened.layout("id:items-row-3")!;
+  const body = opened.layout("id:items_detail-body")!;
+  expect(body.x).toBeGreaterThan(row.x + row.width);
 });
 
 test("a_failed_load_shows_the_error_and_retry_loads_the_list", async () => {

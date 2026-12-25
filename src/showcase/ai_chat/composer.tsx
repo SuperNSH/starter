@@ -16,7 +16,7 @@ export function Composer(props: { chat: Chat }): JSX.Element {
   const streaming = (): boolean => props.chat.busy() !== null;
   const empty = (): boolean => props.chat.draft().trim() === "";
   return (
-    <View class="gap-2 px-4 pt-3 border-t border-border bg-background" style={{ paddingBottom: pageBottom(design.space.lg) }}>
+    <View class="gap-2 pt-3 border-t border-border bg-background" style={{ paddingHorizontal: design.sized(design.space.page), paddingBottom: pageBottom(design.space.lg) }}>
       <MultilineField
         testID="ai_chat-draft"
         value={props.chat.draft()}
@@ -24,7 +24,7 @@ export function Composer(props: { chat: Chat }): JSX.Element {
         placeholder={t("ai_chat.placeholder")}
         submitBehavior="submit"
         onSubmit={() => send(props.chat)}
-        style={{ maxHeight: design.height.editor }}
+        style={{ maxWidth: "100%", maxHeight: design.height.editor }}
       />
       <View class="flex-row items-center gap-2">
         <View style={{ width: design.sized(design.settings.selectWidth) }}>

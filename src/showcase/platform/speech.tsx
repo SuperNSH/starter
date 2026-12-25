@@ -30,15 +30,17 @@ export function SpeechCard(): JSX.Element {
     <Panel title="platform.speech.title">
       <View class="flex-col gap-2">
         <Body>{t(ACCESS_TEXT[speech()])}</Body>
-        <ActionButton
-          id="platform-speech-start"
-          label={listening() ? "platform.speech.listening" : "platform.speech.start"}
-          disabled={listening() || speech() === "unavailable" || speech() === "needs_package"}
-          onPress={() => session.set(listen())}
-        />
-        <Body testID="platform-speech-transcript">
-          {heard() === "" ? t("platform.speech.transcript_empty") : heard()}
-        </Body>
+        <View class="flex-row flex-wrap items-center gap-3">
+          <ActionButton
+            id="platform-speech-start"
+            label={listening() ? "platform.speech.listening" : "platform.speech.start"}
+            disabled={listening() || speech() === "unavailable" || speech() === "needs_package"}
+            onPress={() => session.set(listen())}
+          />
+          <Body testID="platform-speech-transcript" class="shrink">
+            {heard() === "" ? t("platform.speech.transcript_empty") : heard()}
+          </Body>
+        </View>
         <ErrorLine error={failure()} testID="platform-speech-error" />
       </View>
     </Panel>

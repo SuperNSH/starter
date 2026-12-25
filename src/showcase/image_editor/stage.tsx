@@ -1,4 +1,4 @@
-import { Canvas, Image, View, effect, platform, token } from "nsh";
+import { Canvas, Image, View, effect, platform, token, windowSize } from "nsh";
 import type { CanvasRenderingContext2D, CanvasSize } from "nsh";
 import { withAlpha } from "../../ui/Tokens";
 import { Stage as DrawingArea } from "../../ui/Layout";
@@ -76,6 +76,14 @@ function cropLabel(ed: Editor): { x: number; y: number; text: string } | null {
   return { x: x0 + 2, y: Math.max(y0 - 18, 0), text: `${w} × ${h}` };
 }
 
+const STAGE_MIN = 440;
+const STAGE_PHONE = 320;
+const STAGE_CHROME = 400;
+
+function stageHeight(): number {
+  return platform.desktop ? Math.max(STAGE_MIN, windowSize().height - STAGE_CHROME) : STAGE_PHONE;
+}
+
 export function Stage(props: { ed: Editor }) {
   const { ed } = props;
   let pending = 0;
@@ -98,7 +106,7 @@ export function Stage(props: { ed: Editor }) {
     <DrawingArea
       testID="editor-stage"
       class="relative w-full"
-      style={{ height: platform.desktop ? 440 : 320 }}
+      style={{ height: stageHeight() }}
       onLayout={({ bounds }) => {
         const next: Pt = [bounds.size.width, bounds.size.height];
         const current = ed.stage();

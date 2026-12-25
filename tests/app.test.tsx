@@ -2,6 +2,7 @@ import { expect, open, test } from "nsh/test";
 import { t } from "nsh/i18n";
 import { HOME, SCHEME, fromUrl, id, parent, parse } from "../src/app/routes";
 import type { Route } from "../src/app/routes";
+import * as design from "../src/ui/Design";
 import { homeRows, page, pageTitle, sidebar, tabs, title } from "../src/app/pages";
 import { STARTUP } from "../src/app/startup";
 import * as config from "../src/store/config";
@@ -115,18 +116,33 @@ test("the appearance screens are pushed from Settings and have records", () => {
   expect(tabs()).not.toContain("settings/themes");
 });
 
-test("home, the gallery and native vs app share one container and one tile grid", async () => {
-  const app = await open("..", { platform: "macos", clock: {}, width: 1280, height: 800 });
-  const edges = async (first: string, last: string) => {
-    await app.waitFor(`id:${first}`);
-    const [left, right] = [app.layout(`id:${first}`)!, app.layout(`id:${last}`)!];
-    return { left: left.x, right: right.x + right.width };
-  };
-  const home = await edges("page-gallery", "page-forms");
+test("the header, the tiles and the status bar share the pane's margins, and a wide pane has more columns", async () => {
+  const app = await open("..", { platform: "macos", clock: {}, width: 1512, height: 944 });
   await app.press("id:page-gallery");
-  expect(await edges("gallery-group-1", "gallery-group-3")).toEqual(home);
-  await app.press("id:nav-native_vs_app");
-  const compared = await edges("compare-dialog-app", "compare-dialog-app");
-  expect(Math.abs(compared.left - home.left)).toBeLessThanOrEqual(1);
-  expect(Math.abs(compared.right - home.right)).toBeLessThanOrEqual(1);
+  await app.waitFor("id:gallery-group-1");
+  const box = (selector: string) => app.layout(selector)!;
+  const right = (selector: string) => box(selector).x + box(selector).width;
+  const first = box("id:gallery-group-1");
+  const last = box("id:gallery-group-4");
+  expect(last.y).toBe(first.y);
+  const iconInset = (button: string) => (box(button).width - design.icon.control.desktop) / 2;
+  const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1);
+  near(box("role:button[Back]").x + iconInset("role:button[Back]"), first.x);
+  near(box("id:status-app").x, first.x);
+  near(right("role:button[Account]") - iconInset("role:button[Account]"), last.x + last.width);
+});
+
+test("no page is centred: a list, a form and a grid start on the same left edge", async () => {
+  const app = await open("..", { platform: "macos", clock: {}, width: 1512, height: 944 });
+  const edge = async (page: string, first: string) => {
+    await app.press(`id:nav-${page}`);
+    await app.waitFor(first);
+    return app.layout(first)!.x;
+  };
+  const tile = await edge("gallery", "id:gallery-group-1");
+  const form = await edge("forms", "text:A full sign-up and a settings form on nsh-form.");
+  const margin = app.layout("id:page-header")!.x + design.space.page.desktop;
+  expect(Math.abs(form - margin)).toBeLessThanOrEqual(1);
+  expect(Math.abs(tile - margin)).toBeLessThanOrEqual(1);
+  expect(await edge("items", "id:items-split")).toBe(app.layout("id:page-header")!.x);
 });

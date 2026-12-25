@@ -329,3 +329,32 @@ test("a_star_button_keeps_its_own_width_inside_its_card", async () => {
   expect(star).not.toBeNull();
   expect(star!.width).toBeLessThan(80);
 });
+
+test("orders_are_a_table_with_a_column_for_each_field", async () => {
+  const app = await shell(DESKTOP, "orders");
+  await app.waitFor("id:orders-table");
+  for (const title of ["Order", "Item", "Status", "Amount"]) await app.waitFor(`id:orders-table >> text:${title}`);
+  const item = app.layout("id:orders-table >> text:Desk lamp")!;
+  const status = app.layout("id:orders-table >> text:Cancelled")!;
+  const amount = app.layout("id:orders-table >> text:$89.00")!;
+  expect(Math.abs(amount.y + amount.height / 2 - (item.y + item.height / 2))).toBeLessThan(4);
+  expect(status.x).toBeGreaterThan(item.x + item.width);
+  expect(amount.x).toBeGreaterThan(status.x + status.width);
+});
+
+test("a_carousel_slide_has_room_and_stops_at_the_text_width", async () => {
+  const app = await shell(DESKTOP, "carousel");
+  await app.waitFor("id:carousel");
+  const box = app.layout("id:carousel")!;
+  expect(box.height).toBeGreaterThan(200);
+  expect(box.width).toBeLessThanOrEqual(720);
+  const slide = app.layout("text:Atlas")!;
+  expect(slide.y).toBeGreaterThan(box.y);
+  expect(slide.y + slide.height).toBeLessThan(box.y + box.height);
+});
+
+test("the_tree_is_no_wider_than_a_field", async () => {
+  const app = await shell(DESKTOP, "tree");
+  await app.waitFor("id:tree");
+  expect(app.layout("id:tree")!.width).toBeLessThanOrEqual(360);
+});

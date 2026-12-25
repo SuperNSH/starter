@@ -8,13 +8,13 @@ export function PickerCard(): JSX.Element {
   const picked = signal<File | null>(null);
   return (
     <Panel title="platform.picker.title">
-      <View class="flex-col gap-2">
+      <View class="flex-row flex-wrap items-center gap-3">
         <ActionButton
           id="platform-picker-pick"
           label="platform.picker.pick"
           onPress={() => void Picker.pickImages().then((files) => picked.set(files[0]?.file ?? null))}
         />
-        <Body class="tabular-nums">
+        <Body class="shrink tabular-nums">
           {(() => {
             const file = picked();
             return file ? `${file.name} · ${file.type}` : t("platform.picker.none");

@@ -7,8 +7,9 @@ import { Badge } from "../../ui/Layout";
 import { ChoiceButton } from "../../ui/Button";
 import { SwitchRow } from "../../ui/Controls";
 import { TextField } from "../../ui/Field";
+import * as design from "../../ui/Design";
 import { Muted } from "../../ui/Text";
-import { LabAction, LabCard, Readout, StatusBadge } from "./parts";
+import { LabAction, LabCard, LabRow, Readout, StatusBadge } from "./parts";
 import { DEFAULT_STALE_MS, labClient, labKey } from "./queries";
 import { addTodo, readDetail, readTodos } from "./api";
 import { cacheTick, labState, type Todo } from "./state";
@@ -61,28 +62,36 @@ export function MutationCard(): JSX.Element {
   return (
     <LabCard testID="query_lab-mutation" title="query_lab.mutation.title">
       <SwitchRow label={t("query_lab.mutation.force")} checked={() => force()} onChange={(on) => force.set(on)} />
-      <TextField
-        value={title()}
-        accessibilityLabel={t("query_lab.mutation.placeholder")}
-        placeholder={t("query_lab.mutation.placeholder")}
-        onChange={(text) => title.set(text)}
-      />
-      <View class="flex-row gap-2">
-        <LabAction
-          name="Add todo"
-          disabled={title().trim() === ""}
-          label={t("query_lab.mutation.add")}
-          onPress={() => {
-            const value = title();
-            title.set("");
-            add.mutate(value);
-          }}
-        />
-        <LabAction name="Invalidate todos" label={t("query_lab.mutation.invalidate")} onPress={() => void labClient.invalidateQueries({ queryKey: labKey("todos") })} />
-      </View>
-      <Muted>{status()}</Muted>
+      <LabRow>
+        <View class="flex-1" style={{ minWidth: design.layout.factMin, maxWidth: design.layout.fieldMax }}>
+          <TextField
+            value={title()}
+            accessibilityLabel={t("query_lab.mutation.placeholder")}
+            placeholder={t("query_lab.mutation.placeholder")}
+            onChange={(text) => title.set(text)}
+          />
+        </View>
+        <View class="flex-row gap-2">
+          <LabAction
+            name="Add todo"
+            disabled={title().trim() === ""}
+            label={t("query_lab.mutation.add")}
+            onPress={() => {
+              const value = title();
+              title.set("");
+              add.mutate(value);
+            }}
+          />
+          <LabAction name="Invalidate todos" label={t("query_lab.mutation.invalidate")} onPress={() => void labClient.invalidateQueries({ queryKey: labKey("todos") })} />
+        </View>
+      </LabRow>
+      <LabRow>
+        <View>
+          <StatusBadge status={!todos.isFetching ? "success" : todos.data === undefined ? "loadingEmpty" : "loadingWithData"} />
+        </View>
+        <Muted>{status()}</Muted>
+      </LabRow>
       {() => (rollback() === null ? null : <Readout testID="query_lab-rollback" text={t("query_lab.mutation.rolled_back", { error: rollback() ?? "" })} />)}
-      <StatusBadge status={!todos.isFetching ? "success" : todos.data === undefined ? "loadingEmpty" : "loadingWithData"} />
       {() => (
         <View class="flex-col">
           {(todos.data ?? []).map((todo, index) => (
@@ -140,11 +149,15 @@ export function PrefetchCard(): JSX.Element {
           </View>
         ))}
       </View>
-      <Readout testID="query_lab-detail" text={readout()} />
-      {() => {
-        cacheTick();
-        return <Muted>{t("query_lab.prefetch.reads", { n: labState().detailReads })}</Muted>;
-      }}
+      <LabRow>
+        <Readout testID="query_lab-detail" text={readout()} />
+        <View>
+          {() => {
+            cacheTick();
+            return <Muted>{t("query_lab.prefetch.reads", { n: labState().detailReads })}</Muted>;
+          }}
+        </View>
+      </LabRow>
       <LabAction name="Invalidate details" label={t("query_lab.prefetch.invalidate")} onPress={() => void labClient.invalidateQueries({ queryKey: labKey("detail") })} />
     </LabCard>
   );

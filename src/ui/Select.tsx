@@ -79,7 +79,7 @@ export function SelectField(props: SelectFieldProps): JSX.Element {
           disabled={props.disabled ?? false}
           testID={props.testID}
           class={props.class}
-          style={props.style}
+          style={[{ maxWidth: design.layout.fieldMax }, props.style]}
         />
       )}
     </If>
@@ -92,6 +92,7 @@ function DrawnSelect(props: SelectFieldProps): JSX.Element {
   return (
     <Select
       {...rest}
+      style={[{ maxWidth: design.layout.fieldMax }, rest.style]}
       items={own.items}
       value={own.value()}
       onChange={(e) => choose(props, e.value)}
@@ -147,7 +148,7 @@ export function ComboboxField(props: ComboboxFieldProps): JSX.Element {
       inputStyle={{ minHeight: fieldHeight() - design.border.strong, paddingHorizontal: 0, fontSize: fieldText(), color: token("foreground"), placeholderColor: placeholderInk() }}
       footerStyle={{ borderTopWidth: design.border.hairline, borderTopColor: token("border") }}
       class={classes(FIELD_CLASS, rest.class)}
-      style={[fieldStyle(), { gap: design.space.sm }, rest.style]}
+      style={[fieldStyle(), { gap: design.space.sm, maxWidth: design.layout.fieldMax }, rest.style]}
       focusStyle={[focusRing(), rest.focusStyle]}
     />
   );

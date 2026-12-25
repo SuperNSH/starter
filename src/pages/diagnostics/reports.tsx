@@ -6,7 +6,8 @@ import * as crash from "../../store/crash";
 import * as telemetry from "../../store/telemetry";
 import type { TelemetryMode } from "../../services/telemetry";
 import { notify } from "../../ui/Toast";
-import { Action, Actions, Group, Row } from "./parts";
+import { Fact, Facts } from "../../ui/Columns";
+import { Action, Actions, Block, Group } from "./parts";
 
 function uploadText(upload: crash.Upload): string {
   let line = upload.inProgress
@@ -25,27 +26,30 @@ export function CrashCard() {
   const endpoint = () => config.peek().crashReportEndpoint;
   return (
     <Group title={t("diagnostics.crash.title")}>
-      <Row
-        first
-        label={t("diagnostics.crash.pending")}
-        value={
-          platform.os === "web"
-            ? t("diagnostics.crash.not_on_web")
-            : state().reports.length === 0
-              ? t("diagnostics.none")
-              : t("diagnostics.crash.waiting", { n: String(state().reports.length) })
-        }
-      />
-      <Row label={t("diagnostics.crash.upload_to")} value={endpoint() === "" ? t("diagnostics.crash.no_endpoint") : endpoint()} />
-      <Row label={t("diagnostics.crash.upload")} value={uploadText(state().upload)} />
+      <Block first>
+        <Facts>
+          <Fact
+            label={t("diagnostics.crash.pending")}
+            value={
+              platform.os === "web"
+                ? t("diagnostics.crash.not_on_web")
+                : state().reports.length === 0
+                  ? t("diagnostics.none")
+                  : t("diagnostics.crash.waiting", { n: String(state().reports.length) })
+            }
+          />
+          <Fact label={t("diagnostics.crash.upload_to")} value={endpoint() === "" ? t("diagnostics.crash.no_endpoint") : endpoint()} />
+          <Fact label={t("diagnostics.crash.upload")} value={uploadText(state().upload)} />
+        </Facts>
+      </Block>
       {state().reports.map((report) => (
-        <View class="w-full flex-col">
-          <Row label={report.message} value={`${report.timestamp} · ${report.location} · ${report.phase} · v${report.app_version}`} />
-          <Actions first>
+        <Block>
+          <Fact label={report.message} value={`${report.timestamp} · ${report.location} · ${report.phase} · v${report.app_version}`} />
+          <View class="flex-row flex-wrap gap-2">
             <Action label={t("diagnostics.crash.copy")} onPress={() => void crash.copy(report.id).then(() => notify(t("diagnostics.actions.copied")))} />
             <Action label={t("diagnostics.crash.delete")} onPress={() => void crash.remove(report.id)} />
-          </Actions>
-        </View>
+          </View>
+        </Block>
       ))}
       <Actions>
         <Action label={t("diagnostics.crash.upload_all")} disabled={state().reports.length === 0} onPress={() => crash.upload()} />
@@ -79,10 +83,14 @@ export function TelemetryCard() {
   };
   return (
     <Group title={t("diagnostics.telemetry.title")}>
-      <Row first label={t("diagnostics.telemetry.mode")} value={modeText(status().mode)} />
-      <Row label={t("diagnostics.telemetry.collector")} value={status().endpoint === "" ? t("diagnostics.telemetry.none_set") : status().endpoint} />
-      <Row label={t("diagnostics.telemetry.queue")} value={queue()} />
-      <Row label={t("diagnostics.telemetry.recent")} value={recent()} />
+      <Block first>
+        <Facts>
+          <Fact label={t("diagnostics.telemetry.mode")} value={modeText(status().mode)} />
+          <Fact label={t("diagnostics.telemetry.collector")} value={status().endpoint === "" ? t("diagnostics.telemetry.none_set") : status().endpoint} />
+          <Fact label={t("diagnostics.telemetry.queue")} value={queue()} />
+          <Fact label={t("diagnostics.telemetry.recent")} value={recent()} />
+        </Facts>
+      </Block>
       <Actions>
         <Action label={t("diagnostics.telemetry.send_test")} disabled={status().mode === "off"} onPress={() => telemetry.sendTestEvent()} />
         <Action label={t("diagnostics.telemetry.flush")} disabled={status().mode !== "remote"} onPress={() => telemetry.flush()} />
