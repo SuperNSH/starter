@@ -74,6 +74,10 @@ collab-server port='8787':
 run-macos:
     {{nsh}} run --target macos
 
+run-linux: nsh-version
+    scripts/linux-dev-icon.sh
+    {{nsh}} run --target linux
+
 run-ios:
     {{nsh}} run --target ios
 

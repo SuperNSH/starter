@@ -1,0 +1,26 @@
+$ cat /home/vare/.local/share/applications/com.example.nshstarter.desktop
+[Desktop Entry]
+Type=Application
+Name=com.example.nshstarter
+Exec="/home/vare/nsh-starter/target/debug/nsh-app-nsh-extra-cc7166d2-linux-host" %u
+Icon=com.example.nshstarter
+StartupWMClass=com.example.nshstarter
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/nsh-starter;
+X-Starter-Icon=true
+
+$ host process
+app_id passed to the dev host: --app-id com.example.nshstarter
+
+$ Gtk icon lookup
+/home/vare/.local/share/icons/hicolor/48x48/apps/com.example.nshstarter.png
+/home/vare/.local/share/icons/hicolor/128x128/apps/com.example.nshstarter.png
+/home/vare/.local/share/icons/hicolor/16x16/apps/com.example.nshstarter.png
+/home/vare/.local/share/icons/hicolor/24x24/apps/com.example.nshstarter.png
+/home/vare/.local/share/icons/hicolor/256x256/apps/com.example.nshstarter.png
+/home/vare/.local/share/icons/hicolor/32x32/apps/com.example.nshstarter.png
+/home/vare/.local/share/icons/hicolor/48x48/apps/com.example.nshstarter.png
+/home/vare/.local/share/icons/hicolor/512x512/apps/com.example.nshstarter.png
+/home/vare/.local/share/icons/hicolor/64x64/apps/com.example.nshstarter.png
+/home/vare/.local/share/icons/hicolor/scalable/apps/com.example.nshstarter.svg
