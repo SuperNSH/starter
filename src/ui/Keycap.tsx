@@ -6,7 +6,7 @@ const MAC_MODIFIERS = "⌃⌥⇧⌘";
 
 export function keyParts(label: string): string[] {
   if (!label) return [];
-  if (label.includes("+")) {
+  if (label.includes("+") && !MAC_MODIFIERS.includes(label[0])) {
     const out: string[] = [];
     const tokens = label.split("+");
     for (let i = 0; i < tokens.length; i += 1) {
@@ -42,11 +42,11 @@ export function Keycap(props: KeycapProps): JSX.Element {
       style={{
         minWidth: design.height.keycap,
         height: design.height.keycap,
-        paddingHorizontal: design.space.keycap.side,
-        borderRadius: design.radius.chip,
+        paddingHorizontal: design.space.sm,
+        borderRadius: design.radius.inner,
         borderWidth: design.border.hairline,
-        borderColor: withAlpha(token("foreground"), design.alpha.keycapEdge),
-        backgroundColor: props.muted ? withAlpha(token("foreground"), design.alpha.keycapMuted) : withAlpha(token("foreground"), design.alpha.keycapFill),
+        borderColor: withAlpha(token("foreground"), design.alpha.line),
+        backgroundColor: props.muted ? withAlpha(token("foreground"), design.alpha.hint) : withAlpha(token("foreground"), design.alpha.faint),
       }}
     >
       <Text

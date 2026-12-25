@@ -2,8 +2,10 @@ import { ErrorBoundary, View, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
+import { Stage } from "../../ui/Layout";
 import { Body, Muted } from "../../ui/Text";
 import type { Log } from "./record";
+import * as design from "../../ui/Design";
 
 export type Fault = "none" | "missingField" | "divideByZero" | "outOfBounds";
 
@@ -56,24 +58,24 @@ export function Boundary(props: { log: Log }): JSX.Element {
 
 function Widget(props: { fault: () => Fault }): JSX.Element {
   return (
-    <View testID="errors-widget" class="rounded-lg border px-3 py-2" style={{ borderColor: token("border") }}>
-      <Body class="text-sm">{price(props.fault())}</Body>
-    </View>
+    <Stage testID="errors-widget" class="px-3 py-2">
+      <Body>{price(props.fault())}</Body>
+    </Stage>
   );
 }
 
 function Fallback(props: { why: string; reset: () => void }): JSX.Element {
   return (
-    <View testID="errors-fallback" class="flex-row flex-wrap items-center gap-3 rounded-lg border px-3 py-2" style={{ borderColor: token("destructive") }}>
-      <View class="min-w-[200px] flex-1 gap-0.5">
-        <Body class="text-sm" style={{ color: token("destructive") }}>
+    <Stage testID="errors-fallback" class="flex-row flex-wrap items-center gap-3 px-3 py-2" style={{ borderColor: token("destructive") }}>
+      <View class="flex-1 gap-1" style={{ minWidth: design.layout.selectMinWidth }}>
+        <Body style={{ color: token("destructive") }}>
           {t("errors.boundary.failed")}
         </Body>
         <Muted>{props.why}</Muted>
       </View>
-      <Button variant="outline" size="small" name="Reset the widget" onPress={props.reset}>
+      <Button variant="outline" size="small" name={t("errors.boundary.reset_widget")} onPress={props.reset}>
         {t("errors.boundary.reset")}
       </Button>
-    </View>
+    </Stage>
   );
 }

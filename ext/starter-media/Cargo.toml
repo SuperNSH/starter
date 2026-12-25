@@ -8,12 +8,12 @@ description = "The nsh-starter showcase's heavy kernels, imported from `starter-
 [workspace]
 
 [dependencies]
-nsh-core = "0.10.1"
+nsh-core = "0.11.0"
 symphonia = { version = "0.6.1", default-features = false, features = ["flac", "id3v2", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 zune-jpeg = "0.5.15"
 
 [dev-dependencies]
-nsh-core = { version = "0.10.1", features = ["declarations"] }
+nsh-core = { version = "0.11.0", features = ["declarations"] }
 
 [lints.rust]
 missing_docs = "warn"

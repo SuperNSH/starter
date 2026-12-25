@@ -2,19 +2,20 @@ import { Storage, signal } from "nsh";
 import type { Signal } from "nsh";
 import { bringToFront, place, snap } from "./geometry";
 import type { Dock, Extent, Pos } from "./geometry";
+import * as design from "../../ui/Design";
 
 export const LAYOUT_KEY = "floating.layout";
 
 export type PaletteId = "Tools" | "Colors" | "Layers";
 export const PALETTE_IDS: PaletteId[] = ["Tools", "Colors", "Layers"];
-export const TITLE_BAR = 36;
+export const TITLE_BAR = design.sized(design.height.cell);
 
 export const PALETTE_TITLE: Record<PaletteId, string> = { Tools: "Tools", Colors: "Colors", Layers: "Layers" };
 export const PALETTE_SLUG: Record<PaletteId, string> = { Tools: "tools", Colors: "colors", Layers: "layers" };
 export const BODY: Record<PaletteId, Extent> = {
-  Tools: { w: 188, h: 128 },
+  Tools: { w: 216, h: design.sized({ desktop: 128, touch: 156 }) },
   Colors: { w: 188, h: 112 },
-  Layers: { w: 208, h: 148 },
+  Layers: { w: 208, h: design.sized({ desktop: 156, touch: 184 }) },
 };
 
 export interface Palette {
@@ -221,6 +222,7 @@ export function createFloating(): Floating {
         return;
       }
       const open = layoutPalette(layout(), id).open;
+      f.setPopped(id, false);
       f.commit((l) => editPalette(l, id, (p) => ({ ...p, open: !open })));
       if (!open) f.front(id);
     },

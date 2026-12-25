@@ -7,6 +7,7 @@ import type { Material } from "./Glass";
 import { controlFrost, glassSurface, selectedPill } from "./GlassButton";
 import { GlassTrack } from "./Segmented";
 import type { TrackVariant } from "./Segmented";
+import { disabledDim, focusRing, hoverWash, pressWash } from "./State";
 import * as design from "./Design";
 import { classes } from "./Style";
 import { withAlpha } from "./Tokens";
@@ -14,14 +15,10 @@ import { LiquidGlass } from "./LiquidGlass";
 
 const InBar = context<boolean>(false);
 
-function focus(offset: number): ViewStyle {
-  return { outlineWidth: design.focus.width, outlineOffset: offset, outlineColor: token("ring") };
-}
-
 export function raisedPill(): ViewStyle {
   return {
     backgroundColor: selectedPill(),
-    boxShadow: colorScheme() === "dark" ? undefined : [{ ...design.shadow.indicator, color: withAlpha(token("foreground"), design.alpha.indicatorShadow) }],
+    boxShadow: colorScheme() === "dark" ? undefined : [{ ...design.shadow.control, color: withAlpha(token("foreground"), design.alpha.light) }],
   };
 }
 
@@ -42,7 +39,7 @@ const TAB_BAR_OWN = ["selected", "labels", "onSelect", "variant", "children"] as
 
 export function TabBar(props: TabBarProps): JSX.Element {
   const [own, rest] = split(props, TAB_BAR_OWN);
-  return <GlassTrack {...rest} entries={own.labels.map((label) => ({ label }))} selected={own.selected} onSelect={own.onSelect} variant={own.variant} size="tab" />;
+  return <GlassTrack {...rest} entries={own.labels.map((label) => ({ label }))} selected={own.selected} onSelect={own.onSelect} variant={own.variant} />;
 }
 
 export interface ToggleControlProps extends Omit<ToggleProps, "pressed" | "onChange" | "children"> {
@@ -57,7 +54,7 @@ export function ToggleControl(props: ToggleControlProps): JSX.Element {
   const [own, rest] = split(props, TOGGLE_OWN);
   const material = useMaterial();
   const inBar = InBar();
-  const barred = (): ViewStyle => (inBar ? { height: design.sized(design.height.toggle) } : {});
+  const sizing = (): ViewStyle => (inBar ? { alignSelf: "stretch" } : { height: design.sized(design.height.control.medium) });
   return (
     <Toggle
       {...rest}
@@ -67,18 +64,21 @@ export function ToggleControl(props: ToggleControlProps): JSX.Element {
         else if ("set" in own.pressed) (own.pressed as Signal<boolean>).set(e.pressed);
       }}
       class={classes(
-        "items-center justify-center px-2 py-1 text-foreground transition-colors hover:bg-accent active:opacity-80 disabled:opacity-50",
+        "items-center justify-center px-2 py-1 text-foreground transition-colors",
         rest.class,
       )}
       style={[
         { borderRadius: design.radius.pill },
-        barred(),
+        sizing(),
         own.pressed() ? pressedSurface(material(), inBar) : {},
         rest.style,
       ]}
-      focusVisibleStyle={focus(design.focus.offset)}
+      hoverStyle={own.pressed() ? {} : hoverWash()}
+      activeStyle={pressWash()}
+      disabledStyle={disabledDim()}
+      focusVisibleStyle={focusRing()}
     >
-      {typeof own.children === "string" ? <Text class="text-sm font-medium">{own.children}</Text> : <View class="flex-row items-center justify-center">{own.children}</View>}
+      {typeof own.children === "string" ? <Text style={{ fontSize: design.sized(design.font.control), fontWeight: design.weight.medium, numberOfLines: 1, color: token("foreground") }}>{own.children}</Text> : <View class="flex-row items-center justify-center">{own.children}</View>}
     </Toggle>
   );
 }
@@ -91,7 +91,8 @@ export function ToggleBar(props: ViewProps): JSX.Element {
       {...rest}
       class={classes("flex-row gap-1 self-start", rest.class)}
       style={[
-        material() === "glass" ? { ...glassSurface(true, "regular", null), borderRadius: design.radius.pill, padding: design.space.toggleBar.glass } : { ...controlFrost(token("muted"), material()), borderRadius: design.radius.pill, padding: design.space.toggleBar.solid },
+        { height: design.sized(design.height.control.medium), borderRadius: design.radius.pill, padding: design.space.inset },
+        material() === "glass" ? { ...glassSurface(true, "regular", null), borderRadius: design.radius.pill } : controlFrost(token("muted"), material()),
         rest.style,
       ]}
     >

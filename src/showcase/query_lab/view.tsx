@@ -1,9 +1,7 @@
-import { Text } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Body, PageIntro } from "../../ui/Text";
+import { PageIntro } from "../../ui/Text";
 import { PageScroll, PageBody } from "../../ui/Layout";
-import { View } from "nsh";
 import { StaleCard, PollingCard } from "./caching";
 import { CancelCard } from "./cancel";
 import { RetryCard } from "./retries";
@@ -16,7 +14,7 @@ export function QueryLabPage(): JSX.Element {
   return (
     <PageScroll testID="query-lab-scroll" top={0}>
       <PageBody>
-        <PageIntro summary={<Body>{t("query_lab.intro")}</Body>} />
+        <PageIntro summary={t("query_lab.intro")} />
         <StaleCard />
         <RetryCard />
         <PollingCard />

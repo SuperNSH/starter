@@ -46,16 +46,16 @@ export function InfiniteCanvasPage(): JSX.Element {
             <Hud stage={stage} counts={counts} frames={frames} />
           </View>
         </If>
-        <View class="absolute right-3" style={{ bottom: pageBottom(design.demo.overlayInset) }}>
+        <View class="absolute right-3" style={{ bottom: pageBottom(design.space.md) }}>
           <Minimap stage={stage} frame={mapFrame} />
         </View>
         <If when={!nothingSelected()}>
-          <View class="absolute left-3" style={{ bottom: pageBottom(design.demo.overlayInset) }}>
+          <View class="absolute left-3" style={{ bottom: pageBottom(design.space.md) }}>
             <Editor stage={stage} width={editorWidth} />
           </View>
         </If>
         <If when={nothingSelected() && wide()}>
-          <View class="absolute left-3" style={{ bottom: pageBottom(design.demo.overlayInset) }}>
+          <View class="absolute left-3" style={{ bottom: pageBottom(design.space.md) }}>
             <Hint />
           </View>
         </If>

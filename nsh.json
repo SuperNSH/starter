@@ -3,9 +3,26 @@
   "id": "com.example.nshstarter",
   "version": "1.1.0",
   "build": 2,
-  "icon": "assets/icon.png",
+  "icon": {
+    "ios": "assets/icon/full.svg",
+    "android": {
+      "foreground": "assets/icon/android-foreground.svg",
+      "background": "#fafafa",
+      "monochrome": "assets/icon/android-monochrome.svg"
+    },
+    "macos": "assets/icon/macos.svg",
+    "windows": "assets/icon/desktop.svg",
+    "linux": "assets/icon/desktop.svg",
+    "web": "assets/icon/full.svg"
+  },
   "appearance": "system",
   "theme": "themes/theme.json",
+  "tailwind": {
+    "shadow": {
+      "raised": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      "overlay": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)"
+    }
+  },
   "locales": [
     "en",
     "zh-CN"
@@ -56,7 +73,8 @@
   "singleInstance": true,
   "ios": {
     "infoPlist": {
-      "NSMicrophoneUsageDescription": "The Audio page shows your microphone's level and spectrum.",
+      "NSMicrophoneUsageDescription": "The Audio page shows your microphone's level and spectrum, and the Platform page listens as you dictate.",
+      "NSSpeechRecognitionUsageDescription": "The Platform page turns what you say into text.",
       "NSFocusStatusUsageDescription": "The System page shows whether a Focus is on."
     },
     "entitlements": {
@@ -65,7 +83,8 @@
   },
   "macos": {
     "infoPlist": {
-      "NSMicrophoneUsageDescription": "The Audio page shows your microphone's level and spectrum.",
+      "NSMicrophoneUsageDescription": "The Audio page shows your microphone's level and spectrum, and the Platform page listens as you dictate.",
+      "NSSpeechRecognitionUsageDescription": "The Platform page turns what you say into text.",
       "NSBluetoothAlwaysUsageDescription": "The System page shows whether Bluetooth is on and your paired devices.",
       "NSFocusStatusUsageDescription": "The System page shows whether a Focus is on."
     },

@@ -1,15 +1,14 @@
 import { Image, linkedSignal, Text, token, View } from "nsh";
 import type { Accessor, ImageStyle, JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { focusRing } from "../GlassButton";
 import { BACK, CHEVRON_RIGHT, svgUri } from "../Icons";
-import { withAlpha } from "../Tokens";
+import { disabledDim, focusRing, hoverDim, hoverWash, pressDim, pressWash } from "../State";
 import { dayTitle, monthTitle, parseIso, shiftMonth, todayIso, weekdayNames, weeks } from "./dates";
 import type { MonthOf } from "./dates";
 import * as design from "../Design";
 
 export function dayCell(): number {
-  return design.sized(design.height.calendarCell);
+  return design.sized(design.height.cell);
 }
 
 function child(testID: string | undefined, part: string): string | undefined {
@@ -24,7 +23,7 @@ interface ChevronProps {
 }
 
 function Chevron(props: ChevronProps): JSX.Element {
-  const side = () => design.sized(design.icon.calendarChevron);
+  const side = () => design.sized(design.icon.control);
   return (
     <View
       accessible
@@ -34,8 +33,8 @@ function Chevron(props: ChevronProps): JSX.Element {
       onPress={props.onPress}
       class="items-center justify-center rounded-full"
       style={{ width: dayCell(), height: dayCell(), borderRadius: dayCell() / 2 }}
-      hoverStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.calendarHover) }}
-      activeStyle={{ opacity: design.opacity.calendarPress }}
+      hoverStyle={hoverWash()}
+      activeStyle={pressWash()}
       focusVisibleStyle={focusRing()}
     >
       <Image src={svgUri(props.svg)} style={{ width: side(), height: side(), tintColor: token("primary") } as ImageStyle} />
@@ -47,6 +46,7 @@ interface DayProps {
   iso: string | null;
   selected: boolean;
   today: boolean;
+  disabled: boolean;
   onPick: (iso: string) => void;
   testID?: string;
 }
@@ -61,14 +61,17 @@ function DayButton(props: DayProps): JSX.Element {
           role="button"
           testID={props.testID}
           accessibilityLabel={dayTitle(props.iso ?? "")}
-          accessibilityState={{ selected: props.selected }}
-          onPress={() => props.onPick(props.iso ?? "")}
+          accessibilityState={{ selected: props.selected, disabled: props.disabled }}
+          onPress={() => {
+            if (!props.disabled) props.onPick(props.iso ?? "");
+          }}
           class="items-center justify-center"
-          style={{ width: dayCell(), height: dayCell(), borderRadius: dayCell() / 2, borderWidth: props.today && !props.selected ? design.border.hairline : 0, borderColor: token("primary"), backgroundColor: props.selected ? token("primary") : "transparent" }}
-          hoverStyle={props.selected ? undefined : { backgroundColor: withAlpha(token("foreground"), design.alpha.calendarHover) }}
+          style={{ width: dayCell(), height: dayCell(), borderRadius: dayCell() / 2, borderWidth: props.today && !props.selected ? design.border.hairline : 0, borderColor: token("primary"), backgroundColor: props.selected ? token("primary") : "transparent", ...(props.disabled ? disabledDim() : {}) }}
+          hoverStyle={props.disabled ? {} : props.selected ? hoverDim() : hoverWash()}
+          activeStyle={props.disabled ? {} : props.selected ? pressDim() : pressWash()}
           focusVisibleStyle={focusRing()}
         >
-          <Text style={{ fontSize: design.sized(design.font.calendarDay), fontWeight: props.selected || props.today ? design.weight.semibold : design.weight.regular, color: ink() }}>
+          <Text style={{ fontSize: design.sized(design.font.control), fontWeight: design.weight.regular, color: ink() }}>
             {String(parseIso(props.iso)?.day ?? "")}
           </Text>
         </View>
@@ -80,6 +83,7 @@ function DayButton(props: DayProps): JSX.Element {
 export interface MonthCalendarProps {
   value: Accessor<string | null>;
   onPick: (iso: string) => void;
+  isDisabled?: (iso: string) => boolean;
   testID?: string;
 }
 
@@ -90,9 +94,9 @@ export function MonthCalendar(props: MonthCalendarProps): JSX.Element {
   });
   const today = todayIso();
   return (
-    <View testID={props.testID} class="flex-col" style={{ width: dayCell() * 7, gap: design.space.calendar.gap }}>
+    <View testID={props.testID} class="flex-col" style={{ width: dayCell() * 7, gap: design.space.xs }}>
       <View class="flex-row items-center" style={{ height: dayCell() }}>
-        <Text testID={child(props.testID, "title")} style={{ flex: 1, paddingLeft: design.space.calendar.title, fontSize: design.sized(design.font.calendarTitle), fontWeight: design.weight.semibold, color: token("foreground") }}>
+        <Text testID={child(props.testID, "title")} style={{ flex: 1, paddingLeft: design.space.sm, fontSize: design.font.heading, fontWeight: design.weight.semibold, color: token("foreground") }}>
           {monthTitle(shown())}
         </Text>
         <Chevron svg={BACK} name={t("ui.pickers.previous_month")} onPress={() => shown.set(shiftMonth(shown(), -1))} testID={child(props.testID, "previous")} />
@@ -101,7 +105,7 @@ export function MonthCalendar(props: MonthCalendarProps): JSX.Element {
       <View class="flex-row">
         <Each of={weekdayNames()} key="index">
           {(name) => (
-            <Text style={{ width: dayCell(), textAlign: "center", fontSize: design.sized(design.font.calendarWeekday), fontWeight: design.weight.semibold, color: token("muted-foreground") }}>{name()}</Text>
+            <Text style={{ width: dayCell(), textAlign: "center", fontSize: design.font.caption, fontWeight: design.weight.semibold, color: token("muted-foreground") }}>{name()}</Text>
           )}
         </Each>
       </View>
@@ -114,6 +118,7 @@ export function MonthCalendar(props: MonthCalendarProps): JSX.Element {
                   iso={iso()}
                   selected={iso() !== null && iso() === props.value()}
                   today={iso() === today}
+                  disabled={iso() !== null && (props.isDisabled?.(iso() ?? "") ?? false)}
                   onPick={props.onPick}
                   testID={iso() === null ? undefined : child(props.testID, `day-${iso()}`)}
                 />

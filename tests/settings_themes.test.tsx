@@ -59,7 +59,7 @@ test("a_hovered_theme_previews_and_the_preview_ends_when_the_mouse_leaves", asyn
   const before = opened.viewStyle("id:shell-root")?.backgroundColor;
   await opened.hover("id:settings_themes-dark >> id:settings_themes-row-gruvbox");
   await opened.waitUntil(() => opened.viewStyle("id:shell-root")?.backgroundColor !== before, { timeout: 5000 });
-  await opened.hover("id:settings_themes-scroll");
+  await opened.hover("id:settings-scroll");
   await opened.waitUntil(() => opened.viewStyle("id:shell-root")?.backgroundColor === before, { timeout: 5000 });
 });
 

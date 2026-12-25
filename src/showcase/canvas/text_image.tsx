@@ -4,6 +4,8 @@ import type { CanvasTextAlign, JSX } from "nsh";
 import { t } from "nsh/i18n";
 import photo from "../../../assets/canvas/photo.png";
 import { withAlpha } from "../../ui/Tokens";
+import { canvasFont } from "../../ui/Fonts";
+import { Stage } from "../../ui/Layout";
 import { Caption, Demo } from "./parts";
 
 const SIZES = [14, 20, 28];
@@ -30,7 +32,7 @@ export function drawText(cx: CanvasRenderingContext2D, width: number, height: nu
     cx.moveTo(12, baseline);
     cx.lineTo(width - 12, baseline);
     cx.stroke();
-    cx.font = size + "px system-ui";
+    cx.font = canvasFont(size);
     cx.fillStyle = token("foreground");
     cx.textAlign = "left";
     cx.textBaseline = "alphabetic";
@@ -42,7 +44,7 @@ export function drawText(cx: CanvasRenderingContext2D, width: number, height: nu
     ["center", width / 2],
     ["right", width - 12],
   ];
-  cx.font = "16px system-ui";
+  cx.font = canvasFont(16);
   cx.fillStyle = token("chart-2");
   cx.textBaseline = "middle";
   for (const [align, x] of anchors) {
@@ -50,7 +52,7 @@ export function drawText(cx: CanvasRenderingContext2D, width: number, height: nu
     cx.fillText("aligned", x, TEXT_ROW);
   }
   if (outlineFits(height)) {
-    cx.font = "26px system-ui";
+    cx.font = canvasFont(20, 600);
     cx.strokeStyle = token("chart-1");
     cx.lineWidth = 1;
     cx.textAlign = "center";
@@ -62,15 +64,16 @@ export function drawText(cx: CanvasRenderingContext2D, width: number, height: nu
 export function TextOnCanvas(): JSX.Element {
   const canvasWidth = signal(0);
   return (
-    <Demo title={t("canvas.text.title")} subtitle={t("canvas.text.subtitle")}>
-      <Canvas
-        testID="canvas-text"
-        accessibilityLabel="Text specimen"
-        class="rounded-lg border border-border bg-muted"
-        style={{ height: TEXT_HEIGHT }}
-        draw={(cx, size) => drawText(cx, canvasWidth() > 0 ? canvasWidth() : size.width, size.height)}
-        onLayout={(e) => canvasWidth.set(e.bounds.size.width)}
-      />
+    <Demo title={t("canvas.text.title")}>
+      <Stage>
+        <Canvas
+          testID="canvas-text"
+          accessibilityLabel="Text specimen"
+          style={{ height: TEXT_HEIGHT }}
+          draw={(cx, size) => drawText(cx, canvasWidth() > 0 ? canvasWidth() : size.width, size.height)}
+          onLayout={(e) => canvasWidth.set(e.bounds.size.width)}
+        />
+      </Stage>
       <Caption testID="canvas-text-note" text={() => t("canvas.text.note")} />
     </Demo>
   );
@@ -98,18 +101,19 @@ export function ImageOnCanvas(): JSX.Element {
   const width = signal(0);
   const height = signal(0);
   return (
-    <Demo title={t("canvas.image.title")} subtitle={t("canvas.image.subtitle")}>
-      <Canvas
-        testID="canvas-image"
-        accessibilityLabel="Image specimen"
-        class="rounded-lg border border-border bg-muted"
-        style={{ height: IMAGE_HEIGHT }}
-        draw={(cx, size) => drawImage(cx, size.width, size.height)}
-        onLayout={(e) => {
-          width.set(e.bounds.size.width);
-          height.set(e.bounds.size.height);
-        }}
-      />
+    <Demo title={t("canvas.image.title")}>
+      <Stage>
+        <Canvas
+          testID="canvas-image"
+          accessibilityLabel="Image specimen"
+          style={{ height: IMAGE_HEIGHT }}
+          draw={(cx, size) => drawImage(cx, size.width, size.height)}
+          onLayout={(e) => {
+            width.set(e.bounds.size.width);
+            height.set(e.bounds.size.height);
+          }}
+        />
+      </Stage>
       <Caption
         testID="canvas-image-note"
         text={() => t("canvas.image.note", { w: Math.round(width()), h: Math.round(height()) })}

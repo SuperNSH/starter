@@ -1,5 +1,5 @@
 import { signal } from "nsh";
-import { pushChild } from "../../store/nav";
+import { push } from "../../store/nav";
 import { nowMs } from "../../services/time";
 
 export interface QueryInfo {
@@ -19,17 +19,12 @@ export interface FeedEdits {
   comments: Record<number, number>;
 }
 
-export const presented = signal<number | null>(null);
 export const reloads = signal(0);
 export const feedEdits = signal<FeedEdits>({ likes: {}, comments: {} });
 export const queryLog = signal<QueryInfo[]>([]);
 
 export function openPost(id: number): void {
-  if (!pushChild(`data/item/${id}`)) presented.set(id);
-}
-
-export function closePost(): void {
-  presented.set(null);
+  push(`data/item/${id}`);
 }
 
 export function refreshFeed(): void {

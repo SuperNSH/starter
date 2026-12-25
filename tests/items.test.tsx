@@ -49,7 +49,7 @@ test("a_failed_load_shows_the_error_and_retry_loads_the_list", async () => {
   const opened = await itemsApp();
   await opened.waitFor("text:Couldn't load the items");
   await opened.press("role:button[Fail none]");
-  await opened.press("role:button[Retry]");
+  await opened.press("role:button[Try again]");
   await opened.waitFor("id:items-row-1");
   await opened.waitFor("text:Couldn't load the items", { state: "gone", timeout: 1000 });
 });
@@ -59,7 +59,7 @@ test("an_empty_answer_shows_the_empty_state", async () => {
   await opened.waitFor("text:Couldn't load the items");
   await opened.press("role:button[Fail none]");
   await opened.press("role:button[Empty]");
-  await opened.press("role:button[Retry]");
+  await opened.press("role:button[Try again]");
   await opened.waitFor("id:items-empty");
 });
 

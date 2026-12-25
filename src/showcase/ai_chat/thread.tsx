@@ -1,9 +1,11 @@
-import { Clipboard, List, Text, token, View } from "nsh";
+import { Clipboard, List, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
+import { Bubble } from "../../ui/Bubble";
 import { Button } from "../../ui/Button";
 import { PageScrolled, PageTopRoom, pageTop } from "../../ui/Layout";
-import { Title, Muted } from "../../ui/Text";
+import { Body, Caption, Muted } from "../../ui/Text";
+import { EmptyState } from "../../ui/States";
 import { notify } from "../../ui/Toast";
 import { Header } from "./header";
 import { modelTitle } from "./labels";
@@ -18,10 +20,6 @@ const END_GAP = 8;
 
 function suggestions(): string[] {
   return [t("ai_chat.suggest.rust"), t("ai_chat.suggest.weekend"), t("ai_chat.suggest.markdown"), t("ai_chat.suggest.error")];
-}
-
-function Meta(props: { children: string }): JSX.Element {
-  return <Text class="text-xs text-muted-foreground">{props.children}</Text>;
 }
 
 export function Thread(props: { chat: Chat; onList?: () => void }): JSX.Element {
@@ -42,16 +40,19 @@ export function Thread(props: { chat: Chat; onList?: () => void }): JSX.Element 
 
 function Suggestions(props: { chat: Chat }): JSX.Element {
   return (
-    <View class="flex-1 items-center justify-center gap-4 p-6">
-      <Title>{t("ai_chat.empty.title")}</Title>
-      <Muted>{t("ai_chat.empty.note")}</Muted>
-      <View class="flex-row flex-wrap justify-center gap-2 max-w-[520px]">
-        {suggestions().map((prompt) => (
-          <Button variant="outline" size="medium" name={prompt} onPress={() => ask(props.chat, prompt)}>
-            {prompt}
-          </Button>
-        ))}
-      </View>
+    <View class="flex-1 justify-center">
+      <EmptyState
+        title={t("ai_chat.empty.title")}
+        action={
+          <View class="flex-row flex-wrap justify-center gap-2 max-w-[520px]">
+            {suggestions().map((prompt) => (
+              <Button variant="outline" size="medium" name={prompt} onPress={() => ask(props.chat, prompt)}>
+                {prompt}
+              </Button>
+            ))}
+          </View>
+        }
+      />
     </View>
   );
 }
@@ -91,21 +92,10 @@ function MessageRow(props: { chat: Chat; message: () => Message; last: () => boo
   return (
     <View class="w-full">
       {props.message().role === "user" ? (
-        <UserBubble message={props.message} />
+        <Bubble mine text={props.message().text} footer={<Caption>{`${t("ai_chat.you")} · ${clockTime(props.message().atMs)}`}</Caption>} />
       ) : (
         <Assistant chat={props.chat} message={props.message} last={props.last} />
       )}
-    </View>
-  );
-}
-
-function UserBubble(props: { message: () => Message }): JSX.Element {
-  return (
-    <View class="self-end items-end gap-1" style={{ maxWidth: "80%" }}>
-      <View class="px-3.5 py-2.5 rounded-lg bg-primary" style={{ borderBottomRightRadius: 4 }}>
-        <Text class="text-sm text-primary-foreground">{props.message().text}</Text>
-      </View>
-      <Meta>{`${t("ai_chat.you")} · ${clockTime(props.message().atMs)}`}</Meta>
     </View>
   );
 }
@@ -114,7 +104,7 @@ function Assistant(props: { chat: Chat; message: () => Message; last: () => bool
   const status = (): string => props.message().status;
   return (
     <View class="w-full gap-2">
-      <Meta>{`${modelTitle(props.message().model)} · ${clockTime(props.message().atMs)}`}</Meta>
+      <Caption>{`${modelTitle(props.message().model)} · ${clockTime(props.message().atMs)}`}</Caption>
       {status() === "thinking" ? <Typing /> : <Blocks blocks={parse(props.message().text)} />}
       {status() === "failed" ? <Failure chat={props.chat} /> : null}
       {status() === "done" || status() === "stopped" ? (
@@ -126,14 +116,7 @@ function Assistant(props: { chat: Chat; message: () => Message; last: () => bool
 
 function Typing(): JSX.Element {
   return (
-    <View class="flex-row items-center gap-2" accessible={true} accessibilityLabel={t("ai_chat.typing")}>
-      <View class="flex-row gap-1">
-        {[0, 1, 2].map((at) => (
-          <View
-            style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: token("muted-foreground"), opacity: 1 - at * 0.25 }}
-          />
-        ))}
-      </View>
+    <View accessible={true} accessibilityLabel={t("ai_chat.typing")}>
       <Muted>{t("ai_chat.thinking")}</Muted>
     </View>
   );
@@ -141,8 +124,10 @@ function Typing(): JSX.Element {
 
 function Failure(props: { chat: Chat }): JSX.Element {
   return (
-    <View class="flex-row flex-wrap items-center gap-3 px-3 py-2 rounded-lg border border-destructive">
-      <Text class="text-sm flex-1 text-destructive">{t("ai_chat.failed")}</Text>
+    <View class="flex-row flex-wrap items-center gap-3">
+      <Body class="flex-1" style={{ color: token("destructive") }}>
+        {t("ai_chat.failed")}
+      </Body>
       <Button
         variant="outline"
         size="small"

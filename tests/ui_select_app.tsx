@@ -23,7 +23,7 @@ function App(): JSX.Element {
   const day = signal<string | null>("2026-12-24");
   const action = signal("none");
   return (
-    <ShellRoot material={() => "glass"} class="flex-1">
+    <ShellRoot pace={() => 0} material={() => "glass"} class="flex-1">
       <Image src={photo} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, objectFit: "cover" }} />
       <View class="gap-3 p-4 pt-20 max-w-[420px]">
         <SelectField testID="plan" name="Plan" placeholder="Choose" items={PLANS} value={plan} />

@@ -76,6 +76,9 @@ test("the_date_picker_opens_an_ios_calendar_from_its_pill_and_closes_on_a_pick",
 
 test("the_date_picker_is_the_native_compact_one_on_ios_unless_native_is_false", async () => {
   const app = await start("ios");
+  expect(app.texts()).toContain("Pick a date");
+  await app.press("id:due");
+  await app.press("id:due-calendar-day-2026-12-24");
   const native = nativeOf(app, "id:due");
   expect(native.name).toBe("starter.kit-date");
   expect(native.props.style).toBe("compact");

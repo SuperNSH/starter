@@ -1,8 +1,10 @@
-import { Text, View, batch, computed, signal, token } from "nsh";
+import { View, batch, computed, signal, token } from "nsh";
 import type { GestureResponderEvent } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
+import { Stage } from "../../ui/Layout";
+import { Muted } from "../../ui/Text";
 import * as design from "../../ui/Design";
 
 const HEIGHT = 150;
@@ -22,11 +24,11 @@ export function Scrubber() {
   const grants = signal(0);
   const status = computed(() => said(() => scrubLine(at(), held(), grants())));
   return (
-    <MotionSection title={t("motion.scrub.title")} subtitle={t("motion.scrub.subtitle")}>
+    <MotionSection title={t("motion.scrub.title")}>
       <View class="flex-col gap-3">
-        <View
+        <Stage
           testID="scrub-pad"
-          class="items-center justify-center overflow-hidden rounded-lg border border-border bg-muted"
+          class="items-center justify-center"
           style={{ height: HEIGHT }}
           panActivation={{ activeOffsetX: 10, failOffsetY: 10 }}
           onResponderGrant={(e: GestureResponderEvent) => {
@@ -68,13 +70,11 @@ export function Scrubber() {
             </View>
           </If>
           <If when={at() === null}>
-            <Text class="text-muted-foreground" style={{ fontSize: design.demo.text.body }}>
-              {t("motion.scrub.hint")}
-            </Text>
+            <Muted>{t("motion.scrub.hint")}</Muted>
           </If>
-        </View>
+        </Stage>
         <StatusLine testId="scrub-status" status={status} />
-        <ApiLine label={t("motion.scrub.api")} api="claim_touches(TouchClaim::on_pan(..))" />
+        <ApiLine label={t("motion.scrub.api")} api="panActivation + onResponderGrant" />
       </View>
     </MotionSection>
   );

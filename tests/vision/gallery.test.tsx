@@ -19,15 +19,15 @@ type GalleryApp = Awaited<ReturnType<typeof open>>;
 for (const scheme of ["light", "dark"] as const) {
   test(`gallery sweep, ${scheme}, phone`, async () => {
     const app = await open("../gallery_app.tsx", { colorScheme: scheme });
-    await app.waitFor("text:Every control of the app's own library, with its states. Hover, press, focus and disable each one.");
+    await app.waitFor("text:Every control of the app's own library.");
     await sweep(app, scheme, "phone");
   }, TEST_TIMEOUT);
 
   test(`gallery sweep, ${scheme}, desktop`, async () => {
     const app = await open("../gallery_app.tsx", { colorScheme: scheme });
-    await app.waitFor("text:Every control of the app's own library, with its states. Hover, press, focus and disable each one.");
+    await app.waitFor("text:Every control of the app's own library.");
     await app.setViewport(1280, 800);
-    await app.waitFor("text:Every control of the app's own library, with its states. Hover, press, focus and disable each one.");
+    await app.waitFor("text:Every control of the app's own library.");
     await sweep(app, scheme, "desktop");
   }, TEST_TIMEOUT);
 }

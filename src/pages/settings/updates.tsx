@@ -64,7 +64,7 @@ export function UpdatesCard(props: { untitled?: boolean }) {
       <GroupCard testID="settings-updates">
         <GroupRow
           first
-          icon={<AppIcon tone="updates" svg={DOWNLOAD} size={design.settings.updatesIcon} />}
+          icon={<AppIcon tone="updates" svg={DOWNLOAD} size={design.height.strip} />}
           label={statusText(update.phase())}
           labelTestID="settings-updates-status"
           description={t("settings.updates.version", { version: update.currentVersion() })}

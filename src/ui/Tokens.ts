@@ -4,14 +4,6 @@ import * as design from "./Design";
 
 type ColorToken = keyof { [K in keyof Tokens as Tokens[K] extends string ? K : never]: string };
 
-export const RADIUS_CONTROL = design.radius.control;
-export const RADIUS_CONTROL_INNER = design.radius.controlInner;
-export const RADIUS_CHIP = design.radius.chip;
-export const RADIUS_CARD = design.radius.card;
-export const RADIUS_CARD_INNER = design.radius.cardInner;
-export const RADIUS_OVERLAY = design.radius.overlay;
-export const RADIUS_OVERLAY_INNER = design.radius.overlayInner;
-
 function read(name: ColorToken, fallback: () => string): string {
   const value = token(name);
   return value.length > 0 ? value : fallback();
@@ -58,7 +50,7 @@ export function glassHover(): string {
 }
 
 export function glassHighlight(): string {
-  return read("glass-highlight", () => withAlpha(token("foreground"), design.alpha.glassHighlight));
+  return read("glass-highlight", () => withAlpha(token("foreground"), design.alpha.tint));
 }
 
 export function glassSelected(): string {
@@ -70,7 +62,7 @@ export function glassSelectedEdge(): string {
 }
 
 export function glassSelectedTint(): string {
-  return read("glass-selected-tint", () => withAlpha(token("foreground"), design.alpha.glassSelectedTint));
+  return read("glass-selected-tint", () => withAlpha(token("foreground"), design.alpha.light));
 }
 
 export function artWallpaper(): string {

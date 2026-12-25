@@ -1,34 +1,18 @@
-import { reduceMotion, Text, View } from "nsh";
+import { reduceMotion, View } from "nsh";
 import type { JSX } from "nsh";
-import { Slider } from "nsh/base";
 import { t } from "nsh/i18n";
 import { dark } from "../../store/appearance";
 import { ProgressControl, SwitchRow } from "../../ui/Controls";
 import { Badge, Card, Divider } from "../../ui/Layout";
-import { Muted } from "../../ui/Text";
-import { CapabilityBadge } from "./badge";
+import { SliderControl } from "../../ui/Slider";
+import { Caption, Muted } from "../../ui/Text";
 import { BluetoothRow, FocusRow } from "./gated";
 import { onOff, Row } from "./row";
 import { batteryLine, SUPPORTED, volumeLine, words, type Control, type Op, type SystemState } from "./source";
 import type { SystemModel } from "./state";
 
 function LevelSlider(props: { name: string; value: number; onChange: (value: number) => void }): JSX.Element {
-  return (
-    <Slider
-      value={props.value}
-      onChange={(e) => props.onChange(typeof e.value === "number" ? e.value : e.value[0])}
-      min={0}
-      max={100}
-      step={1}
-      accessibilityLabel={props.name}
-      class="rounded-full"
-      trackClass="h-6 justify-center"
-      indicatorClass="h-1.5 rounded-full bg-foreground/15"
-      rangeClass="h-1.5 rounded-full bg-primary"
-      thumbClass="rounded-full bg-background border-2 border-primary shadow-sm"
-      thumbStyle={{ width: 18, height: 18 }}
-    />
-  );
+  return <SliderControl name={props.name} value={() => props.value} onChange={props.onChange} min={0} max={100} />;
 }
 
 interface ToggleRowProps {
@@ -50,7 +34,6 @@ function ToggleRow(props: ToggleRowProps): JSX.Element {
     >
       <SwitchRow
         label={props.title}
-        name={props.title}
         checked={() => props.read(props.sys.state())}
         onChange={(on) => props.sys.apply(props.op(on))}
       />
@@ -70,7 +53,7 @@ export function ControlsPanel(props: { sys: SystemModel }): JSX.Element {
   return (
     <Card>
       <View class="flex-row items-center gap-2">
-        <Text class="text-sm text-muted-foreground">{t("system.controls.source")}</Text>
+        <Muted>{t("system.controls.source")}</Muted>
         <Badge tone={sourceTone}>{sourceWords(sys.source.name())}</Badge>
       </View>
       <Row
@@ -84,12 +67,11 @@ export function ControlsPanel(props: { sys: SystemModel }): JSX.Element {
           {batteryCapability.kind === "simulated" ? (
             <SwitchRow
               label={t("system.controls.plugged_in")}
-              name="Plugged in"
               checked={() => sys.state().charging}
               onChange={(on) => sys.apply({ kind: "charging", on })}
             />
           ) : (
-            <Muted>{t("system.controls.adapter_note")}</Muted>
+            <Caption>{t("system.controls.adapter_note")}</Caption>
           )}
         </View>
       </Row>
@@ -101,13 +83,12 @@ export function ControlsPanel(props: { sys: SystemModel }): JSX.Element {
       >
         <View class="flex-col gap-2">
           <LevelSlider
-            name="Volume"
+            name={t("system.controls.volume")}
             value={sys.state().volume}
             onChange={(level) => sys.apply({ kind: "volume", level })}
           />
           <SwitchRow
             label={t("system.controls.mute")}
-            name="Mute"
             checked={() => sys.state().muted}
             onChange={(on) => sys.apply({ kind: "muted", on })}
           />
@@ -122,11 +103,11 @@ export function ControlsPanel(props: { sys: SystemModel }): JSX.Element {
       >
         <View class="flex-col gap-2">
           <LevelSlider
-            name="Brightness"
+            name={t("system.controls.brightness")}
             value={sys.state().brightness}
             onChange={(level) => sys.apply({ kind: "brightness", level })}
           />
-          {brightnessHint === null ? null : <Muted>{words(brightnessHint)}</Muted>}
+          {brightnessHint === null ? null : <Caption>{words(brightnessHint)}</Caption>}
         </View>
       </Row>
       <Divider />
@@ -147,24 +128,20 @@ export function ControlsPanel(props: { sys: SystemModel }): JSX.Element {
         readoutId="system-low-power"
         readout={() => onOff(sys.state().lowPower)}
       >
-        <Muted>{t("system.controls.low_power_note")}</Muted>
+        <Caption>{t("system.controls.low_power_note")}</Caption>
       </Row>
       <Row
         title="system.controls.appearance"
         capability={SUPPORTED}
         readoutId="system-appearance"
         readout={() => (dark() ? t("system.controls.dark") : t("system.controls.light"))}
-      >
-        <Muted>{t("system.controls.appearance_note")}</Muted>
-      </Row>
+      />
       <Row
         title="system.controls.reduce_motion"
         capability={SUPPORTED}
         readoutId="system-reduce-motion"
         readout={() => onOff(reduceMotion())}
-      >
-        <Muted>{t("system.controls.reduce_motion_note")}</Muted>
-      </Row>
+      />
     </Card>
   );
 }

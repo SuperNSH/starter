@@ -1,6 +1,6 @@
 import type { Signal } from "nsh";
 import { entry, type Entry } from "./navigator";
-import { ButtonsSection, ChoicesSection, NativeSection, TextSection } from "./basics";
+import { ButtonsSection, ChoicesSection, TextSection } from "./basics";
 import { ControlsSection, FieldsSection, NavRowsSection, PickersSection, SelectionSection } from "./inputs";
 import { PickersMoreSection } from "./pickers_more";
 import { OverlaysSection } from "./overlays";
@@ -37,18 +37,16 @@ export interface OverlaySignals {
   openSheet: Signal<boolean>;
   openFormSheet: Signal<boolean>;
   openFullDialog: Signal<boolean>;
-  deletable: Signal<boolean>;
 }
 
 export function sectionEntries(overlays: OverlaySignals): Entry[] {
   return [
     entry("Buttons", "press variant size disabled", () => <ButtonsSection />),
-    entry("Native controls", "system uikit appkit switch segmented", () => <NativeSection />),
     entry("Choices from a list", "select combobox fruit tags", () => <ChoicesSection />),
     entry("Text and marks", "title body badge skeleton code", () => <TextSection />),
     entry("Fields", "input text password multiline", () => <FieldsSection />),
     entry("Controls", "switch checkbox radio slider", () => <ControlsSection />),
-    entry("Selection and toggles", "tabs toggle toolbar avatar", () => <SelectionSection />),
+    entry("Selection and toggles", "tabs toggle avatar", () => <SelectionSection />),
     entry("Navigation rows", "nav list row", () => <NavRowsSection />),
     entry("Pickers", "date calendar time number otp color", () => <PickersSection />),
     entry("Overlays", "menu popover tooltip dialog sheet toast command", () => <OverlaysSection {...overlays} />),
@@ -61,7 +59,7 @@ export function sectionEntries(overlays: OverlaySignals): Entry[] {
     entry("Media", "avatar image attachment", () => <MediaSection />),
     entry("Markdown", "markdown preview source", () => <MarkdownSection />),
     entry("Theme", "token color radius type spacing", () => <ThemeSection />),
-    entry("Keys and tags", "kbd shortcut keyboard tag outline rounded square", () => <KeysTagsSection />),
+    entry("Keys and tags", "kbd shortcut keyboard tag badge", () => <KeysTagsSection />),
     entry("Button menus and groups", "split dropdown menu group segmented selection", () => <ButtonGroupsSection />),
     entry("Icons and labels", "icon lucide size label highlight mask", () => <IconsLabelsSection />),
     entry("Toolbar", "toolbar mixed controls select search toggle", () => <ToolbarSection />),

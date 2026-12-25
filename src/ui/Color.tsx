@@ -1,30 +1,36 @@
-import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch } from "nsh/base";
-import { split, token, View } from "nsh";
+import { ColorArea, ColorField, ColorPicker, ColorSlider } from "nsh/base";
+import { platform, token, View } from "nsh";
 import { NativeColorWell } from "starter-native";
-import type { JSX, Signal } from "nsh";
+import type { Accessor, JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
-import { focusRing } from "./Button";
-import { fieldHeight } from "./Field";
+import { fieldHeight, fieldSurface } from "./Field";
 import { nativeFor } from "./Mix";
+import { classes } from "./Style";
 import * as design from "./Design";
 
-const THUMB_CLASS = "size-4 rounded-full border-2 border-background shadow-sm focus-visible:outline-2 focus-visible:outline-ring";
+const THUMB_CLASS = "size-4 rounded-full border-2 border-background shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const HEX_CLASS = classes("px-3 text-foreground transition-colors focus:outline-2 focus:outline-offset-2 focus:outline-ring", platform.desktop ? "text-sm" : "text-base");
 
 export interface ColorPickerOfProps {
-  value: Signal<string>;
+  value: Accessor<string>;
+  onChange?: (color: string) => void;
   onChangeEnd?: (color: string) => void;
   testID?: string;
   native?: boolean;
 }
 
 export function ColorPickerOf(props: ColorPickerOfProps): JSX.Element {
+  const write = (color: string) => {
+    if (props.onChange) props.onChange(color);
+    else (props.value as Signal<string>).set(color);
+  };
   return (
     <If
       when={props.native !== false && nativeFor("color")}
       else={
     <ColorPicker
-      value={props.value()}
-      onChange={(e) => props.value.set(e.value)}
+      value={props.value() || null}
+      onChange={(e) => write(e.value)}
       onChangeEnd={(e) => props.onChangeEnd?.(e.value)}
       testID={props.testID}
       class="flex-col gap-3"
@@ -41,15 +47,15 @@ export function ColorPickerOf(props: ColorPickerOfProps): JSX.Element {
         channel="hue"
         colorSpace="hsb"
         class="justify-center"
-        style={{ height: design.height.colorHue }}
-        trackStyle={{ height: design.height.colorHueTrack, borderRadius: design.radius.pill }}
+        style={{ height: design.height.swatch }}
+        trackStyle={{ height: design.height.dot, borderRadius: design.radius.pill }}
         thumbClass={THUMB_CLASS}
       />
       <ColorField
         accessibilityLabel={t("ui.color.hex")}
         format="hex"
-        class="rounded-(--radius-control) border border-input bg-background px-3 text-sm text-foreground focus:outline-2 focus:outline-ring"
-        style={{ height: fieldHeight() }}
+        class={HEX_CLASS}
+        style={{ ...fieldSurface(), height: fieldHeight() }}
       />
     </ColorPicker>
       }
@@ -57,45 +63,16 @@ export function ColorPickerOf(props: ColorPickerOfProps): JSX.Element {
       {() => (
         <View class="flex-row">
           <NativeColorWell
-            value={props.value()}
+            value={props.value() || token("foreground")}
+            label={t("ui.color.picker")}
             testID={props.testID}
             onChange={(e) => {
-              props.value.set(e.color);
+              write(e.color);
               props.onChangeEnd?.(e.color);
             }}
           />
         </View>
       )}
     </If>
-  );
-}
-
-export interface ColorSwatchOfProps {
-  color: string;
-  selected: boolean;
-  testID?: string;
-}
-
-const SWATCH_OWN = ["color", "selected", "testID"] as const;
-
-export function ColorSwatchOf(props: ColorSwatchOfProps): JSX.Element {
-  const [own, rest] = split(props, SWATCH_OWN);
-  return (
-    <ColorSwatch
-      {...rest}
-      color={own.color}
-      accessibilityLabel={t("ui.color.saved")}
-      testID={own.testID}
-      class="rounded-full"
-      selectedStyle={focusRing()}
-      focusVisibleStyle={focusRing()}
-      style={{
-        width: design.height.colorSwatch,
-        height: design.height.colorSwatch,
-        outlineWidth: own.selected ? design.focus.width : 0,
-        outlineOffset: design.focus.offset,
-        outlineColor: token("ring"),
-      }}
-    />
   );
 }

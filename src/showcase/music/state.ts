@@ -50,6 +50,8 @@ export interface MusicState {
   removeFromPlaylist(id: number): void;
   moveEntry(id: number, steps: number): void;
   current(): TrackId | null;
+  canPlay(): boolean;
+  playOrPause(): void;
 }
 
 export function createMusic(): MusicState {
@@ -62,6 +64,11 @@ export function createMusic(): MusicState {
     f(p);
     player.set(p);
   };
+  const playPlaylist = (start: number): void => {
+    const tracks = playlist().map((entry) => entry.track);
+    act((p) => p.playContext("Playlist", tracks, start));
+  };
+  const loaded = (): boolean => player().current() !== null || player().queue.length > 0;
   return {
     player,
     playlist,
@@ -73,10 +80,7 @@ export function createMusic(): MusicState {
       const tracks = found.tracks.slice();
       act((p) => p.playContext(found.title, tracks, start));
     },
-    playPlaylist(start) {
-      const tracks = playlist().map((entry) => entry.track);
-      act((p) => p.playContext("Playlist", tracks, start));
-    },
+    playPlaylist,
     addToPlaylist(track) {
       const id = nextEntry;
       nextEntry += 1;
@@ -90,6 +94,13 @@ export function createMusic(): MusicState {
     },
     current() {
       return player().current();
+    },
+    canPlay() {
+      return loaded() || playlist().length > 0;
+    },
+    playOrPause() {
+      if (loaded()) act((p) => p.toggle());
+      else playPlaylist(0);
     },
   };
 }

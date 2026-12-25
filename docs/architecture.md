@@ -1,129 +1,84 @@
 # Architecture
 
-This document describes the Rust UI on [Native Shell](https://nsh.dev) (NSH) 0.9, now frozen in `legacy/rust-ui/`; source paths below are inside it. The app today is TSX on NSH 0.11, and `AGENTS.md` maps it.
+The app is TSX on [Native Shell](https://nsh.dev) (NSH) 0.11. Rust is only in the native modules under `ext/`. The Rust UI it was ported from is frozen in `legacy/rust-ui/`. There is no server: `src/services/fakeApi.ts` answers for one, with latency and failure switches.
 
-One Rust crate at the repo root is the app; `packages/remote-screen` is a TypeScript (TSX) feature delivered as a signed package. There is no server: `src/services/fake_api.rs` is the backend, with latency and failure switches, so the data screens run offline.
-
-`AGENTS.md` is the map and the rules. This file explains how the parts work together.
-
-## Entry points
-
-`nsh.json` says `"rust": "."` and `"root": "App"`: the app is a Rust app whose root component is `App` in `src/lib.rs`.
-
-- **macOS, Linux, Windows:** `src/main.rs` calls the platform crate's `run_app` with `Root::of::<App>()`.
-- **iOS, Android, web:** `nsh run --target ios|android|web` boots the development host and mounts the same `App`. The host scaffolding is generated into `.nsh/` (git-ignored).
-- **Packaged:** `nsh package --target macos|ios-simulator|android|web` builds an installable app from the prebuilt runtime.
-
-`App` does two things: it calls `startup::install()`, then draws `shell::shell()`. `src/startup.rs` is the list of everything that runs once at launch, in order: keyboard shortcuts, the back order, the lifecycle watch, deep links, and the log line a config save leaves.
-
-## Layers
+[AGENTS.md](../AGENTS.md) is the map and the rules; [design.md](design.md) is how it looks. This file says how the parts work together.
 
 ```text
-lib.rs, main.rs, startup.rs
-        │
-      shell            the frame: sidebar, tabs, headers, palette, back, links, error banner
-        │
- pages, showcase       the screens
-        │
-      store            what the app remembers
-        │
-     services          what the app talks to
-        
- ui ◀── native         below the screens: the component library, and platform views built on it
- routes.rs, error.rs   vocabulary every layer may name
+App.tsx, src/app        the window, the launch list, routes and page records
+        |
+src/shell               sidebar, tabs, header, palette, back, links, banners
+        |
+src/pages, showcase     the screens
+        |
+src/store               what the app remembers
+        |
+src/services            what the app talks to
+
+src/ui, ext/            below the screens: controls and native modules
 ```
 
-Imports point down only, and a screen never imports another screen. `tests/architecture.rs` enforces both.
+## Launch
+
+`App.tsx` mounts one `Window` holding `<Startup />` and `<Shell />`. The window's transparency and backdrop follow the interface style.
+
+`src/app/startup.tsx` runs the `STARTUP` list in order: the crash hook, the config, telemetry, the language, the shell's shortcuts and back handling, lifecycle, deep links, the last route, appearance, the session, the tray and the update check. A step may return a function that stops it.
 
 ## Routes and pages
 
-`src/routes.rs` holds two things. `Route` is a screen's address: what navigation pushes, what a deep link parses into, what undo snapshots. `Page` is what a screen declares about itself: key, title, summary, icons, how the shell frames it, an optional header button, and what it draws.
+A route is a string: `""` is Home, `items/3` is one item. `src/app/routes.ts` parses it, gives its parent and reads `nsh-starter://` links.
 
-Each screen's folder has a `const PAGE: Page` in its `mod.rs`. `src/pages/mod.rs` joins addresses to records in one `match` (`Route::page`) and lists the sidebar's and the tab bar's screens in order.
+Every screen has a `Page` record (title and summary keys, icon, symbol, optional header action, component) in its `mod.tsx`. `src/app/pages.ts` maps routes to records and lists what the shell shows: `sidebarSections()`, `tabs()` and `homeRows()`. The shell names no screen.
 
-The shell reads only records. `shell/mod.rs` draws the sidebar and the tab bar from `pages::sidebar()` and `pages::tabs()`; `shell/page.rs` frames a screen from `Page::frame` and `Page::action`; the palette, the application menu and the macOS command bar list `pages::sidebar()`. No file in `src/shell/` names a screen, so adding one changes nothing there.
+## The shell
 
-The demo screens have their own enum, `showcase::Route`, wrapped by one variant, `Route::Showcase`. That is what lets `scripts/new-app.sh` remove them as a unit.
+`Shell.tsx` picks a layout by width.
 
-## Navigation
+- **Wide:** a sidebar, a pane with the page stack and a status bar, window buttons and a command palette. On macOS there is also a command bar; on Windows and Linux a tray icon and Alt+Space. On the web Settings opens in a dialog.
+- **Narrow:** the page stack and a tab bar, which hides over a pushed page. On iOS with glass it is the system tab bar.
 
-`store::nav` is the one stack: the pages pushed over Home. The sidebar, the tabs, the palette, system back, deep links and a page's own button all call `nav::open`, `nav::push` or `nav::pop`, and each change snapshots the stack for undo (`store::undo`).
+On macOS, Windows and Linux Settings opens in its own window at any width of the main window. On phones, on tablets and on a narrow web page it is a pushed page.
 
-A screen that opens a child (a post from the feed) calls `nav::push_child`. On phones the shell pushes it as a screen of its own; on desktop widths the call answers `false` and the screen presents the child itself. The screen does not know which shell is up.
+`PageScreen.tsx` frames a screen with the header and the edge fades and catches its errors. `store/nav` is the one navigation stack: `open`, `push` and `pop`. A list pushes its detail, so the header's back button is the only one. Android back goes through `shell/Back.ts`.
 
-Pages mount through `nav_stack`: a native stack on iOS and Android (swipe back, system header, predictive back), a stack with the app's own header on the desktops and the web. Android back runs through `shell::back`: modals first, then pushed pages, then the exit ask.
+## The store
 
-## State
+Module signals behind functions: navigation, config (saved, with schema migrations), language, appearance, session, tasks, the event bus, the error queue, the notification inbox, telemetry, crashes and updates. Screens read and change them only through those functions.
 
-Two layers, both signals.
+Server-shaped data is `nsh-query` in a screen's `queries.ts`; forms are `nsh-form`.
 
-**App state** (`src/store`): plain signals behind functions. Navigation, the typed config (persisted through NSH's `Storage`, with schema migrations), the UI language, the appearance, the event bus, the background task manager and the error queue. A store keeps its signal private and exports what reads and changes it. `global::<T>()` keeps one value per type, so every global has a type of its own. NSH's own reads (`dark()`, `locale()`, `font_scale()`) are already reactive and are not copied into the store.
-
-**Async state** (`nsh-query`, in the Items page and the demo data screens): every server-shaped read is a `use_query*` with a typed key, a cache policy and a retry policy; writes are `use_mutation*` that invalidate keys on success. The fetchers call `services::fake_api`, never a real network.
-
-**Forms** (`nsh-form`, in the Sign in page and the demo forms screens): `use_form` owns one value type per form; `field!` binds fields with rules; `form.submit` maps server failures to field errors; dirty state drives the back guard and draft autosave.
-
-Two NSH constraints shape this code: `Signal::update` needs `T: Clone`, and a component's signals are already disposed when its `cleanup` runs.
-
-## Errors
-
-`error::AppError` is the one error type: a stable `code`, a `message`, an optional `detail`. Services return it. Anything raises one with `store::errors::report_error`, which logs it, records it in the monitoring sink, publishes it on the bus and queues it. `shell/error_surface.rs` shows the newest queued error in a banner over the app.
-
-## UI
-
-`themes/theme.json` defines the semantic tokens. `src/ui` holds one wrapper per `nsh_base` component in use, styled from those tokens, with the states (hover, focus ring, press, disabled). The app's pages take every control from `ui`. The showcase also imports `nsh_base` directly where it demonstrates a base component itself.
-
-`src/native` holds the views UIKit and AppKit draw: the system's own controls, the soft scroll edges under the iOS header, the macOS command bar. Each has a fallback built from `ui` for every other platform, and each is registered from `src/lib.rs`. It is the only folder with `unsafe`; `src/lib.rs` forbids it everywhere else.
-
-`src/ui/glass.rs` decides what each surface draws behind its content from the interface style: the window's attributes (`App`), the ground on `shell()`'s root, and frosted fills for the overlays. `ui` may not read `store`, so `startup.rs` bridges the style from `store::appearance` into `ui::glass`.
+Errors are one type, `AppError` (`services/error.ts`). `reportError` logs one, records it, publishes it and queues it for the banner.
 
 ## Services
 
-Each seam is a trait with a local implementation, so the real library replaces it by changing one file.
+The seams to the outside: the fake API, HTTP, auth (email, and Google, GitHub or OIDC in the browser), secure storage for tokens, the microphone, speech, the updater, crash upload, connectivity, telemetry, analytics and monitoring. Analytics and monitoring keep what they get in memory; replace those to send it somewhere.
 
-| Seam | Local implementation |
-|---|---|
-| `services/http.rs`: one small trait over NSH `fetch` | a thin `fetch` caller |
-| `services/auth.rs`: the session provider | a mock user, no real account |
-| `services/analytics.rs`: event sink | an in-memory sink |
-| `services/monitoring.rs`: error and breadcrumb sink | an in-memory sink; `report_error` feeds it |
+## The UI kit
 
-The Sign in page calls the auth seam through `store::session`; nothing calls the HTTP or analytics seams yet: they are the places a real app plugs in. `services/logging.rs` keeps a bounded in-memory ring. File logging is on from launch: `App`'s window content calls `services::logging::init_file` first (`src/lib.rs:80-81`), before the crash hook and `startup::install()`, so a panic after that point leaves a line in `<data dir>/logs/app.log` (`logging::default_dir`, `src/services/logging.rs:155`; `app.log` at `:148`).
+`src/ui` wraps the `nsh/base` components, one control per file. `Design.ts` holds every size, `State.ts` the looks of hover, press, selection, focus and disabled, `Motion.ts` the durations (zero with reduced motion or animation off), `Text.tsx` the text roles, `States.tsx` empty and failed content. Colours are tokens from `themes/theme.json`; `themes/presets/` holds the other palettes.
 
-## What is built but not switched on
+### Interface styles
 
-- **The first-run flow** (`shell/first_run.rs`): the welcome page and its storage flag work and are tested (`tests/first_run.rs`), but `App` does not gate on it. `startup.rs` and `App` are where the gate goes.
-- **The HTTP and analytics seams**: no caller yet (`services/http.rs`, `services/analytics.rs`).
+Four styles, chosen in Settings or cycled with `mod+shift+g`: **Glass**, **Classic**, **Transparent** and **Solid**. `Glass.tsx` decides what the window and each surface draw behind their content: Apple's glass on macOS and iOS 26, a shader on Windows and Linux, frost or a flat fill elsewhere. The high-contrast palette forces Solid.
 
-## i18n
+## Native modules
 
-`i18n!` in `src/lib.rs` loads `i18n/*.yml` at compile time. `store::locale` mirrors `rust-i18n`'s locale into a signal; `locale::text("key")` gives a closure that redraws when the language changes. The Items, Sign in and Settings pages and the demo Platform pages are translated; the other demo screens and the shell's labels are English literals.
+- `ext/starter-native`: UIKit, AppKit and Android views (buttons, sliders, pickers, glass, the command bar, the notch floater, the menu bar chart), the system readers, the shader check and the crash hook.
+- `ext/starter-media`: audio decode and DSP, the synth, and the image kernels.
 
-## The signed package path
+The app also depends on modules outside the repo (`nsh.json` `dependencies`).
 
-`packages/remote-screen` proves the delivery path a real app uses for code that changes independently of the binary:
+## The remote-screen package
 
-1. **Develop** — TSX importing `nsh`, `nsh-query`, `nsh-form`. The TypeScript libraries reach the bundler through `node_modules` symlinks to the sibling checkouts (`mkdir -p node_modules && ln -s <path> node_modules/<name>`); `tsconfig.json` needs no change, and overriding `compilerOptions.paths` there breaks the `nsh` types.
-2. **Gate** — `nsh check`, `nsh build` with no warnings, `nsh test` (the `test-tsx` recipe). `If` and `Each` are globals in TSX: importing them from `nsh` is a type error. `nsh check` needs `App.tsx` at the package root, or an entry passed to it.
-3. **Sign** — `nsh keygen` makes a throwaway key pair at run time (never committed), `nsh certify` certifies it for this app id and a time window, `nsh publish` builds and signs the `.nshpkg`.
-4. **Deliver** — the app verifies with `nsh verify` semantics against its trusted root and loads the package on demand. Bytecode loads only from the app bundle, the APK or a verified package. `nsh revoke` signs a revocation list; the app shows the revocation path.
-5. **Fail closed** — host calls reject with `ERR_ACCESS_DENIED` when the capability is undeclared, `ERR_NSH_HOST_ERROR` when unhandled or thrown, and `ERR_FEATURE_UNAVAILABLE_ON_PLATFORM` with no host.
+`packages/remote-screen` is a TSX app of its own, built as a signed package. Its `scripts/delivery.sh` generates throwaway keys, certifies one, runs `nsh publish`, `nsh verify` and `nsh revoke`, and writes a record. The Remote screen page shows that record; the app does not load the package.
 
-Capability keys declared in `nsh.json` come from NSH's set: `KNOWN_CAPABILITIES` in `src/services/capabilities.rs` lists the seventeen keys of `KNOWN` in `nsh-core-0.9.0/src/access.rs` (same names, same order) — kept tight. Since 0.5.0 a typo is only a warning from `nsh build` (the key is not granted), so read the build output.
+## Built but not switched on
 
-## Testing
+- **The welcome screen** (`shell/FirstRun.tsx`) is not shown at launch. Diagnostics opens it with "Show the welcome screen" (`openWelcome` in `store/shell`).
 
-- **Rust** (`tests/<screen>.rs`): headless engine tests with `nsh-testing` on a manual clock. `Headless::start` can return before the first frame, so tests `wait_for` something first.
-- **The rules** (`tests/architecture.rs`): the layout's rules, read from the source as text.
-- **TSX headless** (`tests/smoke/app.test.tsx`, `tests/smoke/pages.test.tsx`): `nsh test <file>` opens the app on an engine per test, after `cargo test`.
-- **Per target** (`tests/smoke/`, `tests/vision/`): `nsh test --target macos|ios|android|web <file>` drives the real host and saves screenshots. `tests/vision/` needs a real target and someone to look at the captures; it fails headless by design.
-- **Budgets** (`tests/trace/data.test.tsx`): `nsh test --trace` shows mount batches for a like tap and a feed scroll.
+## Tests
 
-## A new app
-
-`just new-app <dir> <name> <id>` copies the repo without the demo screens, the remote-screen package and this starter's build records, then renames it. The copy keeps Home, Items (with its detail), Sign in, Settings and Diagnostics, the fake API Items reads, and the `nsh-query` and `nsh-form` dependencies; its phone tabs are Home, Items and Settings.
-
-## The template screens
-
-- **Items** (`src/pages/items/`): the list-with-detail pattern. `queries.rs` holds the keys and the `use_query*` reads over `services::fake_api`; the list shows skeletons, the error with Retry, the empty case, then a row per item. A row calls `nav::push_child(Route::ItemsDetail(id))`: on phones the shell pushes the item's screen, elsewhere the list presents it over itself.
-- **Sign in** (`src/pages/sign_in/`): an `nsh-form` form over `store::session`, which calls the auth seam's mock provider. Rules show field errors after the first submit; a refusal shows on the form; signed in, the page and Settings' Account card show the user and Sign out. Nothing in the app is gated on it.
+- `tests/*.test.tsx` and `tests/store/`: through the UI, on a manual clock, with no network.
+- `tests/smoke/`: every page opens.
+- `tests/trace/`: mount batches for the data feed.
+- `tests/vision/`: screenshots on a real target, for a person to look at.

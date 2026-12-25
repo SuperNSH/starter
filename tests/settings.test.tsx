@@ -73,7 +73,7 @@ test("the_name_saves_and_the_language_switches", async () => {
   await first.waitFor("text:Saved");
   expect(stored(first)).toContain('"display_name":"Ada"');
 
-  await first.press("role:button[中文]");
+  await first.nativeEvent("id:settings-language", "change", { index: 1 });
   await first.waitFor("text:语言");
   expect(stored(first)).toContain('"locale":"zh-CN"');
   const storage = first.storage();
@@ -81,7 +81,7 @@ test("the_name_saves_and_the_language_switches", async () => {
 
   const second = await reopenSettings(storage);
   await second.waitFor("text:语言");
-  await second.press("role:button[English]");
+  await second.nativeEvent("id:settings-language", "change", { index: 0 });
   await second.waitFor("text:Language");
   expect(stored(second)).toContain('"locale":"en"');
 });
@@ -152,10 +152,10 @@ test("the_interface_style_undoes_and_redoes", async () => {
 test("telemetry_consent_starts_off_and_saves_each_choice", async () => {
   const opened = await openSettings();
   await opened.waitFor("text:/^(Nothing is recorded|什么都不记录)/");
-  await opened.press("role:button[On this device]");
+  await opened.nativeEvent("id:settings-telemetry", "change", { index: 1 });
   await opened.waitFor("text:/(kept in memory on this device|只保存在本设备)/");
   expect(stored(opened)).toContain('"telemetry_mode":"local"');
-  await opened.press("role:button[Send]");
+  await opened.nativeEvent("id:settings-telemetry", "change", { index: 2 });
   await opened.waitFor("text:/(also sent, in batches|分批发送)/");
   expect(stored(opened)).toContain('"telemetry_mode":"remote"');
 });
@@ -225,7 +225,7 @@ test("the_updates_card_walks_every_phase", async () => {
     s.chunks = [400_000, 600_000];
     s.stepMs = 100;
   });
-  await first.press("role:button[Retry]");
+  await first.press("role:button[Try again]");
   await first.waitFor("id:settings-updates-status >> text:Version 1.1.0 is available");
   await first.waitFor("id:settings-updates-notes >> text:Faster sync");
   await first.press("role:button[Download and install]");

@@ -14,7 +14,8 @@ use objc2::{
 use objc2_core_foundation::CGSize;
 use objc2_ui_kit::UIView;
 
-use super::objc::{PRIMARY_ACTION, VALUE_CHANGED, class, color, ns_string};
+use super::objc::{PRIMARY_ACTION, VALUE_CHANGED, class, color, label_title, ns_string};
+use super::typography;
 use crate::native::props::Props;
 use crate::native::{NATIVE_BUTTON, NATIVE_SEGMENTED, NATIVE_SWITCH};
 
@@ -98,14 +99,19 @@ impl Control {
                         }
                         _ => msg_send![configs, grayButtonConfiguration],
                     };
-                    let _: () = msg_send![&*config, setTitle: &*ns_string(&props.title)];
+                    if !props.title.is_empty() {
+                        let _: () = msg_send![
+                            &*config,
+                            setAttributedTitle: &*label_title(&props.title)
+                        ];
+                    }
                     if !props.symbol.is_empty() {
                         let image: Option<Retained<AnyObject>> = msg_send![
                             class(c"UIImage"),
                             systemImageNamed: &*ns_string(&props.symbol)
                         ];
                         let _: () = msg_send![&*config, setImage: image.as_deref()];
-                        let _: () = msg_send![&*config, setImagePadding: 6.0_f64];
+                        let _: () = msg_send![&*config, setImagePadding: 8.0_f64];
                     }
                     let _: () = msg_send![&*config, setCornerStyle: 4_isize];
                     let _: () = msg_send![view, setConfiguration: &*config];
@@ -119,6 +125,7 @@ impl Control {
                     }
                 }
                 Kind::Segmented => {
+                    typography::style_segments(view);
                     let _: () = msg_send![view, removeAllSegments];
                     for (at, item) in props.items.iter().enumerate() {
                         let _: () = msg_send![

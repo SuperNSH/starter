@@ -1,9 +1,9 @@
 import { ChoiceButton, Button } from "../../ui/Button";
-import { Muted } from "../../ui/Text";
-import { ToolbarDivider } from "../../ui/Tabs";
-import { View, platform, token } from "nsh";
+import { Caption } from "../../ui/Text";
+import { View, token } from "nsh";
 import { t } from "nsh/i18n";
-import { SliderRow, SwatchChip } from "./widgets";
+import { SwatchButton } from "../../ui/Swatches";
+import { SliderRow } from "./widgets";
 import { SWATCH_NAME, SWATCH_TOKEN, TOOLS, TOOL_NAME } from "./state";
 import type { Editor, Tool } from "./state";
 import { TOOL_KEY } from "./keys";
@@ -34,10 +34,10 @@ function Ink(props: { ed: Editor }) {
     <View class="flex-row flex-wrap items-center gap-3">
       <View class="flex-row flex-wrap items-center gap-2" style={{ flexShrink: 1, minWidth: 0 }}>
         {SWATCH_NAME.map((name, i) => (
-          <SwatchChip
+          <SwatchButton
             name={name}
-            selected={() => ed.swatch() === i}
-            fill={token(SWATCH_TOKEN[i])}
+            selected={ed.swatch() === i}
+            color={token(SWATCH_TOKEN[i])}
             onPress={() => ed.swatch.set(i)}
           />
         ))}
@@ -59,9 +59,6 @@ function Actions(props: { ed: Editor }) {
       <Button variant="outline" size="small" disabled={!canRedo(ed.history())} onPress={() => ed.travel(t("image_editor.redo"), redo)}>
         {t("image_editor.redo")}
       </Button>
-      <If when={platform.desktop}>
-        <ToolbarDivider />
-      </If>
       <Button variant="outline" size="small" onPress={() => ed.transform(t("image_editor.rotate_left"), (i) => i.rotateCcw())}>
         {t("image_editor.rotate_left")}
       </Button>
@@ -74,9 +71,6 @@ function Actions(props: { ed: Editor }) {
       <Button variant="outline" size="small" onPress={() => ed.transform(t("image_editor.flip_vertical"), (i) => i.flipV())}>
         {t("image_editor.flip_v")}
       </Button>
-      <If when={platform.desktop}>
-        <ToolbarDivider />
-      </If>
       <Button variant="outline" size="small" onPress={() => ed.zoomBy(1 / 1.25)}>
         {t("image_editor.zoom_out")}
       </Button>
@@ -100,7 +94,7 @@ function CropBar(props: { ed: Editor }) {
   const { ed } = props;
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Muted>{cropHint(ed)}</Muted>
+      <Caption>{cropHint(ed)}</Caption>
       <Button variant="outline" size="small" disabled={ed.crop() === null} onPress={() => ed.applyCrop()}>
         {t("image_editor.apply_crop")}
       </Button>
@@ -135,10 +129,10 @@ export function Readout(props: { ed: Editor }) {
   return (
     <View class="flex-row flex-wrap justify-between gap-2">
       <View testID="editor-size">
-        <Muted>{readoutText(ed)}</Muted>
+        <Caption>{readoutText(ed)}</Caption>
       </View>
       <View testID="editor-status">
-        <Muted>{ed.status()}</Muted>
+        <Caption>{ed.status()}</Caption>
       </View>
     </View>
   );

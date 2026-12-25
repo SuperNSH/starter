@@ -4,18 +4,16 @@ import { Button } from "../../ui/Button";
 import { Card, Section } from "../../ui/Layout";
 import { SwitchRow } from "../../ui/Controls";
 import { SliderControl } from "../../ui/Slider";
-import { Label, Muted } from "../../ui/Text";
+import { Caption, RowLabel } from "../../ui/Text";
 
 export interface SectionProps {
   title: string;
-  about: string;
   children: JSX.Element;
 }
 
 export function ShaderSection(props: SectionProps): JSX.Element {
   return (
     <Section title={props.title}>
-      <Muted>{props.about}</Muted>
       <Card>{props.children}</Card>
     </Section>
   );
@@ -46,10 +44,7 @@ export interface SliderRowProps {
 export function SliderRow(props: SliderRowProps): JSX.Element {
   return (
     <View class="flex-col gap-1">
-      <View class="flex-row justify-between">
-        <Label>{props.label}</Label>
-        <Muted>{props.label + " " + Math.round(props.value() * 100) / 100}</Muted>
-      </View>
+      <RowLabel>{props.label + " " + Math.round(props.value() * 100) / 100}</RowLabel>
       <SliderControl name={props.label} value={props.value} min={props.min} max={props.max} />
     </View>
   );
@@ -63,7 +58,7 @@ export interface ReadoutProps {
 export function Readout(props: ReadoutProps): JSX.Element {
   return (
     <View testID={props.testID}>
-      <Muted>{props.text()}</Muted>
+      <Caption>{props.text()}</Caption>
     </View>
   );
 }

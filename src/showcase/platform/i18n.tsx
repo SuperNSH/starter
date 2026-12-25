@@ -1,39 +1,40 @@
-import { Text, View } from "nsh";
+import { View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { appLocale, CHOICES, setAppLocale } from "../../store/locale";
-import { ChoiceButton } from "../../ui/Button";
-import { Divider } from "../../ui/Layout";
-import { Hint, Panel } from "./widgets";
+import { Badge, Divider } from "../../ui/Layout";
+import { Segmented } from "../../ui/Segmented";
+import { Body, Caption } from "../../ui/Text";
+import { Panel } from "./widgets";
 
 function Direction(props: { label: "platform.rtl.ltr" | "platform.rtl.rtl"; rtl: boolean }): JSX.Element {
   return (
     <View class="flex-col gap-1">
-      <Text class="text-xs">{t(props.label)}</Text>
+      <Caption>{t(props.label)}</Caption>
       <View class="flex-row gap-2" style={{ direction: props.rtl ? "rtl" : "ltr" }}>
-        <Text class="rounded-md bg-muted px-3 py-1 text-sm">{t("platform.rtl.first")}</Text>
-        <Text class="rounded-md bg-muted px-3 py-1 text-sm">{t("platform.rtl.second")}</Text>
-        <Text class="rounded-md bg-muted px-3 py-1 text-sm">{t("platform.rtl.third")}</Text>
+        <Badge>{t("platform.rtl.first")}</Badge>
+        <Badge>{t("platform.rtl.second")}</Badge>
+        <Badge>{t("platform.rtl.third")}</Badge>
       </View>
     </View>
   );
 }
 
 export function LanguageCard(): JSX.Element {
+  const shown = () => appLocale() || "en";
   return (
     <Panel title="platform.i18n.title">
       <View class="flex-col gap-2">
-        <Hint text="platform.i18n.hint" />
-        <View class="flex-row gap-2">
-          {CHOICES.map(([code, name]) => (
-            <ChoiceButton name={name} selected={appLocale() === code} onPress={() => setAppLocale(code)}>
-              {name}
-            </ChoiceButton>
-          ))}
-        </View>
-        <Text testID="platform-locale-code" class="text-sm tabular-nums">
-          {`${t("platform.i18n.current")}: ${appLocale() === "" ? "en" : appLocale()}`}
-        </Text>
+        <Segmented
+          testID="platform-language"
+          accessibilityLabel={t("platform.i18n.title")}
+          options={CHOICES.map(([value, label]) => ({ value, label }))}
+          selected={shown}
+          onSelect={setAppLocale}
+        />
+        <Body testID="platform-locale-code" class="tabular-nums">
+          {`${t("platform.i18n.current")}: ${shown()}`}
+        </Body>
         <Divider />
         <Direction label="platform.rtl.ltr" rtl={false} />
         <Direction label="platform.rtl.rtl" rtl={true} />

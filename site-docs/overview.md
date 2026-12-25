@@ -1,25 +1,26 @@
 ---
 title: Overview & Quick Start
-summary: Clone nsh-starter, run it across macOS, iOS, Android, desktop, and web, and customize it for your app.
+summary: Clone nsh-starter, run it on macOS, iOS, Android, desktop and web, and make it your app.
 ---
 
 ## What is nsh-starter
 
-`nsh-starter` is the production-grade application boilerplate and living showcase for Native Shell. It pairs a Rust-first root crate with a signed TSX remote-screen package (`packages/remote-screen`), with every async screen powered by `nsh-query` and every form powered by `nsh-form`.
+An application boilerplate and reference for Native Shell. The UI is TSX on NSH 0.11, with `nsh-query` for async data and `nsh-form` for forms. Rust is only in the native modules under `ext/`.
 
-## Quick Start
+## Quick start
 
-Create a new project from the starter template and launch it on your target platform:
+Install nsh 0.11 and `just`, and check out `query`, `form`, `secure-storage` and `microphone` next to the starter (`nsh.json` names them by path).
 
 ```bash
-nsh create my-app --template starter
+git clone https://github.com/SuperNSH/starter.git my-app
 cd my-app
-nsh run --target macos
+just check
+just run-macos
 ```
 
-## Included Showcase Modules
+## What is in it
 
-- **Shell & navigation**: lifecycle state machine, typed routes, deep links, tray icon, 24 switchable palettes, command palette, and undo/redo.
-- **Data & forms**: `nsh-query` infinite lists with optimistic updates, offline banner, cache devtools, and full `nsh-form` validation with autosave.
-- **Graphics & media**: WGSL shaders, infinite canvas, multiuser CRDT whiteboard, image editor, audio waveform player, and AI chat stream.
-- **Remote screens**: signed TSX bundle publishing (`nsh publish`) and on-demand verification (`nsh verify`).
+- **Shell:** sidebar on wide windows, tabs on phones, command palette, deep links, undo and redo, four interface styles.
+- **Data and forms:** an infinite feed with optimistic updates, query devtools, a validated sign-up form.
+- **Graphics and media:** shaders, an infinite canvas, a multiuser whiteboard, an image editor, audio and music players, an AI chat.
+- **Signed packages:** a TSX package published with `nsh publish`, verified and revocable.

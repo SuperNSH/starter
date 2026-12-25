@@ -6,16 +6,18 @@ import * as nav from "../../store/nav";
 import { themeId } from "../../app/routes";
 import { SettingsContained, settingsTarget } from "../../store/shell";
 import { AppIcon, type AppIconTone } from "../../ui/AppIcon";
-import { Button, ChoiceButton } from "../../ui/Button";
+import { Button } from "../../ui/Button";
+import { Segmented } from "../../ui/Segmented";
 import { SearchField, TextField } from "../../ui/Field";
 import { useGlass } from "../../ui/Glass";
 import { GroupCard, GroupRow, GroupSection } from "../../ui/GroupCard";
 import { DOWNLOAD, GEAR, GLOBE, PALETTE, SHIELD } from "../../ui/Icons";
 import { PageBody, PageScroll, PageTopRoom, pageBottom, wideLayout } from "../../ui/Layout";
 import { NavPill } from "../../ui/NavPill";
-import { Muted } from "../../ui/Text";
+import { Caption, HeaderTitle } from "../../ui/Text";
 import * as design from "../../ui/Design";
-import { glassSelected, RADIUS_CONTROL, withAlpha } from "../../ui/Tokens";
+import { hoverWash, rowSelectedWash } from "../../ui/State";
+import { glassHover, glassSelected } from "../../ui/Tokens";
 import { AccountCard } from "./account";
 import { AppearanceCard } from "./appearance";
 import { TelemetryCard } from "./telemetry";
@@ -54,6 +56,8 @@ function categoryById(id: CategoryId): CategoryDef {
 
 function SidebarRow(props: { category: CategoryDef; selected: boolean; onPress: () => void }): JSX.Element {
   const glass = useGlass();
+  const selectedLook = () => (glass() ? { backgroundColor: glassSelected() } : rowSelectedWash());
+  const hoverLook = () => (glass() ? { backgroundColor: glassHover() } : hoverWash());
   return (
     <Button
       variant="ghost"
@@ -63,26 +67,24 @@ function SidebarRow(props: { category: CategoryDef; selected: boolean; onPress: 
       onPress={props.onPress}
       class="w-full flex-row items-center gap-2"
       style={{
-        height: design.settings.row.height,
-        minHeight: design.settings.row.height,
-        paddingHorizontal: design.settings.row.padding,
+        height: design.height.strip,
+        minHeight: design.height.strip,
+        paddingHorizontal: design.space.sm,
         justifyContent: "flex-start",
-        borderWidth: design.border.hairline,
-        borderColor: props.selected ? token("border") : "transparent",
-        borderRadius: RADIUS_CONTROL,
-        backgroundColor: props.selected ? (glass() ? glassSelected() : token("sidebar-accent")) : "transparent",
+        borderRadius: design.radius.control,
       }}
-      hoverStyle={props.selected ? {} : { backgroundColor: withAlpha(token("foreground"), design.settings.navHover) }}
+      selectedStyle={selectedLook()}
+      hoverStyle={props.selected ? selectedLook() : hoverLook()}
       focusVisibleStyle={{ outlineWidth: design.focus.width, outlineOffset: design.focus.inset, outlineColor: token("ring") }}
     >
       <View class="flex-1 flex-row items-center gap-2">
-        <AppIcon tone={props.category.tone} svg={props.category.svg} size={design.settings.navIcon} />
+        <AppIcon tone={props.category.tone} svg={props.category.svg} size={design.icon.large} />
         <Text
           class="flex-1"
           style={{
-            fontSize: design.settings.font.nav,
+            fontSize: design.font.body,
             color: token("foreground"),
-            fontWeight: props.selected ? design.weight.semibold : design.weight.regular,
+            fontWeight: design.weight.medium,
             numberOfLines: 1,
           }}
         >
@@ -113,8 +115,8 @@ function SettingsSidebar(props: {
       class="flex-col gap-3 px-3"
       style={{
         width: design.settings.sidebar,
-        paddingTop: props.top + (props.inWindow && platform.os === "macos" ? design.settings.titleBar : design.settings.sidebarEnd),
-        paddingBottom: props.inWindow ? design.settings.sidebarEnd : pageBottom(design.settings.sidebarEnd),
+        paddingTop: props.top + (props.inWindow && platform.os === "macos" ? design.height.titleBar : design.space.md),
+        paddingBottom: props.inWindow ? design.space.md : pageBottom(design.space.md),
         borderRightWidth: design.border.hairline,
         borderColor: token("border"),
         backgroundColor: !props.inWindow || glass() ? "transparent" : token("sidebar"),
@@ -133,7 +135,7 @@ function SettingsSidebar(props: {
           else={
             <View class="flex-col gap-3">
               {GROUPS.map((group) => (
-                <View class="flex-col gap-0.5">
+                <View class="flex-col gap-1">
                   {group.map((id) => {
                     const cat = categoryById(id);
                     return <SidebarRow category={cat} selected={props.active === cat.id} onPress={() => props.onPick(cat)} />;
@@ -147,13 +149,13 @@ function SettingsSidebar(props: {
             <If
               when={list().length > 0}
               else={
-                <Text testID="settings-search-empty" class="px-2 py-2 text-xs" style={{ color: token("muted-foreground") }}>
+                <Caption testID="settings-search-empty" class="px-2 py-2">
                   {t("settings.search.empty")}
-                </Text>
+                </Caption>
               }
             >
               {() => (
-                <View class="flex-col gap-0.5">
+                <View class="flex-col gap-1">
                   {list().map((cat) => (
                     <SidebarRow category={cat} selected={props.active === cat.id} onPress={() => props.onPick(cat)} />
                   ))}
@@ -212,7 +214,7 @@ function DesktopDetail(props: {
 export function SettingsPage(): JSX.Element {
   const contained = SettingsContained();
   const inWindow = () => contained;
-  const columns = () => platform.desktop && (platform.os !== "web" || inWindow() || wideLayout());
+  const columns = () => platform.desktop && (inWindow() || wideLayout());
   const query = signal("");
   const active = signal<CategoryId>("appearance");
   const editingTheme = signal<string | null>(null);
@@ -284,17 +286,17 @@ export function SettingsPage(): JSX.Element {
       <View class="flex-1 flex-col" style={{ backgroundColor: token("background") }}>
         <If when={platform.desktop && inWindow()}>
           {() => (
-            <View class="flex-row items-center gap-3 px-5" style={{ height: design.settings.titleBar }} desktop={{ windowDrag: true }}>
+            <View class="flex-row items-center gap-3 px-6" style={{ height: design.height.titleBar }} desktop={{ windowDrag: true }}>
               <NavPill canBack={editingTheme() !== null || history().length > 0} canForward={forward().length > 0} onBack={back} onForward={fwd} />
-              <Text role="header" class="flex-1 text-base font-semibold" style={{ color: token("foreground") }}>
+              <HeaderTitle role="header" class="flex-1">
                 {detailTitle()}
-              </Text>
+              </HeaderTitle>
             </View>
           )}
         </If>
         <PageTopRoom.Provider value={headerSpace}>
           <PageScroll top={0} testID="settings-scroll" class="flex-1">
-            <PageBody class="self-center" style={{ maxWidth: design.settings.pageWidth.main }}>
+            <PageBody class={contained ? "self-center" : undefined} style={{ maxWidth: design.settings.pageWidth.main }}>
               <If
                 when={columns()}
                 else={
@@ -354,7 +356,7 @@ function NameCard(): JSX.Element {
             </Button>
           </View>
           <If when={saved()}>
-            <Muted>{t("settings.name.saved")}</Muted>
+            <Caption>{t("settings.name.saved")}</Caption>
           </If>
         </View>
       </GroupCard>
@@ -370,13 +372,13 @@ function LanguageCard(props: { untitled?: boolean }): JSX.Element {
           first
           label={t("settings.language.title")}
           control={
-            <View class="flex-row flex-wrap gap-2">
-              {locale.CHOICES.map(([code, name]) => (
-                <ChoiceButton name={name} selected={(locale.appLocale() || "en") === code} onPress={() => locale.setAppLocale(code)}>
-                  {name}
-                </ChoiceButton>
-              ))}
-            </View>
+            <Segmented
+              testID="settings-language"
+              accessibilityLabel={t("settings.language.title")}
+              options={locale.CHOICES.map(([value, label]) => ({ value, label }))}
+              selected={() => locale.appLocale() || "en"}
+              onSelect={locale.setAppLocale}
+            />
           }
         />
       </GroupCard>

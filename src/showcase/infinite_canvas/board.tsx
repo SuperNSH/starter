@@ -4,7 +4,7 @@ import { paintScene, palette } from "./draw";
 import type { Stage } from "./state";
 import { Vec, fromCorners, toWorld } from "../../store/viewport";
 
-const KEYS = ["+", "=", "-", "_", "0", "f", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Delete", "Backspace", "Escape"];
+const KEYS = ["plus", "=", "-", "shift+-", "0", "f", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Delete", "Backspace", "Escape"];
 const LINE_PX = 40;
 
 export type WheelEffect = { kind: "zoom"; factor: number } | { kind: "pan"; by: Vec };

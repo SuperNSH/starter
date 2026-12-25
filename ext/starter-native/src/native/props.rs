@@ -57,6 +57,7 @@ pub(super) struct Props {
     pub(super) step: f64,
     pub(super) selected: isize,
     pub(super) on: bool,
+    pub(super) vertical: bool,
     pub(super) text: String,
     pub(super) placeholder: String,
     pub(super) style: String,
@@ -69,6 +70,7 @@ pub(super) struct Props {
 
 /// The locale identifier `current` with its hour cycle set to `cycle`
 /// (`"h12"` or `"h23"`), as ICU's `hours` keyword.
+#[cfg(any(test, target_os = "ios", target_os = "macos"))]
 pub(super) fn with_hour_cycle(current: &str, cycle: &str) -> String {
     let base = current.split('@').next().unwrap_or_default();
     format!("{base}@hours={cycle}")
@@ -138,6 +140,7 @@ impl Props {
                     .map_or(-1, |at| at as isize)
             }
             "on" => self.on = value.and_then(JsonValue::as_bool).unwrap_or_default(),
+            "vertical" => self.vertical = value.and_then(JsonValue::as_bool).unwrap_or_default(),
             "tint" => self.tint = rgb(value),
             "color" => self.color = rgb(value),
             _ => return false,
@@ -171,6 +174,8 @@ mod tests {
         assert!(props.has_date);
         assert!(props.take("items", Some(&json!(["a", 1, "b"]))));
         assert_eq!(props.items, ["a", "b"]);
+        assert!(props.take("vertical", Some(&json!(true))));
+        assert!(props.vertical);
         assert!(props.take("tint", Some(&json!([0.5, 0.25, 1.0]))));
         assert_eq!(props.tint, Some([0.5, 0.25, 1.0]));
         assert!(props.take("tint", Some(&json!([0.5]))));

@@ -1,6 +1,8 @@
-import { Canvas, Image, Text, View, effect, platform, token } from "nsh";
+import { Canvas, Image, View, effect, platform, token } from "nsh";
 import type { CanvasRenderingContext2D, CanvasSize } from "nsh";
 import { withAlpha } from "../../ui/Tokens";
+import { Stage as DrawingArea } from "../../ui/Layout";
+import { Label } from "../../ui/Text";
 import { isIdentity } from "./adjust";
 import { pngUrl } from "./pixels";
 import { SWATCH_TOKEN, spans } from "./state";
@@ -93,9 +95,9 @@ export function Stage(props: { ed: Editor }) {
     ed.redraw();
   });
   return (
-    <View
+    <DrawingArea
       testID="editor-stage"
-      class="relative w-full overflow-hidden rounded-(--radius) border border-border bg-muted"
+      class="relative w-full"
       style={{ height: platform.desktop ? 440 : 320 }}
       onLayout={({ bounds }) => {
         const next: Pt = [bounds.size.width, bounds.size.height];
@@ -130,10 +132,10 @@ export function Stage(props: { ed: Editor }) {
       />
       <If when={cropLabel(ed) !== null}>
         <View class="absolute" style={{ left: label(ed).x, top: label(ed).y, pointerEvents: "none" }}>
-          <Text class="text-xs text-foreground">{label(ed).text}</Text>
+          <Label>{label(ed).text}</Label>
         </View>
       </If>
-    </View>
+    </DrawingArea>
   );
 }
 

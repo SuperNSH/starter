@@ -2,7 +2,7 @@ import { token, View } from "nsh";
 import type { JSX } from "nsh";
 import { Button } from "../../ui/Button";
 import { Card, Section } from "../../ui/Layout";
-import { Muted } from "../../ui/Text";
+import { Caption as Hint, Muted } from "../../ui/Text";
 
 export function seriesColor(series: number): string {
   return [token("chart-1"), token("chart-2"), token("chart-3")][series % 3];
@@ -14,15 +14,17 @@ export function roundAway(x: number): number {
 
 export interface DemoProps {
   title: string;
-  subtitle: string;
+  hint?: string;
   children: JSX.Element;
 }
 
 export function Demo(props: DemoProps): JSX.Element {
   return (
     <Section title={props.title}>
-      <Muted>{props.subtitle}</Muted>
-      <Card>{props.children}</Card>
+      <Card>
+        {props.children}
+        <If when={props.hint !== undefined}>{() => <Hint>{props.hint ?? ""}</Hint>}</If>
+      </Card>
     </Section>
   );
 }
@@ -49,7 +51,7 @@ export interface ToolButtonProps {
 
 export function ToolButton(props: ToolButtonProps): JSX.Element {
   return (
-    <Button testID={props.testID} class="self-start" variant="outline" size="small" disabled={props.disabled?.() ?? false} onPress={props.onPress}>
+    <Button testID={props.testID} variant="outline" size="small" disabled={props.disabled?.() ?? false} onPress={props.onPress}>
       {props.label()}
     </Button>
   );

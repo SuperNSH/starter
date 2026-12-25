@@ -1,1 +1,4 @@
 lists.chat.send: "Send"
+lists.chat.waiting: "New messages: %{n}"
+lists.quotes.symbol: "Symbol"
+lists.quotes.market: "Market"

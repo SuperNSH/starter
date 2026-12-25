@@ -1,10 +1,12 @@
-import { Shader, Text, effect, platform, signal, token, View, computed } from "nsh";
+import { Shader, effect, signal, token, View, computed } from "nsh";
 import { Shaders } from "starter-native";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { ChoiceButton } from "../../ui/Button";
 import { TabBar, ToolbarDivider } from "../../ui/Tabs";
-import { Muted } from "../../ui/Text";
+import { Stage } from "../../ui/Layout";
+import { ErrorState } from "../../ui/States";
+import { Caption, Label } from "../../ui/Text";
 import { DEMOS } from "./demos";
 import { Action, Readout, ShaderSection, SliderRow, Switch } from "./widgets";
 import type { Vec } from "../../store/viewport";
@@ -86,33 +88,35 @@ function touch(lab: Lab, at: Vec, start: boolean): void {
 function LabStage(props: { lab: Lab; index: number }): JSX.Element {
   const demo = DEMOS[props.index] ?? DEMOS[0];
   const lab = props.lab;
+  const name = (): string => t(DEMO_KEYS[props.index] ?? DEMO_KEYS[0]);
   const failure = Shaders.check(demo?.source ?? "");
   if (failure !== null) {
     return (
-      <View class="items-center justify-center rounded-lg border border-border bg-muted"
-        style={{ height: design.sized(design.demo.stage.lab) }}>
-        <Muted>{t("shaders.not_compiled", { name: demo?.name ?? "", error: failure.message })}</Muted>
-      </View>
+      <Stage class="items-center justify-center" style={{ height: design.sized(design.showcase.lab) }}>
+        <ErrorState message={t("shaders.not_compiled", { name: name(), error: failure.message })} />
+      </Stage>
     );
   }
   return (
-    <Shader
-      testID="shader-stage"
-      accessibilityLabel={demo?.name ?? ""}
-      source={demo?.source ?? ""}
-      uniforms={uniformsOf(lab, props.index)}
-      class="overflow-hidden rounded-lg border border-border bg-muted p-3"
-      style={{ height: design.sized(design.demo.stage.lab) }}
-      onLayout={(e) => lab.size.set([e.bounds.size.width, e.bounds.size.height])}
-      onStartShouldSetResponder={() => true}
-      onResponderGrant={(e) => {
-        touch(lab, [e.locationX, e.locationY], true);
-        return true;
-      }}
-      onResponderMove={(e) => touch(lab, [e.locationX, e.locationY], false)}
-    >
-      <Text class="text-xs text-foreground">{(demo?.name ?? "") + " · WGSL"}</Text>
-    </Shader>
+    <Stage>
+      <Shader
+        testID="shader-stage"
+        accessibilityLabel={name()}
+        source={demo?.source ?? ""}
+        uniforms={uniformsOf(lab, props.index)}
+        class="p-3"
+        style={{ height: design.sized(design.showcase.lab) }}
+        onLayout={(e) => lab.size.set([e.bounds.size.width, e.bounds.size.height])}
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={(e) => {
+          touch(lab, [e.locationX, e.locationY], true);
+          return true;
+        }}
+        onResponderMove={(e) => touch(lab, [e.locationX, e.locationY], false)}
+      >
+        <Label>{name() + " · WGSL"}</Label>
+      </Shader>
+    </Stage>
   );
 }
 
@@ -224,15 +228,15 @@ export function ShaderLab(): JSX.Element {
     return t("shaders.lab.clock", { time: lab.time().toFixed(1), speed, state });
   });
   return (
-    <ShaderSection title={t("shaders.lab.title")} about={t("shaders.lab.about")}>
+    <ShaderSection title={t("shaders.lab.title")}>
       <View class="gap-3">
         <TabBar selected={() => lab.demo()} labels={DEMO_KEYS.map((key) => t(key))} onSelect={(i) => lab.demo.set(i)} />
-        <Muted>{t(DEMOS[lab.demo()]?.about ?? "shaders.about.plasma")}</Muted>
         {DEMOS.map((_, i) => (
           <If when={lab.demo() === i}>
             <LabStage lab={lab} index={i} />
           </If>
         ))}
+        <If when={DEMOS[lab.demo()]?.about}>{(about) => <Caption>{t(about())}</Caption>}</If>
         <Transport lab={lab} />
         <Readout testID="shaders-clock" text={() => clock()} />
         {DEMOS.map((_, i) => (

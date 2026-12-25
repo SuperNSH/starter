@@ -4,10 +4,11 @@ import { Dsp, Live } from "starter-media";
 import { t } from "nsh/i18n";
 import { appLocale, text } from "../../store/locale";
 import { Button } from "../../ui/Button";
-import { Badge } from "../../ui/Layout";
+import { Badge, Stage } from "../../ui/Layout";
+import { SegmentedLabels } from "../../ui/Segmented";
 import { Label } from "../../ui/Text";
 import { colors, paintMeter, paintRolling, paintSpectrum, type Mark } from "./draw";
-import { FieldRow, Panel, Readout, SmallButton, TabRow, ValueSlider } from "./parts";
+import { FieldRow, Panel, Readout, SmallButton, ValueSlider } from "./parts";
 import { Mic, type MicStatus } from "./mic";
 
 const TICK_MS = 50;
@@ -136,30 +137,31 @@ export function LiveInput(): JSX.Element {
   const spectrumMarks = marks();
 
   return (
-    <Panel titleKey="audio.live.title" subtitleKey="audio.live.subtitle">
+    <Panel titleKey="audio.live.title">
       <View class="flex-col gap-3">
         <View class="flex-row flex-wrap items-center justify-between gap-2">
-          <TabRow selected={source} keys={SOURCE_KEYS} onSelect={selectSource} />
+          <SegmentedLabels selected={source} labels={SOURCE_KEYS.map((key) => t(key))} onSelect={selectSource} />
           <Button variant="secondary" size="small" onPress={toggleRun}>
             {read((l) => l.running) ? runOn() : runOff()}
           </Button>
         </View>
         {micStatus().kind !== "off" ? <Readout testID="audio-mic-status" content={micText} /> : null}
-        <Canvas
-          testID="audio-meter"
-          accessibilityLabel="Input level"
-          class="rounded-lg border border-border bg-muted"
-          style={{ height: 14 }}
-          draw={(cx, size) =>
-            paintMeter(
-              cx,
-              size.width,
-              size.height,
-              { rmsDb: read((l) => l.rmsDb), peakDb: read((l) => l.peakDb), heldDb: read((l) => l.heldDb) },
-              colors(),
-            )
-          }
-        />
+        <Stage>
+          <Canvas
+            testID="audio-meter"
+            accessibilityLabel="Input level"
+            style={{ height: 14 }}
+            draw={(cx, size) =>
+              paintMeter(
+                cx,
+                size.width,
+                size.height,
+                { rmsDb: read((l) => l.rmsDb), peakDb: read((l) => l.peakDb), heldDb: read((l) => l.heldDb) },
+                colors(),
+              )
+            }
+          />
+        </Stage>
         <View class="flex-row flex-wrap items-center gap-2">
           <Readout testID="audio-levels" content={levelsText} />
           <View class="flex-1" />
@@ -177,7 +179,6 @@ export function LiveInput(): JSX.Element {
           <ValueSlider
             name="Input gain"
             min={-24}
-            step={1}
             value={() => read((l) => l.gainDb)}
             max={() => 24}
             onChange={(gain) =>
@@ -186,28 +187,30 @@ export function LiveInput(): JSX.Element {
               })
             }
           />
-          <View class="w-[52px]">
+          <View class="w-16">
             <Readout testID="audio-gain" content={gainText} />
           </View>
         </FieldRow>
-        <Canvas
-          testID="audio-rolling"
-          accessibilityLabel="Input waveform, last three seconds"
-          style={{ height: 80 }}
-          class="rounded-lg border border-border bg-muted"
-          draw={(cx, size) => paintRolling(cx, read((l) => l.columns), HISTORY, size.width, size.height, colors())}
-        />
+        <Stage>
+          <Canvas
+            testID="audio-rolling"
+            accessibilityLabel="Input waveform, last three seconds"
+            style={{ height: 80 }}
+            draw={(cx, size) => paintRolling(cx, read((l) => l.columns), HISTORY, size.width, size.height, colors())}
+          />
+        </Stage>
         <View class="flex-row items-center justify-between gap-2">
           <Label>{spectrumLabel()}</Label>
-          <TabRow selected={mode} keys={VIEW_KEYS} onSelect={(at) => mode.set(at)} />
+          <SegmentedLabels selected={mode} labels={VIEW_KEYS.map((key) => t(key))} onSelect={mode.set} />
         </View>
-        <Canvas
-          testID="audio-spectrum"
-          accessibilityLabel="Spectrum"
-          class="rounded-lg border border-border bg-muted"
-          style={{ height: 140 }}
-          draw={(cx, size) => paintSpectrum(cx, read((l) => l.bands), mode() === 1, spectrumMarks, size.width, size.height, colors())}
-        />
+        <Stage>
+          <Canvas
+            testID="audio-spectrum"
+            accessibilityLabel="Spectrum"
+            style={{ height: 140 }}
+            draw={(cx, size) => paintSpectrum(cx, read((l) => l.bands), mode() === 1, spectrumMarks, size.width, size.height, colors())}
+          />
+        </Stage>
         <Readout testID="audio-spectrum-peak" content={peakText} />
       </View>
     </Panel>

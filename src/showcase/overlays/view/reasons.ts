@@ -1,20 +1,6 @@
-import type { Placement } from "nsh";
 import type { OpenChangeReason } from "nsh/base";
 import type { TranslationKey } from "nsh/i18n";
 import { sayKeyed, type Said } from "../said";
-
-export function sideKey(side: Placement): TranslationKey {
-  switch (side) {
-    case "bottom":
-      return "overlays.side.bottom";
-    case "top":
-      return "overlays.side.top";
-    case "left":
-      return "overlays.side.left";
-    case "right":
-      return "overlays.side.right";
-  }
-}
 
 export function sheetReasonKey(reason: OpenChangeReason): TranslationKey {
   switch (reason) {

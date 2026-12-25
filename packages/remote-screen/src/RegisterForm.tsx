@@ -1,9 +1,9 @@
-import { Text, View } from "nsh";
+import { View } from "nsh";
 import { createForm, minLength, required } from "nsh-form";
 import { createMutation, useQueryClient } from "nsh-query";
 import { ScreenTaken, registerScreen } from "./api";
 import { dashboardKey } from "./Dashboard";
-import { Button, TextField } from "./ui";
+import { Button, Muted, Problem, TextField } from "./ui";
 
 const nameRule = ({ value }: { value: string }) =>
   required("Name the screen")({ value }) ?? minLength(3, "Use at least 3 characters")({ value });
@@ -37,10 +37,10 @@ export function RegisterForm() {
       </form.Field>
       <Button label="Register" disabled={submitting()} onPress={() => void form.handleSubmit()} />
       <If when={formError()}>
-        {(message) => <Text class="text-sm text-destructive">{message()}</Text>}
+        {(message) => <Problem>{message()}</Problem>}
       </If>
       <If when={register.data}>
-        {(data) => <Text class="text-sm text-muted-foreground">{`Registered as ${data().id}`}</Text>}
+        {(data) => <Muted>{`Registered as ${data().id}`}</Muted>}
       </If>
     </View>
   );

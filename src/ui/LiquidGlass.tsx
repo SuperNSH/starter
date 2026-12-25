@@ -1,6 +1,6 @@
 import { platform, Shader, token, View } from "nsh";
 import type { JSX } from "nsh";
-import { panelVeil, shaderGlass, useGlass } from "./Glass";
+import { blursInApp, major, panelVeil, shaderGlass, useGlass } from "./Glass";
 import type { Surface } from "./Glass";
 import { withAlpha } from "./Tokens";
 import * as design from "./Design";
@@ -147,11 +147,14 @@ export interface LiquidGlassProps {
   veil?: string | null;
   blurredBehind?: boolean;
   inPage?: boolean;
+  inBar?: boolean;
   always?: boolean;
 }
 
-// why: nsh-platform-windows copies the pixels behind each sample_backdrop shader through the CPU on every frame.
-const READING_IS_SLOW = platform.os === "windows";
+function readsBehind(props: LiquidGlassProps): boolean {
+  // why: nsh copies the pixels behind each sample_backdrop shader through the CPU on every frame, and nsh-platform-linux shows no loaded image until a frame is on time.
+  return !props.inPage && !(props.inBar && !blursInApp(platform.os, major(platform.version)));
+}
 
 function cornersOf(radius: number | Corners): Corners {
   return typeof radius === "number" ? [radius, radius, radius, radius] : radius;
@@ -165,7 +168,7 @@ export function LiquidGlass(props: LiquidGlassProps): JSX.Element {
       {() => (
         <Shader
           testID="liquid-glass"
-          source={props.inPage && READING_IS_SLOW ? LAID_OVER : READS_BEHIND}
+          source={readsBehind(props) ? READS_BEHIND : LAID_OVER}
           uniforms={{
             radii: [...corners()],
             tint: props.tint ?? withAlpha(token("background"), design.material.glassScrim),
@@ -213,7 +216,7 @@ export function MenuGlass(props: { children?: JSX.Element }): JSX.Element {
   return (
     <If when={glass() && shaderGlass()} else={<>{props.children}</>}>
       {() => (
-        <View style={{ padding: design.space.popup.menuInset }}>
+        <View style={{ padding: design.space.xs }}>
           <PopupGlass surface="menu" />
           {props.children}
         </View>

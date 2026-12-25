@@ -94,7 +94,6 @@ rename_tree() {
 
     echo "Renamed $old_name_v ($old_id_v) -> $new_name ($new_id) in:"
     echo "$files" | sed "s|^$root/||"
-    echo "Cargo.lock refreshes on the next cargo command."
 }
 
 roundtrip() {
@@ -119,15 +118,14 @@ roundtrip() {
     echo "==> Criterion-1 gate in the copy"
     local ok=no
     if (cd "$COPY_DIR" &&
-        cargo fmt --all -- --check &&
-        cargo clippy --all-targets -- -D warnings &&
-        cargo test &&
-        nsh test); then
+        just rules &&
+        just check &&
+        just test); then
         ok=yes
     fi
 
     if [ "$ok" = yes ]; then
-        echo "PASS: the renamed copy passes fmt, clippy, cargo test and nsh test."
+        echo "PASS: the renamed copy passes just rules, check and test."
     else
         echo "FAIL: the renamed copy did not pass the criterion-1 gate." >&2
         exit 1
@@ -150,7 +148,7 @@ main() {
 scripts/rename.sh <new-name> <new-id>      rename this checkout in place
 scripts/rename.sh --roundtrip-test [NAME] [ID]
     copy the repo to a sibling directory, rename the copy, run the
-    criterion-1 gate there, report pass/fail, and delete the copy.
+    gates there, report pass/fail, and delete the copy.
 USAGE
             ;;
         '')

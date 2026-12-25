@@ -1,5 +1,6 @@
-import { signal, type Accessor } from "nsh";
+import { platform, signal, type Accessor } from "nsh";
 import { Speech, type SpeechErrorCode, type SpeechOptions, type SpeechResult } from "nsh-extra";
+import { System } from "starter-native";
 
 export interface SpeechState {
   readonly started: boolean;
@@ -16,8 +17,16 @@ export interface Listening {
   stop(): void;
 }
 
-export function available(): Promise<boolean> {
-  return Speech.available();
+export type SpeechAccess = "checking" | "ready" | "unavailable" | "needs_package";
+
+function needsPackage(): boolean {
+  return process.platform === "macos" && platform.os === "macos" && !System.speechDescribed();
+}
+
+export function access(): Accessor<SpeechAccess> {
+  const found = signal<SpeechAccess>(needsPackage() ? "needs_package" : "checking");
+  if (found() === "checking") void Speech.available().then((ok) => found.set(ok ? "ready" : "unavailable"));
+  return found;
 }
 
 export function listen(options?: SpeechOptions | null): Listening {

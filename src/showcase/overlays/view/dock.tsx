@@ -1,15 +1,13 @@
-import { DockArea } from "nsh/base";
-import type { DockAreaLayout, DockAreaRef, DockInfo, DockNode, DockPanel, DockPlacement, DockTab } from "nsh/base";
-import { Text, View, signal, token } from "nsh";
+import type { DockAreaLayout, DockAreaRef, DockNode, DockPlacement } from "nsh/base";
+import { View, signal, windowSize } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
-import { Button } from "../../../ui/Button";
-import { monoFamily } from "../../../ui/Text";
-import { backdrop } from "../../../ui/Tokens";
+import { Button, ChoiceButton } from "../../../ui/Button";
+import { Caption as SmallText, RowLabel } from "../../../ui/Text";
+import { TreeOf, treeRow } from "../../../ui/Tree";
 import { readSaid, sayKeyed, sayWith, type Said } from "../said";
 import { Caption, StatusLine } from "./common";
-import { DockFrame } from "../../../ui/Dock";
-import * as design from "../../../ui/Design";
+import { DockWorkspace } from "../../../ui/Dock";
 
 type Note = { kind: "none" } | { kind: "layout"; center: DockNode } | { kind: "said"; said: Said };
 
@@ -70,45 +68,45 @@ function statusText(note: Note): string {
   return readSaid(note.said);
 }
 
-const FILES = ["src/", "src/app.rs", "src/lib.rs", "Cargo.toml"];
+const PANELS = ["files", "readme", "main", "preview", "terminal"];
+
+const COMPACT_BELOW = 600;
+
+const FILES = [treeRow("src", "src", [treeRow("src/main.rs", "main.rs"), treeRow("src/lib.rs", "lib.rs")]), treeRow("Cargo.toml", "Cargo.toml")];
+
+function FilesPanel(): JSX.Element {
+  const expanded = signal(["src"]);
+  const selected = signal("src/main.rs");
+  return (
+    <View class="flex-1 flex-col p-1">
+      <TreeOf items={FILES} expanded={expanded} selected={selected} testID="dock-files" />
+    </View>
+  );
+}
 
 function panelBody(panel: string): JSX.Element {
-  if (panel === "files") {
-    return (
-      <View class="flex-1 flex-col gap-1 p-2">
-        {FILES.map((name) => (
-          <View testID="dock-file-row" class="h-7 flex-row items-center gap-2 rounded-(--radius) px-2 hover:bg-accent">
-            <Text class="text-xs text-foreground" style={{ fontFamily: monoFamily() }}>
-              {name}
-            </Text>
-          </View>
-        ))}
-      </View>
-    );
-  }
+  if (panel === "files") return <FilesPanel />;
   if (panel === "terminal") {
     return (
       <View class="flex-1 flex-col gap-1 p-3">
-        <Text class="text-xs text-foreground" style={{ fontFamily: monoFamily() }}>$ cargo test</Text>
-        <Text class="text-xs text-muted-foreground" style={{ fontFamily: monoFamily() }}>   Compiling nsh-starter v0.1.0</Text>
-        <Text class="text-xs text-foreground" style={{ fontFamily: monoFamily() }}>        Finished in 1.9s</Text>
+        <SmallText class="font-mono text-foreground">$ cargo test</SmallText>
+        <SmallText class="font-mono">   Compiling nsh-starter v0.1.0</SmallText>
+        <SmallText class="font-mono text-foreground">        Finished in 1.9s</SmallText>
       </View>
     );
   }
   if (panel === "preview") {
     return (
       <View class="flex-1 items-center justify-center gap-1">
-        <Text class="text-sm font-semibold text-foreground">{t("overlays.dock.live_preview")}</Text>
-        <Text class="text-xs text-muted-foreground">{t("overlays.dock.live_preview_note")}</Text>
+        <RowLabel>{t("overlays.dock.live_preview")}</RowLabel>
+        <SmallText>{t("overlays.dock.live_preview_note")}</SmallText>
       </View>
     );
   }
   return (
     <View class="flex-1 flex-col gap-1 p-4">
-      <Text class="text-xs text-foreground" style={{ fontFamily: monoFamily() }}>
-        {panel === "readme" ? "# Workspace" : "fn main() { run(app); }"}
-      </Text>
-      <Text class="text-xs text-muted-foreground">{t("overlays.dock.panel_note")}</Text>
+      <SmallText class="font-mono text-foreground">{panel === "readme" ? "# Workspace" : "fn main() { run(app); }"}</SmallText>
+      <SmallText>{t("overlays.dock.panel_note")}</SmallText>
     </View>
   );
 }
@@ -116,75 +114,43 @@ function panelBody(panel: string): JSX.Element {
 export function DockSection(): JSX.Element {
   const layout = signal<DockAreaLayout>(initialLayout());
   const status = signal<Note>({ kind: "none" });
+  const width = signal(windowSize().width);
+  const compact = () => width() < COMPACT_BELOW;
+  const docked = (side: "left" | "bottom") => !compact() && layout()[side]?.open !== false;
   let area: DockAreaRef | undefined;
+  const panels = () => PANELS.map((key) => ({ key, title: t(title(key)), content: () => panelBody(key) }));
   return (
-    <View class="flex-col gap-3">
-      <View class="flex-row flex-wrap gap-2">
-        <Button variant="outline" onPress={() => layout.set(initialLayout())}>
+    <View class="flex-col gap-3" onLayout={({ bounds }) => width.set(bounds.size.width)}>
+      <View class="flex-row flex-wrap items-center gap-2">
+        <ChoiceButton name={t("overlays.dock.toggle_files")} selected={docked("left")} onPress={() => area?.toggleDock("left")}>
+          {t("overlays.dock.files")}
+        </ChoiceButton>
+        <ChoiceButton name={t("overlays.dock.toggle_terminal")} selected={docked("bottom")} onPress={() => area?.toggleDock("bottom")}>
+          {t("overlays.dock.terminal")}
+        </ChoiceButton>
+        <View class="flex-1" />
+        <Button variant="ghost" size="small" onPress={() => layout.set(initialLayout())}>
           {t("overlays.dock.reset")}
-        </Button>
-        <Button variant="outline" onPress={() => area?.toggleDock("left")}>
-          {t("overlays.dock.toggle_files")}
-        </Button>
-        <Button variant="outline" onPress={() => area?.toggleDock("bottom")}>
-          {t("overlays.dock.toggle_terminal")}
         </Button>
       </View>
       <Caption note="overlays.dock.note" />
-      <DockFrame class="flex-1 overflow-hidden rounded-(--radius) border border-border bg-card" style={{ height: 360 }}>
-        <DockArea
-          ref={(node) => {
-            area = node;
-          }}
-          layout={layout()}
-          onLayoutChange={(e) => {
-            status.set({ kind: "layout", center: e.layout.center });
-            layout.set(e.layout);
-          }}
-          onPanelActiveChange={(e) => {
-            if (e.active) status.set({ kind: "said", said: sayKeyed("overlays.dock.showing", title(e.panel)) });
-          }}
-          onPanelRemove={(e) => status.set({ kind: "said", said: sayKeyed("overlays.dock.closed", title(e.panel)) })}
-          handleAccessibilityLabel="Resize panels"
-          handleClass="w-1 bg-border group-hover:bg-ring group-active:bg-ring"
-          handleThumbClass="h-8 w-1 rounded-full bg-muted-foreground opacity-0 transition-opacity group-hover:opacity-60"
-          groupStyle={{ flex: 1, backgroundColor: token("card") }}
-          tabBarClass="flex-row items-center gap-1 border-b border-border bg-muted px-2 h-9"
-          tabClass="h-full flex-row items-center justify-center rounded-t-md px-3 text-xs text-muted-foreground hover:text-foreground selected:bg-card selected:font-medium selected:text-foreground"
-          contentStyle={{ flex: 1, overflow: "hidden" }}
-          dockStyle={{ backgroundColor: token("card") }}
-          drawerStyle={{ borderRightWidth: 1, borderColor: token("border"), backgroundColor: token("card") }}
-          sheetStyle={{
-            borderTopLeftRadius: token("radius"),
-            borderTopRightRadius: token("radius"),
-            borderTopWidth: 1,
-            borderColor: token("border"),
-            backgroundColor: token("card"),
-          }}
-          backdropStyle={{ backgroundColor: backdrop() }}
-          renderTab={(tab: DockTab) => (
-            <View
-              testID={"tab-" + tab.panel}
-              class="h-full flex-row items-center justify-center"
-            >
-              <Text class="text-xs text-foreground" style={{ fontWeight: tab.active ? design.weight.semibold : design.weight.medium }}>
-                {t(title(tab.panel))}
-              </Text>
-            </View>
-          )}
-          renderPanel={(panel: DockPanel) => panelBody(panel.id)}
-          renderDock={(dock: DockInfo) => (
-            <View class="h-8 flex-row items-center border-b border-border px-2">
-              <Text class="text-xs font-semibold text-muted-foreground">{t(title(dockName(dock.placement)))}</Text>
-            </View>
-          )}
-          renderEmpty={() => (
-            <View class="flex-1 items-center justify-center">
-              <Text class="text-sm text-muted-foreground">{t("overlays.dock.empty")}</Text>
-            </View>
-          )}
-        />
-      </DockFrame>
+      <DockWorkspace
+        class="flex-1 overflow-hidden rounded-(--radius-card-inner) border border-border bg-card"
+        style={{ height: 360 }}
+        ref={(node) => {
+          area = node;
+        }}
+        panels={panels()}
+        layout={layout}
+        handleLabel="Resize panels"
+        dockTitle={(placement) => t(title(dockName(placement)))}
+        empty={t("overlays.dock.empty")}
+        onLayoutChange={(next) => status.set({ kind: "layout", center: next.center })}
+        onPanelActiveChange={(panel, active) => {
+          if (active) status.set({ kind: "said", said: sayKeyed("overlays.dock.showing", title(panel)) });
+        }}
+        onPanelRemove={(panel) => status.set({ kind: "said", said: sayKeyed("overlays.dock.closed", title(panel)) })}
+      />
       <StatusLine>{statusText(status())}</StatusLine>
       <StatusLine>{readSaid(sayWith("overlays.dock.layout", describe(layout().center)))}</StatusLine>
     </View>

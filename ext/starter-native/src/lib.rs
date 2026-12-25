@@ -201,7 +201,7 @@ mod tests {
             "id: string;",
             "title: string;",
             "group: string;",
-            "symbol: string;",
+            "icon: string;",
             "shortcut: string;",
             "front: boolean;",
         ] {

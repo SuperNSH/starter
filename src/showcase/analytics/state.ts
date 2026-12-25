@@ -9,8 +9,6 @@ export const PAGE_SIZE = 8;
 export type Preview = "live" | "loading" | "empty" | "error";
 export type Density = "compact" | "comfortable";
 
-export const DENSITIES: readonly Density[] = ["compact", "comfortable"];
-
 export function rowHeight(density: Density): number {
   return density === "compact" ? 32 : 44;
 }
@@ -34,7 +32,7 @@ export interface Workspace {
   readonly cursor: Signal<number | null>;
   readonly sheetOpen: Signal<boolean>;
   readonly preview: Signal<Preview>;
-  readonly copied: Signal<number | null>;
+  readonly copied: () => number | null;
   readonly filter: Accessor<Filter>;
   readonly kpis: Accessor<Kpi[]>;
   readonly rows: Accessor<number[]>;
@@ -63,7 +61,7 @@ export function createWorkspace(): Workspace {
   const cursor = signal<number | null>(null);
   const sheetOpen = signal(false);
   const preview = signal<Preview>("live");
-  const copied = signal<number | null>(null);
+  const exported = signal<readonly number[] | null>(null);
 
   const filter = computed<Filter>(() => ({
     range: range(),
@@ -82,6 +80,7 @@ export function createWorkspace(): Workspace {
   });
 
   const shown = (): Preview => (preview() === "live" && rows().length === 0 ? "empty" : preview());
+  const copied = (): number | null => (exported() === rows() ? rows().length : null);
   const pages = (): number => Math.max(1, Math.ceil(rows().length / PAGE_SIZE));
   const pageRows = (): number[] => rows().slice(page() * PAGE_SIZE, page() * PAGE_SIZE + PAGE_SIZE);
 
@@ -124,7 +123,7 @@ export function createWorkspace(): Workspace {
   const exportCsv = (): void => {
     const rowsNow = sorted(orders(), filter(), sort());
     void Clipboard.writeText(csv(rowsNow));
-    copied.set(rowsNow.length);
+    exported.set(rows());
     notify(t("analytics.table.copied", { n: rowsNow.length }));
   };
 

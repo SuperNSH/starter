@@ -12,6 +12,12 @@ async function capture(app: App, name: string): Promise<void> {
   }
 }
 
+async function failEverything(app: App): Promise<void> {
+  const all = "id:devtools-failures >> text:All";
+  if (app.count(all) > 0) await app.press(all);
+  else await app.nativeEvent("id:devtools-failures", "change", { index: 2 });
+}
+
 async function openAt(scheme: "light" | "dark", desktop: boolean): Promise<App | null> {
   if (!desktop) return open("../..", { clock: {}, colorScheme: scheme });
   try {
@@ -79,7 +85,7 @@ for (const desktop of [false, true]) {
       await home(app);
       await openFromHome(app, "page-data_devtools");
       await app.waitFor("text:Fake API");
-      await app.press("role:button[All]");
+      await failEverything(app);
       await home(app);
       await openFromHome(app, "page-items");
       await app.clock!.runFor(3000);

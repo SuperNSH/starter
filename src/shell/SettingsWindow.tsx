@@ -17,20 +17,19 @@ import {
   settingsWindowOpen,
 } from "../store/shell";
 import * as appearance from "../store/appearance";
+import { ConfirmHost } from "../ui/Alert";
 import { ShellRoot, dialogGround, windowAttributes } from "../ui/Glass";
 import { GlassIconButton } from "../ui/GlassButton";
 import { CLOSE } from "../ui/Icons";
 import { backdrop } from "../ui/Tokens";
 import * as design from "../ui/Design";
+import { opensWindows } from "../ui/Desktop";
 import { desktop } from "./host";
 import { GlassPanel } from "../ui/LiquidGlass";
+import { ToastHost } from "../ui/Toast";
 import { WindowButtons, windowTitleBar } from "../ui/WindowButtons";
 
 export const SETTINGS_KEY = "mod+,";
-
-export function settingsInWindow(): boolean {
-  return desktop() && platform.os !== "web";
-}
 
 export function showSettings(): void {
   showSettingsAt("settings");
@@ -39,7 +38,7 @@ export function showSettings(): void {
 function showSettingsAt(route: Route): void {
   closePalette();
   setSettingsTarget(route);
-  if (settingsInWindow()) {
+  if (opensWindows()) {
     if (!settingsWindowOpen()) {
       openSettingsWindow();
       return;
@@ -89,15 +88,16 @@ function SettingsModal(): JSX.Element {
     >
       <View
         testID="settings-card"
-        class="w-full h-full flex-col overflow-hidden rounded-(--radius-overlay) border border-border shadow-lg text-foreground"
+        class="w-full h-full flex-col overflow-hidden rounded-(--radius-overlay) border border-border shadow-overlay text-foreground"
         style={{ ...dialogGround(), maxWidth: design.settings.card.maxWidth, maxHeight: design.settings.card.maxHeight }}
       >
         <GlassPanel surface="dialog" />
         <SettingsContent />
-        <View class="absolute" style={{ top: design.settings.close.top, right: design.settings.close.right }}>
+        <View class="absolute" style={{ top: design.settings.closeTop, right: design.space.md }}>
           <GlassIconButton testID="settings-close" svg={CLOSE} name={t("ui.sheet.close")} onPress={closeSettingsModal} />
         </View>
       </View>
+      <ToastHost />
     </Dialog>
   );
 }
@@ -107,7 +107,7 @@ export function SettingsHost(): JSX.Element {
   cleanup(() => nav.setSettingsPresenter(null));
   return (
     <>
-      <If when={settingsInWindow()}>{() => <SettingsWindow />}</If>
+      <If when={opensWindows()}>{() => <SettingsWindow />}</If>
       <If when={settingsModalOpen()}>{() => <SettingsModal />}</If>
     </>
   );
@@ -127,7 +127,18 @@ function placement(): Pick<WindowOptions, "parent" | "defaultPosition"> {
   };
 }
 
+function showPagesOpenedFromSettings(): void {
+  let shown = untracked(nav.current);
+  effect(() => {
+    const route = nav.current();
+    if (route === shown) return;
+    shown = route;
+    if (untracked(settingsWindowOpen)) Window.get("main")?.focus();
+  });
+}
+
 function SettingsWindow(): JSX.Element {
+  showPagesOpenedFromSettings();
   return (
     <Window
       id="settings"
@@ -136,7 +147,7 @@ function SettingsWindow(): JSX.Element {
         if (!event.open) closeSettingsWindow();
       }}
       title={t("settings.title")}
-      titleBar={windowTitleBar(design.settings.titleBar, 0)}
+      titleBar={windowTitleBar(design.height.titleBar, 0)}
       parent={placement().parent}
       defaultPosition={placement().defaultPosition}
       defaultSize={{ width: design.settings.window.width, height: design.settings.window.height }}
@@ -147,12 +158,15 @@ function SettingsWindow(): JSX.Element {
     >
       <ShellRoot
         material={appearance.material}
+        pace={appearance.motionMs}
         tint={() => appearance.tintWithTheme()}
         testID="settings-window"
         class="flex-1 flex-col text-foreground"
       >
         <SettingsContent />
-        <WindowButtons bar={design.settings.titleBar} inset={0} />
+        <WindowButtons bar={design.height.titleBar} inset={0} />
+        <ConfirmHost />
+        <ToastHost />
       </ShellRoot>
     </Window>
   );

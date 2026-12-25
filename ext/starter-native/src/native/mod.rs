@@ -61,6 +61,8 @@ pub mod linux;
 pub mod macos;
 #[cfg(any(target_os = "ios", target_os = "macos", target_os = "android"))]
 pub(super) mod props;
+#[cfg(any(target_os = "ios", target_os = "android"))]
+pub mod typeface;
 
 /// The system readers' platform code, per target.
 pub mod sys;

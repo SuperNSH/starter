@@ -74,7 +74,6 @@ export function GlassCompare(): JSX.Element {
       starter="app"
       id="glass"
       title={t("native_vs_app.liquid_glass.title")}
-      advice={t("native_vs_app.liquid_glass.advice")}
       app={app}
       native={native}
       readout={() => t("native_vs_app.last_pressed", { name: last() })}
@@ -117,7 +116,6 @@ export function ButtonCompare(): JSX.Element {
       id="buttons"
       title={t("native_vs_app.buttons.title")}
       android
-      advice={t("native_vs_app.buttons.advice")}
       app={app}
       native={native}
       readout={() => t("native_vs_app.last_pressed", { name: last() })}
@@ -133,7 +131,6 @@ export function SwitchCompare(): JSX.Element {
       id="switch"
       title={t("native_vs_app.switch.title")}
       android
-      advice={t("native_vs_app.switch.advice")}
       app={<SwitchRow label={t("native_vs_app.wifi")} checked={on} native={false} testID="switch-app-wifi" />}
       native={() => <NativeSwitch style={rippleRoom("switch")} tint={token("primary")} on={on()} accessibilityLabel={t("native_vs_app.wifi")} role="switch" accessibilityState={{ checked: on() }} testID="native-switch-wifi" onChange={(e) => on.set(e.on)} />}
       readout={() => t("native_vs_app.readout.on", { value: String(on()) })}
@@ -148,7 +145,6 @@ export function CheckboxCompare(): JSX.Element {
       starter="checkbox"
       id="checkbox"
       title={t("native_vs_app.checkbox.title")}
-      advice={t("native_vs_app.checkbox.advice")}
       app={<CheckboxRow label={t("native_vs_app.show_hidden")} checked={on} />}
       android
       native={() => <NativeCheckbox style={rippleRoom("checkbox")} tint={token("primary")} title={t("native_vs_app.show_hidden")} on={on()} onChange={(e) => on.set(e.on)} />}
@@ -165,7 +161,6 @@ export function RadioCompare(): JSX.Element {
       starter="radio"
       id="radio"
       title={t("native_vs_app.radio_group.title")}
-      advice={t("native_vs_app.radio_group.advice")}
       app={<RadioGroupControl native={false} options={sizes} value={size} />}
       systemHere={Native.onMacOs() || platform.os === "android"}
       native={() => <NativeRadioGroup style={rippleRoom("radio")} tint={token("primary")} items={sizes} selected={sizes.indexOf(size())} onChange={(e) => size.set(sizes[e.index])} />}
@@ -182,9 +177,8 @@ export function SegmentedCompare(): JSX.Element {
       starter="segmented"
       id="segmented"
       title={t("native_vs_app.segmented_control.title")}
-      advice={t("native_vs_app.segmented_control.advice")}
       app={<Segmented native={false} options={views.map((view) => ({ value: view, label: view }))} selected={() => views[at()]} onSelect={(view) => at.set(views.indexOf(view))} />}
-      native={() => <NativeSegmented tint={token("primary")} items={views} selected={at()} onChange={(e) => at.set(e.index)} />}
+      native={() => <NativeSegmented items={views} selected={at()} onChange={(e) => at.set(e.index)} />}
       readout={() => t("native_vs_app.readout.view", { value: views[at()] ?? t("native_vs_app.none") })}
     />
   );
@@ -207,7 +201,6 @@ export function TabsCompare(): JSX.Element {
       starter="app"
       id="tabs"
       title={t("native_vs_app.tabs.title")}
-      advice={t("native_vs_app.tabs.advice")}
       app={app}
       systemHere={Native.onMacOs()}
       native={() => <NativeTabs items={panes} bodies={bodies} selected={at()} onChange={(e) => at.set(e.index)} />}
@@ -225,7 +218,6 @@ export function PopupCompare(): JSX.Element {
       id="select"
       title={t("native_vs_app.pop_up_select.title")}
       android
-      advice={t("native_vs_app.pop_up_select.advice")}
       app={
         <SelectField
           native={false}

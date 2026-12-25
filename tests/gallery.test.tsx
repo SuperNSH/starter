@@ -24,19 +24,6 @@ test("the_gallery_sections_render", async () => {
   }
 });
 
-test("the_native_controls_fall_back_to_the_apps_own", async () => {
-  const app = await open("./gallery_app.tsx", { platform: "web", width: 900, height: 2400, clock: {} });
-  await app.waitFor("text:Native presses: 0");
-  await app.press("role:button[Continue]");
-  await app.waitFor("text:Native presses: 1");
-  await app.press("role:button[Send] >> nth=0");
-  await app.waitFor("text:Native presses: 2");
-  await app.waitFor("text:Airplane mode off · range Week");
-  await app.press("role:switch[Airplane mode]");
-  await app.press("id:gallery-section-native-controls >> role:tab[Month]");
-  await app.waitFor("text:Airplane mode on · range Month");
-});
-
 test("a_press_flips_the_switch", async () => {
   const app = await start();
   await app.waitFor("text:Wi-Fi is on");
@@ -119,12 +106,14 @@ test("the_dialog_card_confirms_the_deletion", async () => {
   const app = await start();
   await app.waitFor("text:Overlays");
   await flick(app, 2400);
-  expect(app.enabled("role:button[Delete draft…]")).toBe(false);
+  expect(app.enabled("role:button[Delete draft…]")).toBe(true);
   await app.press("role:button[Open dialog]");
   await app.waitFor("text:Delete the draft?");
   await app.press("role:button[Delete]");
   await gone(app, "text:Delete the draft?");
-  expect(app.enabled("role:button[Delete draft…]")).toBe(true);
+  await app.waitFor("text:Draft deleted");
+  await app.wait(6000);
+  await gone(app, "text:Draft deleted");
   app.onDialog(() => "Delete");
   await app.press("role:button[Delete draft…]");
   await app.waitFor("text:Draft deleted");
@@ -142,9 +131,9 @@ test("a_notify_shows_a_toast_that_times_out", async () => {
   await app.waitFor("text:Overlays");
   await flick(app, 2400);
   await app.press("role:button[Notify]");
-  await app.waitFor("text:Copied to the clipboard");
+  await app.waitFor("text:This is a notification");
   await app.wait(6000);
-  await gone(app, "text:Copied to the clipboard");
+  await gone(app, "text:This is a notification");
 });
 
 test("pagination_moves_the_page", async () => {
@@ -332,7 +321,7 @@ test("the_gallery_is_a_hub_of_groups_that_each_open_their_own_screen", async () 
   await app.press("id:nav-gallery");
   await app.waitFor("id:gallery-group-3");
   expect(app.count("id:gallery-section-overlays")).toBe(0);
-  expect(app.shows("text:Buttons, Native controls, Controls and 5 more")).toBe(true);
+  expect(app.shows("text:Buttons, switches and toolbars")).toBe(true);
   await app.press("id:gallery-group-3");
   await app.waitFor("id:gallery-section-overlays");
   expect(app.count("id:gallery-section-buttons")).toBe(0);

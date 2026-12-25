@@ -1,8 +1,9 @@
 import type { JSX } from "nsh";
-import { TextField } from "../../ui/Field";
+import { PasswordField, TextField } from "../../ui/Field";
 import { inputProps } from "nsh-form";
 import { t } from "nsh/i18n";
-import { FieldRow, FieldSection, Hint } from "./chrome";
+import { HintLine } from "../../ui/Form";
+import { FieldRow, FieldSection } from "./chrome";
 import { link, shownError, withRef, type SignUpContext } from "./signup_form";
 import { confirmError, emailError, passwordError, phoneError, referralError, usernameError, usernameTaken, USERNAME_CHECK_LATENCY_MS, USERNAME_DEBOUNCE_MS } from "./rules";
 import { sleep } from "../../services/time";
@@ -40,13 +41,12 @@ export function AccountSection(props: SignUpContext): JSX.Element {
       <form.Field name="password" validators={{ onChange: ({ value }) => passwordError(value) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.password" error={shownError(field().state.meta.errors, attempts())}>
-            <TextField
+            <PasswordField
               {...withRef(inputProps(field), (node) => link(refs, "password", node))}
               onChange={(text) => field().handleChange(text)}
               testID="signup-password"
               onSubmit={() => refs.get("confirm")?.focus()}
               placeholder={t("forms.sign_up.password_placeholder")}
-              masked
             />
           </FieldRow>
         )}
@@ -57,13 +57,12 @@ export function AccountSection(props: SignUpContext): JSX.Element {
       >
         {(field) => (
           <FieldRow label="forms.sign_up.confirm" error={shownError(field().state.meta.errors, attempts())}>
-            <TextField
+            <PasswordField
               {...withRef(inputProps(field), (node) => link(refs, "confirm", node))}
               onChange={(text) => field().handleChange(text)}
               testID="signup-confirm"
               onSubmit={() => refs.get("username")?.focus()}
               placeholder={t("forms.sign_up.confirm_placeholder")}
-              masked
             />
           </FieldRow>
         )}
@@ -87,7 +86,7 @@ export function AccountSection(props: SignUpContext): JSX.Element {
             <FieldRow label="forms.sign_up.username" error={error}>
               {() => {
                 const hint = usernameHint(props, field().state.value as string);
-                return hint !== null && error === undefined ? <Hint text={hint.text} testID={hint.testID} /> : null;
+                return hint !== null && error === undefined ? <HintLine hint={hint.text} testID={hint.testID} /> : null;
               }}
               <TextField
                 {...withRef(inputProps(field), (node) => link(refs, "username", node))}

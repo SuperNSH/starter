@@ -41,14 +41,14 @@ test("a_spring_settles_at_its_target_and_stays", async () => {
   await app.waitFor("text:Rest 240 · finished");
   await runFor(app, 2000);
   expect(app.shows("text:Rest 240 · finished")).toBe(true);
-  await app.press("text:Wobbly");
+  await app.nativeEvent("id:motion-spring-preset", "change", { index: 1 });
   await app.press("text:Play to 0");
   await app.waitFor("text:Rest 0 · finished");
 });
 
 test("a_tween_reports_the_same_settled_position", async () => {
   const app = await start();
-  await app.press("text:Tween");
+  await app.nativeEvent("id:motion-spring-kind", "change", { index: 1 });
   await app.press("text:Play to 240");
   await app.waitFor("text:Rest 240 · finished");
 });

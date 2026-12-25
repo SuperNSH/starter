@@ -3,6 +3,7 @@ import { pressClear } from "./clear";
 
 const CONFIG = "app.config";
 const THEMES = "app.themes.v1";
+const MACOS_26 = { nsh: { platform: { name: "macos", os: "macos", version: "26.0", desktop: true, idiom: "desktop", catalyst: false } } };
 
 async function choose(app: App, select: string, title: string): Promise<void> {
   await pressClear(app, "id:settings-scroll", select);
@@ -26,12 +27,6 @@ async function openSettings(options: OpenOptions = {}): Promise<App> {
   return opened;
 }
 
-async function reopenSettings(storage: Record<string, string>): Promise<App> {
-  const opened = await app({ storage });
-  await opened.waitFor("id:settings-appearance");
-  return opened;
-}
-
 function stored(opened: App): string {
   return opened.storage()[CONFIG] ?? "";
 }
@@ -44,14 +39,14 @@ test("the_color_scheme_is_chosen_saved_and_restored", async () => {
   const storage = first.storage();
   await first.dispose();
 
-  const second = await reopenSettings(storage);
+  const second = await openSettings({ storage });
   await second.waitFor("text:The app is dark.");
-  await pressClear(second, "id:settings-scroll", "id:settings-scheme-auto");
+  await second.press("id:settings-scheme-auto");
   await second.waitUntil(() => stored(second).includes('"color_scheme":"auto"'), { timeout: 5000 });
 });
 
 test("the_tint_pane_and_animation_choices_are_saved", async () => {
-  const opened = await openSettings();
+  const opened = await openSettings({ modules: MACOS_26 });
   await opened.press("id:settings-style-glass");
   await opened.waitUntil(() => stored(opened).includes('"interface_style":"glass"'), { timeout: 5000 });
   await opened.press("id:settings-tint");

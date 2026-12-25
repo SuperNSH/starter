@@ -14,6 +14,7 @@ permissions:
   contents: read
 
 env:
+  NSH_VERSION: v0.11.0
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
   # why: debug info fills the macOS runner's disk.
@@ -21,16 +22,16 @@ env:
   LINUX_PACKAGES: dbus dbus-user-session libgtk-4-dev libwebkitgtk-6.0-dev libasound2-dev clang llvm
 
 jobs:
-  format:
+  rules:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+      - name: Install just
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
         with:
-          toolchain: stable
-          components: rustfmt
-      - run: cargo fmt --all -- --check
+          tool: just@1.43.1
+      - run: just rules
       - name: Check app ids for Android
         run: |
           for manifest in nsh.json packages/remote-screen/nsh.json; do
@@ -41,8 +42,8 @@ jobs:
             echo "$manifest: id $id"
           done
 
-  rust:
-    name: rust (${{ matrix.os }})
+  app:
+    name: check and test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -53,11 +54,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch the sibling libraries
         shell: bash
-        run: tools/ci/fetch-siblings.sh
+        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
-          components: clippy
+          components: rustfmt, clippy
       - name: Free disk space
         if: runner.os == 'Linux'
         run: |
@@ -68,33 +69,35 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
       - name: Install NSH
         if: runner.os != 'Windows'
-        env:
-          NSH_VERSION: v0.9.0
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install NSH
         if: runner.os == 'Windows'
         shell: pwsh
-        env:
-          NSH_VERSION: v0.9.0
         run: |
           irm https://nsh.dev/install.ps1 | iex
           "$env:LOCALAPPDATA\nsh\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - name: Install just
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        with:
+          tool: just@1.43.1
       # why: kache saves even when a job fails, and GitHub never replaces a saved key, so it starts after the installs.
       - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
           version: v2.5.1
           cache-dir: ${{ runner.temp }}/kache
-          manifest-key: rust-${{ matrix.os }}
-          cache-key-prefix: kache-rust-${{ matrix.os }}
+          manifest-key: app-${{ matrix.os }}
+          cache-key-prefix: kache-app-${{ matrix.os }}
           save-cache: ${{ github.ref == 'refs/heads/master' }}
           pr-comment: false
-      - name: Clippy (the just check gate)
-        run: cargo clippy --locked --all-targets -- -D warnings
-      - name: Test (the just test gate)
-        run: cargo test --locked --no-fail-fast
+      - name: just check
+        shell: bash
+        run: just check
+      - name: just test
+        shell: bash
+        run: just test
       - name: Relay (tools/collab-server)
         shell: bash
         run: |
@@ -104,25 +107,15 @@ jobs:
           cargo test --locked
       - name: New app gate (scripts/new-app.sh)
         shell: bash
-        env:
-          CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
           scripts/new-app.sh "$RUNNER_TEMP/acme-notes" acme-notes com.acme.notes
           cd "$RUNNER_TEMP/acme-notes"
-          if grep -ri showcase src tests; then
-            echo "the new app still refers to the showcase"
-            exit 1
-          fi
-          if grep -E 'tungstenite|symphonia|zune-jpeg' Cargo.toml; then
-            echo "the new app still depends on a demo's library"
-            exit 1
-          fi
-          cargo fmt --all -- --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test --no-fail-fast
+          just rules
+          just check
+          just test
 
   cross-check:
-    name: check (${{ matrix.target }})
+    name: clippy ext (${{ matrix.target }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -138,8 +131,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
-          components: clippy
+          components: rustfmt, clippy
           targets: ${{ matrix.target }}
+      # why: kache saves even when a job fails, and GitHub never replaces a saved key, so it starts after the installs.
       - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
           version: v2.5.1
@@ -156,66 +150,49 @@ jobs:
           echo "AR_aarch64_linux_android=$bin/llvm-ar" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
           echo "BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android=--sysroot=$bin/../sysroot --target=aarch64-linux-android24" >> "$GITHUB_ENV"
-      - run: cargo clippy --locked --lib --target ${{ matrix.target }} -- -D warnings
+      - name: Clippy over ext/*
+        run: |
+          for manifest in ext/*/Cargo.toml; do
+            cargo clippy --locked --manifest-path "$manifest" --lib --target ${{ matrix.target }} -- -D warnings
+          done
 
-  typescript:
+  remote-screen:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch the sibling libraries
         shell: bash
-        run: tools/ci/fetch-siblings.sh
+        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
-          components: clippy
+          components: rustfmt, clippy
       - name: Install Linux packages
         run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
       - name: Install NSH
-        env:
-          NSH_VERSION: v0.9.0
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # why: kache saves even when a job fails, and GitHub never replaces a saved key, so it starts after the installs.
       - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
           version: v2.5.1
           cache-dir: ${{ runner.temp }}/kache
-          manifest-key: typescript
-          cache-key-prefix: kache-typescript
+          manifest-key: remote-screen
+          cache-key-prefix: kache-remote-screen
           save-cache: ${{ github.ref == 'refs/heads/master' }}
           pr-comment: false
       - name: Link the sibling TSX packages into the remote-screen package
-        run: |
-          parent="$(cd .. && pwd)"
-          mkdir -p packages/remote-screen/node_modules
-          ln -s "$parent/nsh-query" packages/remote-screen/node_modules/nsh-query
-          ln -s "$parent/nsh-form" packages/remote-screen/node_modules/nsh-form
-      - name: Root app, check and build without warnings, then test
-        shell: bash
-        run: |
-          sidebar="$(sed -n '/^pub const SIDEBAR/,/^];/p' src/showcase/mod.rs | grep -o 'Route::[A-Za-z]*' | sed 's/Route:://; s/\([a-z0-9]\)\([A-Z]\)/\1_\2/g' | tr 'A-Z' 'a-z' | sort)"
-          pages="$(sed -n '/^const PAGES/,/^];/p' tests/smoke/pages.test.tsx | grep -o 'id: "page-[a-z_]*"' | sed 's/id: "page-//; s/"//' | sort)"
-          missing="$(comm -23 <(echo "$sidebar") <(echo "$pages"))"
-          if [ -n "$missing" ]; then
-            echo "PAGES in tests/smoke/pages.test.tsx lacks the sidebar pages:"
-            echo "$missing"
-            exit 1
-          fi
-          nsh check
-          nsh build 2>&1 | tee build.log
-          ! grep -i warn build.log | grep -v 'without a doc comment'
-          nsh test tests/smoke/app.test.tsx
-          nsh test tests/smoke/pages.test.tsx
+        run: scripts/link-siblings.sh
       - name: packages/remote-screen, check and build without warnings, then test
         working-directory: packages/remote-screen
         shell: bash
         run: |
           nsh check
           nsh build 2>&1 | tee build.log
-          ! grep -i warn build.log | grep -v 'without a doc comment'
+          if grep -i warn build.log | grep -v 'without a doc comment'; then exit 1; fi
           nsh test
 
   target-smoke:
@@ -230,6 +207,9 @@ jobs:
           - { os: macos-latest, target: macos }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch the sibling libraries
+        shell: bash
+        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
@@ -243,10 +223,8 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
       - name: Install NSH
-        env:
-          NSH_VERSION: v0.9.0
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
@@ -257,16 +235,13 @@ jobs:
           cache-key-prefix: kache-smoke-${{ matrix.target }}
           save-cache: ${{ github.ref == 'refs/heads/master' }}
           pr-comment: false
-      - name: Let nsh-testing 0.9.0 compile for the web (docs/upstream-issues.md)
-        if: matrix.target == 'web'
-        run: tools/ci/patch-nsh-testing.sh
       - name: Every page opens on the ${{ matrix.target }} target
         run: nsh test --target ${{ matrix.target }} tests/smoke/pages.test.tsx
 
   demo:
     name: demo (${{ matrix.name }})
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [format, rust, typescript]
+    needs: [rules, app, remote-screen]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     strategy:
@@ -284,6 +259,9 @@ jobs:
           - { os: ubuntu-latest, target: web, name: web }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch the sibling libraries
+        shell: bash
+        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
@@ -298,17 +276,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
       - name: Install NSH
         if: runner.os != 'Windows'
-        env:
-          NSH_VERSION: v0.9.0
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install NSH
         if: runner.os == 'Windows'
         shell: pwsh
-        env:
-          NSH_VERSION: v0.9.0
         run: |
           irm https://nsh.dev/install.ps1 | iex
           "$env:LOCALAPPDATA\nsh\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
@@ -349,7 +323,7 @@ jobs:
 
   publish:
     name: publish the latest build
-    needs: [format, rust, cross-check, typescript, demo]
+    needs: [rules, app, cross-check, remote-screen, demo]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 45

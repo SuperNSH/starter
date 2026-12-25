@@ -87,6 +87,20 @@ export function hideExitPrompt(): void {
   exitPrompt.set(false);
 }
 
+const welcome = signal(false);
+
+export function welcomeOpen(): boolean {
+  return welcome();
+}
+
+export function openWelcome(): void {
+  welcome.set(true);
+}
+
+export function closeWelcome(): void {
+  welcome.set(false);
+}
+
 const armed = signal(false);
 
 export function exitArmed(): boolean {

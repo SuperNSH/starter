@@ -29,3 +29,4 @@ export const labState = signal<LabState>({
 });
 
 export const cacheTick = signal(0);
+export const cancelledAt = signal<Record<string, number>>({});

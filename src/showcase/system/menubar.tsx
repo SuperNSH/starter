@@ -1,9 +1,11 @@
-import { Text, token, View } from "nsh";
+import { token, View } from "nsh";
 import type { JSX } from "nsh";
 import { Area, Line, Plot } from "nsh/base/plot";
 import { t } from "nsh/i18n";
 import { System } from "starter-native";
 import { Button } from "../../ui/Button";
+import { Stage } from "../../ui/Layout";
+import { Caption, Label, SectionTitle } from "../../ui/Text";
 import { PopoverOf } from "../../ui/Popups";
 import { withAlpha } from "../../ui/Tokens";
 import { CapabilityBadge } from "./badge";
@@ -26,7 +28,7 @@ function MiniChart(props: { sys: SystemModel; pick: (m: Metrics) => readonly num
       class="w-full"
       style={{ height: 56 }}
     >
-      <Area curve="natural" style={{ fill: withAlpha(token(props.tint), design.demo.areaFill.strong) }} />
+      <Area curve="natural" style={{ fill: withAlpha(token(props.tint), design.alpha.tint) }} />
       <Line curve="natural" style={{ stroke: token(props.tint) }} />
     </Plot>
   );
@@ -36,8 +38,8 @@ function ChartRow(props: { title: string; id: string; value: () => string; child
   return (
     <View class="flex-col gap-1">
       <View class="flex-row justify-between">
-        <Text class="text-xs text-muted-foreground">{words(props.title)}</Text>
-        <Text testID={props.id} class="text-xs tabular-nums text-foreground">{props.value()}</Text>
+        <Caption>{words(props.title)}</Caption>
+        <Label testID={props.id} class="tabular-nums">{props.value()}</Label>
       </View>
       {props.children}
     </View>
@@ -53,36 +55,33 @@ function Panel(props: { sys: SystemModel }): JSX.Element {
   return (
     <View style={{ width: 260 }} class="flex-col gap-3">
       <View class="flex-row items-center justify-between">
-        <Text class="text-sm font-semibold text-foreground">{t("system.menubar.title")}</Text>
+        <SectionTitle>{t("system.menubar.title")}</SectionTitle>
         <View testID="system-menubar-source">
           <CapabilityBadge capability={props.sys.metrics().live ? SUPPORTED : SIMULATED} />
         </View>
       </View>
       <ChartRow title="CPU" id="system-menubar-cpu" value={() => `${Math.round(latest(props.sys.metrics().cpu))}%`}>
-        <MiniChart sys={props.sys} pick={(m) => m.cpu} tint="chart-1" label="CPU load" />
+        <MiniChart sys={props.sys} pick={(m) => m.cpu} tint="chart-1" label={t("system.metrics.cpu_load")} />
       </ChartRow>
       <ChartRow
         title="system.widget.memory"
         id="system-menubar-memory"
         value={() => `${Math.round(latest(props.sys.metrics().memory))}%`}
       >
-        <MiniChart sys={props.sys} pick={(m) => m.memory} tint="chart-2" label="Memory in use" />
+        <MiniChart sys={props.sys} pick={(m) => m.memory} tint="chart-2" label={t("system.metrics.memory_in_use")} />
       </ChartRow>
-      <Text class="text-xs text-muted-foreground">{panelNote(props.sys)}</Text>
+      <Caption>{panelNote(props.sys)}</Caption>
     </View>
   );
 }
 
 export function MenuBarPreview(props: { sys: SystemModel }): JSX.Element {
   return (
-    <View class="w-full flex-row items-center gap-3 px-3 bg-muted rounded-(--radius)" style={{ minHeight: 32 }}>
-      <Text class="text-xs text-muted-foreground">{t("system.menubar.file")}</Text>
-      <Text class="text-xs text-muted-foreground">{t("system.menubar.edit")}</Text>
-      <Text class="text-xs text-muted-foreground">{t("system.menubar.view")}</Text>
+    <Stage class="w-full flex-row items-center gap-3 px-3 py-1" style={{ minHeight: design.sized(design.height.row) }}>
       <View class="flex-1" />
       <PopoverOf
         trigger={
-          <Button variant="ghost" size="small" name="Menu bar CPU" onPress={() => {}}>
+          <Button variant="ghost" size="small" name={t("system.menubar.cpu")}>
             {`CPU ${Math.round(latest(props.sys.metrics().cpu))}%`}
           </Button>
         }
@@ -90,6 +89,6 @@ export function MenuBarPreview(props: { sys: SystemModel }): JSX.Element {
       >
         <Panel sys={props.sys} />
       </PopoverOf>
-    </View>
+    </Stage>
   );
 }

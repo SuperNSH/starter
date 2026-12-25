@@ -1,77 +1,67 @@
-import { safeArea, signal, Text, View } from "nsh";
+import { List, signal, View } from "nsh";
 import type { JSX, ListRef } from "nsh";
-import { List } from "nsh";
 import { t } from "nsh/i18n";
+import { Bubble } from "../../ui/Bubble";
 import { Button } from "../../ui/Button";
-import { PageTopRoom, pageBottom, pageTop } from "../../ui/Layout";
 import { TextField } from "../../ui/Field";
-import { Muted, SectionTitle } from "../../ui/Text";
-import { history, Message, newerPage, olderPage, ROOM_END, WINDOW_BOTTOM, WINDOW_TOP } from "./chat_data";
+import { Caption, Muted, SectionTitle } from "../../ui/Text";
+import { history, newerPage, olderPage, ROOM_END, WINDOW_BOTTOM, WINDOW_TOP } from "./chat_data";
+import type { Message } from "./chat_data";
 import * as design from "../../ui/Design";
 
-function Row(props: { id: () => number }): JSX.Element {
-  return <View class="w-full">{() => bubble(history(props.id()))}</View>;
-}
-
-function bubble(message: Message): JSX.Element {
-  const side = message.mine ? "self-end items-end" : "self-start items-start";
-  const surface = message.mine ? "bg-primary rounded-br" : "bg-card border border-border rounded-bl";
-  const ink = message.mine ? "text-primary-foreground" : "text-card-foreground";
+function Row(props: { message: () => Message }): JSX.Element {
   return (
-    <View class={side}>
-      <View class={`rounded-lg px-3.5 py-2 ${surface}`}>
-        <Text class={`text-sm ${ink}`}>{message.body}</Text>
-      </View>
-      <Text class="px-1 text-xs text-muted-foreground">{`msg ${message.id}`}</Text>
+    <View class="w-full">
+      <Bubble mine={props.message().mine} text={props.message().body} footer={<Caption>{`msg ${props.message().id}`}</Caption>} />
     </View>
   );
 }
 
-export function ChatView(props: { header: JSX.Element }): JSX.Element {
-  const room = PageTopRoom();
+export function ChatView(): JSX.Element {
   const ids = signal<number[]>(Array.from({ length: WINDOW_TOP - WINDOW_BOTTOM + 1 }, (_, i) => WINDOW_TOP - i));
   const olderUntil = signal(WINDOW_BOTTOM);
   const newerUntil = signal(WINDOW_TOP);
   const received = signal(ROOM_END);
+  const sent = signal<Record<number, string>>({});
   const draft = signal("");
   let list: ListRef | null = null;
+  const messageAt = (id: number): Message => {
+    const body = sent()[id];
+    return body === undefined ? history(id) : { id, body, mine: true };
+  };
   const loadOlder = () => {
     const page = olderPage(olderUntil());
     if (page.length === 0) return;
     olderUntil.set(page[page.length - 1]);
     ids.set([...ids(), ...page]);
   };
-  const loadNewer = (to: number) => {
-    const page = newerPage(newerUntil(), to);
+  const loadNewer = () => {
+    const page = newerPage(newerUntil(), received());
     if (page.length === 0) return;
     newerUntil.set(page[0]);
     ids.set([...page, ...ids()]);
   };
   const receive = () => received.set(received() + 1);
+  const showLatest = () => {
+    while (newerUntil() < received()) loadNewer();
+    list?.scrollToIndex({ index: 0 });
+  };
   const send = () => {
-    if (draft().trim() === "") return;
-    loadNewer(received());
-    received.set(received() + 1);
-    loadNewer(received());
+    const body = draft().trim();
+    if (body === "") return;
+    receive();
+    sent.set({ ...sent(), [received()]: body });
     draft.set("");
+    showLatest();
   };
 
   return (
-    <View
-      class="flex-1 gap-2"
-      style={{
-        paddingTop: room() + pageTop(),
-        paddingBottom: pageBottom(design.demo.list.bottom),
-        paddingLeft: design.demo.list.side + safeArea().left,
-        paddingRight: design.demo.list.side + safeArea().right,
-      }}
-    >
-      {props.header}
+    <View class="flex-1 gap-2">
       <SectionTitle>{t("lists.chat.title")}</SectionTitle>
-      <Muted>{t("lists.chat.note")}</Muted>
-      <View class="flex-row gap-2">
+      <View class="flex-row items-center gap-2">
         <Button testID="chat-receive" name={t("lists.chat.receive")} variant="outline" size="small" onPress={receive}>{t("lists.chat.receive")}</Button>
-        <Button testID="chat-latest" name={t("lists.chat.latest")} variant="outline" size="small" onPress={() => list?.scrollToIndex({ index: 0 })}>{t("lists.chat.latest")}</Button>
+        <Button testID="chat-latest" name={t("lists.chat.latest")} variant="outline" size="small" onPress={showLatest}>{t("lists.chat.latest")}</Button>
+        <Muted testID="chat-waiting">{t("lists.chat.waiting", { n: received() - newerUntil() })}</Muted>
       </View>
       <View class="flex-1">
         <List
@@ -83,12 +73,12 @@ export function ChatView(props: { header: JSX.Element }): JSX.Element {
           testID="chat-list"
           each={ids()}
           estimatedItemSize={56}
-          contentStyle={{ gap: 6, paddingHorizontal: 4 }}
+          contentStyle={{ gap: design.space.sm, paddingHorizontal: design.space.xs }}
           keyExtractor={(id: number) => String(id)}
-          onLoadMoreAtStart={() => loadNewer(received())}
+          onLoadMoreAtStart={loadNewer}
           onLoadMore={loadOlder}
         >
-          {(id: () => number) => <Row id={id} />}
+          {(id: () => number) => <Row message={() => messageAt(id())} />}
         </List>
       </View>
       <View class="flex-row gap-2">

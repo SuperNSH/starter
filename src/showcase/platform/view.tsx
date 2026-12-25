@@ -1,6 +1,8 @@
 import { keyboardFrame } from "nsh";
 import type { JSX } from "nsh";
+import { t } from "nsh/i18n";
 import { PageBody, PageScroll, pageBottom } from "../../ui/Layout";
+import { PageIntro } from "../../ui/Text";
 import { ClipboardCard } from "./clipboard";
 import { DesktopSection } from "./desktop";
 import { FilesSection } from "./files";
@@ -10,13 +12,13 @@ import { NotificationsCard } from "./notifications";
 import { PickerCard } from "./picker";
 import { SafeAreaCard } from "./safe_area";
 import { SpeechCard } from "./speech";
-import { TabBarCard } from "./tabbar";
 import * as design from "../../ui/Design";
 
 export function PlatformPage(): JSX.Element {
   return (
     <PageScroll top={0} testID="platform-page-scroll">
-      <PageBody style={{ paddingBottom: pageBottom(design.space.page.bottom + keyboardFrame().height) }}>
+      <PageBody style={{ paddingBottom: pageBottom(design.space.xl + keyboardFrame().height) }}>
+        <PageIntro summary={t("platform.page_summary")} />
         <SafeAreaCard />
         <ClipboardCard />
         <PickerCard />
@@ -25,7 +27,6 @@ export function PlatformPage(): JSX.Element {
         <FilesSection />
         <LanguageCard />
         <DesktopSection />
-        <TabBarCard />
         <KeyboardCard />
       </PageBody>
     </PageScroll>

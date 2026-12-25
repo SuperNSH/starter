@@ -4,7 +4,7 @@ import { t } from "nsh/i18n";
 import { System } from "starter-native";
 import { simulatedForProcess } from "../../services/system";
 import { PageBody, PageScroll, Section } from "../../ui/Layout";
-import { Muted, PageIntro } from "../../ui/Text";
+import { Caption, PageIntro } from "../../ui/Text";
 import { loadBoard } from "./catalog";
 import { WidgetBoard } from "./board";
 import { ControlsPanel } from "./controls";
@@ -38,27 +38,17 @@ export function SystemPage(): JSX.Element {
         <PageBody>
           <PageIntro summary={t("system.summary")} />
           <Section title={t("system.section.controls")}>
-            <View class="flex-col gap-2">
-              <Muted>{words(sys.source.note())}</Muted>
-              <View>
-                <ControlsPanel sys={sys} />
-              </View>
-            </View>
+            <ControlsPanel sys={sys} />
+            <Caption>{words(sys.source.note())}</Caption>
           </Section>
           <Section title={t("system.section.widgets")}>
-            <View class="flex-col gap-2">
-              <Muted>{t("system.widgets_note")}</Muted>
-              <WidgetBoard sys={sys} />
-            </View>
+            <WidgetBoard sys={sys} />
           </Section>
           <Section title={t("system.section.floaters")}>
             <FloatersSection sys={sys} />
           </Section>
           <Section title={t("system.section.menu_bar")}>
-            <View class="flex-col gap-2">
-              <Muted>{t("system.menu_bar_note")}</Muted>
-              <MenuBarPreview sys={sys} />
-            </View>
+            <MenuBarPreview sys={sys} />
           </Section>
         </PageBody>
       </PageScroll>

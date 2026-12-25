@@ -13,6 +13,12 @@ async function capture(app: App, name: string) {
   }
 }
 
+async function pick(app: App, index: number, label: string): Promise<void> {
+  const tab = `id:platform-language >> text:${label}`;
+  if (app.count(tab) > 0) await app.press(tab);
+  else await app.nativeEvent("id:platform-language", "change", { index });
+}
+
 test("phone width, light: both pages, plus the cards the fold hides", async () => {
   const app = await open("../..", { colorScheme: "light" });
 
@@ -73,7 +79,7 @@ test("phone width in Chinese, dark and light: both pages", async () => {
 
   await app.press("id:page-platform");
   await app.waitFor("Clipboard");
-  await app.press("中文");
+  await pick(app, 1, "中文");
   await app.waitFor("剪贴板");
   await capture(app, "platform-zh-phone-dark");
   await app.setColorScheme("light");

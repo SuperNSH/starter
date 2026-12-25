@@ -4,6 +4,7 @@ import { t } from "nsh/i18n";
 import { PageBody, PageScroll } from "../../../ui/Layout";
 import { PageIntro } from "../../../ui/Text";
 import { Framed } from "./common";
+import * as design from "../../../ui/Design";
 import { AlertSection, DialogSection } from "./dialog";
 import { EditorSection, DiffSection, TextSection } from "./code";
 import { DockSection } from "./dock";
@@ -17,7 +18,7 @@ export function OverlaysPage(): JSX.Element {
   return (
     <View class="flex-1 bg-background">
       <PageScroll top={0} testID="overlays-scroll">
-        <PageBody class="self-center max-w-[720px]">
+        <PageBody style={{ maxWidth: design.showcase.pageMax }}>
           <PageIntro summary={t("overlays.intro")} />
           <Framed title="overlays.dialog.title">
             <DialogSection />

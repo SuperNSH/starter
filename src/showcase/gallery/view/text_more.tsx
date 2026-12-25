@@ -1,10 +1,12 @@
-import { signal, Text, View } from "nsh";
+import { signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { Section } from "../../../ui/Layout";
 import { Body, Label, Muted } from "../../../ui/Text";
 import { SwitchRow } from "../../../ui/Controls";
+import { Field } from "../../../ui/Field";
+import { NumberField } from "../../../ui/Number";
 
 const FACTS = [
   { term: "gallery.text_more.platform", detail: "gallery.text_more.platform_value" },
@@ -14,11 +16,12 @@ const FACTS = [
 
 const PARAGRAPH = `The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump. Sphinx of black quartz, judge my vow. The five boxing wizards jump quickly. Crazy Fredrick bought many very exotic items.`;
 
+const LINES = { min: 1, max: 6 };
+
 export function TextMoreSection(): JSX.Element {
   const lines = signal(2);
   const expanded = signal(false);
   const stacked = signal(false);
-  const total = 20;
   return (
     <Section title={t("gallery.text_more.title")}>
       <View class="flex-col gap-4">
@@ -37,8 +40,8 @@ export function TextMoreSection(): JSX.Element {
         </View>
         <Body>{t("gallery.text_more.markers")}</Body>
         <View class="gap-1" testID="clamped-text">
-          <If when={expanded()} else={<Text style={{ numberOfLines: lines() }}>{PARAGRAPH}</Text>}>
-            <Text>{PARAGRAPH}</Text>
+          <If when={expanded()} else={<Body numberOfLines={lines()}>{PARAGRAPH}</Body>}>
+            <Body>{PARAGRAPH}</Body>
           </If>
           <Button
             variant="ghost"
@@ -50,15 +53,20 @@ export function TextMoreSection(): JSX.Element {
             {t(expanded() ? "gallery.text_more.show_less" : "gallery.text_more.show_more")}
           </Button>
         </View>
-        <View class="flex-row gap-2">
-          <Button variant="outline" size="small" disabled={lines() <= 1} name="Fewer lines" onPress={() => lines.update((n) => Math.max(1, n - 1))}>
-            {t("gallery.text_more.fewer")}
-          </Button>
-          <Button variant="outline" size="small" disabled={lines() >= total} name="More lines" onPress={() => lines.update((n) => Math.min(total, n + 1))}>
-            {t("gallery.text_more.more")}
-          </Button>
-        </View>
-        <Muted>{t("gallery.text_more.budget", { lines: lines() })}</Muted>
+        <If when={!expanded()}>
+          <Field label={t("gallery.text_more.lines")}>
+            <NumberField
+              name="Lines"
+              value={lines}
+              onChange={(next: number | null) => lines.set(next ?? LINES.min)}
+              placeholder={String(LINES.min)}
+              min={LINES.min}
+              max={LINES.max}
+              testID="text-lines"
+            />
+          </Field>
+          <Muted>{t("gallery.text_more.budget", { lines: lines() })}</Muted>
+        </If>
       </View>
     </Section>
   );

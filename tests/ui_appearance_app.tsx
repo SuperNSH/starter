@@ -14,7 +14,7 @@ function App(): JSX.Element {
   const tint = signal(true);
   const blank = signal("");
   return (
-    <ShellRoot material={() => "glass"} tint={tint} testID="shell-root" class="flex-1 gap-4 p-4">
+    <ShellRoot pace={() => 0} material={() => "glass"} tint={tint} testID="shell-root" class="flex-1 gap-4 p-4">
       <TileGroup accessibilityLabel="Color scheme" testID="scheme-group">
         <Tile testID="settings-scheme-auto" label="Auto" selected={scheme() === "auto"} onPress={() => scheme.set("auto")}>
           <SchemeArt scheme="auto" testID="art-auto" />

@@ -1,9 +1,13 @@
-import { Button, ChoiceButton, IconSvgButton } from "../../ui/Button";
+import { Button, ChoiceButton } from "../../ui/Button";
+import { GlassIconButton } from "../../ui/GlassButton";
 import { MINUS, PLUS } from "../../ui/Icons";
-import { Card } from "../../ui/Layout";
+import { Card, Section } from "../../ui/Layout";
 import { TextField } from "../../ui/Field";
-import { Label, Muted } from "../../ui/Text";
-import { computed, effect, signal, View } from "nsh";
+import { EmptyState } from "../../ui/States";
+import { SwatchButton } from "../../ui/Swatches";
+import { classes } from "../../ui/Style";
+import { Caption } from "../../ui/Text";
+import { computed, effect, platform, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { keyOf } from "./model";
@@ -43,33 +47,34 @@ export function ToolBar(props: { state: Multiuser }): JSX.Element {
           {toolName(kind)}
         </ChoiceButton>
       ))}
-      <View class="flex-1" />
-      <Button
-        variant="outline"
-        size="small"
-        name="Undo"
-        disabled={depth() === 0}
-        onPress={() => {
-          session.undo();
-          changed();
-        }}
-      >
-        {`${t("multiuser.undo")} (${depth()})`}
-      </Button>
-      <IconSvgButton svg={MINUS} name="Zoom out" onPress={() => zoomBy(0.8)} />
-      <IconSvgButton svg={PLUS} name="Zoom in" onPress={() => zoomBy(1.25)} />
-      <Button
-        variant="ghost"
-        size="small"
-        onPress={() => {
-          session.follow = null;
-          session.camera = [0, 0];
-          session.zoom = 0.8;
-          changed();
-        }}
-      >
-        {t("multiuser.reset_view")}
-      </Button>
+      <View class={classes("flex-row items-center gap-2", platform.desktop ? "ml-auto" : undefined)}>
+        <Button
+          variant="outline"
+          size="small"
+          name="Undo"
+          disabled={depth() === 0}
+          onPress={() => {
+            session.undo();
+            changed();
+          }}
+        >
+          {`${t("multiuser.undo")} (${depth()})`}
+        </Button>
+        <GlassIconButton size="small" material="regular" svg={MINUS} name="Zoom out" onPress={() => zoomBy(0.8)} />
+        <GlassIconButton size="small" material="regular" svg={PLUS} name="Zoom in" onPress={() => zoomBy(1.25)} />
+        <Button
+          variant="outline"
+          size="small"
+          onPress={() => {
+            session.follow = null;
+            session.camera = [0, 0];
+            session.zoom = 0.8;
+            changed();
+          }}
+        >
+          {t("multiuser.reset_view")}
+        </Button>
+      </View>
     </View>
   );
 }
@@ -103,9 +108,9 @@ export function StatusLines(props: { state: Multiuser }): JSX.Element {
   });
   return (
     <View class="flex-col gap-1">
-      <Muted testID="mu-status">{line()}</Muted>
-      <Muted testID="mu-selection">{selection()}</Muted>
-      <Muted testID="mu-notice">{notice()}</Muted>
+      <Caption testID="mu-status">{line()}</Caption>
+      <Caption testID="mu-selection">{selection()}</Caption>
+      <Caption testID="mu-notice">{notice()}</Caption>
     </View>
   );
 }
@@ -139,52 +144,51 @@ export function Inspector(props: { state: Multiuser }): JSX.Element {
   return (
     <View>
       {selected() ? (
-    <Card testID="mu-inspector">
-      <Label>{t("multiuser.inspector.title")}</Label>
-      {selected()?.kind === "note" ? (
-        <View class="flex-row flex-wrap items-center gap-2">
-          <TextField
-            placeholder={t("multiuser.inspector.note_text")}
-            testID="mu-note-text"
-            value={draft()}
-            onChange={(v: string) => draft.set(v)}
-            class="flex-1 min-w-[160px]"
-          />
-          <Button variant="secondary" size="small" onPress={() => edit({ tag: "set", field: { tag: "text", text: draft() } })}>
-            {t("multiuser.inspector.apply")}
-          </Button>
-        </View>
-      ) : null}
-      <View class="flex-row flex-wrap items-center gap-2">
-        {COLOR_NAMES.map((name, c) => (
-          <ChoiceButton
-            name={name}
-            selected={selected()?.color === c}
-            onPress={() => edit({ tag: "set", field: { tag: "color", color: c } })}
-          >
-            <View class="size-4 rounded-full" style={{ backgroundColor: objectTint(c) }} />
-          </ChoiceButton>
-        ))}
-        <View class="flex-1" />
-        <Button variant="ghost" size="small" onPress={() => resize(0.8)}>{t("multiuser.inspector.smaller")}</Button>
-        <Button variant="ghost" size="small" onPress={() => resize(1.25)}>{t("multiuser.inspector.larger")}</Button>
-        <Button
-          variant="danger"
-          size="small"
-          name="Delete selected"
-          onPress={() => {
-            edit({ tag: "set", field: { tag: "deleted", deleted: true } });
-            session.selected = null;
-            changed();
-          }}
-        >
-          {t("multiuser.inspector.delete")}
-        </Button>
-      </View>
-      <Muted>{t("multiuser.inspector.note")}</Muted>
-    </Card>
-  ) : (
-      <Muted>{t("multiuser.inspector.empty")}</Muted>
+        <Section title={t("multiuser.inspector.title")}>
+          <Card testID="mu-inspector">
+            {selected()?.kind === "note" ? (
+              <View class="flex-row flex-wrap items-center gap-2">
+                <TextField
+                  placeholder={t("multiuser.inspector.note_text")}
+                  testID="mu-note-text"
+                  value={draft()}
+                  onChange={(v: string) => draft.set(v)}
+                  class="flex-1 min-w-[160px]"
+                />
+                <Button variant="secondary" size="small" onPress={() => edit({ tag: "set", field: { tag: "text", text: draft() } })}>
+                  {t("multiuser.inspector.apply")}
+                </Button>
+              </View>
+            ) : null}
+            <View class="flex-row flex-wrap items-center gap-2">
+              {COLOR_NAMES.map((name, c) => (
+                <SwatchButton
+                  name={name}
+                  selected={selected()?.color === c}
+                  color={objectTint(c)}
+                  onPress={() => edit({ tag: "set", field: { tag: "color", color: c } })}
+                />
+              ))}
+              <View class="flex-1" />
+              <Button variant="outline" size="small" onPress={() => resize(0.8)}>{t("multiuser.inspector.smaller")}</Button>
+              <Button variant="outline" size="small" onPress={() => resize(1.25)}>{t("multiuser.inspector.larger")}</Button>
+              <Button
+                variant="danger"
+                size="small"
+                name="Delete selected"
+                onPress={() => {
+                  edit({ tag: "set", field: { tag: "deleted", deleted: true } });
+                  session.selected = null;
+                  changed();
+                }}
+              >
+                {t("multiuser.inspector.delete")}
+              </Button>
+            </View>
+          </Card>
+        </Section>
+      ) : (
+        <EmptyState title={t("multiuser.inspector.empty")} />
       )}
     </View>
   );

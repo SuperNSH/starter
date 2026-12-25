@@ -70,33 +70,39 @@ test("the_alert_dialog_deletes_the_draft_from_the_flow", async () => {
 
 test("the_action_sheet_reports_the_cancel_answer", async () => {
   const app = await desktop();
-  app.onDialog(() => null);
-  await app.waitFor("role:button[Share options…]");
-  await app.press("role:button[Share options…]");
+  await app.waitFor("role:button[Draft options…]");
+  await app.press("role:button[Draft options…]");
+  await app.waitFor("role:button[Duplicate first]");
+  await app.keyboard.press("tab");
+  await app.keyboard.press("escape");
   await app.waitFor("text:Dismissed without a choice");
 });
 
-test("the_sheet_opens_as_a_side_panel_on_desktop_width", async () => {
+test("the_sheet_opens_from_the_bottom_on_desktop_width", async () => {
   const app = await desktop();
   await reveal(app, "role:button[Notification settings…]");
   await app.press("role:button[Notification settings…]");
-  await app.waitFor("text:Opened as a right panel");
+  await app.waitFor("text:Opened");
+  await app.waitFor("id:sheet-close");
+  expect(app.layout("id:sheet-close")!.y).toBeGreaterThan(350);
+  expect(app.layout("role:button[Done]")!.y).toBeGreaterThan(app.layout("id:sheet-close")!.y);
+  expect(app.count("id:overlays-sheet-height")).toBe(0);
 });
 
 test("the_sheet_opens_as_a_bottom_sheet_on_phone_width", async () => {
   const app = await phone();
   await reveal(app, "role:button[Notification settings…]");
-  await app.press("role:button[Tall]");
+  await app.nativeEvent("id:overlays-sheet-height", "change", { index: 2 });
   await app.waitFor("text:Detent step 2 of 0–2");
   await app.press("role:button[Notification settings…]");
-  await app.waitFor("text:Opened as a bottom panel");
+  await app.waitFor("text:Opened");
   await app.waitFor("id:sheet-tall-marker");
   await app.press("role:button[Done]");
   await app.waitFor("text:Closed (Done)");
-  await app.press("role:button[Short]");
+  await app.nativeEvent("id:overlays-sheet-height", "change", { index: 0 });
   await app.waitFor("text:Detent step 0 of 0–2");
   await app.press("role:button[Notification settings…]");
-  await app.waitFor("text:Opened as a bottom panel");
+  await app.waitFor("text:Opened");
   await app.waitFor("text:Done");
   await app.waitFor("id:sheet-tall-marker", { state: "gone", timeout: 2000 });
 });
@@ -197,7 +203,7 @@ test("toasts_queue_in_order_and_dismiss_on_the_clock", async () => {
   await runFor(app, 4400);
   await app.waitFor("text:Queue: Sync failed");
   await app.waitFor("text:Draft saved", { state: "gone", timeout: 2000 });
-  await app.press("role:button[Retry]");
+  await app.press("role:button[Try again]");
   await app.waitFor("text:Queue: (empty)");
 });
 

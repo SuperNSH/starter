@@ -1,9 +1,11 @@
-import { effect, signal, View } from "nsh";
+import { Clipboard, effect, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
+import { MarkdownOf } from "../../../ui/Editor";
 import { Section } from "../../../ui/Layout";
-import { Body, Code, Muted } from "../../../ui/Text";
+import { Muted } from "../../../ui/Text";
+import { notify } from "../../../ui/Toast";
 
 export function splitBlocks(text: string): string[] {
   const blocks: string[] = [];
@@ -52,19 +54,27 @@ export function StreamSection(): JSX.Element {
   });
   const text = () => DOCUMENT.slice(0, shown());
   const blocks = () => splitBlocks(text());
+  const copy = (block: string) => {
+    Clipboard.writeText(block);
+    notify(t("gallery.surfaces.copied"));
+  };
   return (
     <Section title={t("gallery.stream.title")}>
       <View class="flex-col gap-3" testID="stream-document">
-        {blocks().map((block, at) => (
-          <View class="flex-row items-start gap-2" testID={`stream-block-${at}`} style={{ opacity: at === blocks().length - 1 ? 0.6 : 1 }}>
-            <Body class="flex-1">{block}</Body>
-            <Button variant="ghost" size="small" name={`Copy block ${at + 1}`} onPress={() => {}}>
-              {t("gallery.stream.copy")}
-            </Button>
-          </View>
-        ))}
+        <Each of={blocks()} key="index">
+          {(block, at) => (
+            <View class="flex-row items-start gap-2" testID={`stream-block-${at()}`} style={{ opacity: running() && at() === blocks().length - 1 ? 0.6 : 1 }}>
+              <View class="flex-1">
+                <MarkdownOf markdown={block()} />
+              </View>
+              <Button variant="ghost" size="small" name={`Copy block ${at() + 1}`} onPress={() => copy(block())}>
+                {t("gallery.stream.copy")}
+              </Button>
+            </View>
+          )}
+        </Each>
         <View class="flex-row gap-2">
-          <Button variant="primary" size="small" name="Stream the text" disabled={running() || shown() >= DOCUMENT.length} onPress={() => { shown.set(0); running.set(true); }}>
+          <Button variant="primary" size="small" name="Stream the text" disabled={running()} onPress={() => { shown.set(0); running.set(true); }}>
             {t("gallery.stream.start")}
           </Button>
           <Button variant="ghost" size="small" name="Stop the stream" disabled={!running()} onPress={() => running.set(false)}>

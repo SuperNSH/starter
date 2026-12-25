@@ -24,7 +24,7 @@ const PAGES: Array<{ id: string; marker: string }> = [
   { id: "page-audio", marker: "id:audio-waveform" },
   { id: "page-ai_chat", marker: "id:ai_chat-draft" },
   { id: "page-tutorial", marker: "text:Take the tour" },
-  { id: "page-errors", marker: "text:Everything this page raised, newest first." },
+  { id: "page-errors", marker: "text:Error log" },
   { id: "page-query_lab", marker: "text:Stale time and refetch" },
   { id: "page-system", marker: "id:system-clock-digital" },
   { id: "page-floating", marker: "id:floating-canvas" },

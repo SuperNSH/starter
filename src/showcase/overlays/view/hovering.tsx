@@ -1,78 +1,48 @@
-import { HoverCard, Tooltip } from "nsh/base";
-import { Text, View, signal, token } from "nsh";
+import { View, platform, signal } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, focusRing } from "../../../ui/Button";
-import { popupSurface, popupSurfaceProps } from "../../../ui/Popups";
-import { sayOf, type Said } from "../said";
-import { Caption, SaidLine, StatusLine } from "./common";
+import { AvatarImage } from "../../../ui/Avatar";
+import { Button } from "../../../ui/Button";
+import { HoverCardOf, TooltipOf } from "../../../ui/Popups";
+import { Body, Caption as SmallText, Muted, RowLabel, SectionTitle } from "../../../ui/Text";
+import { readSaid, sayOf, sayWith, type Said } from "../said";
+import { Caption, SaidLine, StatusLine, commandKey } from "./common";
 import { hoverReasonKey, popupNote } from "./reasons";
-import * as design from "../../../ui/Design";
-import { PopupGlass } from "../../../ui/LiquidGlass";
-
-function Initials(props: { text: string; size: number }): JSX.Element {
-  return (
-    <View
-      class="items-center justify-center bg-primary"
-      style={{ width: props.size, height: props.size, borderRadius: props.size / 2 }}
-    >
-      <Text class="text-sm font-semibold text-primary-foreground">{props.text}</Text>
-    </View>
-  );
-}
 
 export function HoverSection(): JSX.Element {
-  const open = signal(false);
   const following = signal(false);
   const status = signal<Said>(sayOf("overlays.status.closed"));
   return (
     <View class="flex-col gap-3">
       <View class="flex-row items-center gap-3">
-        <HoverCard
-          {...popupSurfaceProps()}
-          open={open()}
+        <HoverCardOf
           placement="bottom"
           align="start"
-          offset={6}
-          margin={design.space.popup.margin}
           openDelay={150}
           closeDelay={200}
-          onOpenChange={(e) => {
-            open.set(e.open);
-            status.set(popupNote(e.open, hoverReasonKey(e.reason)));
-          }}
+          onOpenChange={(open, reason) => status.set(popupNote(open, hoverReasonKey(reason)))}
           trigger={
-            <View class="flex-row items-center gap-2">
-              <View
-                testID="hover-card-trigger"
-                role="button"
-                class="min-h-9 flex-row items-center rounded-full bg-accent px-3 py-2"
-                hoverStyle={{ opacity: design.opacity.buttonHover }}
-                activeStyle={{ backgroundColor: token("muted") }}
-                focusVisibleStyle={focusRing()}
-              >
-                <Text class="text-sm font-medium text-accent-foreground">@mchen</Text>
-              </View>
-              <Initials text="MC" size={32} />
+            <View testID="hover-card-trigger" accessible role={platform.desktop ? undefined : "button"} accessibilityLabel="@mchen" class="flex-row items-center gap-2">
+              <AvatarImage src={null} name="Mira Chen" size={32} />
+              <RowLabel>@mchen</RowLabel>
             </View>
           }
         >
-          <PopupGlass />
           <View class="w-[280px] flex-col gap-3 p-4">
             <View class="flex-row items-center gap-3">
-              <Initials text="MC" size={44} />
+              <AvatarImage src={null} name="Mira Chen" size={44} />
               <View class="flex-col gap-1">
-                <Text class="text-base font-semibold text-popover-foreground">Mira Chen</Text>
-                <Text class="text-xs text-muted-foreground">{t("overlays.hover.role")}</Text>
+                <SectionTitle class="text-popover-foreground">Mira Chen</SectionTitle>
+                <SmallText>{t("overlays.hover.role")}</SmallText>
               </View>
             </View>
-            <Text class="text-sm text-popover-foreground">{t("overlays.hover.bio")}</Text>
-            <Button variant="primary" onPress={() => following.set(!following())}>
-              {t("overlays.hover.follow")}
+            <Body class="text-popover-foreground">{t("overlays.hover.bio")}</Body>
+            <Button variant={following() ? "outline" : "primary"} onPress={() => following.set(!following())}>
+              {following() ? t("overlays.hover.unfollow") : t("overlays.hover.follow")}
             </Button>
           </View>
-        </HoverCard>
-        <Text class="text-sm text-muted-foreground">{t("overlays.hover.mentioned")}</Text>
+        </HoverCardOf>
+        <Muted>{t("overlays.hover.mentioned")}</Muted>
       </View>
       <Caption note="overlays.hover.note" />
       <SaidLine note={status} />
@@ -83,45 +53,34 @@ export function HoverSection(): JSX.Element {
 
 export function TooltipSection(): JSX.Element {
   const shown = signal(false);
+  const saves = signal(0);
   const status = signal<Said>(sayOf("overlays.tooltip.hidden"));
+  const show = (next: boolean) => {
+    shown.set(next);
+    status.set(sayOf(next ? "overlays.tooltip.shown" : "overlays.tooltip.hidden"));
+  };
   return (
     <View class="flex-col gap-3">
       <View class="flex-row flex-wrap items-center gap-3">
-        <View
+        <Button
           testID="save-chip"
-          class="min-h-9 flex-row items-center rounded-(--radius) bg-primary px-4 py-2 transition-colors active:opacity-85"
+          variant="primary"
+          onPress={() => saves.set(saves() + 1)}
           tooltip={
-            <Tooltip
-              placement="top"
-              open={shown()}
-              startingStyle={{ opacity: 0 }}
-              onOpenChange={(e) => {
-                shown.set(e.open);
-                status.set(sayOf(e.open ? "overlays.tooltip.shown" : "overlays.tooltip.hidden"));
-              }}
-            >
-              <View class="max-w-[240px] rounded-lg border border-border px-3 py-1.5 shadow-lg" style={popupSurface()}>
-                <PopupGlass radius={design.radius.control} />
-                <Text class="text-xs text-popover-foreground">{t("overlays.tooltip.hint")}</Text>
-              </View>
-            </Tooltip>
+            <TooltipOf placement="top" open={shown} onOpenChange={show}>
+              {t("overlays.tooltip.hint", { keys: commandKey("S") })}
+            </TooltipOf>
           }
         >
-          <Text class="text-sm font-medium text-primary-foreground">{t("overlays.save")}</Text>
-        </View>
-        <Button
-          variant="outline"
-          onPress={() => {
-            const next = !shown();
-            shown.set(next);
-            status.set(sayOf(next ? "overlays.tooltip.shown" : "overlays.tooltip.hidden"));
-          }}
-        >
+          {t("overlays.save")}
+        </Button>
+        <Button variant="outline" onPress={() => show(!shown())}>
           {t("overlays.tooltip.toggle")}
         </Button>
       </View>
       <Caption note="overlays.tooltip.note" />
       <SaidLine note={status} />
+      <StatusLine>{readSaid(sayWith("overlays.tooltip.saves", String(saves())))}</StatusLine>
     </View>
   );
 }

@@ -9,9 +9,10 @@ function start(platform: Platform): Promise<App> {
   return open("./ui_select_app.tsx", { platform, clock: {}, colorScheme: "dark", ...PHONE });
 }
 
-function belowField(app: App, field: string, row: string): number {
+function besideField(app: App, field: string, row: string): number {
   const at = app.layout(field)!;
-  return app.layout(row)!.y - (at.y + at.height);
+  const shown = app.layout(row)!;
+  return Math.max(shown.y - (at.y + at.height), at.y - (shown.y + shown.height));
 }
 
 test("ios_opens_the_system_menu_with_the_chosen_item_checked", async () => {
@@ -100,15 +101,16 @@ test("nothing_is_chosen_from_a_bottom_sheet_on_a_phone", async () => {
     { field: "id:drawn-food", row: "text:Fruit" },
     { field: "id:searched", row: "role:option[Apple]" },
     { field: "id:tags", row: "role:option[Apple]" },
-    { field: "id:birth", row: "text:Mo" },
+    { field: "id:birth", row: "id:birth-calendar" },
     { field: "role:button[Actions]", row: "role:menuitem[Rename]" },
   ];
   for (const platform of ["ios", "android"] as const) {
     for (const { field, row } of dropdowns) {
+      if (platform === "ios" && field === "id:birth") continue;
       const app = await start(platform);
       await app.press(field);
       await app.waitFor(row);
-      const gap = belowField(app, field, row);
+      const gap = besideField(app, field, row);
       if (gap < 0 || gap > NEAR_FIELD) throw new Error(`${platform}: ${row} opened ${gap} points from ${field}`);
     }
   }

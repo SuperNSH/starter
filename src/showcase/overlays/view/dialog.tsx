@@ -1,19 +1,16 @@
-import { Text, View, signal } from "nsh";
+import { View, signal } from "nsh";
 import type { ViewRef } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { AlertDialog, Dialog } from "nsh/base";
-import { DISMISSIBLE } from "../../../ui/Dialog";
-import type { AlertDialogAction } from "nsh/base";
+import { ActionSheetOf } from "../../../ui/ActionSheet";
+import { AlertOf } from "../../../ui/Alert";
 import { Button } from "../../../ui/Button";
 import { SwitchRow } from "../../../ui/Controls";
+import { DialogCard } from "../../../ui/Dialog";
 import { TextField } from "../../../ui/Field";
-import { dialogGround } from "../../../ui/Glass";
-import { monoFamily } from "../../../ui/Text";
-import { backdrop } from "../../../ui/Tokens";
+import { Muted } from "../../../ui/Text";
 import { sayOf, sayWith, type Said } from "../said";
-import { Caption, SaidLine, StatusLine } from "./common";
-import { GlassPanel } from "../../../ui/LiquidGlass";
+import { SaidLine, StatusLine } from "./common";
 
 export function DialogSection(): JSX.Element {
   const open = signal(false);
@@ -54,9 +51,7 @@ export function DialogSection(): JSX.Element {
         >
           {t("overlays.dialog.open")}
         </Button>
-        <Text class="text-sm text-muted-foreground" style={{ fontFamily: monoFamily() }}>
-          {name()}
-        </Text>
+        <Muted class="font-mono">{name()}</Muted>
       </View>
       <SwitchRow
         label={t("overlays.dialog.escape_closes")}
@@ -64,16 +59,12 @@ export function DialogSection(): JSX.Element {
         checked={escapeCloses}
         onChange={(next) => escapeCloses.set(next)}
       />
-      <Caption note="overlays.dialog.note" />
       <SaidLine note={status} />
       <SaidLine note={focusNote} />
-      <Dialog
-        open={open()}
-        animation="fade"
+      <DialogCard
+        open={open}
+        title={t("overlays.dialog.heading")}
         backdropTestID="dismiss-scrim"
-        backdropStyle={{ backgroundColor: backdrop() }}
-        class="flex-1 items-center justify-center p-4"
-        style={{ pointerEvents: "box-none" }}
         onCancel={() => {
           if (escapeCloses()) dismissWith(sayOf("overlays.dialog.closed_escape"));
           else status.set(sayOf("overlays.dialog.escape_ignored"));
@@ -81,19 +72,15 @@ export function DialogSection(): JSX.Element {
         onOpenChange={(e) => {
           if (!e.open && e.reason === "backdropPress") dismissWith(sayOf("overlays.dialog.closed_scrim"));
         }}
-      >
-        <View
-          class="w-full max-w-[440px] flex-col gap-4 rounded-xl border border-border p-6 shadow-lg text-card-foreground"
-          style={dialogGround()}
-        >
-          <GlassPanel surface="dialog" />
-          <Text class="text-lg font-semibold text-card-foreground">{t("overlays.dialog.heading")}</Text>
+        body={
           <TextField
             testID="rename-field"
             value={draft()}
             onChange={(text) => draft.set(text)}
             placeholder={t("overlays.dialog.placeholder")}
           />
+        }
+        actions={
           <View class="flex-row justify-end gap-2">
             <Button variant="ghost" onPress={() => dismissWith(sayOf("overlays.dialog.closed_cancel"))}>
               {t("overlays.cancel")}
@@ -102,8 +89,8 @@ export function DialogSection(): JSX.Element {
               {t("overlays.save")}
             </Button>
           </View>
-        </View>
-      </Dialog>
+        }
+      />
     </View>
   );
 }
@@ -111,45 +98,57 @@ export function DialogSection(): JSX.Element {
 export function AlertSection(): JSX.Element {
   const draftExists = signal(true);
   const lastAnswer = signal<Said>(sayOf("overlays.alert.none"));
-  const ask = (isSheet: boolean) => {
-    const cancel: AlertDialogAction = { id: "cancel", label: t("overlays.cancel"), role: "cancel" };
-    const remove: AlertDialogAction = { id: "delete", label: t("overlays.alert.delete"), role: "destructive" };
-    const duplicate: AlertDialogAction = { id: "duplicate", label: t("overlays.alert.duplicate") };
-    AlertDialog.show({
-      ...DISMISSIBLE,
-      title: t("overlays.alert.question"),
-      description: t("overlays.alert.detail"),
-      presentation: isSheet ? "actionSheet" : "alert",
-      actions: isSheet ? [cancel, duplicate, remove] : [cancel, remove],
-    }).then(
-      (result) => {
-        if (result.action === "delete") {
-          draftExists.set(false);
-          lastAnswer.set(sayOf("overlays.alert.deleted"));
-        } else if (result.action === "duplicate") {
-          lastAnswer.set(sayOf("overlays.alert.duplicated"));
-        } else if (result.action) {
-          lastAnswer.set(sayOf("overlays.alert.kept"));
-        } else {
-          lastAnswer.set(sayOf("overlays.alert.dismissed"));
-        }
-      },
-      (err) => lastAnswer.set(sayWith("overlays.alert.failed", String(err))),
-    );
+  const asking = signal(false);
+  const choosing = signal(false);
+  const answer = (id: string | null, dismissed: boolean) => {
+    if (id === "delete") {
+      draftExists.set(false);
+      lastAnswer.set(sayOf("overlays.alert.deleted"));
+    } else if (id === "duplicate") {
+      lastAnswer.set(sayOf("overlays.alert.duplicated"));
+    } else {
+      lastAnswer.set(sayOf(dismissed ? "overlays.alert.dismissed" : "overlays.alert.kept"));
+    }
   };
+  const startOver = () => {
+    draftExists.set(true);
+    lastAnswer.set(sayOf("overlays.alert.none"));
+  };
+  const failed = (error: unknown) => lastAnswer.set(sayWith("overlays.alert.failed", String(error)));
+  const remove = () => ({ id: "delete", label: t("overlays.alert.delete"), destructive: true });
   return (
     <View class="flex-col gap-3">
       <View class="flex-row flex-wrap gap-2">
-        <Button variant="danger" disabled={!draftExists()} onPress={() => ask(false)}>
+        <Button variant="danger" disabled={!draftExists()} onPress={() => asking.set(true)}>
           {t("overlays.alert.open")}
         </Button>
-        <Button variant="outline" onPress={() => ask(true)}>
-          {t("overlays.alert.share")}
+        <Button variant="outline" disabled={!draftExists()} onPress={() => choosing.set(true)}>
+          {t("overlays.alert.options")}
         </Button>
+        <If when={!draftExists()}>
+          <Button variant="outline" onPress={startOver}>
+            {t("overlays.alert.new_draft")}
+          </Button>
+        </If>
       </View>
-      <Caption note="overlays.alert.note" />
       <SaidLine note={lastAnswer} />
       <StatusLine>{draftExists() ? t("overlays.alert.draft_kept") : t("overlays.alert.draft_deleted")}</StatusLine>
+      <AlertOf
+        open={asking}
+        title={t("overlays.alert.question")}
+        message={t("overlays.alert.detail")}
+        actions={[remove()]}
+        onAnswer={answer}
+        onError={failed}
+      />
+      <ActionSheetOf
+        open={choosing}
+        title={t("overlays.alert.question")}
+        message={t("overlays.alert.detail")}
+        actions={[{ id: "duplicate", label: t("overlays.alert.duplicate") }, remove()]}
+        onAnswer={answer}
+        onError={failed}
+      />
     </View>
   );
 }

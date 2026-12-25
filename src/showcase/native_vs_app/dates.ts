@@ -11,7 +11,7 @@ export function msOfDay(iso: string | null): number | null {
 }
 
 export function hslOf(color: string): { h: number; s: number; l: number } {
-  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})(?:[0-9a-f]{2})?$/i.exec(color);
   if (!match) return { h: 0, s: 0, l: 0 };
   const [r, g, b] = [match[1], match[2], match[3]].map((hex) => parseInt(hex, 16) / 255);
   const max = Math.max(r, g, b);

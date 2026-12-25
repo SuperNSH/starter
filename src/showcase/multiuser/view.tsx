@@ -1,4 +1,4 @@
-import { effect, Text, View } from "nsh";
+import { effect, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { PageBody, PageScroll, Section } from "../../ui/Layout";
@@ -24,7 +24,7 @@ export function MultiuserPage(): JSX.Element {
     <View class="flex-1 bg-background text-foreground">
       <PageScroll top={0} testID="mu-scroll">
         <PageBody>
-          <PageIntro summary={<Text>{t("multiuser.summary")}</Text>} />
+          <PageIntro summary={t("multiuser.summary")} />
           <Presence state={state} />
           <View class="flex-col gap-3">
             <ToolBar state={state} />

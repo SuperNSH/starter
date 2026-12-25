@@ -7,7 +7,8 @@ import * as errors from "../../store/errors";
 import { Button } from "../../ui/Button";
 import { MessageBanner } from "../../ui/Form";
 import { SwitchRow } from "../../ui/Controls";
-import { Body, Code, Muted } from "../../ui/Text";
+import { Body, Caption, Code } from "../../ui/Text";
+import * as design from "../../ui/Design";
 import type { Log } from "./record";
 import { chainOf } from "./fs";
 
@@ -38,7 +39,7 @@ export function Structured(props: { log: Log }): JSX.Element {
   const causes = causeLine(chain);
   return (
     <View class="gap-3">
-      <View testID="errors-chain" class="gap-2 rounded-lg p-3" style={{ backgroundColor: token("muted") }}>
+      <View testID="errors-chain" class="gap-2">
         {chain.map((error, depth) => (
           <Link depth={depth} error={error} />
         ))}
@@ -46,7 +47,7 @@ export function Structured(props: { log: Log }): JSX.Element {
       <View class="flex-row">
         <Button
           variant="outline"
-          name="Raise the export error"
+          name={t("errors.structured.raise_export")}
           onPress={() => {
             errors.reportError(appError(head.code, head.message).withDetail(causes));
             props.log.record(head.code, head.message, "Banner");
@@ -61,14 +62,14 @@ export function Structured(props: { log: Log }): JSX.Element {
 
 export function Link(props: { depth: number; error: AppError }): JSX.Element {
   return (
-    <View class="gap-0.5" style={{ paddingLeft: props.depth * 16 }}>
+    <View class="gap-1" style={{ paddingLeft: props.depth * design.space.lg }}>
       <View class="flex-row flex-wrap items-center gap-2">
-        <Muted>{t(props.depth === 0 ? "errors.chain.error" : "errors.chain.caused_by")}</Muted>
+        <Caption>{t(props.depth === 0 ? "errors.chain.error" : "errors.chain.caused_by")}</Caption>
         <Code>{props.error.code}</Code>
       </View>
       <Body>{props.error.message}</Body>
       <If when={props.error.detail !== undefined}>
-        {() => <Muted>{t("errors.chain.context", { detail: props.error.detail ?? "" })}</Muted>}
+        {() => <Caption>{t("errors.chain.context", { detail: props.error.detail ?? "" })}</Caption>}
       </If>
     </View>
   );

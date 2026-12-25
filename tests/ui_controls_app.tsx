@@ -76,7 +76,7 @@ function App(): JSX.Element {
       <Text testID="color-mirror">{color() ?? "none"}</Text>
       <NumberField name="Age" value={age} onChange={(v) => age.set(v)} placeholder="Age" testID="age" />
       <Text testID="age-mirror">{`age ${age() ?? "none"}`}</Text>
-      <PaginationOf page={page} totalPages={12} testID="pager" />
+      <PaginationOf page={page} totalPages={12} onSelect={(to) => page.set(to)} testID="pager" />
       <Text testID="page">{`page ${page()}`}</Text>
       <TreeOf
         items={[treeRow("src", "src", [treeRow("src/a.ts", "a.ts")]), treeRow("b.ts", "b.ts")]}

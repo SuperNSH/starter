@@ -1,9 +1,10 @@
-import { Badge, Card } from "../../ui/Layout";
+import { Badge, Card, Section } from "../../ui/Layout";
 import { Button } from "../../ui/Button";
-import { Muted, SectionTitle } from "../../ui/Text";
-import { Text } from "nsh";
+import { Body } from "../../ui/Text";
 import { t, type TranslationKey } from "nsh/i18n";
-import type { JSX } from "nsh";
+import { cleanup, signal } from "nsh";
+import type { JSX, Signal } from "nsh";
+import { nowMs } from "../../services/time";
 import type { Status } from "./registry";
 import { labKey } from "./queries";
 
@@ -19,14 +20,19 @@ export function age(now: number, at: number): string {
   return at === 0 ? t("query_lab.never") : t("query_lab.ago", { s: Math.floor((now - at) / 1000) });
 }
 
-export function LabCard(props: { testID: string; title: TranslationKey; note: TranslationKey; children: JSX.Element }): JSX.Element {
+export function LabCard(props: { testID: string; title: TranslationKey; children: JSX.Element }): JSX.Element {
   return (
-    <Card testID={props.testID} class="gap-3 p-4">
-      <SectionTitle>{t(props.title)}</SectionTitle>
-      <Muted>{t(props.note)}</Muted>
-      {props.children}
-    </Card>
+    <Section testID={props.testID} title={t(props.title)}>
+      <Card>{props.children}</Card>
+    </Section>
   );
+}
+
+export function useNow(): Signal<number> {
+  const now = signal(nowMs());
+  const timer = setInterval(() => now.set(nowMs()), 1000);
+  cleanup(() => clearInterval(timer));
+  return now;
 }
 
 export function LabAction(props: { name: string; label: TranslationKey | string; disabled?: boolean; onPress: () => void }): JSX.Element {
@@ -38,7 +44,7 @@ export function LabAction(props: { name: string; label: TranslationKey | string;
 }
 
 export function Readout(props: { testID: string; text: string }): JSX.Element {
-  return <Text testID={props.testID} class="text-sm font-medium text-foreground">{props.text}</Text>;
+  return <Body testID={props.testID} class="font-medium">{props.text}</Body>;
 }
 
 const STATUS_KEY: Record<Status, TranslationKey> = {

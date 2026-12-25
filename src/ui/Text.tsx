@@ -1,4 +1,4 @@
-import { split, Text, token, View } from "nsh";
+import { platform, split, Text, token, View } from "nsh";
 import type { JSX, TextProps, TextStyle } from "nsh";
 import { classes } from "./Style";
 
@@ -57,10 +57,37 @@ export function Label(props: TextControlProps): JSX.Element {
   );
 }
 
+export function Caption(props: TextControlProps): JSX.Element {
+  const [own, rest] = split(props, CHILDREN);
+  return (
+    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes("text-xs font-normal text-muted-foreground", rest.class)}>
+      {own.children}
+    </Text>
+  );
+}
+
+export function HeaderTitle(props: TextControlProps): JSX.Element {
+  const [own, rest] = split(props, CHILDREN);
+  return (
+    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes(platform.desktop ? "text-sm font-semibold text-foreground" : "text-lg font-semibold text-foreground", rest.class)}>
+      {own.children}
+    </Text>
+  );
+}
+
+export function RowLabel(props: TextControlProps): JSX.Element {
+  const [own, rest] = split(props, CHILDREN);
+  return (
+    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes(platform.desktop ? "text-sm font-medium text-foreground" : "text-base font-medium text-foreground", rest.class)}>
+      {own.children}
+    </Text>
+  );
+}
+
 export function Code(props: TextControlProps): JSX.Element {
   const [own, rest] = split(props, CHILDREN);
   return (
-    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes("rounded-(--radius-chip) bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground", rest.class)}>
+    <Text {...rest} style={[lines(own.numberOfLines), rest.style]} class={classes("rounded-(--radius-chip) bg-muted px-1 font-mono text-xs text-foreground", rest.class)}>
       {own.children}
     </Text>
   );

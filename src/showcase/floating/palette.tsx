@@ -1,8 +1,9 @@
-import { PanResponder, Text, View, token } from "nsh";
+import { PanResponder, View, token } from "nsh";
 import { t } from "nsh/i18n";
 import { Window } from "nsh/desktop";
-import { IconSvgButton } from "../../ui/Button";
-import { lucide } from "../../ui/Icons";
+import { GlassIconButton } from "../../ui/GlassButton";
+import { HeaderTitle } from "../../ui/Text";
+import { CHEVRON_DOWN, CLOSE, lucide } from "../../ui/Icons";
 import { PaletteBody } from "./bodies";
 import { PALETTE_TITLE_KEY } from "./keys";
 import {
@@ -21,11 +22,8 @@ import { clampPos, zOf } from "./geometry";
 import type { Pos } from "./geometry";
 import { frost } from "../../ui/Glass";
 import { opensWindows } from "../../ui/Desktop";
-import * as design from "../../ui/Design";
 
 const COLLAPSE = lucide('<path d="m18 15-6-6-6 6"/>');
-const EXPAND = lucide('<path d="m6 9 6 6 6-6"/>');
-const CLOSE = lucide('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
 const POP_OUT = lucide('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>');
 
 function Handle(props: { f: Floating; id: PaletteId }) {
@@ -64,12 +62,10 @@ function Handle(props: { f: Floating; id: PaletteId }) {
       accessibilityLabel={`Move ${PALETTE_TITLE[id]}`}
       class="flex-1 justify-center self-stretch pl-3"
     >
-      <Text class="text-sm font-semibold text-foreground">{t(PALETTE_TITLE_KEY[id])}</Text>
+      <HeaderTitle>{t(PALETTE_TITLE_KEY[id])}</HeaderTitle>
     </View>
   );
 }
-
-const TITLE_BUTTON = { width: 26, height: 26, borderRadius: design.demo.radius.tool, borderWidth: 0, backgroundColor: "transparent" };
 
 function TitleBar(props: { f: Floating; id: PaletteId }) {
   const { f, id } = props;
@@ -78,15 +74,15 @@ function TitleBar(props: { f: Floating; id: PaletteId }) {
   const toggleCollapsed = () => f.commit((l) => editPalette(l, id, (p) => ({ ...p, collapsed: !p.collapsed })));
   const close = () => f.commit((l) => editPalette(l, id, (p) => ({ ...p, open: false })));
   return (
-    <View class="flex-row items-center border-b border-border" style={{ height: TITLE_BAR, paddingRight: 4, gap: 2 }}>
+    <View class="flex-row items-center gap-1 border-b border-border pr-1" style={{ height: TITLE_BAR }}>
       <Handle f={f} id={id} />
       <If when={opensWindows()}>
-        <IconSvgButton size={design.demo.icon.inline} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={POP_OUT} name={`Pop out ${title}`} onPress={() => f.popOut(id)} />
+        <GlassIconButton size="small" svg={POP_OUT} name={`Pop out ${title}`} onPress={() => f.popOut(id)} />
       </If>
-      <If when={collapsed()} else={<IconSvgButton size={design.demo.icon.inline} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={COLLAPSE} name={`Collapse ${title}`} onPress={toggleCollapsed} />}>
-        <IconSvgButton size={design.demo.icon.inline} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={EXPAND} name={`Expand ${title}`} onPress={toggleCollapsed} />
+      <If when={collapsed()} else={<GlassIconButton size="small" svg={COLLAPSE} name={`Collapse ${title}`} onPress={toggleCollapsed} />}>
+        <GlassIconButton size="small" svg={CHEVRON_DOWN} name={`Expand ${title}`} onPress={toggleCollapsed} />
       </If>
-      <IconSvgButton size={design.demo.icon.inline} style={TITLE_BUTTON} hoverStyle={{ backgroundColor: token("accent") }} svg={CLOSE} name={`Close ${title}`} onPress={close} />
+      <GlassIconButton size="small" svg={CLOSE} name={`Close ${title}`} onPress={close} />
     </View>
   );
 }
@@ -97,7 +93,7 @@ export function FloatingPalette(props: { f: Floating; id: PaletteId }) {
   return (
     <View
       testID={`floating-panel-${PALETTE_SLUG[id]}`}
-      class="absolute flex-col overflow-hidden rounded-lg border border-border shadow-lg"
+      class="absolute flex-col overflow-hidden rounded-(--radius-overlay) border border-border shadow-overlay"
       style={{
         ...frost(token("card")),
         left: placed().x,

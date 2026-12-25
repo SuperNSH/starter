@@ -123,9 +123,9 @@ test("shuffle_repeat_and_like_toggle_their_state", async () => {
 test("the_seek_and_volume_sliders_drive_the_engine", async () => {
   const opened = await app();
   await openHarborAndPlayIntro(opened);
-  await opened.drag("label:Seek", { x: 150, y: 0 });
+  await opened.nativeEvent("label:Seek", "change", { value: 8 });
   await opened.waitFor("id:music-elapsed >> text:/^0:0[89]$/");
-  await opened.drag("label:Volume", { x: -200, y: 0 });
+  await opened.nativeEvent("label:Volume", "change", { value: 40 });
   await opened.waitFor("id:music-volume >> text:/^[0-6]?\\d%$/");
 });
 
@@ -349,7 +349,7 @@ const SHELL_SIZES = [
   { platform: "ios" as const, width: 390, height: 520 },
   { platform: "macos" as const, width: 1200, height: 440 },
 ];
-const SUMMARY = "text:Albums with generated covers, a reorderable playlist, an Up next queue and a player that keeps going.";
+const SUMMARY = "text:Browse albums, build a playlist and queue up tracks.";
 const QUEUE_HINT = "text:Use Play next or Add to queue on a track.";
 
 for (const size of SHELL_SIZES) {

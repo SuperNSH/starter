@@ -29,9 +29,17 @@ async function phone(storage: Record<string, string> = {}): Promise<App> {
   return app;
 }
 
+function pickerSeconds(year: number, month: number, day: number): number {
+  return Date.UTC(year, month - 1, day, 12) / 1000;
+}
+
+function nativeValue(app: App, selector: string): number {
+  return (app.nativeProps(selector)!.props as { value: number }).value;
+}
+
 async function fillValid(app: App, code: string): Promise<void> {
   await app.press("text:Pick a date");
-  await app.press("label:2026-10-14");
+  await app.press("label:Oct 14, 2026");
   await app.type("id:signup-email", "ada@example.com");
   await app.type("id:signup-password", "correct horse");
   await app.type("id:signup-confirm", "correct horse");
@@ -54,16 +62,16 @@ test("the_color_swatches_stay_small_chips", async () => {
 test("the_birth_date_calendar_names_its_weekdays", async () => {
   const app = await desktop();
   await app.press("text:Pick a date");
-  await app.waitFor("text:Mo");
-  await app.waitFor("text:Sa");
+  await app.waitFor("text:MON");
+  await app.waitFor("text:SAT");
 });
 
 test("the_birth_date_calendar_opens_beside_its_field_on_a_phone", async () => {
   const app = await phone();
   await app.press("text:Pick a date");
-  await app.waitFor("text:Mo");
+  await app.waitFor("text:MON");
   const field = app.layout("id:signup-birth-date")!;
-  const calendar = ["text:Mo", "text:22"].map((part) => app.layout(part)!);
+  const calendar = ["text:MON", "text:22"].map((part) => app.layout(part)!);
   const gapsAbove = calendar.map((part) => field.y - part.y - part.height);
   const gapsBelow = calendar.map((part) => part.y - field.y - field.height);
   const gaps = gapsAbove.every((gap) => gap >= 0) ? gapsAbove : gapsBelow;
@@ -174,8 +182,15 @@ test("a_reverted_edit_rewrites_the_draft", async () => {
 
 test("a_swatch_picks_its_color", async () => {
   const app = await desktop();
-  await app.press("label:Swatch 1");
-  await app.waitFor("text:/^#[0-9a-fA-F]{6}/");
+  const first = app.texts().find((line) => /^#[0-9a-fA-F]{6}/.test(line));
+  expect(app.accessibility("id:signup-swatch-1")!.selected).toBe(true);
+  await app.press("label:Swatch 2");
+  expect(app.accessibility("id:signup-swatch-1")!.selected).toBe(false);
+  expect(app.accessibility("id:signup-swatch-2")!.selected).toBe(true);
+  const second = app.texts().find((line) => /^#[0-9a-fA-F]{6}/.test(line));
+  expect(first).toBeDefined();
+  expect(second).toBeDefined();
+  expect(second).not.toBe(first);
 });
 
 test("the_draft_autosaves_and_restores", async () => {
@@ -183,7 +198,7 @@ test("the_draft_autosaves_and_restores", async () => {
   {
     const app = await desktop();
     await app.press("text:Pick a date");
-    await app.press("label:2026-10-14");
+    await app.press("label:Oct 14, 2026");
     await app.type("id:signup-email", "ada@example.com");
     await app.type("id:signup-password", "correct horse");
     await runFor(app, 1000);
@@ -195,14 +210,14 @@ test("the_draft_autosaves_and_restores", async () => {
   const app = await desktop(saved);
   await runFor(app, 1000);
   expect(app.value("id:signup-email")).toBe("ada@example.com");
-  await app.waitFor("text:2026/10/14");
+  expect(nativeValue(app, "id:signup-birth-date")).toBe(pickerSeconds(2026, 10, 14));
 });
 
 test("the_seeded_draft_restores_the_pickers", async () => {
   const app = await desktop({ [DRAFT_KEY]: SEEDED_DRAFT });
-  await app.waitFor("text:2011/11/11");
-  expect(app.shows("text:09")).toBe(true);
-  expect(app.shows("text:30")).toBe(true);
+  await app.waitUntil(() => nativeValue(app, "id:signup-birth-date") === pickerSeconds(2011, 11, 11), { timeout: 5000 });
+  const time = new Date(nativeValue(app, "id:signup-time") * 1000);
+  expect([time.getHours(), time.getMinutes()]).toEqual([9, 30]);
 });
 
 test("the_dirty_guard_blocks_back_until_discarded", async () => {
@@ -298,12 +313,10 @@ test("the_header_back_leaves_settings_for_sign_up_and_then_the_page", async () =
 test("the_header_back_asks_before_a_draft_is_lost", async () => {
   const app = await inShell({ width: 390, height: 844, platform: "android" }, "id:tab-forms");
   await app.type("id:signup-email", "ada@example.com");
-  const asked: string[] = [];
-  app.onDialog((dialog) => {
-    asked.push(dialog.title ?? "");
-    return "Cancel";
-  });
   await app.press("role:button[Back]");
-  expect(asked).toEqual(["Discard this draft?"]);
+  await app.waitFor("id:confirm-cancel");
+  expect(app.texts().filter((text) => text === "Discard this draft?")).toEqual(["Discard this draft?"]);
+  await app.press("id:confirm-cancel");
+  await app.waitFor("id:confirm-cancel", { state: "gone" });
   expect(await app.value("id:signup-email")).toBe("ada@example.com");
 });

@@ -31,14 +31,14 @@ export function TabStylesSection(): JSX.Element {
         ))}
         <View class="gap-1">
           <Label>{t("gallery.tab_styles.carousel_vertical")}</Label>
-          <View style={{ height: design.showcase.frameHeight }}>
-            <CarouselOf name="Vertical" pages={verticalSlides} page={verticalPage} testID="carousel-vertical" class="size-full" />
+          <View style={{ height: design.height.editor }}>
+            <CarouselOf name="Vertical" vertical pages={verticalSlides} page={verticalPage} testID="carousel-vertical" class="size-full" />
           </View>
         </View>
         <View class="gap-1">
           <Label>{t("gallery.tab_styles.carousel_looping")}</Label>
-          <View style={{ height: design.showcase.frameHeight }}>
-            <CarouselOf name="Looping" pages={loopingSlides} page={loopPage} testID="carousel-looping" class="size-full" />
+          <View style={{ height: design.height.editor }}>
+            <CarouselOf name="Looping" looping pages={loopingSlides} page={loopPage} testID="carousel-looping" class="size-full" />
           </View>
         </View>
       </View>

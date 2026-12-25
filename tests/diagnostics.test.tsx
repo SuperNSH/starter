@@ -92,7 +92,7 @@ test("error_surface_shows_and_dismisses", async () => {
 
 test("telemetry_modes_gate_and_export", async () => {
   const local = await openDiagnostics({ storage: { [CONFIG]: doc(',"telemetry_mode":"local"') } });
-  await local.waitFor("text:local");
+  await local.waitFor("text:On this device");
   await local.press("role:button[Send test event]");
   await local.waitFor("text:/^test_event, page_open/");
   await local.waitFor("text:0 queued, 0 sent");
@@ -171,9 +171,10 @@ test("diagnostics_actions_and_undo_labels", async () => {
   });
   await opened.waitFor("text:1 to undo, 0 to redo");
   await opened.press("role:button[Copy all diagnostics]");
-  await opened.press("role:button[Reset first-run]");
-  await opened.waitFor("text:The welcome shows at the next launch");
-  expect(opened.storage()["app.first_run_done"]).toBeUndefined();
+  await opened.press("role:button[Show the welcome screen]");
+  await opened.waitFor("id:first-run");
+  await opened.press("role:button[Get started]");
+  await opened.waitFor("id:first-run", { state: "gone", timeout: 2000 });
   await opened.press("role:button[Send test error]");
   await opened.waitFor("text:/raised to verify the central surface/");
   await opened.press("role:button[Dismiss latest error]");

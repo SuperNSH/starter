@@ -78,7 +78,7 @@ export function PaletteDialog(): JSX.Element {
               backdropTestID="palette-backdrop"
               backdropStyle={{ backgroundColor: backdrop() }}
               class="flex-1 w-full h-full flex-col items-center"
-              style={{ pointerEvents: "box-none", paddingTop: design.palette.top, paddingHorizontal: design.palette.side, paddingBottom: `calc(env(keyboard-inset-height) + ${design.palette.side}px)` }}
+              style={{ pointerEvents: "box-none", paddingTop: design.palette.top, paddingHorizontal: design.space.lg, paddingBottom: `calc(env(keyboard-inset-height) + ${design.space.lg}px)` }}
             >
               <PaletteCard />
             </Dialog>
@@ -130,7 +130,7 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
   return (
     <View
       testID="palette-card"
-      class={props.fill ? "flex-1 w-full flex-col overflow-hidden rounded-(--radius-overlay)" : "w-full flex-col overflow-hidden rounded-(--radius-overlay) shadow-lg"}
+      class={props.fill ? "flex-1 w-full flex-col overflow-hidden rounded-(--radius-overlay)" : "w-full flex-col overflow-hidden rounded-(--radius-overlay) shadow-overlay"}
       style={[
         props.fill && material() === "classic" && platform.os !== "web" ? { backgroundColor: token("popover") } : popoverGround(),
         props.fill ? undefined : { maxWidth: design.palette.width, maxHeight: design.palette.height, flexShrink: 1, minHeight: 0 },
@@ -151,34 +151,35 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
           placeholder={t("shell.palette.placeholder")}
           onQueryChange={() => typed.update((n) => n + 1)}
           searchBarStyle={{
-            paddingHorizontal: design.palette.searchBar.side,
-            paddingVertical: design.palette.searchBar.block,
+            height: design.palette.search,
+            justifyContent: "center",
+            paddingHorizontal: design.palette.edge,
             borderBottomWidth: design.border.hairline,
             borderColor: token("border"),
           }}
           searchStyle={{
-            height: design.palette.search.height,
-            paddingHorizontal: design.palette.search.side,
-            fontSize: design.font.commandSearch,
+            height: design.height.compact,
+            paddingHorizontal: 0,
+            fontSize: design.font.body,
             color: token("popover-foreground"),
             placeholderColor: placeholderInk(),
             backgroundColor: "transparent",
             borderWidth: 0,
           }}
-          listStyle={[{ paddingHorizontal: design.palette.list.padding, paddingVertical: design.palette.list.padding, gap: design.palette.list.gap }, shrink, props.fill ? undefined : { maxHeight: design.palette.list.height }]}
-          itemClass="rounded-(--radius-overlay-inner) px-2 py-0 text-sm focus:bg-foreground/10 selected:font-medium disabled:opacity-50"
+          listStyle={[{ padding: design.palette.inset, gap: design.space.tight }, shrink, props.fill ? undefined : { maxHeight: design.palette.height - design.palette.search - design.palette.footer }]}
+          itemClass="rounded-(--radius-overlay-inner) px-0 py-0 text-sm font-medium focus:bg-foreground/10 disabled:opacity-50"
           groupStyle={{
-            paddingHorizontal: design.palette.group.side,
-            paddingTop: design.palette.group.top,
-            paddingBottom: design.palette.group.bottom,
-            fontSize: design.font.palette.small,
-            fontWeight: design.weight.semibold,
+            paddingHorizontal: design.palette.side,
+            paddingTop: design.space.md,
+            paddingBottom: design.space.xs,
+            fontSize: design.font.caption,
+            fontWeight: design.weight.medium,
             color: token("muted-foreground"),
           }}
           separatorStyle={{
-            height: design.height.commandRule,
-            marginVertical: design.palette.rule.block,
-            marginHorizontal: design.palette.rule.side,
+            height: design.border.hairline,
+            marginVertical: design.space.xs,
+            marginHorizontal: design.palette.side,
             backgroundColor: token("border"),
           }}
           renderItem={(entry) => (
@@ -201,32 +202,32 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
 function PaletteRow(props: { entry: CommandEntry; note: string | null; svg: string }): JSX.Element {
   const { entry, note, svg } = props;
   return (
-    <View class="flex-row items-center" style={{ gap: design.palette.row.gap, minHeight: design.sized(design.palette.row.height), paddingHorizontal: design.palette.row.padding, paddingVertical: design.palette.row.padding }}>
+    <View class="flex-row items-center" style={{ gap: design.palette.side, minHeight: design.sized(design.height.cell), paddingHorizontal: design.palette.side, paddingVertical: design.space.xs }}>
       <Image
         src={svgUri(svg)}
-        style={{ width: design.palette.row.icon, height: design.palette.row.icon, tintColor: token("muted-foreground") }}
+        style={{ width: design.icon.medium, height: design.icon.medium, tintColor: token("muted-foreground") }}
       />
       <View class="flex-1 flex-col">
-        <Text style={{ fontSize: design.font.palette.label, color: token("popover-foreground"), numberOfLines: 1 }}>
+        <Text style={{ fontSize: design.font.body, fontWeight: design.weight.medium, color: token("popover-foreground"), numberOfLines: 1 }}>
           {entry.label}
         </Text>
         {note === null ? null : (
-          <Text style={{ fontSize: design.font.palette.small, color: token("muted-foreground"), numberOfLines: 1 }}>
+          <Text style={{ fontSize: design.font.caption, fontWeight: design.weight.regular, color: token("muted-foreground"), numberOfLines: 1 }}>
             {note}
           </Text>
         )}
       </View>
-      {entry.checked ? <Image src={svgUri(CHECK)} style={{ width: design.icon.menuCheck, height: design.icon.menuCheck, tintColor: token("primary") }} /> : null}
+      {entry.checked ? <Image src={svgUri(CHECK)} style={{ width: design.icon.small, height: design.icon.small, tintColor: token("primary") }} /> : null}
       {entry.shortcutLabel === null || entry.shortcutLabel === undefined ? null : (
         <View
           class="rounded-(--radius-chip)"
           style={{
-            paddingHorizontal: design.palette.chip.side,
-            paddingVertical: design.palette.chip.block,
-            backgroundColor: withAlpha(token("foreground"), design.alpha.keycapFill),
+            paddingHorizontal: design.space.sm,
+            paddingVertical: design.space.tight,
+            backgroundColor: withAlpha(token("foreground"), design.alpha.faint),
           }}
         >
-          <Text class="font-mono" style={{ fontSize: design.font.palette.small, color: token("muted-foreground") }}>
+          <Text class="font-mono" style={{ fontSize: design.font.caption, color: token("muted-foreground") }}>
             {entry.shortcutLabel}
           </Text>
         </View>
@@ -248,18 +249,20 @@ function PaletteFooter(props: { api: Signal<CommandRef | null>; typed: Signal<nu
     <View
       class="flex-row items-center justify-between"
       style={{
-        height: design.palette.footer.height,
-        paddingHorizontal: design.palette.footer.side,
+        height: design.palette.footer,
+        paddingHorizontal: design.palette.edge,
         borderTopWidth: design.border.hairline,
         borderColor: token("border"),
       }}
     >
-      <Text testID="palette-count" style={{ fontSize: design.font.palette.small, color: token("muted-foreground") }}>
+      <Text testID="palette-count" style={{ fontSize: design.font.caption, color: token("muted-foreground") }}>
         {t("shell.palette.count", { count: count() })}
       </Text>
-      <Text style={{ fontSize: design.font.palette.small, color: token("muted-foreground") }}>
-        {t("shell.palette.hints")}
-      </Text>
+      <View class="flex-row" style={{ gap: design.space.lg }}>
+        <Each of={t("shell.palette.hints").split(/\s{2,}/)}>
+          {(hint) => <Text style={{ fontSize: design.font.caption, color: token("muted-foreground") }}>{hint()}</Text>}
+        </Each>
+      </View>
     </View>
   );
 }

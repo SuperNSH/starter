@@ -1,11 +1,14 @@
 import { platform, reduceMotion, Scroll, signal, View } from "nsh";
-import type { JSX, ViewRef } from "nsh";
+import type { JSX, ScrollEvent, ViewRef } from "nsh";
 import { t } from "nsh/i18n";
-import { Button } from "../../../ui/Button";
-import { Field, TextField } from "../../../ui/Field";
-import { Muted, SectionTitle } from "../../../ui/Text";
+import { Button, ChoiceButton } from "../../../ui/Button";
+import { SearchField } from "../../../ui/Field";
+import { Card, PageBody, PageScroll } from "../../../ui/Layout";
+import { EmptyState } from "../../../ui/States";
+import { PageIntro } from "../../../ui/Text";
 import { matches, slug } from "./format";
 import { SECTION_KEYS } from "./section_keys";
+import * as design from "../../../ui/Design";
 
 export interface Entry {
   title: string;
@@ -21,69 +24,91 @@ export function sectionTitle(title: string): string {
   return t(SECTION_KEYS[title]);
 }
 
-export function Navigated(props: { entries: Entry[] }): JSX.Element {
+const READING_LINE = 1 / 3;
+const JUMP_SETTLES_MS = 800;
+
+export function Navigated(props: { intro: string; entries: Entry[] }): JSX.Element {
   const query = signal("");
+  const reached = signal(0);
   const nodes: (ViewRef | null)[] = props.entries.map(() => null);
-  const shown = (item: Entry) => matches(query(), item.title, `${sectionTitle(item.title)} ${item.words}`);
+  let jumping: number | null = null;
+  const shown = (item: Entry | undefined) => item !== undefined && matches(query(), item.title, `${sectionTitle(item.title)} ${item.words}`);
   const noneMatch = () => !props.entries.some(shown);
+  const current = () => (shown(props.entries[reached()]) ? reached() : props.entries.findIndex(shown));
+  const jump = (to: number) => {
+    if (jumping !== null) clearTimeout(jumping);
+    jumping = setTimeout(() => (jumping = null), JUMP_SETTLES_MS);
+    reached.set(to);
+    nodes[to]?.reveal({ vertical: "start", animated: !reduceMotion() });
+  };
+  const follow = async (e: ScrollEvent) => {
+    if (jumping !== null) return;
+    const atEnd = e.offset.y + e.size.height >= e.contentSize.height - 1;
+    const line = e.offset.y <= 0 ? 0 : e.size.height * READING_LINE;
+    const places = await Promise.all(nodes.map((node) => node?.measure() ?? null));
+    const passed = places.flatMap((place, at) => (place !== null && (atEnd || place.pagePosition.y <= line) ? [at] : []));
+    if (jumping === null) reached.set(passed.at(-1) ?? 0);
+  };
   const chips = () =>
     props.entries.map((item, at) => (
       <If when={shown(item)}>
-        <Button
-          variant="outline"
-          size="small"
-          style={{ paddingHorizontal: 8 }}
-          onPress={() => nodes[at]?.reveal({ vertical: "start", animated: !reduceMotion() })}
-        >
+        <ChoiceButton name={sectionTitle(item.title)} selected={current() === at} onPress={() => jump(at)}>
           {sectionTitle(item.title)}
-        </Button>
+        </ChoiceButton>
       </If>
     ));
   return (
-    <View class="flex-col gap-6">
-      <View class="flex-col gap-3">
-        <Field label={t("gallery.nav.search.label")}>
-          <TextField
-            value={query()}
-            onChange={(text: string) => query.set(text)}
-            placeholder={t("gallery.nav.search.placeholder")}
-            testID="gallery-search"
-          />
-        </Field>
-        {platform.desktop ? (
-          <View class="flex-row flex-wrap gap-2 py-1" testID="gallery-chips">
-            {chips()}
+    <PageScroll top={0} testID="gallery-scroll" onScroll={(e) => void follow(e)}>
+      <PageBody style={{ maxWidth: design.showcase.pageMax }}>
+        <PageIntro summary={props.intro} />
+        <View class="flex-col gap-6">
+          <View class="flex-col gap-3">
+            <SearchField
+              value={query()}
+              onChange={(text) => query.set(text)}
+              placeholder={t("gallery.nav.search.label")}
+              testID="gallery-search"
+            />
+            {platform.desktop ? (
+              <View class="flex-row flex-wrap gap-2 py-1" testID="gallery-chips">
+                {chips()}
+              </View>
+            ) : (
+              <Scroll horizontal scrollbar={false} style={{ marginHorizontal: -design.space.page.touch }} testID="gallery-chips">
+                <View class="flex-row gap-2 px-4 py-1">{chips()}</View>
+              </Scroll>
+            )}
+            <If when={noneMatch()}>
+              <Card>
+                <EmptyState
+                  title={t("gallery.nav.search.none")}
+                  message={t("gallery.nav.search.none_hint")}
+                  action={
+                    <Button variant="outline" size="small" onPress={() => query.set("")}>
+                      {t("gallery.nav.search.clear")}
+                    </Button>
+                  }
+                />
+              </Card>
+            </If>
           </View>
-        ) : (
-          <Scroll horizontal scrollbar={false} style={{ marginHorizontal: -16 }} testID="gallery-chips">
-            <View class="flex-row gap-2 px-4 py-1">{chips()}</View>
-          </Scroll>
-        )}
-        <If when={noneMatch()}>
-          <View class="items-center gap-2 rounded-(--radius-card) border border-border py-8">
-            <SectionTitle>{t("gallery.nav.search.none")}</SectionTitle>
-            <Muted>{t("gallery.nav.search.none_hint")}</Muted>
-            <Button variant="outline" size="small" onPress={() => query.set("")}>
-              {t("gallery.nav.search.clear")}
-            </Button>
+          <View class="flex-col gap-8">
+            {props.entries.map((item, at) => (
+              <If when={shown(item)}>
+                <View
+                  class={at === 0 ? "flex-col" : "flex-col border-t border-border pt-6"}
+                  testID={`gallery-section-${slug(item.title)}`}
+                  ref={(node: ViewRef) => {
+                    nodes[at] = node;
+                  }}
+                >
+                  {item.build()}
+                </View>
+              </If>
+            ))}
           </View>
-        </If>
-      </View>
-      <View class="flex-col gap-8">
-        {props.entries.map((item, at) => (
-          <If when={shown(item)}>
-            <View
-              class={at === 0 ? "flex-col" : "flex-col border-t border-border pt-6"}
-              testID={`gallery-section-${slug(item.title)}`}
-              ref={(node: ViewRef) => {
-                nodes[at] = node;
-              }}
-            >
-              {item.build()}
-            </View>
-          </If>
-        ))}
-      </View>
-    </View>
+        </View>
+      </PageBody>
+    </PageScroll>
   );
 }

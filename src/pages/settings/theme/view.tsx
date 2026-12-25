@@ -1,4 +1,4 @@
-import { cleanup, platform, signal, View, type JSX } from "nsh";
+import { cleanup, signal, View, type JSX } from "nsh";
 import { t } from "nsh/i18n";
 import * as appearance from "../../../store/appearance";
 import type { CustomTheme } from "../../../store/appearance";
@@ -8,11 +8,12 @@ import { themeId } from "../../../app/routes";
 import { Button } from "../../../ui/Button";
 import { ColorField } from "../../../ui/ColorField";
 import { Field, TextField } from "../../../ui/Field";
+import { ErrorLine } from "../../../ui/Form";
 import { confirmDestructive } from "../../../ui/Dialog";
 import { SwitchRow } from "../../../ui/Controls";
 import { GroupCard, GroupSection } from "../../../ui/GroupCard";
 import { Badge, PageBody, PageScroll } from "../../../ui/Layout";
-import { Muted, PageIntro } from "../../../ui/Text";
+import { Caption } from "../../../ui/Text";
 import * as design from "../../../ui/Design";
 import { groupsOf, type GroupId as Group } from "./groups";
 
@@ -124,15 +125,12 @@ export function ThemeEditorContent(props: { id: string; onClose: () => void }): 
 
   return (
     <View class="w-full flex-col gap-6">
-      <PageIntro class="px-1" summary={t("settings_theme.summary")} />
       <GroupCard class="gap-3 py-3">
         <Badge tone="info">{draft().mode === "dark" ? t("settings_theme.mode_dark") : t("settings_theme.mode_light")}</Badge>
         <Field label={t("settings_theme.name")}>
           <TextField testID="settings_theme-name" value={draft().name} onChange={(text) => edit({ ...draft(), name: text })} />
         </Field>
-        <If when={nameErrorOf(draft()) !== null}>
-          <Muted>{nameErrorOf(draft()) ?? ""}</Muted>
-        </If>
+        <ErrorLine error={nameErrorOf(draft())} />
         <SwitchRow
           label={t("settings_theme.preview")}
           testID="settings_theme-preview"
@@ -143,7 +141,7 @@ export function ThemeEditorContent(props: { id: string; onClose: () => void }): 
           }}
         />
         <If when={contrastWarningOf(draft()) !== null}>
-          <Muted testID="settings_theme-contrast">{contrastWarningOf(draft()) ?? ""}</Muted>
+          <Caption testID="settings_theme-contrast">{contrastWarningOf(draft()) ?? ""}</Caption>
         </If>
         <View class="flex-row flex-wrap gap-2">
           <Button variant="outline" testID="settings_theme-revert" name={t("settings_theme.revert")} onPress={() => edit(seed)}>
@@ -173,7 +171,7 @@ export function ThemeScreen(): JSX.Element {
   const id = themeId(nav.current()) ?? "new-light";
   return (
     <PageScroll top={0} testID="settings_theme-scroll">
-      <PageBody class="self-center" style={{ maxWidth: design.settings.pageWidth.theme }}>
+      <PageBody style={{ maxWidth: design.settings.pageWidth.theme }}>
         <ThemeEditorContent id={id} onClose={() => nav.pop()} />
       </PageBody>
     </PageScroll>

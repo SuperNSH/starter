@@ -1,5 +1,5 @@
-import { Text, View, host, signal } from "nsh";
-import { Button } from "./ui";
+import { View, host, signal } from "nsh";
+import { Body, Button, Muted } from "./ui";
 
 export function HostPing() {
   const available = host.available();
@@ -18,11 +18,9 @@ export function HostPing() {
 
   return (
     <View class="gap-2">
-      <Text class="text-sm text-muted-foreground">
-        {available ? "Embedded in a host app" : "No host on this platform"}
-      </Text>
+      <Muted>{available ? "Embedded in a host app" : "No host on this platform"}</Muted>
       <Button label="Ping host" variant="outline" onPress={() => void ping()} />
-      <If when={result()}>{(line) => <Text class="text-sm text-foreground">{line()}</Text>}</If>
+      <If when={result()}>{(line) => <Body>{line()}</Body>}</If>
     </View>
   );
 }

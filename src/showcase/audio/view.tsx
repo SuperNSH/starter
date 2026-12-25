@@ -1,4 +1,4 @@
-import { Text, View } from "nsh";
+import { View } from "nsh";
 import type { JSX } from "nsh";
 import { text } from "../../store/locale";
 import { PageBody, PageScroll } from "../../ui/Layout";
@@ -12,7 +12,7 @@ export function AudioPage(): JSX.Element {
     <View class="flex-1 bg-background">
       <PageScroll top={0}>
         <PageBody>
-          <PageIntro summary={<Text>{summary()}</Text>} />
+          <PageIntro summary={summary()} />
           <ClipPlayer />
           <LiveInput />
         </PageBody>

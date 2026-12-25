@@ -130,13 +130,13 @@ test("zoom_scroll_and_fit_change_the_window", async () => {
   await opened.waitFor("text:Zoom 2× · 3.00 s shown from 0.00 s");
   await opened.press("label:Zoom in");
   await opened.waitFor("text:Zoom 4× · 1.50 s shown from 0.00 s");
-  await opened.drag("label:Scroll", { x: 200, y: 0 });
-  await opened.waitFor("text:Zoom 4× · 1.50 s shown from 1.24 s");
+  await opened.nativeEvent("label:Scroll", "change", { value: 127 });
+  await opened.waitFor("text:Zoom 4× · 1.50 s shown from 1.27 s");
   await opened.press("label:Zoom to fit");
   await opened.waitFor("text:Zoom 1× · 6.00 s shown from 0.00 s");
   await opened.drag("id:audio-waveform", { x: -260, y: 0 });
   await opened.press("label:Zoom to selection");
-  await opened.waitFor("text:Zoom 2.8881118881118875× · 2.08 s shown from 1.02 s");
+  await opened.waitFor("text:Zoom 2.853146853146853× · 2.10 s shown from 0.99 s");
 });
 
 test("the_live_meter_moves_on_the_clock_and_holds_when_stopped", async () => {
@@ -154,11 +154,11 @@ test("too_much_gain_clips_and_the_latch_resets", async () => {
   const opened = await app();
   await opened.waitFor("text:+0 dB");
   await opened.waitFor("text:No clipping");
-  await opened.drag("label:Input gain", { x: 2000, y: 0 });
+  await opened.nativeEvent("label:Input gain", "change", { value: 2000 });
   await opened.waitFor("text:+24 dB");
   await runFor(opened, 500);
   await opened.waitFor("text:Clipped");
-  await opened.drag("label:Input gain", { x: -4000, y: 0 });
+  await opened.nativeEvent("label:Input gain", "change", { value: -4000 });
   await opened.waitFor("text:-24 dB");
   await opened.waitFor("text:Clipped");
   await opened.press("label:Reset clip");

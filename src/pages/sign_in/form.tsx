@@ -5,10 +5,10 @@ import { asAppError } from "../../services/error";
 import { emailError, passwordConfirmError, passwordError } from "../../services/validation";
 import * as session from "../../store/session";
 import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Layout";
-import { ErrorLine, InputShell, MessageBanner } from "../../ui/Form";
-import { Field } from "../../ui/Field";
-import { Muted } from "../../ui/Text";
+import { GroupCard, GroupSection } from "../../ui/GroupCard";
+import { ErrorLine, MessageBanner } from "../../ui/Form";
+import { Field, PasswordField, TextField } from "../../ui/Field";
+import { Caption } from "../../ui/Text";
 
 export type Mode = "signIn" | "signUp";
 
@@ -62,87 +62,98 @@ export function EmailFormCard(props: { state: EmailForm }) {
     form.reset({ email: form.state.values.email, password: "", confirm: "" });
   };
   return (
-    <Card testID="sign_in-form">
-      <form.Field
-        name="email"
-        validators={{
-          onSubmit: ({ value }) => (emailError(value) === null ? undefined : t("sign_in.email_invalid")),
-          onDynamic: ({ value }) => (emailError(value) === null ? undefined : t("sign_in.email_invalid")),
-        }}
-      >
-        {(field) => (
-          <Field label={t("sign_in.email")}>
-            <InputShell
-              {...inputProps(field)}
-              placeholder="you@example.com"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              testID="sign_in-email"
-            />
-            <ErrorLine error={(field().state.meta.errors[0] as string | undefined) ?? null} />
-          </Field>
-        )}
-      </form.Field>
-      <form.Field
-        name="password"
-        validators={{
-          onSubmit: ({ value }) => passwordProblem(value, mode()),
-          onDynamic: ({ value }) => passwordProblem(value, mode()),
-        }}
-      >
-        {(field) => (
-          <Field label={t("sign_in.password")}>
-            <InputShell
-              {...inputProps(field)}
-              masked
-              autoCapitalize="none"
-              autoCorrect={false}
-              testID="sign_in-password"
-              onSubmit={submit}
-            />
-            <ErrorLine error={(field().state.meta.errors[0] as string | undefined) ?? null} />
-          </Field>
-        )}
-      </form.Field>
-      <If when={mode() === "signUp"}>
+    <GroupSection title={t("sign_in.email_title")}>
+      <GroupCard testID="sign_in-form" class="gap-3 py-3">
         <form.Field
-          name="confirm"
+          name="email"
           validators={{
-            onSubmit: ({ value, fieldApi }) => confirmProblem(value, fieldApi.form.state.values.password, mode()),
-            onDynamic: ({ value, fieldApi }) => confirmProblem(value, fieldApi.form.state.values.password, mode()),
+            onSubmit: ({ value }) => (emailError(value) === null ? undefined : t("sign_in.email_invalid")),
+            onDynamic: ({ value }) => (emailError(value) === null ? undefined : t("sign_in.email_invalid")),
           }}
         >
-          {(field) => (
-            <Field label={t("sign_in.confirm")}>
-              <InputShell
-                {...inputProps(field)}
-                  masked
-                autoCapitalize="none"
-                autoCorrect={false}
-                testID="sign_in-confirm"
-                onSubmit={submit}
-              />
-              <ErrorLine error={(field().state.meta.errors[0] as string | undefined) ?? null} />
-            </Field>
-          )}
+          {(field) => {
+            const bound = inputProps(field);
+            return (
+              <Field label={t("sign_in.email")}>
+                <TextField
+                  {...bound}
+                  value={bound.value}
+                  onChange={(text) => bound.onChange({ value: text })}
+                  placeholder="you@example.com"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  testID="sign_in-email"
+                />
+                <ErrorLine error={(field().state.meta.errors[0] as string | undefined) ?? null} />
+              </Field>
+            );
+          }}
         </form.Field>
-      </If>
-      <Muted>{t("sign_in.hint")}</Muted>
-      <If when={refusal() !== null}>
-        <MessageBanner message={refusal() ?? ""} tone={token("destructive")} />
-      </If>
-      <View class="flex-row flex-wrap items-center gap-2">
-        <Button name={submitLabel(mode(), submitting())} disabled={submitting()} onPress={submit}>
-          {submitLabel(mode(), submitting())}
-        </Button>
-        <View testID="sign_in-mode">
-          <Button variant="ghost" disabled={submitting()} onPress={switchMode}>
-            {mode() === "signIn" ? t("sign_in.to_sign_up") : t("sign_in.to_sign_in")}
+        <form.Field
+          name="password"
+          validators={{
+            onSubmit: ({ value }) => passwordProblem(value, mode()),
+            onDynamic: ({ value }) => passwordProblem(value, mode()),
+          }}
+        >
+          {(field) => {
+            const bound = inputProps(field);
+            return (
+              <Field label={t("sign_in.password")}>
+                <PasswordField
+                  {...bound}
+                  value={bound.value}
+                  onChange={(text) => bound.onChange({ value: text })}
+                  testID="sign_in-password"
+                  onSubmit={submit}
+                />
+                <ErrorLine error={(field().state.meta.errors[0] as string | undefined) ?? null} />
+              </Field>
+            );
+          }}
+        </form.Field>
+        <If when={mode() === "signUp"}>
+          <form.Field
+            name="confirm"
+            validators={{
+              onSubmit: ({ value, fieldApi }) => confirmProblem(value, fieldApi.form.state.values.password, mode()),
+              onDynamic: ({ value, fieldApi }) => confirmProblem(value, fieldApi.form.state.values.password, mode()),
+            }}
+          >
+            {(field) => {
+              const bound = inputProps(field);
+              return (
+                <Field label={t("sign_in.confirm")}>
+                  <PasswordField
+                    {...bound}
+                    value={bound.value}
+                    onChange={(text) => bound.onChange({ value: text })}
+                    testID="sign_in-confirm"
+                    onSubmit={submit}
+                  />
+                  <ErrorLine error={(field().state.meta.errors[0] as string | undefined) ?? null} />
+                </Field>
+              );
+            }}
+          </form.Field>
+        </If>
+        <If when={refusal() !== null}>
+          <MessageBanner message={refusal() ?? ""} tone={token("destructive")} />
+        </If>
+        <View class="flex-row flex-wrap items-center gap-2">
+          <Button name={submitLabel(mode(), submitting())} disabled={submitting()} onPress={submit}>
+            {submitLabel(mode(), submitting())}
           </Button>
+          <View testID="sign_in-mode">
+            <Button variant="ghost" disabled={submitting()} onPress={switchMode}>
+              {mode() === "signIn" ? t("sign_in.to_sign_up") : t("sign_in.to_sign_in")}
+            </Button>
+          </View>
         </View>
-      </View>
-    </Card>
+        <Caption>{t("sign_in.hint")}</Caption>
+      </GroupCard>
+    </GroupSection>
   );
 }
 

@@ -7,7 +7,8 @@ use objc2::{
     rc::Retained,
     runtime::{AnyClass, AnyObject},
 };
-use objc2_ui_kit::{NSFontAttributeName, NSForegroundColorAttributeName};
+
+use super::typography;
 
 /// `UIControlEventValueChanged`.
 pub(super) const VALUE_CHANGED: usize = 1 << 12;
@@ -44,25 +45,14 @@ pub(super) fn rust_string(s: Option<&AnyObject>) -> String {
     }
 }
 
-pub(super) const BODY_POINTS: f64 = 17.0;
+pub(super) const BODY_POINTS: f64 = 16.0;
 
+/// `text` in the control font; its colour is the button configuration's.
 pub(super) fn label_title(text: &str) -> Retained<AnyObject> {
-    // SAFETY: UIColor, UIFont, NSDictionary and NSAttributedString's
-    // documented factories and initializer; the keys are UIKit's constants.
+    let font = typography::control_font(typography::MEDIUM);
+    let attributes = typography::text_attributes(&font, None);
+    // SAFETY: NSAttributedString's documented initializer.
     unsafe {
-        let label: Retained<AnyObject> = msg_send![class(c"UIColor"), labelColor];
-        let font: Retained<AnyObject> = msg_send![class(c"UIFont"), systemFontOfSize: BODY_POINTS];
-        let keys: [*const AnyObject; 2] = [
-            (NSForegroundColorAttributeName as *const _ as *const AnyObject),
-            (NSFontAttributeName as *const _ as *const AnyObject),
-        ];
-        let values: [*const AnyObject; 2] = [Retained::as_ptr(&label), Retained::as_ptr(&font)];
-        let attributes: Retained<AnyObject> = msg_send![
-            class(c"NSDictionary"),
-            dictionaryWithObjects: values.as_ptr(),
-            forKeys: keys.as_ptr(),
-            count: 2_usize
-        ];
         msg_send![
             msg_send![class(c"NSAttributedString"), alloc],
             initWithString: &*ns_string(text),

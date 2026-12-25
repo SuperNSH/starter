@@ -1,10 +1,10 @@
-import { Text, View, token } from "nsh";
+import { View, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Area, Bar, Grid, Line, Pie, Plot, PlotAxis } from "nsh/base/plot";
 import type { TranslationKey } from "nsh/i18n";
 import { Card, Skeleton, SkeletonOf } from "../../ui/Layout";
-import { Muted } from "../../ui/Text";
+import { Caption, Muted, Title } from "../../ui/Text";
 import { withAlpha } from "../../ui/Tokens";
 import { CHANNELS, daysOf, dailyRevenue, money, niceCeiling, orders, REGIONS, shortDate, split, today } from "./model";
 import type { Workspace } from "./state";
@@ -32,11 +32,11 @@ function quarters(top: number): number[] {
 
 function ChartCard(props: { title: TranslationKey; figure: () => string; basis: string; children: JSX.Element }): JSX.Element {
   return (
-    <View class={`grow basis-[${props.basis}] min-w-[240px]`}>
+    <View class={`grow basis-[${props.basis}] min-w-[240px] max-w-full`}>
       <Card>
         <View class="flex-col gap-1">
-          <Muted class="text-sm">{t(props.title)}</Muted>
-          <Text class="text-lg font-semibold tabular-nums text-card-foreground">{props.figure()}</Text>
+          <Muted>{t(props.title)}</Muted>
+          <Title class="tabular-nums">{props.figure()}</Title>
         </View>
         {props.children}
       </Card>
@@ -62,13 +62,13 @@ function RevenueChart(props: { ws: Workspace }): JSX.Element {
           yScale={{ type: "linear", domain: [0, top()] }}
           accessibilityLabel="Revenue per day"
           class="w-full"
-          style={{ height: 180 }}
+          style={{ height: design.showcase.plot }}
         >
           <Grid y={quarters(top())} style={{ stroke: token("border") }} />
-          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), design.demo.areaFill.base) }} />
+          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), design.alpha.tint) }} />
           <Line curve="natural" style={{ stroke: token("chart-1") }} />
         </Plot>
-        <Text class="text-xs tabular-nums text-muted-foreground">{caption()}</Text>
+        <Caption class="tabular-nums">{caption()}</Caption>
       </View>
     </ChartCard>
   );
@@ -93,8 +93,8 @@ function ChannelChart(props: { ws: Workspace }): JSX.Element {
         xScale={{ type: "band", domain: [...CHANNELS], paddingInner: 0.35, paddingOuter: 0.15 }}
         yScale={{ type: "linear", domain: [0, top()] }}
         accessibilityLabel="Revenue per channel"
-        class="w-full mb-5"
-        style={{ height: design.demo.chart.bar }}
+        class="w-full mb-6"
+        style={{ height: design.showcase.chart }}
       >
         <Grid y={quarters(top())} style={{ stroke: token("border") }} />
         <PlotAxis placement="bottom" labelClass="pt-1 text-xs text-muted-foreground" />
@@ -129,8 +129,8 @@ function RegionChart(props: { ws: Workspace }): JSX.Element {
         <View class="flex-1 min-w-0 flex-col gap-2">
           {REGIONS.map((_, at) => (
             <View class="flex-row items-center gap-2">
-              <View class="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: tint(at) }} />
-              <Text class="flex-1 min-w-0 text-xs tabular-nums text-muted-foreground">{share(at)}</Text>
+              <View class="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: tint(at) }} />
+              <Caption class="flex-1 min-w-0 tabular-nums">{share(at)}</Caption>
             </View>
           ))}
         </View>
@@ -153,10 +153,10 @@ export function ChartSkeletons(): JSX.Element {
   return (
     <View class="flex-row flex-wrap gap-3">
       {(["420px", "260px", "260px"] as const).map((basis) => (
-        <View class={`grow basis-[${basis}] min-w-[240px]`}>
+        <View class={`grow basis-[${basis}] min-w-[240px] max-w-full`}>
           <Card>
-            <Skeleton class="w-30 h-4" />
-            <SkeletonOf height={design.demo.chart.bar} />
+            <Skeleton class="w-32 h-4" />
+            <SkeletonOf height={design.showcase.chart} />
           </Card>
         </View>
       ))}

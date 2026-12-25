@@ -20,7 +20,7 @@ export function ImageEditorPage() {
               <Stage ed={ed} />
               <Readout ed={ed} />
             </View>
-            <View class="gap-4" style={{ flexGrow: 1, flexShrink: 1, flexBasis: 280, minWidth: 0 }}>
+            <View class="gap-6" style={{ flexGrow: 1, flexShrink: 1, flexBasis: 280, minWidth: 0 }}>
               <AdjustPanel ed={ed} />
               <HistoryPanel ed={ed} />
               <FilePanel ed={ed} />

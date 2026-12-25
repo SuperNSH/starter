@@ -1,13 +1,14 @@
-import { computed, effect, signal, untracked, token, Text, View } from "nsh";
+import { computed, effect, safeArea, signal, untracked, token, View } from "nsh";
 import type { JSX } from "nsh";
 import type { ReadonlyListSource } from "nsh";
 import { t } from "nsh/i18n";
 import { useInfiniteQuery, useMutation } from "nsh-query";
 import { Button } from "../../ui/Button";
 import { PageList, SkeletonOf } from "../../ui/Layout";
-import { Muted, SectionTitle } from "../../ui/Text";
-import { ErrorLine, MessageBanner } from "../../ui/Form";
-import { LikeButton } from "./like";
+import { Caption, RowLabel } from "../../ui/Text";
+import { ErrorState } from "../../ui/States";
+import { MessageBanner } from "../../ui/Form";
+import { LikeButton } from "../../ui/LikeButton";
 import { online } from "../../store/connectivity";
 import { dataClient, FEED_KEY } from "./queries";
 import { applyLike, feedEdits, openPost, recordQuery, refreshFeed, reloads, revertLike, type FeedEdits } from "./state";
@@ -115,6 +116,7 @@ export function FeedPage(): JSX.Element {
       testID="feed-list"
       each={source()}
       estimatedItemSize={120}
+      contentStyle={{ paddingLeft: design.sized(design.space.page) + safeArea().left, paddingRight: design.sized(design.space.page) + safeArea().right }}
       keyExtractor={(post: Post) => String(post.id)}
       loadMoreThreshold={1}
       onLoadMore={() => {
@@ -122,34 +124,22 @@ export function FeedPage(): JSX.Element {
       }}
       header={
         <View class="gap-3">
-          {offline() ? (
-            <View class="px-4">
-              <MessageBanner message={online() ? t("data.feed.offline_switch") : t("data.feed.offline_device")} tone={token("warning")} />
-            </View>
-          ) : null}
+          {offline() ? <MessageBanner message={online() ? t("data.feed.offline_switch") : t("data.feed.offline_device")} tone={token("warning")} /> : null}
           {loaded() || failed() ? null : (
-            <View class="items-center gap-3 p-4">
-              <SkeletonOf height={design.demo.feedSkeleton} />
-              <SkeletonOf height={design.demo.feedSkeleton} />
-              <SkeletonOf height={design.demo.feedSkeleton} />
-              <SkeletonOf height={design.demo.feedSkeleton} />
+            <View class="items-center gap-3">
+              <SkeletonOf height={design.showcase.feedSkeleton} />
+              <SkeletonOf height={design.showcase.feedSkeleton} />
+              <SkeletonOf height={design.showcase.feedSkeleton} />
+              <SkeletonOf height={design.showcase.feedSkeleton} />
             </View>
           )}
-          {failed() ? (
-            <View class="flex-1 items-center gap-3 p-4">
-              <SectionTitle>{t("data.feed.failed")}</SectionTitle>
-              <ErrorLine error={feed.error ? String(feed.error) : t("data.request_failed")} />
-              <Button variant="secondary" size="small" testID="feed-retry" onPress={() => void feed.refetch()}>
-                {t("data.retry")}
-              </Button>
-            </View>
-          ) : null}
+          {failed() ? <ErrorState message={t("data.feed.failed")} onRetry={() => void feed.refetch()} retryTestID="feed-retry" /> : null}
         </View>
       }
       footer={
         <View class="items-center gap-2 py-2">
-          {feed.isFetchingNextPage ? <Muted>{t("data.feed.loading_more")}</Muted> : null}
-          {!feed.hasNextPage && loaded() ? <Muted>{t("data.feed.caught_up")}</Muted> : null}
+          {feed.isFetchingNextPage ? <Caption>{t("data.feed.loading_more")}</Caption> : null}
+          {!feed.hasNextPage && loaded() ? <Caption>{t("data.feed.caught_up")}</Caption> : null}
         </View>
       }
     >
@@ -159,21 +149,21 @@ export function FeedPage(): JSX.Element {
 }
 
 function PostRow(props: { post: () => Post; onLike: (to: boolean) => void }): JSX.Element {
-  return <View class="flex-row items-center gap-3 px-4 pb-3">{() => PostCells(props.post(), props.onLike)}</View>;
+  return <View class="flex-row items-center gap-3 pb-3">{() => PostCells(props.post(), props.onLike)}</View>;
 }
 
 function PostCells(post: Post, onLike: (to: boolean) => void): JSX.Element {
   return (
     <View class="flex-1 flex-row items-center gap-3">
-      <Button name={`Post ${post.id}, ${post.title}`} variant="ghost" class="flex-1 items-stretch rounded-lg border border-border bg-card p-4" onPress={() => openPost(post.id)}>
+      <Button name={`Post ${post.id}, ${post.title}`} variant="ghost" class="flex-1 items-stretch rounded-(--radius-card) border border-border bg-card p-4" onPress={() => openPost(post.id)}>
         <View class="flex-1 gap-1">
-          <Text class="text-sm font-semibold text-card-foreground">{post.title}</Text>
-          <Text class="line-clamp-2 text-xs text-muted-foreground">{post.body}</Text>
-          <Text class="text-xs text-muted-foreground">{post.author}</Text>
-          <Text class="text-xs text-muted-foreground">{commentLine(post.comments)}</Text>
+          <RowLabel>{post.title}</RowLabel>
+          <Caption class="line-clamp-2">{post.body}</Caption>
+          <Caption>{post.author}</Caption>
+          <Caption>{commentLine(post.comments)}</Caption>
         </View>
       </Button>
-      <LikeButton postId={post.id} liked={post.liked} likes={post.likes} onPress={() => onLike(!post.liked)} />
+      <LikeButton name={`Like post ${post.id}`} liked={post.liked} likes={post.likes} onPress={() => onLike(!post.liked)} />
     </View>
   );
 }

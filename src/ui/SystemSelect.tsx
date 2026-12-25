@@ -6,6 +6,7 @@ import { Menu } from "nsh/desktop";
 import type { MenuItem } from "nsh/desktop";
 import * as design from "./Design";
 import { SelectTrigger } from "./SelectTrigger";
+import { disabledDim } from "./State";
 
 export interface SystemSelectProps {
   name: string;
@@ -72,6 +73,7 @@ function TouchSelect(props: SystemSelectProps): JSX.Element {
       class={props.class}
       style={props.style}
       disabled={props.disabled}
+      disabledStyle={disabledDim()}
       accessibilityLabel={[props.name, titleOf(props) ?? props.placeholder].filter((part) => part !== "").join(", ")}
       items={touchItems(props.items, props.value)}
       onSelect={(e) => props.onChoose(e.id)}
@@ -91,7 +93,7 @@ function MacSelect(props: SystemSelectProps): JSX.Element {
     open.set(true);
     try {
       const at = await trigger?.measure();
-      const below = at ? { x: at.pagePosition.x, y: at.pagePosition.y + at.bounds.size.height + design.space.popup.select } : undefined;
+      const below = at ? { x: at.pagePosition.x, y: at.pagePosition.y + at.bounds.size.height + design.space.xs } : undefined;
       await Menu.popup(macItems(props.items, props.value, props.onChoose), below);
     } finally {
       open.set(false);
@@ -108,7 +110,7 @@ function MacSelect(props: SystemSelectProps): JSX.Element {
       accessible
       role="combobox"
       accessibilityLabel={props.name}
-      accessibilityValue={{ text: titleOf(props) ?? "" }}
+      accessibilityValue={{ text: titleOf(props) ?? props.placeholder }}
       accessibilityState={{ disabled: props.disabled, expanded: open(), hasPopup: true }}
       disabled={props.disabled}
       onPress={() => void show()}

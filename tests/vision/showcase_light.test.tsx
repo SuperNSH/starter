@@ -10,7 +10,7 @@ const SCREENS: Array<{ key: string; marker: string }> = [
   { key: "audio", marker: "id:audio-waveform" },
   { key: "ai_chat", marker: "id:ai_chat-draft" },
   { key: "tutorial", marker: "text:Take the tour" },
-  { key: "errors", marker: "text:Everything this page raised, newest first." },
+  { key: "errors", marker: "text:Error log" },
   { key: "query_lab", marker: "text:Stale time and refetch" },
   { key: "system", marker: "id:system-clock-digital" },
   { key: "floating", marker: "id:floating-canvas" },

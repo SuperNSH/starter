@@ -4,15 +4,15 @@ import { t } from "nsh/i18n";
 import { Clipboard } from "nsh";
 import { dataDir, logsDir } from "../../services/logging";
 import { read as readSecret } from "../../services/secrets";
-import { Card } from "../../ui/Layout";
 import * as undo from "../../store/undo";
 import * as config from "../../store/config";
 import * as connectivity from "../../store/connectivity";
 import * as crash from "../../store/crash";
 import * as errors from "../../store/errors";
 import * as hotkey from "../../store/hotkey";
+import { openWelcome } from "../../store/shell";
 import type { Probe } from "../../store/connectivity";
-import { Action, Actions, Muted, Row, Section } from "./parts";
+import { Action, Actions, Group, Note, Row } from "./parts";
 import { summary } from "./summary";
 
 export function ActionsCard() {
@@ -22,19 +22,13 @@ export function ActionsCard() {
     note.set(t("diagnostics.actions.copied"));
   };
   return (
-    <Card testID="diagnostics-actions">
-      <Section title={t("diagnostics.actions.title")} />
-      <Actions>
+    <Group testID="diagnostics-actions" title={t("diagnostics.actions.title")}>
+      <Actions first>
         <Action label={t("diagnostics.actions.copy_all")} onPress={copy} />
-        <Action
-          label={t("diagnostics.actions.reset_first_run")}
-          onPress={() => {
-            config.resetFirstRun();
-            note.set(t("diagnostics.actions.first_run_reset"));
-          }}
-        />
+        <Action label={t("diagnostics.actions.show_welcome")} onPress={() => openWelcome()} />
         <Action
           label={t("diagnostics.actions.panic")}
+          disabled={platform.os === "web"}
           onPress={() => {
             void crash.triggerTestPanic();
             note.set(t("diagnostics.actions.panicked"));
@@ -42,6 +36,7 @@ export function ActionsCard() {
         />
         <Action
           label={t("diagnostics.actions.dismiss_error")}
+          disabled={errors.errors().length === 0}
           onPress={() => {
             const newest = errors.errors().at(-1);
             if (newest) errors.dismissError(newest.id);
@@ -50,6 +45,7 @@ export function ActionsCard() {
         <If when={platform.desktop}>
           <Action
             label={t("diagnostics.actions.open_logs")}
+            disabled={logsDir() === null}
             onPress={() => {
               const dir = logsDir();
               if (dir !== null) void openPath(dir);
@@ -58,9 +54,9 @@ export function ActionsCard() {
         </If>
       </Actions>
       <If when={note() !== null}>
-        <Muted value={note() ?? ""} />
+        <Note value={note() ?? ""} />
       </If>
-    </Card>
+    </Group>
   );
 }
 
@@ -69,9 +65,8 @@ export function PathsCard() {
   const logs = logsDir();
   const crashes = crash.dir();
   return (
-    <Card>
-      <Section title={t("diagnostics.folders.title")} />
-      <Row label={t("diagnostics.folders.data")} value={data ?? t("diagnostics.folders.none")} />
+    <Group title={t("diagnostics.folders.title")}>
+      <Row first label={t("diagnostics.folders.data")} value={data ?? t("diagnostics.folders.none")} />
       <Row
         label={t("diagnostics.folders.config")}
         value={`${data === null ? t("diagnostics.folders.none") : `${data}/storage.json`} (${t("diagnostics.folders.key")} ${config.CONFIG_KEY})`}
@@ -79,7 +74,7 @@ export function PathsCard() {
       <Row label={t("diagnostics.folders.crashes")} value={crashes ?? t("diagnostics.folders.none")} />
       <Row label={t("diagnostics.folders.logs")} value={logs ?? t("diagnostics.folders.none")} />
       <Row label={t("diagnostics.folders.cache")} value={t("diagnostics.folders.cache_engine")} />
-    </Card>
+    </Group>
   );
 }
 
@@ -120,15 +115,14 @@ export function ConnectivityCard() {
     return current.network + (current.expensive ? t("diagnostics.connectivity.expensive") : "") + (current.constrained ? t("diagnostics.connectivity.constrained") : "");
   };
   return (
-    <Card testID="diagnostics-connectivity">
-      <Section title={t("diagnostics.connectivity.title")} />
-      <Row label={t("diagnostics.connectivity.status")} value={t(net().online ? "diagnostics.connectivity.online" : "diagnostics.connectivity.offline")} />
+    <Group testID="diagnostics-connectivity" title={t("diagnostics.connectivity.title")}>
+      <Row first label={t("diagnostics.connectivity.status")} value={t(net().online ? "diagnostics.connectivity.online" : "diagnostics.connectivity.offline")} />
       <Row label={t("diagnostics.connectivity.network")} value={networkLine()} />
       <Row label={t("diagnostics.connectivity.probe")} value={probeLabel(net().probe)} />
       <Actions>
         <Action label={t("diagnostics.connectivity.check")} onPress={() => connectivity.check()} />
       </Actions>
-    </Card>
+    </Group>
   );
 }
 
@@ -145,9 +139,8 @@ export function PlatformCard() {
     );
   };
   return (
-    <Card>
-      <Section title={t("diagnostics.platform.title")} />
-      <Row label={t("diagnostics.platform.notifications")} value={permission() ?? t("diagnostics.platform.asking")} />
+    <Group title={t("diagnostics.platform.title")}>
+      <Row first label={t("diagnostics.platform.notifications")} value={permission() ?? t("diagnostics.platform.asking")} />
       <Row
         label={t("diagnostics.platform.secure_storage")}
         value={secure() ?? (checking() ? t("diagnostics.probe.checking") : t("diagnostics.probe.not_checked"))}
@@ -158,7 +151,7 @@ export function PlatformCard() {
       <Actions>
         <Action label={t("diagnostics.platform.check_secure")} onPress={checkSecure} />
       </Actions>
-    </Card>
+    </Group>
   );
 }
 

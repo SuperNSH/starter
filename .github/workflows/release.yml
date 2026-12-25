@@ -24,7 +24,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
-  NSH_VERSION: v0.9.0
+  NSH_VERSION: v0.11.0
 
 jobs:
   version:
@@ -69,17 +69,30 @@ jobs:
           exit 1
 
   notices:
+    needs: version
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch the sibling libraries
+        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
+      - name: Install Linux packages
+        run: scripts/install-linux-deps.sh
+      - name: Install NSH
+        run: |
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
+          echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
         with:
           tool: cargo-about@0.9.3
-      - run: |
+      - name: Build the app, which writes the crates it ships to .nsh/rust
+        run: nsh build
+      - name: Third-party notices
+        run: |
           mkdir -p dist
           scripts/notices.sh dist/THIRD_PARTY_NOTICES.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -105,6 +118,9 @@ jobs:
           - { os: windows-11-arm, target: windows, name: windows-aarch64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch the sibling libraries
+        shell: bash
+        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
@@ -137,7 +153,7 @@ jobs:
       - name: Install NSH
         if: runner.os != 'Windows'
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install NSH
@@ -215,6 +231,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch the sibling libraries
+        shell: bash
+        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
@@ -231,7 +250,7 @@ jobs:
         run: scripts/install-linux-deps.sh
       - name: Install NSH
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Release keystore
@@ -267,6 +286,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch the sibling libraries
+        shell: bash
+        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
@@ -281,7 +303,7 @@ jobs:
           pr-comment: false
       - name: Install NSH
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Package for the simulator
@@ -321,6 +343,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch the sibling libraries
+        shell: bash
+        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: stable
@@ -341,7 +366,7 @@ jobs:
         run: scripts/install-linux-deps.sh
       - name: Install NSH
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -385,7 +410,7 @@ jobs:
       - name: Install NSH
         if: steps.check.outputs.sign == 'true'
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Write and sign latest.json

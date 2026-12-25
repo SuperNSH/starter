@@ -2,6 +2,7 @@ import { View, Text, createAnimatedValue, reduceMotion, signal } from "nsh";
 import type { Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
+import { Stage } from "../../ui/Layout";
 import { SwitchRow } from "../../ui/Controls";
 import { ApiLine, MotionSection, StatusLine, instant, said } from "./parts";
 import type { Said } from "./parts";
@@ -32,27 +33,26 @@ export function CalmMotion(props: { calm: Signal<boolean> }) {
     })();
   };
   return (
-    <MotionSection title={t("motion.calm.title")} subtitle={t("motion.calm.subtitle")}>
+    <MotionSection title={t("motion.calm.title")}>
       <View class="flex-col gap-3">
         <SwitchRow
           label={t("motion.calm.switch")}
-          name="Calm motion on this page"
           checked={props.calm}
           onChange={(on) => props.calm.set(on)}
         />
-        <View class="h-16 overflow-hidden rounded-(--radius) bg-muted">
+        <Stage class="h-16">
           <View
-            class="absolute bottom-0 right-0 top-0 items-center justify-center rounded-(--radius) bg-primary"
+            class="absolute bottom-0 right-0 top-0 items-center justify-center rounded-(--radius-card-inner) bg-primary"
             style={{ width: DRAWER, transform: [{ translateX: drawer }], opacity: shown() ? 1 : 0 }}
           >
             <Text class="text-sm font-semibold text-primary-foreground">{t("motion.calm.drawer")}</Text>
           </View>
-        </View>
+        </Stage>
         <Button variant="secondary" size="small" class="self-start" onPress={reveal}>
           {open() ? t("motion.calm.shut") : t("motion.calm.reveal")}
         </Button>
         <StatusLine testId="calm-status" status={status} />
-        <ApiLine label={t("motion.calm.api")} api="reduce_motion()" />
+        <ApiLine label={t("motion.calm.api")} api="reduceMotion()" />
       </View>
     </MotionSection>
   );

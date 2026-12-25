@@ -3,10 +3,11 @@ use nsh_platform_macos::{
     objc2_foundation::{NSPoint, NSSize},
 };
 
-use super::views::{ALIGN_RIGHT, class, label, ns_string, rect, shows_dark, string_value, symbol};
-use super::{Controller, FOOTER, HEIGHT, ROW, WIDTH};
-
-const INSET: f64 = 6.0;
+use super::super::objc::{MEDIUM, REGULAR, font};
+use super::views::{
+    class, clear, fill_box, label, ns_string, paint_color, rect, set_text, string_value, svg_image,
+};
+use super::{Controller, Item};
 
 impl Controller {
     pub(super) fn refilter(&self) {
@@ -32,72 +33,97 @@ impl Controller {
     }
 
     pub(super) fn draw_rows(&self) {
-        let (list, shown, items) = {
+        let (list, shown, items, look, m, empty) = {
             let state = self.ivars().borrow();
             let Some(views) = &state.views else { return };
-            (views.list.clone(), state.shown.clone(), state.items.clone())
+            (
+                views.list.clone(),
+                state.shown.clone(),
+                state.items.clone(),
+                state.look.clone(),
+                state.metrics,
+                state.words.empty.clone(),
+            )
         };
+        let body_font = font(&look.font, m.body, REGULAR);
+        let title_font = font(&look.font, m.body, MEDIUM);
+        let caption = font(&look.font, m.caption, REGULAR);
+        let mono = font(&look.mono, m.caption, REGULAR);
+        let ink = paint_color(&look.ink);
+        let muted = paint_color(&look.muted);
         let mut rows = Vec::new();
         // SAFETY: NSView, NSBox, NSImageView, NSTextField and NSButton's
         // documented initializers and setters.
         unsafe {
-            let old: Retained<AnyObject> = msg_send![&*list, subviews];
-            let count: usize = msg_send![&*old, count];
-            let old: Vec<Retained<AnyObject>> = (0..count)
-                .map(|at| msg_send![&*old, objectAtIndex: at])
-                .collect();
-            for view in old {
-                let _: () = msg_send![&*view, removeFromSuperview];
-            }
-            let visible = HEIGHT - super::TOP - FOOTER - 2.0;
-            let height = (shown.len() as f64 * ROW + 12.0).max(visible);
-            let _: () = msg_send![&*list, setFrameSize: NSSize::new(WIDTH, height)];
+            clear(&list);
+            let full = shown.len() as f64 * m.pitch() - m.list_gap + 2.0 * m.list_padding;
+            let height = full.max(m.list_height());
+            let _: () = msg_send![&*list, setFrameSize: NSSize::new(m.width, height)];
             if shown.is_empty() {
-                let empty = label(
-                    "No pages or actions match",
-                    rect(24.0, 24.0, WIDTH - 48.0, 20.0),
-                    14.0,
-                    true,
-                );
-                let _: () = msg_send![&*list, addSubview: &*empty];
+                let none = label();
+                let size = set_text(&none, &empty, &body_font, &muted);
+                let x = m.list_padding + m.row_side;
+                let y = m.list_padding + (m.row - size.height) / 2.0;
+                let _: () = msg_send![
+                    &*none,
+                    setFrame: rect(x, y, m.width - 2.0 * x, size.height)
+                ];
+                let _: () = msg_send![&*list, addSubview: &*none];
             }
-            let w = WIDTH - 20.0;
-            let ink = if shows_dark(&list) { 1.0_f64 } else { 0.0_f64 };
+            let w = m.width - 2.0 * m.list_padding;
             for (at, index) in shown.iter().enumerate() {
                 let item = &items[*index];
-                let row: Retained<AnyObject> = msg_send![
-                    msg_send![class(c"NSBox"), alloc],
-                    initWithFrame: rect(10.0, INSET + at as f64 * ROW, w, ROW - 4.0)
-                ];
-                let _: () = msg_send![&*row, setBoxType: 4_usize];
-                let _: () = msg_send![&*row, setTitlePosition: 0_usize];
-                let _: () = msg_send![&*row, setBorderWidth: 0.0_f64];
-                let _: () = msg_send![&*row, setCornerRadius: 10.0_f64];
-                let _: () = msg_send![&*row, setContentViewMargins: NSSize::new(0.0, 0.0)];
-                let fill: Retained<AnyObject> =
-                    msg_send![class(c"NSColor"), colorWithWhite: ink, alpha: 0.1_f64];
-                let _: () = msg_send![&*row, setFillColor: &*fill];
+                let y = m.list_padding + at as f64 * m.pitch();
+                let row = fill_box(
+                    rect(m.list_padding, y, w, m.row),
+                    m.row_corner,
+                    &look.highlight,
+                );
                 let _: () = msg_send![&*row, setTransparent: true];
                 let body: Retained<AnyObject> = msg_send![&*row, contentView];
-                if let Some(image) = symbol(&item.symbol) {
+                if let Some(image) = self.icon(item, m.icon) {
                     let icon: Retained<AnyObject> =
                         msg_send![class(c"NSImageView"), imageViewWithImage: &*image];
-                    let _: () = msg_send![&*icon, setFrame: rect(14.0, 10.0, 20.0, 20.0)];
+                    let y = (m.row - m.icon) / 2.0;
+                    let _: () = msg_send![&*icon, setFrame: rect(m.row_side, y, m.icon, m.icon)];
+                    let _: () = msg_send![&*icon, setContentTintColor: &*muted];
                     let _: () = msg_send![&*body, addSubview: &*icon];
                 }
-                let title = label(&item.title, rect(46.0, 11.0, w - 250.0, 18.0), 14.0, false);
-                let _: () = msg_send![&*body, addSubview: &*title];
-                let hint = if item.shortcut.is_empty() {
-                    &item.group
+                let hint = label();
+                let mut end = w - m.row_side;
+                if item.shortcut.is_empty() {
+                    let size = set_text(&hint, &item.group, &caption, &muted);
+                    end -= size.width;
+                    let y = (m.row - size.height) / 2.0;
+                    let _: () = msg_send![&*hint, setFrame: rect(end, y, size.width, size.height)];
                 } else {
-                    &item.shortcut
-                };
-                let hint = label(hint, rect(w - 200.0, 12.0, 184.0, 16.0), 12.0, true);
-                let _: () = msg_send![&*hint, setAlignment: ALIGN_RIGHT];
+                    let size = set_text(&hint, &item.shortcut, &mono, &muted);
+                    let chip_w = size.width + 2.0 * m.chip_side;
+                    let chip_h = size.height + 2.0 * m.chip_block;
+                    end -= chip_w;
+                    let chip = fill_box(
+                        rect(end, (m.row - chip_h) / 2.0, chip_w, chip_h),
+                        m.chip_corner,
+                        &look.keycap,
+                    );
+                    let _: () = msg_send![&*body, addSubview: &*chip];
+                    let y = (m.row - size.height) / 2.0;
+                    let _: () = msg_send![
+                        &*hint,
+                        setFrame: rect(end + m.chip_side, y, size.width, size.height)
+                    ];
+                }
                 let _: () = msg_send![&*body, addSubview: &*hint];
+                let title = label();
+                let size = set_text(&title, &item.title, &title_font, &ink);
+                let x = m.row_side + m.icon + m.row_gap;
+                let y = (m.row - size.height) / 2.0;
+                let room = (end - m.row_gap - x).max(0.0);
+                let _: () = msg_send![&*title, setFrame: rect(x, y, room, size.height)];
+                let _: () = msg_send![&*body, addSubview: &*title];
                 let hit: Retained<AnyObject> = msg_send![
                     msg_send![class(c"NSButton"), alloc],
-                    initWithFrame: rect(0.0, 0.0, w, ROW - 4.0)
+                    initWithFrame: rect(0.0, 0.0, w, m.row)
                 ];
                 let _: () = msg_send![&*hit, setTitle: &*ns_string("")];
                 let _: () = msg_send![&*hit, setBordered: false];
@@ -114,11 +140,26 @@ impl Controller {
         self.highlight(true);
     }
 
+    fn icon(&self, item: &Item, points: f64) -> Option<Retained<AnyObject>> {
+        let key = (item.icon.clone(), points.to_bits());
+        if let Some(image) = self.ivars().borrow().icons.get(&key) {
+            return Some(image.clone());
+        }
+        let image = svg_image(&item.icon, points)?;
+        self.ivars().borrow_mut().icons.insert(key, image.clone());
+        Some(image)
+    }
+
     pub(super) fn highlight(&self, reveal: bool) {
-        let (rows, selected, list) = {
+        let (rows, selected, list, m) = {
             let state = self.ivars().borrow();
             let Some(views) = &state.views else { return };
-            (state.rows.clone(), state.selected, views.list.clone())
+            (
+                state.rows.clone(),
+                state.selected,
+                views.list.clone(),
+                state.metrics,
+            )
         };
         // SAFETY: the rows are NSBoxes in the flipped list.
         unsafe {
@@ -126,7 +167,8 @@ impl Controller {
                 let _: () = msg_send![&**row, setTransparent: at != selected];
             }
             if reveal && rows.get(selected).is_some() {
-                let frame = rect(0.0, selected as f64 * ROW, WIDTH, ROW + 12.0);
+                let y = selected as f64 * m.pitch();
+                let frame = rect(0.0, y, m.width, m.row + 2.0 * m.list_padding);
                 let _: bool = msg_send![&*list, scrollRectToVisible: frame];
             }
         }
@@ -154,7 +196,8 @@ impl Controller {
             let at: NSPoint = msg_send![event, locationInWindow];
             msg_send![&*list, convertPoint: at, fromView: window]
         };
-        let row = ((at.y - INSET) / ROW).floor();
+        let m = self.ivars().borrow().metrics;
+        let row = ((at.y - m.list_padding) / m.pitch()).floor();
         {
             let mut state = self.ivars().borrow_mut();
             if row < 0.0 || row as usize >= state.shown.len() || row as usize == state.selected {

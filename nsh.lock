@@ -46,7 +46,7 @@
     },
     {
       "name": "nsh-secure-storage",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "path": "../secure-storage",
       "module": "nsh-secure-storage/native",
       "exports": {

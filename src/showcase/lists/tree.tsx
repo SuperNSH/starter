@@ -16,13 +16,12 @@ const ITEMS = [
 
 export function TreeView(): JSX.Element {
   const expanded = signal<string[]>(["src"]);
-  const selected = signal("");
+  const selected = signal("src/lib.rs");
   return (
     <View class="gap-3">
       <SectionTitle>{t("lists.tree.title")}</SectionTitle>
-      <Muted>{t("lists.tree.note")}</Muted>
       <TreeOf items={ITEMS} expanded={expanded} selected={selected} testID="tree" />
-      {() => <Muted testID="tree-status">{selected() === "" ? t("lists.tree.nothing") : t("lists.tree.selected", { id: selected() })}</Muted>}
+      <Muted testID="tree-status">{t("lists.tree.selected", { id: selected() })}</Muted>
     </View>
   );
 }

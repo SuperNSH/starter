@@ -24,6 +24,6 @@ test("back on Home asks before exiting, on Android", async () => {
   await app.waitFor("text:Language");
   await app.back();
   await app.back();
-  await app.waitFor("text:Exit nsh-starter?");
+  await app.waitFor("text:Quit nsh-starter?");
   await app.press("role:button[Cancel]");
 });

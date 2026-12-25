@@ -47,7 +47,7 @@ export function Minimap(props: { stage: Stage; frame: () => Vec }): JSX.Element 
     <Canvas
       testID="ic-minimap"
       accessibilityLabel="Minimap"
-      class="rounded-lg border border-border shadow-md"
+      class="rounded-(--radius-overlay) border border-border shadow-overlay"
       style={{ ...frost(token("card")), width: frame()[0], height: frame()[1] }}
       draw={(cx) => {
         const d = density();

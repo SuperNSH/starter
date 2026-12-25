@@ -1,17 +1,17 @@
 import { Image, Picker, platform, Scroll, Text, token, View, type JSX } from "nsh";
-import { Menu } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import * as appearance from "../../store/appearance";
 import { DEFAULT_THEME, type Mode, type ThemeEntry } from "../../store/appearance";
 import * as nav from "../../store/nav";
 import { reportCaught } from "../../store/errors";
-import { Button } from "../../ui/Button";
+import { Button, buttonFontSize } from "../../ui/Button";
 import { confirmDestructive } from "../../ui/Dialog";
 import { GroupCard, GroupRow, GroupSection } from "../../ui/GroupCard";
 import { PLUS, svgUri } from "../../ui/Icons";
 import { PageBody, PageScroll } from "../../ui/Layout";
+import { ContextMenuOf, DestructiveMenuEntry, MenuDivider, MenuEntry } from "../../ui/Popups";
 import { notify } from "../../ui/Toast";
-import { PageIntro } from "../../ui/Text";
+import { Caption } from "../../ui/Text";
 import { ThemeTileCard } from "../../ui/ThemeArt";
 import * as design from "../../ui/Design";
 
@@ -46,47 +46,59 @@ function duplicate(mode: Mode, from: string, onEdit?: (id: string) => void): voi
   openEditor(copy.id, onEdit);
 }
 
-function tileMenu(entry: ThemeEntry, mode: Mode, at: { x: number; y: number }, onEdit?: (id: string) => void): void {
-  if (!platform.desktop || platform.os === "web") return;
-  const items = entry.custom
-    ? [
-        { label: t("settings_themes.edit"), onSelect: () => openEditor(entry.key, onEdit) },
-        { label: t("settings_themes.duplicate"), onSelect: () => duplicate(mode, entry.key, onEdit) },
-        { type: "separator" as const },
-        { label: t("settings_themes.delete"), onSelect: () => removeTheme(entry.key) },
-      ]
-    : [{ label: t("settings_themes.duplicate"), onSelect: () => duplicate(mode, entry.key, onEdit) }];
-  void Menu.popup(items, at);
+function ThemeTile(props: { entry: ThemeEntry; mode: Mode; onEdit?: (id: string) => void }): JSX.Element {
+  const { entry, mode } = props;
+  const edit = () => openEditor(entry.key, props.onEdit);
+  const copy = () => duplicate(mode, entry.key, props.onEdit);
+  const remove = () => removeTheme(entry.key);
+  const card = () => (
+    <ThemeTileCard
+      testID={`settings_themes-row-${entry.key}`}
+      name={entry.name}
+      active={appearance.themeFor(mode) === entry.key}
+      custom={entry.custom}
+      colors={appearance.previewColors(entry.key, mode)}
+      editLabel={t("settings_themes.edit")}
+      duplicateLabel={t("settings_themes.duplicate")}
+      deleteLabel={t("settings_themes.delete")}
+      editTestID={`settings_themes-edit-${entry.key}`}
+      duplicateTestID={`settings_themes-duplicate-${entry.key}`}
+      deleteTestID={`settings_themes-delete-${entry.key}`}
+      onSelect={() => appearance.setThemeFor(mode, entry.key)}
+      onEdit={edit}
+      onDuplicate={copy}
+      onDelete={remove}
+      onHoverStart={() => appearance.previewTheme(entry.key)}
+      onHoverEnd={() => appearance.previewTheme(null)}
+    />
+  );
+  return (
+    <If when={platform.desktop} else={card()}>
+      {() => (
+        <ContextMenuOf trigger={card()}>
+          <If when={entry.custom}>{() => <MenuEntry onSelect={edit}>{t("settings_themes.edit")}</MenuEntry>}</If>
+          <MenuEntry onSelect={copy}>{t("settings_themes.duplicate")}</MenuEntry>
+          <If when={entry.custom}>
+            {() => (
+              <>
+                <MenuDivider />
+                <DestructiveMenuEntry onSelect={remove}>{t("settings_themes.delete")}</DestructiveMenuEntry>
+              </>
+            )}
+          </If>
+        </ContextMenuOf>
+      )}
+    </If>
+  );
 }
 
 function TileGroupBlock(props: { caption: string; entries: readonly ThemeEntry[]; mode: Mode; onEdit?: (id: string) => void }): JSX.Element {
   return (
     <View class="flex-col gap-2">
-      <Text class="px-1 font-medium" style={{ fontSize: design.settings.font.caption, color: token("muted-foreground") }}>
-        {props.caption}
-      </Text>
+      <Caption class="px-1">{props.caption}</Caption>
       <View class="flex-row gap-2">
         {props.entries.map((entry) => (
-          <ThemeTileCard
-            testID={`settings_themes-row-${entry.key}`}
-            name={entry.name}
-            active={appearance.themeFor(props.mode) === entry.key}
-            custom={entry.custom}
-            colors={appearance.previewColors(entry.key, props.mode)}
-            editLabel={t("settings_themes.edit")}
-            duplicateLabel={t("settings_themes.duplicate")}
-            deleteLabel={t("settings_themes.delete")}
-            editTestID={`settings_themes-edit-${entry.key}`}
-            duplicateTestID={`settings_themes-duplicate-${entry.key}`}
-            deleteTestID={`settings_themes-delete-${entry.key}`}
-            onSelect={() => appearance.setThemeFor(props.mode, entry.key)}
-            onEdit={() => openEditor(entry.key, props.onEdit)}
-            onDuplicate={() => duplicate(props.mode, entry.key, props.onEdit)}
-            onDelete={() => removeTheme(entry.key)}
-            onHoverStart={() => appearance.previewTheme(entry.key)}
-            onHoverEnd={() => appearance.previewTheme(null)}
-            onContextMenu={(at) => tileMenu(entry, props.mode, at, props.onEdit)}
-          />
+          <ThemeTile entry={entry} mode={props.mode} onEdit={props.onEdit} />
         ))}
       </View>
     </View>
@@ -114,10 +126,8 @@ function ModeSection(props: { mode: Mode; onEdit?: (id: string) => void }): JSX.
           onPress={() => openEditor(dark ? "new-dark" : "new-light", props.onEdit)}
         >
           <View class="flex-row items-center gap-2">
-            <Image src={svgUri(PLUS)} style={{ width: design.settings.newIcon, height: design.settings.newIcon, tintColor: token("foreground") }} />
-            <Text class="text-xs font-medium" style={{ color: token("foreground") }}>
-              {t("settings_themes.new")}
-            </Text>
+            <Image src={svgUri(PLUS)} style={{ width: design.icon.small, height: design.icon.small, tintColor: token("foreground") }} />
+            <Text style={{ fontSize: buttonFontSize("small"), fontWeight: design.weight.medium, color: token("foreground") }}>{t("settings_themes.new")}</Text>
           </View>
         </Button>
       }
@@ -173,8 +183,7 @@ export function ThemesContent(props: { onEdit?: (id: string) => void }): JSX.Ele
 export function ThemesScreen(): JSX.Element {
   return (
     <PageScroll top={0} testID="settings_themes-scroll">
-      <PageBody class="self-center" style={{ maxWidth: design.settings.pageWidth.themes }}>
-        <PageIntro summary={t("settings_themes.summary")} />
+      <PageBody style={{ maxWidth: design.settings.pageWidth.themes }}>
         <ThemesContent />
       </PageBody>
     </PageScroll>

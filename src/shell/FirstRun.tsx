@@ -1,14 +1,16 @@
-import { Scroll, Storage, Text, View, appInfo, signal, token, type JSX, platform } from "nsh";
-import { NavPage } from "nsh/base";
+import { Scroll, Storage, View, appInfo, safeArea, signal, token, type JSX } from "nsh";
+import { titleBar as titleBarArea } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { newId } from "../services/id";
 import { storageError } from "../services/error";
 import { FIRST_RUN_KEY, load as loadConfig, save as saveConfig } from "../store/config";
 import * as errors from "../store/errors";
 import * as eventBus from "../store/eventBus";
+import { BrandMark } from "../ui/BrandMark";
 import { Button } from "../ui/Button";
-import { TextField } from "../ui/Field";
+import { Field, TextField } from "../ui/Field";
 import { hugOnDesktop } from "../ui/Style";
+import { HeaderTitle, Title } from "../ui/Text";
 import * as design from "../ui/Design";
 
 export function isDone(): Promise<boolean> {
@@ -20,22 +22,32 @@ export async function complete(): Promise<void> {
   eventBus.publish(eventBus.TOPIC_FIRST_RUN, "completed");
 }
 
-function FirstRunHeader(props: { title: string }): JSX.Element {
+function side(): number {
+  return design.sized(design.space.page);
+}
+
+function FirstRunHeader(): JSX.Element {
+  const width = signal(0);
+  const lead = () => Math.max(titleBarArea().left + side(), Math.max(0, (width() - design.pages.signInWidth) / 2) + side() + safeArea().left);
   return (
     <View
       class="flex-row items-center"
-      style={{ height: design.height.firstRunHeader, paddingHorizontal: design.space.firstRun.side, backgroundColor: token("background") }}
+      style={{
+        height: design.height.titleBar + safeArea().top,
+        paddingTop: safeArea().top,
+        paddingLeft: lead(),
+        paddingRight: side(),
+      }}
+      desktop={{ windowDrag: true }}
+      onLayout={(e) => width.set(e.bounds.size.width)}
     >
-      <Text role="header" class={platform.desktop ? "text-[13px] font-semibold" : "text-[17px] font-semibold"} style={{ color: token("foreground") }}>
-        {props.title}
-      </Text>
+      <HeaderTitle role="header">{t("shell.first_run.title")}</HeaderTitle>
     </View>
   );
 }
 
 export function FirstRunPage(props: { onComplete: () => void }): JSX.Element {
   const name = signal("");
-  const title = t("shell.first_run.title");
   const getStarted = async () => {
     const displayName = name().trim();
     const config = loadConfig();
@@ -48,21 +60,24 @@ export function FirstRunPage(props: { onComplete: () => void }): JSX.Element {
     }
   };
   return (
-    <NavPage title={title} header={<FirstRunHeader title={title} />} style={{ backgroundColor: token("background") }}>
+    <View testID="first-run" class="flex-1 flex-col" style={{ backgroundColor: token("background") }}>
+      <FirstRunHeader />
       <Scroll class="flex-1">
-        <View class="flex-1" style={{ padding: design.space.firstRun.body, justifyContent: "center", gap: design.space.firstRun.body }}>
-          <View class="gap-2">
-            <Text class="text-xl font-semibold" style={{ color: token("foreground") }}>
-              {t("shell.first_run.welcome", { name: appInfo().name ?? "" })}
-            </Text>
-            <Text class="text-sm" style={{ color: token("muted-foreground") }}>
-              {t("shell.first_run.body")}
-            </Text>
+        <View
+          class="w-full self-center"
+          style={{
+            maxWidth: design.pages.signInWidth,
+            paddingVertical: design.space.xl,
+            paddingLeft: side() + safeArea().left,
+            paddingRight: side() + safeArea().right,
+            gap: design.space.xl,
+          }}
+        >
+          <View class="gap-3">
+            <BrandMark size={design.height.bar} />
+            <Title>{t("shell.first_run.welcome", { name: appInfo().name ?? "" })}</Title>
           </View>
-          <View class="gap-2">
-            <Text class="text-sm" style={{ color: token("foreground") }}>
-              {t("shell.first_run.name")}
-            </Text>
+          <Field label={t("shell.first_run.name")}>
             <TextField
               value={name()}
               onChange={(text) => name.set(text)}
@@ -70,10 +85,10 @@ export function FirstRunPage(props: { onComplete: () => void }): JSX.Element {
               testID="first-run-name"
               autoCapitalize="words"
             />
-          </View>
+          </Field>
           <Button class={hugOnDesktop()} onPress={() => void getStarted()}>{t("shell.first_run.start")}</Button>
         </View>
       </Scroll>
-    </NavPage>
+    </View>
   );
 }

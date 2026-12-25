@@ -18,6 +18,10 @@ pub struct NativeSliderProps {
     /// The value at the right end (1).
     #[prop(default = 1.0)]
     pub max: Prop<f64>,
+    /// Stands it upright, `min` at the bottom, filling its box's height;
+    /// macOS only, since `UISlider` and `SeekBar` have no upright form.
+    #[prop(default)]
+    pub vertical: Prop<bool>,
     /// The colour of the track's filled part, as a CSS colour; the
     /// system's own when left out.
     pub tint: Prop<Option<Color>>,
@@ -43,6 +47,7 @@ pub fn NativeSlider(props: NativeSliderProps, cx: Scope<NativeSliderEvent>) -> i
         .prop("min", move || number(props.min.get()))
         .prop("max", move || number(props.max.get()))
         .prop("value", move || number(props.value.get()))
+        .prop("vertical", move || JsonValue::from(props.vertical.get()))
         .prop("tint", move || tint_json(props.tint.get()))
         .prop("dark", move || JsonValue::from(dark()))
         .on_native_event(move |event: &NativeEvent| {

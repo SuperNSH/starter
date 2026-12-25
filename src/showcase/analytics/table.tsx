@@ -1,19 +1,18 @@
-import { Badge, Card } from "../../ui/Layout";
+import { Badge, Card, Skeleton, SkeletonOf } from "../../ui/Layout";
 import { Button, buttonFontSize } from "../../ui/Button";
-import { TabBar } from "../../ui/Tabs";
+import { PaginationOf } from "../../ui/Pagination";
+import { Segmented } from "../../ui/Segmented";
 import { effect, signal, Image, Text, View, token , keymap } from "nsh";
 import type { ViewRef } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
-import { SkeletonOf, Skeleton } from "../../ui/Layout";
-import { SectionTitle } from "../../ui/Text";
-import { Muted } from "../../ui/Text";
+import { Caption, SectionTitle } from "../../ui/Text";
+import { rowSelectedWash } from "../../ui/State";
 import { cents, channelName, dateOf, regionName, shortDate, thousands, type Order, type SortKey, type Status } from "./model";
-import { DENSITIES, PAGE_SIZE, rowHeight, type Workspace } from "./state";
+import { PAGE_SIZE, rowHeight, type Density, type Workspace } from "./state";
 import { pressed } from "./model";
 import { ARROW_DOWN, ARROW_UP, svgUri } from "../../ui/Icons";
 import * as design from "../../ui/Design";
-
 
 interface Column {
   readonly key: SortKey;
@@ -76,11 +75,11 @@ function HeaderCell(props: { ws: Workspace; column: Column }): JSX.Element {
   const sort = () => props.ws.sort();
   const sorted = () => sort().key === props.column.key;
   return (
-    <View style={cellStyle(props.column)} class={`flex-row items-center px-2 ${props.column.numeric ? "justify-end" : ""}`}>
-      <Button variant="ghost" size="small" style={{ paddingHorizontal: 0 }} name={`Sort by ${props.column.title}`} onPress={() => props.ws.sort.set(pressed(props.ws.sort(), props.column.key))}>
+    <View style={cellStyle(props.column)} class={`flex-row items-center ${props.column.numeric ? "justify-end" : ""}`}>
+      <Button variant="ghost" size="small" style={{ paddingHorizontal: design.space.sm }} name={`Sort by ${props.column.title}`} selected={sorted()} onPress={() => props.ws.sort.set(pressed(props.ws.sort(), props.column.key))}>
         <View class="flex-row items-center gap-1">
           <Text style={{ color: token("foreground"), fontSize: buttonFontSize("small"), fontWeight: design.weight.medium, numberOfLines: 1 }}>{t(props.column.label)}</Text>
-          {sorted() ? <Image src={svgUri(sort().ascending ? ARROW_UP : ARROW_DOWN)} style={{ width: design.demo.icon.trend, height: design.demo.icon.trend, tintColor: token("foreground") }} /> : null}
+          {sorted() ? <Image src={svgUri(sort().ascending ? ARROW_UP : ARROW_DOWN)} style={{ width: design.icon.tiny, height: design.icon.tiny, tintColor: token("foreground") }} /> : null}
         </View>
       </Button>
     </View>
@@ -98,7 +97,8 @@ function OrderRow(props: { ws: Workspace; id: number; wide: () => boolean }): JS
       selected={highlighted()}
       onPress={() => props.ws.open(props.id)}
       class="flex-row items-center border-t border-border"
-      style={{ minHeight: rowHeight(props.ws.density()), paddingHorizontal: 0, borderRadius: 0, backgroundColor: highlighted() ? token("accent") : token("card") }}
+      style={{ minHeight: rowHeight(props.ws.density()), paddingHorizontal: 0, gap: 0, borderRadius: 0 }}
+      selectedStyle={rowSelectedWash()}
     >
       {shown().map((column) => {
         const row = order();
@@ -108,7 +108,7 @@ function OrderRow(props: { ws: Workspace; id: number; wide: () => boolean }): JS
             {column.key === "status" ? (
               <StatusBadge status={row.status} />
             ) : (
-              <Text class="tabular-nums text-card-foreground" style={{ fontSize: props.ws.density() === "compact" ? 12 : 14 }}>
+              <Text class={props.ws.density() === "compact" ? "tabular-nums text-xs text-card-foreground" : "tabular-nums text-sm text-card-foreground"}>
                 {valueOf(row, column.key)}
               </Text>
             )}
@@ -120,35 +120,17 @@ function OrderRow(props: { ws: Workspace; id: number; wide: () => boolean }): JS
 }
 
 function Pager(props: { ws: Workspace }): JSX.Element {
-  const first = () => props.ws.page() === 0;
-  const last = () => props.ws.page() + 1 >= props.ws.pages();
   return (
     <View class="flex-row flex-wrap items-center justify-between gap-2 pt-3">
-      <Muted class="text-xs tabular-nums">
+      <Caption class="tabular-nums">
         {(() => {
           const total = props.ws.rows().length;
           const start = Math.min(props.ws.page() * PAGE_SIZE + 1, total);
           const end = Math.min((props.ws.page() + 1) * PAGE_SIZE, total);
           return t("analytics.table.showing", { start, end, total: thousands(total) });
         })()}
-      </Muted>
-      <View class="flex-row items-center gap-2">
-        <Button variant="outline" size="small" name="Previous page" disabled={first()} onPress={() => props.ws.page.set(Math.max(0, props.ws.page() - 1))}>
-          {t("analytics.table.previous")}
-        </Button>
-        <Muted class="text-xs tabular-nums">{t("analytics.table.page", { page: props.ws.page() + 1, pages: props.ws.pages() })}</Muted>
-        <Button
-          variant="outline"
-          size="small"
-          name="Next page"
-          disabled={last()}
-          onPress={() => {
-            if (props.ws.page() + 1 < props.ws.pages()) props.ws.page.set(props.ws.page() + 1);
-          }}
-        >
-          {t("analytics.table.next")}
-        </Button>
-      </View>
+      </Caption>
+      <PaginationOf testID="analytics-pager" page={() => props.ws.page() + 1} totalPages={props.ws.pages()} onSelect={(page) => props.ws.page.set(page - 1)} />
     </View>
   );
 }
@@ -157,10 +139,14 @@ const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, PageUp: -PAGE
 
 function DensitySwitch(props: { ws: Workspace }): JSX.Element {
   return (
-    <TabBar
-      selected={() => DENSITIES.indexOf(props.ws.density())}
-      labels={[t("analytics.table.compact"), t("analytics.table.comfortable")]}
-      onSelect={(at) => props.ws.density.set(DENSITIES[at])}
+    <Segmented
+      testID="analytics-density"
+      options={[
+        { value: "compact", label: t("analytics.table.compact") },
+        { value: "comfortable", label: t("analytics.table.comfortable") },
+      ]}
+      selected={props.ws.density}
+      onSelect={(density) => props.ws.density.set(density as Density)}
     />
   );
 }
@@ -185,35 +171,35 @@ export function OrdersTable(props: { ws: Workspace }): JSX.Element {
     if (!ws.sheetOpen() && ws.cursor() !== null) rows?.focus();
   });
   return (
-    <Card class="gap-0" onLayout={(e) => wide.set(e.bounds.size.width >= design.demo.wide)}>
-      <View class="flex-row items-center justify-between pb-2">
-        <SectionTitle>{t("analytics.table.title")}</SectionTitle>
+    <View class="flex-col gap-3">
+      <View class="flex-row items-center justify-between">
+        <SectionTitle role="header">{t("analytics.table.title")}</SectionTitle>
         <View class="flex-row items-center gap-3">
-          <Text class="text-xs text-muted-foreground">
-            {ws.copied() === null ? "" : t("analytics.table.copied", { n: ws.copied() ?? 0 })}
-          </Text>
+          <Caption>{ws.copied() === null ? "" : t("analytics.table.copied", { n: ws.copied() ?? 0 })}</Caption>
           <DensitySwitch ws={ws} />
         </View>
       </View>
-      <View class="flex-row">
-        {COLUMNS.filter((c) => wide() || c.narrow).map((column) => (
-          <HeaderCell ws={ws} column={column} />
-        ))}
-      </View>
-      <View
-        ref={(node) => (rows = node)}
-        testID="analytics-rows"
-        accessibilityLabel="Orders, arrow keys move, Return opens"
-        focusable
-        onFocus={() => bindKeys()}
-        onBlur={() => unbindKeys()}
-      >
-        {ws.pageRows().map((id) => (
-          <OrderRow ws={ws} id={id} wide={wide} />
-        ))}
-      </View>
-      <Pager ws={ws} />
-    </Card>
+      <Card class="gap-0" onLayout={(e) => wide.set(e.bounds.size.width >= design.layout.wideContent)}>
+        <View class="flex-row">
+          {COLUMNS.filter((c) => wide() || c.narrow).map((column) => (
+            <HeaderCell ws={ws} column={column} />
+          ))}
+        </View>
+        <View
+          ref={(node) => (rows = node)}
+          testID="analytics-rows"
+          accessibilityLabel="Orders, arrow keys move, Return opens"
+          focusable
+          onFocus={() => bindKeys()}
+          onBlur={() => unbindKeys()}
+        >
+          {ws.pageRows().map((id) => (
+            <OrderRow ws={ws} id={id} wide={wide} />
+          ))}
+        </View>
+        <Pager ws={ws} />
+      </Card>
+    </View>
   );
 }
 
@@ -222,7 +208,7 @@ export function TableSkeleton(): JSX.Element {
     <Card>
       <Skeleton class="w-24 h-4" />
       {Array.from({ length: PAGE_SIZE }, () => (
-        <SkeletonOf height={28} />
+        <SkeletonOf height={design.height.dense} />
       ))}
     </Card>
   );

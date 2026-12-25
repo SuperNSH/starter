@@ -41,12 +41,12 @@ test("the_panel_runs_on_the_simulated_source_and_says_so", async () => {
 test("the_sliders_change_the_volume_and_brightness_readouts", async () => {
   const opened = await app();
   await reads(opened, "system-volume", "60%");
-  await opened.drag("label:Volume", { x: -1000, y: 0 });
+  await opened.nativeEvent("label:Volume", "change", { value: -1000 });
   await reads(opened, "system-volume", "Muted");
-  await opened.drag("label:Volume", { x: 1000, y: 0 });
+  await opened.nativeEvent("label:Volume", "change", { value: 1000 });
   await reads(opened, "system-volume", "100%");
   await reads(opened, "system-brightness", "70%");
-  await opened.drag("label:Brightness", { x: -1000, y: 0 });
+  await opened.nativeEvent("label:Brightness", "change", { value: -1000 });
   await reads(opened, "system-brightness", "0%");
 });
 
@@ -131,9 +131,9 @@ test("a_widget_moves_and_resizes_in_edit_mode", async () => {
   await opened.press("label:Edit widgets");
   await opened.press("label:Move Clock later");
   await opened.waitFor("text:Order: Battery S, Clock M, CPU S, Memory S, Weather M, Calendar M");
-  await opened.press("label:CPU size L");
+  await opened.nativeEvent("id:system-size-cpu", "change", { index: 2 });
   await opened.waitFor("text:Order: Battery S, Clock M, CPU L, Memory S, Weather M, Calendar M");
-  await opened.press("label:Clock size S");
+  await opened.nativeEvent("id:system-size-clock", "change", { index: 0 });
   await opened.waitFor("id:system-clock-digital", { state: "gone", timeout: 1000 });
 });
 

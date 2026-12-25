@@ -1,4 +1,4 @@
-import { Text, View, colorScheme, platform, safeArea, token, type JSX, signal } from "nsh";
+import { View, colorScheme, platform, safeArea, token, type JSX, signal } from "nsh";
 import { titleBar as titleBarArea } from "nsh/desktop";
 import { NavPage } from "nsh/base";
 import { t } from "nsh/i18n";
@@ -7,17 +7,18 @@ import { HOME, id as routeId, parent as routeParent, type Route } from "../app/r
 import * as nav from "../store/nav";
 import { sidebarOpen } from "../store/shell";
 import { Button } from "../ui/Button";
+import { useGlass } from "../ui/Glass";
 import { GlassIconButton } from "../ui/GlassButton";
 import { BACK, SEARCH, SIDEBAR } from "../ui/Icons";
 import { PageScrolled, PageTopRoom, STATUS_BAR, tabBarRoom } from "../ui/Layout";
 import { ScrollEdge, solidEdge, useSoftEdge } from "../ui/ScrollEdge";
+import { HeaderTitle } from "../ui/Text";
 import { PlainEdges } from "starter-native";
 import { TITLE_BAR, desktop, onIos } from "./host";
 import { AccountMenu } from "./AccountMenu";
 import { PageBoundary } from "./PageBoundary";
 import { togglePalette } from "./Palette";
 import { headerInset, paneInset, sidebarOnLeft, toggleSidebarAnimated } from "./Pane";
-import { useGlass } from "../ui/Glass";
 import * as design from "../ui/Design";
 import { windowButtonsRoom } from "../ui/WindowButtons";
 
@@ -25,26 +26,25 @@ export const STATUS_SHADE: number = design.scrollEdge.statusShade;
 export const STATUS_FULL: number = design.scrollEdge.statusFull;
 
 export function phoneHeaderFade(statusBar: number): { height: number; full: number } {
-  const height = statusBar + design.height.phoneHeader + design.scrollEdge.pastHeader;
+  const height = statusBar + design.height.bar + design.space.lg;
   return { height, full: (statusBar * design.scrollEdge.statusBarFull) / height };
 }
 
-function headerEdge(bare: boolean, edge: number): number {
-  return bare && !platform.desktop ? 0 : edge;
-}
-
-function headerLead(bare: boolean): number {
-  if (desktop() && sidebarOpen() && sidebarOnLeft()) return design.sized(design.space.header.lead);
-  const edge = headerEdge(bare, design.sized(design.space.header.lead));
-  return Math.max(titleBarArea().left + edge - (desktop() ? paneInset() : 0), edge);
+function headerLead(width: number, bareBack: boolean): number {
+  const column = Math.max(0, (width - design.layout.contentMax) / 2);
+  const flush = bareBack && !platform.desktop;
+  const content = column + (flush ? 0 : design.sized(design.space.page)) + safeArea().left;
+  if (desktop() && sidebarOpen() && sidebarOnLeft()) return content;
+  const edge = flush ? 0 : design.sized(design.space.side);
+  return Math.max(titleBarArea().left + edge - (desktop() ? paneInset() : 0), content);
 }
 
 export function headerBar(): number {
-  return platform.desktop ? TITLE_BAR : design.height.phoneHeader;
+  return platform.desktop ? TITLE_BAR : design.height.bar;
 }
 
 export function trailFor(controls: number, inset: number): number {
-  return Math.max(controls + design.space.header.trail - inset, design.space.header.trail);
+  return Math.max(controls + design.space.md - inset, design.space.md);
 }
 
 function headerTrail(hasAction: boolean): number {
@@ -65,8 +65,10 @@ function HeaderAction(props: { action: NonNullable<ReturnType<typeof pageOf>["ac
 }
 
 function PageHeader(props: { route: Route; inPage: boolean }): JSX.Element {
+  const width = signal(0);
   const glass = useGlass();
-  const lead = () => headerLead(!glass() && props.route !== HOME);
+  const lead = () => headerLead(width(), !glass() && props.route !== HOME);
+  const leading = () => props.route !== HOME || (desktop() && !sidebarOpen());
   const action = pageOf(props.route).action;
   return (
     <View
@@ -84,14 +86,15 @@ function PageHeader(props: { route: Route; inPage: boolean }): JSX.Element {
         backgroundColor: "transparent",
       }}
       desktop={{ windowDrag: true }}
+      onLayout={(e) => width.set(e.bounds.size.width)}
     >
       <If when={desktop() && !sidebarOpen()}>
         {() => headerButton(SIDEBAR, t("shell.sidebar.show"), toggleSidebarAnimated)}
       </If>
       <If when={props.route !== HOME}>{() => headerButton(BACK, t("shell.header.back"), nav.pop)}</If>
-      <Text class={platform.desktop ? "flex-1 px-1 text-[13px] font-semibold" : "flex-1 px-1 text-[17px] font-semibold"} style={{ color: token("foreground"), numberOfLines: 1 }}>
+      <HeaderTitle class={leading() ? "flex-1 px-1" : "flex-1"} numberOfLines={1}>
         {routeTitle(props.route)}
-      </Text>
+      </HeaderTitle>
       {action ? <HeaderAction action={action} /> : null}
       <If when={platform.desktop}>{() => headerButton(SEARCH, t("shell.header.commands"), togglePalette)}</If>
       <If when={desktop()}>{() => <AccountMenu />}</If>
@@ -117,14 +120,14 @@ export function PageScreen(props: { route: Route }): JSX.Element {
   const room = () => (bare() ? safeArea().top : ownHeader() ? headerBar() + safeArea().top : headerBar());
   const tabEdge = () => phone && !pushed && compact();
   const headEdge = () => {
-    if (!soft()) return solidEdge(room(), design.scrollEdge.pastHeader);
-    if (!compact()) return { height: room(), full: design.scrollEdge.desktopFull };
+    if (!soft()) return solidEdge(room(), design.space.lg);
+    if (!compact()) return { height: room(), full: 0 };
     if (bare()) return { height: Math.max(design.scrollEdge.bareMin, room() * design.scrollEdge.bareRatio), full: 0 };
     return phoneHeaderFade(safeArea().top);
   };
   const footEdge = () => {
     const bar = STATUS_BAR + safeArea().bottom;
-    return soft() ? { height: bar, full: STATUS_FULL } : solidEdge(bar, design.scrollEdge.statusTail);
+    return soft() ? { height: bar, full: STATUS_FULL } : solidEdge(bar, design.space.sm);
   };
   return (
     <NavPage
@@ -164,7 +167,7 @@ export function PageScreen(props: { route: Route }): JSX.Element {
           {() => (
             <ScrollEdge
               side="bottom"
-              height={Math.max(design.scrollEdge.tabMin, (tabBarRoom() + safeArea().bottom) / 2)}
+              height={Math.max(design.height.strip, (tabBarRoom() + safeArea().bottom) / 2)}
               shade={design.scrollEdge.tabShade}
               testID="page-edge-bottom"
             />
@@ -175,7 +178,7 @@ export function PageScreen(props: { route: Route }): JSX.Element {
           else={<ScrollEdge side="top" height={headEdge().height} full={headEdge().full} shade={design.scrollEdge.desktopShade} shown={away()} testID="page-edge-top" />}
         >
           {() => (
-            <ScrollEdge side="top" height={headEdge().height} shade={colorScheme() === "dark" ? design.scrollEdge.phoneShadeDark : design.scrollEdge.phoneShadeLight} full={headEdge().full} shown={away()} testID="page-edge-top" />
+            <ScrollEdge side="top" height={headEdge().height} shade={colorScheme() === "dark" ? design.scrollEdge.shade : design.scrollEdge.phoneShadeLight} full={headEdge().full} shown={away()} testID="page-edge-top" />
           )}
         </If>
         <If when={!bare()}>{() => <PageHeader route={route} inPage={ownHeader()} />}</If>

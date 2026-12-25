@@ -53,7 +53,7 @@
       "primary-foreground": "#000000",
       "secondary": "#222222",
       "secondary-foreground": "#ffffff",
-      "muted": "#ffffff",
+      "muted": "#222222",
       "muted-foreground": "#b0b0b0",
       "placeholder": "#b0b0b0",
       "accent": "#002266",

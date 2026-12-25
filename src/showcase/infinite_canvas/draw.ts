@@ -1,6 +1,7 @@
 import { token } from "nsh";
 import type { CanvasRenderingContext2D } from "nsh";
 import { withAlpha } from "../../ui/Tokens";
+import { canvasFont } from "../../ui/Fonts";
 import { Board, Note, noteRect } from "./content";
 import { Camera, Lod, Rect, Vec, fromCorners, inflate, intersects, lodAt, gridStep, rect, toScreen, visibleRect } from "../../store/viewport";
 
@@ -144,10 +145,10 @@ function card(cx: CanvasRenderingContext2D, id: number, n: Note, s: Rect, z: num
   const room = s.w - 2 * pad;
   cx.textAlign = "left";
   cx.textBaseline = "top";
-  cx.font = "600 " + titlePx.toFixed(1) + "px system-ui";
+  cx.font = canvasFont(titlePx, 600);
   cx.fillStyle = c.foreground;
   cx.fillText(clip(n.title, room, titlePx), s.x + pad, s.y + pad);
-  cx.font = bodyPx.toFixed(1) + "px system-ui";
+  cx.font = canvasFont(bodyPx);
   cx.fillStyle = c.muted;
   const perLine = Math.max(Math.floor(room / (bodyPx * 0.56)), 1);
   wrapBody(n.body, perLine).forEach((line, row) => {
@@ -155,7 +156,7 @@ function card(cx: CanvasRenderingContext2D, id: number, n: Note, s: Rect, z: num
     cx.fillText(clip(line, room, bodyPx), s.x + pad, y);
   });
   cx.textBaseline = "bottom";
-  cx.font = (11 * z).toFixed(1) + "px system-ui";
+  cx.font = canvasFont(12 * z);
   cx.fillStyle = tint;
   cx.fillText("#" + (id + 1), s.x + pad, s.y + s.h - pad * 0.7);
 }
@@ -170,11 +171,11 @@ function flat(cx: CanvasRenderingContext2D, n: Note, s: Rect, z: number, c: Pale
   cx.strokeStyle = withAlpha(tint, 0.7);
   cx.lineWidth = 1;
   cx.stroke();
-  const titlePx = Math.min(13, Math.max(7, 22 * z));
+  const titlePx = Math.min(12, Math.max(7, 22 * z));
   if (s.w < 36) return;
   cx.textAlign = "left";
   cx.textBaseline = "middle";
-  cx.font = "600 " + titlePx.toFixed(1) + "px system-ui";
+  cx.font = canvasFont(titlePx, 600);
   cx.fillStyle = c.foreground;
   cx.fillText(clip(n.title, s.w - 8, titlePx), s.x + 4, s.y + s.h / 2);
 }

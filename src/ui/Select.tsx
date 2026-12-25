@@ -2,7 +2,7 @@ import { Combobox, Select } from "nsh/base";
 import type { ComboboxProps, SelectEntry, SelectGroup, SelectItem, SelectProps } from "nsh/base";
 import { split, Text, token, View, Image } from "nsh";
 import type { Accessor, InputStyle, JSX, Signal, ViewStyle } from "nsh";
-import { focusRing } from "./Button";
+import { disabledDim, focusRing } from "./State";
 import { DROPDOWN_ROW_CLASS, dropdownSurface, dropdownSurfaceProps, fieldText } from "./Popups";
 import { SelectTrigger } from "./SelectTrigger";
 import { SystemSelect } from "./SystemSelect";
@@ -23,14 +23,14 @@ const ITEM_CLASS = classes("group", DROPDOWN_ROW_CLASS);
 const FIELD_CLASS = "w-full transition-colors";
 
 function fieldStyle(): ViewStyle {
-  return { ...fieldSurface(), height: fieldHeight(), paddingHorizontal: design.space.field.side };
+  return { ...fieldSurface(), height: fieldHeight(), paddingHorizontal: design.space.md };
 }
 
 function searchStyle(): InputStyle {
-  return { height: fieldHeight(), paddingHorizontal: design.space.field.side, fontSize: design.font.selectSearch, placeholderColor: placeholderInk(), borderBottomWidth: design.border.hairline, borderBottomColor: token("border") };
+  return { height: fieldHeight(), paddingHorizontal: design.space.md, fontSize: design.font.body, placeholderColor: placeholderInk(), borderBottomWidth: design.border.hairline, borderBottomColor: token("border") };
 }
 
-export interface SelectFieldProps extends Omit<SelectProps, "value" | "onChange" | "items" | "trigger" | "presentation"> {
+export interface SelectFieldProps extends Omit<SelectProps, "value" | "onChange" | "items" | "trigger" | "presentation" | "cleanable"> {
   name?: string | null;
   items: SelectItem[];
   value: Accessor<string | null>;
@@ -41,8 +41,7 @@ export interface SelectFieldProps extends Omit<SelectProps, "value" | "onChange"
 const SELECT_OWN = ["name", "items", "value", "onChange", "native"] as const;
 
 function rowStyle(): ViewStyle {
-  const { side, block, gap } = design.space.selectRow;
-  return { paddingHorizontal: side, paddingVertical: design.sized(block), gap };
+  return { minHeight: design.sized(design.height.row), paddingHorizontal: design.space.md, paddingVertical: design.sized(design.space.rowBlock), gap: design.space.sm };
 }
 
 function choose(props: SelectFieldProps, next: string | null): void {
@@ -50,14 +49,10 @@ function choose(props: SelectFieldProps, next: string | null): void {
   else if ("set" in props.value) (props.value as Signal<string | null>).set(next);
 }
 
-function systemCanShow(props: SelectFieldProps): boolean {
-  return !props.searchable && !props.cleanable;
-}
-
 function ListRow(props: { title: string }): JSX.Element {
   return (
     <View class="flex-row items-center" style={rowStyle()}>
-      <Image src={svgUri(CHECK)} class="opacity-0 group-selected:opacity-100" style={{ width: design.icon.selectCheck, height: design.icon.selectCheck, tintColor: token("popover-foreground") }} />
+      <Image src={svgUri(CHECK)} class="opacity-0 group-selected:opacity-100" style={{ width: design.icon.medium, height: design.icon.medium, tintColor: token("popover-foreground") }} />
       <Text style={{ flex: 1, fontSize: fieldText(), color: token("popover-foreground") }}>{props.title}</Text>
     </View>
   );
@@ -65,15 +60,15 @@ function ListRow(props: { title: string }): JSX.Element {
 
 function ListHeading(props: { title: string }): JSX.Element {
   return (
-    <View style={rowStyle()}>
-      <Text style={{ fontSize: design.sized(design.font.selectGroup), fontWeight: design.weight.medium, color: token("muted-foreground") }}>{props.title}</Text>
+    <View class="justify-center" style={rowStyle()}>
+      <Text style={{ fontSize: design.font.caption, fontWeight: design.weight.medium, color: token("muted-foreground") }}>{props.title}</Text>
     </View>
   );
 }
 
 export function SelectField(props: SelectFieldProps): JSX.Element {
   return (
-    <If when={(props.native ?? true) && nativeFor("select") && systemCanShow(props)} else={<DrawnSelect {...props} />}>
+    <If when={(props.native ?? true) && nativeFor("select") && !props.searchable} else={<DrawnSelect {...props} />}>
       {() => (
         <SystemSelect
           name={props.name ?? ""}
@@ -101,7 +96,7 @@ function DrawnSelect(props: SelectFieldProps): JSX.Element {
       value={own.value()}
       onChange={(e) => choose(props, e.value)}
       accessibilityLabel={own.name ?? undefined}
-      offset={design.space.popup.select}
+      offset={design.space.xs}
       {...dropdownSurfaceProps()}
       popupStyle={[dropdownSurface(), { minWidth: design.layout.selectMinWidth }]}
       itemClass={ITEM_CLASS}
@@ -135,7 +130,8 @@ export function ComboboxField(props: ComboboxFieldProps): JSX.Element {
         else if ("set" in own.value) (own.value as Signal<string[]>).set(e.value);
       }}
       accessibilityLabel={own.name ?? undefined}
-      offset={design.space.popup.combobox}
+      offset={design.space.xs}
+      disabledStyle={[disabledDim(), rest.disabledStyle]}
       placeholder={own.value().length === 0 ? rest.placeholder : null}
       prefix={
         <If when={own.value().length > 0}>
@@ -151,8 +147,8 @@ export function ComboboxField(props: ComboboxFieldProps): JSX.Element {
       inputStyle={{ minHeight: fieldHeight() - design.border.strong, paddingHorizontal: 0, fontSize: fieldText(), color: token("foreground"), placeholderColor: placeholderInk() }}
       footerStyle={{ borderTopWidth: design.border.hairline, borderTopColor: token("border") }}
       class={classes(FIELD_CLASS, rest.class)}
-      style={[fieldStyle(), { gap: design.space.trigger.gap }, rest.style]}
-      focusStyle={[{ borderColor: token("ring") }, focusRing(), rest.focusStyle]}
+      style={[fieldStyle(), { gap: design.space.sm }, rest.style]}
+      focusStyle={[focusRing(), rest.focusStyle]}
     />
   );
 }

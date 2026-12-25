@@ -4,16 +4,17 @@ import { Button as BaseButton } from "nsh/base";
 import type { InputProps } from "nsh/base";
 import type { ImageStyle, InputStyle, JSX, ViewProps, ViewStyle } from "nsh";
 import { t } from "nsh/i18n";
-import { focusRing, solidControl } from "./GlassButton";
+import { solidControl } from "./GlassButton";
+import { disabledDim, focusRing, hoverWash, pressWash } from "./State";
 import { CLOSE, SEARCH, svgUri } from "./Icons";
 import { fieldText } from "./Popups";
 import { Label } from "./Text";
 import { classes } from "./Style";
-import { withAlpha, placeholderInk } from "./Tokens";
+import { placeholderInk } from "./Tokens";
 import * as design from "./Design";
 
 export function fieldHeight(): number {
-  return design.sized(design.height.field);
+  return design.sized(design.height.control.medium);
 }
 
 function ink(): InputStyle {
@@ -34,8 +35,8 @@ function frame(): InputStyle {
     ...(fieldSurface() as InputStyle),
     ...ink(),
     minHeight: fieldHeight(),
-    paddingHorizontal: design.space.field.side,
-    paddingVertical: design.sized(design.space.field.block),
+    paddingHorizontal: design.space.md,
+    paddingVertical: design.sized(design.space.block),
   };
 }
 
@@ -66,6 +67,7 @@ export function TextFieldFrame(props: TextFieldFrameProps): JSX.Element {
       class={classes(FRAME_CLASS, props.class)}
       style={[frame(), props.style]}
       focusStyle={[focusRing(), props.focusStyle]}
+      disabledStyle={[disabledDim(), props.disabledStyle]}
     />
   );
 }
@@ -96,7 +98,7 @@ export type MultilineFieldProps = TextFieldProps;
 
 export function MultilineField(props: MultilineFieldProps): JSX.Element {
   const [own, rest] = split(props, ["style"] as const);
-  return <TextField {...rest} multiline autoCapitalize="sentences" style={[{ minHeight: design.height.multilineField }, own.style]} />;
+  return <TextField {...rest} multiline autoCapitalize="sentences" style={[{ minHeight: design.height.multiline }, own.style]} />;
 }
 
 export type NumericFieldProps = TextFieldProps;
@@ -114,7 +116,7 @@ export interface SearchFieldProps {
 }
 
 function searchFrame(): ViewStyle {
-  return { ...fieldSurface(), height: fieldHeight(), paddingLeft: design.space.field.side, paddingRight: design.space.field.searchEnd, gap: design.space.field.searchGap };
+  return { ...fieldSurface(), height: fieldHeight(), paddingLeft: design.space.md, paddingRight: design.space.sm, gap: design.space.sm };
 }
 
 function glyph(side: number): ImageStyle {
@@ -124,7 +126,7 @@ function glyph(side: number): ImageStyle {
 export function SearchField(props: SearchFieldProps): JSX.Element {
   return (
     <View class="w-full flex-row items-center" style={searchFrame()} focusWithinStyle={focusRing()}>
-      <Image src={svgUri(SEARCH)} style={glyph(design.sized(design.icon.search))} />
+      <Image src={svgUri(SEARCH)} style={glyph(design.sized(design.icon.compact))} />
       <Input
         testID={props.testID}
         accessibilityLabel={props.label ?? props.placeholder}
@@ -150,12 +152,13 @@ export function SearchField(props: SearchFieldProps): JSX.Element {
           accessibilityLabel={t("ui.field.clear")}
           onPress={() => props.onChange("")}
           class="items-center justify-center rounded-full"
-          hitSlop={design.space.hitSlop.fieldClear}
-          style={{ width: design.height.fieldClear, height: design.height.fieldClear }}
-          hoverStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.fieldClearHover) }}
+          hitSlop={design.space.hitSlop.field}
+          style={{ width: design.height.mini, height: design.height.mini }}
+          hoverStyle={hoverWash()}
+          activeStyle={pressWash()}
           focusVisibleStyle={focusRing()}
         >
-          <Image src={svgUri(CLOSE)} style={glyph(design.icon.fieldClear)} />
+          <Image src={svgUri(CLOSE)} style={glyph(design.icon.small)} />
         </BaseButton>
       </If>
     </View>

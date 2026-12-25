@@ -35,7 +35,7 @@ test("a_fresh_cache_serves_a_remount_and_a_stale_one_loads_again", async () => {
   await settle(app, 1000);
   await app.waitFor("text:Server read #1");
   await app.waitFor("text:The server served 1 clock reads");
-  await app.press("label:0 s");
+  await app.press("role:tab[0 s]");
   await settle(app, 1000);
   await app.waitFor("text:Server read #2");
   await app.press("label:Observer mounted");
@@ -46,7 +46,7 @@ test("a_fresh_cache_serves_a_remount_and_a_stale_one_loads_again", async () => {
 
 test("data_turns_stale_after_its_stale_time", async () => {
   const app = await boot();
-  await app.press("label:5 s");
+  await app.press("role:tab[5 s]");
   await settle(app, 1000);
   await app.waitFor("id:query_lab-stale >> text:fresh");
   await settle(app, 6000);
@@ -55,8 +55,8 @@ test("data_turns_stale_after_its_stale_time", async () => {
 
 test("a_retry_recovers_after_n_failures", async () => {
   const app = await boot();
-  await app.press("label:More failures");
-  await app.press("label:More failures");
+  await app.press("id:query_lab-failures-increment");
+  await app.press("id:query_lab-failures-increment");
   await app.waitFor("text:Failures before success: 2");
   await app.press("label:Run flaky query");
   await settle(app, 5000);
@@ -68,7 +68,7 @@ test("a_retry_recovers_after_n_failures", async () => {
 
 test("a_retry_gives_up_after_its_last_attempt", async () => {
   const app = await boot();
-  for (let i = 0; i < 4; i += 1) await app.press("label:More failures");
+  for (let i = 0; i < 4; i += 1) await app.press("id:query_lab-failures-increment");
   await app.press("label:Run flaky query");
   await settle(app, 8000);
   await app.waitFor("text:Gave up: attempt 4 refused");
@@ -95,7 +95,7 @@ test("the_dependent_query_waits_for_its_user", async () => {
   await app.waitFor("text:Waiting for the user");
   await settle(app, 1000);
   await app.waitFor("text:Ada's Atlas, Ada's Beacon, Ada's Compass");
-  await app.press("label:Linus");
+  await app.press("role:tab[Linus]");
   await app.waitFor("text:Waiting for the user");
   await settle(app, 1000);
   await app.waitFor("text:Linus's Atlas, Linus's Beacon, Linus's Compass");
@@ -105,7 +105,7 @@ test("pagination_keeps_the_previous_page_while_the_next_loads", async () => {
   const app = await boot();
   await settle(app, 1000);
   await app.waitFor("text:Row 1, Row 2, Row 3, Row 4, Row 5");
-  await app.press("label:Next lab page");
+  await app.press("label:Next page");
   await app.waitFor("text:Showing page 1 while page 2 loads");
   expect(app.shows("text:Row 1, Row 2, Row 3, Row 4, Row 5")).toBe(true);
   await settle(app, 1000);
@@ -168,11 +168,11 @@ test("a_hover_prefetches_so_the_press_shows_at_once", async () => {
   await app.hover("label:Item 3");
   await settle(app, 1000);
   await app.waitFor("text:Item 3 · cached");
-  await app.waitFor("text:The server read 1 details");
+  await app.waitFor("text:The server read 2 details");
   await app.press("label:Item 3");
   await app.waitFor("text:Item 3, read #1");
   await settle(app, 1000);
-  await app.waitFor("text:The server read 1 details");
+  await app.waitFor("text:The server read 2 details");
 });
 
 test("cancel_drops_a_running_load", async () => {
@@ -203,7 +203,7 @@ test("the_inspector_lists_keys_and_removes_one", async () => {
 
 test("the_devtools_count_filter_and_sort_the_registry", async () => {
   const app = await boot();
-  for (let i = 0; i < 4; i += 1) await app.press("label:More failures");
+  for (let i = 0; i < 4; i += 1) await app.press("id:query_lab-failures-increment");
   await app.press("label:Run flaky query");
   await settle(app, 8000);
   await app.waitFor("text:Gave up: attempt 4 refused");
@@ -212,7 +212,7 @@ test("the_devtools_count_filter_and_sort_the_registry", async () => {
   const flaky = "id:query_lab-registry >> text:lab::flaky";
   const todos = "id:query_lab-registry >> text:lab::todos";
   expect(await top(app, flaky)).toBeLessThan(await top(app, todos));
-  await app.press("label:Sort by status");
+  await app.press("role:tab[Status]");
   expect(await top(app, flaky)).toBeGreaterThan(await top(app, todos));
   await app.press("label:Show failed");
   await app.waitFor(todos, { state: "gone" });

@@ -200,6 +200,10 @@ export function rename(chat: Chat, title: string): void {
   if (next !== "") editConversation(chat, chat.current(), (c) => ({ ...c, title: next }));
 }
 
+export function untouched(chat: Chat): boolean {
+  return chat.conversations().length === 1 && messagesOf(chat).length === 0 && titleOf(chat) === UNTITLED;
+}
+
 export function deleteCurrent(chat: Chat): void {
   stop(chat);
   const current = chat.current();

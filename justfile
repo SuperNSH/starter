@@ -130,6 +130,7 @@ release-local:
     scripts/release-version.sh >/dev/null
     rm -rf .nsh/release
     mkdir -p .nsh/release
+    {{nsh}} build
     scripts/notices.sh .nsh/release/THIRD_PARTY_NOTICES.md
     case "$(uname -s)" in
         Darwin) just package-macos ;;

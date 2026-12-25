@@ -1,6 +1,8 @@
 import type { CanvasRenderingContext2D } from "nsh";
 import { token } from "nsh";
 import { Dsp, type Clip } from "starter-media";
+import * as design from "../../ui/Design";
+import { canvasFont } from "../../ui/Fonts";
 import { success, warning, withAlpha } from "../../ui/Tokens";
 import { xOf, visible, type Transport } from "./transport";
 
@@ -88,7 +90,7 @@ export function paintWaveform(
   const from = t.viewStart;
   const to = t.viewStart + visible(t);
   const step = gridStep(to - from);
-  cx.font = "10px system-ui";
+  cx.font = canvasFont(design.font.caption);
   cx.textAlign = "left";
   cx.textBaseline = "top";
   for (let g = Math.ceil(from / step) * step; g < to; g += step) {
@@ -227,7 +229,7 @@ export function paintSpectrum(
   const base = h - 14;
   cx.fillStyle = c.border;
   cx.fillRect(0, base, w, 1);
-  cx.font = "10px system-ui";
+  cx.font = canvasFont(design.font.caption);
   cx.textBaseline = "bottom";
   cx.textAlign = "center";
   for (const mark of marks) {

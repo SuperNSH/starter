@@ -1,31 +1,27 @@
 # Add shared state
 
-State goes in `src/store/` when two screens read it, or when it must outlive the screen that made it. A screen's own state stays in its folder (`state.rs`).
+State goes in `src/store/` when two screens read it, or when it must outlive the screen that made it. A screen's own state stays in its folder's `state.ts`.
 
-1. **Make `src/store/<name>.rs`** and list it in `src/store/mod.rs`.
+1. **Make `src/store/<name>.ts`.** Keep the signal private and export what reads and changes it. From `src/store/inbox.ts`:
 
-2. **Declare a type for the state.** `global::<T>()` keeps one value per type, so the type is the state's name:
+   ```ts
+   const state = signal<Inbox>(EMPTY);
 
-   ```rust
-   /// The orders the user has starred.
-   #[derive(Clone, Default, PartialEq)]
-   struct Starred(Vec<u64>);
-   ```
-
-3. **Keep the signal private; export what reads and changes it.**
-
-   ```rust
-   /// Whether `id` is starred. Tracked.
-   pub fn is_starred(id: u64) -> bool {
-       global::<Starred>().with(|starred| starred.0.contains(&id))
+   export function unread(): number {
+     return unreadOf(state());
    }
 
-   /// Stars or unstars `id`.
-   pub fn toggle_star(id: u64) { /* update the signal */ }
+   export function markRead(id: number): void {
+     state.update((inbox) => ({ ...inbox, entries: inbox.entries.map((entry) => (entry.id === id ? { ...entry, read: true } : entry)) }));
+   }
    ```
 
-4. **Do not import `ui`, `pages` or `shell`** from a store file: state knows nothing of how it is shown. It may call `services`.
+   Use `untracked` to read a signal inside a function that writes it.
 
-5. **Check:** `just rules && just test`.
+2. **To keep it across launches**, add a field to the config (`src/store/config/`) and use `config.save` or `config.update`. If it has to be read at launch, add a step to `STARTUP` in `src/app/startup.tsx`.
 
-`src/store/locale.rs` is a small example; `src/store/session.rs` one that calls a service (the auth seam); `src/store/nav.rs` a larger one.
+3. **A store imports only other stores and services** (and the `Route` type from `app/routes`).
+
+4. **Test it** in `tests/store/`.
+
+5. **Check**: `just rules && just check && just test`.

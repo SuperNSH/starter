@@ -2,8 +2,12 @@ import { effect, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
-import { Section } from "../../../ui/Layout";
-import { Body, Muted } from "../../../ui/Text";
+import { Section, Stage } from "../../../ui/Layout";
+import { Body, Caption } from "../../../ui/Text";
+import { withAlpha } from "../../../ui/Tokens";
+import * as design from "../../../ui/Design";
+
+const SWEEP = { width: 240, band: 48 };
 
 export function band(progress: number, width: number, bandWidth: number): number {
   const start = -bandWidth + progress * (width + bandWidth);
@@ -31,10 +35,10 @@ export function ShimmerSection(): JSX.Element {
   return (
     <Section title={t("gallery.shimmer.title")}>
       <View class="flex-col gap-3">
-        <View class="overflow-hidden rounded-(--radius-control) bg-muted px-3 py-2" testID="shimmer-text">
+        <Stage class="self-start px-3 py-2" style={{ width: SWEEP.width }} testID="shimmer-text">
           <Body>{t("gallery.shimmer.loading")}</Body>
-          <View class="absolute top-0 bottom-0 w-12 opacity-40" style={{ left: band(progress(), 240, 48), backgroundColor: token("background") }} />
-        </View>
+          <View class="absolute top-0 bottom-0" style={{ width: SWEEP.band, left: band(progress(), SWEEP.width, SWEEP.band), backgroundColor: withAlpha(token("foreground"), design.alpha.soft) }} />
+        </Stage>
         <View class="flex-row gap-2">
           <Button variant="outline" size="small" name="Sweep once" onPress={once}>
             {t("gallery.shimmer.sweep")}
@@ -43,7 +47,7 @@ export function ShimmerSection(): JSX.Element {
             {t(sweeping() ? "gallery.shimmer.stop" : "gallery.shimmer.keep")}
           </Button>
         </View>
-        <Muted>{t("gallery.shimmer.note")}</Muted>
+        <Caption>{t("gallery.shimmer.note")}</Caption>
       </View>
     </Section>
   );

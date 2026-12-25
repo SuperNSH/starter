@@ -1,29 +1,22 @@
-import { Text, View, token } from "nsh";
+import { Scroll, View, token, windowSize } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Bar, Plot } from "nsh/base/plot";
-import { Button } from "../../ui/Button";
-import { SectionTitle, Muted, Body } from "../../ui/Text";
+import { GroupRow } from "../../ui/GroupCard";
+import { SheetOf } from "../../ui/Sheet";
+import { Body, Muted } from "../../ui/Text";
+import * as design from "../../ui/Design";
 import { withAlpha } from "../../ui/Tokens";
 import { cents, channelName, dateOf, longDate, niceCeiling, orders, regionName, type Order } from "./model";
 import type { Workspace } from "./state";
 import { StatusBadge } from "./table";
-import { hugOnDesktop } from "../../ui/Style";
 
 const HISTORY = 12;
+const HEIGHT_SHARE = 0.75;
 
 interface Bucket {
   readonly others: number;
   readonly this: number;
-}
-
-function Field(props: { label: "analytics.column.customer" | "analytics.column.date" | "analytics.column.region" | "analytics.column.channel" | "analytics.column.amount"; value: string }): JSX.Element {
-  return (
-    <View class="flex-row justify-between gap-3 py-2 border-b border-border">
-      <Muted class="text-sm">{t(props.label)}</Muted>
-      <Body class="text-sm">{props.value}</Body>
-    </View>
-  );
 }
 
 function historyOf(order: Order): Order[] {
@@ -44,19 +37,38 @@ function HistoryChart(props: { order: Order }): JSX.Element {
     }));
   return (
     <View class="flex-col gap-2">
-      <Muted class="text-sm">{t("analytics.detail.history", { customer: props.order.customer, count: past().length })}</Muted>
+      <Muted>{t("analytics.detail.history", { customer: props.order.customer, count: past().length })}</Muted>
       <Plot<Bucket>
         data={rows()}
         xScale={{ type: "band", domain: past().map((_, at) => String(at)), paddingInner: 0.3, paddingOuter: 0.1 }}
         yScale={{ type: "linear", domain: [0, top()] }}
         accessibilityLabel="Customer order history"
         class="w-full"
-        style={{ height: 120 }}
+        style={{ height: design.height.editor }}
       >
-        <Bar value="others" stack="history" style={{ fill: withAlpha(token("muted-foreground"), 0.35) }} />
+        <Bar value="others" stack="history" style={{ fill: withAlpha(token("muted-foreground"), design.alpha.third) }} />
         <Bar value="this" stack="history" style={{ fill: token("primary") }} />
       </Plot>
     </View>
+  );
+}
+
+function Details(props: { order: Order }): JSX.Element {
+  return (
+    <Scroll style={{ maxHeight: windowSize().height * HEIGHT_SHARE }}>
+      <View class="flex-row flex-wrap gap-4">
+        <View class="grow basis-[220px] flex-col">
+          <GroupRow first label={t("analytics.column.customer")} control={<Body>{props.order.customer}</Body>} />
+          <GroupRow label={t("analytics.column.date")} control={<Body>{longDate(dateOf(props.order))}</Body>} />
+          <GroupRow label={t("analytics.column.region")} control={<Body>{regionName(props.order)}</Body>} />
+          <GroupRow label={t("analytics.column.channel")} control={<Body>{channelName(props.order)}</Body>} />
+          <GroupRow label={t("analytics.column.amount")} control={<Body>{cents(props.order.cents)}</Body>} />
+        </View>
+        <View class="grow basis-[220px] flex-col">
+          <HistoryChart order={props.order} />
+        </View>
+      </View>
+    </Scroll>
   );
 }
 
@@ -65,32 +77,17 @@ export function DetailSheet(props: { ws: Workspace }): JSX.Element {
     const id = props.ws.selected();
     return id === null ? undefined : props.ws.orderOf(id);
   };
+  const title = () => {
+    const row = order();
+    return row === undefined ? t("analytics.detail.none") : t("analytics.detail.title", { id: row.id });
+  };
+  const shown = (part: (row: Order) => JSX.Element) => {
+    const row = order();
+    return row === undefined ? null : part(row);
+  };
   return (
-    <View class="flex-col gap-4">
-      {(() => {
-        const row = order();
-        if (row === undefined) return <Muted class="text-sm">{t("analytics.detail.none")}</Muted>;
-        return (
-          <View class="flex-col gap-4">
-            <View class="flex-row items-center justify-between">
-              <SectionTitle>{t("analytics.detail.title", { id: row.id })}</SectionTitle>
-              <StatusBadge status={row.status} />
-            </View>
-            <View class="flex-col">
-              <Field label="analytics.column.customer" value={row.customer} />
-              <Field label="analytics.column.date" value={longDate(dateOf(row))} />
-              <Field label="analytics.column.region" value={regionName(row)} />
-              <Field label="analytics.column.channel" value={channelName(row)} />
-              <Field label="analytics.column.amount" value={cents(row.cents)} />
-            </View>
-            <HistoryChart order={row} />
-            <Button variant="outline" class={hugOnDesktop()} name="Close details" onPress={() => props.ws.sheetOpen.set(false)}>
-              {t("analytics.detail.close")}
-            </Button>
-          </View>
-        );
-      })()}
-    </View>
+    <SheetOf open={props.ws.sheetOpen} title={title()} badge={shown((row) => <StatusBadge status={row.status} />)}>
+      {shown((row) => <Details order={row} />)}
+    </SheetOf>
   );
 }
-

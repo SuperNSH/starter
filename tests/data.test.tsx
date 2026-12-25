@@ -10,6 +10,11 @@ async function runFor(app: App, ms: number): Promise<void> {
   for (let left = ms; left > 0; left -= 250) await app.clock!.runFor(Math.min(250, left));
 }
 
+async function back(app: App): Promise<void> {
+  await app.press("role:button[Back]");
+  await app.waitFor("id:data-item-scroll", { state: "gone", timeout: 5000 });
+}
+
 function dataApp(): Promise<App> {
   return open("./data_app.tsx", { clock: {}, modules: { "starter-native": crashStub() } as never });
 }
@@ -39,7 +44,7 @@ test("an_optimistic_like_rolls_back_when_the_write_fails", async () => {
   await app.waitFor("label:Post 1, Shipping a Rust shell");
   await settle(app);
   await app.waitFor("role:button[Like post 1] >> text:3");
-  await app.press("text:All");
+  await app.nativeEvent("id:devtools-failures", "change", { index: 2 });
   await app.press("role:button[Like post 1]");
   await app.waitFor("role:button[Like post 1] >> text:2");
   await settle(app);
@@ -65,9 +70,9 @@ test("comments_still_loading_are_not_called_empty", async () => {
   const app = await dataApp();
   await app.waitFor("label:Post 3, Signals over snapshots");
   await settle(app);
-  const feedRows = app.count("text:No comments yet");
   await app.press("label:Post 3, Signals over snapshots");
-  expect(app.count("text:No comments yet")).toBe(feedRows);
+  expect(app.count("id:data-item-scroll")).toBe(1);
+  expect(app.count("id:data-item-scroll >> text:No comments yet")).toBe(0);
   await settle(app);
   await app.waitFor("text:2 comments");
 });
@@ -86,7 +91,7 @@ test("posting_a_comment_invalidates_the_detail_queries", async () => {
   await app.waitFor("text:3 comments");
   await app.waitFor("text:revision 2");
   expect(await app.value("label:Say something about this post")).toBe("");
-  await app.press("role:button[Back to feed]");
+  await back(app);
   await app.waitFor("label:Post 3, Signals over snapshots");
   await app.waitFor("text:3 comments");
 });
@@ -97,13 +102,13 @@ test("a_stale_detail_serves_its_cache_and_then_revalidates", async () => {
   await settle(app);
   await app.press("label:Post 4, The five-minute query");
   await app.waitFor("text:revision 1");
-  await app.press("role:button[Back to feed]");
+  await back(app);
   await app.press("label:Post 4, The five-minute query");
   await app.waitFor("text:revision 1");
   expect(app.count("text:Refreshing…")).toBe(0);
   expect(app.count("text:/^3 requests/")).toBe(1);
   await runFor(app, 3000);
-  await app.press("role:button[Back to feed]");
+  await back(app);
   await app.press("label:Post 4, The five-minute query");
   await app.waitFor("text:revision 1");
   expect(app.shows("text:Refreshing…")).toBe(true);
@@ -116,13 +121,13 @@ test("retry_recovers_a_failed_feed", async () => {
   const app = await dataApp();
   await app.waitFor("label:Post 1, Shipping a Rust shell");
   await settle(app);
-  await app.press("text:All");
+  await app.nativeEvent("id:devtools-failures", "change", { index: 2 });
   await app.press("text:Remount feed");
   await settle(app);
   await app.waitFor("text:Couldn't load the feed");
-  await app.waitFor("text:Retry");
-  await app.press("text:Never");
-  await app.press("text:Retry");
+  await app.waitFor("text:Try again");
+  await app.nativeEvent("id:devtools-failures", "change", { index: 0 });
+  await app.press("text:Try again");
   await settle(app);
   await app.waitFor("label:Post 1, Shipping a Rust shell");
 });

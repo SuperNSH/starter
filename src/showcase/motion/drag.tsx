@@ -1,7 +1,8 @@
-import { LayoutAnimation, Text, View, createAnimatedValue, signal, token } from "nsh";
+import { LayoutAnimation, View, createAnimatedValue, signal, token } from "nsh";
 import type { PanEvent, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { ApiLine, MotionSection, roundAway } from "./parts";
+import { Body, RowLabel } from "../../ui/Text";
 import * as design from "../../ui/Design";
 
 const ROW = 64;
@@ -46,12 +47,12 @@ function DragRow(props: { slot: number; order: Signal<number[]>; dragging: Signa
     <View class="justify-center" style={{ height: ROW }}>
       <View
         testID={ITEMS[props.slot].name}
-        class="flex-row items-center rounded-(--radius) border bg-secondary"
+        class="flex-row items-center rounded-(--radius-control) border bg-card"
         style={{
-          height: design.demo.motionRow.height,
-          paddingLeft: design.demo.motionRow.side,
-          paddingRight: design.demo.motionRow.side,
-          gap: design.demo.motionRow.gap,
+          height: design.height.rowTall,
+          paddingLeft: design.space.lg,
+          paddingRight: design.space.lg,
+          gap: design.space.md,
           transform: [{ translateY: y }],
           borderColor: dragged() ? token("primary") : token("border"),
         }}
@@ -64,9 +65,7 @@ function DragRow(props: { slot: number; order: Signal<number[]>; dragging: Signa
             <View style={{ width: 16, height: 2, borderRadius: 1, backgroundColor: token("muted-foreground") }} />
           ))}
         </View>
-        <Text class="font-medium text-secondary-foreground" style={{ fontSize: design.demo.text.row }}>
-          {t(ITEMS[props.slot].key)}
-        </Text>
+        <RowLabel>{t(ITEMS[props.slot].key)}</RowLabel>
       </View>
     </View>
   );
@@ -76,15 +75,15 @@ export function DropReorder() {
   const order = signal<number[]>([0, 1, 2, 3]);
   const dragging = signal<number | null>(null);
   return (
-    <MotionSection title={t("motion.drag.title")} subtitle={t("motion.drag.subtitle")}>
+    <MotionSection title={t("motion.drag.title")}>
       <View class="flex-col gap-2">
         <Each of={order()} key={(slot) => slot}>
           {(slot) => <DragRow slot={slot()} order={order} dragging={dragging} />}
         </Each>
         <View testID="drop-order">
-          <Text class="text-sm text-foreground">{t("motion.drag.order", { order: orderLine(order()) })}</Text>
+          <Body>{t("motion.drag.order", { order: orderLine(order()) })}</Body>
         </View>
-        <ApiLine label={t("motion.drag.api")} api="pan_values(None, Some(&y)) + on_pan_end" />
+        <ApiLine label={t("motion.drag.api")} api="pan={{ y }} + onPanEnd" />
       </View>
     </MotionSection>
   );

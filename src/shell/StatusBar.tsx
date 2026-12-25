@@ -1,4 +1,4 @@
-import { Text, View, network, safeArea, token, windowSize, type JSX } from "nsh";
+import { View, network, safeArea, token, windowSize, type JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { title as routeTitle } from "../app/pages";
 import * as errors from "../store/errors";
@@ -10,6 +10,7 @@ import * as session from "../store/session";
 import { tasks } from "../store/tasks";
 import { STATUS_BAR } from "../ui/Layout";
 import * as design from "../ui/Design";
+import { Caption } from "../ui/Text";
 
 export function runningTasks(): number {
   return tasks().filter((task) => task.state === "running").length;
@@ -37,17 +38,30 @@ function networkLine(): string {
   return network().online ? t("shell.status.online") : t("shell.status.offline");
 }
 
+function phaseLine(phase: lifecycle.AppPhase): string {
+  switch (phase) {
+    case "starting":
+      return t("shell.status.phase.starting");
+    case "active":
+      return t("shell.status.phase.active");
+    case "inactive":
+      return t("shell.status.phase.inactive");
+    case "backgrounded":
+      return t("shell.status.phase.backgrounded");
+  }
+}
+
 function Segment(props: { testID?: string; text: string; flex?: boolean; tone?: "muted" | "danger"; live?: boolean }): JSX.Element {
   const id = props.testID;
   return (
     <View testID={id} class={props.flex ? "flex-1" : undefined}>
-      <Text
-        class="text-xs"
-        style={{ color: token(props.tone === "danger" ? "destructive" : "muted-foreground"), numberOfLines: 1 }}
+      <Caption
+        style={{ color: token(props.tone === "danger" ? "destructive" : "muted-foreground") }}
+        numberOfLines={1}
         accessibilityLiveRegion={props.live ? "polite" : undefined}
       >
         {props.text}
-      </Text>
+      </Caption>
     </View>
   );
 }
@@ -60,7 +74,7 @@ export function StatusBar(): JSX.Element {
       class="absolute left-0 right-0 bottom-0 flex-row items-center gap-3"
       style={{
         height: STATUS_BAR + safeArea().bottom,
-        paddingHorizontal: design.space.statusBar.side,
+        paddingHorizontal: design.space.md,
         paddingBottom: safeArea().bottom,
         pointerEvents: "none",
       }}
@@ -82,7 +96,7 @@ export function StatusBar(): JSX.Element {
           <View class="flex-row gap-3">
             <If when={degradedNote() !== null}>{() => <Segment testID="status-degraded" text={degradedNote() ?? ""} />}</If>
             <Segment testID="status-session" text={sessionLine()} />
-            <Segment testID="status-phase" text={lifecycle.phaseName(lifecycle.currentPhase())} />
+            <Segment testID="status-phase" text={phaseLine(lifecycle.currentPhase())} />
           </View>
         )}
       </If>

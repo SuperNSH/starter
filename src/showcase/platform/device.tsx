@@ -1,18 +1,19 @@
-import { fontScale, lifecycle, locale, pixelRatio, platform, reduceMotion, safeAreaInsets, screenReaderEnabled, windowSize, View, Text } from "nsh";
+import { fontScale, lifecycle, locale, pixelRatio, platform, reduceMotion, safeAreaInsets, screenReaderEnabled, windowSize, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { dark } from "../../store/appearance";
+import { GroupRow } from "../../ui/GroupCard";
 import { PageBody, PageScroll } from "../../ui/Layout";
-import { Muted } from "../../ui/Text";
-import { Hint, InfoRow, Panel } from "./widgets";
+import { Body, PageIntro } from "../../ui/Text";
+import { InfoRow, Panel } from "./widgets";
 
 const yesNo = (value: boolean) => t(value ? "platform.value.yes" : "platform.value.no");
 
 function DeviceCard(): JSX.Element {
   return (
     <Panel title="platform.device.title">
-      <View class="flex-col gap-2">
-        <InfoRow label="platform.device.os" value={() => platform.name} />
+      <View class="flex-col">
+        <InfoRow first label="platform.device.os" value={() => platform.name} />
         <InfoRow label="platform.device.version" value={() => platform.version} />
         <InfoRow label="platform.device.idiom" value={() => t(`platform.idiom.${platform.idiom}`)} />
         <InfoRow label="platform.device.locale" value={() => locale()} />
@@ -33,12 +34,11 @@ function SafeAreaRows(): JSX.Element {
   const insets = safeAreaInsets();
   return (
     <Panel title="platform.safe_area.title">
-      <View class="flex-col gap-2">
-        <InfoRow label="platform.safe_area.top" value={() => `${Math.round(insets().top)} pt`} />
+      <View class="flex-col">
+        <InfoRow first label="platform.safe_area.top" value={() => `${Math.round(insets().top)} pt`} />
         <InfoRow label="platform.safe_area.right" value={() => `${Math.round(insets().right)} pt`} />
         <InfoRow label="platform.safe_area.bottom" value={() => `${Math.round(insets().bottom)} pt`} />
         <InfoRow label="platform.safe_area.left" value={() => `${Math.round(insets().left)} pt`} />
-        <Hint text="platform.safe_area.hint" />
       </View>
     </Panel>
   );
@@ -47,10 +47,7 @@ function SafeAreaRows(): JSX.Element {
 function LimitsCard(): JSX.Element {
   return (
     <Panel title="platform.limits.title">
-      <View testID="platform-device-model" class="flex-row justify-between gap-3">
-        <Muted class="flex-1 text-sm">{t("platform.device.model")}</Muted>
-        <Text class="text-sm">{t("platform.limits.not_exposed")}</Text>
-      </View>
+      <GroupRow first testID="platform-device-model" label={t("platform.device.model")} control={<Body>{t("platform.limits.not_exposed")}</Body>} />
     </Panel>
   );
 }
@@ -59,6 +56,7 @@ export function PlatformDevicePage(): JSX.Element {
   return (
     <PageScroll top={0} testID="device-page-scroll">
       <PageBody>
+        <PageIntro summary={t("platform_device.page_summary")} />
         <DeviceCard />
         <SafeAreaRows />
         <LimitsCard />

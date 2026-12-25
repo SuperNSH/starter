@@ -23,7 +23,7 @@ function numberAfter(app: App, prefix: string): number | undefined {
   return undefined;
 }
 
-const phone = (): Promise<App> => openPage(390, 3200, "text:Sketch");
+const phone = (): Promise<App> => openPage(400, 3200, "text:Sketch");
 
 test("a_dragged_stroke_stays_and_undo_removes_it", async () => {
   const app = await phone();

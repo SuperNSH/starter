@@ -42,7 +42,7 @@ test("refresh reloads the dashboard", async () => {
   expect(app.requests().filter((r) => r.method === "GET").length).toBe(2);
 });
 
-test("a failed load shows an error and Retry recovers", async () => {
+test("a failed load shows an error and trying again recovers", async () => {
   let calls = 0;
   const app = await open("./App.tsx", {
     clock: {},
@@ -57,7 +57,7 @@ test("a failed load shows an error and Retry recovers", async () => {
   });
   await app.waitFor("text:/Couldn't load the dashboard/");
   expect(app.texts()).not.toContain("Recovered");
-  await app.press("role:button[Retry]");
+  await app.press("role:button[Try again]");
   await app.waitFor("text:Recovered");
 });
 

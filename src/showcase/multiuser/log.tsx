@@ -1,10 +1,11 @@
-import { computed, Text, View } from "nsh";
+import { computed, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { stampLabel } from "./model";
 import type { Multiuser } from "./state";
 import { outcomeLabel, peerTint } from "./labels";
-import { Muted } from "../../ui/Text";
+import { EmptyState } from "../../ui/States";
+import { Body, Caption } from "../../ui/Text";
 
 interface Row {
   seq: number;
@@ -18,12 +19,12 @@ interface Row {
 function LogRow(props: { row: () => Row }): JSX.Element {
   return (
     <View class="flex-row items-center gap-3 py-2">
-      <View class="size-2.5 rounded-full" style={{ backgroundColor: peerTint(props.row().tint) }} />
-      <Text class="text-sm flex-1 truncate">{props.row().text}</Text>
-      <View class="w-14 items-end">
-        <Muted>{props.row().stamp}</Muted>
+      <View class="size-3 rounded-full" style={{ backgroundColor: peerTint(props.row().tint) }} />
+      <Body class="flex-1 truncate">{props.row().text}</Body>
+      <View class="w-16 items-end">
+        <Caption>{props.row().stamp}</Caption>
       </View>
-      <Text class="text-xs w-16" style={{ opacity: props.row().applied ? 0.7 : 1 }}>{props.row().outcome}</Text>
+      <Caption class="w-16" style={props.row().applied ? {} : { color: token("foreground") }}>{props.row().outcome}</Caption>
     </View>
   );
 }
@@ -46,7 +47,7 @@ export function OpLog(props: { state: Multiuser }): JSX.Element {
   });
   return (
     <View testID="mu-log" class="flex-col">
-      {rows().length === 0 ? <Muted>{t("multiuser.log.empty")}</Muted> : null}
+      {rows().length === 0 ? <EmptyState title={t("multiuser.log.empty")} /> : null}
       <Each of={rows()} key={(item) => (item as Row).seq}>
         {(row) => <LogRow row={row as () => Row} />}
       </Each>

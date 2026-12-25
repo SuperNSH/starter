@@ -59,8 +59,6 @@ function build(): { albums: Album[]; tracks: Track[] } {
 
 const LIBRARY = build();
 
-export const ALBUM_COUNT = ALBUMS.length;
-
 export function albums(): readonly Album[] {
   return LIBRARY.albums;
 }

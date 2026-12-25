@@ -8,8 +8,15 @@ use nsh_platform_macos::{
         rc::Retained,
         runtime::{AnyClass, AnyObject},
     },
-    objc2_app_kit::{NSFontAttributeName, NSForegroundColorAttributeName},
+    objc2_app_kit::{
+        NSFontAttributeName, NSFontFamilyAttribute, NSFontTraitsAttribute, NSFontWeightTrait,
+        NSForegroundColorAttributeName,
+    },
 };
+
+pub(super) const FAMILY: &str = "Onest";
+pub(super) const REGULAR: f64 = 0.0;
+pub(super) const MEDIUM: f64 = 0.23;
 
 pub(super) fn class(name: &CStr) -> &'static AnyClass {
     AnyClass::get(name).expect("an AppKit class")
@@ -39,30 +46,79 @@ pub(super) unsafe fn string_value(control: &AnyObject) -> String {
     }
 }
 
-// why: NSButton's contentTintColor skips attributed titles (NSButton.h), so a tint reaches only the box.
-pub(super) fn label_title(text: &str, size: f64) -> Retained<AnyObject> {
-    // SAFETY: NSColor, NSFont, NSDictionary and NSAttributedString's
-    // documented factories and initializer; the keys are AppKit's constants.
+fn dictionary(keys: &[*const AnyObject], values: &[*const AnyObject]) -> Retained<AnyObject> {
+    assert_eq!(keys.len(), values.len());
+    // SAFETY: NSDictionary's documented factory, with as many keys as values.
     unsafe {
-        let label: Retained<AnyObject> = msg_send![class(c"NSColor"), labelColor];
-        let font: Retained<AnyObject> = msg_send![class(c"NSFont"), systemFontOfSize: size];
-        let keys: [*const AnyObject; 2] = [
-            (NSForegroundColorAttributeName as *const _ as *const AnyObject),
-            (NSFontAttributeName as *const _ as *const AnyObject),
-        ];
-        let values: [*const AnyObject; 2] = [Retained::as_ptr(&label), Retained::as_ptr(&font)];
-        let attributes: Retained<AnyObject> = msg_send![
+        msg_send![
             class(c"NSDictionary"),
             dictionaryWithObjects: values.as_ptr(),
             forKeys: keys.as_ptr(),
-            count: 2_usize
+            count: keys.len()
+        ]
+    }
+}
+
+pub(super) fn font(family: &str, size: f64, weight: f64) -> Retained<AnyObject> {
+    let name = ns_string(family);
+    // SAFETY: NSNumber, NSFontDescriptor and NSFont's documented factories;
+    // the keys are AppKit's constants.
+    unsafe {
+        let number: Retained<AnyObject> = msg_send![class(c"NSNumber"), numberWithDouble: weight];
+        let traits = dictionary(
+            &[NSFontWeightTrait as *const _ as *const AnyObject],
+            &[Retained::as_ptr(&number)],
+        );
+        let attributes = dictionary(
+            &[
+                NSFontFamilyAttribute as *const _ as *const AnyObject,
+                NSFontTraitsAttribute as *const _ as *const AnyObject,
+            ],
+            &[Retained::as_ptr(&name), Retained::as_ptr(&traits)],
+        );
+        let descriptor: Retained<AnyObject> = msg_send![
+            class(c"NSFontDescriptor"),
+            fontDescriptorWithFontAttributes: &*attributes
         ];
+        let made: Option<Retained<AnyObject>> =
+            msg_send![class(c"NSFont"), fontWithDescriptor: &*descriptor, size: size];
+        if let Some(made) = made {
+            let found: Option<Retained<AnyObject>> = msg_send![&*made, familyName];
+            if let Some(found) = found {
+                let same: bool = msg_send![&*found, isEqualToString: &*name];
+                if same {
+                    return made;
+                }
+            }
+        }
+        msg_send![class(c"NSFont"), systemFontOfSize: size, weight: weight]
+    }
+}
+
+pub(super) fn attributed(text: &str, font: &AnyObject, color: &AnyObject) -> Retained<AnyObject> {
+    // SAFETY: NSAttributedString's documented initializer; the keys are
+    // AppKit's constants.
+    unsafe {
+        let attributes = dictionary(
+            &[
+                NSForegroundColorAttributeName as *const _ as *const AnyObject,
+                NSFontAttributeName as *const _ as *const AnyObject,
+            ],
+            &[color as *const AnyObject, font as *const AnyObject],
+        );
         msg_send![
             msg_send![class(c"NSAttributedString"), alloc],
             initWithString: &*ns_string(text),
             attributes: &*attributes
         ]
     }
+}
+
+// why: NSButton's contentTintColor skips attributed titles (NSButton.h), so a tint reaches only the box.
+pub(super) fn label_title(text: &str, size: f64) -> Retained<AnyObject> {
+    // SAFETY: NSColor's documented factory.
+    let label: Retained<AnyObject> = unsafe { msg_send![class(c"NSColor"), labelColor] };
+    attributed(text, &font(FAMILY, size, MEDIUM), &label)
 }
 
 /// An opaque sRGB `NSColor`.

@@ -1,6 +1,7 @@
 import { signal, View } from "nsh";
-import type { JSX } from "nsh";
+import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
+import type { TranslationKey } from "nsh/i18n";
 import { ButtonGroup } from "../../../ui/ButtonGroup";
 import { DropdownMenu, MenuEntry } from "../../../ui/Popups";
 import { Section } from "../../../ui/Layout";
@@ -26,16 +27,36 @@ const ALIGNED = [
   "gallery.button_groups.aligned_center",
   "gallery.button_groups.aligned_right",
 ] as const;
+const RANGES = [
+  { label: "gallery.button_groups.day", did: "gallery.button_groups.did_day" },
+  { label: "gallery.button_groups.week", did: "gallery.button_groups.did_week" },
+  { label: "gallery.button_groups.month", did: "gallery.button_groups.did_month" },
+] as const;
+const EDGES = [
+  { label: "gallery.button_groups.top", did: "gallery.button_groups.did_top" },
+  { label: "gallery.button_groups.middle", did: "gallery.button_groups.did_middle" },
+  { label: "gallery.button_groups.bottom", did: "gallery.button_groups.did_bottom" },
+] as const;
 const ALIGNS = ["gallery.button_groups.left", "gallery.button_groups.center", "gallery.button_groups.right"] as const;
 const MARKS = ["gallery.button_groups.bold", "gallery.button_groups.italic", "gallery.button_groups.underline"] as const;
 
 export function ButtonGroupsSection(): JSX.Element {
   const last = signal<Did>("gallery.button_groups.did_nothing");
   const did = (what: Did) => () => last.set(what);
+  const range = signal(1);
+  const edge = signal(0);
   const align = signal(0);
   const marks = signal([true, false, false]);
   const toggleMark = (at: number) => () => marks.update((list) => list.map((on, index) => (index === at ? !on : on)));
-  const action = (label: string, onPress: () => void) => ({ label, onPress });
+  const choices = (list: readonly { label: TranslationKey; did: Did }[], chosen: Signal<number>) =>
+    list.map((choice, at) => ({
+      label: t(choice.label),
+      selected: chosen() === at,
+      onPress: () => {
+        chosen.set(at);
+        last.set(choice.did);
+      },
+    }));
   return (
     <Section title={t("gallery.button_groups.title")}>
       <View class="flex-col gap-4">
@@ -68,21 +89,8 @@ export function ButtonGroupsSection(): JSX.Element {
         <View class="gap-2">
           <Label>{t("gallery.button_groups.groups")}</Label>
           <View class="flex-row flex-wrap items-start gap-4">
-            <ButtonGroup
-              items={[
-                action(t("gallery.button_groups.day"), did("gallery.button_groups.did_day")),
-                action(t("gallery.button_groups.week"), did("gallery.button_groups.did_week")),
-                action(t("gallery.button_groups.month"), did("gallery.button_groups.did_month")),
-              ]}
-            />
-            <ButtonGroup
-              vertical
-              items={[
-                action(t("gallery.button_groups.top"), did("gallery.button_groups.did_top")),
-                action(t("gallery.button_groups.middle"), did("gallery.button_groups.did_middle")),
-                action(t("gallery.button_groups.bottom"), did("gallery.button_groups.did_bottom")),
-              ]}
-            />
+            <ButtonGroup items={choices(RANGES, range)} />
+            <ButtonGroup vertical items={choices(EDGES, edge)} />
           </View>
         </View>
         <View class="gap-2">

@@ -126,11 +126,11 @@ test("at_phone_width_a_palette_opens_as_a_bottom_sheet", async () => {
   await app.waitFor("text:Pen · Orange · on Sketch · 0 marks");
   expect(app.count("id:floating-panel-colors")).toBe(0);
   await app.press("label:Toggle Colors");
-  await app.waitFor("text:Done");
+  await app.waitFor("id:sheet-close");
   await app.press("label:Amber");
   await app.waitFor("text:Pen · Amber · on Sketch · 0 marks");
-  await app.press("text:Done");
-  await app.waitFor("text:Done", { state: "gone", timeout: 2000 });
+  await app.press("id:sheet-close");
+  await app.waitFor("id:sheet-close", { state: "gone", timeout: 2000 });
 });
 
 test("a_popped_out_window_switches_click_through_and_level", async () => {

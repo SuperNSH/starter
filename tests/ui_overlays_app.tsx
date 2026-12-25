@@ -1,5 +1,6 @@
 import { mount, signal, Text, View } from "nsh";
 import type { JSX } from "nsh";
+import { ConfirmHost } from "../src/ui/Alert";
 import { Button } from "../src/ui/Button";
 import { confirmDestructive, DialogCard } from "../src/ui/Dialog";
 import { ShellRoot } from "../src/ui/Glass";
@@ -13,7 +14,6 @@ function App(): JSX.Element {
   const escapeCloses = signal(true);
   const cancelNote = signal("");
   const confirmed = signal("none");
-  const sideSheet = signal(false);
   const bottomSheet = signal(false);
   const popoverNote = signal("popover idle");
   const picked = signal("none");
@@ -21,7 +21,7 @@ function App(): JSX.Element {
   const copied = signal(false);
   const hint = signal(false);
   return (
-    <ShellRoot material={() => (glass() ? "glass" : "solid")} testID="shell-root" class="flex-1 gap-3 p-4">
+    <ShellRoot pace={() => 0} material={() => (glass() ? "glass" : "solid")} testID="shell-root" class="flex-1 gap-3 p-4">
       <Button testID="open-dialog" name="Open dialog" onPress={() => dialog.set(true)}>Open dialog</Button>
       <Button testID="toggle-escape" name="Escape closes" onPress={() => escapeCloses.set(!escapeCloses())}>Escape closes</Button>
       <Text testID="cancel-note">{cancelNote()}</Text>
@@ -46,12 +46,8 @@ function App(): JSX.Element {
         Delete draft
       </Button>
       <Text testID="confirmed">{`confirmed ${confirmed()}`}</Text>
-      <Button testID="open-side" name="Side sheet" onPress={() => sideSheet.set(true)}>Side sheet</Button>
-      <SheetOf open={sideSheet} side="right">
-        <Text>Sheet content</Text>
-      </SheetOf>
       <Button testID="open-bottom" name="Bottom sheet" onPress={() => bottomSheet.set(true)}>Bottom sheet</Button>
-      <SheetOf open={bottomSheet} side="bottom">
+      <SheetOf open={bottomSheet} title="Sheet">
         <Text>Bottom sheet content</Text>
       </SheetOf>
       <PopoverOf
@@ -85,6 +81,7 @@ function App(): JSX.Element {
       </View>
       <Button testID="queue" name="Queue" onPress={() => { notify("First"); notify("Second"); }}>Queue</Button>
       <ToastHost />
+      <ConfirmHost />
     </ShellRoot>
   );
 }

@@ -1,5 +1,6 @@
-import { Canvas, Text, token, View } from "nsh";
+import { Canvas, token, View } from "nsh";
 import type { Accessor, CanvasRenderingContext2D, JSX } from "nsh";
+import { Caption, Title } from "../../ui/Text";
 import type { WidgetSize } from "./catalog";
 
 const TAU = Math.PI * 2;
@@ -81,10 +82,10 @@ export function ClockWidget(props: ClockWidgetProps): JSX.Element {
       />
       {props.size() !== "S" ? (
         <View class="flex-col gap-1">
-          <Text testID="system-clock-digital" class="text-2xl font-semibold tabular-nums text-foreground">
+          <Title testID="system-clock-digital" class="tabular-nums">
             {digital(props.now())}
-          </Text>
-          <Text class="text-xs text-muted-foreground">UTC</Text>
+          </Title>
+          <Caption>UTC</Caption>
         </View>
       ) : null}
     </View>

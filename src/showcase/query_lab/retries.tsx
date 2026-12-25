@@ -2,8 +2,7 @@ import { signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { useQuery } from "nsh-query";
-import { IconSvgButton } from "../../ui/Button";
-import { MINUS, PLUS } from "../../ui/Icons";
+import { Stepper } from "../../ui/Stepper";
 import { Muted } from "../../ui/Text";
 import { nowMs } from "../../services/time";
 import { LabAction, LabCard, Readout, StatusBadge } from "./parts";
@@ -50,11 +49,10 @@ export function RetryCard(): JSX.Element {
     return t("query_lab.retries.not_run");
   };
   return (
-    <LabCard testID="query_lab-retry" title="query_lab.retries.title" note="query_lab.retries.note">
-      <View class="flex-row items-center gap-2">
-        <IconSvgButton svg={MINUS} name="Fewer failures" disabled={failures() === 0} onPress={() => failures.update((n) => Math.max(0, n - 1))} />
-        <Muted>{t("query_lab.retries.failures", { n: failures() })}</Muted>
-        <IconSvgButton svg={PLUS} name="More failures" disabled={failures() === MAX_FAILURES} onPress={() => failures.update((n) => Math.min(MAX_FAILURES, n + 1))} />
+    <LabCard testID="query_lab-retry" title="query_lab.retries.title">
+      <View class="flex-row items-center justify-between gap-3">
+        <Muted class="flex-1">{t("query_lab.retries.failures", { n: failures() })}</Muted>
+        <Stepper testID="query_lab-failures" name={t("query_lab.retries.failures", { n: failures() })} value={failures()} max={MAX_FAILURES} onChange={(next) => failures.set(next)} />
       </View>
       <Muted>{t("query_lab.retries.backoff", { delays: "500 ms, 1000 ms, 2000 ms" })}</Muted>
       <StatusBadge status={status()} />

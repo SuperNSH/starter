@@ -1,23 +1,23 @@
-import { NumberInput, Slider } from "nsh/base";
-import { cleanup, Storage, signal, Text, token } from "nsh";
+import { cleanup, Storage, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { createForm, inputProps, numberInputProps, sliderProps } from "nsh-form";
+import { createForm, inputProps, numberInputProps } from "nsh-form";
 import { NavPage } from "nsh/base";
 import { PageScroll, PageBody } from "../../ui/Layout";
 import { Button } from "../../ui/Button";
 import { ErrorLine } from "../../ui/Form";
-import { TextField, fieldHeight } from "../../ui/Field";
-import { SwitchRow, RadioRow } from "../../ui/Controls";
+import { TextField } from "../../ui/Field";
+import { NumberField } from "../../ui/Number";
+import { SliderControl } from "../../ui/Slider";
+import { SwitchRow } from "../../ui/Controls";
 import { SelectField, choice } from "../../ui/Select";
 import { sleep } from "../../services/time";
 import * as nav from "../../store/nav";
-import { Title } from "../../ui/Text";
-import { confirmDiscard, FieldRow, FieldSection } from "./chrome";
+import { Muted, Title } from "../../ui/Text";
+import { confirmDiscard, FieldRow, FieldSection, RadioChoices } from "./chrome";
 import { shownError } from "./signup_form";
 import { SERVER_LATENCY_MS } from "./rules";
 import { hugOnDesktop } from "../../ui/Style";
-import { numberInputStyle } from "../../ui/Number";
 
 export const SETTINGS_KEY = "forms.settings";
 
@@ -88,6 +88,7 @@ export interface SettingsPageProps {
 export function SettingsPage(props: SettingsPageProps): JSX.Element {
   const saveError = signal<string | null>(null);
   const savedOk = signal(false);
+  let stored = DEFAULT_SETTINGS;
   const form = createForm(() => ({
     defaultValues: DEFAULT_SETTINGS,
     onSubmit: async ({ value }) => {
@@ -97,6 +98,7 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
       try {
         await Storage.setItem(SETTINGS_KEY, JSON.stringify(toStored(value)));
         savedOk.set(true);
+        stored = value;
         form.reset(value);
       } catch (error) {
         const full = /full|quota/i.test(String(error));
@@ -111,14 +113,15 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
   void Storage.getItem(SETTINGS_KEY).then((json) => {
     if (json === null) return;
     try {
-      form.reset(fromStored(JSON.parse(json) as Partial<Stored>));
+      stored = fromStored(JSON.parse(json) as Partial<Stored>);
     } catch {
-      form.reset(DEFAULT_SETTINGS);
+      stored = DEFAULT_SETTINGS;
     }
+    form.reset(stored);
   });
 
   const back = () => {
-    if (dirty()) confirmDiscard("forms.settings.discard_title", "forms.settings.discard_body", "forms.settings.discard", () => form.reset(DEFAULT_SETTINGS));
+    if (dirty()) confirmDiscard("forms.settings.discard_title", "forms.settings.discard_body", "forms.settings.discard", () => form.reset(stored));
     else props.onBack();
   };
   cleanup(
@@ -147,7 +150,8 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
               {(field) => (
                 <FieldRow label="forms.settings.start_page">
                   <SelectField
-                    name="settings-start-page"
+                    name={t("forms.settings.start_page")}
+                    testID="settings-start-page"
                     placeholder={t("forms.settings.pick_page")}
                     items={START_PAGES.map((p) => choice(p.value, t(p.title)))}
                     value={() => field().state.value as string}
@@ -159,23 +163,42 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
             <form.Field name="editorStyle">
               {(field) => (
                 <FieldRow label="forms.settings.editor_style">
-                  {EDITOR_STYLES.map((s) => (
-                    <RadioRow
-                      label={t(s.title)}
-                      testID={`settings-style-${s.value}`}
-                      checked={() => field().state.value === s.value}
-                      onChange={(on) => on && field().handleChange(s.value)}
-                    />
-                  ))}
+                  <RadioChoices
+                    name={t("forms.settings.editor_style")}
+                    testID="settings-editor-style"
+                    choices={EDITOR_STYLES}
+                    value={() => field().state.value as string}
+                    onPick={(style) => field().handleChange(style)}
+                  />
                 </FieldRow>
               )}
             </form.Field>
             <form.Field name="fontScale">
               {(field) => (
                 <FieldRow label="forms.settings.text_size">
-                  <Slider {...sliderProps(field)} min={0.8} max={1.6} step={0.1} testID="settings-text-size" />
-                  <Text>{`${(field().state.value as number).toFixed(1)}×`}</Text>
-                  <NumberInput {...numberInputProps(field)} testID="settings-font-scale" inputStyle={numberInputStyle(fieldHeight())} />
+                  <SliderControl
+                    name={t("forms.settings.text_size")}
+                    value={() => field().state.value as number}
+                    onChange={(next) => field().handleChange(next)}
+                    min={0.8}
+                    max={1.6}
+                    step={0.1}
+                    testID="settings-text-size"
+                  />
+                  <Muted>{`${(field().state.value as number).toFixed(1)}×`}</Muted>
+                  <NumberField
+                    ref={numberInputProps(field).ref}
+                    onFocus={numberInputProps(field).onFocus}
+                    onBlur={numberInputProps(field).onBlur}
+                    name={t("forms.settings.text_size")}
+                    value={() => field().state.value as number | null}
+                    onChange={(next) => field().handleChange(next as number)}
+                    placeholder={t("forms.settings.text_size")}
+                    min={0.8}
+                    max={1.6}
+                    step={0.1}
+                    testID="settings-font-scale"
+                  />
                 </FieldRow>
               )}
             </form.Field>
@@ -183,12 +206,12 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
           <FieldSection title="forms.settings.delivery">
             <form.Field name="notifications">
               {(field) => (
-                <SwitchRow label={t("forms.settings.push")} name="settings-push" checked={() => field().state.value as boolean} onChange={(on) => field().handleChange(on)} />
+                <SwitchRow label={t("forms.settings.push")} testID="settings-push" checked={() => field().state.value as boolean} onChange={(on) => field().handleChange(on)} />
               )}
             </form.Field>
             <form.Field name="weeklyDigest">
               {(field) => (
-                <SwitchRow label={t("forms.settings.digest")} name="settings-digest" checked={() => field().state.value as boolean} onChange={(on) => field().handleChange(on)} />
+                <SwitchRow label={t("forms.settings.digest")} testID="settings-digest" checked={() => field().state.value as boolean} onChange={(on) => field().handleChange(on)} />
               )}
             </form.Field>
           </FieldSection>

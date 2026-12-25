@@ -5,9 +5,9 @@ import type { ProviderId } from "../../services/auth";
 import { SOCIAL } from "../../services/auth";
 import * as session from "../../store/session";
 import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Layout";
+import { GroupCard, GroupSection } from "../../ui/GroupCard";
 import { MessageBanner } from "../../ui/Form";
-import { Muted, SectionTitle } from "../../ui/Text";
+import { Caption } from "../../ui/Text";
 import { availability, label, reasonText } from "../../services/auth/providers";
 
 function failure(): string | null {
@@ -27,15 +27,16 @@ function signingIn(): ProviderId | null {
 
 export function ProviderChooser() {
   return (
-    <Card testID="sign_in-providers">
-      <SectionTitle>{t("sign_in.or")}</SectionTitle>
-      <If when={failure() !== null}>
-        <MessageBanner message={failure() ?? ""} tone={token("destructive")} />
-      </If>
-      {SOCIAL.map((id) => (
-        <ProviderRow id={id} />
-      ))}
-    </Card>
+    <GroupSection title={t("sign_in.or")}>
+      <GroupCard testID="sign_in-providers" class="gap-3 py-3">
+        <If when={failure() !== null}>
+          <MessageBanner message={failure() ?? ""} tone={token("destructive")} />
+        </If>
+        {SOCIAL.map((id) => (
+          <ProviderRow id={id} />
+        ))}
+      </GroupCard>
+    </GroupSection>
   );
 }
 
@@ -59,7 +60,7 @@ function ProviderRow(props: { id: ProviderId }) {
         </If>
       </View>
       <If when={reason() !== null}>
-        <Muted>{reason() ?? ""}</Muted>
+        <Caption>{reason() ?? ""}</Caption>
       </If>
     </View>
   );

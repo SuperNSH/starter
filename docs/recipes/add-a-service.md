@@ -2,16 +2,39 @@
 
 A service is anything outside the app's own memory: a backend, a file, a system API that draws nothing. It goes in `src/services/`.
 
-1. **Make `src/services/<name>.rs`** and list it in `src/services/mod.rs`.
+1. **Make `src/services/<name>.ts`.** If a real library will replace it, give it an interface, one local implementation and one function that hands out the instance. `analytics.ts` is the model:
 
-2. **Return `Result<T, AppError>`** (`crate::error::AppError`) with a stable `code` (`"network"`, `"storage"`, `"invalid"`), so one error type flows through the app. A page shows a failure with `store::errors::report_error(error)`.
+   ```ts
+   export interface Analytics {
+     track(event: string, properties: unknown): void;
+     events(): readonly AnalyticsEvent[];
+     clear(): void;
+   }
 
-3. **If a real library will replace it, make it a seam:** one small trait, one local implementation, one function that hands out the shared instance. `src/services/auth.rs` is the model. Tests then never need the real thing.
+   const shared: Analytics = new MemoryAnalytics();
+   let processSink: Analytics | null = null;
 
-4. **Read the clock through `services::time`**, never `std::time`: tests run on a manual clock.
+   export function useSinkForProcess(sink: Analytics): void {
+     processSink = sink;
+   }
 
-5. **If it reaches outside the sandbox** (a host, the file system), declare the capability in `nsh.json` and read `nsh build`'s output: a misspelled capability is a warning, not an error.
+   export function sink(): Analytics {
+     return processSink ?? shared;
+   }
+   ```
 
-6. **Do not import `store`, `ui`, `pages` or `shell`.** A service may use `error` and other services.
+   A test hands in its own instance with the `useXForProcess` function, so it never needs the real thing.
 
-7. **Check:** `just rules && just test`.
+2. **Fail with `AppError`** (`services/error.ts`): `appError("network", "The request could not be made")`. Whoever catches it reports it with `reportError` from `store/errors`.
+
+3. **Read the clock through `services/time`** (`nowMs()`).
+
+4. **Declare what it reaches.** A new host or folder goes under `capabilities` in `nsh.json`. Read the `nsh build` output: a misspelled capability is only a warning.
+
+5. **Import only other services.**
+
+6. **Check**: `just rules && just check && just test`.
+
+## A native module
+
+A view UIKit or AppKit draws, or work too heavy for QuickJS, is Rust in an NSHM under `ext/`: `ext/starter-native` and `ext/starter-media` are the examples. Each exports from one `#[native_module]` function in `src/lib.rs`, and TSX imports it by name: `import { Native } from "starter-native";`. `just check` runs `cargo fmt` and `cargo clippy` over `ext/*`.

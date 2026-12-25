@@ -1,19 +1,15 @@
 import { platform, Text, token, View } from "nsh";
+import type { ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
+import type { TranslationKey } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { Card, Section } from "../../../ui/Layout";
-import { Label, Muted } from "../../../ui/Text";
-import {
-  RADIUS_CARD,
-  RADIUS_CARD_INNER,
-  RADIUS_CHIP,
-  RADIUS_CONTROL,
-  RADIUS_CONTROL_INNER,
-  RADIUS_OVERLAY,
-  RADIUS_OVERLAY_INNER,
-} from "../../../ui/Tokens";
+import { Caption, Label, Muted } from "../../../ui/Text";
+import { disabledDim, hoverWash, pressWash, rowSelectedWash } from "../../../ui/State";
+import * as design from "../../../ui/Design";
 import { dark, toggle } from "../../../store/appearance";
+import { shortHex } from "./format";
 import { sectionTitle } from "./navigator";
 
 const GROUPS = [
@@ -25,22 +21,33 @@ const GROUPS = [
 ] as const;
 
 const SCALE = [
-  { name: "2xs", size: 11, weight: 400 },
-  { name: "xs", size: 12, weight: 400 },
-  { name: "compact", size: 13, weight: 400 },
-  { name: "sm", size: 14, weight: 400 },
-  { name: "base", size: 16, weight: 500 },
-  { name: "xl", size: 20, weight: 600 },
+  { name: "xs", size: design.font.caption, weight: design.weight.regular },
+  { name: "sm", size: design.font.body, weight: design.weight.regular },
+  { name: "base", size: design.font.heading, weight: design.weight.medium },
+  { name: "lg", size: design.font.lead, weight: design.weight.medium },
+  { name: "xl", size: design.font.title, weight: design.weight.semibold },
 ] as const;
 
+const SPACING = [4, 8, 12, 16, 24, 32, 48, 64] as const;
+
+const SHADOWS = ["shadow-raised", "shadow-overlay"] as const;
+
+const STATES: readonly { key: TranslationKey; style: () => ViewStyle }[] = [
+  { key: "gallery.theme.state.hover", style: hoverWash },
+  { key: "gallery.theme.state.press", style: pressWash },
+  { key: "gallery.theme.state.selected", style: rowSelectedWash },
+  { key: "gallery.theme.state.disabled", style: disabledDim },
+];
+
 const RADII = [
-  { label: "chip · 4px", radius: RADIUS_CHIP },
-  { label: "control inner · 4px", radius: RADIUS_CONTROL_INNER },
-  { label: "card inner · 6px", radius: RADIUS_CARD_INNER },
-  { label: "control · 8px", radius: RADIUS_CONTROL },
-  { label: "overlay inner · 10px", radius: RADIUS_OVERLAY_INNER },
-  { label: "card · 14px", radius: RADIUS_CARD },
-  { label: "overlay · 14px", radius: RADIUS_OVERLAY },
+  { label: "chip · 4px", radius: design.radius.inner },
+  { label: "control inner · 4px", radius: design.radius.inner },
+  { label: "card inner · 6px", radius: design.radius.media },
+  { label: "control · 8px", radius: design.radius.control },
+  { label: "overlay inner · 10px", radius: design.radius.panel },
+  { label: "card · 14px", radius: design.radius.card },
+  { label: "overlay · 14px", radius: design.radius.overlay },
+  { label: "pill · full", radius: design.radius.pill },
 ] as const;
 
 const GROUP_KEYS = {
@@ -50,10 +57,6 @@ const GROUP_KEYS = {
   Charts: "gallery.theme.group.charts",
   Sidebar: "gallery.theme.group.sidebar",
 } as const;
-
-function shortHex(value: string): string {
-  return value.length === 9 && value.endsWith("ff") ? value.slice(0, 7) : value;
-}
 
 export function ThemeSection(): JSX.Element {
   return (
@@ -76,10 +79,8 @@ export function ThemeSection(): JSX.Element {
                     style={{ backgroundColor: String(token(name)) }}
                   />
                   <View class="flex-1 min-w-0 flex-col">
-                    <Text class="font-mono text-[11px] text-foreground" style={{ numberOfLines: 1 }}>{name}</Text>
-                    <Text class="font-mono text-[11px] text-muted-foreground" style={{ numberOfLines: 1 }}>
-                      {shortHex(String(token(name)))}
-                    </Text>
+                    <Caption class="font-mono text-foreground" numberOfLines={1}>{name}</Caption>
+                    <Caption class="font-mono" numberOfLines={1}>{shortHex(String(token(name)))}</Caption>
                   </View>
                 </View>
               ))}
@@ -99,15 +100,51 @@ export function ThemeSection(): JSX.Element {
             ))}
           </View>
         </Card>
-        <View class="flex-row flex-wrap gap-2">
-          {RADII.map((item) => (
-            <View
-              class="min-w-[160px] max-w-[176px] grow items-center justify-center border border-border bg-card p-3"
-              style={{ borderRadius: item.radius }}
-            >
-              <Text class="font-mono text-xs text-muted-foreground">{item.label}</Text>
-            </View>
-          ))}
+        <View class="flex-col gap-2">
+          <Label>{t("gallery.theme.radii")}</Label>
+          <View class="flex-row flex-wrap gap-2">
+            {RADII.map((item) => (
+              <View
+                class="min-w-[160px] max-w-[176px] grow items-center justify-center border border-border bg-card p-3"
+                style={{ borderRadius: item.radius }}
+              >
+                <Caption class="font-mono">{item.label}</Caption>
+              </View>
+            ))}
+          </View>
+        </View>
+        <View class="flex-col gap-2">
+          <Label>{t("gallery.theme.shadows")}</Label>
+          <View class="flex-row flex-wrap gap-4">
+            {SHADOWS.map((name) => (
+              <View class={`min-w-[160px] grow items-center rounded-(--radius-card) border border-border bg-card p-4 ${name}`}>
+                <Caption class="font-mono">{name}</Caption>
+              </View>
+            ))}
+          </View>
+        </View>
+        <Card>
+          <Label>{t("gallery.theme.spacing")}</Label>
+          <View class="flex-col gap-2">
+            {SPACING.map((step) => (
+              <View class="flex-row items-center gap-3">
+                <Caption class="w-8 font-mono">{String(step)}</Caption>
+                <View class="h-2 rounded-full" style={{ width: step, backgroundColor: token("primary") }} />
+              </View>
+            ))}
+          </View>
+        </Card>
+        <View class="flex-col gap-2">
+          <Label>{t("gallery.theme.states")}</Label>
+          <View class="flex-row flex-wrap gap-2">
+            {STATES.map((state) => (
+              <View class="min-w-[120px] grow overflow-hidden rounded-(--radius-control) border border-border bg-card">
+                <View class="items-center p-3" style={state.style()}>
+                  <Label>{t(state.key)}</Label>
+                </View>
+              </View>
+            ))}
+          </View>
         </View>
       </View>
     </Section>

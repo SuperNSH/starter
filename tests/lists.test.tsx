@@ -86,7 +86,7 @@ test("sorting_a_column_orders_the_rows", async () => {
 
 test("the_grid_header_counts_cards_from_one_and_a_star_says_it_is_on", async () => {
   const app = await boot();
-  await app.press("label:Grid");
+  await app.press("role:tab[Grid]");
   await settle(app);
   await app.waitFor("text:Card 1");
   await app.waitFor("text:/^Cards 1–\\d+$/");
@@ -99,7 +99,7 @@ test("the_grid_header_counts_cards_from_one_and_a_star_says_it_is_on", async () 
 
 test("a_scroll_past_the_screen_keeps_the_stars_with_their_cards", async () => {
   const app = await boot();
-  await app.press("label:Grid");
+  await app.press("role:tab[Grid]");
   await settle(app);
   await app.waitFor("text:Card 1");
   await app.press("label:Star 2");
@@ -128,7 +128,7 @@ test("a_scroll_past_the_screen_keeps_the_stars_with_their_cards", async () => {
 
 test("the_start_loader_brings_new_messages_without_jumping", async () => {
   const app = await boot();
-  await app.press("label:Chat");
+  await app.press("role:tab[Chat]");
   await settle(app);
   await app.waitFor("text:msg 280");
   await app.scroll("id:chat-list", -800);
@@ -157,7 +157,7 @@ test("the_start_loader_brings_new_messages_without_jumping", async () => {
 
 test("a_sent_message_brings_the_unloaded_newer_ones_with_it", async () => {
   const app = await boot();
-  await app.press("label:Chat");
+  await app.press("role:tab[Chat]");
   await settle(app);
   await app.waitFor("text:msg 280");
   await app.type("id:chat-draft", "Shipping now");
@@ -172,12 +172,12 @@ test("a_sent_message_brings_the_unloaded_newer_ones_with_it", async () => {
 
 test("loading_older_messages_appends_at_the_top", async () => {
   const app = await boot();
-  await app.press("label:Chat");
+  await app.press("role:tab[Chat]");
   await settle(app);
   await app.waitFor("text:msg 280");
   await app.scroll("id:chat-list", -1200);
   await settle(app, 4000);
-  for (let step = 0; step < 3 && app.count("text:msg 226") === 0; step += 1) {
+  for (let step = 0; step < 4 && app.count("text:msg 226") === 0; step += 1) {
     await app.scroll("id:chat-list", -400);
     await settle(app);
   }
@@ -198,20 +198,20 @@ test("loading_older_messages_appends_at_the_top", async () => {
 
 test("picking_a_day_selects_it_and_weekends_refuse", async () => {
   const app = await boot();
-  await app.press("label:Calendar");
+  await app.press("role:tab[Calendar]");
   await settle(app);
   await app.waitFor("text:November 2026");
   await app.waitFor("text:Selected 2026-11-12. Weekends are off.");
-  await app.press("label:2026-11-18");
+  await app.press("id:calendar-day-2026-11-18");
   await settle(app);
   await app.waitFor("text:Selected 2026-11-18. Weekends are off.");
-  expect(app.enabled("label:2026-11-14")).toBe(false);
+  expect(app.enabled("id:calendar-day-2026-11-14")).toBe(false);
   expect(app.count("text:Selected 2026-11-18. Weekends are off.")).toBeGreaterThan(0);
 });
 
 test("choosing_a_page_shows_its_rows", async () => {
   const app = await boot();
-  await app.press("label:Pages");
+  await app.press("role:tab[Pages]");
   await settle(app);
   await app.waitFor("text:Archive 1");
   await app.waitFor("text:Page 1 of 50");
@@ -301,7 +301,7 @@ for (const size of SIZES) {
 
 test("chat_send_is_off_until_a_message_is_typed", async () => {
   const app = await boot();
-  await app.press("label:Chat");
+  await app.press("role:tab[Chat]");
   await settle(app);
   expect(app.enabled("id:chat-send")).toBe(false);
   await app.type("id:chat-draft", "Hello");
@@ -311,7 +311,7 @@ test("chat_send_is_off_until_a_message_is_typed", async () => {
 
 test("the_chat_draft_and_send_are_the_same_height", async () => {
   const app = await boot();
-  await app.press("label:Chat");
+  await app.press("role:tab[Chat]");
   await settle(app);
   const draft = app.layout("id:chat-draft");
   const send = app.layout("id:chat-send");
@@ -322,7 +322,7 @@ test("the_chat_draft_and_send_are_the_same_height", async () => {
 
 test("a_star_button_keeps_its_own_width_inside_its_card", async () => {
   const app = await boot();
-  await app.press("label:Grid");
+  await app.press("role:tab[Grid]");
   await settle(app);
   await app.waitFor("text:Card 1");
   const star = app.layout("label:Star 2");

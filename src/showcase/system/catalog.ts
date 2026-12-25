@@ -17,16 +17,6 @@ export interface Board {
 export const WIDGET_KINDS: readonly WidgetKind[] = ["Clock", "Battery", "Cpu", "Memory", "Network", "Weather", "Calendar"];
 export const WIDGET_SIZES: readonly WidgetSize[] = ["S", "M", "L"];
 
-const TITLE: Record<WidgetKind, string> = {
-  Clock: "Clock",
-  Battery: "Battery",
-  Cpu: "CPU",
-  Memory: "Memory",
-  Network: "Network",
-  Weather: "Weather",
-  Calendar: "Calendar",
-};
-
 const TITLE_KEY = {
   Clock: "system.widget.clock",
   Battery: "system.widget.battery",
@@ -36,10 +26,6 @@ const TITLE_KEY = {
   Weather: "system.widget.weather",
   Calendar: "system.widget.calendar",
 } as const;
-
-export function titleOf(kind: WidgetKind): string {
-  return TITLE[kind];
-}
 
 export function titleKey(kind: WidgetKind): (typeof TITLE_KEY)[WidgetKind] {
   return TITLE_KEY[kind];

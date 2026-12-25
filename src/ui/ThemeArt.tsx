@@ -1,8 +1,9 @@
 import { Image, platform, Text, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import type { JSX } from "nsh";
-import { focusRing } from "./Button";
 import { COPY, PENCIL, svgUri, TRASH } from "./Icons";
+import { focusRing, hoverDim, hoverWash, pressDim, pressWash } from "./State";
+import { tileBox, TileFace } from "./Tile";
 import { withAlpha } from "./Tokens";
 import * as design from "./Design";
 
@@ -20,11 +21,11 @@ export interface ThemePreviewColors {
 export function ThemeArt(props: { colors: ThemePreviewColors }): JSX.Element {
   const c = () => props.colors;
   return (
-    <View class="flex-1 flex-col justify-between p-2.5" style={{ backgroundColor: c().background }}>
-      <View class="flex-row items-center justify-between gap-1.5">
+    <View class="flex-1 flex-col justify-between p-3" style={{ backgroundColor: c().background }}>
+      <View class="flex-row items-center justify-between gap-2">
         <Text style={{ fontSize: 17, fontWeight: 600, color: c().foreground, lineHeight: 20 }}>Aa</Text>
         <View
-          class="flex-row items-center gap-1 px-1.5"
+          class="flex-row items-center gap-1 px-2"
           style={{
             height: 20,
             borderRadius: 4,
@@ -35,7 +36,7 @@ export function ThemeArt(props: { colors: ThemePreviewColors }): JSX.Element {
         </View>
       </View>
       <View
-        class="flex-row items-center gap-1.5 px-2 py-1"
+        class="flex-row items-center gap-2 px-2 py-1"
         style={{
           borderRadius: 4,
           backgroundColor: c().card,
@@ -72,14 +73,14 @@ function MiniAction(props: { testID: string; label: string; svg: string; danger?
       accessibilityLabel={props.label}
       onPress={props.onPress}
       class="items-center justify-center rounded-(--radius-chip) transition-colors"
-      style={{ width: design.sized(design.layout.themeTileActionWidth), height: design.sized(design.height.themeTileAction) }}
-      hoverStyle={{ backgroundColor: withAlpha(props.danger ? token("destructive") : token("foreground"), design.alpha.themeActionHover) }}
-      activeStyle={{ backgroundColor: withAlpha(props.danger ? token("destructive") : token("foreground"), design.alpha.themeActionPress) }}
+      style={{ width: design.sized(design.height.action), height: design.sized(design.height.action) }}
+      hoverStyle={props.danger ? { backgroundColor: withAlpha(token("destructive"), design.alpha.soft) } : hoverWash()}
+      activeStyle={props.danger ? { backgroundColor: withAlpha(token("destructive"), design.alpha.medium) } : pressWash()}
       focusVisibleStyle={focusRing()}
     >
       <Image
         src={svgUri(props.svg)}
-        style={{ width: design.icon.tileAction, height: design.icon.tileAction, tintColor: props.danger ? token("destructive") : token("muted-foreground") }}
+        style={{ width: design.icon.tiny, height: design.icon.tiny, tintColor: props.danger ? token("destructive") : token("muted-foreground") }}
       />
     </BaseButton>
   );
@@ -103,7 +104,6 @@ export interface ThemeTileCardProps {
   onDelete: () => void;
   onHoverStart: () => void;
   onHoverEnd: () => void;
-  onContextMenu: (at: { x: number; y: number }) => void;
 }
 
 export function ThemeTileCard(props: ThemeTileCardProps): JSX.Element {
@@ -111,53 +111,23 @@ export function ThemeTileCard(props: ThemeTileCardProps): JSX.Element {
     <View
       testID={props.testID}
       class="flex-col items-center gap-1"
-      style={{ width: design.layout.themeTileWidth + design.space.tile.outset }}
+      style={{ width: design.layout.themeTileWidth + design.space.sm }}
       onMouseEnter={props.onHoverStart}
       onMouseLeave={props.onHoverEnd}
-      onContextMenu={(e) => props.onContextMenu(e.pagePosition)}
     >
       <BaseButton
         accessibilityLabel={props.name}
         accessibilityState={{ selected: props.active }}
         onPress={props.onSelect}
         class="flex-col items-center gap-2 transition-colors"
-        style={{ width: design.layout.themeTileWidth + design.space.tile.outset, paddingHorizontal: design.space.tile.side, paddingVertical: design.space.tile.block }}
-        hoverStyle={{ opacity: design.opacity.themeTileHover }}
-        activeStyle={{ opacity: design.opacity.themeTilePress }}
+        style={tileBox(design.layout.themeTileWidth)}
+        hoverStyle={hoverDim()}
+        activeStyle={pressDim()}
         focusVisibleStyle={focusRing()}
       >
-        <View
-          class="overflow-hidden"
-          style={{
-            width: design.layout.themeTileWidth,
-            height: design.height.themeTile,
-            borderRadius: design.radius.control + design.radius.tileStep,
-            padding: design.space.tile.well,
-            borderWidth: design.border.strong,
-            borderColor: props.active ? token("primary") : "transparent",
-          }}
-        >
-          <View
-            class="flex-1 overflow-hidden"
-            style={{
-              borderRadius: design.radius.control - design.radius.tileStep,
-              borderWidth: design.border.hairline,
-              borderColor: props.active ? withAlpha(token("primary"), design.alpha.themeTileEdge) : token("border"),
-            }}
-          >
-            <ThemeArt colors={props.colors} />
-          </View>
-        </View>
-        <Text
-          class="text-xs text-center"
-          style={{
-            fontWeight: props.active ? design.weight.semibold : design.weight.regular,
-            color: props.active ? token("foreground") : token("muted-foreground"),
-            numberOfLines: 1,
-          }}
-        >
-          {props.name}
-        </Text>
+        <TileFace label={props.name} selected={props.active} width={design.layout.themeTileWidth} height={design.height.themeTile}>
+          <ThemeArt colors={props.colors} />
+        </TileFace>
       </BaseButton>
       <View class={platform.desktop ? "flex-row items-center justify-center gap-1" : "flex-row items-center justify-center"}>
         <If when={props.custom}>

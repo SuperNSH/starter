@@ -1,0 +1,8 @@
+_version: 1
+command_bar.placeholder: "Search pages and actions…"
+command_bar.open: "Open Command Bar"
+command_bar.show: "Show %{name}"
+command_bar.quit: "Quit %{name}"
+command_bar.hints: "↵ Open   ↑↓ Move   esc Close"
+command_bar.anywhere: "%{key} from anywhere"
+command_bar.empty: "No pages or actions match"

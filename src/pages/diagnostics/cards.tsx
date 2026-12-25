@@ -1,4 +1,4 @@
-import { View, signal, token } from "nsh";
+import { View, signal } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { info } from "../../services/manifest";
 import { registry } from "../../services/capabilities";
@@ -10,19 +10,18 @@ import * as eventBus from "../../store/eventBus";
 import * as errors from "../../store/errors";
 import * as tasks from "../../store/tasks";
 import { appError } from "../../services/error";
-import { Card } from "../../ui/Layout";
-import { success, warning } from "../../ui/Tokens";
-import { Action, Actions, Muted, Row, Section } from "./parts";
+import { GroupRow } from "../../ui/GroupCard";
+import { Badge } from "../../ui/Layout";
+import { Action, Actions, Group, Note, Row } from "./parts";
 
 export function AppCard() {
   const manifest = info();
   return (
-    <Card>
-      <Section title={t("diagnostics.app.title")} />
-      <Row label={t("diagnostics.app.name")} value={manifest.name} />
+    <Group title={t("diagnostics.app.title")}>
+      <Row first label={t("diagnostics.app.name")} value={manifest.name} />
       <Row label={t("diagnostics.app.id")} value={manifest.id} />
       <Row label={t("diagnostics.app.version")} value={manifest.version} />
-    </Card>
+    </Group>
   );
 }
 
@@ -30,9 +29,8 @@ export function ConfigCard() {
   const current = config.peek();
   const lints = validate(current);
   return (
-    <Card>
-      <Section title={t("diagnostics.config.title")} />
-      <Row label={t("diagnostics.config.schema")} value={`v${current.schemaVersion}`} />
+    <Group title={t("diagnostics.config.title")}>
+      <Row first label={t("diagnostics.config.schema")} value={`v${current.schemaVersion}`} />
       <Row label={t("diagnostics.config.display_name")} value={current.displayName === "" ? t("diagnostics.config.not_set") : current.displayName} />
       <Row label={t("diagnostics.config.theme")} value={current.theme} />
       <Row label={t("diagnostics.config.palette")} value={current.palette} />
@@ -43,7 +41,7 @@ export function ConfigCard() {
       {lints.map((lint) => (
         <Row label={t("diagnostics.config.lint")} value={`${lint.severity}: ${lint.message} (${lint.field})`} />
       ))}
-    </Card>
+    </Group>
   );
 }
 
@@ -54,23 +52,31 @@ function capabilityState(cap: { degraded: boolean; enabled: boolean; supported: 
   return t("diagnostics.capabilities.not_declared");
 }
 
-function capabilityValue(cap: { degraded: boolean; enabled: boolean; supported: boolean; reason: TranslationKey | null }): string {
-  if (cap.reason === null) return capabilityState(cap);
-  return cap.degraded ? `${capabilityState(cap)}: ${t(cap.reason)}` : t(cap.reason);
+function capabilityTone(cap: { degraded: boolean; enabled: boolean }): "warning" | "success" | "neutral" {
+  if (cap.degraded) return "warning";
+  return cap.enabled ? "success" : "neutral";
+}
+
+function capabilityReason(reason: TranslationKey | null): string | undefined {
+  return reason === null ? undefined : t(reason);
 }
 
 export function CapabilitiesCard() {
   return (
-    <Card>
-      <Section title={t("diagnostics.capabilities.title")} />
-      {registry().map((cap) => (
-        <Row
+    <Group title={t("diagnostics.capabilities.title")}>
+      {registry().map((cap, index) => (
+        <GroupRow
+          first={index === 0}
           label={cap.name}
-          value={capabilityValue(cap)}
-          tone={cap.degraded ? warning() : cap.enabled ? success() : token("muted-foreground")}
+          description={capabilityReason(cap.reason)}
+          control={
+            <View>
+              <Badge tone={capabilityTone(cap)}>{capabilityState(cap)}</Badge>
+            </View>
+          }
         />
       ))}
-    </Card>
+    </Group>
   );
 }
 
@@ -96,33 +102,31 @@ function startSample(): void {
 
 export function TasksCard() {
   return (
-    <Card>
-      <Section title={t("diagnostics.tasks.title")} />
-      {tasks.tasks().map((task) => (
-        <View class="flex-row items-center justify-between gap-2">
-          <Row label={task.name} value={`#${task.id} ${taskStateText(task.state)}`} />
-          {task.state === "running" ? (
-            <Action label={t("diagnostics.tasks.cancel")} onPress={() => tasks.cancel(task.id)} />
-          ) : null}
-        </View>
+    <Group title={t("diagnostics.tasks.title")}>
+      {tasks.tasks().map((task, index) => (
+        <GroupRow
+          first={index === 0}
+          label={task.name}
+          description={`#${task.id} ${taskStateText(task.state)}`}
+          control={task.state === "running" ? <Action label={t("diagnostics.tasks.cancel")} onPress={() => tasks.cancel(task.id)} /> : undefined}
+        />
       ))}
-      {tasks.tasks().length === 0 ? <Muted value={t("diagnostics.tasks.empty")} /> : null}
+      {tasks.tasks().length === 0 ? <Note first value={t("diagnostics.tasks.empty")} /> : null}
       <Actions>
         <Action label={t("diagnostics.tasks.start_sample")} onPress={startSample} />
-        <Action label={t("diagnostics.tasks.cancel_all")} onPress={() => tasks.cancelAll()} />
+        <Action label={t("diagnostics.tasks.cancel_all")} disabled={!tasks.tasks().some((task) => task.state === "running")} onPress={() => tasks.cancelAll()} />
       </Actions>
-    </Card>
+    </Group>
   );
 }
 
 export function EventsCard() {
   return (
-    <Card>
-      <Section title={t("diagnostics.events.title")} />
-      {eventBus.events().slice(-20).map((event) => (
-        <Row label={event.topic === event.payload ? formatTime(event.atMs) : `${formatTime(event.atMs)} · ${event.topic}`} value={event.payload} />
+    <Group title={t("diagnostics.events.title")}>
+      {eventBus.events().slice(-20).map((event, index) => (
+        <Row first={index === 0} label={event.topic === event.payload ? formatTime(event.atMs) : `${formatTime(event.atMs)} · ${event.topic}`} value={event.payload} />
       ))}
-      {eventBus.events().length === 0 ? <Muted value={t("diagnostics.events.empty")} /> : null}
+      {eventBus.events().length === 0 ? <Note first value={t("diagnostics.events.empty")} /> : null}
       <Actions>
         <Action
           label={t("diagnostics.events.publish")}
@@ -139,7 +143,7 @@ export function EventsCard() {
           }
         />
       </Actions>
-    </Card>
+    </Group>
   );
 }
 
@@ -150,19 +154,18 @@ export function LogCard() {
     return logTail(6).map((line) => `[${line.level}] ${line.message}`);
   };
   return (
-    <Card>
-      <Section title={t("diagnostics.log.title")} />
-      <Muted value={lines().join("\n")} />
-      {lines().length === 0 ? <Muted value={t("diagnostics.log.empty")} /> : null}
+    <Group title={t("diagnostics.log.title")}>
+      {lines().length === 0 ? <Note first value={t("diagnostics.log.empty")} /> : <Note first class="font-mono text-xs" value={lines().join("\n")} />}
       <Actions>
         <Action
           label={t("diagnostics.log.clear")}
+          disabled={lines().length === 0}
           onPress={() => {
             clearLog();
             version.set(version() + 1);
           }}
         />
       </Actions>
-    </Card>
+    </Group>
   );
 }

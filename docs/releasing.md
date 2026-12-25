@@ -14,7 +14,7 @@ This writes `keys/updates.secret` and `keys/updates.pub`. Keep the `.secret` fil
 
 ## 2. Point the app at the feed
 
-Add an `"updater"` block to `nsh.json`, and add the feed's host to `capabilities.network.hosts`, because the app fetches the manifest and archive through its own HTTP seam (`src/services/http.rs`):
+Add an `"updater"` block to `nsh.json`, and add the feed's host to `capabilities.network.hosts`, because the app fetches the manifest and archive through its own HTTP seam (`src/services/http.ts`):
 
 ```json
 "updater": {
@@ -26,7 +26,7 @@ Add an `"updater"` block to `nsh.json`, and add the feed's host to `capabilities
 }
 ```
 
-The feed URL must use `https://`; plain `http://` is accepted only for `127.0.0.1` or `localhost`, for local tests. A custom host also needs `publicKey`. `"github": "owner/repo"` can replace `url`, in which case the app reads `releases/latest/download/latest.json` from that repository. `src/services/updater.rs` reads this block when the app is compiled and validates it the same way `nsh package` does. An invalid block shows up as the error of the first check.
+The feed URL must use `https://`; plain `http://` is accepted only for `127.0.0.1` or `localhost`, for local tests. A custom host also needs `publicKey`. `"github": "owner/repo"` can replace `url`, in which case the app reads `releases/latest/download/latest.json` from that repository. `src/services/updater.ts` reads the feed through `src/services/manifest.ts` and checks, downloads and installs with `nsh/updater`.
 
 ## 3. Package each desktop
 
@@ -38,7 +38,7 @@ nsh package --target windows   # on Windows
 nsh package --target linux     # on Linux
 ```
 
-When `nsh.json` contains `"updater"`, each package does two extra things. It ships the updater configuration inside the app as the asset `nsh-updater.json`, and it writes an update archive named `<name>-<version>-<os>-<arch>.tar.gz` (or `.zip` on Windows) into `.nsh/out`. The app only installs updates when it can find that shipped `nsh-updater.json` next to its own executable, so a development run (`cargo run`, `nsh run`) checks and downloads but stops at "Restart to install" with an explanation.
+When `nsh.json` contains `"updater"`, each package does two extra things. It ships the updater configuration inside the app as the asset `nsh-updater.json`, and it writes an update archive named `<name>-<version>-<os>-<arch>.tar.gz` (or `.zip` on Windows) into `.nsh/out`. The app only installs updates when it can find that shipped `nsh-updater.json` next to its own executable, so a development run (`nsh run`) checks and downloads but stops at "Restart to install" with an explanation.
 
 ## 4. Write and sign the manifest
 
@@ -61,13 +61,15 @@ Upload everything in `.nsh/release` (`latest.json`, `latest.json.sig`, the archi
 
 ## What the app does with it
 
-- **At launch:** `store::update::check_at_launch()` checks if a feed is configured, at most once a day (the last check is stored under `app.update.checked_at`). `src/startup.rs` has to call it once in `install()`.
-- **In Settings → Updates:** the card shows each step in turn. It starts at "Check for updates" and then shows one of: up to date, version x.y.z available with its notes, downloading with progress, ready to install with "Restart to install", or an error with "Retry". These steps run in tasks that no screen owns, so leaving Settings doesn't stop a download.
-- **Restart to install** replaces the installed app or `.app` bundle with the downloaded one and restarts through NSH (`nsh_core::element::desktop::restart`).
+- **At launch:** `checkAtLaunch` (`src/store/update.ts`, in the `STARTUP` list of `src/app/startup.tsx`) checks if a feed is configured, at most once a day (the last check is stored under `app.update.checked_at`).
+- **In Settings → Updates:** the card shows each step in turn. It starts at "Check for updates" and then shows one of: up to date, version x.y.z available with its notes, downloading with progress, ready to install with "Restart to install", or an error with "Try again". These steps run in tasks that no screen owns, so leaving Settings doesn't stop a download.
+- **Restart to install** replaces the installed app or `.app` bundle with the downloaded one and restarts (`installAndRestart` from `nsh/updater`).
 
-NSH also has its own built-in update prompt, a Sparkle-style window (`nsh_core::runtime::prompt_for_update`, drawn by `nsh-base`). It reads the same shipped configuration through the engine. This starter uses its own Settings card instead for two reasons: the card shows every step inside the app, and its tests can drive it through the `services::updater` seam with `FakeUpdater` without any network access.
+`nsh/updater` also has a built-in prompt (`promptForUpdate`). The starter uses its own Settings card, which shows every step inside the app and is tested with `FakeUpdater` (`src/services/updater.ts`) without a network.
 
 ## Release builds and CI delivery
+
+> These workflows have not yet run since the port to TSX. Treat this section as unproven until a release does.
 
 The steps above make an update by hand. `.github/workflows/release.yml` does all of them when you push a version tag, and builds every other package too. Two more workflows deliver builds outside releases: `pr-builds.yml` for pull requests and `cache-cleanup.yml`, which keeps the Actions cache free for master.
 
@@ -82,7 +84,7 @@ The steps above make an update by hand. `.github/workflows/release.yml` does all
 
 1. Raise `"version"` (and `"build"`) in `nsh.json`. The tag must equal it: `scripts/release-version.sh v1.2.0` is the check the workflow runs first.
 2. Add a `## [1.2.0] - <date>` section to `CHANGELOG.md`. `scripts/release-notes.sh 1.2.0` cuts it out; it becomes the release's text and the update's notes in Settings → Updates.
-3. Run `just notices` and commit `THIRD_PARTY_NOTICES.md` if it changed. The release regenerates the file anyway, but the copy in the repository is the one people read.
+3. Run `nsh build`, then `just notices`, and commit `THIRD_PARTY_NOTICES.md` if it changed. The release regenerates the file anyway, but the copy in the repository is the one people read.
 4. Optionally run `just release-local`. It writes this machine's desktop package, the web site, the notices and `SHA256SUMS` to `.nsh/release`, as the workflow would, and uploads nothing.
 5. Push the tag from a commit on master whose CI passed: `git tag v1.2.0 && git push origin v1.2.0`.
 
@@ -129,7 +131,7 @@ The macOS update archive is written while packaging, before notarization, so the
 
 ### Third-party notices
 
-`just notices` (`scripts/notices.sh`) writes `THIRD_PARTY_NOTICES.md`: every crate in `Cargo.lock` that a shipped target builds, grouped by license text, then the fonts' OFL. It needs cargo-about 0.9.3 (`cargo install cargo-about --version 0.9.3 --locked --features cli`) and Node. `about.toml` lists the accepted licenses and the targets; a crate under any other license fails the run, so read its terms before adding the license there. The app's own crate is left out, whatever it is renamed to, as it is under `LICENSE`. The release attaches the file and puts it in the web site.
+`just notices` (`scripts/notices.sh`) writes `THIRD_PARTY_NOTICES.md`: every crate in the workspace `nsh build` generates (`.nsh/rust/Cargo.toml`), for the targets in `about.toml`, grouped by license text; the licenses of the NSH libraries in `nsh.lock` that cargo-about cannot read; then the fonts' OFL. Run `nsh build` first. It needs cargo-about 0.9.3 (`cargo install cargo-about --version 0.9.3 --locked --features cli`) and Node; `NOTICES_OFFLINE=1` runs it without the network. A crate with no accepted license fails the run, so read its terms before adding the license to `about.toml`. The app's own crates (the generated ones and `ext/`) are left out, as they are under `LICENSE`. The release generates the file again, attaches it and puts it in the web site.
 
 ### The web build as a PWA
 
@@ -159,9 +161,3 @@ The worker handles only its own origin: a site packaged with `--asset-url` for a
 | `just package-web` | the web site as a PWA, as `.tar.gz` and `.zip` |
 | `just notices` | `THIRD_PARTY_NOTICES.md` |
 | `just install-linux-deps` | the apt packages (`scripts/install-linux-deps.sh --package`): GTK 4 and WebKitGTK 6.0 headers, D-Bus, clang and llvm, and the AppImage and metadata tools |
-
-### Known gaps
-
-- Web packaging needs the app to supply getrandom's custom entropy hook: NSH 0.8.0's web build selects that backend but provides the hook only in `nsh-js`, which a Rust-only app does not link. `src/native/entropy.rs` provides it from Web Crypto, and `.cargo/config.toml` selects the same backend for plain cargo wasm builds; getrandom's `wasm_js` feature, which `ahash` turns on, compiles beside it only from 0.4.4, the floor in `Cargo.toml`.
-- `Cargo.toml` has no `[profile.release]` on purpose: `nsh package` builds in its own workspace with its own profiles (fat LTO, one codegen unit, stripped; `opt-level = "z"` on the web) and never reads it, so one here would only slow a plain `cargo build --release`.
-- The appimagetool, Inno Setup and Chocolatey steps download tools in CI. On a Windows on Arm image without Chocolatey, the release has the arm64 zip but no arm64 installer.

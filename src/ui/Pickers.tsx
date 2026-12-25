@@ -1,6 +1,6 @@
 import { signal, token, View } from "nsh";
 import type { HourCycle, TimeFieldProps } from "nsh/base";
-import type { JSX, Signal } from "nsh";
+import type { Accessor, JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { NativeDatePicker } from "starter-native";
 import { clampClock, clockOfMs, clockText, dayTitle, hour12, isoOfMs, msOfClock, noonUtc, parseClock, userHourCycle } from "./DateTime/dates";
@@ -9,10 +9,12 @@ import { MonthCalendar } from "./DateTime/Month";
 import { PillPopover } from "./DateTime/Pill";
 import { WheelColon, WheelColumn, WheelPair } from "./DateTime/Wheel";
 import { nativeFor } from "./Mix";
+import * as design from "./Design";
 
 export interface CalendarOfProps {
   value: Signal<string | null>;
   onChange?: (next: string | null) => void;
+  isDisabled?: (iso: string) => boolean;
   testID?: string;
 }
 
@@ -24,6 +26,7 @@ export function CalendarOf(props: CalendarOfProps): JSX.Element {
         if (props.onChange) props.onChange(iso);
         else props.value.set(iso);
       }}
+      isDisabled={props.isDisabled}
       testID={props.testID}
     />
   );
@@ -31,7 +34,7 @@ export function CalendarOf(props: CalendarOfProps): JSX.Element {
 
 export interface DatePickerOfProps {
   name?: string | null;
-  value: Signal<string | null>;
+  value: Accessor<string | null>;
   onChange?: (next: string | null) => void;
   placeholder: string;
   testID?: string;
@@ -42,11 +45,11 @@ export function DatePickerOf(props: DatePickerOfProps): JSX.Element {
   const open = signal(false);
   const write = (iso: string) => {
     if (props.onChange) props.onChange(iso);
-    else props.value.set(iso);
+    else (props.value as Signal<string | null>).set(iso);
   };
   return (
     <If
-      when={(props.native ?? true) && nativeFor("date")}
+      when={(props.native ?? true) && nativeFor("date") && props.value() !== null}
       else={
         <PillPopover
           label={props.value() ? dayTitle(props.value() ?? "") : props.placeholder}
@@ -58,8 +61,8 @@ export function DatePickerOf(props: DatePickerOfProps): JSX.Element {
           <MonthCalendar
             value={props.value}
             onPick={(iso) => {
-              write(iso);
               open.set(false);
+              write(iso);
             }}
             testID={props.testID ? `${props.testID}-calendar` : undefined}
           />
@@ -95,7 +98,7 @@ export function clockTitle(clock: Clock, cycle: HourCycle): string {
 
 export interface TimeFieldOfProps extends Omit<TimeFieldProps, "value" | "onChange" | "children"> {
   name?: string | null;
-  value: Signal<string>;
+  value: Accessor<string>;
   onChange?: (next: string) => void;
   native?: boolean;
 }
@@ -106,20 +109,22 @@ export function TimeFieldOf(props: TimeFieldOfProps): JSX.Element {
   const write = (hour: number, minute: number) => {
     const next = clampClock(clockText({ hour, minute }), props.min, props.max);
     if (props.onChange) props.onChange(next);
-    else props.value.set(next);
+    else (props.value as Signal<string>).set(next);
   };
   const part = (name: string) => (props.testID ? `${props.testID}-${name}` : undefined);
   const cycle = (): HourCycle => props.hourCycle ?? userHourCycle();
   const afternoon = () => (clock().hour >= 12 ? 12 : 0);
   const native = () => (
-    <View class="flex-row">
+    <View class="flex-row" style={{ opacity: props.disabled ? design.opacity.disabled : 1, pointerEvents: props.disabled ? "none" : "auto" }}>
       <NativeDatePicker
         look="time"
         hourCycle={cycle()}
         tint={token("primary")}
         label={props.name ?? t("ui.pickers.no_time")}
         value={msOfClock(clock())}
+        accessibilityState={{ disabled: props.disabled }}
         onChange={(e) => {
+          if (props.disabled) return;
           const next = clockOfMs(e.value);
           write(next.hour, next.minute);
         }}
@@ -152,7 +157,7 @@ export function TimeFieldOf(props: TimeFieldOfProps): JSX.Element {
     </PillPopover>
   );
   return (
-    <If when={(props.native ?? true) && nativeFor("time")} else={drawn()}>
+    <If when={(props.native ?? true) && nativeFor("time") && parseClock(props.value()) !== null && !open()} else={drawn()}>
       {() => native()}
     </If>
   );

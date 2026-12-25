@@ -62,9 +62,9 @@ export function Composites(props: { calm: Signal<boolean> }) {
     })();
   };
   return (
-    <MotionSection title={t("motion.composite.title")} subtitle={t("motion.composite.subtitle")}>
+    <MotionSection title={t("motion.composite.title")}>
       <View class="flex-col gap-3">
-        <View class="flex-row items-start overflow-hidden" style={{ gap: 14, height: TRAVEL + 20 }}>
+        <View class="flex-row items-start overflow-hidden" style={{ gap: 12, height: TRAVEL + 20 }}>
           {ys.map((y, i) => (
             <View
               class="rounded-full"
@@ -79,21 +79,21 @@ export function Composites(props: { calm: Signal<boolean> }) {
           />
         </View>
         <View class="items-center justify-center rounded-full bg-primary" style={{ width: 28, height: 28, opacity: pulse }}>
-          <Text class="text-xs font-bold text-primary-foreground">3</Text>
+          <Text class="text-xs font-semibold text-primary-foreground">3</Text>
         </View>
         <View class="flex-row flex-wrap gap-2">
-          <Button variant="secondary" size="small" name="Stagger" onPress={runStagger}>
+          <Button variant="secondary" size="small" onPress={runStagger}>
             {t("motion.composite.stagger")}
           </Button>
-          <Button variant="secondary" size="small" name="Sequence" onPress={runJump}>
+          <Button variant="secondary" size="small" onPress={runJump}>
             {t("motion.composite.sequence")}
           </Button>
-          <Button variant="secondary" size="small" name="Pulse twice" onPress={runBlink}>
+          <Button variant="secondary" size="small" name={t("motion.composite.pulse_name")} onPress={runBlink}>
             {t("motion.composite.pulse")}
           </Button>
         </View>
         <StatusLine testId="composite-status" status={status} />
-        <ApiLine label={t("motion.composite.api")} api="Animation::sequence / stagger / keyframes" />
+        <ApiLine label={t("motion.composite.api")} api="Animated.sequence / stagger / keyframes" />
       </View>
     </MotionSection>
   );

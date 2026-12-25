@@ -19,6 +19,19 @@ async function loaded(width = 1024, platform: "ios" | "macos" = "ios"): Promise<
   return opened;
 }
 
+const RANGE = ["7d", "30d", "90d"];
+const PREVIEW = ["Live", "Loading", "Empty", "Error"];
+const DENSITY = ["Compact", "Comfortable"];
+
+function choose(app: App, id: string, labels: string[], label: string): Promise<void> {
+  expect(app.nativeProps(id)?.props).toMatchObject({ items: labels });
+  return app.nativeEvent(id, "change", { index: labels.indexOf(label) });
+}
+
+const chooseRange = (app: App, label: string) => choose(app, "id:analytics-range", RANGE, label);
+const choosePreview = (app: App, label: string) => choose(app, "id:analytics-preview", PREVIEW, label);
+const chooseDensity = (app: App, label: string) => choose(app, "id:analytics-density", DENSITY, label);
+
 test("the_page_opens_with_the_default_range", async () => {
   const opened = await loaded();
   await opened.waitFor(`text:${kpi(DEFAULT_FILTER, 0)}`);
@@ -32,10 +45,10 @@ test("a_range_change_recomputes_the_kpis", async () => {
   const week: Filter = { ...DEFAULT_FILTER, range: "7d" };
   const ordersWeek = kpi(week, 1);
   expect(ordersWeek).not.toBe(kpi(DEFAULT_FILTER, 1));
-  await opened.press("text:7d");
+  await chooseRange(opened, "7d");
   await opened.waitFor(`id:analytics-kpi-orders >> text:${ordersWeek}`);
   const quarter: Filter = { ...DEFAULT_FILTER, range: "90d" };
-  await opened.press("text:90d");
+  await chooseRange(opened, "90d");
   await opened.waitFor(`id:analytics-kpi-revenue >> text:${kpi(quarter, 0)}`);
 });
 
@@ -67,15 +80,14 @@ test("a_header_press_sorts_and_a_second_flips_the_order", async () => {
 test("the_pager_moves_through_the_rows", async () => {
   const opened = await loaded();
   const ids = rows(DEFAULT_FILTER, DEFAULT_SORT);
-  const pages = Math.ceil(ids.length / 8);
-  await opened.waitFor(`text:Page 1 of ${pages}`);
+  await opened.waitFor(`text:Showing 1–8 of ${ids.length}`);
   expect(opened.enabled("label:Previous page")).toBe(false);
   await opened.press("label:Next page");
-  await opened.waitFor(`text:Page 2 of ${pages}`);
+  await opened.waitFor(`text:Showing 9–16 of ${ids.length}`);
   await opened.waitFor(`label:Order ${ids[8]}`);
   expect(opened.count(`label:Order ${ids[0]}`)).toBe(0);
-  await opened.press("text:7d");
-  await opened.waitFor("text:/^Page 1 of/");
+  await chooseRange(opened, "7d");
+  await opened.waitFor("text:/^Showing 1–/");
 });
 
 test("a_row_press_opens_its_detail_sheet", async () => {
@@ -87,18 +99,18 @@ test("a_row_press_opens_its_detail_sheet", async () => {
   await opened.waitFor(`text:Order #${id}`);
   await opened.waitFor(`text:${cents(order.cents)}`);
   await opened.waitFor("label:Customer order history");
-  await opened.press("label:Close details");
+  await opened.press("id:sheet-close");
   await opened.waitFor(`text:Order #${id}`, { state: "gone", timeout: 2000 });
 });
 
 test("the_previews_force_loading_and_error_and_retry_recovers", async () => {
   const opened = await loaded();
-  await opened.press("label:Loading");
+  await choosePreview(opened, "Loading");
   await opened.waitFor("id:analytics-loading");
   expect(opened.enabled("label:Export CSV")).toBe(false);
-  await opened.press("label:Error");
+  await choosePreview(opened, "Error");
   await opened.waitFor("text:Could not load analytics");
-  await opened.press("text:Retry");
+  await opened.press("text:Try again");
   await opened.waitFor("id:analytics-loading");
   await opened.clock!.runFor(1000);
   await opened.waitFor("id:analytics-kpi-revenue");
@@ -110,13 +122,13 @@ test("an_empty_result_offers_to_clear_the_filters", async () => {
   await opened.waitFor("text:No orders match");
   await opened.press("text:Clear filters");
   await opened.waitFor("id:analytics-kpi-revenue");
-  await opened.press("label:Empty");
+  await choosePreview(opened, "Empty");
   await opened.waitFor("id:analytics-empty");
 });
 
 test("export_copies_the_filtered_rows_as_csv", async () => {
   const opened = await loaded();
-  await opened.press("text:7d");
+  await chooseRange(opened, "7d");
   await opened.press("label:Export CSV");
   const week: Filter = { ...DEFAULT_FILTER, range: "7d" };
   const count = rows(week, DEFAULT_SORT).length;
@@ -140,11 +152,11 @@ test("the_density_switch_changes_the_row_height", async () => {
   const row = `label:Order ${first}`;
   const height = (): number => opened.layout(row)?.height ?? 0;
   const comfortable = height();
-  await opened.press("text:Compact");
+  await chooseDensity(opened, "Compact");
   await opened.clock!.runFor(50);
   const compact = height();
   expect(compact).toBeLessThan(comfortable);
-  await opened.press("text:Comfortable");
+  await chooseDensity(opened, "Comfortable");
   await opened.clock!.runFor(50);
   expect(height()).toBe(comfortable);
 });
@@ -168,7 +180,7 @@ test("arrow_keys_move_the_highlight_and_return_opens_it", async () => {
   await opened.keyboard.press("escape");
   await opened.waitFor(sheet(2), { state: "gone", timeout: 2000 });
   await opened.keyboard.press("pagedown");
-  await opened.waitFor("text:/^Page 2 of/");
+  await opened.waitFor("text:/^Showing 9–/");
   expect(opened.accessibility(order(10))?.selected).toBe(true);
   await opened.keyboard.press("escape");
   expect(opened.accessibility(order(10))?.selected).toBe(false);

@@ -6,7 +6,7 @@ import { CLOSE, MAXIMIZE, MINUS, RESTORE, svgUri } from "./Icons";
 import { withAlpha } from "./Tokens";
 
 const DRAWN: readonly WindowControl[] = ["minimize", "maximize", "close"];
-const DRAWN_WIDTH = DRAWN.length * design.windowButtons.side + (DRAWN.length - 1) * design.windowButtons.gap;
+const DRAWN_WIDTH = DRAWN.length * design.height.mini + (DRAWN.length - 1) * design.space.sm;
 
 function drawn(): boolean {
   return platform.os === "linux";
@@ -18,7 +18,7 @@ function around(bar: number, height: number): number {
 
 export function windowTitleBar(bar: number, inset: number): TitleBarOptions {
   if (platform.os === "windows") {
-    const offset = inset + around(bar, design.windowButtons.windowsHeight);
+    const offset = inset + around(bar, design.height.strip);
     return { style: "hidden", height: bar + 2 * inset, controlsOffset: { x: offset, y: offset } };
   }
   if (drawn()) return { style: "hidden", height: bar + 2 * inset, controls: "app" };
@@ -26,7 +26,7 @@ export function windowTitleBar(bar: number, inset: number): TitleBarOptions {
 }
 
 export function windowButtonsRoom(bar: number, inset: number): number {
-  return drawn() ? inset + around(bar, design.windowButtons.side) + DRAWN_WIDTH : titleBar().right;
+  return drawn() ? inset + around(bar, design.height.mini) + DRAWN_WIDTH : titleBar().right;
 }
 
 function WindowButton(props: { control: WindowControl; svg: string; label: string }): JSX.Element {
@@ -37,16 +37,16 @@ function WindowButton(props: { control: WindowControl; svg: string; label: strin
       accessibilityLabel={props.label}
       class="items-center justify-center"
       style={{
-        width: design.windowButtons.side,
-        height: design.windowButtons.side,
-        borderRadius: design.windowButtons.side / 2,
+        width: design.height.mini,
+        height: design.height.mini,
+        borderRadius: design.height.mini / 2,
         backgroundColor: withAlpha(token("foreground"), design.windowButtons.rest),
       }}
       hoverStyle={{ backgroundColor: withAlpha(token("foreground"), design.windowButtons.hover) }}
       activeStyle={{ backgroundColor: withAlpha(token("foreground"), design.windowButtons.press) }}
       desktop={{ windowControl: props.control }}
     >
-      <Image src={svgUri(props.svg)} style={{ width: design.windowButtons.icon, height: design.windowButtons.icon, tintColor: token("foreground") }} />
+      <Image src={svgUri(props.svg)} style={{ width: design.icon.tiny, height: design.icon.tiny, tintColor: token("foreground") }} />
     </View>
   );
 }
@@ -55,11 +55,11 @@ function DrawnButtons(props: { bar: number; inset: number }): JSX.Element {
   const window = currentWindow();
   const mode = () => window.state()?.mode;
   const maximized = () => mode() === "maximized";
-  const offset = () => props.inset + around(props.bar, design.windowButtons.side);
+  const offset = () => props.inset + around(props.bar, design.height.mini);
   return (
     <If when={mode() !== "fullScreen"}>
       {() => (
-        <View testID="window-buttons" class="absolute flex-row" style={{ top: offset(), right: offset(), gap: design.windowButtons.gap }}>
+        <View testID="window-buttons" class="absolute flex-row" style={{ top: offset(), right: offset(), gap: design.space.sm }}>
           <WindowButton control="minimize" svg={MINUS} label={t("ui.window.minimize")} />
           <WindowButton control="maximize" svg={maximized() ? RESTORE : MAXIMIZE} label={maximized() ? t("ui.window.restore") : t("ui.window.maximize")} />
           <WindowButton control="close" svg={CLOSE} label={t("ui.window.close")} />

@@ -34,7 +34,7 @@ function spotlit(opened: App, target: string): Promise<void> {
 
 test("the_tour_starts_on_the_first_target", async () => {
   const opened = await openTutorial();
-  await opened.waitFor("text:Search everything");
+  await opened.waitFor("text:Search the orders");
   await spotlit(opened, "tutorial-search");
   expect(opened.enabled("id:tutorial-callout >> role:button[Back]")).toBe(false);
 });
@@ -122,7 +122,7 @@ test("the_search_and_the_switch_narrow_the_orders", async () => {
   expect(opened.shows("Alan Turing")).toBe(false);
   await opened.press("role:switch[Only active customers]");
   await opened.waitFor("text:Alan Turing");
-  await opened.type("text:Search customers, orders, metrics", "grace");
+  await opened.type("text:Search customers and orders", "grace");
   await opened.waitFor("text:Ada Lovelace", { state: "gone", timeout: 1000 });
   expect(opened.shows("Grace Hopper")).toBe(true);
 });

@@ -16,10 +16,12 @@ use nsh_platform_macos::{
     objc2_foundation::NSSize,
 };
 
-use super::objc::{class, color, ns_string};
+use super::objc::{FAMILY, MEDIUM, class, color, font, ns_string};
 use super::switch;
 use crate::native::props::{Props, rgb, strings};
 use crate::native::{NATIVE_BUTTON, NATIVE_SEGMENTED, NATIVE_SWITCH};
+
+const TITLE_POINTS: f64 = 14.0;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
@@ -152,6 +154,9 @@ impl Control {
                         let _: () = msg_send![view, setSelectedSegmentBezelColor: &*color(tint)];
                     }
                 }
+            }
+            if self.kind != Kind::Switch {
+                let _: () = msg_send![view, setFont: &*font(FAMILY, TITLE_POINTS, MEDIUM)];
             }
             let size: NSSize = msg_send![view, fittingSize];
             self.context

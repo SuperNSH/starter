@@ -11,13 +11,15 @@ App.tsx        the app root: the main window, and what it holds (the launch list
 nsh.json       the manifest: identity, capabilities, locales and the nshm dependencies
 src/
   app/         routes.ts (every screen's address), pages.ts (the table of every screen's record),
-               startup.tsx (the launch list, in order), Placeholder.tsx (the stub view, until every screen is ported)
+               startup.tsx (the launch list, in order)
   pages/       the app's screens, one folder each (home, items, sign_in, settings, diagnostics)
   showcase/    the demo screens, built like pages/
   shell/       the frame around the screens: sidebar, tabs, headers, palette, back, links, error banner
   store/       what the app remembers: navigation, config, locale, appearance, session, tasks, events, errors, the inbox
   services/    what the app talks to: the fake API, auth, secrets, the microphone, HTTP, analytics, monitoring
-  ui/          the component library: one control per file, styled from the theme
+  ui/          the component library: one control per file, styled from the theme; Design.ts (every size),
+               State.ts (hover, press, selection, focus, disabled), Motion.ts (durations),
+               States.tsx (empty and failed content), BrandMark.tsx (the app's mark)
 ext/           the app's NSHMs, in Rust: starter-native (the views UIKit and AppKit draw, the system readers, the crash hook),
                starter-media (the audio, codec, synth and image kernels the showcase runs)
 locales/       the translations, one pair per area (<area>.en.yml, <area>.zh-CN.yml)
@@ -65,6 +67,18 @@ A route is its path as a string (`""` is Home). `src/app/pages.ts` holds every s
 
 The shell knows no screen by name. Its sidebar row, tab, header, card on Home and palette entry all come from the record, so a new screen changes nothing in `src/shell/`.
 
+## Design
+
+[docs/design.md](docs/design.md) is the design spec; read it before changing anything a person sees. In short:
+
+- Onest and JetBrains Mono. Text is 12, 14, 16, 18 or 20, at weights 400, 500 and 600, through the roles in `src/ui/Text.tsx`.
+- Spacing on 0 1 2 3 4 6 8 12 16 24 32. Corners by role. Two shadows: `shadow-raised` and `shadow-overlay`.
+- Cards are outlined, never nested, never grey boxes. Section titles sit outside the card. No explanatory line under a heading.
+- One look for each state (`State.ts`). Nothing moves or changes weight on hover, press or selection. Popups fade; sheets and drawers may slide.
+- One control per job, from `src/ui`. Icons are Lucide outlines. Orange is for the main action, the selected choice and small accents.
+- Sentence case, short, plain. "Try again", "Quit".
+- Four interface styles (Glass, Classic, Transparent, Solid), with Apple's glass on macOS and iOS.
+
 ## Rules
 
 `just rules` checks these in under a second and says how to fix a break ([scripts/rules.mjs](scripts/rules.mjs)).
@@ -74,12 +88,19 @@ The shell knows no screen by name. Its sidebar row, tab, header, card on Home an
 3. **Module-level signals live only in `src/store/`, `src/app/` or a screen's `state.ts`.** A component's own state is made inside the component.
 4. **Rust lives only under `ext/` (the NSHMs), `legacy/` and `tools/`.**
 5. **Every screen folder has the shape above**, a record keyed by the folder's name, and `tests/<folder>.test.tsx`.
-6. **The app's pages take their controls from `src/ui`**, never straight from `nsh/base`. The showcase is exempt: it demonstrates the base components themselves.
+6. **Every screen takes its controls from `src/ui`**, never straight from `nsh/base`, showcase included, and none turns a native control off (`native={false}`): `src/ui/Mix.ts` decides which are native where. Only `native_vs_app` compares the two. No screen opens a raw system menu or shows a second tab bar.
 7. **Every language file has every key.**
 8. **Every key lives in one pair**, `<area>.en.yml` and `<area>.zh-CN.yml`.
 9. **This map names everything directly under `src/`.**
 10. **No raw hex, `rgb(` or `hsl(` in `src/`:** colours come from the theme's tokens (`themes/theme.json`).
 11. **`If` and `Each` are globals:** importing them from `nsh` is a type error.
+12. **Text comes from the scale:** the roles in `src/ui/Text.tsx`, or `design.font` and `design.weight` inside a control. No `text-[..px]`, `text-2xl` or larger, `font-bold`, `leading-*`, `tracking-*`, `uppercase` or numeric `fontSize`.
+13. **Spacing is on the steps** 0 1 2 3 4 6 8 12 16 24 32, or `design.space`; no half steps.
+14. **Corners are by role** (`rounded-(--radius-control)` and its siblings, `design.radius`, or `rounded-full`), never `rounded` or `rounded-sm/md/lg/xl`.
+15. **Shadows are `shadow-raised` or `shadow-overlay`.**
+16. **States come from `State.ts`,** and weight, size and position do not change with them.
+17. **Durations come from `usePace()`;** popups fade, with no `scale` or `translate`.
+18. **The smoke suite opens every sidebar page:** each route in `sidebarSections()` but Home has its `page-<route>` id (`/` as `_`) in `PAGES` in `tests/smoke/pages.test.tsx`.
 
 Also, from the brief: a comment is one or two lines and states a fact about something outside this code (an OS quirk, an upstream bug, a measured number) that the code cannot carry itself. Never narrate the next line. Dead code is deleted.
 
@@ -94,7 +115,7 @@ Also, from the brief: a comment is one or two lines and states a fact about some
 | `just smoke` | the smoke suites (`tests/smoke/`) and the remote-screen package gates |
 | `just legacy-check`, `just legacy-test` | the frozen Rust UI, on nsh 0.9 (no 0.9 install remains on this Mac) |
 | `just run-macos`, `run-ios`, `run-android`, `run-web` | the app on that target |
-| `just new-app ../acme acme com.acme.app` | a new app from this starter, without the demo screens |
+| `just new-app ../acme acme com.acme.app` | a new app from this starter, without the demo screens (the script still expects the Rust tree) |
 
 `just` runs the `nsh` on PATH and refuses one that is not 0.11.
 
@@ -112,7 +133,7 @@ When several agents work at once, file areas are disjoint. Find your area and st
 - **ui:** `src/ui`, `themes/`.
 - **native:** `ext/starter-native`. **media:** `ext/starter-media`.
 - **scaffold:** `App.tsx`, `nsh.json`, `nsh.lock`, `tsconfig.json`, `justfile`, `scripts/`, this file, `src/app/`, `tests/smoke/`, `locales/` pairs that belong to no screen. Ask scaffold for a dependency, a theme token or a change to a translation file that is not your pair.
-- **project:** `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/recipes/`, `docs/coverage.md`.
+- **project:** `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/recipes/`, `docs/coverage.md`, `docs/design.md`.
 
 `docs/PROMPT.md` and `docs/STATUS.md` belong to the orchestrator. Adding a screen touches two files of the scaffold's (`src/app/routes.ts`, `src/app/pages.ts`), one line each: hand those lines to the scaffold's owner.
 

@@ -23,6 +23,24 @@ All notable changes to this project are documented here. The format follows
 - A click on the command button while the palette is open closes it, where it used to open again at once.
 - The command palette follows the interface style: opaque in Classic. It was always translucent, which is unreadable where no backdrop filter is drawn, as on Linux.
 - Under Glass the sidebar and the page header sit on the window's ground instead of painting their own fill.
+- The brand's design rules hold on every screen: one type scale, one spacing scale, corners by role, two shadows, one look per state, and popups that only fade. `docs/design.md` has them, and `just rules` checks them.
+- Every screen but Native vs app uses the app's own set of controls, and every group of choices shows which one is selected. The gallery's native controls and the Platform page's tab bar card are gone.
+- Native vs app gives the alert, the dialog, the sheet and the action sheet a row each. On iOS the system's own sheet is beside the app's.
+- The slider is the system's own on macOS, and the segments on iOS are the system's grey.
+- Every sheet opens from the bottom, with its title and a close button in one row, and floats where the window has room. The notification settings and the order details used to open at the right side.
+- The command palette and the macOS command bar have more room, and their icons, text and footer line up.
+- The tab bar on iOS shows the same icons in every interface style.
+
+### Fixed
+
+- The Platform page opens on the web. It asked for a desktop window there.
+- A post on Data opens as its own page. On a desktop it opened inside the feed, with a second back button.
+- A sheet on a phone no longer keeps room for the status bar above its title.
+- Start dictation no longer closes a development build on macOS. The Platform page says that it needs the packaged app.
+- Icons show on pages that always move, such as Shaders and Canvas, under Glass on Linux.
+- A disabled slider on Android keeps its whole thumb at either end.
+- The revenue chart fits a phone's width, and Music's player reaches the bottom of an iPhone's screen.
+- The infinite canvas's zoom keys use the names NSH knows, so it logs no warning for them.
 
 ## [1.1.0] - 2026-12-11
 
