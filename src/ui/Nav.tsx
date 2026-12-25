@@ -116,12 +116,13 @@ export function NavTile(props: NavTileProps): JSX.Element {
       activeStyle={{ ...pressWash(), opacity: 1 }}
       focusVisibleStyle={focusRing()}
     >
-      <View testID={own.testID} class="flex-1 flex-row items-center gap-3 p-4">
+      <View testID={own.testID} class="flex-1 flex-row items-start gap-3 p-4">
         <If when={own.icon}>
           {(icon) => (
             <View
+              testID={own.testID === undefined ? undefined : `${own.testID}-icon`}
               class="items-center justify-center"
-              style={{ width: design.height.dense, height: design.height.dense, borderRadius: design.radius.control, backgroundColor: withAlpha(token("primary"), design.alpha.soft), borderWidth: design.border.hairline, borderColor: withAlpha(token("primary"), design.alpha.quarter) }}
+              style={{ marginTop: design.space.xs, width: design.height.dense, height: design.height.dense, borderRadius: design.radius.control, backgroundColor: withAlpha(token("primary"), design.alpha.soft), borderWidth: design.border.hairline, borderColor: withAlpha(token("primary"), design.alpha.quarter) }}
             >
               <Image src={svgUri(icon())} style={{ width: design.icon.medium, height: design.icon.medium, tintColor: token("primary") }} />
             </View>
@@ -133,10 +134,10 @@ export function NavTile(props: NavTileProps): JSX.Element {
         </View>
         <If when={own.count !== undefined}>
           {() => (
-            <Caption class="font-mono">{own.count ?? ""}</Caption>
+            <Caption class="self-center font-mono">{own.count ?? ""}</Caption>
           )}
         </If>
-        <Chevron />
+        <Chevron class="self-center" />
       </View>
     </Button>
   );

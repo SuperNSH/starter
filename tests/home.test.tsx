@@ -1,5 +1,5 @@
 import { expect, open, test, type App } from "nsh/test";
-import { page as pageOf, homeRows, pageSummary, sidebar, sidebarSections } from "../src/app/pages";
+import { page as pageOf, homeRows, pageSummary, pageTitle, sidebar, sidebarSections } from "../src/app/pages";
 import { t } from "nsh/i18n";
 import { HOME } from "../src/app/routes";
 
@@ -66,6 +66,17 @@ test("the_cards_sit_under_their_section_in_order", async () => {
       floor = Math.max(floor, card?.y ?? 0);
     }
   }
+});
+
+test("a_cards_icon_starts_level_with_its_titles_capitals", async () => {
+  const opened = await app();
+  await opened.waitFor("text:Everything the boilerplate demonstrates, one page each.");
+  const found = pageOf(sidebarSections().find((section) => section.titleKey !== null)!.routes[0]);
+  const icon = opened.layout(`id:page-${found.key}-icon`);
+  const title = opened.layout(`text:${pageTitle(found)}`);
+  expect(icon).not.toBeNull();
+  expect(title).not.toBeNull();
+  expect(icon!.y - title!.y).toBe(4);
 });
 
 test("the_rows_under_the_cards_sit_side_by_side", async () => {
