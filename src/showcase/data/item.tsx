@@ -1,16 +1,18 @@
 import { effect, View } from "nsh";
 import type { JSX } from "nsh";
-import { LikeButton } from "../../ui/LikeButton";
 import { t } from "nsh/i18n";
 import { createForm, inputProps } from "nsh-form";
 import { useMutation, useQuery } from "nsh-query";
+import { AvatarImage } from "../../ui/Avatar";
 import { Button } from "../../ui/Button";
+import * as design from "../../ui/Design";
 import { Card, Divider, PageScroll, PageBody, Section } from "../../ui/Layout";
 import { Body, Caption, Label, Muted, SectionTitle } from "../../ui/Text";
 import { ErrorState } from "../../ui/States";
 import { GroupCard, GroupSection } from "../../ui/GroupCard";
 import { TextField } from "../../ui/Field";
 import { ErrorLine } from "../../ui/Form";
+import { PostActions, PostContent } from "./post";
 import { commentsKey, COMMENT_TTL_MS, DETAIL_TTL_MS, STALE_CACHE_MS, dataClient, postKey } from "./queries";
 import { applyCommentCount, applyLike, recordQuery, revertLike } from "./state";
 import * as api from "../../services/fakeApi";
@@ -109,15 +111,18 @@ export function DataItemPage(props: { id: number }): JSX.Element {
   return (
     <PageScroll testID="data-item-scroll" top={0}>
       <PageBody>
-        <Card class="gap-2">
-          <SectionTitle>{post.data?.title ?? t("data.item.loading")}</SectionTitle>
-          <Muted>{post.data ? t("data.item.by", { author: post.data.author }) : ""}</Muted>
-          <Body>{post.data?.body ?? ""}</Body>
-          <View class="flex-row items-center gap-2">
-            <LikeButton name={`Like post ${id}`} liked={post.data?.liked ?? false} likes={post.data?.likes ?? null} onPress={() => like.mutate(!post.data?.liked)} />
-            <Caption>{post.data ? t("data.item.revision", { n: post.data.revision }) : ""}</Caption>
-            {post.isFetching && post.data ? <Caption>{t("data.item.refreshing")}</Caption> : null}
-          </View>
+        <Card>
+          <If when={post.data} else={<SectionTitle>{t("data.item.loading")}</SectionTitle>}>
+            {(shown) => (
+              <>
+                <PostContent post={shown()} />
+                <PostActions post={shown()} onLike={(to) => like.mutate(to)}>
+                  <Caption>{t("data.item.revision", { n: shown().revision })}</Caption>
+                  {post.isFetching ? <Caption>{t("data.item.refreshing")}</Caption> : null}
+                </PostActions>
+              </>
+            )}
+          </If>
           {post.isError ? <ErrorState message={String(post.error ?? t("data.request_failed"))} onRetry={() => void post.refetch()} /> : null}
         </Card>
         <GroupSection title={t("data.comments", { n: comments.data?.length ?? 0 })}>
@@ -127,9 +132,12 @@ export function DataItemPage(props: { id: number }): JSX.Element {
                 (comments.data ?? []).map((comment: Comment, at: number) => (
                   <View class="w-full flex-col">
                     {at > 0 ? <Divider /> : null}
-                    <View class="gap-1 py-3">
-                      <Label>{comment.author}</Label>
-                      <Body>{comment.body}</Body>
+                    <View class="flex-row items-start gap-3 py-3">
+                      <AvatarImage src={null} name={comment.author} size={design.height.strip} />
+                      <View class="flex-1 flex-col">
+                        <Label>{comment.author}</Label>
+                        <Body>{comment.body}</Body>
+                      </View>
                     </View>
                   </View>
                 ))

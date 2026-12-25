@@ -279,7 +279,7 @@ export const showcase = {
   timeColumn: 44,
   chart: 160,
   plot: 180,
-  feedSkeleton: 88,
+  feedPost: 180,
   canvas: 240,
   lab: per(340, 260),
 };
