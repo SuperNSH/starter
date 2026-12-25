@@ -9,7 +9,7 @@ import * as nav from "../store/nav";
 import * as design from "../ui/Design";
 import { blurPalette, closePalette, openPalette, paletteJustBlurred, paletteOpen, requestCommandBar } from "../store/shell";
 import { opensWindows } from "../ui/Desktop";
-import { popoverGround, shaderGlass, useMaterial } from "../ui/Glass";
+import { drawnGlass, popoverGround, useMaterial } from "../ui/Glass";
 import { COMMAND, lucide, svgUri, CHECK } from "../ui/Icons";
 import { withAlpha, backdrop, placeholderInk } from "../ui/Tokens";
 import { commandBarAvailable } from "./host";
@@ -134,7 +134,7 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
       style={[
         props.fill && material() === "classic" && platform.os !== "web" ? { backgroundColor: token("popover") } : popoverGround(),
         props.fill ? undefined : { maxWidth: design.palette.width, maxHeight: design.palette.height, flexShrink: 1, minHeight: 0 },
-        { borderWidth: material() === "glass" && shaderGlass() ? 0 : design.border.hairline, borderColor: token("border") },
+        { borderWidth: material() === "glass" && drawnGlass() ? 0 : design.border.hairline, borderColor: token("border") },
       ]}
     >
       <GlassPanel surface="popover" />

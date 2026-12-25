@@ -71,6 +71,9 @@
     "nsh-starter"
   ],
   "singleInstance": true,
+  "web": {
+    "host": "./web/host.js"
+  },
   "ios": {
     "infoPlist": {
       "NSMicrophoneUsageDescription": "The Audio page shows your microphone's level and spectrum, and the Platform page listens as you dictate.",

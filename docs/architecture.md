@@ -59,7 +59,7 @@ The seams to the outside: the fake API, HTTP, auth (email, and Google, GitHub or
 
 ### Interface styles
 
-Four styles, chosen in Settings or cycled with `mod+shift+g`: **Glass**, **Classic**, **Transparent** and **Solid**. `Glass.tsx` decides what the window and each surface draw behind their content: Apple's glass on macOS and iOS 26, a shader on Windows and Linux, frost or a flat fill elsewhere. The high-contrast palette forces Solid.
+Four styles, chosen in Settings or cycled with `mod+shift+g`: **Glass**, **Classic**, **Transparent** and **Solid**. `Glass.tsx` decides what the window and each surface draw behind their content: Apple's glass on macOS and iOS 26, a shader on Windows and Linux, a lens on the web, frost or a flat fill elsewhere. The lens is `web/host.js`, which `nsh.json` names as `web.host`: an SVG displacement map sized to each piece of glass bends the page behind it. Safari and Firefox cannot bend a backdrop, so they blur it under the same rim. A button whose fill hides the backdrop, or that sits in the page, gets the rim alone. The high-contrast palette forces Solid.
 
 ## Native modules
 

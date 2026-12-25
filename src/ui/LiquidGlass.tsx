@@ -1,6 +1,6 @@
-import { platform, Shader, token, View } from "nsh";
-import type { JSX } from "nsh";
-import { blursInApp, major, panelVeil, shaderGlass, useGlass } from "./Glass";
+import { colorScheme, nativeComponent, platform, Shader, token, View } from "nsh";
+import type { JSX, ViewStyle } from "nsh";
+import { blursInApp, drawnGlass, major, panelVeil, useGlass, webGlass } from "./Glass";
 import type { Surface } from "./Glass";
 import { withAlpha } from "./Tokens";
 import * as design from "./Design";
@@ -146,9 +146,11 @@ export interface LiquidGlassProps {
   tint?: string | null;
   veil?: string | null;
   blurredBehind?: boolean;
+  opaque?: boolean;
   inPage?: boolean;
   inBar?: boolean;
   always?: boolean;
+  panel?: boolean;
 }
 
 function readsBehind(props: LiquidGlassProps): boolean {
@@ -160,39 +162,91 @@ function cornersOf(radius: number | Corners): Corners {
   return typeof radius === "number" ? [radius, radius, radius, radius] : radius;
 }
 
-export function LiquidGlass(props: LiquidGlassProps): JSX.Element {
-  const glass = useGlass();
+interface LensProps {
+  radii: Corners;
+  blur: number;
+  bend: number;
+  edge: number;
+  saturate: number;
+}
+
+const Lens = nativeComponent<LensProps>("starter.lens", { props: ["radii", "blur", "bend", "edge", "saturate"] });
+
+const COVER: ViewStyle = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, pointerEvents: "none" };
+
+function rounded(corners: Corners): ViewStyle {
+  return {
+    borderTopLeftRadius: corners[0],
+    borderTopRightRadius: corners[1],
+    borderBottomRightRadius: corners[2],
+    borderBottomLeftRadius: corners[3],
+  };
+}
+
+function rim(): ViewStyle {
+  const { top, foot, ring, glow } = design.lens[colorScheme()];
+  const light = (alpha: number) => withAlpha(token(colorScheme() === "dark" ? "foreground" : "background"), alpha);
+  return {
+    boxShadow: [
+      { x: 0, y: 0, blur: 0, spread: 1, inset: true, color: withAlpha(token("foreground"), ring) },
+      { x: 0, y: 1, blur: 0, spread: colorScheme() === "dark" ? 0 : 1, inset: true, color: light(top) },
+      { x: 0, y: -1, blur: 0, spread: colorScheme() === "dark" ? 0 : 1, inset: true, color: light(foot) },
+      { x: 0, y: 8, blur: 10, spread: -7, inset: true, color: light(glow) },
+    ],
+  };
+}
+
+function lensFill(props: LiquidGlassProps): string {
+  if (props.veil) return props.veil;
+  const look = design.lens[colorScheme()];
+  if (colorScheme() === "dark") return withAlpha(token("accent"), props.clear ? look.clear : look.regular);
+  if (props.inPage) return withAlpha(token("foreground"), look.inPage);
+  return withAlpha(token("background"), props.clear ? look.clear : look.regular);
+}
+
+function WebGlass(props: LiquidGlassProps): JSX.Element {
+  const corners = () => cornersOf(props.radius);
+  const kind = () => (props.clear ? "clear" : "regular");
+  const optics = () => design.lens[props.panel ? "panel" : kind()];
+  return (
+    <View testID="web-glass" style={{ ...COVER, zIndex: -1 }}>
+      <If when={readsBehind(props) && !props.opaque}>
+        {() => <Lens testID="web-lens" radii={corners()} blur={optics().blur} bend={optics().bend} edge={optics().edge} saturate={optics().saturate} style={COVER} />}
+      </If>
+      <View style={[COVER, rounded(corners()), rim(), { backgroundColor: lensFill(props) }]} />
+    </View>
+  );
+}
+
+function ShaderGlass(props: LiquidGlassProps): JSX.Element {
   const corners = () => cornersOf(props.radius);
   return (
-    <If when={(props.always || glass()) && shaderGlass()}>
-      {() => (
-        <Shader
-          testID="liquid-glass"
-          source={readsBehind(props) ? READS_BEHIND : LAID_OVER}
-          uniforms={{
-            radii: [...corners()],
-            tint: props.tint ?? withAlpha(token("background"), design.material.glassScrim),
-            veil: props.veil ?? "transparent",
-            spread: props.clear ? design.liquid.clearSpread : design.liquid.regularSpread,
-            clarity: props.clear ? 1 : 0,
-            unseen: props.blurredBehind ? design.liquid.overBlur : design.liquid.overNothing,
-          }}
-          style={{
-            position: "absolute",
-            zIndex: -1,
-            top: 0,
-            right: 0,
-            bottom: 0,
-            left: 0,
-            borderTopLeftRadius: corners()[0],
-            borderTopRightRadius: corners()[1],
-            borderBottomRightRadius: corners()[2],
-            borderBottomLeftRadius: corners()[3],
-            backgroundColor: props.blurredBehind ? "transparent" : props.veil ?? "transparent",
-            pointerEvents: "none",
-          }}
-        />
-      )}
+    <Shader
+      testID="liquid-glass"
+      source={readsBehind(props) ? READS_BEHIND : LAID_OVER}
+      uniforms={{
+        radii: [...corners()],
+        tint: props.tint ?? withAlpha(token("background"), design.material.glassScrim),
+        veil: props.veil ?? "transparent",
+        spread: props.clear ? design.liquid.clearSpread : design.liquid.regularSpread,
+        clarity: props.clear ? 1 : 0,
+        unseen: props.blurredBehind ? design.liquid.overBlur : design.liquid.overNothing,
+      }}
+      style={{
+        ...COVER,
+        ...rounded(corners()),
+        zIndex: -1,
+        backgroundColor: props.blurredBehind ? "transparent" : props.veil ?? "transparent",
+      }}
+    />
+  );
+}
+
+export function LiquidGlass(props: LiquidGlassProps): JSX.Element {
+  const glass = useGlass();
+  return (
+    <If when={(props.always || glass()) && drawnGlass()}>
+      {() => (webGlass() ? <WebGlass {...props} /> : <ShaderGlass {...props} />)}
     </If>
   );
 }
@@ -204,7 +258,7 @@ export interface GlassPanelProps {
 }
 
 export function GlassPanel(props: GlassPanelProps): JSX.Element {
-  return <LiquidGlass radius={props.radius ?? design.radius.overlay} veil={panelVeil(props.surface)} blurredBehind={props.blurredBehind} />;
+  return <LiquidGlass panel radius={props.radius ?? design.radius.overlay} veil={panelVeil(props.surface)} blurredBehind={props.blurredBehind} />;
 }
 
 export function PopupGlass(props: { surface?: Surface; radius?: number }): JSX.Element {
@@ -214,7 +268,7 @@ export function PopupGlass(props: { surface?: Surface; radius?: number }): JSX.E
 export function MenuGlass(props: { children?: JSX.Element }): JSX.Element {
   const glass = useGlass();
   return (
-    <If when={glass() && shaderGlass()} else={<>{props.children}</>}>
+    <If when={glass() && drawnGlass()} else={<>{props.children}</>}>
       {() => (
         <View style={{ padding: design.space.xs }}>
           <PopupGlass surface="menu" />

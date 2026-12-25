@@ -39,7 +39,10 @@ check: nsh-version
 test name='': nsh-version
     #!/usr/bin/env bash
     set -euo pipefail
-    if [ -z "{{name}}" ]; then {{nsh}} test; else {{nsh}} test "tests/{{name}}.test.tsx"; fi
+    if [ -n "{{name}}" ]; then exec {{nsh}} test "tests/{{name}}.test.tsx"; fi
+    for manifest in ext/*/Cargo.toml; do cargo test --manifest-path "$manifest"; done
+    find tests ext -name '*.test.ts*' -not -path '*/target/*' -print0 | sort -z | xargs -0 {{nsh}} test
+    cd packages/remote-screen && {{nsh}} test
 
 rules:
     node scripts/rules.mjs

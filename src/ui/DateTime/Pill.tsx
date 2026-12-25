@@ -1,7 +1,7 @@
 import { token } from "nsh";
 import { Popover } from "nsh/base";
 import type { Accessor, JSX, ViewStyle } from "nsh";
-import { nativeGlass, popoverGround, popupWindowsProps, shaderGlass, useGlass } from "../Glass";
+import { drawnGlass, nativeGlass, popoverGround, popupWindowsProps, useGlass } from "../Glass";
 import * as design from "../Design";
 import { PopupGlass } from "../LiquidGlass";
 import { usePace } from "../Motion";
@@ -15,7 +15,7 @@ function panel(glass: boolean): ViewStyle {
     ...popoverGround(),
     borderRadius: design.radius.overlay,
     padding: design.space.md,
-    borderWidth: glass && (nativeGlass() || shaderGlass()) ? 0 : design.border.hairline,
+    borderWidth: glass && (nativeGlass() || drawnGlass()) ? 0 : design.border.hairline,
     borderColor: token("border"),
   };
 }

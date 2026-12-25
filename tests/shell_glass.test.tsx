@@ -173,7 +173,7 @@ test("windows_opens_on_acrylic_under_a_wash_that_follows_the_setting", async () 
   await app.waitUntil(() => paneCard(app.viewStyle(PANE)), { timeout: WAIT });
 });
 
-test("glass_frosts_the_palette_in_app_on_android_and_web", async () => {
+test("glass_frosts_the_palette_on_android_and_bends_it_on_the_web", async () => {
   for (const os of ["android", "web"] as const) {
     const app = await start(os, {}, os === "android" ? "36" : null, false);
     await setStyle(app, "Classic");
@@ -186,10 +186,15 @@ test("glass_frosts_the_palette_in_app_on_android_and_web", async () => {
     await setStyle(app, "Glass");
     await app.keyboard.press("mod+k");
     await app.waitFor(PALETTE);
-    await app.waitUntil(() => {
-      const style = app.viewStyle(PALETTE);
-      return style !== null && alpha(style) < 1 && alpha(style) > 0;
-    }, { timeout: WAIT });
+    if (os === "web") {
+      await app.waitFor(`${PALETTE} >> id:web-lens`);
+      expect(alpha(app.viewStyle(PALETTE))).toBe(0);
+    } else {
+      await app.waitUntil(() => {
+        const style = app.viewStyle(PALETTE);
+        return style !== null && alpha(style) < 1 && alpha(style) > 0;
+      }, { timeout: WAIT });
+    }
     expect(alpha(app.viewStyle(ROOT))).toBe(1);
     expect(paneCard(app.viewStyle(PANE))).toBe(true);
   }

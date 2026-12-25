@@ -2,7 +2,7 @@ import { colorScheme, Image, platform, split, Text, token } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import type { ButtonProps as BaseButtonProps } from "nsh/base";
 import type { Accessor, ImageStyle, JSX, ViewStyle } from "nsh";
-import { shaderGlass, useLook, useMaterial } from "./Glass";
+import { drawnGlass, useLook, useMaterial } from "./Glass";
 import type { Look, Material } from "./Glass";
 import { controlFrost, controlSurface, glassPress, glassSurface, glassSwell, primaryVeil, selectedTint, SOLID_RADIUS } from "./GlassButton";
 import { svgUri } from "./Icons";
@@ -80,7 +80,7 @@ function glassButtonSurface(variant: ButtonVariant): ViewStyle {
     };
   }
   const surface = glassSurface(true, "regular", null);
-  return shaderGlass() ? surface : { ...surface, backgroundColor: withAlpha(token("foreground"), design.alpha.light) };
+  return drawnGlass() ? surface : { ...surface, backgroundColor: withAlpha(token("foreground"), design.alpha.light) };
 }
 
 function labelColor(variant: ButtonVariant, look: Look): string {

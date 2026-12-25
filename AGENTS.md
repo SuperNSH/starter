@@ -20,6 +20,7 @@ src/
   ui/          the component library: one control per file, styled from the theme; Design.ts (every size),
                State.ts (hover, press, selection, focus, disabled), Motion.ts (durations),
                States.tsx (empty and failed content), BrandMark.tsx (the app's mark)
+web/           host.js, the page's host module on the web: the lens Glass bends the page with
 ext/           the app's NSHMs, in Rust: starter-native (the views UIKit and AppKit draw, the system readers, the crash hook),
                starter-media (the audio, codec, synth and image kernels the showcase runs)
 locales/       the translations, one pair per area (<area>.en.yml, <area>.zh-CN.yml)
@@ -109,7 +110,7 @@ Also, from the brief: a comment is one or two lines and states a fact about some
 | Command | What it does |
 |---|---|
 | `just check` | `nsh check`, `nsh build` with no warning of its own, `cargo fmt` and `cargo clippy` over `ext/*` |
-| `just test` | `nsh test`: every `*.test.tsx`, headless |
+| `just test` | the crates' `cargo test`, then every `*.test.ts` and `*.test.tsx`, headless; `packages/remote-screen` runs under its own `nsh.json`, which a bare `nsh test` here does not give it |
 | `just test settings` | one screen's tests (`tests/settings.test.tsx`) |
 | `just rules` | the architecture rules alone |
 | `just smoke` | the smoke suites (`tests/smoke/`) and the remote-screen package gates |

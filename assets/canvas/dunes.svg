@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1d5e"/><stop offset="0.5" stop-color="#c2456b"/><stop offset="1" stop-color="#ffb067"/></linearGradient>
+<linearGradient id="far" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a2f7c"/><stop offset="1" stop-color="#f0805a"/></linearGradient>
+<linearGradient id="near" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16324f"/><stop offset="1" stop-color="#2f9e8f"/></linearGradient>
+</defs>
+<rect width="1200" height="440" fill="url(#sky)"/>
+<circle cx="250" cy="190" r="40" fill="none" stroke="#ffd9a8" stroke-opacity="0.5" stroke-width="7"/><circle cx="250" cy="190" r="75" fill="none" stroke="#ffd9a8" stroke-opacity="0.5" stroke-width="7"/><circle cx="250" cy="190" r="110" fill="none" stroke="#ffd9a8" stroke-opacity="0.5" stroke-width="7"/><circle cx="250" cy="190" r="145" fill="none" stroke="#ffd9a8" stroke-opacity="0.5" stroke-width="7"/><circle cx="250" cy="190" r="180" fill="none" stroke="#ffd9a8" stroke-opacity="0.5" stroke-width="7"/><circle cx="250" cy="190" r="215" fill="none" stroke="#ffd9a8" stroke-opacity="0.5" stroke-width="7"/><circle cx="250" cy="190" r="250" fill="none" stroke="#ffd9a8" stroke-opacity="0.5" stroke-width="7"/><circle cx="250" cy="190" r="285" fill="none" stroke="#ffd9a8" stroke-opacity="0.5" stroke-width="7"/>
+<circle cx="250" cy="190" r="22" fill="#ffe6c4"/>
+<path d="M0 300C180 210 330 330 520 270S880 190 1200 290V440H0Z" fill="url(#far)"/>
+<path d="M0 370C220 300 380 400 640 340S1000 330 1200 380V440H0Z" fill="url(#near)"/>
+</svg>

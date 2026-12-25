@@ -5,7 +5,7 @@ import * as mobile from "nsh/mobile";
 import { Native } from "starter-native";
 import type { TabBarItem } from "nsh/mobile";
 import type { ImageStyle, JSX, Signal, ViewProps, ViewStyle } from "nsh";
-import { frost, nativeGlass, shaderGlass, specularOverlaySheen, useGlass } from "./Glass";
+import { drawnGlass, frost, nativeGlass, specularOverlaySheen, useGlass } from "./Glass";
 import { focusRing } from "./GlassButton";
 import { lucide, svgUri } from "./Icons";
 import { classes } from "./Style";
@@ -79,7 +79,7 @@ function barSurface(glass: boolean, real: boolean, dark: boolean): ViewStyle {
       glassTintColor: undefined,
     };
   }
-  if (glass && shaderGlass()) {
+  if (glass && drawnGlass()) {
     return {
       borderWidth: 0,
       backgroundColor: "transparent",
