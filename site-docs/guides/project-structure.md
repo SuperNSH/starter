@@ -1,21 +1,32 @@
 ---
 title: Project Structure
-summary: Understand how the Rust root crate, signed TSX package, and target manifests fit together.
+summary: Where the TSX app, its native modules and the signed package live.
 ---
 
-## Workspace Layout
+## Layout
 
 ```text
 starter/
-├── Cargo.toml                 # Root Rust NSH application crate
-├── nsh.toml                   # Platform targets, signing keys, and app metadata
+├── App.tsx            # the window: launch list and shell
+├── nsh.json           # identity, capabilities, locales, dependencies
 ├── src/
-│   ├── main.rs                # Entrypoint and shell bootstrap
-│   └── showcase/              # Feature modules (forms, data, canvas, shaders, audio)
+│   ├── app/           # routes, page records, launch list
+│   ├── shell/         # sidebar, tabs, header, palette
+│   ├── pages/         # the app's screens
+│   ├── showcase/      # demo screens
+│   ├── store/         # shared state
+│   ├── services/      # network, files, system calls
+│   └── ui/            # controls
+├── ext/               # native modules in Rust
+├── locales/           # translations
+├── themes/            # theme.json and presets
+├── tests/
 └── packages/
-    └── remote-screen/         # Signed TSX package loaded on demand
+    └── remote-screen/ # signed TSX package
 ```
 
-## Renaming Your App
+## Rename your app
 
-Update the package name in `Cargo.toml`, bundle identifier in `nsh.toml`, and regenerate native app icons with `icon-generator`.
+```bash
+just rename acme-app com.acme.app
+```

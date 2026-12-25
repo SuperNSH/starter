@@ -4,7 +4,7 @@ import { t } from "nsh/i18n";
 import { TreeOf, treeRow } from "../../../ui/Tree";
 import { TableOf } from "../../../ui/Table";
 import { Section } from "../../../ui/Layout";
-import { Muted } from "../../../ui/Text";
+import { Caption, Muted } from "../../../ui/Text";
 
 const INVOICES = [
   ["INV-1001", "Paid", "$250.00"],
@@ -38,11 +38,11 @@ export function TablesMoreSection(): JSX.Element {
           testID="more-tree"
         />
         <Muted>{t("gallery.tables.selected", { item: selected(), n: expanded().length })}</Muted>
-        <Muted>{t("gallery.tables_more.caption")}</Muted>
         <TableOf
           header={[t("gallery.tables_more.invoice"), t("gallery.tables_more.status"), t("gallery.tables_more.amount")]}
           rows={INVOICES}
         />
+        <Caption>{t("gallery.tables_more.caption")}</Caption>
         <Muted>{t("gallery.tables_more.total", { total: dollars(invoiceTotal(INVOICES)) })}</Muted>
       </View>
     </Section>

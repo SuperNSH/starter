@@ -1,10 +1,10 @@
-import { Storage, Text, View, effect, signal } from "nsh";
+import { Storage, View, effect, signal } from "nsh";
 import { t } from "nsh/i18n";
 import { Button, ChoiceButton } from "../../ui/Button";
 import { SwitchRow } from "../../ui/Controls";
-import { PageBody, PageScroll, Section } from "../../ui/Layout";
+import { Card, PageBody, PageScroll, Section } from "../../ui/Layout";
 import { SheetOf } from "../../ui/Sheet";
-import { Muted, PageIntro, SectionTitle } from "../../ui/Text";
+import { Body, Caption, PageIntro } from "../../ui/Text";
 import { PaletteBody } from "./bodies";
 import { PALETTE_TITLE_KEY, DOCK_KEY, LAYER_KEY, SWATCH_KEY, TOOL_KEY } from "./keys";
 import { PoppedWindow } from "./palette";
@@ -44,9 +44,7 @@ function positionText(f: Floating, id: PaletteId): string {
 
 function PositionLine(props: { f: Floating; id: PaletteId }) {
   return (
-    <Text testID={`floating-pos-${PALETTE_SLUG[props.id]}`} class="text-xs text-muted-foreground">
-      {positionText(props.f, props.id)}
-    </Text>
+    <Caption testID={`floating-pos-${PALETTE_SLUG[props.id]}`}>{positionText(props.f, props.id)}</Caption>
   );
 }
 
@@ -64,12 +62,13 @@ function paintText(paint: Paint): string {
 
 function Toolbar(props: { f: Floating }) {
   const { f } = props;
+  const shown = (id: PaletteId) => (compact() ? f.sheet() === id : layoutPalette(f.layout(), id).open);
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       {PALETTE_IDS.map((id) => (
         <ChoiceButton
           name={`Toggle ${PALETTE_TITLE[id]}`}
-          selected={!compact() && layoutPalette(f.layout(), id).open}
+          selected={shown(id)}
           onPress={() => f.toggle(id, compact())}
         >
           {t(PALETTE_TITLE_KEY[id])}
@@ -112,9 +111,9 @@ function WindowSwitches(props: { f: Floating }) {
         onChange={(on) => f.onTop.set(on)}
       />
       <View testID="floating-windows">
-        <Muted>{state()}</Muted>
+        <Caption>{state()}</Caption>
       </View>
-      <Muted>{t("floating.windows.note")}</Muted>
+      <Caption>{t("floating.windows.note")}</Caption>
     </View>
   );
 }
@@ -125,16 +124,8 @@ function SheetPanel(props: { f: Floating; id: PaletteId }) {
     if (!open()) props.f.sheet.set(null);
   });
   return (
-    <SheetOf open={open} side="bottom">
-      <View class="flex-col gap-3 p-4">
-        <View class="flex-row items-center justify-between">
-          <SectionTitle>{t(PALETTE_TITLE_KEY[props.id])}</SectionTitle>
-          <Button size="small" onPress={() => props.f.sheet.set(null)}>
-            {t("floating.done")}
-          </Button>
-        </View>
-        <PaletteBody f={props.f} id={props.id} />
-      </View>
+    <SheetOf open={open} title={t(PALETTE_TITLE_KEY[props.id])}>
+      <PaletteBody f={props.f} id={props.id} />
     </SheetOf>
   );
 }
@@ -148,29 +139,24 @@ export function FloatingPage() {
         <PageBody>
           <PageIntro summary={t("floating.intro")} />
           <Section title={t("floating.workspace")}>
-            <View class="flex-col gap-3">
-              <Muted>{t("floating.workspace_note")}</Muted>
-              <Toolbar f={f} />
-              <Workspace f={f} />
-              <Text testID="floating-paint" class="text-sm text-foreground">
-                {paintText(f.paint())}
-              </Text>
-            </View>
+            <Toolbar f={f} />
+            <Workspace f={f} />
+            <Body testID="floating-paint">{paintText(f.paint())}</Body>
+            <Caption>{t("floating.workspace_note")}</Caption>
           </Section>
           <Section title={t("floating.palettes")}>
-            <View class="flex-col gap-1">
+            <Card class="gap-1">
               {PALETTE_IDS.map((id) => (
                 <PositionLine f={f} id={id} />
               ))}
-              <Text testID="floating-front" class="text-xs text-muted-foreground">
-                {t("floating.front", { v: t(PALETTE_TITLE_KEY[frontId(f)]) })}
-              </Text>
-              <Muted>{t("floating.palettes_note")}</Muted>
-            </View>
+              <Caption testID="floating-front">{t("floating.front", { v: t(PALETTE_TITLE_KEY[frontId(f)]) })}</Caption>
+            </Card>
           </Section>
           <If when={opensWindows()}>
             <Section title={t("floating.windows")}>
-              <WindowSwitches f={f} />
+              <Card>
+                <WindowSwitches f={f} />
+              </Card>
             </Section>
           </If>
         </PageBody>

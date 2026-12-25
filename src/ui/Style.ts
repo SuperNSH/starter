@@ -11,8 +11,8 @@ export function hugOnDesktop(): string | undefined {
 
 export const SAFE_AREA_CLASS = "pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]";
 
-export function safeAreaPlus(px: number): ViewStyle {
-  const edge = (side: "top" | "right" | "bottom" | "left"): EnvValue =>
+export function bottomSafeAreaPlus(px: number): ViewStyle {
+  const edge = (side: "right" | "bottom" | "left"): EnvValue =>
     `calc(env(safe-area-inset-${side}) + ${px}px)` as EnvValue;
-  return { paddingTop: edge("top"), paddingRight: edge("right"), paddingBottom: edge("bottom"), paddingLeft: edge("left") };
+  return { paddingTop: px, paddingRight: edge("right"), paddingBottom: edge("bottom"), paddingLeft: edge("left") };
 }

@@ -4,6 +4,8 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import type { TranslationKey } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
+import { canvasFont } from "../../ui/Fonts";
+import { Stage } from "../../ui/Layout";
 import { Caption, Demo, seriesColor } from "./parts";
 import type { Vec } from "./world";
 
@@ -53,7 +55,7 @@ export function drawBoard(cx: CanvasRenderingContext2D, cards: Vec[], selected: 
     cx.roundRect(x, y, CARD[0], CARD[1], 8);
     cx.fill();
     cx.stroke();
-    cx.font = "12px system-ui";
+    cx.font = canvasFont(12);
     cx.textAlign = "center";
     cx.textBaseline = "middle";
     cx.fillStyle = token("foreground");
@@ -68,7 +70,7 @@ export function drawBoard(cx: CanvasRenderingContext2D, cards: Vec[], selected: 
     cx.arc(x, y, 7, 0, Math.PI * 2);
     cx.closePath();
     cx.stroke();
-    cx.font = "10px system-ui";
+    cx.font = canvasFont(12);
     cx.fillStyle = color;
     cx.textAlign = "left";
     cx.textBaseline = "top";
@@ -88,40 +90,41 @@ export function SharedBoard(): JSX.Element {
     return () => clearInterval(id);
   });
   return (
-    <Demo title={t("canvas.collab.title")} subtitle={t("canvas.collab.subtitle")}>
-      <Canvas
-        testID="collab-board"
-        accessibilityLabel="Shared board"
-        class="rounded-lg border border-border bg-muted"
-        style={{ height: HEIGHT }}
-        draw={(cx) => drawBoard(cx, cards(), selected(), tick(), size()[0], size()[1])}
-        onLayout={(e) => size.set([e.bounds.size.width, e.bounds.size.height])}
-        onStartShouldSetResponder={() => true}
-        onResponderGrant={(e) => {
-          const at: Vec = [e.locationX, e.locationY];
-          last = at;
-          const hit = cardAt(at, cards(), tick());
-          batch(() => {
-            selected.set(hit);
-            dragging.set(hit !== null);
-          });
-          return true;
-        }}
-        onResponderMove={(e) => {
-          if (!dragging()) return;
-          const at: Vec = [e.locationX, e.locationY];
-          const from = last;
-          if (from[0] === at[0] && from[1] === at[1]) return;
-          last = at;
-          const i = selected();
-          if (i === null) return;
-          const dx = at[0] - from[0];
-          const dy = at[1] - from[1];
-          cards.update((all) => all.map((c, j): Vec => (j === i ? [c[0] + dx, c[1] + dy] : c)));
-        }}
-        onResponderRelease={() => dragging.set(false)}
-        onResponderTerminate={() => dragging.set(false)}
-      />
+    <Demo title={t("canvas.collab.title")}>
+      <Stage>
+        <Canvas
+          testID="collab-board"
+          accessibilityLabel="Shared board"
+          style={{ height: HEIGHT }}
+          draw={(cx) => drawBoard(cx, cards(), selected(), tick(), size()[0], size()[1])}
+          onLayout={(e) => size.set([e.bounds.size.width, e.bounds.size.height])}
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={(e) => {
+            const at: Vec = [e.locationX, e.locationY];
+            last = at;
+            const hit = cardAt(at, cards(), tick());
+            batch(() => {
+              selected.set(hit);
+              dragging.set(hit !== null);
+            });
+            return true;
+          }}
+          onResponderMove={(e) => {
+            if (!dragging()) return;
+            const at: Vec = [e.locationX, e.locationY];
+            const from = last;
+            if (from[0] === at[0] && from[1] === at[1]) return;
+            last = at;
+            const i = selected();
+            if (i === null) return;
+            const dx = at[0] - from[0];
+            const dy = at[1] - from[1];
+            cards.update((all) => all.map((c, j): Vec => (j === i ? [c[0] + dx, c[1] + dy] : c)));
+          }}
+          onResponderRelease={() => dragging.set(false)}
+          onResponderTerminate={() => dragging.set(false)}
+        />
+      </Stage>
       <Caption testID="collab-note" text={() => t("canvas.collab.note", { peers: PEERS, tick: tick() })} />
       <Caption
         testID="collab-selection"

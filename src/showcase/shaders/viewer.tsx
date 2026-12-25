@@ -1,7 +1,8 @@
-import { Canvas, Picker, computed, effect, platform, signal, token, View } from "nsh";
-import type { CanvasRenderingContext2D, JSX, Signal } from "nsh";
+import { batch, Canvas, Picker, computed, effect, signal, token, View } from "nsh";
+import type { CanvasRenderingContext2D, JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { TabBar } from "../../ui/Tabs";
+import { Stage } from "../../ui/Layout";
 import { withAlpha } from "../../ui/Tokens";
 import { MODELS, extent, parse } from "./obj";
 import type { Parsed } from "./obj";
@@ -68,7 +69,7 @@ export function drawFaces(cx: CanvasRenderingContext2D, w: number, h: number, fa
   }
 }
 
-async function openFile(source: Signal<Source>): Promise<void> {
+async function openFile(show: (file: Source) => void): Promise<void> {
   const picked = await Picker.pickFiles({
     multiple: false,
     limit: 1,
@@ -78,19 +79,20 @@ async function openFile(source: Signal<Source>): Promise<void> {
   const file = picked[0];
   if (!file) return;
   if (file.status === "tooLarge") {
-    source.set({ kind: "file", name: file.name, text: null, error: t("shaders.model.too_large", { mb: MAX_FILE / 1024 / 1024 }) });
+    show({ kind: "file", name: file.name, text: null, error: t("shaders.model.too_large", { mb: MAX_FILE / 1024 / 1024 }) });
     return;
   }
   try {
     const text = file.file ? await file.file.text() : null;
-    source.set({ kind: "file", name: file.name, text, error: text === null ? t("shaders.model.not_text") : null });
+    show({ kind: "file", name: file.name, text, error: text === null ? t("shaders.model.not_text") : null });
   } catch {
-    source.set({ kind: "file", name: file.name, text: null, error: t("shaders.model.not_text") });
+    show({ kind: "file", name: file.name, text: null, error: t("shaders.model.not_text") });
   }
 }
 
 export function ModelViewer(): JSX.Element {
   const source = signal<Source>({ kind: "builtin", at: 0 });
+  const opened = signal<Source | null>(null);
   const yaw = signal(START.yaw);
   const pitch = signal(START.pitch);
   const distance = signal<number>(START.distance);
@@ -130,48 +132,63 @@ export function ModelViewer(): JSX.Element {
     return () => clearInterval(id);
   });
 
+  const tabs = (): string[] => {
+    const names = MODELS.map((m) => m[0]);
+    return opened() === null ? names : [...names, t("shaders.model.file")];
+  };
+  const pick = (at: number): void => {
+    const file = opened();
+    source.set(at === MODELS.length && file !== null ? file : { kind: "builtin", at });
+  };
+  const showFile = (file: Source): void =>
+    batch(() => {
+      opened.set(file);
+      source.set(file);
+    });
+
   return (
-    <ShaderSection title={t("shaders.model.title")} about={t("shaders.model.about")}>
+    <ShaderSection title={t("shaders.model.title")}>
       <View class="gap-3">
         <View class="flex-row flex-wrap items-center gap-2">
           <TabBar
             selected={() => {
               const s = source();
-              return s.kind === "builtin" ? s.at : -1;
+              return s.kind === "builtin" ? s.at : MODELS.length;
             }}
-            labels={MODELS.map((m) => m[0])}
-            onSelect={(i) => source.set({ kind: "builtin", at: i })}
+            labels={tabs()}
+            onSelect={pick}
           />
-          <Action label={() => t("shaders.model.open")} onPress={() => void openFile(source)} />
+          <Action label={() => t("shaders.model.open")} onPress={() => void openFile(showFile)} />
         </View>
-        <Canvas
-          testID="shaders-model-view"
-          accessibilityLabel="3D model"
-          class="rounded-lg border border-border bg-muted"
-          style={{ height: design.sized(design.demo.stage.viewer) }}
-          draw={(cx, s) => {
-            painted += 1;
-            drawFaces(cx, s.width, s.height, faces(), wireframe());
-          }}
-          onLayout={(e) => size.set([e.bounds.size.width, e.bounds.size.height])}
-          onWheel={(e) => {
-            const lines = e.deltaMode === "lines" ? e.delta.y : e.delta.y / LINE_PX;
-            distance.set(clamp(distance() * Math.exp(-lines * WHEEL_ZOOM), MIN_DISTANCE, MAX_DISTANCE));
-          }}
-          onPinch={(e) => distance.set(clamp(distance() / Math.max(1 + e.delta, 0.1), MIN_DISTANCE, MAX_DISTANCE))}
-          onStartShouldSetResponder={() => true}
-          onResponderGrant={(e) => {
-            last = [e.locationX, e.locationY];
-            return true;
-          }}
-          onResponderMove={(e) => {
-            const at: Vec = [e.locationX, e.locationY];
-            const from = last;
-            last = at;
-            yaw.set(yaw() + (at[0] - from[0]) * DRAG_TURN);
-            pitch.set(clamp(pitch() + (at[1] - from[1]) * DRAG_TURN, -PITCH_LIMIT, PITCH_LIMIT));
-          }}
-        />
+        <Stage>
+          <Canvas
+            testID="shaders-model-view"
+            accessibilityLabel="3D model"
+            style={{ height: design.sized(design.showcase.lab) }}
+            draw={(cx, s) => {
+              painted += 1;
+              drawFaces(cx, s.width, s.height, faces(), wireframe());
+            }}
+            onLayout={(e) => size.set([e.bounds.size.width, e.bounds.size.height])}
+            onWheel={(e) => {
+              const lines = e.deltaMode === "lines" ? e.delta.y : e.delta.y / LINE_PX;
+              distance.set(clamp(distance() * Math.exp(-lines * WHEEL_ZOOM), MIN_DISTANCE, MAX_DISTANCE));
+            }}
+            onPinch={(e) => distance.set(clamp(distance() / Math.max(1 + e.delta, 0.1), MIN_DISTANCE, MAX_DISTANCE))}
+            onStartShouldSetResponder={() => true}
+            onResponderGrant={(e) => {
+              last = [e.locationX, e.locationY];
+              return true;
+            }}
+            onResponderMove={(e) => {
+              const at: Vec = [e.locationX, e.locationY];
+              const from = last;
+              last = at;
+              yaw.set(yaw() + (at[0] - from[0]) * DRAG_TURN);
+              pitch.set(clamp(pitch() + (at[1] - from[1]) * DRAG_TURN, -PITCH_LIMIT, PITCH_LIMIT));
+            }}
+          />
+        </Stage>
         <Readout testID="shaders-model" text={() => figures()[0]} />
         <Readout testID="shaders-bounds" text={() => figures()[1]} />
         <Readout testID="shaders-fps" text={() => t("shaders.model.fps", { fps: fps() })} />

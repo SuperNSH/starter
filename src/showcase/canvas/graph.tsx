@@ -3,6 +3,8 @@ import { batch, Canvas, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
+import { canvasFont } from "../../ui/Fonts";
+import { Stage } from "../../ui/Layout";
 import { Caption, Demo, ToolButton } from "./parts";
 import type { Vec } from "./world";
 
@@ -67,7 +69,7 @@ export function drawGraph(cx: CanvasRenderingContext2D, nodes: Vec[], selected: 
     cx.roundRect(node[0], node[1], NODE.w, NODE.h, 8);
     cx.fill();
     cx.stroke();
-    cx.font = "12px system-ui";
+    cx.font = canvasFont(12);
     cx.textAlign = "center";
     cx.textBaseline = "middle";
     cx.fillStyle = token("foreground");
@@ -92,55 +94,56 @@ export function NodeGraph(): JSX.Element {
   let dragging: number[] = [];
   let last: Vec = [0, 0];
   return (
-    <Demo title={t("canvas.graph.title")} subtitle={t("canvas.graph.subtitle")}>
-      <Canvas
-        testID="node-graph"
-        accessibilityLabel="Node graph"
-        class="rounded-lg border border-border bg-muted"
-        style={{ height: 280 }}
-        draw={(cx) => drawGraph(cx, nodes(), selected(), marquee())}
-        onStartShouldSetResponder={() => true}
-        onResponderGrant={(e) => {
-          const at: Vec = [e.locationX, e.locationY];
-          last = at;
-          const hit = nodeAt(at, nodes());
-          if (hit !== null) {
-            if (!selected().includes(hit)) selected.set([hit]);
-            dragging = selected();
-          } else {
-            selected.set([]);
-            marquee.set([at, at]);
-          }
-          return true;
-        }}
-        onResponderMove={(e) => {
-          const at: Vec = [e.locationX, e.locationY];
-          const from = last;
-          if (from[0] === at[0] && from[1] === at[1]) return;
-          last = at;
-          const dx = at[0] - from[0];
-          const dy = at[1] - from[1];
-          if (dragging.length > 0) {
-            const moving = dragging;
-            nodes.update((all) => all.map((n, i): Vec => (moving.includes(i) ? [n[0] + dx, n[1] + dy] : n)));
-            return;
-          }
-          const start = marquee();
-          if (start === null) return;
-          const current: Box = [start[0], at];
-          marquee.set(current);
-          const all = nodes();
-          selected.set(all.flatMap((n, i) => (insideMarquee(n, current) ? [i] : [])));
-        }}
-        onResponderRelease={() => {
-          dragging = [];
-          marquee.set(null);
-        }}
-        onResponderTerminate={() => {
-          dragging = [];
-          marquee.set(null);
-        }}
-      />
+    <Demo title={t("canvas.graph.title")} hint={t("canvas.graph.hint")}>
+      <Stage>
+        <Canvas
+          testID="node-graph"
+          accessibilityLabel="Node graph"
+          style={{ height: 280 }}
+          draw={(cx) => drawGraph(cx, nodes(), selected(), marquee())}
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={(e) => {
+            const at: Vec = [e.locationX, e.locationY];
+            last = at;
+            const hit = nodeAt(at, nodes());
+            if (hit !== null) {
+              if (!selected().includes(hit)) selected.set([hit]);
+              dragging = selected();
+            } else {
+              selected.set([]);
+              marquee.set([at, at]);
+            }
+            return true;
+          }}
+          onResponderMove={(e) => {
+            const at: Vec = [e.locationX, e.locationY];
+            const from = last;
+            if (from[0] === at[0] && from[1] === at[1]) return;
+            last = at;
+            const dx = at[0] - from[0];
+            const dy = at[1] - from[1];
+            if (dragging.length > 0) {
+              const moving = dragging;
+              nodes.update((all) => all.map((n, i): Vec => (moving.includes(i) ? [n[0] + dx, n[1] + dy] : n)));
+              return;
+            }
+            const start = marquee();
+            if (start === null) return;
+            const current: Box = [start[0], at];
+            marquee.set(current);
+            const all = nodes();
+            selected.set(all.flatMap((n, i) => (insideMarquee(n, current) ? [i] : [])));
+          }}
+          onResponderRelease={() => {
+            dragging = [];
+            marquee.set(null);
+          }}
+          onResponderTerminate={() => {
+            dragging = [];
+            marquee.set(null);
+          }}
+        />
+      </Stage>
       <View class="flex-row gap-2">
         <ToolButton
           testID="node-graph-reset"

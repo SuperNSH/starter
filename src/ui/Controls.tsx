@@ -1,34 +1,30 @@
 import { Checkbox, Progress, Radio, RadioGroup, Switch } from "nsh/base";
 import type { RadioGroupProps } from "nsh/base";
 import { reduceMotion, split, Text, token, View, Image } from "nsh";
-import type { Accessor, JSX, Signal, ViewStyle } from "nsh";
+import type { Accessor, JSX, Signal, ViewProps, ViewStyle } from "nsh";
 import { t } from "nsh/i18n";
 import { NativeRadioGroup, NativeSwitch } from "starter-native";
 import { nativeFor } from "./Mix";
 import { rippleRoom } from "./RippleRoom";
+import { disabledDim, focusRing } from "./State";
 import { classes } from "./Style";
 import { mixWithWhite, withAlpha } from "./Tokens";
 import { svgUri, CHECK, MINUS } from "./Icons";
 import * as design from "./Design";
 
 const ROW_CLASS = "flex-row items-center rounded-(--radius-chip)";
-const ROW_STYLE: ViewStyle = { outlineWidth: design.focus.width, outlineOffset: design.focus.offset };
-
-export function focus(): ViewStyle {
-  return { ...ROW_STYLE, outlineColor: token("ring") };
-}
 
 function write(value: Accessor<boolean>, onChange: ((next: boolean) => void) | undefined, next: boolean): void {
   if (onChange) onChange(next);
   else if ("set" in value) (value as Signal<boolean>).set(next);
 }
 
-function rowLabel(): { fontSize: number; color: string } {
-  return { fontSize: design.sized(design.font.controlRow), color: token("foreground") };
+function rowLabel() {
+  return { fontSize: design.sized(design.font.control), fontWeight: design.weight.medium, color: token("foreground") };
 }
 
 function rowHeight(): number {
-  return design.sized(design.height.controlRow);
+  return design.sized(design.height.row);
 }
 
 export function white(): string {
@@ -43,11 +39,18 @@ function motion(property: string): ViewStyle {
   return reduceMotion() ? {} : { transitionProperty: property, transitionDuration: design.motion.control.duration, transitionTimingFunction: design.motion.control.spring };
 }
 
-export function NativeRow(props: { disabled?: boolean; children: JSX.Element }): JSX.Element {
+export interface NativeRowProps {
+  disabled?: boolean;
+  class?: string;
+  style?: ViewProps["style"];
+  children: JSX.Element;
+}
+
+export function NativeRow(props: NativeRowProps): JSX.Element {
   return (
     <View
-      class={classes(ROW_CLASS, "gap-3")}
-      style={{ minHeight: rowHeight(), opacity: props.disabled ? design.opacity.disabled : 1, pointerEvents: props.disabled ? "none" : "auto" }}
+      class={classes(ROW_CLASS, "gap-3", props.class)}
+      style={[{ minHeight: rowHeight(), opacity: props.disabled ? design.opacity.disabled : 1, pointerEvents: props.disabled ? "none" : "auto" }, props.style]}
     >
       {props.children}
     </View>
@@ -77,7 +80,7 @@ export function switchTrack(on: boolean): ViewStyle {
     padding: design.layout.switch.pad,
     borderRadius: size.height / 2,
     justifyContent: "center",
-    backgroundColor: on ? token("primary") : idle(design.alpha.switchOff),
+    backgroundColor: on ? token("primary") : idle(design.alpha.track),
     ...motion("colors"),
   };
 }
@@ -107,10 +110,10 @@ export function SwitchRow(props: SwitchRowProps): JSX.Element {
           testID={props.testID}
           class={classes(ROW_CLASS, "gap-3")}
           style={{ minHeight: rowHeight() }}
-          focusVisibleStyle={focus()}
-          disabledStyle={{ opacity: design.opacity.disabled }}
+          focusVisibleStyle={focusRing()}
+          disabledStyle={disabledDim()}
           trackStyle={switchTrack(props.checked())}
-          thumbClass="shadow-md"
+          thumbClass="shadow-raised"
           thumbStyle={switchThumb(props.checked())}
         >
           <If when={props.label !== ""}>
@@ -135,9 +138,7 @@ export function SwitchRow(props: SwitchRowProps): JSX.Element {
           />
           <If when={props.label !== ""}>
             <View
-              accessible
-              role="button"
-              focusVisibleStyle={focus()}
+              accessible={false}
               onPress={() => {
                 if (!props.disabled) write(props.checked, props.onChange, !props.checked());
               }}
@@ -152,20 +153,20 @@ export function SwitchRow(props: SwitchRowProps): JSX.Element {
 }
 
 export function checkBox(filled: boolean): ViewStyle {
-  const side = design.sized(design.height.checkbox);
+  const side = design.sized(design.height.check);
   return {
     width: side,
     height: side,
-    borderRadius: design.radius.chip,
+    borderRadius: design.radius.inner,
     borderWidth: filled ? 0 : design.border.strong,
-    borderColor: idle(design.alpha.checkboxEdge),
+    borderColor: idle(design.alpha.half),
     backgroundColor: filled ? token("primary") : "transparent",
     ...motion("colors"),
   };
 }
 
 function BoxMark(props: { mark: string | null }): JSX.Element {
-  const side = design.sized(design.icon.checkMark);
+  const side = design.sized(design.icon.mark);
   return (
     <If when={props.mark}>
       {(svg) => <Image testID="check-mark" src={svgUri(svg())} style={{ width: side, height: side, tintColor: token("primary-foreground") }} />}
@@ -191,8 +192,8 @@ export function CheckboxRow(props: CheckboxRowProps): JSX.Element {
       testID={props.testID}
       class={classes(ROW_CLASS, "gap-3")}
       style={{ minHeight: rowHeight() }}
-      focusVisibleStyle={focus()}
-      disabledStyle={{ opacity: design.opacity.disabled }}
+      focusVisibleStyle={focusRing()}
+      disabledStyle={disabledDim()}
       indicatorClass="items-center justify-center"
       indicatorStyle={checkBox(props.checked())}
       indicator={<BoxMark mark={props.checked() ? CHECK : null} />}
@@ -228,8 +229,8 @@ export function CheckboxTriState(props: CheckboxTriStateProps): JSX.Element {
       testID={props.testID}
       class={classes(ROW_CLASS, "gap-3")}
       style={{ minHeight: rowHeight() }}
-      focusVisibleStyle={focus()}
-      disabledStyle={{ opacity: design.opacity.disabled }}
+      focusVisibleStyle={focusRing()}
+      disabledStyle={disabledDim()}
       indicatorClass="items-center justify-center"
       indicatorStyle={checkBox(all() || some())}
       indicator={<BoxMark mark={mark(all(), some())} />}
@@ -242,11 +243,11 @@ export function CheckboxTriState(props: CheckboxTriStateProps): JSX.Element {
 const DOT_CLASS = "items-center justify-center rounded-full border-2 transition-colors";
 
 function radioDot(on: boolean): ViewStyle {
-  return { width: design.height.radioDot, height: design.height.radioDot, borderRadius: design.radius.pill, backgroundColor: on ? token("primary") : "transparent" };
+  return { width: design.height.dot, height: design.height.dot, borderRadius: design.radius.pill, backgroundColor: on ? token("primary") : "transparent" };
 }
 
 function radioRing(on: boolean): ViewStyle {
-  return { width: design.height.radioRing, height: design.height.radioRing, borderColor: on ? token("primary") : token("input") };
+  return { width: design.sized(design.height.check), height: design.sized(design.height.check), borderColor: on ? token("primary") : token("input") };
 }
 
 function radioFrame(): ViewStyle {
@@ -258,33 +259,6 @@ function RadioMark(props: { on: boolean }): JSX.Element {
     <View testID="radio-mark" class={DOT_CLASS} style={[radioFrame(), radioRing(props.on)]}>
       <View style={radioDot(props.on)} />
     </View>
-  );
-}
-
-export interface RadioRowProps {
-  label: string;
-  checked: Accessor<boolean>;
-  onChange?: (next: boolean) => void;
-  disabled?: boolean;
-  testID?: string;
-}
-
-export function RadioRow(props: RadioRowProps): JSX.Element {
-  return (
-    <Radio
-      checked={props.checked()}
-      onChange={(e) => write(props.checked, props.onChange, e.checked)}
-      disabled={props.disabled}
-      accessibilityLabel={props.label}
-      testID={props.testID}
-      class={classes(ROW_CLASS, "gap-2")}
-      style={{ minHeight: rowHeight() }}
-      focusVisibleStyle={focus()}
-      disabledStyle={{ opacity: design.opacity.disabled }}
-    >
-      <RadioMark on={props.checked()} />
-      <Text style={rowLabel()}>{props.label}</Text>
-    </Radio>
   );
 }
 
@@ -300,8 +274,7 @@ const GROUP_OWN = ["options", "value", "onChange", "disabled", "native", "childr
 
 export function RadioGroupControl(props: RadioGroupControlProps): JSX.Element {
   const [own, rest] = split(props, GROUP_OWN);
-  const pick = (next: string | undefined) => {
-    if (next === undefined) return;
+  const pick = (next: string) => {
     if (own.onChange) own.onChange(next);
     else own.value.set(next);
   };
@@ -309,28 +282,28 @@ export function RadioGroupControl(props: RadioGroupControlProps): JSX.Element {
     <If
       when={own.native !== false && nativeFor("radio")}
       else={
-    <RadioGroup {...rest} class={classes("flex-col", rest.class)}>
-      <Each of={own.options} key="index">
-        {(option) => {
-          const on = () => own.value() === option();
-          return (
-            <Radio
-              checked={on()}
-              onChange={() => (own.onChange ? own.onChange(option()) : own.value.set(option()))}
-              disabled={own.disabled}
-              accessibilityLabel={option()}
-              class={classes(ROW_CLASS, "gap-2")}
-              style={{ minHeight: rowHeight() }}
-              focusVisibleStyle={focus()}
-              disabledStyle={{ opacity: design.opacity.disabled }}
-            >
-              <RadioMark on={on()} />
-              <Text style={rowLabel()}>{option()}</Text>
-            </Radio>
-          );
-        }}
-      </Each>
-    </RadioGroup>
+        <RadioGroup {...rest} class={classes("flex-col", rest.class)}>
+          <Each of={own.options} key="index">
+            {(option) => {
+              const on = () => own.value() === option();
+              return (
+                <Radio
+                  checked={on()}
+                  onChange={() => pick(option())}
+                  disabled={own.disabled}
+                  accessibilityLabel={option()}
+                  class={classes(ROW_CLASS, "gap-2")}
+                  style={{ minHeight: rowHeight() }}
+                  focusVisibleStyle={focusRing()}
+                  disabledStyle={disabledDim()}
+                >
+                  <RadioMark on={on()} />
+                  <Text style={rowLabel()}>{option()}</Text>
+                </Radio>
+              );
+            }}
+          </Each>
+        </RadioGroup>
       }
     >
       {() => (
@@ -338,10 +311,15 @@ export function RadioGroupControl(props: RadioGroupControlProps): JSX.Element {
           <NativeRadioGroup
             style={rippleRoom("radio")}
             tint={token("primary")}
+            label={rest.accessibilityLabel}
             items={own.options}
             selected={own.options.indexOf(own.value())}
+            accessibilityState={{ disabled: own.disabled }}
             testID={rest.testID}
-            onChange={(e) => pick(own.options[e.index])}
+            onChange={(e) => {
+              const next = own.options[e.index];
+              if (next !== undefined && !own.disabled) pick(next);
+            }}
           />
         </NativeRow>
       )}
@@ -349,7 +327,7 @@ export function RadioGroupControl(props: RadioGroupControlProps): JSX.Element {
   );
 }
 
-const PROGRESS_TRACK = "w-full h-1.5 rounded-full bg-border overflow-hidden";
+const PROGRESS_TRACK = "w-full h-2 rounded-full bg-border overflow-hidden";
 
 export interface ProgressControlProps {
   value: number;

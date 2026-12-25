@@ -1,29 +1,24 @@
-import { Text, View } from "nsh";
-import type { JSX } from "nsh";
-import { Slider } from "nsh/base";
+import { View } from "nsh";
+import type { JSX, Signal } from "nsh";
 import type { TranslationKey } from "nsh/i18n";
-import { t } from "nsh/i18n";
 import { text } from "../../store/locale";
 import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Layout";
-import { TabBar } from "../../ui/Tabs";
-import { Label, Muted, SectionTitle } from "../../ui/Text";
+import * as design from "../../ui/Design";
+import { Card, Section } from "../../ui/Layout";
+import { SliderControl } from "../../ui/Slider";
+import { Muted, RowLabel } from "../../ui/Text";
 
 export interface PanelProps {
   titleKey: TranslationKey;
-  subtitleKey: TranslationKey;
   children: JSX.Element;
 }
 
 export function Panel(props: PanelProps): JSX.Element {
   const title = text(props.titleKey);
-  const subtitle = text(props.subtitleKey);
   return (
-    <View class="flex-col gap-2">
-      <SectionTitle>{title()}</SectionTitle>
-      <Muted>{subtitle()}</Muted>
+    <Section title={title()}>
       <Card>{props.children}</Card>
-    </View>
+    </Section>
   );
 }
 
@@ -35,7 +30,7 @@ export interface ReadoutProps {
 export function Readout(props: ReadoutProps): JSX.Element {
   return (
     <View testID={props.testID}>
-      <Text class="text-sm text-muted-foreground">{props.content()}</Text>
+      <Muted>{props.content()}</Muted>
     </View>
   );
 }
@@ -58,27 +53,24 @@ export function SmallButton(props: SmallButtonProps): JSX.Element {
 export interface ValueSliderProps {
   name: string;
   min: number;
-  step: number;
+  scale?: number;
   value: () => number;
   max: () => number;
+  disabled?: () => boolean;
   onChange: (value: number) => void;
 }
 
 export function ValueSlider(props: ValueSliderProps): JSX.Element {
+  const scale = (): number => props.scale ?? 1;
+  const get = (): number => Math.round(props.value() * scale());
+  const bound: Signal<number> = Object.assign((): number => get(), {
+    set: (next: number) => props.onChange(next / scale()),
+    update: (fn: (value: number) => number) => props.onChange(fn(get()) / scale()),
+  });
   return (
-    <Slider
-      accessibilityLabel={props.name}
-      value={props.value()}
-      min={props.min}
-      max={props.max()}
-      step={props.step}
-      onChange={(event) => props.onChange(typeof event.value === "number" ? event.value : event.value[0])}
-      class="flex-1 min-w-[100px] rounded-full"
-      trackClass="h-6 justify-center"
-      indicatorClass="h-1 rounded-full bg-foreground/15"
-      rangeClass="rounded-full bg-primary"
-      thumbClass="size-4 rounded-full bg-background border-2 border-primary shadow-sm"
-    />
+    <View class="flex-1" style={{ minWidth: design.layout.panelMin }}>
+      <SliderControl name={props.name} value={bound} min={props.min * scale()} max={Math.round(props.max() * scale())} disabled={props.disabled?.()} />
+    </View>
   );
 }
 
@@ -90,21 +82,10 @@ export interface FieldRowProps {
 export function FieldRow(props: FieldRowProps): JSX.Element {
   return (
     <View class="flex-row items-center gap-3">
-      <View class="w-[88px]">
-        <Label>{props.label()}</Label>
+      <View class="w-24">
+        <RowLabel>{props.label()}</RowLabel>
       </View>
       <View class="flex-1 flex-row items-center gap-2">{props.children}</View>
     </View>
   );
 }
-
-export interface TabRowProps {
-  selected: () => number;
-  keys: readonly TranslationKey[];
-  onSelect: (at: number) => void;
-}
-
-export function TabRow(props: TabRowProps): JSX.Element {
-  return <TabBar selected={props.selected} labels={props.keys.map((key) => t(key))} onSelect={props.onSelect} />;
-}
-

@@ -22,7 +22,7 @@ function App(): JSX.Element {
   const query = signal("");
   const notes = signal("");
   return (
-    <ShellRoot material={() => "glass"} class="flex-1 gap-3 p-4">
+    <ShellRoot pace={() => 0} material={() => "glass"} class="flex-1 gap-3 p-4">
       <Segmented testID="seg" accessibilityLabel="Range" options={RANGES} selected={() => range()} onSelect={(value) => range.set(value)} />
       <Text>{`range ${range()}`}</Text>
       <Segmented

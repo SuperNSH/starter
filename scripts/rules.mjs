@@ -3,6 +3,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { brandReaders, brandRules } from "./rules/brand.mjs";
+import { controlReaders, controlRules } from "./rules/controls.mjs";
+import { smokeReaders, smokeRules } from "./rules/smoke.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MAX_LINES = 500;
@@ -209,21 +212,6 @@ function everyScreenFolderHasTheSameShape() {
   );
 }
 
-function theAppsPagesDrawWithUi() {
-  const problems = [];
-  for (const file of sources("src/pages")) {
-    const text = blankComments(read(file));
-    for (const { line, from } of imports(text)) {
-      if (from === "nsh/base") problems.push(`${rel(file)}:${line}: \`${from}\``);
-    }
-  }
-  return report(
-    "the app's pages take their controls from `ui`, never from `nsh/base`",
-    "use the wrapper in src/ui, or add one there when the control has none yet. The showcase is exempt: it demonstrates the base components themselves.",
-    problems,
-  );
-}
-
 function localeKeys(text) {
   const keys = new Set();
   for (const line of text.split("\n")) {
@@ -343,6 +331,9 @@ function theReadersReadWhatTheyShould() {
     { line: 3, maker: "computed" },
     { line: 7, maker: "createNavStack" },
   ]);
+  brandReaders(expect);
+  controlReaders(expect);
+  smokeReaders(expect);
   return report("the rules' readers read what they should", "fix the reader in scripts/rules.mjs; its self-test fails before any rule is trusted", problems);
 }
 
@@ -358,6 +349,8 @@ function ifAndEachAreGlobals() {
   return report("If and Each are globals", "drop them from the import; they are in scope everywhere.", problems);
 }
 
+const sourceTexts = ["App.tsx", ...sources("src").map(rel)].map((name) => ({ name, text: blankComments(read(path.join(ROOT, name))) }));
+
 const failed = [
   theReadersReadWhatTheyShould(),
   importsPointOneWay(),
@@ -365,16 +358,22 @@ const failed = [
   everyModuleSignalHasAHome(),
   rustStaysInItsPlaces(),
   everyScreenFolderHasTheSameShape(),
-  theAppsPagesDrawWithUi(),
   everyLanguageHasEveryString(),
   everyStringKeyLivesInOnePair(),
   theMapNamesEveryFolder(),
   colorsComeFromTheTheme(),
   ifAndEachAreGlobals(),
+  ...controlRules({ files: sourceTexts, report }),
+  ...brandRules({ files: sourceTexts, report }),
+  smokeRules({
+    pageTable: blankComments(read(path.join(ROOT, PAGE_TABLE))),
+    smokeTest: blankComments(read(path.join(ROOT, "tests/smoke/pages.test.tsx"))),
+    report,
+  }),
 ].filter((rules) => rules.length > 0);
 
 if (failed.length > 0) {
   console.log(`\n${failed.length} rule(s) failed.`);
   process.exit(1);
 }
-console.log(`rules: ok (${["imports", "file size", "signals", "rust", "screen shape", "ui controls", "locale keys", "locale pairs", "map", "colors", "globals"].join(", ")})`);
+console.log(`rules: ok (${["imports", "file size", "signals", "rust", "screen shape", "ui controls", "native controls", "locale keys", "locale pairs", "map", "colors", "globals", "spacing", "type", "weights", "corners", "shadows", "motion", "style numbers", "smoke pages"].join(", ")})`);

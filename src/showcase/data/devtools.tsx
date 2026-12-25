@@ -1,10 +1,12 @@
-import { effect, Text, View, signal, cleanup } from "nsh";
+import { effect, View, signal, cleanup } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
-import { ChoiceButton } from "../../ui/Button";
-import { PageIntro, Muted, SectionTitle } from "../../ui/Text";
-import { Card, PageBody, PageScroll } from "../../ui/Layout";
+import { Caption, Label, PageIntro, RowLabel } from "../../ui/Text";
+import { Card, Divider, PageBody, PageScroll, Section } from "../../ui/Layout";
+import { GroupCard } from "../../ui/GroupCard";
+import { EmptyState } from "../../ui/States";
 import { SwitchRow } from "../../ui/Controls";
+import { Segmented } from "../../ui/Segmented";
 import { nowMs } from "../../services/time";
 import * as api from "../../services/fakeApi";
 import { DETAIL_TTL_MS } from "../../services/fakeApi";
@@ -13,17 +15,17 @@ import { queryLog, type QueryInfo } from "./state";
 import type { Comment, Post } from "../../services/fakeApi";
 
 const LATENCIES = [0, 100, 400];
-const FAILURES: { value: number; title: TranslationKey | null; label: string }[] = [
-  { value: 0, title: "data.devtools.never", label: "Never" },
-  { value: 2, title: "data.devtools.every_2nd", label: "Every 2nd" },
-  { value: 1, title: "data.devtools.all", label: "All" },
+const FAILURES: { value: number; title: TranslationKey }[] = [
+  { value: 0, title: "data.devtools.never" },
+  { value: 2, title: "data.devtools.every_2nd" },
+  { value: 1, title: "data.devtools.all" },
 ];
 
 export function DataDevtoolsPage(): JSX.Element {
   return (
     <PageScroll testID="devtools-scroll" top={0}>
       <PageBody>
-        <PageIntro summary={<Text>{t("data.devtools.summary")}</Text>} />
+        <PageIntro summary={t("data.devtools.summary")} />
         <ApiSection />
         <CacheSection />
       </PageBody>
@@ -34,42 +36,42 @@ export function DataDevtoolsPage(): JSX.Element {
 function ApiSection(): JSX.Element {
   const state = api.api;
   return (
-    <View class="gap-3">
-      <SectionTitle>{t("data.devtools.api")}</SectionTitle>
-      <View class="gap-2">
-        <Muted>{t("data.devtools.latency_note")}</Muted>
-        <View class="flex-row gap-2">
-          {LATENCIES.map((ms) => (
-            <ChoiceButton name={`${ms} ms`} selected={state().latencyMs === ms} onPress={() => api.setLatency(ms)}>
-              {`${ms} ms`}
-            </ChoiceButton>
-          ))}
+    <Section title={t("data.devtools.api")}>
+      <Card class="gap-4">
+        <View class="gap-2">
+          <RowLabel>{t("data.devtools.latency_note")}</RowLabel>
+          <Segmented
+            testID="devtools-latency"
+            accessibilityLabel={t("data.devtools.latency_note")}
+            options={LATENCIES.map((ms) => ({ value: String(ms), label: `${ms} ms` }))}
+            selected={() => String(state().latencyMs)}
+            onSelect={(ms) => api.setLatency(Number(ms))}
+          />
         </View>
-      </View>
-      <View class="gap-2">
-        <Muted>{t("data.devtools.failures_note")}</Muted>
-        <View class="flex-row gap-2">
-          {FAILURES.map((choice) => (
-            <ChoiceButton name={choice.label} selected={state().failEvery === choice.value} onPress={() => api.setFailEvery(choice.value)}>
-              {choice.title === null ? choice.label : t(choice.title)}
-            </ChoiceButton>
-          ))}
+        <View class="gap-2">
+          <RowLabel>{t("data.devtools.failures_note")}</RowLabel>
+          <Segmented
+            testID="devtools-failures"
+            accessibilityLabel={t("data.devtools.failures_note")}
+            options={FAILURES.map((choice) => ({ value: String(choice.value), label: t(choice.title) }))}
+            selected={() => String(state().failEvery)}
+            onSelect={(every) => api.setFailEvery(Number(every))}
+          />
         </View>
-      </View>
-      <View class="gap-1">
-        <SwitchRow
-          label={t("data.devtools.offline")}
-          name="Offline"
-          testID="devtools-offline"
-          checked={() => state().offline}
-          onChange={(on) => api.setOffline(on)}
-        />
-        <Muted>{t("data.devtools.offline_note")}</Muted>
-      </View>
-      <Muted testID="devtools-counters">
-        {t("data.devtools.counters", { requests: state().requests, failed: state().failures, in_flight: state().inFlight })}
-      </Muted>
-    </View>
+        <View class="gap-1">
+          <SwitchRow
+            label={t("data.devtools.offline")}
+            testID="devtools-offline"
+            checked={() => state().offline}
+            onChange={(on) => api.setOffline(on)}
+          />
+          <Caption>{t("data.devtools.offline_note")}</Caption>
+        </View>
+        <Caption testID="devtools-counters">
+          {t("data.devtools.counters", { requests: state().requests, failed: state().failures, in_flight: state().inFlight })}
+        </Caption>
+      </Card>
+    </Section>
   );
 }
 
@@ -82,11 +84,13 @@ function CacheSection(): JSX.Element {
     now.set(nowMs());
   });
   return (
-    <View class="gap-3">
-      <SectionTitle>{t("data.devtools.cache")}</SectionTitle>
-      {() => queryLog().map((entry) => <EntryRow entry={entry} now={now} />)}
-      {queryLog().length === 0 ? <Muted>{t("data.devtools.empty")}</Muted> : null}
-    </View>
+    <Section title={t("data.devtools.cache")}>
+      {queryLog().length === 0 ? (
+        <EmptyState title={t("data.devtools.empty")} />
+      ) : (
+        <GroupCard>{() => queryLog().map((entry, at) => <EntryRow entry={entry} now={now} first={at === 0} />)}</GroupCard>
+      )}
+    </Section>
   );
 }
 
@@ -104,7 +108,7 @@ function cachedNote(key: readonly unknown[]): string | null {
   return null;
 }
 
-function EntryRow(props: { entry: QueryInfo; now: Accessor<number> }): JSX.Element {
+function EntryRow(props: { entry: QueryInfo; now: Accessor<number>; first: boolean }): JSX.Element {
   const ageS = () => Math.max(0, props.now() - props.entry.updatedMs) / 1000;
   const status = () => {
     const current = props.entry.status;
@@ -118,13 +122,16 @@ function EntryRow(props: { entry: QueryInfo; now: Accessor<number> }): JSX.Eleme
   const ago = () => t("data.devtools.ago", { s: Math.floor(ageS()) });
   const verdict = () => (ageS() < DETAIL_TTL_MS / 1000 ? t("data.devtools.fresh") : t("data.devtools.stale"));
   return (
-    <Card class="gap-1">
-      <View class="flex-row items-center gap-2">
-        <Text class="text-xs font-medium text-card-foreground">{props.entry.key.map(String).join(", ")}</Text>
-        <Text class="text-xs text-muted-foreground">{status()}</Text>
+    <View class="w-full flex-col">
+      {props.first ? null : <Divider />}
+      <View class="gap-1 py-3">
+        <View class="flex-row items-center gap-2">
+          <Label>{props.entry.key.map(String).join(", ")}</Label>
+          <Caption>{status()}</Caption>
+        </View>
+        <Caption>{note()}</Caption>
+        <Caption>{String(props.entry.key[0]) === "post" ? `${ago()}, ${verdict()}` : ago()}</Caption>
       </View>
-      <Text class="text-xs text-muted-foreground">{note()}</Text>
-      <Text class="text-xs text-muted-foreground">{String(props.entry.key[0]) === "post" ? `${ago()}, ${verdict()}` : ago()}</Text>
-    </Card>
+    </View>
   );
 }

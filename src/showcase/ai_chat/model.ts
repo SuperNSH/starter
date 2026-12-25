@@ -44,7 +44,7 @@ const FAILING =
   "Let me look into that. First I will check the connection, then the service, and then";
 
 const RECOVERED =
-  "This time the connection held. A **failed** reply keeps what had arrived, says why it stopped, and offers *Retry*, which asks again.";
+  "This time the connection held. A **failed** reply keeps what had arrived, says why it stopped, and offers *Try again*, which asks again.";
 
 const FALLBACK: readonly [string, string] = [
   "I am a simulated model, so I only know a few topics. Try:\n\n- *Write a Rust function*\n- *Plan my weekend*\n- *Show me markdown*\n- *Trigger an error*",

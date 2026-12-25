@@ -2,8 +2,9 @@ import { View } from "nsh";
 import { t } from "nsh/i18n";
 import { Badge, PageBody, PageScroll } from "../../ui/Layout";
 import { Body, Muted, Title } from "../../ui/Text";
-import { useItem } from "./queries";
-import { ErrorState, Skeletons } from "./parts";
+import { ErrorState } from "../../ui/States";
+import { errorText, useItem } from "./queries";
+import { Skeletons } from "./parts";
 
 export function ItemsDetailPage(props: { id: number }) {
   const item = useItem(props.id);
@@ -14,7 +15,7 @@ export function ItemsDetailPage(props: { id: number }) {
           <Skeletons count={3} />
         </If>
         <If when={item.data === undefined && item.isError}>
-          <ErrorState error={item.error} onRetry={() => item.refetch()} />
+          <ErrorState message={errorText(item.error, t("items.error.item_title"))} onRetry={() => item.refetch()} />
         </If>
         <If when={item.data !== undefined}>
           <View testID="items_detail-body" class="flex-col gap-3">

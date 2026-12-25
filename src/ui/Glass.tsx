@@ -3,6 +3,8 @@ import type { Backdrop } from "nsh/desktop";
 import type { Accessor, JSX, MacOSProps, MacOsBackdrop, OS, ViewProps, ViewStyle, WindowsProps } from "nsh";
 import { Native } from "starter-native";
 import { glassHighlight, withAlpha } from "./Tokens";
+import { Pacing } from "./Motion";
+import type { Pacer } from "./Motion";
 import * as design from "./Design";
 
 export const GROUND_MAC = design.material.groundMac;
@@ -18,8 +20,8 @@ export const TOAST = design.material.toast;
 export const DIALOG = design.material.dialog;
 export const IN_APP = design.material.inApp;
 export const POPUP_FROST = design.material.popupFrost;
-export const PANE_INSET = design.material.paneInset;
-export const PANE_RADIUS = design.radius.pane;
+export const PANE_INSET = design.space.sm;
+export const PANE_RADIUS = design.radius.panel;
 
 export const GROUND_CLEAR = design.material.groundClear;
 export const OVERLAY_CLEAR = design.material.overlayClear;
@@ -140,7 +142,7 @@ function menuGlass(fill: string, os: OS, version: number): Ground {
 export function overlay(fill: string, surface: Surface, material: Material, os: OS, version: number, dark = true): Ground {
   if (!dark || material === "solid") return plain(fill);
   if (material === "transparent") return plain(withAlpha(fill, OVERLAY_CLEAR));
-  if (material === "classic") return frosted(fill, POPUP_FROST, design.blur.classic, os, version);
+  if (material === "classic") return frosted(fill, POPUP_FROST, design.blur.frost, os, version);
   if (surface === "menu") return menuGlass(fill, os, version);
   switch (os) {
     case "macos": {
@@ -168,7 +170,7 @@ export function specularOverlaySheen(glass: boolean, dark: boolean, os: OS = pla
 function sheen(): ViewStyle {
   const fg = token("foreground");
   return {
-    backgroundImage: `linear-gradient(180deg, ${withAlpha(fg, design.alpha.sheenTop)} 0%, ${withAlpha(fg, design.alpha.sheenMiddle)} ${design.gradient.sheenMiddle}%, transparent 100%)`,
+    backgroundImage: `linear-gradient(180deg, ${withAlpha(fg, design.alpha.faint)} 0%, ${withAlpha(fg, design.glass.sheenMiddle)} ${design.glass.stops.sheenMiddle}%, transparent 100%)`,
     borderColor: glassHighlight(),
   };
 }
@@ -294,9 +296,10 @@ export function dialogGround(): ViewStyle {
 export interface ShellRootProps extends ViewProps {
   material: Accessor<Material>;
   tint?: Accessor<boolean>;
+  pace: Pacer;
 }
 
-const SHELL_ROOT_OWN = ["material", "tint", "children"] as const;
+const SHELL_ROOT_OWN = ["material", "tint", "pace", "children"] as const;
 
 export function ShellRoot(props: ShellRootProps): JSX.Element {
   const [own, rest] = split(props, SHELL_ROOT_OWN);
@@ -308,7 +311,7 @@ export function ShellRoot(props: ShellRootProps): JSX.Element {
         <If when={shellGround(tint).tint !== null}>
           <View testID="shell-tint" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, pointerEvents: "none" }} />
         </If>
-        {own.children}
+        <Pacing.Provider value={own.pace}>{own.children}</Pacing.Provider>
       </View>
     </MaterialContext.Provider>
   );

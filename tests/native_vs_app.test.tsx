@@ -16,7 +16,7 @@ test("the_app_alert_opens_centred_and_cancels", async () => {
   await app.waitFor("id:alert-save", { state: "gone" });
 });
 
-test("every_comparison_shows_both_sides", async () => {
+test("every_comparison_shows_both_sides_but_the_dialog_and_the_sheet", async () => {
   const app = await start();
   const texts = app.texts();
   for (const title of ["Switch", "Checkbox", "Radio group", "Stepper", "Calendar"]) {
@@ -25,7 +25,12 @@ test("every_comparison_shows_both_sides", async () => {
   const apps = texts.filter((text) => text === "App").length;
   const systems = texts.filter((text) => text === "System").length;
   expect(apps >= 10).toBe(true);
-  expect(apps).toBe(systems);
+  const appOnly = ["dialog", "sheet"];
+  for (const id of appOnly) {
+    expect(app.count(`id:compare-${id}-app`)).toBe(1);
+    expect(app.count(`id:compare-${id}-system`)).toBe(0);
+  }
+  expect(apps).toBe(systems + appOnly.length);
 });
 
 test("both_sides_share_one_value", async () => {
@@ -46,15 +51,16 @@ test("the_pickers_start_on_the_engines_today", async () => {
 
 test("the_starter_default_badge_follows_the_mix_table", async () => {
   const mac = await start("macos");
-  for (const id of ["buttons-app", "switch-system", "checkbox-app", "radio-app", "segmented-app", "tabs-app", "select-system", "slider-system", "stepper-app", "date-app", "time-app", "color-system", "alerts-app"]) {
+  for (const id of ["buttons-app", "switch-system", "checkbox-app", "radio-app", "segmented-app", "tabs-app", "select-system", "slider-system", "progress-app", "stepper-app", "date-app", "time-app", "color-system", "alert-system", "dialog-app", "sheet-app", "action_sheet-app"]) {
     expect(mac.count(`id:compare-${id}-default`)).toBe(1);
   }
   expect(mac.count("id:compare-slider-app-default")).toBe(0);
   expect(mac.count("id:compare-checkbox-system-default")).toBe(0);
   expect(mac.count("id:compare-switch-app-default")).toBe(0);
   const ios = await start("ios");
-  for (const id of ["switch-system", "segmented-system", "select-system", "stepper-system", "date-system", "time-system", "fields-app", "alerts-system"]) {
+  for (const id of ["switch-system", "segmented-system", "select-system", "stepper-system", "date-system", "time-system", "fields-app", "alert-system", "action_sheet-system"]) {
     expect(ios.count(`id:compare-${id}-default`)).toBe(1);
   }
   expect(ios.count("id:compare-switch-app-default")).toBe(0);
+  expect(ios.count("id:compare-sheet-system")).toBe(1);
 });

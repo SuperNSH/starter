@@ -16,7 +16,9 @@ use nsh_platform_macos::{
     objc2_foundation::{NSPoint, NSRect, NSSize},
 };
 
-use super::objc::{class, color, hour_locale, label_title, ns_string, string_value};
+use super::objc::{
+    FAMILY, MEDIUM, REGULAR, class, color, font, hour_locale, label_title, ns_string, string_value,
+};
 use crate::native::props::{Kind, Props};
 
 mod make;
@@ -117,7 +119,7 @@ impl Target {
 }
 
 const ICON_BUTTON: f64 = 32.0;
-const TITLE_POINTS: f64 = 15.0;
+const TITLE_POINTS: f64 = 14.0;
 const POPUP_MIN_HEIGHT: f64 = 32.0;
 const CONTROL_SIZE_LARGE: usize = 3;
 const CONTROL_SIZE_EXTRA_LARGE: usize = 4;
@@ -253,6 +255,7 @@ impl Control {
         unsafe {
             match self.kind {
                 Kind::Slider => {
+                    let _: () = msg_send![view, setVertical: props.vertical];
                     let _: () = msg_send![view, setMinValue: props.min];
                     let _: () = msg_send![view, setMaxValue: props.max];
                     let _: () = msg_send![view, setDoubleValue: props.value];
@@ -295,6 +298,7 @@ impl Control {
                 Kind::Spinner => {}
                 Kind::GlassButton => {
                     let _: () = msg_send![view, setTitle: &*ns_string(&props.title)];
+                    let _: () = msg_send![view, setFont: &*font(FAMILY, TITLE_POINTS, MEDIUM)];
                     if glass() {
                         let _: () = msg_send![view, setBezelStyle: 16_usize];
                     }

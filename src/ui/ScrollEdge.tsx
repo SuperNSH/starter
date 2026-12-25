@@ -1,6 +1,7 @@
 import { platform, token, View } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { blurs, blursInApp, major, useChosenMaterial } from "./Glass";
+import { usePace } from "./Motion";
 import { withAlpha } from "./Tokens";
 import * as design from "./Design";
 
@@ -93,10 +94,6 @@ export function edgeMask(side: ScrollEdgeSide, height: number, amount: number, f
   return `linear-gradient(${away(side)}, ${stops.join(", ")})`;
 }
 
-export function edgeHeight(bar: number): number {
-  return Math.round(bar * design.scrollEdge.beyondBar);
-}
-
 export interface ScrollEdgeProps {
   side: ScrollEdgeSide;
   height: number;
@@ -109,12 +106,14 @@ export interface ScrollEdgeProps {
 
 export function ScrollEdge(props: ScrollEdgeProps): JSX.Element {
   const soft = useSoftEdge();
+  const pace = usePace();
   const shade = () => (soft() ? (props.shade ?? design.scrollEdge.shade) : 1);
   return (
     <View
       testID={props.testID}
-      class="transition-opacity duration-200"
+      class="transition-opacity"
       style={{
+        transitionDuration: pace("normal"),
         opacity: (props.shown ?? true) ? 1 : 0,
         position: "absolute",
         left: 0,

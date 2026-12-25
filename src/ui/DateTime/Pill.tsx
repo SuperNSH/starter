@@ -1,24 +1,20 @@
-import { Text, token, View } from "nsh";
+import { token } from "nsh";
 import { Popover } from "nsh/base";
 import type { Accessor, JSX, ViewStyle } from "nsh";
-import { nativeGlass, popoverGround, shaderGlass, useGlass } from "../Glass";
-import { fieldHeight } from "../Field";
-import { focusRing, solidControl } from "../GlassButton";
+import { nativeGlass, popoverGround, popupWindowsProps, shaderGlass, useGlass } from "../Glass";
 import * as design from "../Design";
 import { PopupGlass } from "../LiquidGlass";
+import { usePace } from "../Motion";
+import { PopupTriggerFrame } from "../Popups";
 
-const MOTION_CLASS = "shadow-lg transition-all duration-150 ease-out";
-const START_CLASS = "opacity-0 scale-95";
-
-export function pillHeight(): number {
-  return fieldHeight();
-}
+const MOTION_CLASS = "shadow-overlay transition-opacity ease-out";
+const START_CLASS = "opacity-0";
 
 function panel(glass: boolean): ViewStyle {
   return {
     ...popoverGround(),
     borderRadius: design.radius.overlay,
-    padding: design.space.pill.panel,
+    padding: design.space.md,
     borderWidth: glass && (nativeGlass() || shaderGlass()) ? 0 : design.border.hairline,
     borderColor: token("border"),
   };
@@ -36,34 +32,32 @@ export interface PillPopoverProps {
 
 export function PillPopover(props: PillPopoverProps): JSX.Element {
   const glass = useGlass();
+  const pace = usePace();
   return (
     <Popover
       open={props.open()}
       onOpenChange={(e) => props.onOpenChange(e.open && !props.disabled)}
       align="start"
-      offset={design.space.popup.pill}
-      margin={design.space.popup.margin}
+      offset={design.space.sm}
+      margin={design.space.sm}
       popupClass={MOTION_CLASS}
-      popupStyle={panel(glass())}
+      popupStyle={{ ...panel(glass()), transitionDuration: pace("fast") }}
+      popupWindows={popupWindowsProps()}
       popupStartingClass={START_CLASS}
       popupEndingClass={START_CLASS}
       trigger={
-        <View
+        <PopupTriggerFrame
           accessible
           role="button"
           testID={props.testID}
           accessibilityLabel={props.name}
+          accessibilityValue={{ text: props.label }}
           accessibilityState={{ disabled: props.disabled, expanded: props.open(), hasPopup: true }}
-          class="flex-row self-start items-center justify-center"
-          style={[
-            solidControl(),
-            { height: pillHeight(), paddingHorizontal: design.sized(design.space.pill.side), opacity: props.disabled ? design.opacity.pillDisabled : 1 },
-          ]}
-          activeStyle={{ opacity: design.opacity.pillPress }}
-          focusVisibleStyle={focusRing()}
-        >
-          <Text style={{ fontSize: design.sized(design.font.pill), color: token("foreground"), numberOfLines: 1 }}>{props.label}</Text>
-        </View>
+          disabled={props.disabled}
+          class="self-start"
+          summary={props.label}
+          chevron
+        />
       }
     >
       <PopupGlass />

@@ -6,6 +6,7 @@ import { NAMES } from "./session";
 import type { Session } from "./session";
 import { objectTint, peerTint } from "./labels";
 import type { Gesture } from "./board_logic";
+import { canvasFont } from "../../ui/Fonts";
 
 const GRID = 40;
 
@@ -96,7 +97,7 @@ function pointer(cx: CanvasRenderingContext2D, s: Point, tint: string, bg: strin
   const width = 10 + [...label].length * 7;
   roundRect(cx, s[0] + 10, s[1] + 14, width, 18, 9);
   cx.fill();
-  cx.font = "11px system-ui";
+  cx.font = canvasFont(12);
   cx.textAlign = "left";
   cx.textBaseline = "middle";
   cx.fillStyle = bg;
@@ -123,7 +124,7 @@ function drawItem(cx: CanvasRenderingContext2D, item: Item, cam: Camera, selecte
     cx.lineWidth = 1.5;
     roundRect(cx, at[0], at[1], w, h, 6 * cam.zoom);
     cx.stroke();
-    cx.font = `${Math.max(13 * cam.zoom, 7)}px system-ui`;
+    cx.font = canvasFont(Math.max(12 * cam.zoom, 7));
     cx.textAlign = "center";
     cx.textBaseline = "middle";
     cx.fillStyle = token("foreground");

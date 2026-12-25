@@ -2,10 +2,11 @@ import { signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
-import { Card, Section } from "../../../ui/Layout";
+import { Card, Divider, Section } from "../../../ui/Layout";
 import { Chevron } from "../../../ui/Nav";
 import { SwitchRow } from "../../../ui/Controls";
 import { Body, Label, Muted, SectionTitle, Title } from "../../../ui/Text";
+import * as design from "../../../ui/Design";
 
 const CRUMBS = [
   { name: "Home", key: "gallery.layout.crumb.home" },
@@ -16,13 +17,15 @@ const CRUMBS = [
 
 function Breadcrumb(props: { depth: () => number; setDepth: (at: number) => void }): JSX.Element {
   return (
-    <View class="flex-row flex-wrap items-center gap-1" style={{ marginLeft: -4 }} accessibilityLabel="Breadcrumb" testID="layout-breadcrumb">
+    <View class="flex-row flex-wrap items-center gap-1" style={{ marginLeft: -design.space.sm }} accessibilityLabel="Breadcrumb" testID="layout-breadcrumb">
       {CRUMBS.map((crumb, at) => (
         <If when={at <= props.depth()}>
           <View class="flex-row items-center gap-1">
             {at > 0 ? <Chevron /> : null}
-            <Button variant="ghost" size="small" name={crumb.name} style={{ paddingHorizontal: 4 }} onPress={() => props.setDepth(at)}>
-              {t(crumb.key)}
+            <Button variant="ghost" size="small" name={crumb.name} selected={at === props.depth()} style={{ paddingHorizontal: design.space.sm }} onPress={() => props.setDepth(at)}>
+              <If when={at === props.depth()} else={<Muted class="font-medium">{t(crumb.key)}</Muted>}>
+                <Body class="font-medium">{t(crumb.key)}</Body>
+              </If>
             </Button>
           </View>
         </If>
@@ -34,16 +37,16 @@ function Breadcrumb(props: { depth: () => number; setDepth: (at: number) => void
 function Separator(props: { label: string }): JSX.Element {
   return (
     <View class="flex-row items-center gap-3">
-      <View class="h-px flex-1 bg-border" />
+      <Divider class="flex-1" />
       <Muted>{props.label}</Muted>
-      <View class="h-px flex-1 bg-border" />
+      <Divider class="flex-1" />
     </View>
   );
 }
 
 function StatCard(props: { title: string; value: string }): JSX.Element {
   return (
-    <Card class="min-w-[150px] flex-1">
+    <Card class="min-w-[150px] flex-1 gap-2">
       <Muted>{props.title}</Muted>
       <Title class="tabular-nums">{props.value}</Title>
     </Card>
@@ -58,8 +61,17 @@ export function LayoutSection(): JSX.Element {
     <Section title={t("gallery.layout.title")}>
       <View class="flex-col gap-4">
         <Breadcrumb depth={depth} setDepth={(at: number) => depth.set(at)} />
-        <Muted>{t("gallery.layout.at", { crumb: t(CRUMBS[depth()].key) })}</Muted>
-        <View class="flex-col gap-3 rounded-(--radius-card) border border-border bg-card p-4">
+        <View class="flex-row items-center gap-3">
+          <Muted>{t("gallery.layout.at", { crumb: t(CRUMBS[depth()].key) })}</Muted>
+          <If when={depth() < CRUMBS.length - 1}>
+            {() => (
+              <Button variant="outline" size="small" onPress={() => depth.update((at) => at + 1)}>
+                {t("gallery.layout.open", { crumb: t(CRUMBS[Math.min(depth() + 1, CRUMBS.length - 1)].key) })}
+              </Button>
+            )}
+          </If>
+        </View>
+        <Card>
           <Label>{t("gallery.layout.notifications")}</Label>
           <View class="gap-2">
             <SwitchRow
@@ -75,16 +87,16 @@ export function LayoutSection(): JSX.Element {
               onChange={(next: boolean) => compact.set(next)}
             />
           </View>
-        </View>
+        </Card>
         <Separator label={t("gallery.layout.or")} />
         <View class="h-6 flex-row items-center gap-3">
-          <Body>{t("gallery.layout.edit")}</Body>
+          <Muted>{t("gallery.layout.pages")}</Muted>
           <View class="w-px self-stretch bg-border" />
-          <Body>{t("gallery.layout.share")}</Body>
+          <Muted>{t("gallery.layout.edited")}</Muted>
           <View class="w-px self-stretch bg-border" />
-          <Body>{t("gallery.layout.archive")}</Body>
+          <Muted>{t("gallery.layout.shared")}</Muted>
         </View>
-        <View class="flex-row flex-wrap" style={{ gap: compact() ? 8 : 16 }} testID="layout-grid">
+        <View class="flex-row flex-wrap" style={{ gap: compact() ? design.space.sm : design.space.lg }} testID="layout-grid">
           <StatCard title={t("gallery.layout.revenue")} value="$48.2k" />
           <StatCard title={t("gallery.layout.users")} value="2,340" />
           <StatCard title={t("gallery.layout.churn")} value="1.8 %" />

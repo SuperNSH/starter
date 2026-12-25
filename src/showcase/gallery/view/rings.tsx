@@ -52,15 +52,15 @@ export function RingsSection(): JSX.Element {
         </View>
         <View class="flex-row gap-2">
           <Button variant="primary" size="small" disabled={installing()} name="Install update" onPress={() => { value.set(0); installing.set(true); }}>
-            {t(installing() ? "gallery.rings.installing" : "gallery.rings.install")}
+            {installing() ? t("gallery.rings.installing", { pct: Math.round(value()) }) : t("gallery.rings.install")}
           </Button>
-          <Button variant="ghost" size="small" name="Reset the ring" onPress={() => { installing.set(false); value.set(0); }}>
+          <Button variant="ghost" size="small" disabled={value() === 0 && !installing()} name="Reset the ring" onPress={() => { installing.set(false); value.set(0); }}>
             {t("gallery.rings.reset")}
           </Button>
         </View>
         <View class="flex-row items-center gap-4">
-          <Spinner size={design.showcase.spinner.small} />
-          <Spinner size={design.showcase.spinner.medium} />
+          <Spinner size={design.icon.medium} />
+          <Spinner size={design.height.mini} />
           <Muted>{t("gallery.rings.spinners")}</Muted>
         </View>
       </View>

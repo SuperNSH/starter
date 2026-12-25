@@ -1,8 +1,8 @@
 import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Layout";
+import { Card, Section } from "../../ui/Layout";
 import { SwitchRow } from "../../ui/Controls";
 import { TextField } from "../../ui/Field";
-import { Muted, SectionTitle } from "../../ui/Text";
+import { Caption, Muted } from "../../ui/Text";
 import { computed, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
@@ -81,56 +81,57 @@ export function LivePanel(props: { state: Multiuser }): JSX.Element {
     changed();
   };
   return (
-    <Card testID="mu-live">
-      <SectionTitle>{t("multiuser.live.title")}</SectionTitle>
-      <SwitchRow
-        label={t("multiuser.live.mode")}
-        name="Live mode"
-        checked={shown}
-        onChange={(next: boolean) => {
-          shown.set(next);
-          if (!next) disconnect();
-        }}
-      />
-      {shown() ? (
-        <View class="flex-col gap-3">
-          <View class="flex-row flex-wrap gap-2">
-            <TextField
-              placeholder={t("multiuser.live.url")}
-              testID="mu-live-url"
-              value={url()}
-              onChange={(v: string) => url.set(v)}
-              class="flex-1 min-w-[220px]"
-            />
-            <TextField
-              placeholder={t("multiuser.live.name")}
-              testID="mu-live-name"
-              value={name()}
-              onChange={(v: string) => name.set(v)}
-              class="w-40"
-            />
+    <Section title={t("multiuser.live.title")}>
+      <Card testID="mu-live">
+        <SwitchRow
+          label={t("multiuser.live.mode")}
+          name="Live mode"
+          checked={shown}
+          onChange={(next: boolean) => {
+            shown.set(next);
+            if (!next) disconnect();
+          }}
+        />
+        {shown() ? (
+          <View class="flex-col gap-3">
+            <View class="flex-row flex-wrap gap-2">
+              <TextField
+                placeholder={t("multiuser.live.url")}
+                testID="mu-live-url"
+                value={url()}
+                onChange={(v: string) => url.set(v)}
+                class="flex-1 min-w-[220px]"
+              />
+              <TextField
+                placeholder={t("multiuser.live.name")}
+                testID="mu-live-name"
+                value={name()}
+                onChange={(v: string) => name.set(v)}
+                class="w-32"
+              />
+            </View>
+            <View class="flex-row gap-2">
+              <Button variant="primary" size="small" name="Connect to server" disabled={wanted()} onPress={connect}>
+                {t("multiuser.live.connect")}
+              </Button>
+              <Button variant="outline" size="small" name="Disconnect from server" disabled={!wanted()} onPress={disconnect}>
+                {t("multiuser.live.disconnect")}
+              </Button>
+            </View>
+            <Muted testID="mu-live-status">{status()}</Muted>
+            <Caption testID="mu-live-counts">{counts()}</Caption>
+            <View class="flex-col gap-1">
+              {roster().map((r) => (
+                <View class="flex-row items-center gap-2">
+                  <View class="size-3 rounded-full" style={{ backgroundColor: peerTint(r.tint) }} />
+                  <Muted>{r.line}</Muted>
+                </View>
+              ))}
+            </View>
+            <Caption>{t("multiuser.live.note")}</Caption>
           </View>
-          <View class="flex-row gap-2">
-            <Button variant="primary" size="small" name="Connect to server" disabled={wanted()} onPress={connect}>
-              {t("multiuser.live.connect")}
-            </Button>
-            <Button variant="outline" size="small" name="Disconnect from server" disabled={!wanted()} onPress={disconnect}>
-              {t("multiuser.live.disconnect")}
-            </Button>
-          </View>
-          <Muted testID="mu-live-status">{status()}</Muted>
-          <Muted testID="mu-live-counts">{counts()}</Muted>
-          <View class="flex-col gap-1">
-            {roster().map((r) => (
-              <View class="flex-row items-center gap-2">
-                <View class="size-2.5 rounded-full" style={{ backgroundColor: peerTint(r.tint) }} />
-                <Muted>{r.line}</Muted>
-              </View>
-            ))}
-          </View>
-          <Muted>{t("multiuser.live.note")}</Muted>
-        </View>
-      ) : null}
-    </Card>
+        ) : null}
+      </Card>
+    </Section>
   );
 }

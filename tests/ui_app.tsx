@@ -21,7 +21,7 @@ function App(): JSX.Element {
   const searched = signal(0);
   const chosen = signal(0);
   return (
-    <ShellRoot material={() => (glass() ? "glass" : "solid")} testID="shell-root" class="flex-1 gap-4 p-4">
+    <ShellRoot pace={() => 0} material={() => (glass() ? "glass" : "solid")} testID="shell-root" class="flex-1 gap-4 p-4">
       <View testID="toggle" role="button" accessibilityLabel="Toggle glass" onPress={() => glass.set(!glass())} class="bg-card">
         <Text>Toggle</Text>
       </View>
@@ -82,7 +82,7 @@ function App(): JSX.Element {
         body={<Text>Delete the item?</Text>}
         actions={<Button name="Confirm" onPress={() => dialog.set(false)}>Confirm</Button>}
       />
-      <SheetOf open={sheet} side="right">
+      <SheetOf open={sheet} title="Sheet">
         <Text>Sheet content</Text>
         <Button name="Close sheet" onPress={() => sheet.set(false)}>
           Close sheet

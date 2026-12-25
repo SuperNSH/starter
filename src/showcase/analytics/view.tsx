@@ -1,15 +1,13 @@
-import { Text, View } from "nsh";
+import { View } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Button } from "../../ui/Button";
-import { SelectField } from "../../ui/Select";
-import { choice } from "../../ui/Select";
-import { TextField } from "../../ui/Field";
-import { SwitchRow } from "../../ui/Controls";
+import { choice, SelectField } from "../../ui/Select";
+import { SearchField } from "../../ui/Field";
 import { Card, PageBody, PageScroll } from "../../ui/Layout";
-import { SheetOf } from "../../ui/Sheet";
-import { TabBar } from "../../ui/Tabs";
-import { Muted, PageIntro, SectionTitle } from "../../ui/Text";
+import { Segmented } from "../../ui/Segmented";
+import { EmptyState, ErrorState } from "../../ui/States";
+import { Caption, PageIntro } from "../../ui/Text";
 import { DetailSheet } from "./detail";
 import { KpiGrid, KpiSkeletons } from "./kpis";
 import { ChartRow, ChartSkeletons } from "./charts";
@@ -23,10 +21,11 @@ const RANGE_KEYS: Record<Range, TranslationKey> = {
   "90d": "analytics.range.90d",
 };
 
-const PREVIEWS: readonly { name: "Loading" | "Empty" | "Error"; key: TranslationKey; kind: Preview }[] = [
-  { name: "Loading", key: "analytics.preview.loading", kind: "loading" },
-  { name: "Empty", key: "analytics.preview.empty", kind: "empty" },
-  { name: "Error", key: "analytics.preview.error", kind: "error" },
+const PREVIEWS: readonly { key: TranslationKey; kind: Preview }[] = [
+  { key: "analytics.preview.live", kind: "live" },
+  { key: "analytics.preview.loading", kind: "loading" },
+  { key: "analytics.preview.empty", kind: "empty" },
+  { key: "analytics.preview.error", kind: "error" },
 ];
 
 function segmentItems(all: TranslationKey, names: readonly string[]) {
@@ -45,10 +44,11 @@ function Filters(props: { ws: Workspace }): JSX.Element {
   const ws = props.ws;
   return (
     <View class="flex-row flex-wrap items-end gap-3">
-      <TabBar
-        selected={() => RANGES.indexOf(ws.range())}
-        labels={RANGES.map((r) => t(RANGE_KEYS[r]))}
-        onSelect={(at) => ws.range.set(RANGES[at])}
+      <Segmented
+        testID="analytics-range"
+        options={RANGES.map((range) => ({ value: range, label: t(RANGE_KEYS[range]) }))}
+        selected={ws.range}
+        onSelect={(range) => ws.range.set(range as Range)}
       />
       <View class="grow basis-[160px]">
         <SelectField
@@ -67,8 +67,8 @@ function Filters(props: { ws: Workspace }): JSX.Element {
         />
       </View>
       <View class="grow-[2] basis-[220px]">
-        <TextField
-          accessibilityLabel="Search orders"
+        <SearchField
+          label="Search orders"
           placeholder={t("analytics.filter.search")}
           value={ws.search()}
           onChange={(text) => ws.search.set(text)}
@@ -85,30 +85,15 @@ function Previews(props: { ws: Workspace }): JSX.Element {
   const ws = props.ws;
   return (
     <View class="flex-row flex-wrap items-center gap-4">
-      <Text class="text-xs font-medium text-muted-foreground">{t("analytics.preview.title")}</Text>
-      {PREVIEWS.map((p) => (
-        <SwitchRow
-          label={t(p.key)}
-          name={p.name}
-          checked={() => ws.preview() === p.kind}
-          onChange={(on) => ws.preview.set(on ? p.kind : "live")}
-        />
-      ))}
+      <Caption>{t("analytics.preview.title")}</Caption>
+      <Segmented
+        testID="analytics-preview"
+        accessibilityLabel={t("analytics.preview.title")}
+        options={PREVIEWS.map(({ kind, key }) => ({ value: kind, label: t(key) }))}
+        selected={ws.preview}
+        onSelect={(kind) => ws.preview.set(kind as Preview)}
+      />
     </View>
-  );
-}
-
-function Message(props: { testID: string; heading: TranslationKey; detail: TranslationKey; action: TranslationKey; run: () => void }): JSX.Element {
-  return (
-    <Card testID={props.testID} class="items-center py-10 gap-2">
-      <SectionTitle>{t(props.heading)}</SectionTitle>
-      <Muted class="text-sm">{t(props.detail)}</Muted>
-      <View class="pt-2">
-        <Button variant="secondary" onPress={props.run}>
-          {t(props.action)}
-        </Button>
-      </View>
-    </Card>
   );
 }
 
@@ -139,10 +124,22 @@ function Body(props: { ws: Workspace }): JSX.Element {
         if (shown === "loading") return <LoadingBody />;
         if (shown === "empty")
           return (
-            <Message testID="analytics-empty" heading="analytics.empty.title" detail="analytics.empty.hint" action="analytics.empty.clear" run={() => ws.clearFilters()} />
+            <Card testID="analytics-empty">
+              <EmptyState
+                title={t("analytics.empty.title")}
+                message={t("analytics.empty.hint")}
+                action={
+                  <Button variant="outline" onPress={() => ws.clearFilters()}>
+                    {t("analytics.empty.clear")}
+                  </Button>
+                }
+              />
+            </Card>
           );
         return (
-          <Message testID="analytics-error" heading="analytics.error.title" detail="analytics.error.hint" action="analytics.error.retry" run={() => ws.retry()} />
+          <Card testID="analytics-error">
+            <ErrorState message={t("analytics.error.title")} onRetry={() => ws.retry()} />
+          </Card>
         );
       })()}
     </View>
@@ -163,9 +160,7 @@ export function AnalyticsPage(): JSX.Element {
           <Body ws={ws} />
         </PageBody>
       </PageScroll>
-      <SheetOf open={ws.sheetOpen} side="right">
-        <DetailSheet ws={ws} />
-      </SheetOf>
+      <DetailSheet ws={ws} />
     </View>
   );
 }

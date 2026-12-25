@@ -1,7 +1,8 @@
-import { Picker, signal, Text, View } from "nsh";
+import { Picker, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { ActionButton, Hint, Panel } from "./widgets";
+import { Body } from "../../ui/Text";
+import { ActionButton, Panel } from "./widgets";
 
 export function PickerCard(): JSX.Element {
   const picked = signal<File | null>(null);
@@ -13,13 +14,12 @@ export function PickerCard(): JSX.Element {
           label="platform.picker.pick"
           onPress={() => void Picker.pickImages().then((files) => picked.set(files[0]?.file ?? null))}
         />
-        <Text class="text-sm tabular-nums">
+        <Body class="tabular-nums">
           {(() => {
             const file = picked();
             return file ? `${file.name} · ${file.type}` : t("platform.picker.none");
           })()}
-        </Text>
-        <Hint text="platform.picker.hint" />
+        </Body>
       </View>
     </Panel>
   );

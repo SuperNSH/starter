@@ -60,10 +60,13 @@ test("the_action_sheet_reports_the_cancel_answer", async () => {
   await app.waitFor("text:confirmed no");
 });
 
-test("the_sheet_opens_as_a_side_panel_on_desktop_width", async () => {
+test("the_sheet_floats_at_the_bottom_on_desktop_width", async () => {
   const app = await desktop();
-  await app.press("id:open-side");
-  await app.waitFor("text:Sheet content");
+  await app.press("id:open-bottom");
+  await app.waitFor("text:Bottom sheet content");
+  const close = app.layout("id:sheet-close")!;
+  expect(close.y).toBeGreaterThan(800);
+  expect(close.x + close.width).toBeLessThan(900 / 2 + 560 / 2);
 });
 
 test("the_sheet_opens_as_a_bottom_sheet_on_phone_width", async () => {

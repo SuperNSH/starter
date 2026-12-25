@@ -1,5 +1,9 @@
 import { mount, signal, Text, View } from "nsh";
 import type { JSX } from "nsh";
+import { NavPage, NavStack } from "nsh/base";
+import { HOME } from "../src/app/routes";
+import { PageScreen } from "../src/shell/PageScreen";
+import * as nav from "../src/store/nav";
 import { Button } from "../src/ui/Button";
 import { DataPage } from "../src/showcase/data/view";
 import { DataDevtoolsPage } from "../src/showcase/data/devtools";
@@ -30,7 +34,17 @@ function App(): JSX.Element {
           <Text class="text-xs">Remount feed</Text>
         </Button>
       </View>
-      <View class="flex-1">{() => (live() % 2 === 0 ? <PageEven /> : <PageOdd />)}</View>
+      <NavStack state={nav.stackState()} onChange={(event) => nav.changed(event.routes)} class="flex-1">
+        {(route) =>
+          route === HOME ? (
+            <NavPage headerVisible={false}>
+              <View class="flex-1">{() => (live() % 2 === 0 ? <PageEven /> : <PageOdd />)}</View>
+            </NavPage>
+          ) : (
+            <PageScreen route={route} />
+          )
+        }
+      </NavStack>
       <View style={{ height: 300 }} class="border-t border-border">
         <DataDevtoolsPage />
       </View>

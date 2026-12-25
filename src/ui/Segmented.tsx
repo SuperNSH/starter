@@ -2,29 +2,22 @@ import { colorScheme, platform, split, Text, token } from "nsh";
 import { Tab, Tabs } from "nsh/base";
 import type { Accessor, JSX, ViewProps, ViewStyle } from "nsh";
 import { NativeSegmented } from "starter-native";
-import { focusRing } from "./Button";
 import { useMaterial } from "./Glass";
 import type { Material } from "./Glass";
 import { controlFrost, glassSurface, selectedPill, SOLID_RADIUS } from "./GlassButton";
 import { nativeFor } from "./Mix";
+import { disabledDim, focusRing, hoverWash, pressWash } from "./State";
 import { classes } from "./Style";
 import { withAlpha } from "./Tokens";
 import * as design from "./Design";
 import { LiquidGlass } from "./LiquidGlass";
 
-export type TrackSize = "segment" | "tab";
-
 export function trackHeight(): number {
-  return design.sized(design.height.segmentTrack);
+  return design.sized(design.height.control.medium);
 }
 
-function labelSize(size: TrackSize): number {
-  return design.sized(size === "tab" ? design.font.tab : design.font.segment);
-}
-
-function sidePadding(size: TrackSize, entries: number): number {
-  if (!platform.desktop && entries > design.layout.segmentCrowd) return design.space.segmented.crowded;
-  return design.sized(size === "tab" ? design.space.segmented.tab : design.space.segmented.segment);
+function sidePadding(entries: number): number {
+  return !platform.desktop && entries > design.layout.segmentCrowd ? design.space.sm : design.space.lg;
 }
 
 function capsule(height: number, inset: number): ViewStyle {
@@ -32,10 +25,10 @@ function capsule(height: number, inset: number): ViewStyle {
     top: inset,
     bottom: inset,
     borderRadius: (height - inset * 2) / 2,
-    backgroundColor: withAlpha(token("foreground"), design.alpha.capsuleFill),
+    backgroundColor: withAlpha(token("foreground"), design.alpha.tint),
     borderWidth: design.border.hairline,
-    borderColor: withAlpha(token("foreground"), design.alpha.capsuleEdge),
-    boxShadow: [{ ...design.shadow.capsule, color: withAlpha(token("background"), design.alpha.capsuleShadow) }],
+    borderColor: withAlpha(token("foreground"), design.alpha.light),
+    boxShadow: [{ ...design.shadow.capsule, color: withAlpha(token("background"), design.alpha.half) }],
   };
 }
 
@@ -51,11 +44,10 @@ export interface GlassTrackProps extends ViewProps {
   entries: readonly GlassTrackEntry[];
   selected: Accessor<number>;
   onSelect: (index: number) => void;
-  size: TrackSize;
   variant?: TrackVariant;
 }
 
-const TRACK_OWN = ["entries", "selected", "onSelect", "size", "variant", "children"] as const;
+const TRACK_OWN = ["entries", "selected", "onSelect", "variant", "children"] as const;
 
 export function GlassTrack(props: GlassTrackProps): JSX.Element {
   const material = useMaterial();
@@ -71,17 +63,17 @@ function trackStyle(material: Material, height: number, variant: TrackVariant): 
 }
 
 function indicator(material: Material, height: number, variant: TrackVariant): ViewStyle {
-  const inset = design.space.segmented.inset;
-  if (variant === "underline") return { bottom: 0, height: design.height.underline, borderRadius: design.radius.underline, backgroundColor: token("primary") };
-  if (variant === "pill") return { top: inset, bottom: inset, borderRadius: height / 2, backgroundColor: withAlpha(token("primary"), design.alpha.pillIndicator) };
-  if (variant === "outline") return { top: inset, bottom: inset, borderRadius: design.radius.controlInner, borderWidth: design.border.hairline, borderColor: token("primary"), backgroundColor: withAlpha(token("primary"), design.alpha.outlineIndicator) };
+  const inset = design.space.inset;
+  if (variant === "underline") return { bottom: 0, height: design.border.strong, borderRadius: design.radius.pill, backgroundColor: token("primary") };
+  if (variant === "pill") return { top: inset, bottom: inset, borderRadius: height / 2, backgroundColor: withAlpha(token("primary"), design.alpha.tint) };
+  if (variant === "outline") return { top: inset, bottom: inset, borderRadius: design.radius.inner, borderWidth: design.border.hairline, borderColor: token("primary"), backgroundColor: withAlpha(token("primary"), design.alpha.light) };
   if (material === "glass") return capsule(height, inset);
   return {
     top: inset,
     bottom: inset,
     borderRadius: (height - inset * 2) / 2,
     backgroundColor: selectedPill(),
-    boxShadow: colorScheme() === "dark" ? undefined : [{ ...design.shadow.indicator, color: withAlpha(token("foreground"), design.alpha.indicatorShadow) }],
+    boxShadow: colorScheme() === "dark" ? undefined : [{ ...design.shadow.control, color: withAlpha(token("foreground"), design.alpha.light) }],
   };
 }
 
@@ -90,15 +82,15 @@ function Track(props: GlassTrackProps & { material: Material }): JSX.Element {
   const [own, rest] = split(props, [...TRACK_OWN, "material"] as const);
   const height = () => trackHeight();
   const variant = () => own.variant ?? "segmented";
-  const padding = () => (variant() === "underline" || variant() === "pill" ? 0 : design.space.segmented.inset);
-  const inner = () => height() - design.space.segmented.inset * 2;
-  const round = (side: number) => (variant() === "pill" || variant() === "segmented" ? side / 2 : design.radius.controlInner);
+  const padding = () => (variant() === "underline" || variant() === "pill" ? 0 : design.space.inset);
+  const inner = () => height() - design.space.inset * 2;
+  const round = (side: number) => (variant() === "pill" || variant() === "segmented" ? side / 2 : design.radius.inner);
   return (
     <Tabs
       {...rest}
       orientation="horizontal"
       class={classes("flex-row self-start items-center", rest.class)}
-      style={[{ height: height(), padding: padding(), gap: design.space.segmented.gap }, trackStyle(own.material, height(), variant()), rest.style]}
+      style={[{ height: height(), padding: padding(), gap: design.space.tight }, trackStyle(own.material, height(), variant()), rest.style]}
       indicatorStyle={indicator(own.material, height(), variant())}
     >
       <If when={variant() === "segmented"}>
@@ -114,11 +106,13 @@ function Track(props: GlassTrackProps & { material: Material }): JSX.Element {
               selected={on()}
               onPress={() => own.onSelect(at())}
               class="items-center justify-center"
-              style={{ height: inner(), paddingHorizontal: sidePadding(own.size, own.entries.length), borderRadius: round(inner()) }}
-              disabledStyle={{ opacity: design.opacity.disabled }}
+              style={{ height: inner(), paddingHorizontal: sidePadding(own.entries.length), borderRadius: round(inner()) }}
+              hoverStyle={on() ? {} : hoverWash()}
+              activeStyle={on() ? {} : pressWash()}
+              disabledStyle={disabledDim()}
               focusVisibleStyle={focusRing()}
             >
-              <Text style={{ fontSize: labelSize(own.size), fontWeight: design.weight.medium, numberOfLines: 1, color: on() ? token("foreground") : token("muted-foreground") }}>{entry().label}</Text>
+              <Text style={{ fontSize: design.sized(design.font.control), fontWeight: design.weight.medium, numberOfLines: 1, color: on() ? token("foreground") : token("muted-foreground") }}>{entry().label}</Text>
             </Tab>
           );
         }}
@@ -151,12 +145,11 @@ export function Segmented(props: SegmentedProps): JSX.Element {
     if (option !== undefined && !option.disabled && option.value !== own.selected()) own.onSelect(option.value);
   };
   return (
-    <If when={own.native ?? nativeFor("segmented")} else={<GlassTrack {...rest} entries={own.options} selected={index} onSelect={choose} size="segment" />}>
+    <If when={own.native ?? nativeFor("segmented")} else={<GlassTrack {...rest} entries={own.options} selected={index} onSelect={choose} />}>
       {() => (
         <NativeSegmented
           items={own.options.map((option) => option.label)}
           selected={index()}
-          tint={token("primary")}
           label={rest.accessibilityLabel}
           testID={rest.testID}
           style={rest.style}
@@ -165,4 +158,17 @@ export function Segmented(props: SegmentedProps): JSX.Element {
       )}
     </If>
   );
+}
+
+export interface SegmentedLabelsProps extends Omit<SegmentedProps, "options" | "selected" | "onSelect"> {
+  labels: readonly string[];
+  selected: Accessor<number>;
+  onSelect: (index: number) => void;
+}
+
+const LABELS_OWN = ["labels", "selected", "onSelect", "children"] as const;
+
+export function SegmentedLabels(props: SegmentedLabelsProps): JSX.Element {
+  const [own, rest] = split(props, LABELS_OWN);
+  return <Segmented {...rest} options={own.labels.map((label, at) => ({ value: String(at), label }))} selected={() => String(own.selected())} onSelect={(at) => own.onSelect(Number(at))} />;
 }

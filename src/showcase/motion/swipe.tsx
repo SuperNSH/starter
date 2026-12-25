@@ -1,10 +1,10 @@
-import { LayoutAnimation, Text, View, createAnimatedValue, signal } from "nsh";
+import { LayoutAnimation, View, createAnimatedValue, signal } from "nsh";
 import type { PanEvent, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import type { TranslationKey } from "nsh/i18n";
-import { Button, focusRing } from "../../ui/Button";
+import { Button } from "../../ui/Button";
+import { Body, RowLabel } from "../../ui/Text";
 import { hugOnDesktop } from "../../ui/Style";
-import { destructiveForeground } from "../../ui/Tokens";
 import { ApiLine, MotionSection, said } from "./parts";
 import type { Said } from "./parts";
 import * as design from "../../ui/Design";
@@ -62,32 +62,26 @@ function SwipeRow(props: { task: Task; rows: Signal<Task[]>; log: Signal<Said[]>
     void x.spring(to, { velocity: e.velocity.x });
   };
   return (
-    <View class="overflow-hidden rounded-(--radius)">
-      <View
-        class="absolute bottom-0 right-0 top-0 items-center justify-center bg-destructive"
-        style={{ width: OPEN }}
+    <View class="overflow-hidden rounded-(--radius-control)">
+      <Button
+        variant="danger"
+        class="absolute bottom-0 right-0 top-0"
+        style={{ width: OPEN, paddingHorizontal: 0 }}
         onPress={() => dismiss(props.task, props.rows, props.log)}
-        role="button"
-        accessibilityLabel={`Delete ${props.task.title}`}
-        activeStyle={{ opacity: 0.7 }}
-        hoverStyle={{ opacity: design.opacity.buttonHover }}
-        focusVisibleStyle={focusRing()}
+        name={t("motion.swipe.delete_task", { title: t(props.task.key) })}
+        focusVisibleStyle={{ outlineOffset: design.focus.inset }}
       >
-        <Text class="font-semibold" style={{ fontSize: design.demo.text.caption, color: destructiveForeground() }}>
-          {t("motion.swipe.delete")}
-        </Text>
-      </View>
+        {t("motion.swipe.delete")}
+      </Button>
       <View
         testID={props.task.title}
-        class="flex-row items-center rounded-(--radius) border border-border bg-card"
-        style={{ height: design.demo.motionRow.height, paddingLeft: design.demo.motionRow.side, paddingRight: design.demo.motionRow.side, gap: design.demo.motionRow.gap, transform: [{ translateX: x }] }}
+        class="flex-row items-center rounded-(--radius-control) border border-border bg-card"
+        style={{ height: design.height.rowTall, paddingLeft: design.space.lg, paddingRight: design.space.lg, gap: design.space.md, transform: [{ translateX: x }] }}
         pan={{ x }}
         onPanEnd={onPanEnd}
       >
         <View class="rounded-full bg-primary" style={{ width: 10, height: 10 }} />
-        <Text class="font-medium text-card-foreground" style={{ fontSize: design.demo.text.row }}>
-          {t(props.task.key)}
-        </Text>
+        <RowLabel class="text-card-foreground">{t(props.task.key)}</RowLabel>
       </View>
     </View>
   );
@@ -106,20 +100,20 @@ export function SwipeRows() {
     rows.set(TASKS.slice());
   };
   return (
-    <MotionSection title={t("motion.swipe.title")} subtitle={t("motion.swipe.subtitle")}>
-      <View class="flex-col gap-2.5">
+    <MotionSection title={t("motion.swipe.title")}>
+      <View class="flex-col gap-3">
         <Each of={rows()} key={(task) => task.id}>
           {(task) => <SwipeRow task={task()} rows={rows} log={log} />}
         </Each>
         <If when={rows().length < TASKS.length}>
-          <Button variant="secondary" size="small" name="Restore rows" class={hugOnDesktop()} onPress={restore}>
+          <Button variant="secondary" size="small" class={hugOnDesktop()} onPress={restore}>
             {t("motion.swipe.restore")}
           </Button>
         </If>
         <View testID="swipe-log">
-          <Text class="text-sm text-foreground">{logLine(log())}</Text>
+          <Body>{logLine(log())}</Body>
         </View>
-        <ApiLine label={t("motion.swipe.api")} api="pan_values(Some(&x), None) + on_pan_end" />
+        <ApiLine label={t("motion.swipe.api")} api="pan={{ x }} + onPanEnd" />
       </View>
     </MotionSection>
   );

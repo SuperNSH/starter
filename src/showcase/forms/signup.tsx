@@ -2,10 +2,12 @@ import type { JSX, ScrollEvent, ScrollRef, Signal } from "nsh";
 import { cleanup, effect, signal, token } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
-import { Muted } from "../../ui/Text";
+import { Muted, PageIntro } from "../../ui/Text";
 import { NavPage } from "nsh/base";
 import { PageScroll, PageBody } from "../../ui/Layout";
-import { confirmDiscard, Notice } from "./chrome";
+import { MessageBanner } from "../../ui/Form";
+import { success } from "../../ui/Tokens";
+import { confirmDiscard } from "./chrome";
 import { createOutcome, createSignUpForm, type Answer, type FocusNode, type SignUpContext } from "./signup_form";
 import { AccountSection } from "./signup_rows";
 import { PreferencesSection, ProfileSection } from "./signup_profile";
@@ -89,6 +91,7 @@ export function SignUpPage(props: SignUpPageProps): JSX.Element {
         }}
       >
         <PageBody>
+          <PageIntro summary={t("forms.page_summary")} />
           <AccountSection {...ctx} />
           <ProfileSection {...ctx} />
           <PreferencesSection {...ctx} />
@@ -98,7 +101,7 @@ export function SignUpPage(props: SignUpPageProps): JSX.Element {
             {submitting() ? t("forms.sign_up.creating") : t("forms.sign_up.create")}
           </Button>
           {submitting() ? <Muted testID="signup-status">{t("forms.sign_up.contacting")}</Muted> : null}
-          {outcome.created() === null ? null : <Notice message={t("forms.sign_up.created", { email: outcome.created() ?? "" })} />}
+          {outcome.created() === null ? null : <MessageBanner message={t("forms.sign_up.created", { email: outcome.created() ?? "" })} tone={success()} />}
           <Button variant="outline" testID="signup-open-settings" class={hugOnDesktop()} onPress={props.onOpenSettings}>
             {t("forms.sign_up.open_settings")}
           </Button>

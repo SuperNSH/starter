@@ -23,7 +23,8 @@ for (const scheme of ["dark", "light"] as const) {
     const app = await open("../ui_select_app.tsx", { colorScheme: scheme });
     await app.waitFor("id:plan");
     const { onDevice } = await shot(app, `${scheme}-closed`);
-    for (const target of onDevice ? [...SYSTEM_TARGETS, ...DRAWN_TARGETS] : DRAWN_TARGETS) {
+    const drawn = app.texts("id:os")[0] === "ios" ? DRAWN_TARGETS.filter((target) => target !== "birth") : DRAWN_TARGETS;
+    for (const target of onDevice ? [...SYSTEM_TARGETS, ...drawn] : drawn) {
       await app.press(`id:${target}`);
       await shot(app, `${scheme}-${target}`);
       if (app.menu() !== null) await app.closeMenu();

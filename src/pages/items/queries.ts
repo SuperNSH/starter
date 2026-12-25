@@ -26,8 +26,8 @@ export function useItem(id: number) {
   }), itemsClient);
 }
 
-export function errorText(error: unknown): string {
+export function errorText(error: unknown, failed: string): string {
   if (error instanceof ApiError && error.kind === "offline") return t("items.error.offline");
   if (error instanceof ApiError && error.kind === "notFound") return t("items.error.not_found");
-  return t("items.error.failed");
+  return failed;
 }

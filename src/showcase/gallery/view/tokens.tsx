@@ -3,7 +3,7 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { TextField } from "../../../ui/Field";
-import { Section } from "../../../ui/Layout";
+import { Badge, Section } from "../../../ui/Layout";
 import { Body, Muted } from "../../../ui/Text";
 
 export type Piece = { kind: "text"; text: string } | { kind: "token"; label: string };
@@ -41,9 +41,7 @@ export function TokensSection(): JSX.Element {
         <View class="flex-row flex-wrap items-center gap-1">
           {pieces(draft()).filter((piece) => piece.kind === "token" || piece.text.trim() !== "").map((piece) =>
             piece.kind === "token" ? (
-              <View class="rounded-(--radius-chip) bg-muted px-1.5 py-0.5">
-                <Body>{piece.label}</Body>
-              </View>
+              <Badge class="self-center">{piece.label}</Badge>
             ) : (
               <Body>{piece.text.trim()}</Body>
             ),

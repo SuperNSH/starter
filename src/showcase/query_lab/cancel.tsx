@@ -1,11 +1,11 @@
-import { cleanup, signal, View } from "nsh";
+import { signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { useQuery } from "nsh-query";
 import { Muted } from "../../ui/Text";
 import { nowMs } from "../../services/time";
-import { LabAction, LabCard, Readout, StatusBadge } from "./parts";
-import { labClient, labKey } from "./queries";
+import { LabAction, LabCard, Readout, StatusBadge, useNow } from "./parts";
+import { cancelLoads, labClient, labKey, wasCancelled } from "./queries";
 import type { Status } from "./registry";
 import { labState, cacheTick } from "./state";
 import { readSlow } from "./api";
@@ -14,10 +14,7 @@ const SLOW_SECONDS = 3;
 
 export function CancelCard(): JSX.Element {
   const startedAt = signal(0);
-  const cancelled = signal(false);
-  const now = signal(nowMs());
-  const timer = setInterval(() => now.set(nowMs()), 1000);
-  cleanup(() => clearInterval(timer));
+  const now = useNow();
   const slow = useQuery(
     () => ({
       queryKey: labKey("slow"),
@@ -28,19 +25,19 @@ export function CancelCard(): JSX.Element {
     labClient,
   );
   const status = (): Status => {
+    cacheTick();
     if (slow.isFetching) return "loadingEmpty";
-    if (cancelled()) return "cancelled";
+    if (wasCancelled(labClient.getQueryCache().find({ queryKey: labKey("slow") }))) return "cancelled";
     return slow.data === undefined ? "idle" : "success";
   };
   const elapsed = () => Math.floor(Math.max(0, now() - startedAt()) / 1000);
   return (
-    <LabCard testID="query_lab-cancel" title="query_lab.cancel.title" note="query_lab.cancel.note">
+    <LabCard testID="query_lab-cancel" title="query_lab.cancel.title">
       <View class="flex-row gap-2">
         <LabAction
           name="Start slow load"
           label={t("query_lab.cancel.start")}
           onPress={() => {
-            cancelled.set(false);
             startedAt.set(nowMs());
             now.set(nowMs());
             void slow.refetch();
@@ -49,10 +46,8 @@ export function CancelCard(): JSX.Element {
         <LabAction
           name="Cancel slow load"
           label={t("query_lab.cancel.cancel")}
-          onPress={() => {
-            cancelled.set(true);
-            void labClient.cancelQueries({ queryKey: labKey("slow") });
-          }}
+          disabled={!slow.isFetching}
+          onPress={() => cancelLoads("slow")}
         />
       </View>
       <StatusBadge status={status()} />

@@ -89,7 +89,7 @@ test("a_failed_reply_offers_retry_which_recovers", async () => {
   await app.press("label:Trigger an error");
   await runFor(app, 3000);
   await app.waitFor("text:The connection dropped before the reply finished.");
-  await app.press("label:Retry the reply");
+  await app.press("label:Try the reply again");
   await runFor(app, 5000);
   await waitPart(app, "This time the connection held.");
   expect(app.texts().filter((text) => text === "The connection dropped before the reply finished.").length).toBe(0);
@@ -194,7 +194,7 @@ test("the_suggestions_read_from_the_translations_and_send_their_text", async () 
   await app.waitFor("text:Plan my weekend");
 });
 
-test("delete_chat_is_a_calm_tinted_button", async () => {
+test("delete_chat_is_the_danger_button_and_rename_is_bare", async () => {
   const app = await start();
   const style = app.viewStyle("label:Delete chat");
   expect(style?.backgroundColor).toBeDefined();

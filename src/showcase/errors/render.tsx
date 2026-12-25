@@ -3,8 +3,9 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Layout";
-import { Body, Muted } from "../../ui/Text";
+import { Muted, SectionTitle } from "../../ui/Text";
 import type { Log } from "./record";
+import * as design from "../../ui/Design";
 
 export function RenderTrigger(props: { broken: () => boolean; onBreak: () => void }): JSX.Element {
   return (
@@ -49,10 +50,8 @@ export function Guarded(props: { log: Log; broken: { set(value: boolean): void }
 function RenderErrorPage(props: { why: string; reload: () => void }): JSX.Element {
   return (
     <View class="flex-1 items-center justify-center p-8">
-      <Card testID="errors-render-page" role="alert" class="max-w-[480px] items-center gap-3">
-        <Body class="text-lg font-semibold" style={{ color: token("destructive") }}>
-          {t("errors.render.failed")}
-        </Body>
+      <Card testID="errors-render-page" role="alert" class="items-center" style={{ maxWidth: design.layout.dialogWidth.medium }}>
+        <SectionTitle style={{ color: token("destructive") }}>{t("errors.render.failed")}</SectionTitle>
         <Muted>{props.why}</Muted>
         <Button variant="primary" onPress={props.reload}>
           {t("errors.render.reload")}

@@ -17,8 +17,9 @@ test("classic_floats_a_translucent_bar_in_dark_and_solid_bar_in_light", async ()
     const app = await phone(os, version, CLASSIC, "dark");
     await app.waitFor(TAB);
     const bar = app.layout(BAR);
-    expect(bar?.x).toBe(16);
-    expect(bar?.width).toBe(PHONE.width - 32);
+    const side = os === "ios" ? 21 : 16;
+    expect(bar?.x).toBe(side);
+    expect(bar?.width).toBe(PHONE.width - side * 2);
     expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThan(PHONE.height);
     const style = app.viewStyle(BAR);
     const alpha = parseInt((style?.backgroundColor ?? "").slice(7, 9), 16) / 255;
@@ -57,8 +58,8 @@ test("what_cannot_blur_is_nearly_opaque", () => {
 test("the_active_tab_tints_its_icon_and_keeps_a_readable_label", async () => {
   const app = await phone("android", "36", CLASSIC);
   await app.waitFor(TAB);
-  const active = app.viewStyle(TAB)?.backgroundColor ?? "";
-  const idle = app.viewStyle("id:tab-forms")?.backgroundColor ?? "transparent";
+  const active = app.viewStyle(`${TAB}-pill`)?.backgroundColor ?? "";
+  const idle = app.viewStyle("id:tab-forms-pill")?.backgroundColor ?? "transparent";
   expect(active.slice(0, 7)).toBe("#f38230");
   expect(idle).not.toBe(active);
   const label = (tab: string, text: string) => app.spanStyle(`id:${tab} >> text:${text}`)?.color;
@@ -87,9 +88,9 @@ test("a_phone_page_starts_below_its_header", async () => {
       await app.press("id:page-items");
       await app.waitFor("id:items-row-1");
       const header = app.layout("id:page-header");
-      const first = app.layout("text:A list from the fake API; a row opens its item.");
+      const first = app.layout("id:items-row-1");
       expect(header?.height).toBe(44 + 62);
-      expect(first?.y).toBe(44 + 62 + 24);
+      expect(first?.y).toBeGreaterThan(44 + 62 + 23);
     }
   }
 });

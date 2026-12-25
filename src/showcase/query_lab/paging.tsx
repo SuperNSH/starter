@@ -3,7 +3,8 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "nsh-query";
 import { Badge } from "../../ui/Layout";
-import { ChoiceButton } from "../../ui/Button";
+import { PaginationOf } from "../../ui/Pagination";
+import { Segmented } from "../../ui/Segmented";
 import { Muted } from "../../ui/Text";
 import { LabAction, LabCard, Readout, StatusBadge } from "./parts";
 import { labClient, labKey } from "./queries";
@@ -19,14 +20,14 @@ export function DependentCard(): JSX.Element {
     labClient,
   );
   return (
-    <LabCard testID="query_lab-dependent" title="query_lab.dependent.title" note="query_lab.dependent.note">
-      <View class="flex-row gap-2">
-        {USERS.map((candidate) => (
-          <ChoiceButton name={candidate.name} selected={user() === candidate.id} onPress={() => user.set(candidate.id)}>
-            {candidate.name}
-          </ChoiceButton>
-        ))}
-      </View>
+    <LabCard testID="query_lab-dependent" title="query_lab.dependent.title">
+      <Segmented
+        testID="query_lab-user"
+        accessibilityLabel={t("query_lab.dependent.title")}
+        options={USERS.map(({ id, name }) => ({ value: String(id), label: name }))}
+        selected={() => String(user())}
+        onSelect={(id) => user.set(Number(id))}
+      />
       <StatusBadge status={projects.data === undefined ? "loadingEmpty" : "success"} />
       <Readout testID="query_lab-projects" text={projects.data ? projects.data.join(", ") : t("query_lab.dependent.waiting")} />
     </LabCard>
@@ -38,22 +39,22 @@ export function PagedCard(): JSX.Element {
   const rows = useQuery(
     () => ({
       queryKey: labKey("page", String(page())),
-      queryFn: () => readPage(page()),
+      queryFn: async () => {
+        const asked = page();
+        return { page: asked, items: await readPage(asked) };
+      },
       placeholderData: keepPreviousData,
     }),
     labClient,
   );
   return (
-    <LabCard testID="query_lab-paged" title="query_lab.paged.title" note="query_lab.paged.note">
-      <Readout testID="query_lab-page-items" text={rows.data ? rows.data.join(", ") : t("query_lab.loading")} />
+    <LabCard testID="query_lab-paged" title="query_lab.paged.title">
+      <Readout testID="query_lab-page-items" text={rows.data ? rows.data.items.join(", ") : t("query_lab.loading")} />
       {() =>
-        rows.isPlaceholderData ? <Muted>{t("query_lab.paged.showing", { shown: page() - 1, next: page() })}</Muted> : null
+        rows.data && rows.isPlaceholderData ? <Muted>{t("query_lab.paged.showing", { shown: rows.data.page, next: page() })}</Muted> : null
       }
       <Muted>{t("query_lab.paged.page", { n: page(), of: PAGES })}</Muted>
-      <View class="flex-row gap-2">
-        <LabAction name="Previous lab page" label={t("query_lab.paged.previous")} disabled={page() <= 1} onPress={() => page.update((n) => n - 1)} />
-        <LabAction name="Next lab page" label={t("query_lab.paged.next")} disabled={page() >= PAGES} onPress={() => page.update((n) => n + 1)} />
-      </View>
+      <PaginationOf testID="query_lab-pager" page={page} totalPages={PAGES} onSelect={(to) => page.set(to)} />
     </LabCard>
   );
 }
@@ -73,7 +74,7 @@ export function InfiniteCard(): JSX.Element {
     t("query_lab.infinite.counts", { pages: feed.data?.pages.length ?? 0, entries: entries().length }) +
     (feed.hasNextPage ? "" : t("query_lab.infinite.end"));
   return (
-    <LabCard testID="query_lab-infinite" title="query_lab.infinite.title" note="query_lab.infinite.note">
+    <LabCard testID="query_lab-infinite" title="query_lab.infinite.title">
       <Muted>{counts()}</Muted>
       {() => (
         <View class="flex-row flex-wrap gap-2">

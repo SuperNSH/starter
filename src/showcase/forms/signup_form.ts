@@ -55,7 +55,6 @@ export interface SignUpContext {
   outcome: SignUpOutcome;
 }
 
-/** Errors wait for the first submit, then follow edits. */
 export function shownError(errors: readonly unknown[] | undefined, attempts: number): string | undefined {
   if (attempts === 0) return undefined;
   const found = errors?.find((item) => item !== undefined && item !== null && item !== "");
@@ -63,7 +62,6 @@ export function shownError(errors: readonly unknown[] | undefined, attempts: num
 }
 
 
-/** Keeps the props' own ref (nsh-form's focus registry) and adds one more. */
 export function withRef<P extends { ref?: (node: FocusNode | null) => void }>(props: P, onNode: (node: FocusNode | null) => void): P {
   const copy = Object.defineProperties({}, Object.getOwnPropertyDescriptors(props)) as P;
   const own = props.ref;

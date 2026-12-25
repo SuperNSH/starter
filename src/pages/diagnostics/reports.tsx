@@ -5,8 +5,8 @@ import * as config from "../../store/config";
 import * as crash from "../../store/crash";
 import * as telemetry from "../../store/telemetry";
 import type { TelemetryMode } from "../../services/telemetry";
-import { Card } from "../../ui/Layout";
-import { Action, Actions, Row, Section } from "./parts";
+import { notify } from "../../ui/Toast";
+import { Action, Actions, Group, Row } from "./parts";
 
 function uploadText(upload: crash.Upload): string {
   let line = upload.inProgress
@@ -24,9 +24,9 @@ export function CrashCard() {
   const state = () => crash.crashes();
   const endpoint = () => config.peek().crashReportEndpoint;
   return (
-    <Card>
-      <Section title={t("diagnostics.crash.title")} />
+    <Group title={t("diagnostics.crash.title")}>
       <Row
+        first
         label={t("diagnostics.crash.pending")}
         value={
           platform.os === "web"
@@ -39,30 +39,30 @@ export function CrashCard() {
       <Row label={t("diagnostics.crash.upload_to")} value={endpoint() === "" ? t("diagnostics.crash.no_endpoint") : endpoint()} />
       <Row label={t("diagnostics.crash.upload")} value={uploadText(state().upload)} />
       {state().reports.map((report) => (
-        <View class="flex-col gap-2 border-t border-border pt-3">
+        <View class="w-full flex-col">
           <Row label={report.message} value={`${report.timestamp} · ${report.location} · ${report.phase} · v${report.app_version}`} />
-          <Actions>
-            <Action label={t("diagnostics.crash.copy")} onPress={() => void crash.copy(report.id)} />
+          <Actions first>
+            <Action label={t("diagnostics.crash.copy")} onPress={() => void crash.copy(report.id).then(() => notify(t("diagnostics.actions.copied")))} />
             <Action label={t("diagnostics.crash.delete")} onPress={() => void crash.remove(report.id)} />
           </Actions>
         </View>
       ))}
       <Actions>
-        <Action label={t("diagnostics.crash.upload_all")} onPress={() => crash.upload()} />
+        <Action label={t("diagnostics.crash.upload_all")} disabled={state().reports.length === 0} onPress={() => crash.upload()} />
         <Action label={t("diagnostics.crash.refresh")} onPress={() => void crash.refresh()} />
       </Actions>
-    </Card>
+    </Group>
   );
 }
 
 function modeText(mode: TelemetryMode): string {
   switch (mode) {
     case "off":
-      return t("diagnostics.telemetry.off");
+      return t("settings.telemetry.off");
     case "local":
-      return t("diagnostics.telemetry.local");
+      return t("settings.telemetry.local");
     case "remote":
-      return t("diagnostics.telemetry.remote");
+      return t("settings.telemetry.remote");
   }
 }
 
@@ -78,17 +78,16 @@ export function TelemetryCard() {
     return names.length === 0 ? t("diagnostics.telemetry.nothing_kept") : names.join(", ");
   };
   return (
-    <Card>
-      <Section title={t("diagnostics.telemetry.title")} />
-      <Row label={t("diagnostics.telemetry.mode")} value={modeText(status().mode)} />
+    <Group title={t("diagnostics.telemetry.title")}>
+      <Row first label={t("diagnostics.telemetry.mode")} value={modeText(status().mode)} />
       <Row label={t("diagnostics.telemetry.collector")} value={status().endpoint === "" ? t("diagnostics.telemetry.none_set") : status().endpoint} />
       <Row label={t("diagnostics.telemetry.queue")} value={queue()} />
       <Row label={t("diagnostics.telemetry.recent")} value={recent()} />
       <Actions>
-        <Action label={t("diagnostics.telemetry.send_test")} onPress={() => telemetry.sendTestEvent()} />
-        <Action label={t("diagnostics.telemetry.flush")} onPress={() => telemetry.flush()} />
+        <Action label={t("diagnostics.telemetry.send_test")} disabled={status().mode === "off"} onPress={() => telemetry.sendTestEvent()} />
+        <Action label={t("diagnostics.telemetry.flush")} disabled={status().mode !== "remote"} onPress={() => telemetry.flush()} />
         <Action label={t("diagnostics.telemetry.refresh")} onPress={() => telemetry.refresh()} />
       </Actions>
-    </Card>
+    </Group>
   );
 }

@@ -2,8 +2,10 @@ import { Scroll, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
-import { TextField } from "../../../ui/Field";
-import { Section } from "../../../ui/Layout";
+import { SearchField } from "../../../ui/Field";
+import { GroupRow } from "../../../ui/GroupCard";
+import { Section, Stage } from "../../../ui/Layout";
+import { EmptyState } from "../../../ui/States";
 import { Body, Label, Muted } from "../../../ui/Text";
 
 export const TOTAL = 120;
@@ -54,6 +56,7 @@ export function CompanyListSection(): JSX.Element {
   const all = makeCompanies(TOTAL);
   const matching = () => all.filter((c) => c.name.toLowerCase().includes(query().trim().toLowerCase())).slice(0, loaded());
   const more = () => {
+    if (loading()) return;
     loading.set(true);
     setTimeout(() => {
       loaded.update((n) => Math.min(TOTAL, n + PAGE));
@@ -63,28 +66,38 @@ export function CompanyListSection(): JSX.Element {
   return (
     <Section title={t("gallery.company_list.title")}>
       <View class="flex-col gap-3">
-        <TextField
+        <SearchField
           value={query()}
           onChange={(next: string) => query.set(next)}
           placeholder={t("gallery.company_list.search")}
           testID="company-search"
         />
-        <Scroll class="rounded-(--radius-card) border border-border bg-card" style={{ height: 320 }} testID="company-list" onScroll={(e) => {
-          if (e.offset.y + e.size.height >= e.contentSize.height - 2) more();
-        }}>
-          <View class="gap-2 p-3">
-          {rowsByIndustry(matching()).map((row) =>
-            row.kind === "header" ? (
-              <Label>{`${t(INDUSTRY_KEYS[row.industry as keyof typeof INDUSTRY_KEYS])} · ${matching().filter((c) => c.industry === row.industry).length}`}</Label>
-            ) : (
-              <View class="flex-row justify-between" testID={`company-${row.company.id}`}>
-                <Body>{row.company.name}</Body>
-                <Muted>{t(INDUSTRY_KEYS[row.company.industry as keyof typeof INDUSTRY_KEYS])}</Muted>
+        <Stage>
+          <If when={matching().length > 0} else={<EmptyState title={t("gallery.company_list.none")} />}>
+            <Scroll
+              style={{ height: 320 }}
+              testID="company-list"
+              onScroll={(e) => {
+                if (e.offset.y + e.size.height >= e.contentSize.height - 2) more();
+              }}
+            >
+              <View class="px-4 pb-2">
+                {rowsByIndustry(matching()).map((row, at, rows) =>
+                  row.kind === "header" ? (
+                    <Label class="pt-4 pb-1">{`${t(INDUSTRY_KEYS[row.industry as keyof typeof INDUSTRY_KEYS])} · ${matching().filter((c) => c.industry === row.industry).length}`}</Label>
+                  ) : (
+                    <GroupRow
+                      first={rows[at - 1].kind === "header"}
+                      testID={`company-${row.company.id}`}
+                      label={row.company.name}
+                      control={<Muted>{t(INDUSTRY_KEYS[row.company.industry as keyof typeof INDUSTRY_KEYS])}</Muted>}
+                    />
+                  ),
+                )}
               </View>
-            ),
-          )}
-          </View>
-        </Scroll>
+            </Scroll>
+          </If>
+        </Stage>
         <Muted>
           {t("gallery.company_list.counts", { shown: matching().length, loaded: loaded(), total: TOTAL })}
           {loading() ? t("gallery.company_list.loading_more") : ""}

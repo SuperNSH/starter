@@ -1,4 +1,4 @@
-import { Text, View, token } from "nsh";
+import { View, token } from "nsh";
 import type { JSX } from "nsh";
 import { thousands } from "./content";
 import { zoomLabel } from "./perf";
@@ -6,6 +6,7 @@ import type { Stage } from "./state";
 import type { Lod } from "../../store/viewport";
 import { frost } from "../../ui/Glass";
 import { t } from "nsh/i18n";
+import { Caption } from "../../ui/Text";
 
 export interface Counts {
   total: number;
@@ -17,19 +18,19 @@ export interface Counts {
 export function Hud(props: { stage: Stage; counts: () => Counts; frames: () => number }): JSX.Element {
   const stage = props.stage;
   return (
-    <View testID="ic-hud" class="flex-col gap-0.5 rounded-lg border border-border px-3 py-2 shadow-md" style={frost(token("card"))}>
-      <Text testID="ic-count" class="text-xs text-foreground">
+    <View testID="ic-hud" class="flex-col gap-1 rounded-(--radius-overlay) border border-border px-3 py-2 shadow-overlay" style={frost(token("card"))}>
+      <Caption testID="ic-count">
         {t("infinite_canvas.hud.count", { total: thousands(props.counts().total), visible: thousands(props.counts().visible) })}
-      </Text>
-      <Text testID="ic-lod" class="text-xs text-foreground">
+      </Caption>
+      <Caption testID="ic-lod">
         {t("infinite_canvas.hud.lod", { lod: props.counts().lod, zoom: zoomLabel(props.counts().zoom) })}
-      </Text>
-      <Text testID="ic-draw" class="text-xs text-foreground">
+      </Caption>
+      <Caption testID="ic-draw">
         {t("infinite_canvas.hud.frame", { n: props.frames() })}
-      </Text>
-      <Text testID="ic-center" class="text-xs text-foreground">
+      </Caption>
+      <Caption testID="ic-center">
         {t("infinite_canvas.hud.center", { at: centerText(stage) })}
-      </Text>
+      </Caption>
     </View>
   );
 }

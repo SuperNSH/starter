@@ -1,10 +1,11 @@
-import { Text, View, token } from "nsh";
+import { View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { appLocale, text } from "../../store/locale";
 import { Button } from "../../ui/Button";
-import { Label } from "../../ui/Text";
-import { CLOSE, Cover, EmptyLine, GlyphButton, Panel, Status, contextLabel } from "./parts";
+import { EmptyState } from "../../ui/States";
+import { Body, Caption, Label } from "../../ui/Text";
+import { CLOSE, Cover, GlyphButton, Panel, Status, contextLabel } from "./parts";
 import { albumOf, artistOf, titleOf, type TrackId } from "./model";
 import type { Queued } from "./player";
 import type { MusicState } from "./state";
@@ -35,7 +36,7 @@ export function QueuePanel(props: { music: MusicState }): JSX.Element {
           </Button>
         </View>
         <If when={queue().length === 0}>
-          <EmptyLine content={text("music.queue_hint")} />
+          <EmptyState title={t("music.queue_hint")} />
         </If>
         <View testID="music-queue" class="flex-col">
           <Each of={queue()}>{(item) => <QueuedRow music={m} item={item()} />}</Each>
@@ -76,12 +77,10 @@ function TrackLine(props: { track: TrackId }): JSX.Element {
   return (
     <View class="flex-row items-center gap-2 px-2 py-1">
       <Cover album={albumOf(props.track)} size={() => 28} />
-      <Text class="flex-1 text-sm" style={{ numberOfLines: 1, color: token("foreground") }}>
+      <Body class="flex-1" numberOfLines={1}>
         {titleOf(props.track)}
-      </Text>
-      <Text class="text-xs text-muted-foreground" style={{ numberOfLines: 1 }}>
-        {artistOf(props.track)}
-      </Text>
+      </Body>
+      <Caption numberOfLines={1}>{artistOf(props.track)}</Caption>
     </View>
   );
 }

@@ -5,7 +5,7 @@ import { ShellRoot } from "../src/ui/Glass";
 
 function App(): JSX.Element {
   return (
-    <ShellRoot material={() => "solid"} testID="shell-root" class="flex-1">
+    <ShellRoot pace={() => 0} material={() => "solid"} testID="shell-root" class="flex-1">
       <OverlaysPage />
     </ShellRoot>
   );

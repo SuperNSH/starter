@@ -1,10 +1,13 @@
-import { Text, View } from "nsh";
+import { View } from "nsh";
 import type { JSX } from "nsh";
-import { t } from "nsh/i18n";
-import { Card } from "../../ui/Layout";
-import { Muted, SectionTitle } from "../../ui/Text";
+import { t, type TranslationKey } from "nsh/i18n";
+import { GroupCard, GroupRow, GroupSection } from "../../ui/GroupCard";
+import { Badge, type BadgeTone } from "../../ui/Layout";
+import { Body } from "../../ui/Text";
 
-const ORDERS: { id: number; item: string; status: "pending" | "shipped" | "cancelled"; total: number }[] = [
+type Status = "pending" | "shipped" | "cancelled";
+
+const ORDERS: { id: number; item: string; status: Status; total: number }[] = [
   { id: 1042, item: "Desk lamp", status: "shipped", total: 89.0 },
   { id: 1041, item: "Standing desk", status: "pending", total: 549.0 },
   { id: 1040, item: "Monitor arm", status: "shipped", total: 129.5 },
@@ -15,23 +18,31 @@ const ORDERS: { id: number; item: string; status: "pending" | "shipped" | "cance
   { id: 1035, item: "Herman desk shelf", status: "shipped", total: 78.0 },
 ];
 
+const STATUS: Record<Status, { label: TranslationKey; tone: BadgeTone }> = {
+  pending: { label: "lists.orders.pending", tone: "warning" },
+  shipped: { label: "lists.orders.shipped", tone: "success" },
+  cancelled: { label: "lists.orders.cancelled", tone: "danger" },
+};
+
 export function OrdersView(): JSX.Element {
   const sum = ORDERS.reduce((total, order) => total + order.total, 0);
   return (
-    <View class="gap-3">
-      <SectionTitle>{t("lists.orders.title")}</SectionTitle>
-      <Muted>{t("lists.orders.note")}</Muted>
-      <Card class="gap-2 p-4">
-        <Muted>{t("lists.orders.caption")}</Muted>
-        {ORDERS.map((order) => (
-          <View class="flex-row items-center gap-2">
-            <Text class="flex-1 text-sm text-foreground">{`${t("lists.orders.order")} ${order.id} · ${order.item}`}</Text>
-            <Muted>{t(order.status === "pending" ? "lists.orders.pending" : order.status === "shipped" ? "lists.orders.shipped" : "lists.orders.cancelled")}</Muted>
-            <Text class="text-sm text-foreground">{`$${order.total.toFixed(2)}`}</Text>
-          </View>
+    <GroupSection title={t("lists.orders.caption")} footnote={`${t("lists.orders.count")} · $${sum.toFixed(2)}`}>
+      <GroupCard>
+        {ORDERS.map((order, at) => (
+          <GroupRow
+            first={at === 0}
+            label={order.item}
+            description={`${t("lists.orders.order")} ${order.id}`}
+            control={
+              <View class="flex-row items-center gap-3">
+                <Badge tone={STATUS[order.status].tone} class="self-center">{t(STATUS[order.status].label)}</Badge>
+                <Body class="w-16 text-right tabular-nums">{`$${order.total.toFixed(2)}`}</Body>
+              </View>
+            }
+          />
         ))}
-        <Muted>{`${t("lists.orders.count")} · $${sum.toFixed(2)}`}</Muted>
-      </Card>
-    </View>
+      </GroupCard>
+    </GroupSection>
   );
 }

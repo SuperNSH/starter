@@ -2,7 +2,6 @@ import type { TranslationKey } from "nsh/i18n";
 
 export const SECTION_KEYS: Readonly<Record<string, TranslationKey>> = {
   "Buttons": "gallery.nav.section.buttons",
-  "Native controls": "gallery.nav.section.native_controls",
   "Choices from a list": "gallery.nav.section.choices_from_a_list",
   "Text and marks": "gallery.nav.section.text_and_marks",
   "Fields": "gallery.nav.section.fields",

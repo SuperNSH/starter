@@ -1,5 +1,6 @@
-import { signal, View } from "nsh";
+import { platform, signal, View } from "nsh";
 import type { JSX } from "nsh";
+import type { EditorPosition, EditorRef } from "nsh/base";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { TextField } from "../../../ui/Field";
@@ -22,8 +23,22 @@ export function goToLine(text: string, line: number): { line: number; text: stri
 export function CodeEditorSection(): JSX.Element {
   const source = signal(largeText());
   const target = signal("");
-  const caret = signal(1);
+  const caret = signal<EditorPosition>({ line: 0, column: 0 });
+  const missing = signal<number | null>(null);
+  let editor: EditorRef | null = null;
   const parsed = () => Number.parseInt(target(), 10);
+  const lineCount = () => source().split("\n").length;
+  const go = () => {
+    if (goToLine(source(), parsed()) === null) {
+      missing.set(parsed());
+      return;
+    }
+    const start = { line: parsed() - 1, column: 0 };
+    missing.set(null);
+    caret.set(start);
+    editor?.setSelections([{ anchor: start, head: start }]);
+    if (platform.desktop) editor?.focus();
+  };
   return (
     <Section title={t("gallery.code_editor.title")}>
       <View class="flex-col gap-3">
@@ -39,19 +54,33 @@ export function CodeEditorSection(): JSX.Element {
           <Button
             variant="outline"
             name="Go to line"
-            onPress={() => caret.set(parsed())}
+            disabled={Number.isNaN(parsed())}
+            onPress={go}
           >
             {t("gallery.code_editor.go")}
           </Button>
         </View>
         <View style={{ height: 280 }}>
-          <EditorOf name="Large file" value={source} language="text" onChange={(next: string) => source.set(next)} testID="large-editor" />
+          <EditorOf
+            name="Large file"
+            value={source}
+            language="text"
+            onChange={(next: string) => source.set(next)}
+            ref={(node: EditorRef) => {
+              editor = node;
+            }}
+            onSelectionChange={(selections) => {
+              missing.set(null);
+              caret.set(selections[selections.length - 1].head);
+            }}
+            testID="large-editor"
+          />
         </View>
-        <Muted>{t("gallery.code_editor.lines", { n: LARGE_LINES })}</Muted>
+        <Muted>{t("gallery.code_editor.lines", { n: lineCount() })}</Muted>
         <Muted>
-          {goToLine(source(), caret()) === null
-            ? t("gallery.code_editor.no_line", { entry: caret(), count: LARGE_LINES })
-            : t("gallery.code_editor.caret", { line: caret(), column: 1, lines: LARGE_LINES })}
+          {missing() === null
+            ? t("gallery.code_editor.caret", { line: caret().line + 1, column: caret().column + 1, lines: lineCount() })
+            : t("gallery.code_editor.no_line", { entry: missing() ?? 0, count: lineCount() })}
         </Muted>
       </View>
     </Section>

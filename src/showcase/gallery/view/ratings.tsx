@@ -1,28 +1,12 @@
-import { Image, platform, signal, token, View } from "nsh";
+import { Image, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Slider } from "nsh/base";
 import { Button, ChoiceButton } from "../../../ui/Button";
-import { SliderControl, sliderThumb } from "../../../ui/Slider";
+import { SliderControl } from "../../../ui/Slider";
 import { Section } from "../../../ui/Layout";
 import { STAR, STAR_FILLED, svgUri } from "../../../ui/Icons";
 import { Label, Muted } from "../../../ui/Text";
-import { withAlpha } from "../../../ui/Tokens";
 import * as design from "../../../ui/Design";
-
-function look(vertical: boolean) {
-  const thick = platform.desktop ? 4 : 6;
-  const grip = platform.desktop ? 28 : 36;
-  const rail = { borderRadius: design.radius.sliderRail, backgroundColor: withAlpha(token("muted-foreground"), design.alpha.sliderRail) };
-  return {
-    trackClass: vertical ? "items-center" : "justify-center",
-    trackStyle: vertical ? { width: grip, height: design.showcase.tallSlider } : { height: grip },
-    indicatorStyle: vertical ? { ...rail, width: thick, height: design.showcase.tallSlider } : { ...rail, height: thick },
-    rangeStyle: { borderRadius: design.radius.sliderRail, backgroundColor: token("primary") },
-    thumbStyle: sliderThumb(),
-    thumbClass: "shadow-md",
-  };
-}
 
 export function ratingsStatus(value: number, locked: boolean): string {
   if (locked) return t("gallery.ratings.locked", { value });
@@ -51,7 +35,7 @@ export function RatingsSection(): JSX.Element {
             <ChoiceButton name={`${n} stars`} selected={stars() >= n} onPress={pick(n)}>
               <Image
                 src={svgUri(n <= stars() ? STAR_FILLED : STAR)}
-                style={{ width: 18, height: 18, tintColor: token("foreground") }}
+                style={{ width: design.icon.large, height: design.icon.large, tintColor: token("foreground") }}
               />
             </ChoiceButton>
           ))}
@@ -78,30 +62,11 @@ export function RatingsSection(): JSX.Element {
         </View>
         <View class="gap-2">
           <Label>{t("gallery.ratings.level", { n: level() })}</Label>
-          <View style={{ height: design.showcase.tallSlider }} class="items-start" testID="rating-level">
-            <Slider
-              {...look(true)}
-              axis="vertical"
-              accessibilityLabel="Level"
-              value={level()}
-              min={0}
-              max={100}
-              onChange={(event) => level.set(single(event.value))}
-            />
-          </View>
+          <SliderControl name="Level" testID="rating-level" value={level} min={0} max={100} uprightLength={design.showcase.chart} />
         </View>
         <View class="gap-2">
           <Label>{t("gallery.ratings.speed", { n: speed() })}</Label>
-          <Slider
-            {...look(false)}
-            testID="rating-speed"
-            accessibilityLabel="Speed"
-            value={speed()}
-            min={1}
-            max={1000}
-            scale="logarithmic"
-            onChange={(event) => speed.set(Math.round(single(event.value)))}
-          />
+          <SliderControl name="Speed" testID="rating-speed" value={speed} min={1} max={1000} logarithmic />
         </View>
       </View>
     </Section>

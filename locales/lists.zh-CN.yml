@@ -1,1 +1,4 @@
 lists.chat.send: "发送"
+lists.chat.waiting: "新消息：%{n}"
+lists.quotes.symbol: "代码"
+lists.quotes.market: "市场"

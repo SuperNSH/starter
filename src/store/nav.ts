@@ -1,4 +1,4 @@
-import { effect, untracked } from "nsh";
+import { effect, platform, untracked } from "nsh";
 import { createNavStack, type NavStackState } from "nsh/base";
 import { HOME, parse as parseSegments, parent as parentOf, type Route } from "../app/routes";
 import { track as analyticsTrack } from "../services/analytics";
@@ -79,17 +79,6 @@ export function replace(routes: readonly Route[]): void {
   remember();
 }
 
-let pushesChildren = false;
-
-export function setPushesChildren(on: boolean): void {
-  pushesChildren = on;
-}
-
-export function pushChild(route: Route): boolean {
-  if (pushesChildren) push(route);
-  return pushesChildren;
-}
-
 export function push(route: Route): void {
   record(goToLabel(route), { kind: "nav", routes: untracked(pushed) });
   trackOpen(route);
@@ -140,7 +129,7 @@ export function restoreLastRoute(linked: boolean): void {
   if (!linked) {
     const segments = config.peek().lastRoute.split("/").filter((part) => part !== "");
     const route = parseSegments(segments);
-    if (route !== null && route !== HOME) restore(route);
+    if (route !== null && route !== HOME && !(platform.desktop && isSettings(route))) restore(route);
   }
   effect(() => {
     const path = current();

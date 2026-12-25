@@ -3,6 +3,7 @@ import { batch, Canvas, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
+import { Stage } from "../../ui/Layout";
 import { Caption, Demo, seriesColor, ToolButton } from "./parts";
 import type { Vec } from "./world";
 
@@ -141,58 +142,59 @@ export function ShapeEditing(): JSX.Element {
     return t("canvas.shape.bounds", { bounds: shape ? boundsText(shape) : t("canvas.none") });
   };
   return (
-    <Demo title={t("canvas.shape.title")} subtitle={t("canvas.shape.subtitle")}>
-      <Canvas
-        testID="shape-edit"
-        accessibilityLabel="Shape editor"
-        class="rounded-lg border border-border bg-muted"
-        style={{ height: 300 }}
-        draw={(cx) => drawShapes(cx, shapes(), selected(), drag())}
-        onStartShouldSetResponder={() => true}
-        onResponderGrant={(e) => {
-          const at: Vec = [e.locationX, e.locationY];
-          const all = shapes();
-          last = at;
-          const current = selected();
-          const handled = current === null ? undefined : all[current];
-          const handle = handled ? handleAt(at, handled) : null;
-          if (current !== null && handled && handle !== null) {
-            batch(() => {
-              resizeStart = { ...handled };
-              drag.set({ moving: false, index: handle });
-            });
-            return true;
-          }
-          const hit = shapeAt(at, all);
-          if (hit !== null) {
-            batch(() => {
-              selected.set(hit);
-              drag.set({ moving: true, index: hit });
-            });
-            return true;
-          }
-          selected.set(null);
-          return false;
-        }}
-        onResponderMove={(e) => {
-          const d = drag();
-          if (d === null) return;
-          const at: Vec = [e.locationX, e.locationY];
-          const from = last;
-          if (from[0] === at[0] && from[1] === at[1]) return;
-          last = at;
-          if (d.moving) {
-            shapes.update((all) => all.map((s, i) => (i === d.index ? { ...s, x: s.x + at[0] - from[0], y: s.y + at[1] - from[1] } : s)));
-            return;
-          }
-          const target = selected();
-          if (target === null) return;
-          const start = resizeStart;
-          shapes.update((all) => all.map((s, i) => (i === target ? resize(start, d.index, at) : s)));
-        }}
-        onResponderRelease={() => drag.set(null)}
-        onResponderTerminate={() => drag.set(null)}
-      />
+    <Demo title={t("canvas.shape.title")} hint={t("canvas.shape.hint")}>
+      <Stage>
+        <Canvas
+          testID="shape-edit"
+          accessibilityLabel="Shape editor"
+          style={{ height: 300 }}
+          draw={(cx) => drawShapes(cx, shapes(), selected(), drag())}
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={(e) => {
+            const at: Vec = [e.locationX, e.locationY];
+            const all = shapes();
+            last = at;
+            const current = selected();
+            const handled = current === null ? undefined : all[current];
+            const handle = handled ? handleAt(at, handled) : null;
+            if (current !== null && handled && handle !== null) {
+              batch(() => {
+                resizeStart = { ...handled };
+                drag.set({ moving: false, index: handle });
+              });
+              return true;
+            }
+            const hit = shapeAt(at, all);
+            if (hit !== null) {
+              batch(() => {
+                selected.set(hit);
+                drag.set({ moving: true, index: hit });
+              });
+              return true;
+            }
+            selected.set(null);
+            return false;
+          }}
+          onResponderMove={(e) => {
+            const d = drag();
+            if (d === null) return;
+            const at: Vec = [e.locationX, e.locationY];
+            const from = last;
+            if (from[0] === at[0] && from[1] === at[1]) return;
+            last = at;
+            if (d.moving) {
+              shapes.update((all) => all.map((s, i) => (i === d.index ? { ...s, x: s.x + at[0] - from[0], y: s.y + at[1] - from[1] } : s)));
+              return;
+            }
+            const target = selected();
+            if (target === null) return;
+            const start = resizeStart;
+            shapes.update((all) => all.map((s, i) => (i === target ? resize(start, d.index, at) : s)));
+          }}
+          onResponderRelease={() => drag.set(null)}
+          onResponderTerminate={() => drag.set(null)}
+        />
+      </Stage>
       <View class="flex-row gap-2">
         <ToolButton
           testID="shape-edit-reset"

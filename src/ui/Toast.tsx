@@ -9,70 +9,91 @@ import { svgUri, CLOSE } from "./Icons";
 import { STATUS_BAR, tabBarRoom } from "./Layout";
 import * as design from "./Design";
 import { GlassPanel } from "./LiquidGlass";
+import { usePace } from "./Motion";
+import { Caption } from "./Text";
+import { createWindowHosts } from "./WindowHosts";
 
 const TICK = 50;
 
-interface Queued {
+export interface ToastSpec {
   message: string;
-  action: string | null;
-  run: (() => void) | null;
+  description?: string;
+  action?: string;
+  run?: () => void;
+  timeout?: number | null;
 }
 
-interface ToastData {
-  message: string;
-  action: string | null;
+export interface ToastFeed {
+  push: (spec: ToastSpec) => void;
+  take: () => ToastSpec[];
+  listen: (drain: () => void) => void;
 }
 
-const queue: Queued[] = [];
-const actions = new Map<string, () => void>();
-const hosts = new Set<() => void>();
-let nextId = 0;
+export function createToastFeed(): ToastFeed {
+  const queue: ToastSpec[] = [];
+  const hosts = createWindowHosts<() => void>();
+  return {
+    push: (spec) => {
+      queue.push(spec);
+      hosts.current()?.();
+    },
+    take: () => (queue.length === 0 ? [] : untracked(() => queue.splice(0))),
+    listen: hosts.join,
+  };
+}
+
+const shared = createToastFeed();
 
 export function notify(message: string): void {
-  enqueue({ message, action: null, run: null });
+  shared.push({ message });
 }
 
 export function notifyWithAction(message: string, label: string, onPress: () => void): void {
-  enqueue({ message, action: label, run: onPress });
-}
-
-function enqueue(item: Queued): void {
-  queue.push(item);
-  for (const drain of hosts) drain();
+  shared.push({ message, action: label, run: onPress });
 }
 
 function floor(): number {
-  return safeArea().bottom + (platform.desktop ? STATUS_BAR : tabBarRoom()) + design.space.toast.lift;
+  return safeArea().bottom + (platform.desktop ? STATUS_BAR : tabBarRoom()) + design.space.sm;
 }
 
-export function ToastHost(): JSX.Element {
+export interface ToastHostProps {
+  feed?: ToastFeed;
+  inline?: boolean;
+  onQueue?: (queued: ToastSpec[]) => void;
+}
+
+export function ToastHost(props: ToastHostProps): JSX.Element {
   const manager = new ToastManager();
   const shown = signal<ToastEntry[]>([]);
   const expanded = signal(false);
+  const feed = props.feed ?? shared;
+  const specs = new Map<string, ToastSpec>();
+  let nextId = 0;
+  const specOf = (id: string): ToastSpec => specs.get(id) ?? { message: "" };
 
   const sync = () => {
-    const mounted = new Set(manager.entries().map((entry) => entry.id));
-    for (const id of actions.keys()) if (!mounted.has(id)) actions.delete(id);
+    const ids = manager.entries().map((entry) => entry.id);
+    for (const id of specs.keys()) if (!ids.includes(id)) specs.delete(id);
     shown.set(manager.visible(design.layout.toastVisible));
+    props.onQueue?.(ids.map(specOf));
   };
   const drain = () => {
-    if (queue.length === 0) return;
-    const items = untracked(() => queue.splice(0));
+    const items = feed.take();
+    if (items.length === 0) return;
     for (const item of items) {
       nextId += 1;
-      const id = String(nextId);
-      if (item.run) actions.set(id, item.run);
-      const data: ToastData = { message: item.message, action: item.action };
-      manager.push(id, data, { timeout: design.motion.toastTimeout });
+      specs.set(String(nextId), item);
+      manager.push(String(nextId), null, { timeout: item.timeout === undefined ? design.motion.toastTimeout : item.timeout });
     }
     sync();
   };
+  const dismiss = (id: string) => {
+    manager.dismiss(id);
+    sync();
+  };
 
-  hosts.add(drain);
-  cleanup(() => {
-    hosts.delete(drain);
-    manager.dispose();
-  });
+  feed.listen(drain);
+  cleanup(() => manager.dispose());
   drain();
   effect(() => {
     if (shown().length === 0) return;
@@ -82,60 +103,90 @@ export function ToastHost(): JSX.Element {
     return () => clearInterval(timer);
   });
 
+  const stack = () => (
+    <ToastStack
+      placement="bottomCenter"
+      class="w-full max-w-[340px]"
+      onExpandedChange={(e) => expanded.set(e.expanded)}
+      onCancel={() => {
+        const newest = shown()
+          .slice()
+          .reverse()
+          .find((entry) => entry.status !== "ending");
+        if (newest) dismiss(newest.id);
+      }}
+    >
+      <Each of={shown()} key={(entry) => entry.id}>
+        {(entry) => (
+          <ToastItem
+            entry={entry}
+            spec={specOf(entry().id)}
+            dismiss={() => dismiss(entry().id)}
+            run={() => {
+              specOf(entry().id).run?.();
+              dismiss(entry().id);
+            }}
+          />
+        )}
+      </Each>
+    </ToastStack>
+  );
+
   return (
-    <View class="absolute left-0 right-0 items-center px-4" style={{ bottom: floor(), pointerEvents: "box-none" }}>
-      <ToastStack placement="bottomCenter" class="w-full max-w-[340px]" onExpandedChange={(e) => expanded.set(e.expanded)}>
-        <Each of={shown()} key={(entry) => entry.id}>
-          {(entry) => (
-            <ToastItem
-              entry={entry}
-              dismiss={() => manager.dismiss(entry().id)}
-              run={() => {
-                const run = actions.get(entry().id);
-                if (run) run();
-                manager.dismiss(entry().id);
-              }}
-            />
-          )}
-        </Each>
-      </ToastStack>
-    </View>
+    <If
+      when={!props.inline}
+      else={stack()}
+    >
+      {() => (
+        <View class="absolute left-0 right-0 items-center px-4" style={{ bottom: floor(), pointerEvents: "box-none" }}>
+          {stack()}
+        </View>
+      )}
+    </If>
   );
 }
 
 interface ToastItemProps {
   entry: () => ToastEntry;
+  spec: ToastSpec;
   dismiss: () => void;
   run: () => void;
 }
 
 function ToastItem(props: ToastItemProps): JSX.Element {
-  const data = () => (props.entry().value as ToastData | null) ?? { message: "", action: null };
+  const data = () => props.spec;
+  const label = () => (data().description ? `${data().message}. ${data().description}` : data().message);
+  const pace = usePace();
   return (
     <Toast
       transitionStatus={props.entry().status}
-      accessibilityLabel={data().message}
+      accessibilityLabel={label()}
       accessibilityLiveRegion="polite"
       onDismissRequest={props.dismiss}
-      class="flex-col rounded-(--radius-overlay) border border-border px-4 py-3 shadow-lg transition-all duration-200"
-      style={toastGround()}
+      class="flex-col gap-2 rounded-(--radius-overlay) border border-border px-4 py-3 shadow-overlay transition-all ease-out"
+      style={{ ...toastGround(), transitionDuration: pace("fast") }}
       swipingClass="transition-none"
-      startingClass="opacity-0 translate-y-4"
-      endingClass="opacity-0 scale-95"
+      startingClass="opacity-0"
+      endingClass="opacity-0"
     >
       <GlassPanel surface="toast" />
       <View class="flex-row items-center justify-between gap-2">
-        <Text class="flex-1 text-sm font-medium text-card-foreground">{data().message}</Text>
+        <View class="flex-1 flex-col gap-1">
+          <Text class="text-sm font-medium text-card-foreground">{data().message}</Text>
+          <If when={data().description !== undefined}>
+            <Caption>{data().description ?? ""}</Caption>
+          </If>
+        </View>
         <If when={platform.desktop}>
-          <Button variant="ghost" size="small" name={t("ui.toast.dismiss")} onPress={props.dismiss}>
-            <Image src={svgUri(CLOSE)} style={{ width: design.icon.toastClose, height: design.icon.toastClose, tintColor: token("muted-foreground") }} />
+          <Button testID="toast-close" variant="ghost" size="small" name={t("ui.toast.dismiss")} onPress={props.dismiss}>
+            <Image src={svgUri(CLOSE)} style={{ width: design.icon.small, height: design.icon.small, tintColor: token("muted-foreground") }} />
           </Button>
         </If>
       </View>
       <If when={!platform.desktop}>
-        <Text class="text-xs text-muted-foreground">{t("ui.toast.swipe_to_dismiss")}</Text>
+        <Caption>{t("ui.toast.swipe_to_dismiss")}</Caption>
       </If>
-      <If when={data().action !== null}>
+      <If when={data().action !== undefined}>
         <Button variant="secondary" size="small" onPress={props.run}>
           {data().action}
         </Button>

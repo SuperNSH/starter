@@ -1,19 +1,24 @@
-import { Text, View, signal, token } from "nsh";
+import { View, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { SwitchRow } from "../../ui/Controls";
 import { Card, Section } from "../../ui/Layout";
-import { TextField } from "../../ui/Field";
+import { SearchField } from "../../ui/Field";
+import { Segmented } from "../../ui/Segmented";
+import { EmptyState } from "../../ui/States";
 import { TableOf } from "../../ui/Table";
-import { TabBar } from "../../ui/Tabs";
 import { notify } from "../../ui/Toast";
-import { Body, Muted, SectionTitle } from "../../ui/Text";
+import { Label, Muted, Title } from "../../ui/Text";
 import { down, up } from "../../ui/Tokens";
 import { TARGETS } from "./tour";
 import { refs, start, measure } from "./state";
 
-const SCALES = [1, 4.1, 12.6];
+const RANGES = [
+  { value: "7d", label: "tutorial.range.7d", scale: 1, revenue: "+12%", users: "+4%", churn: "2.1%", churnChange: "-0.3 pt" },
+  { value: "30d", label: "tutorial.range.30d", scale: 4.1, revenue: "+9%", users: "+6%", churn: "2.4%", churnChange: "-0.1 pt" },
+  { value: "90d", label: "tutorial.range.90d", scale: 12.6, revenue: "+15%", users: "-2%", churn: "2.9%", churnChange: "+0.2 pt" },
+] as const;
 const DAYS = [42, 55, 38, 61, 72, 49, 66];
 const CHART_HEIGHT = 140;
 
@@ -37,20 +42,25 @@ export function Dashboard(): JSX.Element {
   const query = signal("");
   const range = signal(0);
   const active = signal(true);
-  const scale = () => SCALES[range()];
+  const shown = () => RANGES[range()];
+  const orders = () => matching(query(), active());
   return (
     <View class="gap-6">
       <Target index={0}>
-        <TextField value={query()} onChange={query.set} placeholder={t("tutorial.search")} />
+        <SearchField value={query()} onChange={query.set} placeholder={t("tutorial.search")} />
       </Target>
       <Target index={1}>
-        <TabBar selected={range} labels={[t("tutorial.range.7d"), t("tutorial.range.30d"), t("tutorial.range.90d")]} onSelect={range.set} />
+        <Segmented
+          options={RANGES.map(({ value, label }) => ({ value, label: t(label) }))}
+          selected={() => shown().value}
+          onSelect={(value) => range.set(RANGES.findIndex((option) => option.value === value))}
+        />
       </Target>
       <Target index={2}>
         <View class="flex-row flex-wrap gap-3">
-          <Metric label="tutorial.metric.revenue" value={`$${(38.3 * scale()).toFixed(1)}k`} change="+12%" />
-          <Metric label="tutorial.metric.users" value={String(Math.trunc(1284 * Math.sqrt(scale())))} change="+4%" />
-          <Metric label="tutorial.metric.churn" value="2.1%" change="-0.3 pt" fallIsGood />
+          <Metric label="tutorial.metric.revenue" value={`$${(38.3 * shown().scale).toFixed(1)}k`} change={shown().revenue} />
+          <Metric label="tutorial.metric.users" value={String(Math.trunc(1284 * Math.sqrt(shown().scale)))} change={shown().users} />
+          <Metric label="tutorial.metric.churn" value={shown().churn} change={shown().churnChange} fallIsGood />
         </View>
       </Target>
       <Target index={3}>
@@ -65,14 +75,15 @@ export function Dashboard(): JSX.Element {
         </View>
       </Target>
       <Section title={t("tutorial.orders")}>
-        <TableOf header={[t("tutorial.table.order"), t("tutorial.table.customer"), t("tutorial.table.total")]} rows={matching(query(), active())} />
+        <If when={orders().length > 0} else={<Card><EmptyState title={t("tutorial.orders.empty")} /></Card>}>
+          <TableOf header={[t("tutorial.table.order"), t("tutorial.table.customer"), t("tutorial.table.total")]} rows={orders()} />
+        </If>
       </Section>
       <Target index={5}>
         <View class="flex-row flex-wrap items-center gap-3">
           <Button variant="secondary" onPress={start}>
             {t("tutorial.restart")}
           </Button>
-          <Muted>{t("tutorial.restart_note")}</Muted>
         </View>
       </Target>
     </View>
@@ -98,27 +109,28 @@ function Metric(props: { label: Parameters<typeof t>[0]; value: string; change: 
   return (
     <Card class="min-w-[150px] flex-1 gap-1">
       <Muted>{t(props.label)}</Muted>
-      <Body class="text-xl font-semibold tabular-nums">{props.value}</Body>
-      <Text class="text-xs" style={{ color: good() ? up() : down() }}>{props.change}</Text>
+      <Title class="tabular-nums">{props.value}</Title>
+      <Label style={{ color: good() ? up() : down() }}>{props.change}</Label>
     </Card>
   );
 }
 
 function Chart(props: { range: () => number }): JSX.Element {
   return (
-    <Card class="gap-3">
-      <SectionTitle>{t("tutorial.chart")}</SectionTitle>
-      <View accessibilityLabel="Daily revenue bar chart" class="flex-row items-end gap-2" style={{ height: CHART_HEIGHT }}>
-        {DAYS.map((value, day) => (
-          <View
-            class="flex-1 rounded-t"
-            style={{
-              height: ((value + ((day + props.range() * 3) % 7) * 4) / 90) * CHART_HEIGHT,
-              backgroundColor: token("chart-1"),
-            }}
-          />
-        ))}
-      </View>
-    </Card>
+    <Section title={t("tutorial.chart")}>
+      <Card>
+        <View accessibilityLabel="Daily revenue bar chart" class="flex-row items-end gap-2" style={{ height: CHART_HEIGHT }}>
+          {DAYS.map((value, day) => (
+            <View
+              class="flex-1 rounded-t-(--radius-chip)"
+              style={{
+                height: ((value + ((day + props.range() * 3) % 7) * 4) / 90) * CHART_HEIGHT,
+                backgroundColor: token("chart-1"),
+              }}
+            />
+          ))}
+        </View>
+      </Card>
+    </Section>
   );
 }

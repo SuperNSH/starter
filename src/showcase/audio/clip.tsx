@@ -1,7 +1,9 @@
 import { Canvas, Picker, View, cleanup, computed, effect, signal, untracked } from "nsh";
 import type { JSX } from "nsh";
 import { appLocale, text } from "../../store/locale";
-import { Button, ChoiceButton, IconSvgButton, buttonHeight } from "../../ui/Button";
+import { Button, ChoiceButton } from "../../ui/Button";
+import { GlassIconButton } from "../../ui/GlassButton";
+import { Stage } from "../../ui/Layout";
 import { MINUS, PLUS } from "../../ui/Icons";
 import { t } from "nsh/i18n";
 import { type About, MAX_FILE, SECONDS, aboutText, bundledClip, openPicked } from "./source";
@@ -9,6 +11,7 @@ import { ClipSpeaker, type Track, wantOf } from "./speaker";
 import { colors, paintOverview, paintWaveform } from "./draw";
 import { FieldRow, Panel, Readout, SmallButton, ValueSlider } from "./parts";
 import {
+  MAX_ZOOM,
   advance,
   clearSelection,
   fit,
@@ -35,11 +38,6 @@ const OVERVIEW_H = 40;
 const TAP_SLOP = 4;
 const TICK_MS = 50;
 
-function zoomSide(): { width: number; height: number; borderRadius: number } {
-  const side = buttonHeight("small");
-  return { width: side, height: side, borderRadius: side / 2 };
-}
-
 interface ClipView {
   readonly clip: Clip;
   readonly track: Track;
@@ -52,6 +50,8 @@ export function ClipPlayer(): JSX.Element {
   const playing = computed(() => transport().playing);
   const cue = computed(() => transport().cue);
   const hasSelection = computed(() => transport().selection !== null);
+  const fitted = computed(() => transport().zoom <= 1);
+  const atRest = computed(() => !transport().playing && stop(transport()).position === transport().position);
   let openedCount = 0;
   let alive = true;
   let waveWidth = 0;
@@ -136,60 +136,62 @@ export function ClipPlayer(): JSX.Element {
   };
 
   return (
-    <Panel titleKey="audio.clip.title" subtitleKey="audio.clip.subtitle">
+    <Panel titleKey="audio.clip.title">
       <View class="flex-col gap-3">
         <View class="flex-row flex-wrap items-center gap-2">
           <SmallButton label={text("audio.clip.open")} name="Open audio file" onPress={() => void open()} />
           <Readout testID="audio-file" content={() => aboutText(view().about)} />
         </View>
-        <Canvas
-          testID="audio-waveform"
-          accessibilityLabel="Waveform: drag to select, tap to move the playhead"
-          class="rounded-lg border border-border bg-muted"
-          style={{ height: WAVE_H }}
-          draw={(cx, size) => paintWaveform(cx, size.width, size.height, view().clip, transport(), colors())}
-          onLayout={(event) => {
-            waveWidth = event.bounds.size.width;
-          }}
-          onStartShouldSetResponder={() => true}
-          onResponderGrant={(event) => {
-            anchorX = event.locationX;
-            moved = false;
-            return true;
-          }}
-          onResponderTerminationRequest={() => false}
-          onResponderMove={(event) => {
-            if (!moved && Math.abs(event.locationX - anchorX) <= TAP_SLOP) return;
-            moved = true;
-            transport.update((tr) => select(tr, timeAt(tr, anchorX, waveWidth), timeAt(tr, event.locationX, waveWidth)));
-          }}
-          onResponderRelease={() => {
-            if (moved) return;
-            transport.update((tr) => seek(tr, timeAt(tr, anchorX, waveWidth)));
-          }}
-        />
-        <Canvas
-          testID="audio-overview"
-          accessibilityLabel="Clip overview: drag to scrub"
-          class="rounded-lg border border-border bg-muted"
-          style={{ height: OVERVIEW_H }}
-          draw={(cx, size) => paintOverview(cx, size.width, size.height, view().clip, transport(), colors())}
-          onLayout={(event) => {
-            overviewWidth = event.bounds.size.width;
-          }}
-          onStartShouldSetResponder={() => true}
-          onResponderGrant={(event) => {
-            scrubTo(event.locationX);
-            return true;
-          }}
-          onResponderTerminationRequest={() => false}
-          onResponderMove={(event) => scrubTo(event.locationX)}
-        />
+        <Stage>
+          <Canvas
+            testID="audio-waveform"
+            accessibilityLabel="Waveform: drag to select, tap to move the playhead"
+            style={{ height: WAVE_H }}
+            draw={(cx, size) => paintWaveform(cx, size.width, size.height, view().clip, transport(), colors())}
+            onLayout={(event) => {
+              waveWidth = event.bounds.size.width;
+            }}
+            onStartShouldSetResponder={() => true}
+            onResponderGrant={(event) => {
+              anchorX = event.locationX;
+              moved = false;
+              return true;
+            }}
+            onResponderTerminationRequest={() => false}
+            onResponderMove={(event) => {
+              if (!moved && Math.abs(event.locationX - anchorX) <= TAP_SLOP) return;
+              moved = true;
+              transport.update((tr) => select(tr, timeAt(tr, anchorX, waveWidth), timeAt(tr, event.locationX, waveWidth)));
+            }}
+            onResponderRelease={() => {
+              if (moved) return;
+              transport.update((tr) => seek(tr, timeAt(tr, anchorX, waveWidth)));
+            }}
+          />
+        </Stage>
+        <Stage>
+          <Canvas
+            testID="audio-overview"
+            accessibilityLabel="Clip overview: drag to scrub"
+            style={{ height: OVERVIEW_H }}
+            draw={(cx, size) => paintOverview(cx, size.width, size.height, view().clip, transport(), colors())}
+            onLayout={(event) => {
+              overviewWidth = event.bounds.size.width;
+            }}
+            onStartShouldSetResponder={() => true}
+            onResponderGrant={(event) => {
+              scrubTo(event.locationX);
+              return true;
+            }}
+            onResponderTerminationRequest={() => false}
+            onResponderMove={(event) => scrubTo(event.locationX)}
+          />
+        </Stage>
         <View class="flex-row flex-wrap items-center gap-2">
           <Button variant="primary" size="small" onPress={() => transport.update(toggle)}>
             {playing() ? pauseLabel() : playLabel()}
           </Button>
-          <SmallButton label={text("audio.clip.stop")} name="Stop" onPress={() => transport.update(stop)} />
+          <SmallButton label={text("audio.clip.stop")} name="Stop" disabled={atRest} onPress={() => transport.update(stop)} />
           <ChoiceButton
             name="Loop selection"
             selected={transport().looping}
@@ -206,9 +208,9 @@ export function ClipPlayer(): JSX.Element {
           />
         </View>
         <View class="flex-row flex-wrap items-center gap-2">
-          <IconSvgButton svg={MINUS} name="Zoom out" style={zoomSide()} disabled={transport().zoom <= 1} onPress={() => transport.update((tr) => zoomBy(tr, 0.5, anchor(tr)))} />
-          <IconSvgButton svg={PLUS} name="Zoom in" style={zoomSide()} onPress={() => transport.update((tr) => zoomBy(tr, 2, anchor(tr)))} />
-          <SmallButton label={text("audio.clip.fit")} name="Zoom to fit" onPress={() => transport.update(fit)} />
+          <GlassIconButton size="small" material="regular" svg={MINUS} name="Zoom out" disabled={fitted()} onPress={() => transport.update((tr) => zoomBy(tr, 0.5, anchor(tr)))} />
+          <GlassIconButton size="small" material="regular" svg={PLUS} name="Zoom in" disabled={transport().zoom >= MAX_ZOOM} onPress={() => transport.update((tr) => zoomBy(tr, 2, anchor(tr)))} />
+          <SmallButton label={text("audio.clip.fit")} name="Zoom to fit" disabled={fitted} onPress={() => transport.update(fit)} />
           <SmallButton
             label={text("audio.clip.zoom_selection")}
             name="Zoom to selection"
@@ -220,9 +222,10 @@ export function ClipPlayer(): JSX.Element {
           <ValueSlider
             name="Scroll"
             min={0}
-            step={0}
+            scale={100}
             value={() => transport().viewStart}
             max={() => Math.max(transport().duration - visible(transport()), 0)}
+            disabled={fitted}
             onChange={(start) => transport.update((tr) => scroll(tr, start))}
           />
         </FieldRow>

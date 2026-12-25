@@ -57,6 +57,7 @@ test("the_token_and_focus_trap_buttons_hug_their_labels", async () => {
   const open = app.layout("role:button[Open the trapped dialog]");
   expect(open).not.toBeNull();
   expect(open!.width).toBeLessThan(300);
+  await app.press("role:button[Close the trap]");
   await find(app, "token input");
   await app.waitFor("text:2 references");
   const send = app.layout("role:button[Send message]");
@@ -142,7 +143,7 @@ test("the_carousels_go_down_and_loop_round", async () => {
   await app.press("id:carousel-vertical >> role:button[Next]");
   await app.waitFor("text:Vertical slide 2");
   await app.waitFor("text:Looping slide 1: Mountains");
-  expect(app.enabled("id:carousel-looping >> role:button[Previous]")).toBe(false);
+  expect(app.enabled("id:carousel-looping >> role:button[Previous]")).toBe(true);
   await app.press("id:carousel-looping >> role:button[Next]");
   await app.wait(1000);
   await app.waitFor("text:Looping slide 2: Coast");

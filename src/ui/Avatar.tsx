@@ -8,6 +8,7 @@ export interface AvatarImageProps {
   src: string | null;
   name: string;
   size: number;
+  tint?: string;
   testID?: string;
 }
 
@@ -33,8 +34,8 @@ export function AvatarImage(props: AvatarImageProps): JSX.Element {
       testID={props.testID}
       style={{ width: props.size, height: props.size }}
       imageStyle={muted(true)}
-      fallbackClass="text-muted-foreground"
-      fallbackStyle={muted(false)}
+      fallbackClass={props.tint === undefined ? "text-muted-foreground" : "text-foreground"}
+      fallbackStyle={props.tint === undefined ? muted(false) : { ...muted(false), backgroundColor: props.tint, borderWidth: 0 }}
     />
   );
 }

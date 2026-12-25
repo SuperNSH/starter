@@ -1,9 +1,9 @@
-import { Text, View } from "nsh";
+import { View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { SwitchRow } from "../../ui/Controls";
-import { Muted } from "../../ui/Text";
+import { Body, Caption } from "../../ui/Text";
 import { onOff, Row } from "./row";
 import { type Capability, type Device, type Op } from "./source";
 import type { SystemModel } from "./state";
@@ -27,38 +27,36 @@ function GateBody(props: { sys: SystemModel; gate: Gate }): JSX.Element {
   if (props.gate === "bluetooth") {
     return capability().kind === "ask" ? (
       <View class="flex-col items-start gap-2">
-        <Button variant="outline" size="small" name="Show Bluetooth" onPress={() => props.sys.allow("bluetooth")}>
+        <Button variant="outline" size="small" name={t("system.bluetooth.ask")} onPress={() => props.sys.allow("bluetooth")}>
           {t("system.bluetooth.ask")}
         </Button>
-        <Muted>{t("system.bluetooth.why_ask")}</Muted>
+        <Caption>{t("system.bluetooth.why_ask")}</Caption>
       </View>
     ) : capability().kind === "simulated" ? (
       <SwitchRow
         label={t("system.bluetooth.title")}
-        name="Bluetooth"
         checked={() => isOn(props.sys, "bluetooth")}
         onChange={(on) => props.sys.apply(opFor("bluetooth", on))}
       />
     ) : (
-      <Muted>{t("system.bluetooth.read_only")}</Muted>
+      <Caption>{t("system.bluetooth.read_only")}</Caption>
     );
   }
   return capability().kind === "ask" ? (
     <View class="flex-col items-start gap-2">
-      <Button variant="outline" size="small" name="Allow Focus status" onPress={() => props.sys.allow("dnd")}>
+      <Button variant="outline" size="small" name={t("system.dnd.ask")} onPress={() => props.sys.allow("dnd")}>
         {t("system.dnd.ask")}
       </Button>
-      <Muted>{t("system.dnd.why_ask")}</Muted>
+      <Caption>{t("system.dnd.why_ask")}</Caption>
     </View>
   ) : capability().kind === "simulated" ? (
     <SwitchRow
       label={t("system.dnd.title")}
-      name="Do not disturb"
       checked={() => isOn(props.sys, "dnd")}
       onChange={(on) => props.sys.apply(opFor("dnd", on))}
     />
   ) : (
-    <Muted>{t("system.dnd.read_only")}</Muted>
+    <Caption>{t("system.dnd.read_only")}</Caption>
   );
 }
 
@@ -88,9 +86,9 @@ function PairedList(props: { sys: SystemModel }): JSX.Element {
         <View testID="system-bluetooth-devices" class="flex-col gap-1 pl-3">
           {devices().map((device) => (
             <View class="flex-row items-center gap-2">
-              <Text class="text-sm text-foreground">{device.name}</Text>
+              <Body>{device.name}</Body>
               <View class="flex-1" />
-              <Muted>{device.connected ? t("system.bluetooth.connected") : t("system.bluetooth.not_connected")}</Muted>
+              <Caption>{device.connected ? t("system.bluetooth.connected") : t("system.bluetooth.not_connected")}</Caption>
             </View>
           ))}
         </View>

@@ -125,7 +125,11 @@ export function actions(): Command[] {
     ),
     checked(scheme(command("action:light", "shell.command.light", "shell.palette.appearance", "sun.max"), dark), !dark),
     checked(scheme(command("action:dark", "shell.command.dark", "shell.palette.appearance", "moon"), !dark), dark),
-    shortcut(command("action:next_style", "shell.command.next_style", "shell.palette.styles", "square.stack"), STYLE_KEY),
+    unless(
+      shortcut(command("action:next_style", "shell.command.next_style", "shell.palette.styles", "square.stack"), STYLE_KEY),
+      !appearance.offersMaterials(),
+      "settings_appearance.contrast_note",
+    ),
     ...styles(),
     ...themes(),
   ];
@@ -136,7 +140,7 @@ function scheme(c: Command, switchesTo: boolean): Command {
 }
 
 export function styles(): Command[] {
-  const current = appearance.interfaceStyle();
+  const current = appearance.material();
   return appearance.INTERFACE_STYLES.map((style) => ({
     id: `${STYLE_PREFIX}${style}`,
     title: t("shell.command.style", { name: t(STYLE_NAMES[style]) }),
@@ -144,7 +148,7 @@ export function styles(): Command[] {
     group: t("shell.palette.styles"),
     symbol: "square.on.square",
     shortcut: null,
-    reason: null,
+    reason: style === "solid" || appearance.offersMaterials() ? null : t("settings_appearance.contrast_note"),
     checked: style === current,
   }));
 }

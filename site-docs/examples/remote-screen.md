@@ -1,28 +1,19 @@
 ---
 title: Signed Remote Screen
-summary: Build, sign, publish, and load a remote TSX screen on demand inside nsh-starter.
+summary: Publish, verify and revoke a signed TSX package.
 ---
 
-## Publishing a Signed Screen
+## Run the delivery
 
-Generate a signing keypair once, then publish the TSX bundle:
+`packages/remote-screen` is a TSX app of its own. Link its libraries, gate it, then sign it with throwaway keys:
 
 ```bash
-nsh keygen
-nsh publish ./packages/remote-screen
-nsh verify ./packages/remote-screen
+just test-tsx
+packages/remote-screen/scripts/delivery.sh
 ```
 
-## Loading in Your App
+The script runs `nsh keygen`, `nsh certify`, `nsh publish`, `nsh verify` and `nsh revoke`, and writes a delivery record under the package's `.nsh/delivery/`. Keys are never committed.
 
-```tsx
-import { Text, View } from "nsh";
+## In the app
 
-export function RemotePromo() {
-  return (
-    <View>
-      <Text>Verified remote TSX screen</Text>
-    </View>
-  );
-}
-```
+The Remote screen page shows that record: package, signature and revocation. The app does not load the package.

@@ -1,17 +1,20 @@
-import { Image, Text, View, signal, token } from "nsh";
-import type { JSX } from "nsh";
-import { Button as BaseButton } from "nsh/base";
+import { Image, LayoutAnimation, View, createAnimatedValue, signal, token } from "nsh";
+import type { JSX, ViewStyle } from "nsh";
 import { t } from "nsh/i18n";
 import { appLocale, text } from "../../store/locale";
-import { Button, focusRing } from "../../ui/Button";
-import { SOLID_RADIUS } from "../../ui/GlassButton";
+import { Button } from "../../ui/Button";
 import { svgUri } from "../../ui/Icons";
-import { CLOSE, Cover, DOWN, EmptyLine, GRIP, GlyphButton, Panel, Status, UP } from "./parts";
+import { focusRing, rowSelectedWash } from "../../ui/State";
+import { EmptyState } from "../../ui/States";
+import { classes } from "../../ui/Style";
+import { Body, Caption } from "../../ui/Text";
+import { CLOSE, Cover, DOWN, GRIP, GlyphButton, Panel, Status, UP } from "./parts";
 import { albumOf, artistOf, formatTime, titleOf, totalMinutes, trackOf } from "./model";
 import type { Entry, MusicState } from "./state";
 import * as design from "../../ui/Design";
 
-const ROW = 56;
+const HEIGHT = design.height.rowTall;
+const ROW = HEIGHT + design.space.xs;
 
 export function PlaylistPanel(props: { music: MusicState }): JSX.Element {
   const m = props.music;
@@ -31,15 +34,19 @@ export function PlaylistPanel(props: { music: MusicState }): JSX.Element {
             {playAll()}
           </Button>
         </View>
-        {empty() ? <EmptyLine content={text("music.playlist_empty")} /> : null}
+        {empty() ? <EmptyState title={t("music.playlist_empty")} /> : null}
         <View testID="music-playlist" class="flex-col gap-1">
-          {m.playlist().map((entry) => (
-            <PlaylistRow music={m} entry={entry} count={() => m.playlist().length} index={() => m.playlist().indexOf(entry)} />
-          ))}
+          <Each of={m.playlist()} key={(entry) => entry.id}>
+            {(entry, index) => <PlaylistRow music={m} entry={entry()} count={() => m.playlist().length} index={index} />}
+          </Each>
         </View>
       </View>
     </Panel>
   );
+}
+
+function lifted(): ViewStyle {
+  return { backgroundColor: token("card"), borderColor: token("primary"), zIndex: 1 };
 }
 
 function PlaylistRow(props: { music: MusicState; entry: Entry; index: () => number; count: () => number }): JSX.Element {
@@ -47,40 +54,47 @@ function PlaylistRow(props: { music: MusicState; entry: Entry; index: () => numb
   if (track === undefined) return <View />;
   const named = (what: string): string => what + " " + track.title;
   const dragging = signal(false);
+  const y = createAnimatedValue(0);
   const isCurrent = (): boolean => props.music.current() === props.entry.track;
   return (
-    <View class="flex-row items-center gap-1 rounded-md bg-card" style={{ height: ROW - 4, paddingHorizontal: 4 }}>
+    <View
+      class={classes("flex-row items-center gap-1 rounded-(--radius-control) border border-transparent px-1", dragging() && "shadow-raised")}
+      style={[{ height: HEIGHT, transform: [{ translateY: y }] }, isCurrent() ? rowSelectedWash() : {}, dragging() ? lifted() : {}]}
+    >
       <View
         testID={"music-grip-" + props.entry.id}
         accessibilityLabel={named("Reorder")}
-        style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}
+        style={{ width: design.sized(design.height.row), height: design.sized(design.height.row), alignItems: "center", justifyContent: "center", cursor: dragging() ? "grabbing" : "grab" }}
+        pan={{ y }}
         onPanStart={() => dragging.set(true)}
         onPanEnd={(event) => {
           dragging.set(false);
           const steps = Math.round(event.translation.y / ROW);
-          if (steps !== 0 && !event.cancelled) props.music.moveEntry(props.entry.id, steps);
+          if (steps !== 0 && !event.cancelled) {
+            LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
+            props.music.moveEntry(props.entry.id, steps);
+          }
+          void y.spring(0);
         }}
       >
-        <Image src={svgUri(GRIP)} style={{ width: design.demo.icon.row, height: design.demo.icon.row, tintColor: token("muted-foreground") }} />
+        <Image src={svgUri(GRIP)} style={{ width: design.icon.medium, height: design.icon.medium, tintColor: token("muted-foreground") }} />
       </View>
-      <BaseButton
-        accessibilityLabel={named("Play")}
+      <Button
+        variant="ghost"
+        name={named("Play")}
+        selected={isCurrent()}
         onPress={() => props.music.playPlaylist(props.index())}
-        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4, borderRadius: SOLID_RADIUS }}
-        hoverStyle={{ backgroundColor: token("accent") }}
-        activeStyle={{ opacity: design.opacity.press }}
-        focusVisibleStyle={focusRing()}
+        style={{ flex: 1, minWidth: 0, paddingHorizontal: 0 }}
+        focusVisibleStyle={focusRing(design.focus.inset)}
       >
-        <Cover album={albumOf(track.id)} size={() => 36} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text class="text-sm" style={{ numberOfLines: 1, color: isCurrent() ? token("primary") : token("foreground") }}>
-            {titleOf(track.id)}
-          </Text>
-          <Text class="text-xs text-muted-foreground" style={{ numberOfLines: 1 }}>
-            {artistOf(track.id) + " · " + formatTime(track.durationMs)}
-          </Text>
+        <View class="flex-1 flex-row items-center gap-2 py-1">
+          <Cover album={albumOf(track.id)} size={() => 36} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Body numberOfLines={1}>{titleOf(track.id)}</Body>
+            <Caption numberOfLines={1}>{artistOf(track.id) + " · " + formatTime(track.durationMs)}</Caption>
+          </View>
         </View>
-      </BaseButton>
+      </Button>
       <GlyphButton glyph={() => UP} name={() => named("Move up")} disabled={() => props.index() === 0} onPress={() => props.music.moveEntry(props.entry.id, -1)} />
       <GlyphButton
         glyph={() => DOWN}

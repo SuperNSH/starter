@@ -1,7 +1,7 @@
-import { Text, View } from "nsh";
+import { View } from "nsh";
 import { createQuery } from "nsh-query";
 import { API, getJson, type Metric } from "./api";
-import { Button, Card, Row } from "./ui";
+import { Button, Card, Muted, Problem, Row } from "./ui";
 
 export const dashboardKey = ["dashboard"] as const;
 
@@ -15,13 +15,13 @@ export function Dashboard() {
   return (
     <Card>
       <If when={metrics.isPending}>
-        <Text class="text-sm text-muted-foreground">Loading metrics…</Text>
+        <Muted>Loading metrics…</Muted>
       </If>
       <If when={metrics.error}>
         {(error) => (
           <View class="gap-2">
-            <Text class="text-sm text-destructive">{`Couldn't load the dashboard: ${String(error())}`}</Text>
-            <Button label="Retry" variant="outline" onPress={() => void metrics.refetch()} />
+            <Problem>{`Couldn't load the dashboard: ${String(error())}`}</Problem>
+            <Button label="Try again" variant="outline" onPress={() => void metrics.refetch()} />
           </View>
         )}
       </If>
@@ -29,13 +29,13 @@ export function Dashboard() {
         <Each of={metrics.data ?? []} key={(metric) => metric.id}>
           {(metric) => <Row label={metric().label} value={metric().value} />}
         </Each>
+        <Button
+          label="Refresh"
+          variant="outline"
+          disabled={metrics.isFetching}
+          onPress={() => void metrics.refetch()}
+        />
       </If>
-      <Button
-        label="Refresh"
-        variant="outline"
-        disabled={metrics.isFetching}
-        onPress={() => void metrics.refetch()}
-      />
     </Card>
   );
 }

@@ -1,22 +1,18 @@
-import { platform, Text } from "nsh";
+import { platform } from "nsh";
 import type { Accessor, JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
 import { KeyCombo } from "../../../ui/Keycap";
 import { Card, Section } from "../../../ui/Layout";
-import { monoFamily } from "../../../ui/Text";
+import { Caption as SmallText } from "../../../ui/Text";
 import { readSaid, type Said } from "../said";
 
 export function Caption(props: { note: TranslationKey }): JSX.Element {
-  return <Text class="text-xs text-muted-foreground">{t(props.note)}</Text>;
+  return <SmallText>{t(props.note)}</SmallText>;
 }
 
 export function StatusLine(props: { children?: JSX.Element }): JSX.Element {
-  return (
-    <Text class="text-xs text-muted-foreground" style={{ fontFamily: monoFamily() }}>
-      {props.children}
-    </Text>
-  );
+  return <SmallText class="font-mono">{props.children}</SmallText>;
 }
 
 export function SaidLine(props: { note: Accessor<Said> }): JSX.Element {
@@ -25,8 +21,12 @@ export function SaidLine(props: { note: Accessor<Said> }): JSX.Element {
 
 const COMMAND_PREFIX = platform.os === "macos" || platform.os === "ios" ? "⌘" : "Ctrl+";
 
+export function commandKey(key: string): string {
+  return `${COMMAND_PREFIX}${key}`;
+}
+
 export function Shortcut(props: { keys: string }): JSX.Element {
-  return <KeyCombo label={`${COMMAND_PREFIX}${props.keys}`} muted />;
+  return <KeyCombo label={commandKey(props.keys)} muted />;
 }
 
 export function Framed(props: { title: TranslationKey; children?: JSX.Element }): JSX.Element {

@@ -1,11 +1,11 @@
-import { Image, safeArea, signal, Text, token, View } from "nsh";
+import { Image, safeArea, signal, token, View } from "nsh";
 import type { JSX, ReadonlyListSource } from "nsh";
 import type { ListRef } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, ChoiceButton } from "../../ui/Button";
+import { Button } from "../../ui/Button";
 import { STAR, STAR_FILLED, svgUri } from "../../ui/Icons";
 import { Card, PageList } from "../../ui/Layout";
-import { Muted, SectionTitle } from "../../ui/Text";
+import { Body, Muted, SectionTitle } from "../../ui/Text";
 import * as design from "../../ui/Design";
 
 const CARDS = 2000;
@@ -34,7 +34,7 @@ export function GridView(props: { header: JSX.Element }): JSX.Element {
       numColumns={3}
       estimatedItemSize={110}
       keyExtractor={(id: number) => String(id)}
-      contentStyle={{ paddingLeft: design.demo.list.side + safeArea().left, paddingRight: design.demo.list.side + safeArea().right }}
+      contentStyle={{ paddingLeft: design.sized(design.space.page) + safeArea().left, paddingRight: design.sized(design.space.page) + safeArea().right }}
       ref={(node: ListRef) => {
         list = node;
       }}
@@ -47,30 +47,29 @@ export function GridView(props: { header: JSX.Element }): JSX.Element {
         <View class="gap-3 pb-3">
           {props.header}
           <SectionTitle>{t("lists.grid.title")}</SectionTitle>
-          <Muted>{t("lists.grid.note")}</Muted>
           <View class="flex-row flex-wrap items-center gap-2">
             <Muted testID="grid-visible">
               {visible().first > 0 ? t("lists.grid.cards", { first: visible().first, last: visible().last }) : t("lists.grid.no_cards")}
             </Muted>
             <Muted testID="grid-starred">{`${starred().size} ${t("lists.grid.starred")}`}</Muted>
-            <ChoiceButton name={t("lists.grid.jump")} selected={false} onPress={() => list?.scrollToIndex({ index: 1499 })}>
+            <Button name={t("lists.grid.jump")} variant="outline" size="small" onPress={() => list?.scrollToIndex({ index: 1499 })}>
               {t("lists.grid.jump")}
-            </ChoiceButton>
-            <ChoiceButton name={t("lists.grid.top")} selected={false} onPress={() => list?.scrollToIndex({ index: 0 })}>
+            </Button>
+            <Button name={t("lists.grid.top")} variant="outline" size="small" onPress={() => list?.scrollToIndex({ index: 0 })}>
               {t("lists.grid.top")}
-            </ChoiceButton>
+            </Button>
           </View>
         </View>
       }
     >
       {(id: () => number) => (
         <View class="p-1">
-          <Card class="items-start" style={{ height: 84 + (id() % 4) * 22, padding: 12, gap: 4 }}>
-            <Text class="text-sm text-card-foreground">{`Card ${id()}`}</Text>
+          <Card class="items-start gap-1" style={{ minHeight: 84 + (id() % 4) * 22 }}>
+            <Body class="text-card-foreground">{`Card ${id()}`}</Body>
             <Button name={`Star ${id()}`} variant="ghost" size="small" selected={starred().has(id())} onPress={() => toggle(id())}>
               <Image
                 src={svgUri(starred().has(id()) ? STAR_FILLED : STAR)}
-                style={{ width: design.demo.icon.row, height: design.demo.icon.row, tintColor: token(starred().has(id()) ? "primary" : "muted-foreground") }}
+                style={{ width: design.icon.medium, height: design.icon.medium, tintColor: token(starred().has(id()) ? "primary" : "muted-foreground") }}
               />
             </Button>
           </Card>

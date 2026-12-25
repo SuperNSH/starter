@@ -1,45 +1,60 @@
 # Add a page
 
-A page is one folder, one `Route` variant and one line in the page table. The compiler asks for the line if you forget it. `src/pages/settings/` is the model to copy; `src/pages/items/` for a list with a detail (`nsh-query`), `src/pages/sign_in/` for a form (`nsh-form`).
+A page is one folder, one route, one record in the page table and one test. The shell draws the sidebar, header, tabs and palette from the record, so nothing in `src/shell/` changes.
 
-1. **Make the folder** `src/pages/<name>/` with two files.
+`src/pages/diagnostics/` is the example below. Copy `src/pages/items/` for a list with a detail (`nsh-query`) and `src/pages/sign_in/` for a form (`nsh-form`).
 
-   `mod.rs`: a `//!` header saying what the page is and `Test: tests/<name>.rs`, then its record:
+1. **The folder** `src/pages/<name>/`. `mod.tsx` holds the record, with `key` equal to the folder's name:
 
-   ```rust
-   mod view;
+   ```tsx
+   import type { Page } from "../../app/pages";
+   import { DiagnosticsPage } from "./view";
 
-   pub use view::orders_page;
-
-   use nsh_core::prelude::IntoElement;
-
-   use crate::routes::{Content, Frame, Page};
-   use crate::ui::icons::lucide;
-
-   pub const PAGE: Page = Page {
-       key: "orders",                       // the folder's name
-       title: "Orders",
-       summary: "What you bought, newest first.",
-       icon: lucide!(r#"<path d="M3 5h18M3 12h18M3 19h18"/>"#),
-       symbol: "list.bullet",               // an SF Symbol
-       frame: Frame::Scrolls,
-       action: None,
-       content: Content::Plain(|| orders_page().into_element()),
+   export const PAGE: Page = {
+     key: "diagnostics",
+     titleKey: "diagnostics.title",
+     summaryKey: "diagnostics.summary",
+     icon: `<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>`,
+     symbol: "waveform.path.ecg",
+     content: { kind: "plain", component: DiagnosticsPage },
    };
+
+   export { DiagnosticsPage };
    ```
 
-   `view.rs`: `pub fn orders_page() -> impl IntoElement`, built from `crate::ui` controls (never `nsh_base`, except `theme`: `just rules` checks it). Server reads go in `queries.rs` (keys and `use_query*` calls), state only this page holds in `state.rs` or local signals.
+   `icon` is the inside of a Lucide SVG. `symbol` is the SF Symbol the system uses for it. An `action` adds a button to the header.
 
-2. **Add the address** in `src/routes.rs`: the `Orders` variant, its arm in `path` (`"orders"`) and in `parse` (`["orders"]`).
+   `view.tsx` is the layout, built from `src/ui` (never `nsh/base`: `just rules` checks it). An app page has no intro line:
 
-3. **Add it to the table** in `src/pages/mod.rs`: `pub mod orders;`, the arm `Route::Orders => &orders::PAGE` in `Route::page`, and a `list.push(Route::Orders)` in `sidebar()` where it should appear. Add it to `tabs()` too if it is one of the phone's tabs (five at most: iOS folds the rest into More). A page that is not in the sidebar (a pushed item, a sign-in) gets a row in `home_rows()` instead, so Home and the smoke suite can reach it.
+   ```tsx
+   export function DiagnosticsPage() {
+     return (
+       <PageScroll top={0}>
+         <PageBody>
+           <ActionsCard />
+           <AppCard />
+         </PageBody>
+       </PageScroll>
+     );
+   }
+   ```
 
-4. **Add its strings** to every file in `i18n/` under `orders.*`, and read them with `store::locale::text("orders.title")`.
+   Signals only this screen uses go in `state.ts`; server reads and writes in `queries.ts`.
 
-5. **Write `tests/orders.rs`**: boot `nsh_starter::App`, press `id:page-orders` on Home (its card, or its row from `home_rows()`), drive the page. A headless app is a phone; for the desktop layout set the viewport and a desktop environment (`Os::MacOs`, `Idiom::Desktop`), as `tests/items.rs` does. Break the code once to see the test fail, and name the break in the file's header. Add the page to `PAGES` in `tests/smoke/pages.test.tsx` (and its id to `HOME_ROWS` there when Home reaches it by a row).
+2. **The route**: add `"<name>"` to `STATIC_ROUTES` in `src/app/routes.ts`.
 
-6. **Say where it is:** the page list in `AGENTS.md`'s map, `docs/architecture.md` if it is a pattern others copy, and `CHANGELOG.md`.
+3. **The table**: in `src/app/pages.ts`, import the `PAGE`, add it to `PAGES`, and put the route in a section of `sidebarSections()`. `tabs()` is the phone's tab bar, five at most.
 
-7. **Check:** `just rules && just test orders && just check`. If you changed a line of `src/routes.rs` or `src/pages/mod.rs` next to a `showcase` line, run `just new-app` into a scratch directory too: `scripts/new-app.sh` edits those lines by their text and stops when one moved.
+4. **Strings**: `<name>.title` and `<name>.summary` in both languages ([add a string](add-a-string.md)).
 
-A page of one item (`Route::OrdersDetail(u64)`) lives in its list's folder (`detail.rs`), keyed `orders_detail`, with its own record (`content: Content::WithId(..)`); `Route::id` returns its id, `Route::parent` returns `Orders`, and its link is `orders/<id>`. The list opens it with `nav::push_child(Route::OrdersDetail(id))`: on phones the shell pushes it; where that answers `false` (desktop widths), the list presents the item itself. `src/pages/items/` shows it.
+5. **The test** `tests/<name>.test.tsx`: open the app, press `id:page-<name>` on Home, drive the page. `tests/items.test.tsx` shows a phone run and a desktop-width run. Break the code once to see it fail. Add a row to `PAGES` in `tests/smoke/pages.test.tsx`.
+
+6. **Check**: `just rules && just test <name> && just check`.
+
+## A page of one item
+
+The item's screen lives in its list's folder (`src/pages/items/detail.tsx`) with its own record, `DETAIL`, keyed `items_detail`, with `content: { kind: "id", component: ItemsDetailPage }`. In `src/app/routes.ts` add the prefix to `ID_PREFIXES`; in `src/app/pages.ts` add the record to `ID_PAGES`. The list opens it like this:
+
+```ts
+nav.push(`items/${id}`);
+```

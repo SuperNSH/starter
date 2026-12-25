@@ -1,10 +1,11 @@
-import { View, token } from "nsh";
+import { View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { formatTime } from "../../services/time";
 import { Button } from "../../ui/Button";
-import { Badge } from "../../ui/Layout";
-import { Code, Muted, Body } from "../../ui/Text";
+import { Badge, Stage } from "../../ui/Layout";
+import { EmptyState } from "../../ui/States";
+import { Body, Caption, Code, Muted } from "../../ui/Text";
 import type { Entry, Log } from "./record";
 
 const SURFACE_KEYS: Record<string, Parameters<typeof t>[0]> = {
@@ -33,13 +34,13 @@ export function LogView(props: { log: Log }): JSX.Element {
         </Button>
       </View>
       {entries().length === 0 ? (
-        <Muted>{t("errors.log.empty")}</Muted>
+        <EmptyState title={t("errors.log.empty")} />
       ) : (
-        <View testID="errors-log" class="rounded-lg border" style={{ borderColor: token("border") }}>
+        <Stage testID="errors-log">
           {entries().map((entry, index) => (
             <LogRow entry={entry} last={index === entries().length - 1} />
           ))}
-        </View>
+        </Stage>
       )}
     </View>
   );
@@ -47,10 +48,10 @@ export function LogView(props: { log: Log }): JSX.Element {
 
 function LogRow(props: { entry: Entry; last: boolean }): JSX.Element {
   return (
-    <View class={props.last ? "flex-row flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2" : "flex-row flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2"} style={{ borderColor: token("border") }}>
-      <Muted class="text-xs tabular-nums">{formatTime(props.entry.atMs)}</Muted>
+    <View class={props.last ? "flex-row flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2" : "flex-row flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-3 py-2"}>
+      <Caption class="tabular-nums">{formatTime(props.entry.atMs)}</Caption>
       <Code>{props.entry.code}</Code>
-      <Body class="min-w-[160px] flex-1 text-sm">{props.entry.message}</Body>
+      <Body class="min-w-32 flex-1">{props.entry.message}</Body>
       <Badge tone="neutral">{surfaceLabel(props.entry.surface)}</Badge>
     </View>
   );

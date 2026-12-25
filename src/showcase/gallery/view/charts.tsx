@@ -82,7 +82,7 @@ function Candlestick(): JSX.Element {
         colorScale={{ type: "ordinal", domain: ["up", "down"], range: [token("chart-1"), token("chart-2")] }}
         yScale={{ type: "linear", domain: [90, 120] }}
         accessibilityLabel="Daily prices"
-        style={{ height: design.showcase.chartHeight, width: "100%" }}
+        style={{ height: design.showcase.plot, width: "100%" }}
       >
         <Grid y={[95, 105, 115]} style={{ stroke: token("border") }} />
         <Rule value="high" base="low" style={{ stroke: token("muted-foreground") }} />
@@ -102,7 +102,7 @@ function Radar(): JSX.Element {
           y="score"
           yScale={{ type: "linear", domain: [0, 100] }}
           accessibilityLabel="Review scores"
-          style={{ width: design.showcase.chartHeight, height: design.showcase.chartHeight }}
+          style={{ width: design.showcase.plot, height: design.showcase.plot }}
         >
           <RadialGrid rings={[25, 50, 75, 100]} spokes style={{ stroke: token("border") }} />
           <RadialLine radius="score" closed dot style={{ stroke: token("chart-1") }} dotStyle={{ backgroundColor: token("chart-1") }} />
@@ -148,7 +148,7 @@ function StackedBars(): JSX.Element {
           xScale={{ type: "band", domain: months, paddingInner: 0.35, paddingOuter: 0.15 }}
           yScale={{ type: "linear", domain: [0, 600] }}
           accessibilityLabel="Visits by device"
-          style={{ width: "100%", height: design.showcase.chartHeight }}
+          style={{ width: "100%", height: design.showcase.plot }}
         >
           <Grid y={[150, 300, 450, 600]} style={{ stroke: token("border") }} />
           {DEVICES.map((device) => (
@@ -158,7 +158,7 @@ function StackedBars(): JSX.Element {
         <View class="flex-row gap-3">
           {DEVICES.map((device) => (
             <View class="flex-row items-center gap-2">
-              <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: device.color() }} />
+              <View style={{ width: design.height.dot, height: design.height.dot, borderRadius: design.radius.step, backgroundColor: device.color() }} />
               <Muted>{t(device.key)}</Muted>
             </View>
           ))}

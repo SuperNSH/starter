@@ -30,6 +30,9 @@ pub(super) static FOCUS: Usage = Usage::new(c"NSFocusStatusUsageDescription");
 #[cfg(target_os = "macos")]
 pub(super) static BLUETOOTH: Usage = Usage::new(c"NSBluetoothAlwaysUsageDescription");
 
+/// What turning speech into text needs (`SFSpeechRecognizer`).
+pub(super) static SPEECH: Usage = Usage::new(c"NSSpeechRecognitionUsageDescription");
+
 impl Usage {
     const fn new(key: &'static CStr) -> Self {
         Usage {

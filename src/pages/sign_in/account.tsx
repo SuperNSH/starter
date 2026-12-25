@@ -3,23 +3,26 @@ import { t } from "nsh/i18n";
 import type { Account } from "../../store/session";
 import * as session from "../../store/session";
 import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Layout";
-import { Body, Muted, SectionTitle } from "../../ui/Text";
+import { GroupCard, GroupSection } from "../../ui/GroupCard";
+import { Caption, RowLabel } from "../../ui/Text";
 import { providerName } from "../../services/auth/providers";
 
 export function AccountCard(props: { account: Account; onSignOut: () => void }) {
   return (
-    <Card testID="sign_in-account">
-      <SectionTitle>{t("sign_in.signed_in")}</SectionTitle>
-      <Body>{props.account.user.displayName}</Body>
-      <Muted>{props.account.user.email}</Muted>
-      <Muted>{t("sign_in.provider_label").replace("{name}", providerName(props.account.provider))}</Muted>
-      <View class="flex-row">
-        <Button variant="outline" name={t("sign_in.sign_out")} onPress={props.onSignOut}>
-          {t("sign_in.sign_out")}
-        </Button>
-      </View>
-    </Card>
+    <GroupSection title={t("sign_in.signed_in")}>
+      <GroupCard testID="sign_in-account" class="gap-3 py-3">
+        <View class="flex-col gap-1">
+          <RowLabel>{props.account.user.displayName}</RowLabel>
+          <Caption>{props.account.user.email}</Caption>
+          <Caption>{t("sign_in.provider_label").replace("{name}", providerName(props.account.provider))}</Caption>
+        </View>
+        <View class="flex-row">
+          <Button variant="outline" name={t("sign_in.sign_out")} onPress={props.onSignOut}>
+            {t("sign_in.sign_out")}
+          </Button>
+        </View>
+      </GroupCard>
+    </GroupSection>
   );
 }
 

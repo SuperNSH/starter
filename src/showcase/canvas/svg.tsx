@@ -1,9 +1,12 @@
-import { Canvas, Image, Path2D, platform, Text, token, View } from "nsh";
+import { Canvas, Image, Path2D, platform, token, View } from "nsh";
 import type { CanvasRenderingContext2D } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import type { TranslationKey } from "nsh/i18n";
+import * as design from "../../ui/Design";
 import { svgUri } from "../../ui/Icons";
+import { Stage } from "../../ui/Layout";
+import { Caption as Hint } from "../../ui/Text";
 import { Caption, Demo, seriesColor } from "./parts";
 
 export interface Glyph {
@@ -59,17 +62,17 @@ export function drawGlyph(cx: CanvasRenderingContext2D, glyph: Glyph): void {
 function Tile(props: { label: string; children: JSX.Element }): JSX.Element {
   return (
     <View class="flex-1 items-center gap-2">
-      <View class="items-center justify-center rounded-lg border border-border bg-muted" style={{ width: 56, height: 56 }}>
+      <Stage class="items-center justify-center" style={{ width: design.height.listRow.touch, height: design.height.listRow.touch }}>
         {props.children}
-      </View>
-      <Text class="text-xs text-muted-foreground">{props.label}</Text>
+      </Stage>
+      <Hint>{props.label}</Hint>
     </View>
   );
 }
 
 export function SvgDemo(): JSX.Element {
   return (
-    <Demo title={t("canvas.svg.title")} subtitle={t("canvas.svg.subtitle")}>
+    <Demo title={t("canvas.svg.title")}>
       <View class="flex-row items-center gap-3">
         <Tile label={t("canvas.svg.badge")}>
           <Image src={svgUri(badgeMarkup())} style={{ width: 40, height: 40 }} />

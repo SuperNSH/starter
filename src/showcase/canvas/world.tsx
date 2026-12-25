@@ -1,8 +1,10 @@
 import type { CanvasRenderingContext2D } from "nsh";
-import { batch, Canvas, signal, Text, token, View } from "nsh";
+import { batch, Canvas, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
+import { canvasFont } from "../../ui/Fonts";
+import { Stage } from "../../ui/Layout";
 import { Caption, Demo, roundAway, ToolButton } from "./parts";
 import * as design from "../../ui/Design";
 
@@ -88,7 +90,7 @@ export function drawWorld(cx: CanvasRenderingContext2D, width: number, height: n
     cx.roundRect(sx - w / 2, sy - h / 2, w, h, 8 * zoom);
     cx.fill();
     cx.stroke();
-    cx.font = Math.trunc(12 * zoom) + "px system-ui";
+    cx.font = canvasFont(12 * zoom);
     cx.textAlign = "center";
     cx.textBaseline = "middle";
     cx.fillStyle = token("foreground");
@@ -125,45 +127,46 @@ export function WorldBoard(): JSX.Element {
     return t("canvas.world.selected", { name: NODES[i]?.name ?? "", x: roundAway(x), y: roundAway(y) });
   };
   return (
-    <Demo title={t("canvas.world.title")} subtitle={t("canvas.world.subtitle")}>
-      <Canvas
-        testID="world-board"
-        accessibilityLabel="Infinite board"
-        class="rounded-lg border border-border bg-muted"
-        style={{ height: design.demo.stage.canvas }}
-        draw={(cx, s) => drawWorld(cx, s.width, s.height, pan(), zoom(), nodes(), selected())}
-        onLayout={(e) => size.set([e.bounds.size.width, e.bounds.size.height])}
-        onStartShouldSetResponder={() => true}
-        onResponderGrant={(e) => {
-          const at: Vec = [e.locationX, e.locationY];
-          last = at;
-          dragNode = nodeAt(toWorld(at, pan(), zoom(), centerOf()), nodes());
-          if (dragNode !== null) selected.set(dragNode);
-          return true;
-        }}
-        onResponderMove={(e) => {
-          const at: Vec = [e.locationX, e.locationY];
-          const from = last;
-          if (from[0] === at[0] && from[1] === at[1]) return;
-          last = at;
-          const dx = at[0] - from[0];
-          const dy = at[1] - from[1];
-          if (dragNode !== null) {
-            const i = dragNode;
-            const z = zoom();
-            nodes.update((all) => all.map((n, j): Vec => (j === i ? [n[0] + dx / z, n[1] + dy / z] : n)));
-          } else {
-            pan.set([pan()[0] + dx, pan()[1] + dy]);
-          }
-        }}
-        onResponderRelease={() => {
-          dragNode = null;
-        }}
-        onResponderTerminate={() => {
-          dragNode = null;
-        }}
-        onPinch={(e) => zoomBy(1 + e.delta)}
-      />
+    <Demo title={t("canvas.world.title")}>
+      <Stage>
+        <Canvas
+          testID="world-board"
+          accessibilityLabel="Infinite board"
+          style={{ height: design.showcase.canvas }}
+          draw={(cx, s) => drawWorld(cx, s.width, s.height, pan(), zoom(), nodes(), selected())}
+          onLayout={(e) => size.set([e.bounds.size.width, e.bounds.size.height])}
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={(e) => {
+            const at: Vec = [e.locationX, e.locationY];
+            last = at;
+            dragNode = nodeAt(toWorld(at, pan(), zoom(), centerOf()), nodes());
+            if (dragNode !== null) selected.set(dragNode);
+            return true;
+          }}
+          onResponderMove={(e) => {
+            const at: Vec = [e.locationX, e.locationY];
+            const from = last;
+            if (from[0] === at[0] && from[1] === at[1]) return;
+            last = at;
+            const dx = at[0] - from[0];
+            const dy = at[1] - from[1];
+            if (dragNode !== null) {
+              const i = dragNode;
+              const z = zoom();
+              nodes.update((all) => all.map((n, j): Vec => (j === i ? [n[0] + dx / z, n[1] + dy / z] : n)));
+            } else {
+              pan.set([pan()[0] + dx, pan()[1] + dy]);
+            }
+          }}
+          onResponderRelease={() => {
+            dragNode = null;
+          }}
+          onResponderTerminate={() => {
+            dragNode = null;
+          }}
+          onPinch={(e) => zoomBy(1 + e.delta)}
+        />
+      </Stage>
       <View class="flex-row flex-wrap gap-2">
         <ToolButton label={() => t("canvas.world.zoom_in")} onPress={() => zoomBy(1.25)} />
         <ToolButton label={() => t("canvas.world.zoom_out")} onPress={() => zoomBy(0.8)} />

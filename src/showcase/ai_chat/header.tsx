@@ -1,12 +1,12 @@
-import { signal, Text, token, View } from "nsh";
+import { signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { confirmDestructive } from "../../ui/Dialog";
 import { TextField } from "../../ui/Field";
-import { withAlpha } from "../../ui/Tokens";
+import { HeaderTitle } from "../../ui/Text";
 import { shownTitle } from "./labels";
-import { deleteCurrent, rename, titleOf, UNTITLED } from "./state";
+import { deleteCurrent, rename, titleOf, untouched, UNTITLED } from "./state";
 import type { Chat } from "./state";
 
 export function Header(props: { chat: Chat; onList?: () => void }): JSX.Element {
@@ -43,9 +43,9 @@ export function Header(props: { chat: Chat; onList?: () => void }): JSX.Element 
         </View>
       ) : (
         <View class="flex-1 flex-row items-center gap-1">
-          <Text testID="ai_chat-title" class="flex-1 text-base font-semibold" style={{ numberOfLines: 1 }}>
+          <HeaderTitle testID="ai_chat-title" class="flex-1" numberOfLines={1}>
             {shownTitle(titleOf(props.chat), UNTITLED)}
-          </Text>
+          </HeaderTitle>
           <Button
             variant="ghost"
             size="small"
@@ -58,10 +58,10 @@ export function Header(props: { chat: Chat; onList?: () => void }): JSX.Element 
             {t("ai_chat.rename")}
           </Button>
           <Button
-            variant="outline"
+            variant="danger"
             size="small"
-            style={{ backgroundColor: withAlpha(token("destructive"), 0.12) }}
             name={t("ai_chat.delete_chat")}
+            disabled={untouched(props.chat)}
             onPress={() =>
               confirmDestructive(t("ai_chat.confirm.title"), t("ai_chat.confirm.body"), t("ai_chat.delete"), (yes) => {
                 if (yes) deleteCurrent(props.chat);

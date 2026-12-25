@@ -10,8 +10,8 @@ use nsh_platform_macos::{
 };
 
 use super::super::objc::color;
+use super::Controller;
 use super::views::{class, rect};
-use super::{Controller, HEIGHT, RADIUS, WIDTH};
 
 #[derive(Clone, Copy, Default, PartialEq)]
 enum Kind {
@@ -55,14 +55,13 @@ pub(super) struct Ground {
 
 impl Ground {
     pub(super) fn new(root: &NSView) -> Self {
-        let frame = rect(0.0, 0.0, WIDTH, HEIGHT);
+        let frame = rect(0.0, 0.0, 0.0, 0.0);
         // SAFETY: NSGlassEffectView, NSVisualEffectView, NSBox, CALayer and NSColor's
         // documented API, on the main thread.
         unsafe {
             let glass = AnyClass::get(c"NSGlassEffectView").map(|glass| {
                 let view: Retained<AnyObject> =
                     msg_send![msg_send![glass, alloc], initWithFrame: frame];
-                let _: () = msg_send![&*view, setCornerRadius: RADIUS];
                 let _: () = msg_send![&*view, setStyle: 1_isize];
                 if view.class().responds_to(sel!(set_variant:)) {
                     let _: () = msg_send![&*view, set_variant: 3_isize];
@@ -83,21 +82,34 @@ impl Ground {
             let _: () = msg_send![&*frost, setState: 1_isize];
             let _: () = msg_send![&*frost, setWantsLayer: true];
             let layer: Retained<AnyObject> = msg_send![&*frost, layer];
-            let _: () = msg_send![&*layer, setCornerRadius: RADIUS];
             let _: () = msg_send![&*layer, setMasksToBounds: true];
             let fill: Retained<AnyObject> =
                 msg_send![msg_send![class(c"NSBox"), alloc], initWithFrame: frame];
             let _: () = msg_send![&*fill, setBoxType: 4_usize];
             let _: () = msg_send![&*fill, setTitlePosition: 0_usize];
-            let _: () = msg_send![&*fill, setBorderWidth: 1.0_f64];
-            let line: Retained<AnyObject> = msg_send![class(c"NSColor"), separatorColor];
-            let _: () = msg_send![&*fill, setBorderColor: &*line];
-            let _: () = msg_send![&*fill, setCornerRadius: RADIUS];
             for view in glass.iter().chain([&frost, &fill]) {
                 let _: () = msg_send![&**view, setAutoresizingMask: 2_usize | 16_usize];
                 let _: () = msg_send![root, addSubview: &**view];
             }
             Self { glass, frost, fill }
+        }
+    }
+
+    pub(super) fn shape(&self, width: f64, height: f64, corner: f64, line: f64, edge: &AnyObject) {
+        let frame = rect(0.0, 0.0, width, height);
+        // SAFETY: NSView, NSBox, NSGlassEffectView and CALayer's documented setters.
+        unsafe {
+            if let Some(view) = &self.glass {
+                let _: () = msg_send![&**view, setFrame: frame];
+                let _: () = msg_send![&**view, setCornerRadius: corner];
+            }
+            let _: () = msg_send![&*self.frost, setFrame: frame];
+            let layer: Retained<AnyObject> = msg_send![&*self.frost, layer];
+            let _: () = msg_send![&*layer, setCornerRadius: corner];
+            let _: () = msg_send![&*self.fill, setFrame: frame];
+            let _: () = msg_send![&*self.fill, setCornerRadius: corner];
+            let _: () = msg_send![&*self.fill, setBorderWidth: line];
+            let _: () = msg_send![&*self.fill, setBorderColor: edge];
         }
     }
 

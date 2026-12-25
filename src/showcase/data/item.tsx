@@ -1,26 +1,23 @@
-import { effect, Text, View } from "nsh";
+import { effect, View } from "nsh";
 import type { JSX } from "nsh";
-import { LikeButton } from "./like";
-import { Input } from "nsh/base";
+import { LikeButton } from "../../ui/LikeButton";
 import { t } from "nsh/i18n";
 import { createForm, inputProps } from "nsh-form";
 import { useMutation, useQuery } from "nsh-query";
-import { Button, IconSvgButton } from "../../ui/Button";
-import { CHEVRON_LEFT } from "../../ui/Icons";
-import { Card, PageScroll, PageBody } from "../../ui/Layout";
-import { Muted, SectionTitle } from "../../ui/Text";
+import { Button } from "../../ui/Button";
+import { Card, Divider, PageScroll, PageBody, Section } from "../../ui/Layout";
+import { Body, Caption, Label, Muted, SectionTitle } from "../../ui/Text";
+import { ErrorState } from "../../ui/States";
+import { GroupCard, GroupSection } from "../../ui/GroupCard";
+import { TextField } from "../../ui/Field";
 import { ErrorLine } from "../../ui/Form";
 import { commentsKey, COMMENT_TTL_MS, DETAIL_TTL_MS, STALE_CACHE_MS, dataClient, postKey } from "./queries";
-import { applyCommentCount, applyLike, closePost, recordQuery, revertLike } from "./state";
+import { applyCommentCount, applyLike, recordQuery, revertLike } from "./state";
 import * as api from "../../services/fakeApi";
 import type { Comment, Post } from "../../services/fakeApi";
 import { hugOnDesktop } from "../../ui/Style";
 
 export function DataItemPage(props: { id: number }): JSX.Element {
-  return <PostDetail id={props.id} withBack={false} />;
-}
-
-export function PostDetail(props: { id: number; withBack: boolean }): JSX.Element {
   const id = props.id;
   const post = useQuery(
     () => ({
@@ -109,68 +106,56 @@ export function PostDetail(props: { id: number; withBack: boolean }): JSX.Elemen
     },
   }));
 
-  const body = (
+  return (
     <PageScroll testID="data-item-scroll" top={0}>
       <PageBody>
         <Card class="gap-2">
           <SectionTitle>{post.data?.title ?? t("data.item.loading")}</SectionTitle>
           <Muted>{post.data ? t("data.item.by", { author: post.data.author }) : ""}</Muted>
-          <Text class="text-sm text-card-foreground">{post.data?.body ?? ""}</Text>
+          <Body>{post.data?.body ?? ""}</Body>
           <View class="flex-row items-center gap-2">
-            <LikeButton postId={id} liked={post.data?.liked ?? false} likes={post.data?.likes ?? null} onPress={() => like.mutate(!post.data?.liked)} />
-            <Muted>{post.data ? t("data.item.revision", { n: post.data.revision }) : ""}</Muted>
-            {post.isFetching && post.data ? <Muted>{t("data.item.refreshing")}</Muted> : null}
+            <LikeButton name={`Like post ${id}`} liked={post.data?.liked ?? false} likes={post.data?.likes ?? null} onPress={() => like.mutate(!post.data?.liked)} />
+            <Caption>{post.data ? t("data.item.revision", { n: post.data.revision }) : ""}</Caption>
+            {post.isFetching && post.data ? <Caption>{t("data.item.refreshing")}</Caption> : null}
           </View>
-          {post.isError ? <ErrorLine error={String(post.error ?? t("data.request_failed"))} /> : null}
-          {post.isError ? (
-            <Button variant="secondary" size="small" onPress={() => void post.refetch()}>
-              {t("data.retry")}
-            </Button>
+          {post.isError ? <ErrorState message={String(post.error ?? t("data.request_failed"))} onRetry={() => void post.refetch()} /> : null}
+        </Card>
+        <GroupSection title={t("data.comments", { n: comments.data?.length ?? 0 })}>
+          {(comments.data?.length ?? 0) > 0 ? (
+            <GroupCard>
+              {() =>
+                (comments.data ?? []).map((comment: Comment, at: number) => (
+                  <View class="w-full flex-col">
+                    {at > 0 ? <Divider /> : null}
+                    <View class="gap-1 py-3">
+                      <Label>{comment.author}</Label>
+                      <Body>{comment.body}</Body>
+                    </View>
+                  </View>
+                ))
+              }
+            </GroupCard>
           ) : null}
-        </Card>
-        <Card class="gap-2 p-4">
-          <View class="gap-2">
-            <SectionTitle>{t("data.comments", { n: comments.data?.length ?? 0 })}</SectionTitle>
-            {() =>
-              (comments.data ?? []).map((comment: Comment) => (
-                <View class="gap-1 rounded-lg border border-border bg-card p-3">
-                  <Text class="text-xs font-medium text-card-foreground">{comment.author}</Text>
-                  <Text class="text-xs text-card-foreground">{comment.body}</Text>
-                </View>
-              ))
-            }
-            {comments.isSuccess && (comments.data?.length ?? 0) === 0 ? <Muted>{t("data.no_comments")}</Muted> : null}
-          </View>
-        </Card>
-        <View class="gap-2">
-          <SectionTitle>{t("data.item.add_comment")}</SectionTitle>
+          {comments.isSuccess && (comments.data?.length ?? 0) === 0 ? <Muted>{t("data.no_comments")}</Muted> : null}
+        </GroupSection>
+        <Section title={t("data.item.add_comment")}>
           <form.Field
             name="body"
             validators={{ onChange: ({ value }) => (value.trim() === "" ? t("data.comment_required") : undefined) }}
           >
             {(field) => (
               <View class="gap-2">
-                <Input {...inputProps(field)} accessibilityLabel="Say something about this post" placeholder={t("data.item.comment_placeholder")} testID="data-comment" />
+                <TextField {...inputProps(field)} onChange={(text) => field().handleChange(text)} accessibilityLabel={t("data.item.comment_placeholder")} placeholder={t("data.item.comment_placeholder")} testID="data-comment" />
                 {field().state.meta.errors.length > 0 ? <ErrorLine error={String(field().state.meta.errors[0])} /> : null}
               </View>
             )}
           </form.Field>
-          <Button name="Post" class={hugOnDesktop()} testID="data-comment-post" onPress={() => void form.handleSubmit()}>
+          <Button name={t("data.item.post")} class={hugOnDesktop()} testID="data-comment-post" onPress={() => void form.handleSubmit()}>
             {form.useStore((s) => s.isSubmitting)() ? t("data.item.posting") : t("data.item.post")}
           </Button>
-        </View>
+        </Section>
       </PageBody>
     </PageScroll>
-  );
-
-  if (!props.withBack) return body;
-  return (
-    <View class="flex-1 gap-1">
-      <View class="flex-row items-center px-2 py-2">
-        <IconSvgButton svg={CHEVRON_LEFT} name="Back to feed" onPress={closePost} />
-      </View>
-      {body}
-    </View>
   );
 }
 

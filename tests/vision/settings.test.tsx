@@ -14,6 +14,12 @@ async function capture(app: App, name: string): Promise<void> {
   }
 }
 
+async function pick(app: App, index: number, label: string): Promise<void> {
+  const tab = `id:settings-language >> text:${label}`;
+  if (app.count(tab) > 0) await app.press(tab);
+  else await app.nativeEvent("id:settings-language", "change", { index });
+}
+
 async function openAt(scheme: "light" | "dark", desktop: boolean): Promise<App | null> {
   if (!desktop) return open("../vision_app.tsx", { colorScheme: scheme });
   try {
@@ -85,10 +91,10 @@ for (const desktop of [false, true]) {
       await app.waitFor("text:ada");
       await capture(app, `settings-signed-in-${scheme}-${width}`);
 
-      await app.press("role:button[中文]");
+      await pick(app, 1, "中文");
       await app.waitFor("text:语言");
       await capture(app, `settings-zh-${scheme}-${width}`);
-      await app.press("role:button[English]");
+      await pick(app, 0, "English");
       await app.waitFor("text:Language");
     }, TEST_TIMEOUT);
   }

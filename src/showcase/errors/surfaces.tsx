@@ -4,8 +4,8 @@ import { t } from "nsh/i18n";
 import { appError } from "../../services/error";
 import * as errors from "../../store/errors";
 import { Button } from "../../ui/Button";
-import { Field } from "../../ui/Field";
-import { ErrorLine, InputShell } from "../../ui/Form";
+import { Field, TextField } from "../../ui/Field";
+import { ErrorLine } from "../../ui/Form";
 import { notify } from "../../ui/Toast";
 import { Muted } from "../../ui/Text";
 import type { Log } from "./record";
@@ -31,7 +31,7 @@ export function Banner(props: { log: Log }): JSX.Element {
       </View>
       <View class="flex-row items-center gap-3">
         <Muted>{queuedText(queued())}</Muted>
-        <Button variant="ghost" size="small" name="Clear all queued errors" disabled={queued() === 0} onPress={() => errors.clearErrors()}>
+        <Button variant="ghost" size="small" name={t("errors.banner.clear_queued")} disabled={queued() === 0} onPress={() => errors.clearErrors()}>
           {t("errors.banner.clear")}
         </Button>
       </View>
@@ -102,10 +102,10 @@ export function Inline(props: { log: Log }): JSX.Element {
     <View class="gap-3">
       <Field label={t("errors.fields.email")}>
         <View class="gap-1">
-          <InputShell
+          <TextField
             testID="errors-email"
             value={email()}
-            onChange={(e) => email.set(e.value)}
+            onChange={(text) => email.set(text)}
             placeholder="name@example.com"
           />
           <ErrorLine error={emailError()} />
@@ -113,7 +113,7 @@ export function Inline(props: { log: Log }): JSX.Element {
       </Field>
       <Field label={t("errors.fields.age")}>
         <View class="gap-1">
-          <InputShell testID="errors-age" value={age()} onChange={(e) => age.set(e.value)} placeholder="34" keyboardType="number-pad" />
+          <TextField testID="errors-age" value={age()} onChange={(text) => age.set(text)} placeholder="34" keyboardType="number-pad" />
           <ErrorLine error={ageError()} />
         </View>
       </Field>

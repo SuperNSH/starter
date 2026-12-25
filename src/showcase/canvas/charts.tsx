@@ -1,7 +1,8 @@
-import { Text, View, computed, signal, token } from "nsh";
+import { View, computed, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Area, Bar, Grid, Line, Plot, PlotAxis } from "nsh/base/plot";
+import { Caption as Hint } from "../../ui/Text";
 import { withAlpha } from "../../ui/Tokens";
 import { Caption, Demo, ToolButton, roundAway, seriesColor } from "./parts";
 import * as design from "../../ui/Design";
@@ -65,8 +66,8 @@ function Legend(props: { entries: { tint: number; label: "canvas.charts.sessions
     <View class="flex-row flex-wrap gap-3">
       {props.entries.map((entry) => (
         <View class="flex-row items-center gap-1">
-          <View class="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: seriesColor(entry.tint) }} />
-          <Text class="text-xs text-muted-foreground">{t(entry.label)}</Text>
+          <View class="h-2 w-2 rounded-full" style={{ backgroundColor: seriesColor(entry.tint) }} />
+          <Hint>{t(entry.label)}</Hint>
         </View>
       ))}
     </View>
@@ -83,17 +84,17 @@ export function Charts(): JSX.Element {
   const lineTotal = (): string => t("canvas.charts.sessions_total", { batch: seed(), total: sum(sessions(seed())) });
   const barTotal = (): string => t("canvas.charts.orders_total", { batch: seed(), total: sum(orders(seed()).store) });
   return (
-    <Demo title={t("canvas.charts.title")} subtitle={t("canvas.charts.subtitle")}>
+    <Demo title={t("canvas.charts.title")}>
       <View class="gap-2">
         <Plot<SessionRow>
           data={lineRows()}
           y="sessions"
           accessibilityLabel="Sessions per day"
           class="w-full"
-          style={{ height: design.demo.chart.canvas }}
+          style={{ height: design.showcase.chart }}
         >
           <Grid y={[0, 1500, 3000]} class="stroke-border" />
-          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), design.demo.areaFill.base) }} />
+          <Area curve="natural" style={{ fill: withAlpha(token("chart-1"), design.alpha.tint) }} />
           <Line curve="natural" style={{ stroke: token("chart-1"), strokeWidth: 2 }} />
         </Plot>
         <Legend entries={[{ tint: 0, label: "canvas.charts.sessions" }]} />
@@ -105,8 +106,8 @@ export function Charts(): JSX.Element {
           xScale={BAND}
           yScale={{ type: "linear", domain: [0, 500] }}
           accessibilityLabel="Orders per day and channel"
-          class="w-full mb-5"
-          style={{ height: design.demo.chart.canvas }}
+          class="w-full mb-6"
+          style={{ height: design.showcase.chart }}
         >
           <Grid y={[0, 250, 500]} class="stroke-border" />
           <PlotAxis placement="bottom" labelClass="pt-1 text-xs text-muted-foreground" format={(value) => t(DAY_KEYS[value] ?? DAY_KEYS[0])} />
@@ -121,7 +122,9 @@ export function Charts(): JSX.Element {
         />
         <Caption testID="bar-total" text={barTotal} />
       </View>
-      <ToolButton label={() => t("canvas.charts.new_data")} onPress={() => seed.set(seed() + 1)} />
+      <View class="flex-row">
+        <ToolButton label={() => t("canvas.charts.new_data")} onPress={() => seed.set(seed() + 1)} />
+      </View>
     </Demo>
   );
 }

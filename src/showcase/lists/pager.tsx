@@ -1,9 +1,9 @@
 import { computed, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
+import { GroupCard, GroupRow } from "../../ui/GroupCard";
 import { PaginationOf } from "../../ui/Pagination";
-import { Card } from "../../ui/Layout";
-import { Muted, SectionTitle, Body } from "../../ui/Text";
+import { Muted, SectionTitle } from "../../ui/Text";
 
 const PER_PAGE = 10;
 const ITEMS = 500;
@@ -18,12 +18,9 @@ export function PagerView(): JSX.Element {
   return (
     <View class="gap-3">
       <SectionTitle>{t("lists.pager.title")}</SectionTitle>
-      <Muted>{t("lists.pager.note", { items: ITEMS, per_page: PER_PAGE })}</Muted>
       <Muted testID="pager-caption">{t("lists.pager.caption", { page: page(), pages: PAGES })}</Muted>
-      <Card style={{ gap: 4 }}>
-        {() => rows().map((row) => <Body>{row}</Body>)}
-      </Card>
-      <PaginationOf page={page} totalPages={PAGES} testID="pager" />
+      <GroupCard>{() => rows().map((row, at) => <GroupRow first={at === 0} label={row} />)}</GroupCard>
+      <PaginationOf page={page} totalPages={PAGES} onSelect={(to) => page.set(to)} testID="pager" />
     </View>
   );
 }

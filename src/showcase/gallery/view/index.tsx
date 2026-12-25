@@ -7,32 +7,26 @@ import { SheetOf } from "../../../ui/Sheet";
 import { SwitchRow } from "../../../ui/Controls";
 import { PageBody, PageScroll } from "../../../ui/Layout";
 import { NavTile } from "../../../ui/Nav";
+import { notify } from "../../../ui/Toast";
 import * as nav from "../../../store/nav";
-import { PageIntro, SectionTitle, Body, Muted } from "../../../ui/Text";
+import { PageIntro, HeaderTitle, Body, Muted } from "../../../ui/Text";
 import { GROUPS } from "./groups";
-import { Navigated, sectionTitle } from "./navigator";
+import { Navigated } from "./navigator";
 import { sectionEntries, type OverlaySignals } from "./sections";
 import * as design from "../../../ui/Design";
-
-const LISTED = 3;
-
-function groupSummary(sections: readonly string[]): string {
-  const list = sections.slice(0, LISTED).map(sectionTitle).join(", ");
-  return sections.length > LISTED ? t("gallery.page.group_more", { list, n: sections.length - LISTED }) : list;
-}
 
 export function GalleryPage(): JSX.Element {
   return (
     <View class="flex-1 bg-background text-foreground">
       <PageScroll top={0} testID="gallery-scroll">
-        <PageBody class="self-center" style={{ maxWidth: design.showcase.pageMax }}>
+        <PageBody style={{ maxWidth: design.showcase.pageMax }}>
           <PageIntro summary={t("gallery.page.intro")} />
           <View class="flex-row flex-wrap gap-3">
             {GROUPS.map((group) => (
               <NavTile
                 testID={`gallery-group-${group.id}`}
                 title={t(group.titleKey)}
-                summary={groupSummary(group.sections)}
+                summary={t(group.summaryKey)}
                 icon={group.icon}
                 count={String(group.sections.length)}
                 onPress={() => nav.push(`gallery/${group.id}`)}
@@ -51,7 +45,6 @@ export function GallerySections(props: { heading: string; titles: readonly strin
     openSheet: signal(false),
     openFormSheet: signal(false),
     openFullDialog: signal(false),
-    deletable: signal(false),
   };
   const unread = signal(false);
   const byDate = signal(true);
@@ -61,15 +54,10 @@ export function GallerySections(props: { heading: string; titles: readonly strin
   };
   return (
     <View class="flex-1 bg-background text-foreground">
-      <PageScroll top={0} testID="gallery-scroll">
-        <PageBody class="self-center" style={{ maxWidth: design.showcase.pageMax }}>
-          <PageIntro summary={t("gallery.page.intro")} />
-          <Navigated entries={entries()} />
-        </PageBody>
-      </PageScroll>
+      <Navigated intro={t("gallery.page.intro")} entries={entries()} />
       <DialogSheet open={overlays.openFormSheet} onCancel={() => overlays.openFormSheet.set(false)}>
         <View class="flex-col gap-3 p-6">
-          <SectionTitle>{t("gallery.page.invite.title")}</SectionTitle>
+          <HeaderTitle>{t("gallery.page.invite.title")}</HeaderTitle>
           <Muted>{t("gallery.page.invite.body")}</Muted>
           <Button variant="outline" size="small" class="self-end" onPress={() => overlays.openFormSheet.set(false)}>
             {t("gallery.page.done")}
@@ -78,7 +66,7 @@ export function GallerySections(props: { heading: string; titles: readonly strin
       </DialogSheet>
       <DialogOf open={overlays.openFullDialog} onCancel={() => overlays.openFullDialog.set(false)}>
         <View class="flex-col gap-3 p-6">
-          <SectionTitle>{t("gallery.page.review.title")}</SectionTitle>
+          <HeaderTitle>{t("gallery.page.review.title")}</HeaderTitle>
           <Body>{t("gallery.page.review.body")}</Body>
           <Button variant="primary" size="small" class="self-end" onPress={() => overlays.openFullDialog.set(false)}>
             {t("gallery.page.done")}
@@ -100,8 +88,8 @@ export function GallerySections(props: { heading: string; titles: readonly strin
               variant="danger"
               size="small"
               onPress={() => {
-                overlays.deletable.set(true);
                 overlays.openDialog.set(false);
+                notify(t("gallery.surfaces.draft_deleted"));
               }}
             >
               {t("gallery.page.delete")}
@@ -109,22 +97,19 @@ export function GallerySections(props: { heading: string; titles: readonly strin
           </View>
         }
       />
-      <SheetOf open={overlays.openSheet} side="bottom">
-        <View class="flex-col gap-3">
-          <SectionTitle>{t("gallery.page.filters.title")}</SectionTitle>
-          <SwitchRow
-            label={t("gallery.page.filters.unread")}
-            name="Only unread"
-            checked={unread}
-            onChange={(next: boolean) => unread.set(next)}
-          />
-          <SwitchRow
-            label={t("gallery.page.filters.by_date")}
-            name="Sort by date"
-            checked={byDate}
-            onChange={(next: boolean) => byDate.set(next)}
-          />
-        </View>
+      <SheetOf open={overlays.openSheet} title={t("gallery.page.filters.title")}>
+        <SwitchRow
+          label={t("gallery.page.filters.unread")}
+          name="Only unread"
+          checked={unread}
+          onChange={(next: boolean) => unread.set(next)}
+        />
+        <SwitchRow
+          label={t("gallery.page.filters.by_date")}
+          name="Sort by date"
+          checked={byDate}
+          onChange={(next: boolean) => byDate.set(next)}
+        />
       </SheetOf>
     </View>
   );

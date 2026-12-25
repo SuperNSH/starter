@@ -1,11 +1,10 @@
-import { Image, platform, Text, View, split, token, type JSX, type ViewProps } from "nsh";
+import { View, split, type JSX, type ViewProps } from "nsh";
 import { Button as BaseButton } from "nsh/base";
-import { focusRing } from "./Button";
-import { CHEVRON_RIGHT, svgUri } from "./Icons";
+import { Divider, rowHeight } from "./Layout";
+import { Chevron } from "./Nav";
+import { focusRing, hoverWash, pressWash } from "./State";
 import { classes } from "./Style";
-import { SectionTitle } from "./Text";
-import { withAlpha } from "./Tokens";
-import * as design from "./Design";
+import { Caption, RowLabel, SectionTitle } from "./Text";
 
 export interface GroupSectionProps extends ViewProps {
   title?: string;
@@ -22,14 +21,12 @@ export function GroupSection(props: GroupSectionProps): JSX.Element {
     <View {...rest} class={classes("w-full flex-col gap-2", rest.class)}>
       <If when={own.title !== undefined && own.title.length > 0}>
         {() => (
-          <View class="flex-row items-center gap-2 pl-1">
+          <View class="flex-row items-center gap-2">
             <View class="flex-1 flex-row items-baseline gap-2">
               <SectionTitle role="header">{own.title ?? ""}</SectionTitle>
               <If when={own.suffix !== undefined && own.suffix.length > 0}>
                 {() => (
-                  <Text class="text-xs font-normal" style={{ color: token("muted-foreground") }}>
-                    {own.suffix ?? ""}
-                  </Text>
+                  <Caption>{own.suffix ?? ""}</Caption>
                 )}
               </If>
             </View>
@@ -40,9 +37,7 @@ export function GroupSection(props: GroupSectionProps): JSX.Element {
       {own.children}
       <If when={own.footnote !== undefined && own.footnote.length > 0}>
         {() => (
-          <Text class="px-1 text-xs" style={{ color: token("muted-foreground") }}>
-            {own.footnote ?? ""}
-          </Text>
+          <Caption>{own.footnote ?? ""}</Caption>
         )}
       </If>
     </View>
@@ -50,10 +45,6 @@ export function GroupSection(props: GroupSectionProps): JSX.Element {
 }
 
 const CHILDREN = ["children"] as const;
-
-function rowLabelClass(): string {
-  return platform.desktop ? "text-sm font-medium" : "text-base font-medium";
-}
 
 export function GroupCard(props: ViewProps): JSX.Element {
   const [own, rest] = split(props, CHILDREN);
@@ -81,36 +72,19 @@ export function GroupRow(props: GroupRowProps): JSX.Element {
   return (
     <View testID={props.testID} class="w-full flex-col">
       <If when={!props.first}>
-        {() => <View class="h-px w-full bg-border" />}
+        {() => <Divider />}
       </If>
       <View
-        class="w-full flex-row items-center gap-3 py-3"
-        style={{ minHeight: props.description ? design.height.groupRowDetailed : design.height.groupRow }}
+        class="w-full flex-row items-center gap-3 py-2"
+        style={{ minHeight: rowHeight(Boolean(props.description)) }}
       >
         {props.icon}
         <View class="flex-1 flex-col gap-1">
-          <If
-            when={props.labelTestID !== undefined}
-            else={
-              <Text class={rowLabelClass()} style={{ color: token("foreground") }}>
-                {props.label}
-              </Text>
-            }
-          >
-            {() => (
-              <View testID={props.labelTestID}>
-                <Text class={rowLabelClass()} style={{ color: token("foreground") }}>
-                  {props.label}
-                </Text>
-              </View>
-            )}
-          </If>
+          <View testID={props.labelTestID}>
+            <RowLabel>{props.label}</RowLabel>
+          </View>
           <If when={props.description !== undefined && props.description.length > 0}>
-            {() => (
-              <Text class="text-xs" style={{ color: token("muted-foreground") }}>
-                {props.description ?? ""}
-              </Text>
-            )}
+            {() => <Caption>{props.description ?? ""}</Caption>}
           </If>
         </View>
         {props.control}
@@ -132,38 +106,28 @@ export function DisclosureRow(props: DisclosureRowProps): JSX.Element {
   return (
     <View class="w-full flex-col">
       <If when={!props.first}>
-        {() => <View class="h-px w-full bg-border" />}
+        {() => <Divider />}
       </If>
       <BaseButton
         testID={props.testID}
         accessibilityLabel={props.label}
         onPress={props.onPress}
-        class="-mx-2 flex-row items-center gap-3 rounded-(--radius-control) px-2 py-3 transition-colors"
-        style={{ minHeight: props.description ? design.height.groupRowDetailed : design.height.groupRow }}
-        hoverStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.rowHover) }}
-        activeStyle={{ backgroundColor: withAlpha(token("foreground"), design.alpha.rowPress) }}
+        class="-mx-2 flex-row items-center gap-3 rounded-(--radius-control) px-2 py-2 transition-colors"
+        style={{ minHeight: rowHeight(Boolean(props.description)) }}
+        hoverStyle={hoverWash()}
+        activeStyle={pressWash()}
         focusVisibleStyle={focusRing()}
       >
         <View class="flex-1 flex-col gap-1">
-          <Text class={rowLabelClass()} style={{ color: token("foreground") }}>
-            {props.label}
-          </Text>
+          <RowLabel>{props.label}</RowLabel>
           <If when={props.description !== undefined && props.description.length > 0}>
-            {() => (
-              <Text class="text-xs" style={{ color: token("muted-foreground") }}>
-                {props.description ?? ""}
-              </Text>
-            )}
+            {() => <Caption>{props.description ?? ""}</Caption>}
           </If>
         </View>
         <If when={props.value !== undefined && props.value.length > 0}>
-          {() => (
-            <Text class="text-xs" style={{ color: token("muted-foreground") }}>
-              {props.value ?? ""}
-            </Text>
-          )}
+          {() => <Caption>{props.value ?? ""}</Caption>}
         </If>
-        <Image src={svgUri(CHEVRON_RIGHT)} style={{ width: design.icon.rowChevron, height: design.icon.rowChevron, tintColor: token("muted-foreground") }} />
+        <Chevron />
       </BaseButton>
     </View>
   );

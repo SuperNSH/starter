@@ -1,8 +1,10 @@
-import { Picker, platform, signal, Text, View } from "nsh";
+import { Picker, signal, View } from "nsh";
 import { FileDialog } from "nsh/desktop";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Hint, Panel, QuietButton } from "./widgets";
+import { opensWindows } from "../../ui/Desktop";
+import { Body } from "../../ui/Text";
+import { Panel, QuietButton } from "./widgets";
 
 export function FilesCard(): JSX.Element {
   const answer = signal("");
@@ -27,21 +29,20 @@ export function FilesCard(): JSX.Element {
             onPress={() => void FileDialog.saveFile({ fileName: "notes.txt", title: "nsh-starter" }).then((path) => show(path))}
           />
         </View>
-        <If when={() => answer() !== ""}>
-          <Text testID="platform-files-answer" class="text-sm tabular-nums">{answer()}</Text>
+        <If when={answer() !== ""}>
+          <Body testID="platform-files-answer" class="tabular-nums">{answer()}</Body>
         </If>
-        <Hint text="platform.files.hint" />
       </View>
     </Panel>
   );
 }
 
 export function FilesSection(): JSX.Element {
-  return platform.desktop ? (
+  return opensWindows() ? (
     <FilesCard />
   ) : (
     <Panel title="platform.files.title">
-      <Text class="text-sm">{t("platform.files.unavailable")}</Text>
+      <Body>{t("platform.files.unavailable")}</Body>
     </Panel>
   );
 }

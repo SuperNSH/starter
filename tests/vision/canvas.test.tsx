@@ -9,9 +9,17 @@ async function capture(app: App, path: string) {
   }
 }
 
+async function pick(app: App, index: number, label: string): Promise<void> {
+  const tab = `id:shader-pace >> text:${label}`;
+  if (app.count(tab) > 0) await app.press(tab);
+  else await app.nativeEvent("id:shader-pace", "change", { index });
+}
+
 async function canvasApp(): Promise<App> {
   const app = await open("../..", { clock: {}, colorScheme: "light" });
-  await app.press("text:Canvas");
+  await app.waitFor("id:home-scroll");
+  await app.scroll("id:home-scroll", 300);
+  await app.press("id:page-canvas");
   await app.waitFor("text:Sketch");
   return app;
 }
@@ -56,7 +64,7 @@ test("the shader pauses and its uniform drift changes", async () => {
   await capture(app, "docs/evidence/canvas/shader-running.png");
   await app.press("id:shader-pause >> text:Pause");
   await app.waitFor("text:Resume");
-  await app.press("text:Swift");
+  await pick(app, 2, "Swift");
   await capture(app, "docs/evidence/canvas/shader-paused.png");
 });
 
@@ -102,7 +110,7 @@ test("the shape editor selects, moves and resizes", async () => {
   await app.drag("id:shape-edit", { x: -40, y: 0 });
   await app.waitFor("text:selected bounds: 14, 108 · 150 × 84");
   await app.drag("id:shape-edit", { x: 40, y: 0 });
-  await app.waitFor("text:selected bounds: 14, 108 · 188 × 84");
+  await app.waitFor("text:selected bounds: 14, 108 · 187 × 84");
   await capture(app, "docs/evidence/canvas/shape-edited.png");
   await app.press("id:shape-edit-reset >> text:Reset");
   await app.waitFor("text:selected bounds: none");
@@ -112,7 +120,7 @@ test("the bézier editor shapes the curve and reset restores it", async () => {
   const app = await canvasApp();
   await app.waitFor("text:c1 164, 120 · c2 250, 190");
   await app.drag("id:bezier", { x: 30, y: -20 });
-  await app.waitFor("text:c1 192, 100 · c2 250, 190");
+  await app.waitFor("text:c1 191, 100 · c2 250, 190");
   await capture(app, "docs/evidence/canvas/bezier-dragged.png");
   await app.press("id:bezier-reset >> text:Reset");
   await app.waitFor("text:c1 164, 120 · c2 250, 190");

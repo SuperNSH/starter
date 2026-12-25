@@ -1,10 +1,11 @@
-import { platform, signal, Text, token, View } from "nsh";
+import { platform, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { Window } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { MenuBarChart, Native, NotchFloater } from "starter-native";
 import { SwitchRow } from "../../ui/Controls";
-import { Muted } from "../../ui/Text";
+import { Card, Divider } from "../../ui/Layout";
+import { Caption, Muted, Title } from "../../ui/Text";
 import { frost } from "../../ui/Glass";
 import { digital } from "./clock";
 import type { SystemModel } from "./state";
@@ -15,8 +16,8 @@ function NotchRow(): JSX.Element {
   const shown = signal(Native.notchShown());
   return (
     <View class="flex-col gap-1">
-      <SwitchRow label={t("system.floaters.notch")} name="Notch floater" checked={shown} onChange={(on) => shown.set(on)} />
-      <Muted>{t("system.floaters.notch_note")}</Muted>
+      <SwitchRow label={t("system.floaters.notch")} checked={shown} onChange={(on) => shown.set(on)} />
+      <Caption>{t("system.floaters.notch_note")}</Caption>
       <NotchFloater shown={shown()} />
     </View>
   );
@@ -27,8 +28,7 @@ function MenuBarRow(): JSX.Element {
   const shown = signal(Native.menubarChartShown());
   return (
     <View class="flex-col gap-1">
-      <SwitchRow label={t("system.floaters.menubar")} name="Menu bar chart" checked={shown} onChange={(on) => shown.set(on)} />
-      <Muted>{t("system.floaters.menubar_note")}</Muted>
+      <SwitchRow label={t("system.floaters.menubar")} checked={shown} onChange={(on) => shown.set(on)} />
       <MenuBarChart shown={shown()} />
     </View>
   );
@@ -39,9 +39,9 @@ function ClockRow(props: { sys: SystemModel }): JSX.Element {
   const open = signal(false);
   return (
     <View class="flex-col gap-1">
-      <SwitchRow label={t("system.floaters.clock")} name="Desktop clock" checked={open} onChange={(on) => open.set(on)} />
+      <SwitchRow label={t("system.floaters.clock")} checked={open} onChange={(on) => open.set(on)} />
       <View testID="system-desktop-clock">
-        <Muted>{open() ? t("system.floaters.clock_open") : t("system.floaters.clock_closed")}</Muted>
+        <Caption>{open() ? t("system.floaters.clock_open") : t("system.floaters.clock_closed")}</Caption>
       </View>
       <Window
         id="system-clock"
@@ -64,9 +64,9 @@ function ClockRow(props: { sys: SystemModel }): JSX.Element {
           if (!e.open) open.set(false);
         }}
       >
-        <View class="flex-1 flex-col justify-center px-5 rounded-lg" style={frost(token("card"))}>
-          <Text class="text-3xl font-semibold tabular-nums text-card-foreground">{digital(props.sys.now())}</Text>
-          <Text class="text-xs text-muted-foreground">{t("system.floaters.clock_caption")}</Text>
+        <View class="flex-1 flex-col justify-center px-6 rounded-(--radius-overlay)" style={frost(token("card"))}>
+          <Title class="tabular-nums text-card-foreground">{digital(props.sys.now())}</Title>
+          <Caption>{t("system.floaters.clock_caption")}</Caption>
         </View>
       </Window>
     </View>
@@ -75,10 +75,12 @@ function ClockRow(props: { sys: SystemModel }): JSX.Element {
 
 export function FloatersSection(props: { sys: SystemModel }): JSX.Element {
   return (
-    <View class="flex-col gap-4">
+    <Card>
       <NotchRow />
+      <Divider />
       <MenuBarRow />
+      <Divider />
       <ClockRow sys={props.sys} />
-    </View>
+    </Card>
   );
 }

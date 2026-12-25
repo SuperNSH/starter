@@ -1,10 +1,10 @@
-import { OtpInput } from "nsh/base";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { otpInputProps, richEditorProps } from "nsh-form";
 import { CheckboxRow } from "../../ui/Controls";
-import { ErrorLine } from "../../ui/Form";
-import { FieldRow, FieldSection, Hint } from "./chrome";
+import { ErrorLine, HintLine } from "../../ui/Form";
+import { OtpField } from "../../ui/Number";
+import { FieldRow, FieldSection } from "./chrome";
 import { shownError, type SignUpContext } from "./signup_form";
 import { codeError, docHasText } from "./rules";
 import type { Signal } from "nsh";
@@ -19,21 +19,21 @@ export function VerifySection(props: SignUpContext & { verdict: Signal<CodeVerdi
       <form.Field name="verificationCode" validators={{ onChange: ({ value }) => codeError(value) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.code" error={props.refused() ? t("forms.sign_up.code_refused") : shownError(field().state.meta.errors, attempts())}>
-            <OtpInput
-              {...otpInputProps(field)}
+            <OtpField
+              ref={otpInputProps(field).ref}
+              onFocus={otpInputProps(field).onFocus}
+              onBlur={otpInputProps(field).onBlur}
               length={6}
               groups={2}
               testID="signup-code"
-              accessibilityLabel={t("forms.sign_up.code")}
-              onChange={(event) => {
+              name={t("forms.sign_up.code")}
+              value={() => field().state.value as string}
+              onChange={(code) => {
                 props.outcome.refused.set(false);
-                field().handleChange(event.value);
+                field().handleChange(code);
               }}
-              class="flex-row items-center gap-3 self-start"
-              groupClass="flex-row gap-2"
-              cellClass="h-10 w-9 items-center justify-center rounded-md border border-input bg-background text-base text-foreground"
             />
-            {props.verdict() === "" ? null : <Hint text={verdictText(props.verdict())} testID="signup-code-verdict" />}
+            {props.verdict() === "" ? null : <HintLine hint={verdictText(props.verdict())} testID="signup-code-verdict" />}
           </FieldRow>
         )}
       </form.Field>

@@ -159,6 +159,17 @@ pub(crate) fn focused() -> Option<bool> {
     }
 }
 
+pub(crate) fn speech_described() -> bool {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        usage::SPEECH.granted()
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    {
+        true
+    }
+}
+
 pub(crate) fn private_api(value: SystemValue) -> Option<&'static str> {
     (cfg!(target_os = "macos") && value == SystemValue::Brightness).then_some(
         "Read and set through the private DisplayServices framework, loaded at run time: not App Store safe.",

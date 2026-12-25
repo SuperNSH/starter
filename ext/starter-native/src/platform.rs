@@ -59,6 +59,32 @@ impl Native {
         let _ = cx;
     }
 
+    /// Has the iOS and Android controls made from now on draw their text in
+    /// `family` at `size`; elsewhere does nothing.
+    pub fn control_type(family: String, size: f64) {
+        #[cfg(any(target_os = "ios", target_os = "android"))]
+        crate::native::typeface::set_control(family, size);
+        #[cfg(not(any(target_os = "ios", target_os = "android")))]
+        let _ = (family, size);
+    }
+
+    /// On iOS, draws the system tab bar's labels in `family` at `size` and
+    /// CSS `weight`, in the hex `colour`; elsewhere does nothing.
+    pub fn tab_bar_type(family: String, size: f64, weight: f64, colour: String, cx: &mut ModuleCx) {
+        #[cfg(target_os = "ios")]
+        {
+            let colour = nsh_core::Hsla::parse_hex(&colour).ok().map(|hsla| {
+                let (r, g, b, _) = nsh_core::Color::from(hsla).to_f64();
+                [r, g, b]
+            });
+            drop(cx.run_on_main_thread(move || {
+                crate::native::ios::typography::tab_labels(&family, size, weight, colour);
+            }));
+        }
+        #[cfg(not(target_os = "ios"))]
+        let _ = (cx, family, size, weight, colour);
+    }
+
     /// Whether the desktop blurs what is behind the app's window: on
     /// Linux, GNOME 51 and later.
     pub fn window_blurs() -> bool {

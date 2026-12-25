@@ -1,13 +1,14 @@
-import { cleanup, effect, signal, Text, View } from "nsh";
+import { cleanup, effect, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { useMutation, useQuery, type Mutation } from "nsh-query";
-import { Badge, Card } from "../../ui/Layout";
+import { GroupRow } from "../../ui/GroupCard";
+import { Badge } from "../../ui/Layout";
 import { ChoiceButton } from "../../ui/Button";
 import { SwitchRow } from "../../ui/Controls";
 import { TextField } from "../../ui/Field";
 import { Muted } from "../../ui/Text";
-import { LabAction, LabCard, Readout } from "./parts";
+import { LabAction, LabCard, Readout, StatusBadge } from "./parts";
 import { DEFAULT_STALE_MS, labClient, labKey } from "./queries";
 import { addTodo, readDetail, readTodos } from "./api";
 import { cacheTick, labState, type Todo } from "./state";
@@ -58,8 +59,8 @@ export function MutationCard(): JSX.Element {
   );
   const status = () => (add.isPending ? t("query_lab.mutation.loading") : add.isError ? t("query_lab.mutation.failed") : add.isSuccess ? t("query_lab.mutation.saved") : t("query_lab.mutation.idle"));
   return (
-    <LabCard testID="query_lab-mutation" title="query_lab.mutation.title" note="query_lab.mutation.note">
-      <SwitchRow label={t("query_lab.mutation.force")} name="Force failure" checked={() => force()} onChange={(on) => force.set(on)} />
+    <LabCard testID="query_lab-mutation" title="query_lab.mutation.title">
+      <SwitchRow label={t("query_lab.mutation.force")} checked={() => force()} onChange={(on) => force.set(on)} />
       <TextField
         value={title()}
         accessibilityLabel={t("query_lab.mutation.placeholder")}
@@ -81,13 +82,15 @@ export function MutationCard(): JSX.Element {
       </View>
       <Muted>{status()}</Muted>
       {() => (rollback() === null ? null : <Readout testID="query_lab-rollback" text={t("query_lab.mutation.rolled_back", { error: rollback() ?? "" })} />)}
+      <StatusBadge status={!todos.isFetching ? "success" : todos.data === undefined ? "loadingEmpty" : "loadingWithData"} />
       {() => (
-        <View class="gap-1">
-          {(todos.data ?? []).map((todo) => (
-            <Card class="flex-row items-center gap-2">
-              <Text class="flex-1 text-sm text-foreground">{todo.title}</Text>
-              {todo.id === PENDING_ID ? <Badge tone="neutral">{t("query_lab.mutation.saving")}</Badge> : null}
-            </Card>
+        <View class="flex-col">
+          {(todos.data ?? []).map((todo, index) => (
+            <GroupRow
+              first={index === 0}
+              label={todo.title}
+              control={todo.id === PENDING_ID ? <Badge tone="neutral">{t("query_lab.mutation.saving")}</Badge> : undefined}
+            />
           ))}
         </View>
       )}
@@ -104,24 +107,21 @@ function prefetchDetail(id: number): Promise<void> {
 }
 
 export function PrefetchCard(): JSX.Element {
-  const selected = signal<number | null>(null);
+  const selected = signal(ITEMS[0]);
   const detail = useQuery(
     () => ({
-      queryKey: labKey("detail", String(selected() ?? 0)),
-      queryFn: () => readDetail(selected() ?? 0),
-      enabled: selected() !== null,
+      queryKey: labKey("detail", String(selected())),
+      queryFn: () => readDetail(selected()),
       staleTime: DEFAULT_STALE_MS,
     }),
     labClient,
   );
   const readout = () => {
-    const id = selected();
-    if (id === null) return t("query_lab.prefetch.pick");
-    if (detail.data === undefined) return t("query_lab.prefetch.loading", { n: id });
-    return t("query_lab.prefetch.read", { n: id, read: detail.data.read });
+    if (detail.data === undefined) return t("query_lab.prefetch.loading", { n: selected() });
+    return t("query_lab.prefetch.read", { n: selected(), read: detail.data.read });
   };
   return (
-    <LabCard testID="query_lab-prefetch" title="query_lab.prefetch.title" note="query_lab.prefetch.note">
+    <LabCard testID="query_lab-prefetch" title="query_lab.prefetch.title">
       <View class="flex-row flex-wrap gap-2">
         {ITEMS.map((id) => (
           <View onMouseEnter={() => void prefetchDetail(id)}>

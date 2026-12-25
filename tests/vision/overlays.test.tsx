@@ -42,8 +42,8 @@ for (const scheme of ["light", "dark"] as const) {
     const app = await page(scheme, true);
 
     await app.press("role:button[Notification settings…]");
-    await app.waitFor("text:Opened as a right panel");
-    await capture(app, `${OUT}/sheet-side-${scheme}.png`);
+    await app.waitFor("text:Opened");
+    await capture(app, `${OUT}/sheet-desktop-${scheme}.png`);
     await app.press("role:button[Done]");
 
     await app.press("id:share-trigger");
@@ -104,11 +104,11 @@ for (const scheme of ["light", "dark"] as const) {
     const app = await page(scheme, false);
 
     await app.wait(1000);
-    const tall = app.layout("role:button[Tall]")!;
+    const tall = app.layout("id:overlays-sheet-height")!;
     await app.scroll("id:overlays-scroll", Math.round(tall.y - 844 / 2));
-    await app.press("role:button[Tall]");
+    await app.nativeEvent("id:overlays-sheet-height", "change", { index: 2 });
     await app.press("role:button[Notification settings…]");
-    await app.waitFor("text:Opened as a bottom panel");
+    await app.waitFor("text:Opened");
     await app.waitFor("id:sheet-tall-marker");
     await capture(app, `${OUT}/sheet-bottom-tall-${scheme}.png`);
     await app.press("role:button[Done]");

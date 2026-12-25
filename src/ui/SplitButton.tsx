@@ -7,6 +7,7 @@ import type { Look } from "./Glass";
 import { glassSurface, primaryVeil, SOLID_RADIUS } from "./GlassButton";
 import { CHEVRON_DOWN, svgUri } from "./Icons";
 import { DropdownMenu } from "./Popups";
+import { focusRing, hoverDim, pressDim } from "./State";
 import { classes } from "./Style";
 import { withAlpha } from "./Tokens";
 import * as design from "./Design";
@@ -27,42 +28,36 @@ function frame(look: Look): ViewStyle {
 }
 
 function insetRing(): ViewStyle {
-  return { outlineWidth: design.focus.width, outlineOffset: design.focus.inset, outlineColor: token("primary-foreground") };
-}
-
-function wash(alpha: number): ViewStyle {
-  return { backgroundColor: withAlpha(token("primary-foreground"), alpha) };
+  return { ...focusRing(design.focus.inset), outlineColor: token("primary-foreground") };
 }
 
 export function SplitButton(props: SplitButtonProps): JSX.Element {
   const [own, rest] = split(props, SPLIT_OWN);
   const look = useLook();
-  const icon = design.sized(design.icon.splitChevron);
+  const icon = design.sized(design.icon.control);
   const side = (padding: number): ViewStyle => ({ alignSelf: "stretch", paddingHorizontal: padding });
   return (
-    <View {...rest} class={classes("flex-row items-center self-start", rest.class)} style={[frame(look()), rest.style]}>
+    <View {...rest} class={classes("flex-row items-center self-start", rest.class)} style={[frame(look()), rest.style]} hoverStyle={hoverDim()}>
       <LiquidGlass inPage radius={SOLID_RADIUS} veil={primaryVeil()} />
       <BaseButton
         accessibilityLabel={own.label}
         onPress={() => own.onPress()}
         class="items-center justify-center"
-        style={side(design.sized(design.space.split.side))}
-        hoverStyle={wash(design.alpha.splitHover)}
-        activeStyle={wash(design.alpha.splitPress)}
+        style={side(design.space.lg)}
+        activeStyle={pressDim()}
         focusVisibleStyle={insetRing()}
       >
-        <Text style={{ fontSize: buttonFontSize("medium"), fontWeight: design.weight.semibold, numberOfLines: 1, color: token("primary-foreground") }}>{own.label}</Text>
+        <Text style={{ fontSize: buttonFontSize("medium"), fontWeight: design.weight.medium, numberOfLines: 1, color: token("primary-foreground") }}>{own.label}</Text>
       </BaseButton>
-      <View style={{ width: design.border.hairline, alignSelf: "stretch", marginVertical: design.space.split.ruleInset, ...wash(design.alpha.splitRule) }} />
+      <View style={{ width: design.border.hairline, alignSelf: "stretch", marginVertical: design.space.sm, backgroundColor: withAlpha(token("primary-foreground"), design.alpha.quarter) }} />
       <DropdownMenu
         triggerLabel={own.menuLabel}
         trigger={
           <BaseButton
             accessibilityLabel={own.menuLabel}
             class="items-center justify-center"
-            style={{ height: buttonHeight("medium"), paddingHorizontal: design.sized(design.space.split.chevron) }}
-            hoverStyle={wash(design.alpha.splitHover)}
-            activeStyle={wash(design.alpha.splitPress)}
+            style={{ height: buttonHeight("medium"), paddingHorizontal: design.sized(design.space.chevron) }}
+            activeStyle={pressDim()}
             focusVisibleStyle={insetRing()}
           >
             <Image src={svgUri(CHEVRON_DOWN)} style={{ width: icon, height: icon, tintColor: token("primary-foreground") } as ImageStyle} />

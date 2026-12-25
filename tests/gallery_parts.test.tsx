@@ -49,13 +49,13 @@ test("labels_highlight_the_search_and_the_balance_unmasks", async () => {
 test("the_toolbar_reports_every_control", async () => {
   const app = await start();
   await find(app, "toolbar mixed");
-  await app.waitFor("text:Ready · font inter · market all");
+  await app.waitFor("text:Ready · font Onest · All markets");
   await app.press("role:button[Undo]");
   await app.press("role:button[Bold]");
   await app.type("id:toolbar-search", "AAPL");
-  await app.waitFor("text:Undid · bold · font inter · market all · search “AAPL”");
+  await app.waitFor("text:Undid · bold · font Onest · All markets · search “AAPL”");
   await app.press("role:button[Refresh]");
-  await app.waitFor("text:Refreshed · bold · font inter · market all · search “AAPL”");
+  await app.waitFor("text:Refreshed · bold · font Onest · All markets · search “AAPL”");
 });
 
 test("the_color_browser_filters_its_tree_and_shows_the_chosen_token", async () => {
@@ -98,7 +98,7 @@ test("banners_close_and_come_back", async () => {
 
 test("the_alert_dialog_confirms_insists_dismisses_and_takes_text", async () => {
   const app = await start();
-  const answers: (string | null)[] = ["Discard", "Allow", null, "Rename"];
+  const answers: string[] = ["Discard", "Allow", "Rename"];
   app.onDialog(() => answers.shift() ?? null);
   await find(app, "alert dialog");
   await app.press("role:button[Discard draft…]");
@@ -106,6 +106,7 @@ test("the_alert_dialog_confirms_insists_dismisses_and_takes_text", async () => {
   await app.press("role:button[Request permission…]");
   await app.waitFor("text:Answered allow");
   await app.press("role:button[Share options…]");
+  await app.press("id:gallery-share-cancel");
   await app.waitFor("text:Closed without a choice");
   await app.press("role:button[Rename…]");
   await app.waitFor("text:Answered rename with “Quarterly report”");
@@ -173,10 +174,11 @@ test("the_vertical_and_log_sliders_have_a_drawn_track", async () => {
 test("the_input_groups_edit_through_their_add_ons", async () => {
   const app = await start();
   await find(app, "input group");
-  await app.waitFor("text:https://nsh.dev.com · $12.50 · copied 0× · password hidden");
+  await app.waitFor("text:https://nsh.com · $12.50 · copied 0× · password hidden");
   await app.clear("id:group-site");
   await app.type("id:group-site", "example");
   await app.press("role:button[Copy the key]");
+  expect(app.clipboard()).toBe("nsh_live_3f9a");
   await app.press("role:button[Show or hide the password]");
   await app.waitFor("text:https://example.com · $12.50 · copied 1× · password shown");
 });
@@ -209,22 +211,24 @@ test("the_token_input_counts_references_and_sends", async () => {
 test("the_combobox_stops_at_three_and_the_drawn_select_groups_its_items", async () => {
   const app = await start(900, "windows");
   await find(app, "combobox");
-  await app.waitFor("text:1 of 3 chosen: astro");
+  await app.waitFor("text:1 of 3 chosen: Astro");
   await app.press("role:combobox[Frameworks]");
   await app.press("role:option[Next.js]");
   await app.press("role:option[Remix]");
   await app.press("role:option[SvelteKit]");
-  await app.waitFor("text:3 of 3 chosen: astro, next, remix · limit reached");
+  await app.waitFor("text:3 of 3 chosen: Astro, Next.js, Remix · limit reached");
   await app.keyboard.press("Escape");
   await app.press("role:combobox[Groceries]");
   await app.waitFor("text:Vegetables");
   await app.press("role:option[Broccoli]");
-  await app.waitFor("text:Groceries: broccoli");
+  await app.waitFor("text:Groceries: Broccoli");
 });
 
 test("keys_read_in_the_platforms_notation_and_tags_show_every_tone", async () => {
   const app = await start();
-  expect(app.texts()).toContain("⌘⇧P");
+  await find(app, "kbd");
+  for (const key of ["⌘", "⇧", "P"]) expect(app.texts()).toContain(key);
+  for (const tone of ["Neutral", "Primary", "Success", "Warning", "Info", "Danger"]) expect(app.texts()).toContain(tone);
 });
 
 test("the_ring_follows_its_value_and_the_install_runs_on_the_clock", async () => {

@@ -1,8 +1,9 @@
 import type { CanvasRenderingContext2D } from "nsh";
-import { batch, Canvas, effect, signal, token, View } from "nsh";
+import { batch, Canvas, effect, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
+import { Stage } from "../../ui/Layout";
 import { Caption, Demo, seriesColor, ToolButton } from "./parts";
 
 export const DOTS = 48;
@@ -87,17 +88,18 @@ export function ParticleField(): JSX.Element {
     return () => clearInterval(id);
   });
   return (
-    <Demo title={t("canvas.particles.title")} subtitle={t("canvas.particles.subtitle")}>
-      <Canvas
-        testID="particle-field"
-        accessibilityLabel="Particle field"
-        class="rounded-lg border border-border bg-muted"
-        style={{ height: HEIGHT }}
-        draw={(cx) => drawField(cx, dots())}
-        onLayout={(e) => {
-          fieldWidth = e.bounds.size.width;
-        }}
-      />
+    <Demo title={t("canvas.particles.title")}>
+      <Stage>
+        <Canvas
+          testID="particle-field"
+          accessibilityLabel="Particle field"
+          style={{ height: HEIGHT }}
+          draw={(cx) => drawField(cx, dots())}
+          onLayout={(e) => {
+            fieldWidth = e.bounds.size.width;
+          }}
+        />
+      </Stage>
       <View class="flex-row gap-2">
         <ToolButton
           testID="particles-toggle"

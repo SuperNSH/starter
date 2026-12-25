@@ -1,17 +1,40 @@
 # Add a control
 
-A control more than one screen uses goes in `src/ui/`. The app's pages take every control from there (rule 6 in `AGENTS.md`).
+A control more than one screen uses goes in `src/ui/`. The app's pages take every control from there.
 
-1. **Look first.** `src/ui/mod.rs` lists the controls; `src/showcase/gallery/` shows each one with its states.
+1. **Look first.** One file per control in `src/ui/`; the gallery screen (`src/showcase/gallery/`) shows them with their states.
 
-2. **Make `src/ui/<name>.rs`** (or add to the file of the same family) and list it in `src/ui/mod.rs`. Wrap the `nsh_base` component and style every part of it: hover, focus ring, pressed, disabled.
+2. **Make `src/ui/<Name>.tsx`** (or add to the file of the same family). `Keycap.tsx` is a small example:
 
-3. **Colors come from the theme** (`theme().primary`). A color the theme lacks is a new token in `themes/theme.json`, read through `ui::tokens`.
+   ```tsx
+   import { Text, View, type JSX } from "nsh";
+   import * as design from "./Design";
 
-4. **Let text grow:** `min_h` and padding, never a fixed height on something that holds text.
+   export interface KeycapProps {
+     label: string;
+     muted?: boolean;
+   }
 
-5. **Do not import anything else of the app.** A control takes its data and its callbacks as arguments.
+   export function Keycap(props: KeycapProps): JSX.Element {
+     return (
+       <View
+         class="items-center justify-center"
+         style={{ minWidth: design.height.keycap, height: design.height.keycap, borderRadius: design.radius.inner }}
+       >
+         <Text class="text-xs font-medium">{props.label}</Text>
+       </View>
+     );
+   }
+   ```
 
-6. **Show it in the gallery** (`src/showcase/gallery/view/`), and cover it in `tests/gallery.rs`.
+   Take `props` whole, never destructured: they are read lazily.
 
-7. **Check:** `just rules && just test gallery`.
+3. **Follow the [design rules](../design.md).** Sizes, spacing and corners come from `Design.ts`; hover, press, selection, focus and disabled from `State.ts`; durations from `usePace()` in `Motion.ts`; colours from the theme's tokens.
+
+4. **Import only from `src/ui`.** A control takes its data and callbacks as props.
+
+5. **Let text grow**: `minHeight` and padding where a label can wrap.
+
+6. **Show it in the gallery** (`src/showcase/gallery/view/`) and cover it in `tests/gallery.test.tsx` or a `tests/ui*.test.tsx` file.
+
+7. **Check**: `just rules && just check && just test gallery`.

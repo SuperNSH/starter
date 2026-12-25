@@ -2,7 +2,7 @@ import { Image, token, View } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../../ui/Button";
-import { Body, Label, Muted } from "../../../ui/Text";
+import { Body, Caption, Label, RowLabel } from "../../../ui/Text";
 import { CHECK, svgUri } from "../../../ui/Icons";
 import * as design from "../../../ui/Design";
 
@@ -30,14 +30,14 @@ function Dot(props: { at: number; step: () => number }): JSX.Element {
   const current = () => stage(props.at, props.step());
   return (
     <View
-      class="size-7 shrink-0 items-center justify-center rounded-full border-2"
+      class="size-8 shrink-0 items-center justify-center rounded-full border-2"
       style={{
         borderColor: current() === "upcoming" ? token("border") : token("primary"),
         backgroundColor: current() === "done" ? token("primary") : token("background"),
       }}
     >
       {current() === "done" ? (
-        <Image testID="stepper-done" src={svgUri(CHECK)} style={{ width: design.showcase.icon.small, height: design.showcase.icon.small, tintColor: token("primary-foreground") }} />
+        <Image testID="stepper-done" src={svgUri(CHECK)} style={{ width: design.icon.small, height: design.icon.small, tintColor: token("primary-foreground") }} />
       ) : (
         <Label style={{ color: token("muted-foreground") }}>{String(props.at + 1)}</Label>
       )}
@@ -46,11 +46,13 @@ function Dot(props: { at: number; step: () => number }): JSX.Element {
 }
 
 function Line(props: { done: boolean; vertical: boolean }): JSX.Element {
-  const color = props.done ? token("primary") : token("border");
+  const color = () => (props.done ? token("primary") : token("border"));
   return props.vertical ? (
-    <View class="ml-[13px] h-7 w-0.5" style={{ marginVertical: -6, backgroundColor: color }} />
+    <View class="w-8 items-center" style={{ marginVertical: -8 }}>
+      <View class="h-8" style={{ width: design.border.strong, backgroundColor: color() }} />
+    </View>
   ) : (
-    <View class="h-0.5 min-w-3 flex-1" style={{ backgroundColor: color }} />
+    <View class="min-w-3 flex-1" style={{ height: design.border.strong, backgroundColor: color() }} />
   );
 }
 
@@ -64,11 +66,11 @@ export function stepper(step: Signal<number>, vertical: boolean): JSX.Element {
           {STEPS.map((item, at) => (
             <>
               {at > 0 ? <Line done={at - 1 < current()} vertical /> : null}
-              <View class="flex-row items-center gap-3">
+              <View class="flex-row items-center gap-3" accessible accessibilityLabel={t(item.title)} accessibilityState={{ current: stage(at, current()) === "current" ? "step" : false }}>
                 <Dot at={at} step={current} />
                 <View>
-                  <Body>{t(item.title)}</Body>
-                  <Muted>{t(item.note)}</Muted>
+                  <RowLabel>{t(item.title)}</RowLabel>
+                  <Caption>{t(item.note)}</Caption>
                 </View>
               </View>
             </>

@@ -4,7 +4,7 @@ import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { hugOnDesktop } from "../../ui/Style";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
-import * as design from "../../ui/Design";
+import { Stage } from "../../ui/Layout";
 
 const SIZE = 160;
 
@@ -31,12 +31,12 @@ export function PinchRotate() {
     });
   };
   return (
-    <MotionSection title={t("motion.transform.title")} subtitle={t("motion.transform.subtitle")}>
+    <MotionSection title={t("motion.transform.title")}>
       <View class="flex-col gap-3">
-        <View class="items-center justify-center overflow-hidden rounded-lg border border-border bg-muted" style={{ height: SIZE + 24 }}>
+        <Stage class="items-center justify-center" style={{ height: SIZE + 24 }}>
           <View
             testID="transform-card"
-            class="items-center justify-center overflow-hidden rounded-lg border border-border bg-primary"
+            class="items-center justify-center overflow-hidden rounded-(--radius-card) border border-border bg-primary"
             style={{
               width: SIZE,
               height: SIZE,
@@ -49,16 +49,16 @@ export function PinchRotate() {
             onPinchEnd={(e) => pinched.set(e.scale)}
             onRotationEnd={(e) => turned.set(Math.round(e.rotation))}
           >
-            <Text class="font-semibold text-primary-foreground" style={{ fontSize: design.demo.text.row }}>
+            <Text class="text-base font-semibold text-primary-foreground">
               {t("motion.transform.drag_me")}
             </Text>
           </View>
-        </View>
+        </Stage>
         <StatusLine testId="transform-status" status={status} />
-        <Button variant="secondary" size="small" name="Reset" class={hugOnDesktop()} onPress={reset}>
+        <Button variant="secondary" size="small" class={hugOnDesktop()} onPress={reset}>
           {t("motion.transform.reset")}
         </Button>
-        <ApiLine label={t("motion.transform.api")} api="pan_values + pinch_value + rotation_value" />
+        <ApiLine label={t("motion.transform.api")} api="pan + pinch + rotation" />
       </View>
     </MotionSection>
   );

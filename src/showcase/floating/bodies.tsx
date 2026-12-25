@@ -1,22 +1,23 @@
-import { Text, View, platform, token } from "nsh";
+import { View } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, ChoiceButton, IconSvgButton, focusRing } from "../../ui/Button";
+import { Button, ChoiceButton, IconSvgButton } from "../../ui/Button";
+import { NavRow } from "../../ui/Nav";
+import { SwatchButton } from "../../ui/Swatches";
+import { Caption } from "../../ui/Text";
 import { lucide } from "../../ui/Icons";
 import { swatchColor } from "./paint";
 import { LAYER_KEY, SWATCH_KEY, TOOL_KEY } from "./keys";
 import { LAYERS, TOOLS, TOOL_NAME, countOn } from "./state";
 import type { Floating, PaletteId, Paint } from "./state";
-import * as design from "../../ui/Design";
 
 const EYE = lucide('<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>');
 const EYE_OFF = lucide('<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.75 0 8.8 3.1 10.5 7.5a10.75 10.75 0 0 1-1.37 2.38"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5A10.75 10.75 0 0 1 12 19c-4.75 0-8.8-3.1-10.5-7.5a10.75 10.75 0 0 1 3.1-4.45"/><path d="m2 2 20 20"/>');
-const LAYER_ROW = 28;
 
 function ToolsBody(props: { f: Floating }) {
   const { f } = props;
   return (
     <View class="flex-col gap-2">
-      <View class="flex-row flex-wrap gap-1.5">
+      <View class="flex-row flex-wrap gap-2">
         {TOOLS.map((tool) => (
           <ChoiceButton
             name={TOOL_NAME[tool]}
@@ -40,44 +41,21 @@ function ToolsBody(props: { f: Floating }) {
   );
 }
 
-function SwatchChip(props: { f: Floating; index: number }) {
-  const { f, index } = props;
-  const selected = () => f.paint().swatch === index;
-  const side = platform.desktop ? 28 : 44;
-  return (
-    <View
-      role="button"
-      hoverStyle={{ opacity: design.demo.press.hover }}
-      activeStyle={{ opacity: design.demo.press.active }}
-      focusVisibleStyle={focusRing()}
-      accessibilityLabel={t(SWATCH_KEY[index])}
-      accessibilityState={{ selected: selected() }}
-      onPress={() => f.paint.set({ ...f.paint(), swatch: index })}
-      class="items-center justify-center rounded-full"
-      style={{
-        width: side,
-        height: side,
-        borderWidth: selected() ? design.border.strong : design.border.hairline,
-        borderColor: selected() ? token("foreground") : token("border"),
-      }}
-    >
-      <View class="rounded-full" style={{ width: design.demo.swatch, height: design.demo.swatch, backgroundColor: swatchColor(index) }} />
-    </View>
-  );
-}
-
 function ColorsBody(props: { f: Floating }) {
   const { f } = props;
   return (
     <View class="flex-col gap-2">
-      <View class="flex-row flex-wrap gap-1.5">
-        {SWATCH_KEY.map((_, index) => (
-          <SwatchChip f={f} index={index} />
+      <View class="flex-row flex-wrap gap-2">
+        {SWATCH_KEY.map((key, index) => (
+          <SwatchButton
+            color={swatchColor(index)}
+            name={t(key)}
+            selected={f.paint().swatch === index}
+            onPress={() => f.paint.set({ ...f.paint(), swatch: index })}
+          />
         ))}
       </View>
-      <Text testID="floating-color" class="text-xs text-muted-foreground">
-        {t("floating.color", { v: t(SWATCH_KEY[f.paint().swatch]) })}
-      </Text>
+      <Caption testID="floating-color">{t("floating.color", { v: t(SWATCH_KEY[f.paint().swatch]) })}</Caption>
     </View>
   );
 }
@@ -96,26 +74,19 @@ function LayerRow(props: { f: Floating; layer: number }) {
   return (
     <View class="flex-row items-center gap-1">
       <IconSvgButton
-        size={design.demo.icon.inline}
-        style={{ width: LAYER_ROW, height: LAYER_ROW, borderRadius: design.demo.radius.tool, borderWidth: 0, backgroundColor: "transparent" }}
-        hoverStyle={{ backgroundColor: token("accent") }}
+        quiet
         svg={shown() ? EYE : EYE_OFF}
         name={`Show ${LAYERS[layer]}`}
+        accessibilityState={{ pressed: shown() }}
         onPress={() => setVisible(f, layer, !shown())}
       />
-      <View
-        role="button"
-        hoverStyle={{ opacity: design.demo.press.hover }}
-        activeStyle={{ opacity: design.demo.press.active }}
-        focusVisibleStyle={focusRing()}
-        accessibilityLabel={LAYERS[layer]}
-        accessibilityState={{ selected: active() }}
-        onPress={() => f.paint.set({ ...f.paint(), layer })}
-        class="flex-1 flex-row items-center justify-between rounded-sm px-2"
-        style={{ height: LAYER_ROW, backgroundColor: active() ? token("accent") : "transparent" }}
-      >
-        <Text class="text-sm font-medium text-foreground">{t(LAYER_KEY[layer])}</Text>
-        <Text class="text-xs text-muted-foreground">{countOn(f.paint(), layer)}</Text>
+      <View class="flex-1 px-2">
+        <NavRow
+          label={t(LAYER_KEY[layer])}
+          selected={active()}
+          onPress={() => f.paint.set({ ...f.paint(), layer })}
+          trailing={<Caption>{countOn(f.paint(), layer)}</Caption>}
+        />
       </View>
     </View>
   );
@@ -128,9 +99,7 @@ function LayersBody(props: { f: Floating }) {
       {[2, 1, 0].map((layer) => (
         <LayerRow f={f} layer={layer} />
       ))}
-      <Text testID="floating-layer" class="text-xs text-muted-foreground">
-        {t("floating.drawing_on", { v: t(LAYER_KEY[f.paint().layer]) })}
-      </Text>
+      <Caption testID="floating-layer">{t("floating.drawing_on", { v: t(LAYER_KEY[f.paint().layer]) })}</Caption>
     </View>
   );
 }

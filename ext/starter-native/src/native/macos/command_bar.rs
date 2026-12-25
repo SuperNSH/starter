@@ -1,5 +1,6 @@
 use std::{
     cell::{OnceCell, RefCell},
+    collections::HashMap,
     ffi::c_void,
     rc::Rc,
     time::{Duration, Instant},
@@ -22,15 +23,13 @@ use crate::native::COMMAND_BAR;
 mod ground;
 mod list;
 mod main_window;
+mod paint;
 mod panel;
+mod style;
 mod views;
 
-pub(super) const WIDTH: f64 = 680.0;
-const HEIGHT: f64 = 430.0;
-const TOP: f64 = 64.0;
-const FOOTER: f64 = 36.0;
-const ROW: f64 = 44.0;
-const RADIUS: f64 = 18.0;
+use style::{Look, Metrics, Words};
+
 const TOGGLE_CLICK: Duration = Duration::from_millis(400);
 
 #[derive(Clone)]
@@ -38,16 +37,23 @@ struct Item {
     id: String,
     title: String,
     group: String,
-    symbol: String,
+    icon: String,
     shortcut: String,
     front: bool,
 }
 
+#[derive(Clone)]
 struct Views {
     panel: Retained<AnyObject>,
+    content: Retained<NSView>,
+    icon: Retained<AnyObject>,
     field: Retained<AnyObject>,
+    rules: [Retained<AnyObject>; 2],
+    scroll: Retained<AnyObject>,
     list: Retained<AnyObject>,
-    ground: ground::Ground,
+    hints: Retained<AnyObject>,
+    anywhere: Retained<AnyObject>,
+    ground: Rc<ground::Ground>,
 }
 
 #[derive(Default)]
@@ -58,9 +64,14 @@ struct State {
     rows: Vec<Retained<AnyObject>>,
     views: Option<Views>,
     dress: ground::Dress,
+    look: Look,
+    metrics: Metrics,
+    words: Words,
+    icons: HashMap<(String, u64), Retained<AnyObject>>,
     context: Option<ComponentContext>,
     bridge: Option<Retained<NSView>>,
     status: Option<Retained<AnyObject>>,
+    menu: Option<[Retained<AnyObject>; 3]>,
     main_patched: bool,
     left: Option<Instant>,
 }
@@ -255,7 +266,7 @@ impl NativeComponent for Bridge {
                                     id: text("id"),
                                     title: text("title"),
                                     group: text("group"),
-                                    symbol: text("symbol"),
+                                    icon: text("icon"),
                                     shortcut: text("shortcut"),
                                     front: c["front"].as_bool().unwrap_or_default(),
                                 }
@@ -264,6 +275,24 @@ impl NativeComponent for Bridge {
                     })
                     .unwrap_or_default();
                 bar.ivars().borrow_mut().items = items;
+            }
+            "look" => {
+                if let Some(value) = value {
+                    bar.ivars().borrow_mut().look = Look::read(value);
+                    bar.paint();
+                }
+            }
+            "metrics" => {
+                if let Some(value) = value {
+                    bar.ivars().borrow_mut().metrics = Metrics::read(value);
+                    bar.paint();
+                }
+            }
+            "words" => {
+                if let Some(value) = value {
+                    bar.ivars().borrow_mut().words = Words::read(value);
+                    bar.paint();
+                }
             }
             "open" => {
                 let seen = value.and_then(JsonValue::as_u64).unwrap_or_default();

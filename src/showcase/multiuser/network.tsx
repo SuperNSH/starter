@@ -1,8 +1,8 @@
 import { ChoiceButton } from "../../ui/Button";
-import { Card } from "../../ui/Layout";
+import { Card, Section } from "../../ui/Layout";
 import { SwitchRow } from "../../ui/Controls";
 import { SliderControl } from "../../ui/Slider";
-import { Muted, SectionTitle } from "../../ui/Text";
+import { Caption, Muted, RowLabel } from "../../ui/Text";
 import { computed, effect, signal, View } from "nsh";
 import type { JSX, Signal } from "nsh";
 import { t } from "nsh/i18n";
@@ -71,32 +71,33 @@ export function NetworkPanel(props: { state: Multiuser }): JSX.Element {
     });
   });
   return (
-    <Card testID="mu-network">
-      <SectionTitle>{t("multiuser.net.title")}</SectionTitle>
-      <Muted testID="mu-latency">{t("multiuser.net.latency", { ms: Math.round(latency()) })}</Muted>
-      <SliderControl name="Latency" value={latency} min={0} max={1500} />
-      <Presets value={latency} options={LATENCIES} />
-      <Muted testID="mu-loss">{t("multiuser.net.loss", { pct: Math.round(loss()) })}</Muted>
-      <SliderControl name="Packet loss" value={loss} min={0} max={50} />
-      <Presets value={loss} options={DROPS} />
-      <SwitchRow
-        label={t("multiuser.net.work_offline")}
-        checked={offline}
-        onChange={(next: boolean) => {
-          session.setOffline(next);
-          changed();
-        }}
-      />
-      <SwitchRow
-        label={t("multiuser.net.peers_live")}
-        checked={live}
-        onChange={(next: boolean) => {
-          session.live = next;
-          changed();
-        }}
-      />
-      <Muted testID="mu-queue">{queue()}</Muted>
-      <Muted testID="mu-stats">{stats()}</Muted>
-    </Card>
+    <Section title={t("multiuser.net.title")}>
+      <Card testID="mu-network">
+        <RowLabel testID="mu-latency">{t("multiuser.net.latency", { ms: Math.round(latency()) })}</RowLabel>
+        <SliderControl name="Latency" value={latency} min={0} max={1500} />
+        <Presets value={latency} options={LATENCIES} />
+        <RowLabel testID="mu-loss">{t("multiuser.net.loss", { pct: Math.round(loss()) })}</RowLabel>
+        <SliderControl name="Packet loss" value={loss} min={0} max={50} />
+        <Presets value={loss} options={DROPS} />
+        <SwitchRow
+          label={t("multiuser.net.work_offline")}
+          checked={offline}
+          onChange={(next: boolean) => {
+            session.setOffline(next);
+            changed();
+          }}
+        />
+        <SwitchRow
+          label={t("multiuser.net.peers_live")}
+          checked={live}
+          onChange={(next: boolean) => {
+            session.live = next;
+            changed();
+          }}
+        />
+        <Muted testID="mu-queue">{queue()}</Muted>
+        <Caption testID="mu-stats">{stats()}</Caption>
+      </Card>
+    </Section>
   );
 }

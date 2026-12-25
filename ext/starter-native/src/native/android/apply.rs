@@ -15,9 +15,10 @@ use super::jvm::{
     OFF_GREY, STEPS, argb, call, checked_colours, colours, constant, density, report_error,
     string_array, text_of,
 };
+use super::typeface;
 
-const COMPLEX_UNIT_DIP: i32 = 1;
-const ROW_LABEL_DIP: f32 = 17.0;
+const REGULAR: i32 = 400;
+const MEDIUM: i32 = 500;
 
 const TINT_LIST: &str = "(Landroid/content/res/ColorStateList;)V";
 const POPUP_MIN_HEIGHT_DP: f32 = 44.0;
@@ -162,6 +163,11 @@ impl Control {
                 }
             }
         }
+        match self.widget {
+            Widget::Button | Widget::Checkbox => typeface::apply(env, view, MEDIUM)?,
+            Widget::Text | Widget::Search => typeface::apply(env, view, REGULAR)?,
+            _ => {}
+        }
         self.tinted = tint;
         let sized = if self.widget.ripple_room() > 0.0 {
             self.frame.as_obj()
@@ -274,13 +280,7 @@ impl Control {
                     .i()?;
                 call(env, &button, "setId", "(I)V", &[JValue::Int(id)])?;
                 set_text(env, &button, "setText", item)?;
-                call(
-                    env,
-                    &button,
-                    "setTextSize",
-                    "(IF)V",
-                    &[JValue::Int(COMPLEX_UNIT_DIP), JValue::Float(ROW_LABEL_DIP)],
-                )?;
+                typeface::apply(env, &button, MEDIUM)?;
                 call(
                     env,
                     view,

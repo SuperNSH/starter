@@ -1,0 +1,8 @@
+_version: 1
+command_bar.placeholder: "搜索页面和操作…"
+command_bar.open: "打开命令栏"
+command_bar.show: "显示 %{name}"
+command_bar.quit: "退出 %{name}"
+command_bar.hints: "↵ 打开   ↑↓ 移动   esc 关闭"
+command_bar.anywhere: "在任何位置按 %{key}"
+command_bar.empty: "没有匹配的页面或操作"

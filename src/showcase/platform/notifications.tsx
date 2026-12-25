@@ -1,10 +1,13 @@
-import { Notifications, signal, View, Text } from "nsh";
+import { Notifications, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import * as inbox from "../../store/inbox";
-import { ListRow } from "../../ui/Nav";
+import { Button } from "../../ui/Button";
+import { GroupRow } from "../../ui/GroupCard";
 import { notify } from "../../ui/Toast";
-import { ActionButton, Hint, Panel, QuietButton } from "./widgets";
+import { EmptyState } from "../../ui/States";
+import { Body, Caption } from "../../ui/Text";
+import { ActionButton, Panel, QuietButton } from "./widgets";
 
 type Permission = "default" | "granted" | "denied" | "unavailable";
 
@@ -15,25 +18,36 @@ const PERMISSION_KEYS = {
   unavailable: "platform.notifications.unavailable",
 } as const;
 
+function MarkRead(props: { id: number }): JSX.Element {
+  return (
+    <Button testID={`platform-inbox-${props.id}-mark`} variant="ghost" size="small" onPress={() => inbox.markRead(props.id)}>
+      {t("platform.inbox.mark_one")}
+    </Button>
+  );
+}
+
 function Inbox(): JSX.Element {
   return (
     <View class="flex-col gap-2">
       <View class="flex-row flex-wrap items-center gap-2">
-        <Text testID="platform-inbox-unread" class="text-sm font-medium">
+        <Body testID="platform-inbox-unread" class="font-medium">
           {t("platform.inbox.unread", { count: inbox.unread() })}
-        </Text>
-        <QuietButton id="platform-inbox-read" label="platform.inbox.mark_read" onPress={inbox.markAllRead} />
-        <QuietButton id="platform-inbox-clear" label="platform.inbox.clear" onPress={inbox.clear} />
+        </Body>
+        <QuietButton id="platform-inbox-read" label="platform.inbox.mark_read" disabled={inbox.unread() === 0} onPress={inbox.markAllRead} />
+        <QuietButton id="platform-inbox-clear" label="platform.inbox.clear" disabled={inbox.entries().length === 0} onPress={inbox.clear} />
       </View>
-      {inbox.entries().length === 0 ? <Hint text="platform.inbox.empty" /> : null}
-      {inbox.entries().map((entry) => (
-        <ListRow
-          testID={`platform-inbox-${entry.id}`}
-          title={entry.title}
-          detail={`${entry.body} · ${t(entry.shownBySystem ? "platform.inbox.via_system" : "platform.inbox.via_toast")}`}
-          onPress={() => inbox.markRead(entry.id)}
-        />
-      ))}
+      {inbox.entries().length === 0 ? <EmptyState title={t("platform.inbox.empty")} /> : null}
+      <View class="flex-col">
+        {inbox.entries().map((entry, index) => (
+          <GroupRow
+            testID={`platform-inbox-${entry.id}`}
+            first={index === 0}
+            label={entry.title}
+            description={`${entry.body} · ${t(entry.shownBySystem ? "platform.inbox.via_system" : "platform.inbox.via_toast")}`}
+            control={entry.read ? <Caption>{t("platform.inbox.read")}</Caption> : <MarkRead id={entry.id} />}
+          />
+        ))}
+      </View>
     </View>
   );
 }
@@ -45,17 +59,19 @@ export function NotificationsCard(): JSX.Element {
   return (
     <Panel title="platform.notifications.title">
       <View class="flex-col gap-2">
-        <Text testID="platform-notifications-status" class="text-sm">
+        <Body testID="platform-notifications-status">
           {(() => {
             const answer = permission();
             return answer === null ? t("platform.notifications.checking") : t(PERMISSION_KEYS[answer]);
           })()}
-        </Text>
-        <QuietButton
-          id="platform-notifications-ask"
-          label="platform.notifications.ask"
-          onPress={() => void Notifications.requestPermission().then((answer) => permission.set(answer))}
-        />
+        </Body>
+        <If when={permission() === "default"}>
+          <QuietButton
+            id="platform-notifications-ask"
+            label="platform.notifications.ask"
+            onPress={() => void Notifications.requestPermission().then((answer) => permission.set(answer))}
+          />
+        </If>
         <ActionButton
           id="platform-notifications-send"
           label="platform.notifications.send"
@@ -69,12 +85,11 @@ export function NotificationsCard(): JSX.Element {
             });
           }}
         />
-        <If when={() => sent() !== null}>
-          <Text testID="platform-notifications-result" class="text-sm">
+        <If when={sent() !== null}>
+          <Body testID="platform-notifications-result">
             {sent() ? t("platform.notifications.sent") : t("platform.notifications.refused")}
-          </Text>
+          </Body>
         </If>
-        <Hint text="platform.notifications.note" />
         <Inbox />
       </View>
     </Panel>

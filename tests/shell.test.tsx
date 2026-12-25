@@ -152,12 +152,12 @@ test("back_pops_a_page_then_asks_to_exit", async () => {
   await app.waitUntil(() => app.count("text:Language") === 0, { timeout: WAIT });
 
   await app.back();
-  await app.waitFor("text:Exit nsh-starter?");
+  await app.waitFor("text:Quit nsh-starter?");
   await app.press("role:button[Cancel]");
-  await app.waitFor("text:Exit nsh-starter?", { state: "gone", timeout: WAIT });
+  await app.waitFor("text:Quit nsh-starter?", { state: "gone", timeout: WAIT });
 
   await app.back();
-  await app.waitFor("text:Exit nsh-starter?");
+  await app.waitFor("text:Quit nsh-starter?");
 });
 
 test("the_palette_opens_and_navigates", async () => {
@@ -184,18 +184,18 @@ test("the_desktop_width_takes_the_sidebar", async () => {
   expect(narrow.count("id:sidebar-rail-toggle")).toBe(0);
 });
 
-test("the_phone_header_is_one_44_point_row_under_the_safe_area_with_a_17_point_title", async () => {
+test("the_phone_header_is_one_44_point_row_under_the_safe_area_with_an_18_point_title", async () => {
   const app = await open("..", { clock: { time: 0 }, platform: "android", safeArea: { top: 24 } });
   await app.press("text:Native vs app");
   await app.waitFor("id:page-header");
   expect(app.layout("id:page-header")?.height).toBe(44 + 24);
-  expect(app.spanStyle("id:page-header >> text:Native vs app")?.fontSize).toBe(17);
+  expect(app.spanStyle("id:page-header >> text:Native vs app")?.fontSize).toBe(18);
 
   const wide = await open("..", { clock: { time: 0 }, width: 1280, height: 800, platform: "macos" });
   await wide.press("id:nav-diagnostics");
   await wide.waitFor("id:page-header");
   expect(wide.layout("id:page-header")?.height).toBe(52);
-  expect(wide.spanStyle("id:page-header >> text:Diagnostics")?.fontSize).toBe(13);
+  expect(wide.spanStyle("id:page-header >> text:Diagnostics")?.fontSize).toBe(14);
 });
 
 test("the_header_keeps_its_buttons_clear_of_window_controls_on_the_right", () => {
@@ -331,7 +331,7 @@ test("the_account_menu_signs_in_and_out", async () => {
 test("a_panicking_page_shows_the_boundary_and_tries_again", async () => {
   const app = await open("./fixtures/shell/guarded.tsx", { clock: { time: 0 } });
   await app.waitFor("id:page-failed >> text:This page failed");
-  await app.waitFor("text:/the page read a missing field/");
+  expect(app.count("text:/the page read a missing field/")).toBe(0);
   await app.press("role:button[Try again]");
   await app.waitFor("text:The page drew");
 });

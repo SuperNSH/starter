@@ -2,11 +2,9 @@ import { LayoutAnimation, Text, View, signal, token } from "nsh";
 import type { LayoutAnimationAnimation, LayoutAnimationConfig } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
-import { TabBar } from "../../ui/Tabs";
+import { SegmentedLabels } from "../../ui/Segmented";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
 import type { Said } from "./parts";
-import * as design from "../../ui/Design";
-
 const FITTED: LayoutAnimationAnimation = { type: "spring", springDamping: 0.7 };
 const PRESETS: LayoutAnimationConfig[] = [
   { duration: 420, create: FITTED, update: FITTED, delete: FITTED },
@@ -31,10 +29,10 @@ function shuffle(items: number[]): number[] {
 function Tile(props: { id: number }) {
   return (
     <View
-      class="items-center justify-center rounded-lg"
+      class="items-center justify-center rounded-(--radius-control)"
       style={{ width: 44, height: 44, backgroundColor: token(TILE_TOKENS[props.id - 1]) }}
     >
-      <Text class="font-semibold text-card-foreground" style={{ fontSize: design.demo.text.row }}>
+      <Text class="text-base font-semibold text-card-foreground">
         {String(props.id)}
       </Text>
     </View>
@@ -58,9 +56,10 @@ export function LayoutReorder() {
     status.set(said(() => t("motion.layout.shuffled", { order: orderLine(list) })));
   };
   return (
-    <MotionSection title={t("motion.layout.title")} subtitle={t("motion.layout.subtitle")}>
+    <MotionSection title={t("motion.layout.title")}>
       <View class="flex-col gap-3">
-        <TabBar
+        <SegmentedLabels
+          testID="motion-layout-preset"
           selected={preset}
           labels={[t("motion.layout.spring"), t("motion.layout.ease"), t("motion.layout.linear")]}
           onSelect={(at) => preset.set(at)}
@@ -71,15 +70,15 @@ export function LayoutReorder() {
           </Each>
         </View>
         <View class="flex-row gap-2">
-          <Button variant="secondary" size="small" name="Reverse" onPress={reverse}>
+          <Button variant="secondary" size="small" onPress={reverse}>
             {t("motion.layout.reverse")}
           </Button>
-          <Button variant="secondary" size="small" name="Shuffle" onPress={shuffleNow}>
+          <Button variant="secondary" size="small" onPress={shuffleNow}>
             {t("motion.layout.shuffle")}
           </Button>
         </View>
         <StatusLine testId="layout-status" status={status} />
-        <ApiLine label={t("motion.layout.api")} api="animate_layout" />
+        <ApiLine label={t("motion.layout.api")} api="LayoutAnimation.configureNext" />
       </View>
     </MotionSection>
   );

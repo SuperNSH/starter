@@ -13,7 +13,7 @@ export interface SignUpValues {
   meetingTime: string | null;
   region: string | null;
   interests: string[];
-  plan: string | null;
+  plan: string;
   terms: boolean;
   newsletter: boolean;
   age: number;
@@ -34,7 +34,7 @@ export const EMPTY_SIGNUP: SignUpValues = {
   meetingTime: null,
   region: null,
   interests: [],
-  plan: null,
+  plan: "free",
   terms: false,
   newsletter: false,
   age: 21,
@@ -93,7 +93,7 @@ function valuesOf(draft: Partial<Draft>): SignUpValues {
     meetingTime: draft.meeting_time ?? null,
     region: draft.region ?? null,
     interests: draft.interests ?? [],
-    plan: draft.plan ?? null,
+    plan: draft.plan ?? EMPTY_SIGNUP.plan,
     terms: draft.terms ?? false,
     newsletter: draft.newsletter ?? false,
     age: draft.age ?? EMPTY_SIGNUP.age,

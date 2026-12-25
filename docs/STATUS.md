@@ -4,6 +4,36 @@ What is done, what was verified how (command + evidence path under
 `docs/evidence/<area>/`), and what is NOT verified. A claim with no evidence
 is unverified. Every area updates its own section as it lands work.
 
+## After the brand standards: owner's notes (2026-12-25)
+
+- **Gates** on this code: `just check` exit 0; `just test` 1169 tests, 1168 passed, 0 failed, 1 skipped, with `collab-server` on port 8799; `just smoke` exit 0; `rules: ok`.
+- **Looked at** (the pictures were not kept in the repository):
+  - macOS, Glass dark and Classic light: a Data post and the way back, the notification sheet, the order details, dictation on the Platform page, the command bar.
+  - Web, Glass dark and Classic light: the same post, sheet and palette.
+  - iPhone (simulator), Glass dark and Classic light: the restored dialog and sheet rows with the system's own sheet, the notification sheet, the palette, a Data post.
+- **Dictation on macOS:** macOS ends an app that asks for speech recognition while the process it holds responsible has no `NSSpeechRecognitionUsageDescription`. Under `nsh run` that is the terminal. `System.speechDescribed()` reads the app's own Info.plist, and the button stays off without the text. A packaged app (`nsh package --target macos`) carries the text in its Info.plist.
+- **Not verified:** dictating in the packaged app, which needs a person to allow it. These changes on Android, and the sheet and the palette on Windows and Ubuntu, beyond the app starting there.
+
+## Brand standards on every screen (2026-12-25)
+
+- **Gates**, run last on the final code: `just check` exit 0; `just test` 1169 tests, 1168 passed, 0 failed, 1 skipped, with `collab-server` on port 8799 for `vision/multiuser_live`; `just smoke` exit 0; `rules: ok`.
+- **Every page opened and looked at.** The pictures were not kept in the repository.
+
+| Target | Every page (37 routes) | Spot checks |
+|---|---|---|
+| macOS | Glass dark, Classic light, Transparent dark, Solid dark | Settings window, menus, sheet, toast |
+| iPhone (simulator) | Glass dark | none in light or another style |
+| Android (a phone) | Glass dark | Classic dark, Transparent dark, Solid light, Glass light |
+| Windows 11 (VM) | Glass dark, Solid light | the other dark styles, Settings window, dialogs, sheet, toast |
+| Ubuntu (VM) | Glass dark, Solid light | the other dark styles, Settings window, menus, dialogs, sheet, toast |
+| Web | Glass dark, Classic light | Settings modal, palette, menus, dialogs, sheet |
+
+- The page tours of macOS, the iPhone, Android, Windows and Ubuntu ran before the last small edits. What those edits touch was looked at again: the pages that always move on Ubuntu, the slider on Android, and everything that opens on Windows and Ubuntu.
+- **Not verified:**
+  - The blur behind an open menu on Windows, on this code. The system draws it, and nsh's test picture leaves it out (`nsh-platform-windows-0.11.0/src/synth.rs`, `overlays`). Its settings are the same as before this work.
+  - A toast on the web.
+- **Known:** the shader preview is blank on a phone with a 2018 Adreno driver. A plain one-colour gradient shader is blank there too, while `shadersAvailable()` says true.
+
 ## TSX migration on nsh 0.10.1 (2026-12-18)
 
 ### Powered run and landing page (2026-12-18)

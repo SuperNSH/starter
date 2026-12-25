@@ -1,9 +1,9 @@
-import { Image, Text, View, token } from "nsh";
+import { Image, View, token } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Area, Line, Plot } from "nsh/base/plot";
 import { Card, Skeleton, SkeletonOf } from "../../ui/Layout";
-import { Muted } from "../../ui/Text";
+import { Caption, Label, Muted, Title } from "../../ui/Text";
 import { down, up } from "../../ui/Tokens";
 import { ARROW_DOWN, ARROW_UP, svgUri } from "../../ui/Icons";
 import { withAlpha } from "../../ui/Tokens";
@@ -34,11 +34,11 @@ function Delta(props: { kpi: () => Kpi }): JSX.Element {
   };
   return (
     <View class="flex-row items-center gap-1">
-      {delta() === null ? null : <Image src={svgUri(rising() ? ARROW_UP : ARROW_DOWN)} style={{ width: design.demo.icon.trend, height: design.demo.icon.trend, tintColor: color() }} />}
-      <Text class="text-xs font-medium tabular-nums" style={{ color: color() }}>
+      {delta() === null ? null : <Image src={svgUri(rising() ? ARROW_UP : ARROW_DOWN)} style={{ width: design.icon.tiny, height: design.icon.tiny, tintColor: color() }} />}
+      <Label class="tabular-nums" style={{ color: color() }}>
         {delta() === null ? t("analytics.kpi.no_prior") : deltaText(props.kpi(), delta() ?? 0)}
-      </Text>
-      <Muted class="text-xs">{t("analytics.kpi.vs_prior")}</Muted>
+      </Label>
+      <Caption>{t("analytics.kpi.vs_prior")}</Caption>
     </View>
   );
 }
@@ -48,17 +48,17 @@ function KpiCard(props: { ws: Workspace; at: number }): JSX.Element {
   return (
     <View class="grow basis-[200px] min-w-[160px]">
       <Card class="gap-2" testID={`analytics-kpi-${kpi().key}`}>
-        <Muted class="text-sm">{t(LABELS[kpi().key])}</Muted>
-        <Text class="text-2xl font-semibold tabular-nums text-card-foreground">{kpi().value}</Text>
+        <Muted>{t(LABELS[kpi().key])}</Muted>
+        <Title class="tabular-nums">{kpi().value}</Title>
         <Delta kpi={kpi} />
         <Plot<Point>
           data={kpi().spark.map((v) => ({ v }))}
           y="v"
           accessibilityLabel="Trend"
           class="w-full"
-          style={{ height: design.demo.chart.spark }}
+          style={{ height: design.height.dense }}
         >
-          <Area curve="linear" style={{ fill: withAlpha(token("chart-1"), design.demo.areaFill.soft) }} />
+          <Area curve="linear" style={{ fill: withAlpha(token("chart-1"), design.alpha.tint) }} />
           <Line curve="linear" style={{ stroke: token("chart-1") }} />
         </Plot>
       </Card>
@@ -83,9 +83,9 @@ export function KpiSkeletons(): JSX.Element {
       {[0, 1, 2, 3].map(() => (
         <View class="grow basis-[200px] min-w-[160px]">
           <Card class="gap-2">
-            <Skeleton class="w-20 h-4" />
-            <SkeletonOf height={28} class="w-36" />
-            <SkeletonOf height={design.demo.chart.spark} />
+            <Skeleton class="w-24 h-4" />
+            <SkeletonOf height={design.height.control.small.desktop} class="w-32" />
+            <SkeletonOf height={design.height.dense} />
           </Card>
         </View>
       ))}

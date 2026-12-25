@@ -31,16 +31,16 @@ export function TreeOf(props: TreeOfProps): JSX.Element {
       selected={own.selected()}
       onSelectedChange={(e) => own.selected.set(e.selected)}
       accessibilityLabel={t("ui.tree.label")}
-      listStyle={{ padding: design.space.tree.list, gap: design.space.tree.gap }}
-      itemClass={classes(platform.desktop ? "min-h-8" : "min-h-12", "rounded-(--radius-control) px-2 py-1.5 text-sm text-foreground hover:bg-accent focus:bg-accent justify-center selected:bg-accent selected:font-medium disabled:opacity-50")}
+      listStyle={{ padding: design.space.xs, gap: design.space.hair }}
+      itemClass={classes(platform.desktop ? "min-h-8" : "min-h-12", "rounded-(--radius-control) px-2 py-1 text-sm font-medium text-foreground justify-center hover:bg-foreground/6 active:bg-foreground/12 selected:bg-foreground/10 selected:hover:bg-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50")}
       renderItem={(entry: TreeEntry) => (
-        <View class="flex-row items-center gap-2" style={{ paddingLeft: entry.depth * design.space.tree.indent }}>
+        <View class="flex-row items-center gap-2" style={{ paddingLeft: entry.depth * design.space.lg }}>
           {entry.folder ? (
-            <Image src={svgUri(CHEVRON_RIGHT)} style={{ width: design.icon.tree, height: design.icon.tree, tintColor: token("muted-foreground"), transform: [{ rotate: own.expanded().includes(entry.id) ? "90deg" : "0deg" }] }} />
+            <Image src={svgUri(CHEVRON_RIGHT)} style={{ width: design.icon.small, height: design.icon.small, tintColor: token("muted-foreground"), transform: [{ rotate: own.expanded().includes(entry.id) ? "90deg" : "0deg" }] }} />
           ) : (
-            <View style={{ width: design.icon.tree, height: design.icon.tree }} />
+            <View style={{ width: design.icon.small, height: design.icon.small }} />
           )}
-          <Text class="text-sm" style={{ color: token("foreground") }}>
+          <Text class="text-sm font-medium" style={{ color: token("foreground") }}>
             {entry.label}
           </Text>
         </View>

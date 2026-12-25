@@ -1,6 +1,7 @@
-import { Text, View, cleanup, signal, token, windowSize } from "nsh";
+import { View, cleanup, signal, token, windowSize } from "nsh";
 import { t } from "nsh/i18n";
 import { frost } from "../../ui/Glass";
+import { Caption } from "../../ui/Text";
 import { PaintCanvas } from "./paint";
 import { FloatingPalette } from "./palette";
 import { PALETTE_IDS, layoutPalette } from "./state";
@@ -25,15 +26,11 @@ function Hud(props: { f: Floating }) {
   cleanup(() => clearInterval(timer));
   return (
     <View
-      class="absolute flex-row gap-3 rounded-full px-2 py-1"
-      style={[{ left: design.demo.overlayInset, bottom: design.demo.overlayInset, zIndex: 100, pointerEvents: "none" }, frost(token("foreground"))]}
+      class="absolute flex-row gap-3 rounded-(--radius-overlay) border border-border px-3 py-1 shadow-overlay"
+      style={[{ left: design.space.md, bottom: design.space.md, zIndex: 100, pointerEvents: "none" }, frost(token("card"))]}
     >
-      <Text testID="floating-cursor" class="text-xs" style={{ color: token("background") }}>
-        {cursorText(f.cursor())}
-      </Text>
-      <Text testID="floating-rate" class="text-xs" style={{ color: token("background") }}>
-        {t("floating.repaints", { n: rate() })}
-      </Text>
+      <Caption testID="floating-cursor">{cursorText(f.cursor())}</Caption>
+      <Caption testID="floating-rate">{t("floating.repaints", { n: rate() })}</Caption>
     </View>
   );
 }
@@ -43,7 +40,7 @@ export function Workspace(props: { f: Floating }) {
   return (
     <View
       testID="floating-workspace"
-      class="relative w-full overflow-hidden rounded-(--radius) border border-border bg-background"
+      class="relative w-full overflow-hidden rounded-(--radius-card) border border-border bg-background"
       style={{ height: compact() ? 380 : 520 }}
       onLayout={({ bounds }) => f.area.set({ w: bounds.size.width, h: bounds.size.height })}
       onMouseMove={(e) => f.cursor.set({ x: e.position.x, y: e.position.y })}

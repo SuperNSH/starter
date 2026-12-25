@@ -3,6 +3,7 @@ import { Canvas, effect, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
+import { Stage } from "../../ui/Layout";
 import { Caption, Demo, ToolButton } from "./parts";
 
 const BARS = 48;
@@ -37,14 +38,15 @@ export function FrameLoop(): JSX.Element {
     return () => clearInterval(id);
   });
   return (
-    <Demo title={t("canvas.frame_loop.title")} subtitle={t("canvas.frame_loop.subtitle")}>
-      <Canvas
-        testID="sweep"
-        accessibilityLabel="Animated sweep"
-        class="rounded-lg border border-border bg-muted"
-        style={{ height: 140 }}
-        draw={(cx, size) => drawSweep(cx, size.width, size.height, tick())}
-      />
+    <Demo title={t("canvas.frame_loop.title")}>
+      <Stage>
+        <Canvas
+          testID="sweep"
+          accessibilityLabel="Animated sweep"
+          style={{ height: 140 }}
+          draw={(cx, size) => drawSweep(cx, size.width, size.height, tick())}
+        />
+      </Stage>
       <View class="flex-row gap-2">
         <ToolButton
           testID="sim-toggle"

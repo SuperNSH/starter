@@ -3,15 +3,15 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Native } from "starter-native";
 import backdrop from "../../../assets/canvas/photo.png";
-import { Badge, Card } from "../../ui/Layout";
+import { Badge, Card, Section } from "../../ui/Layout";
 import type { BadgeTone } from "../../ui/Layout";
 import { nativeFor } from "../../ui/Mix";
 import type { MixControl } from "../../ui/Mix";
-import { Code, Muted, SectionTitle } from "../../ui/Text";
+import { Code } from "../../ui/Text";
 
 export function OverPhoto(props: { children: JSX.Element }): JSX.Element {
   return (
-    <View class="w-full h-[220px] rounded-lg overflow-hidden">
+    <View class="w-full h-[220px] rounded-(--radius-card-inner) overflow-hidden">
       <Image src={backdrop} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, objectFit: "cover" }} />
       <View class="absolute inset-0 p-4 flex-col justify-between">{props.children}</View>
     </View>
@@ -34,7 +34,6 @@ function Column(props: { tag: string; tone: BadgeTone; chosen: boolean; testID: 
 
 export interface CompareProps {
   title: string;
-  advice: string;
   app: JSX.Element;
   native: () => JSX.Element;
   systemHere?: boolean;
@@ -54,9 +53,7 @@ function systemChosen(starter: CompareProps["starter"]): boolean {
 
 export function Compare(props: CompareProps): JSX.Element {
   return (
-    <View class="flex-col gap-2">
-      <SectionTitle>{props.title}</SectionTitle>
-      <Muted>{props.advice}</Muted>
+    <Section title={props.title}>
       <View class="flex-row flex-wrap gap-3">
         <Column tag={t("native_vs_app.app")} tone="neutral" chosen={props.starter !== undefined && !systemChosen(props.starter)} testID={`compare-${props.id ?? "row"}-app`}>
           {props.app}
@@ -69,7 +66,7 @@ export function Compare(props: CompareProps): JSX.Element {
           )}
         </If>
       </View>
-      <Code>{props.readout()}</Code>
-    </View>
+      <Code class="self-start">{props.readout()}</Code>
+    </Section>
   );
 }

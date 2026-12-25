@@ -1,10 +1,11 @@
-import { View, cleanup, linkedSignal, platform, token, type JSX } from "nsh";
+import { View, linkedSignal, platform, token, type JSX } from "nsh";
 import { NavStack } from "nsh/base";
 import { page as pageOf, pageTitle, tabs } from "../app/pages";
 import { parent as routeParent } from "../app/routes";
 import * as appearance from "../store/appearance";
 import * as nav from "../store/nav";
-import { sidebarOpen } from "../store/shell";
+import { closeWelcome, sidebarOpen, welcomeOpen } from "../store/shell";
+import { ConfirmHost } from "../ui/Alert";
 import { ShellRoot, hasWindowMaterial, nativeGlass, useGlass, useMaterial } from "../ui/Glass";
 import { lucide } from "../ui/Icons";
 import * as design from "../ui/Design";
@@ -14,9 +15,11 @@ import { ToastHost } from "../ui/Toast";
 import { WindowButtons } from "../ui/WindowButtons";
 import { CommandBarBridge } from "./CommandBar";
 import { installChrome } from "./Chrome";
+import { currentIn } from "./Current";
 import { TITLE_BAR, desktop } from "./host";
 import { ErrorBanner } from "./ErrorBanner";
 import { ExitPrompt } from "./ExitPrompt";
+import { FirstRunPage } from "./FirstRun";
 import { PaletteDialog, dispatch } from "./Palette";
 import { PageScreen } from "./PageScreen";
 import { SettingsHost } from "./SettingsWindow";
@@ -65,13 +68,7 @@ function DesktopShell(): JSX.Element {
 
 function PhoneShell(): JSX.Element {
   const routes = tabs();
-  const none = routes.length;
-  const selected = linkedSignal(() => {
-    const at = routes.indexOf(nav.current());
-    return at < 0 ? none : at;
-  });
-  nav.setPushesChildren(true);
-  cleanup(() => nav.setPushesChildren(false));
+  const selected = linkedSignal(() => routes.indexOf(currentIn(routes)));
   const openTab = (index: number) => {
     const route = routes[index];
     if (route !== undefined && route !== nav.current()) nav.open(route);
@@ -113,9 +110,16 @@ function PhoneShell(): JSX.Element {
 
 export function Shell(): JSX.Element {
   return (
-    <ShellRoot material={appearance.material} tint={() => appearance.tintWithTheme()} testID="shell-root" class="flex-1 text-foreground">
+    <ShellRoot material={appearance.material} pace={appearance.motionMs} tint={() => appearance.tintWithTheme()} testID="shell-root" class="flex-1 text-foreground">
       <If when={desktop()} else={<PhoneShell />}>
         {() => <DesktopShell />}
+      </If>
+      <If when={welcomeOpen()}>
+        {() => (
+          <View class="absolute left-0 right-0 top-0 bottom-0">
+            <FirstRunPage onComplete={closeWelcome} />
+          </View>
+        )}
       </If>
       <WindowButtons bar={TITLE_BAR} inset={headerInset()} />
       <PaletteDialog />
@@ -123,6 +127,7 @@ export function Shell(): JSX.Element {
       <CommandBarBridge onRun={dispatch} />
       <ExitPrompt />
       <ToastHost />
+      <ConfirmHost />
       <ErrorBanner />
     </ShellRoot>
   );

@@ -10,8 +10,8 @@ use nsh_platform_macos::{
 };
 
 use super::{
-    CONTROL_SIZE_LARGE, Control, TITLE_POINTS, Target, class, glass, ns_string, popup_control_size,
-    rect,
+    CONTROL_SIZE_LARGE, Control, FAMILY, MEDIUM, REGULAR, TITLE_POINTS, Target, class, font, glass,
+    ns_string, popup_control_size, rect,
 };
 use crate::native::props::{Kind, Props};
 
@@ -89,16 +89,17 @@ pub(super) fn make(kind: Kind, context: ComponentContext) -> Box<dyn NativeCompo
                 let _: () = msg_send![v, setAction: sel!(act:)];
             }
         }
+        if matches!(kind, Kind::Text | Kind::Search) {
+            let _: () = msg_send![v, setFont: &*font(FAMILY, TITLE_POINTS, REGULAR)];
+        }
         match kind {
             Kind::Checkbox => {
                 let _: () = msg_send![v, setButtonType: 3_usize];
                 let _: () = msg_send![v, setControlSize: CONTROL_SIZE_LARGE];
             }
             Kind::Popup => {
-                let font: Retained<AnyObject> =
-                    msg_send![class(c"NSFont"), systemFontOfSize: TITLE_POINTS];
                 let _: () = msg_send![v, setControlSize: popup_control_size()];
-                let _: () = msg_send![v, setFont: &*font];
+                let _: () = msg_send![v, setFont: &*font(FAMILY, TITLE_POINTS, MEDIUM)];
             }
             Kind::Slider => {
                 let _: () = msg_send![v, setContinuous: true];
@@ -169,6 +170,7 @@ pub(super) unsafe fn tab_parts(
             initWithFrame: rect(240.0, 24.0)
         ];
         let _: () = msg_send![&*segmented, setTrackingMode: 0_usize];
+        let _: () = msg_send![&*segmented, setFont: &*font(FAMILY, TITLE_POINTS, MEDIUM)];
         let _: () = msg_send![&*segmented, setTarget: target];
         let _: () = msg_send![&*segmented, setAction: sel!(act:)];
         let _: () = msg_send![&*segmented, setAutoresizingMask: 1_usize | 4_usize | 8_usize];

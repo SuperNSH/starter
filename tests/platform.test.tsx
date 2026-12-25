@@ -24,7 +24,7 @@ function device(safeArea: { top: number; right: number; bottom: number; left: nu
 test("locale_switch_re_renders_strings", async () => {
   const opened = await app();
   await opened.waitFor("text:Clipboard");
-  await opened.press("text:中文");
+  await opened.nativeEvent("id:platform-language", "change", { index: 1 });
   await opened.waitFor("text:剪贴板");
   await opened.waitFor("text:当前: zh-CN");
 });

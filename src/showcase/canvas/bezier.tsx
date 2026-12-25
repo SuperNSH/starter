@@ -3,6 +3,7 @@ import { batch, Canvas, signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { withAlpha } from "../../ui/Tokens";
+import { Stage } from "../../ui/Layout";
 import { Caption, Demo, seriesColor, ToolButton } from "./parts";
 import type { Vec } from "./world";
 import * as design from "../../ui/Design";
@@ -79,34 +80,35 @@ export function BezierEditor(): JSX.Element {
   const dragging = signal<number | null>(null);
   let grabbed: number | null = null;
   return (
-    <Demo title={t("canvas.bezier.title")} subtitle={t("canvas.bezier.subtitle")}>
-      <Canvas
-        testID="bezier"
-        accessibilityLabel="Bézier editor"
-        class="rounded-lg border border-border bg-muted"
-        style={{ height: design.demo.stage.canvas }}
-        draw={(cx) => drawBezier(cx, points(), dragging())}
-        onStartShouldSetResponder={(e) => handleAt([e.locationX, e.locationY], points()) !== null}
-        onResponderGrant={(e) => {
-          grabbed = handleAt([e.locationX, e.locationY], points());
-          if (grabbed === null) return false;
-          dragging.set(grabbed);
-          return true;
-        }}
-        onResponderMove={(e) => {
-          const i = grabbed;
-          if (i === null) return;
-          points.update((all) => all.map((p, j): Vec => (j === i ? [e.locationX, e.locationY] : p)));
-        }}
-        onResponderRelease={() => {
-          grabbed = null;
-          dragging.set(null);
-        }}
-        onResponderTerminate={() => {
-          grabbed = null;
-          dragging.set(null);
-        }}
-      />
+    <Demo title={t("canvas.bezier.title")}>
+      <Stage>
+        <Canvas
+          testID="bezier"
+          accessibilityLabel="Bézier editor"
+          style={{ height: design.showcase.canvas }}
+          draw={(cx) => drawBezier(cx, points(), dragging())}
+          onStartShouldSetResponder={(e) => handleAt([e.locationX, e.locationY], points()) !== null}
+          onResponderGrant={(e) => {
+            grabbed = handleAt([e.locationX, e.locationY], points());
+            if (grabbed === null) return false;
+            dragging.set(grabbed);
+            return true;
+          }}
+          onResponderMove={(e) => {
+            const i = grabbed;
+            if (i === null) return;
+            points.update((all) => all.map((p, j): Vec => (j === i ? [e.locationX, e.locationY] : p)));
+          }}
+          onResponderRelease={() => {
+            grabbed = null;
+            dragging.set(null);
+          }}
+          onResponderTerminate={() => {
+            grabbed = null;
+            dragging.set(null);
+          }}
+        />
+      </Stage>
       <View class="flex-row gap-2">
         <ToolButton
           testID="bezier-reset"

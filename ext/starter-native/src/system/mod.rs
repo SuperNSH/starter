@@ -190,6 +190,13 @@ impl System {
         sys::focused()
     }
 
+    /// Whether the app's Info.plist explains speech recognition: macOS and
+    /// iOS end an app that asks for it without the text, as a development
+    /// build on macOS would. True on the other platforms.
+    pub fn speech_described() -> bool {
+        sys::speech_described()
+    }
+
     /// Why `METRICS_SUPPORTED` is false here, for the page's note.
     pub fn metrics_why_not() -> String {
         metrics::why_not().to_owned()

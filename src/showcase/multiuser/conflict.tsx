@@ -1,7 +1,7 @@
 import { Button } from "../../ui/Button";
 import { Card, Section } from "../../ui/Layout";
-import { Muted } from "../../ui/Text";
-import { computed, Text, View } from "nsh";
+import { Body, Muted } from "../../ui/Text";
+import { computed, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { stampLabel } from "./model";
@@ -38,7 +38,7 @@ export function ConflictPanel(props: { state: Multiuser }): JSX.Element {
   return (
     <Section title={t("multiuser.conflict.title")}>
       <View class="flex-col gap-3">
-        <View class="flex-row flex-wrap items-center gap-3">
+        <View class="flex-row">
           <Button
             variant="outline"
             size="small"
@@ -49,12 +49,11 @@ export function ConflictPanel(props: { state: Multiuser }): JSX.Element {
           >
             {t("multiuser.conflict.run")}
           </Button>
-          <Muted>{t("multiuser.conflict.note")}</Muted>
         </View>
         {lines() ? (
           <Card testID="mu-conflict">
             <Muted testID="mu-conflict-writes">{lines()?.[0] ?? ""}</Muted>
-            <Text class="text-sm" testID="mu-conflict-outcome">{lines()?.[1] ?? ""}</Text>
+            <Body testID="mu-conflict-outcome">{lines()?.[1] ?? ""}</Body>
           </Card>
         ) : null}
       </View>

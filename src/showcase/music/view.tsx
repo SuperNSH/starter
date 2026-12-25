@@ -1,4 +1,4 @@
-import { Text, View, computed, effect, signal, token } from "nsh";
+import { View, computed, effect, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { text } from "../../store/locale";
 import { frost } from "../../ui/Glass";
@@ -28,8 +28,8 @@ export function MusicPage(): JSX.Element {
   return (
     <View class="flex-1 flex-col bg-background">
       <PageScroll top={0}>
-        <PageBody style={{ paddingBottom: (wideLayout() ? design.space.page.bottom : pageBottom(design.space.page.bottom)) + dock() }}>
-          <PageIntro summary={<Text>{summary()}</Text>} />
+        <PageBody style={{ paddingBottom: (wideLayout() ? design.space.xl : pageBottom(design.space.xl)) + dock() }}>
+          <PageIntro summary={summary()} />
           <View class="flex-row flex-wrap gap-6">
             <View style={{ flexGrow: 2, flexBasis: 460, minWidth: 0 }}>
               <LibraryPane music={music} />
@@ -42,12 +42,12 @@ export function MusicPage(): JSX.Element {
         </PageBody>
       </PageScroll>
       <View
-        testID="music-dock"
-        class="absolute left-0 right-0 border-t border-border"
-        style={[{ bottom: wideLayout() ? 0 : pageBottom(8), paddingBottom: wideLayout() ? pageBottom(0) : 0 }, frost(token("card"))]}
-        onLayout={(event) => dock.set(event.bounds.size.height)}
+        class="absolute left-0 right-0 bottom-0 border-t border-border"
+        style={[{ paddingBottom: wideLayout() ? 0 : pageBottom(design.space.sm) }, frost(token("card"))]}
       >
-        <NowPlayingBar music={music} />
+        <View testID="music-dock" style={{ paddingBottom: wideLayout() ? pageBottom(0) : 0 }} onLayout={(event) => dock.set(event.bounds.size.height)}>
+          <NowPlayingBar music={music} />
+        </View>
       </View>
     </View>
   );

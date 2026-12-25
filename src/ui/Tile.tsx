@@ -1,11 +1,56 @@
-import { split, Text, token, View } from "nsh";
-import type { JSX, ViewProps } from "nsh";
+import { split, token, View } from "nsh";
+import type { JSX, ViewProps, ViewStyle } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import type { ButtonProps as BaseButtonProps } from "nsh/base";
-import { focusRing } from "./Button";
+import { disabledDim, focusRing, hoverDim, pressDim } from "./State";
 import { classes } from "./Style";
+import { Label } from "./Text";
 import { withAlpha } from "./Tokens";
 import * as design from "./Design";
+
+export function tileBox(width: number): ViewStyle {
+  return { width: width + design.space.sm, paddingHorizontal: design.space.xs, paddingVertical: design.space.tight };
+}
+
+export interface TileFaceProps {
+  label: string;
+  selected: boolean;
+  width: number;
+  height: number;
+  children?: JSX.Element;
+}
+
+export function TileFace(props: TileFaceProps): JSX.Element {
+  return (
+    <>
+      <View
+        class="overflow-hidden"
+        style={{
+          width: props.width,
+          height: props.height,
+          borderRadius: design.radius.control + design.radius.step,
+          padding: design.space.tight,
+          borderWidth: design.border.strong,
+          borderColor: props.selected ? token("primary") : "transparent",
+        }}
+      >
+        <View
+          class="flex-1 overflow-hidden"
+          style={{
+            borderRadius: design.radius.control - design.radius.step,
+            borderWidth: design.border.hairline,
+            borderColor: props.selected ? withAlpha(token("primary"), design.alpha.third) : token("border"),
+          }}
+        >
+          {props.children}
+        </View>
+      </View>
+      <Label class="text-center" numberOfLines={1} style={{ color: props.selected ? token("foreground") : token("muted-foreground") }}>
+        {props.label}
+      </Label>
+    </>
+  );
+}
 
 export interface TileProps extends Omit<BaseButtonProps, "accessibilityLabel" | "children" | "role" | "accessibilityState"> {
   label: string;
@@ -22,7 +67,6 @@ const TILE_OWN = ["label", "selected", "width", "height", "children"] as const;
 export function Tile(props: TileProps): JSX.Element {
   const [own, rest] = split(props, TILE_OWN);
   const frameWidth = () => own.width ?? design.layout.tileWidth;
-  const frameHeight = () => own.height ?? design.height.tile;
   return (
     <BaseButton
       {...rest}
@@ -30,44 +74,15 @@ export function Tile(props: TileProps): JSX.Element {
       role="radio"
       accessibilityState={{ checked: own.selected, disabled: rest.disabled }}
       class={classes("flex-col items-center gap-2 transition-colors", rest.class)}
-      style={[{ width: frameWidth() + design.space.tile.outset, paddingHorizontal: design.space.tile.side, paddingVertical: design.space.tile.block }, rest.style]}
-      hoverStyle={{ opacity: design.opacity.tileHover }}
-      activeStyle={{ opacity: design.opacity.tilePress }}
-      disabledStyle={{ opacity: design.opacity.tileDisabled }}
+      style={[tileBox(frameWidth()), rest.style]}
+      hoverStyle={hoverDim()}
+      activeStyle={pressDim()}
+      disabledStyle={disabledDim()}
       focusVisibleStyle={focusRing()}
     >
-      <View
-        class="overflow-hidden"
-        style={{
-          width: frameWidth(),
-          height: frameHeight(),
-          borderRadius: design.radius.control + design.radius.tileStep,
-          padding: design.space.tile.well,
-          borderWidth: design.border.strong,
-          borderColor: own.selected ? token("primary") : "transparent",
-        }}
-      >
-        <View
-          class="flex-1 overflow-hidden"
-          style={{
-            borderRadius: design.radius.control - design.radius.tileStep,
-            borderWidth: design.border.hairline,
-            borderColor: own.selected ? withAlpha(token("primary"), design.alpha.tileEdge) : token("border"),
-          }}
-        >
-          {own.children}
-        </View>
-      </View>
-      <Text
-        class="text-xs text-center"
-        style={{
-          fontWeight: own.selected ? design.weight.semibold : design.weight.regular,
-          color: own.selected ? token("foreground") : token("muted-foreground"),
-          numberOfLines: 1,
-        }}
-      >
-        {own.label}
-      </Text>
+      <TileFace label={own.label} selected={own.selected} width={frameWidth()} height={own.height ?? design.height.tile}>
+        {own.children}
+      </TileFace>
     </BaseButton>
   );
 }
@@ -86,5 +101,3 @@ export function TileGroup(props: TileGroupProps): JSX.Element {
     </View>
   );
 }
-
-export { Text as TileText };

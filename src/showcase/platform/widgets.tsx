@@ -1,48 +1,55 @@
-import { Text, View } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { TextField } from "../../ui/Field";
-import { Card } from "../../ui/Layout";
-import { Muted, SectionTitle } from "../../ui/Text";
+import { GroupRow } from "../../ui/GroupCard";
+import { Card, Section } from "../../ui/Layout";
+import { Body, Caption } from "../../ui/Text";
 
 export function Panel(props: { title: TranslationKey; children: JSX.Element }): JSX.Element {
   return (
-    <Card>
-      <View class="flex-col gap-2">
-        <SectionTitle>{t(props.title)}</SectionTitle>
-        {props.children}
-      </View>
-    </Card>
+    <Section title={t(props.title)}>
+      <Card>{props.children}</Card>
+    </Section>
   );
 }
 
-export function InfoRow(props: { label: TranslationKey; value: () => string; testID?: string }): JSX.Element {
+export function InfoRow(props: { label: TranslationKey; value: () => string; first?: boolean; testID?: string }): JSX.Element {
   return (
-    <View class="flex-row justify-between gap-3">
-      <Muted class="flex-1 text-sm">{t(props.label)}</Muted>
-      <Text testID={props.testID} class="text-sm tabular-nums text-right">
-        {props.value()}
-      </Text>
-    </View>
+    <GroupRow
+      first={props.first}
+      label={t(props.label)}
+      control={
+        <Body testID={props.testID} class="tabular-nums text-right">
+          {props.value()}
+        </Body>
+      }
+    />
   );
 }
 
 export function Hint(props: { text: TranslationKey }): JSX.Element {
-  return <Muted class="text-xs">{t(props.text)}</Muted>;
+  return <Caption>{t(props.text)}</Caption>;
 }
 
-export function ActionButton(props: { id: string; label: TranslationKey; onPress: () => void }): JSX.Element {
+interface PanelButtonProps {
+  id: string;
+  label: TranslationKey;
+  disabled?: boolean;
+  onPress: () => void;
+}
+
+export function ActionButton(props: PanelButtonProps): JSX.Element {
   return (
-    <Button testID={props.id} name={t(props.label)} variant="primary" class="self-start" onPress={props.onPress}>
+    <Button testID={props.id} name={t(props.label)} variant="primary" class="self-start" disabled={props.disabled} onPress={props.onPress}>
       {t(props.label)}
     </Button>
   );
 }
 
-export function QuietButton(props: { id: string; label: TranslationKey; onPress: () => void }): JSX.Element {
+export function QuietButton(props: PanelButtonProps): JSX.Element {
   return (
-    <Button testID={props.id} name={t(props.label)} variant="outline" class="self-start" onPress={props.onPress}>
+    <Button testID={props.id} name={t(props.label)} variant="outline" class="self-start" disabled={props.disabled} onPress={props.onPress}>
       {t(props.label)}
     </Button>
   );

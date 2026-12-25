@@ -54,7 +54,7 @@ export function Retry(props: { log: Log }): JSX.Element {
         <Button variant="primary" disabled={busy()} onPress={load}>
           {state().kind === "gaveUp" ? t("errors.retry.retry") : t("errors.retry.load")}
         </Button>
-        <Body class="text-sm">{retryText(state())}</Body>
+        <Body>{retryText(state())}</Body>
       </View>
     </View>
   );
@@ -105,7 +105,7 @@ export function Timeout(props: { log: Log }): JSX.Element {
           {t("errors.timeout.call_8")}
         </Button>
       </View>
-      <Body class="text-sm">{timeoutText(state())}</Body>
+      <Body>{timeoutText(state())}</Body>
     </View>
   );
 }

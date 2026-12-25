@@ -98,7 +98,7 @@ test("a_load_that_always_fails_gives_up_and_offers_retry", async () => {
   await run(opened, 10000);
   await opened.waitFor("text:Gave up after 4 attempts.");
   await opened.press("role:switch[Always fail]");
-  await opened.press("role:button[Retry]");
+  await opened.press("role:button[Try again]");
   await run(opened, 5000);
   await opened.waitFor("text:Loaded 128 rows after 3 attempts.");
 });

@@ -18,7 +18,7 @@ function App(): JSX.Element {
       <Body testID="clamped" numberOfLines={1}>{LONG}</Body>
       <Body testID="full">{LONG}</Body>
       <Button testID="open-sheet" name="Open sheet" onPress={() => sheet.set(true)}>Open sheet</Button>
-      <SheetOf open={sheet} side="right">
+      <SheetOf open={sheet} title="Sheet">
         <Text>Sheet body</Text>
         <Button testID="close-sheet" name="Close sheet" onPress={() => sheet.set(false)}>Close sheet</Button>
       </SheetOf>

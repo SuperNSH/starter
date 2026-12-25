@@ -1,3 +1,3 @@
-nsh create my-app --template starter
+git clone https://github.com/SuperNSH/starter.git my-app
 cd my-app
-nsh run --target macos
+just run-macos

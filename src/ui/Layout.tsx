@@ -35,6 +35,10 @@ export function Section(props: SectionProps): JSX.Element {
 
 const CHILDREN = ["children"] as const;
 
+export function rowHeight(detailed: boolean): number {
+  return design.sized(detailed ? design.height.listRow : design.height.cell);
+}
+
 export type BadgeTone = "neutral" | "primary" | "success" | "warning" | "info" | "danger";
 
 const BADGE_TONES: Record<BadgeTone, string> = {
@@ -55,7 +59,11 @@ const BADGE_OWN = ["tone", "children"] as const;
 export function Badge(props: BadgeProps): JSX.Element {
   const [own, rest] = split(props, BADGE_OWN);
   return (
-    <View {...rest} class={classes("self-start px-2 py-0.5 rounded-(--radius-chip)", BADGE_TONES[own.tone ?? "neutral"], rest.class)}>
+    <View
+      {...rest}
+      style={[{ minHeight: design.height.badge }, rest.style]}
+      class={classes("self-start items-center justify-center px-2 py-0 rounded-(--radius-chip)", BADGE_TONES[own.tone ?? "neutral"], rest.class)}
+    >
       <Text class="text-xs font-medium">{own.children}</Text>
     </View>
   );
@@ -65,6 +73,15 @@ export function Skeleton(props: ViewProps): JSX.Element {
   const [own, rest] = split(props, CHILDREN);
   return (
     <View {...rest} class={classes("h-4 w-full rounded-(--radius-chip) bg-muted", rest.class)}>
+      {own.children}
+    </View>
+  );
+}
+
+export function Stage(props: ViewProps): JSX.Element {
+  const [own, rest] = split(props, CHILDREN);
+  return (
+    <View {...rest} class={classes("overflow-hidden rounded-(--radius-card-inner) border border-border bg-background", rest.class)}>
       {own.children}
     </View>
   );
@@ -96,11 +113,11 @@ export function Divider(props: ViewProps): JSX.Element {
 
 export function PageBody(props: ViewProps): JSX.Element {
   const [own, rest] = split(props, CHILDREN);
-  const side = design.sized(design.space.page.side);
+  const side = design.sized(design.space.page);
   return (
     <View
       {...rest}
-      style={[{ paddingTop: pageTop(), paddingBottom: pageBottom(design.space.page.bottom), paddingLeft: side + safeArea().left, paddingRight: side + safeArea().right }, rest.style]}
+      style={[{ paddingTop: pageTop(), paddingBottom: pageBottom(design.space.xl), paddingLeft: side + safeArea().left, paddingRight: side + safeArea().right }, rest.style]}
       class={classes("w-full flex-col gap-6 text-foreground", rest.class)}
     >
       {own.children}
@@ -109,7 +126,7 @@ export function PageBody(props: ViewProps): JSX.Element {
 }
 
 export function pageTop(): number {
-  return design.sized(design.space.page.top);
+  return design.sized(design.space.pageTop);
 }
 
 export function wideLayout(): boolean {
@@ -120,8 +137,7 @@ export const STATUS_BAR = design.height.statusBar;
 
 export function tabBarRoom(): number {
   if (wideLayout()) return 0;
-  if (platform.os === "ios") return design.layout.tabBarRoom.ios;
-  return design.layout.tabBarRoom.other;
+  return design.layout.tabBarRoom;
 }
 
 const NO_ROOM: Accessor<number> = () => 0;
@@ -136,6 +152,8 @@ export interface PageScrollProps extends ScrollProps {
 
 const PAGE_SCROLL_OWN = ["top", "children", "ref"] as const;
 
+const FIRST_FRAME_LIMIT = 3000;
+
 export const PageHold = context<(ms: number) => void>(() => {});
 
 export function PageScroll(props: PageScrollProps): JSX.Element {
@@ -144,9 +162,17 @@ export function PageScroll(props: PageScrollProps): JSX.Element {
   const report = PageScrolled();
   let node: ScrollRef | undefined;
   let held = false;
+  let timer = 0;
+  let settles = 0;
+  let shown = false;
+  const release = (after: number) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => (held = false), after);
+  };
   const hold = (ms: number) => {
     held = true;
-    setTimeout(() => (held = false), ms);
+    settles = ms;
+    release(shown ? ms : FIRST_FRAME_LIMIT);
   };
   return (
     <Scroll
@@ -157,16 +183,19 @@ export function PageScroll(props: PageScrollProps): JSX.Element {
         if (typeof own.ref === "function") own.ref(next);
       }}
       onScroll={(e) => {
-        if (held && e.offset.y > 0) {
-          held = !platform.desktop;
-          node?.scrollTo({ y: 0, animated: false });
-        }
+        if (held && !shown) release(settles);
+        shown = true;
+        if (held && e.offset.y > 0) node?.scrollTo({ y: 0, animated: false });
         report(e.offset.y > design.scrollEdge.scrolledAfter);
         rest.onScroll?.(e);
       }}
       onTouchStartCapture={(e) => {
         held = false;
         rest.onTouchStartCapture?.(e);
+      }}
+      onWheel={(e) => {
+        held = false;
+        rest.onWheel?.(e);
       }}
       class={classes("flex-1", rest.class)}
       contentInset={{ top: own.top }}
@@ -196,7 +225,7 @@ export function PageList<T>(props: ListProps<T>): JSX.Element {
       class={classes("flex-1", rest.class)}
       scrollbarInset={{ top: room(), bottom: wideLayout() ? STATUS_BAR : 0 }}
       header={<View style={{ paddingTop: room() + pageTop() }}>{own.header}</View>}
-      footer={<View style={{ paddingBottom: pageBottom(design.space.page.bottom) }}>{own.footer}</View>}
+      footer={<View style={{ paddingBottom: pageBottom(design.space.xl) }}>{own.footer}</View>}
     >
       {own.children}
     </List>
@@ -207,12 +236,13 @@ export function pageBottom(gap: number): number {
   return gap + bottomRoom();
 }
 
+const IOS_TAB_BAR_REACH = (design.height.tabBar ?? 0) + design.space.tabBar.side;
+
 function bottomRoom(): number {
-  const room = wideLayout() ? STATUS_BAR : tabBarRoom();
-  if (platform.os === "ios") return room;
-  return room + safeArea().bottom;
+  if (platform.os === "ios") return wideLayout() ? STATUS_BAR : IOS_TAB_BAR_REACH;
+  return (wideLayout() ? STATUS_BAR : tabBarRoom()) + safeArea().bottom;
 }
 
-export function pageBounces(): boolean {
+function pageBounces(): boolean {
   return !platform.desktop;
 }

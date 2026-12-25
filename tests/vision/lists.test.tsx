@@ -3,7 +3,7 @@ import { open, test } from "nsh/test";
 const VIEWS: [string, string, string][] = [
   ["orders", "Orders", "Recent orders"],
   ["quotes", "Quotes", "3000 rows, in table order. Titles sort."],
-  ["tree", "Tree", "Nothing selected"],
+  ["tree", "Tree", "Selected src/lib.rs"],
   ["calendar", "Calendar", "November 2026"],
   ["grid", "Grid", "Jump to card 1500"],
   ["chat", "Chat", "msg 280"],

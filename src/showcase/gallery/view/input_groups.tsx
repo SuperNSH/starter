@@ -1,24 +1,31 @@
-import { Image, signal, token, View } from "nsh";
-import type { JSX } from "nsh";
+import { Clipboard, Image, keymap, signal, token, View } from "nsh";
+import type { InputStyle, JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button } from "../../../ui/Button";
-import { NumericField, TextFieldFrame } from "../../../ui/Field";
+import { Button, focusRing } from "../../../ui/Button";
+import { fieldSurface, TextFieldFrame } from "../../../ui/Field";
+import type { TextFieldFrameProps } from "../../../ui/Field";
 import { Label, Muted } from "../../../ui/Text";
 import { KeyCombo } from "../../../ui/Keycap";
 import { SEARCH, svgUri } from "../../../ui/Icons";
 import { Section } from "../../../ui/Layout";
-import { Muted as MutedText } from "../../../ui/Text";
 import { stepper } from "./stepper";
 import * as design from "../../../ui/Design";
 
+const API_KEY = "nsh_live_3f9a";
+const INSIDE: InputStyle = { flex: 1, backgroundColor: "transparent", borderWidth: 0, borderRadius: 0, boxShadow: [] };
+
+function GroupInput(props: TextFieldFrameProps): JSX.Element {
+  return <TextFieldFrame {...props} style={INSIDE} focusStyle={{ outlineWidth: 0 }} />;
+}
+
 function InputGroup(props: { prefix?: JSX.Element; children: JSX.Element; suffix?: JSX.Element }): JSX.Element {
   const addon = (content: JSX.Element, side: "prefix" | "suffix") => (
-    <View class={side === "prefix" ? "self-stretch justify-center border-r border-border bg-muted px-3" : "self-stretch justify-center border-l border-border bg-muted px-3"}>
+    <View class={side === "prefix" ? "self-stretch justify-center border-r border-border px-3" : "self-stretch justify-center border-l border-border px-3"}>
       {content}
     </View>
   );
   return (
-    <View class="flex-row items-center overflow-hidden rounded-(--radius-control) border border-input bg-background">
+    <View class="flex-row items-center" style={fieldSurface()} focusWithinStyle={focusRing()}>
       {props.prefix ? addon(props.prefix, "prefix") : null}
       {props.children}
       {props.suffix ? addon(props.suffix, "suffix") : null}
@@ -27,42 +34,44 @@ function InputGroup(props: { prefix?: JSX.Element; children: JSX.Element; suffix
 }
 
 export function InputGroupsSection(): JSX.Element {
-  const site = signal("nsh.dev");
+  const site = signal("nsh");
   const amount = signal("12.50");
   const query = signal("");
   const secret = signal("hunter2");
   const shown = signal(false);
   const copied = signal(0);
   const step = signal(1);
+  const copy = () => {
+    void Clipboard.writeText(API_KEY);
+    copied.update((n) => n + 1);
+  };
   return (
     <Section title={t("gallery.input_groups.title")}>
       <View class="flex-col gap-3">
         <View class="gap-2">
           <Label>{t("gallery.input_groups.input_group")}</Label>
           <View class="flex-col gap-3">
-            <InputGroup prefix={<MutedText>https://</MutedText>} suffix={<MutedText>.com</MutedText>}>
-              <TextFieldFrame
+            <InputGroup prefix={<Muted>https://</Muted>} suffix={<Muted>.com</Muted>}>
+              <GroupInput
                 value={site()}
                 onChange={(event) => site.set(event.value)}
-                placeholder="example.com"
+                placeholder="example"
                 testID="group-site"
-                style={{ flex: 1, borderWidth: 0, borderRadius: 0 }}
               />
             </InputGroup>
-            <InputGroup prefix={<MutedText>$</MutedText>} suffix={<MutedText>USD</MutedText>}>
-              <NumericField
+            <InputGroup prefix={<Muted>$</Muted>} suffix={<Muted>USD</Muted>}>
+              <GroupInput
                 value={amount()}
-                onChange={(next: string) => amount.set(next)}
+                onChange={(event) => amount.set(event.value)}
+                keyboardType="numeric"
                 placeholder="0.00"
-                style={{ flex: 1, borderWidth: 0, borderRadius: 0 }}
               />
             </InputGroup>
-            <InputGroup prefix={<Image src={svgUri(SEARCH)} style={{ width: design.showcase.icon.regular, height: design.showcase.icon.regular, tintColor: token("muted-foreground") }} />} suffix={<KeyCombo label="⌘K" muted />}>
-              <TextFieldFrame
+            <InputGroup prefix={<Image src={svgUri(SEARCH)} style={{ width: design.icon.medium, height: design.icon.medium, tintColor: token("muted-foreground") }} />} suffix={<KeyCombo label={keymap.label("mod+k")} muted />}>
+              <GroupInput
                 value={query()}
                 onChange={(event) => query.set(event.value)}
                 placeholder={t("gallery.input_groups.search")}
-                style={{ flex: 1, borderWidth: 0, borderRadius: 0 }}
               />
             </InputGroup>
             <InputGroup
@@ -72,28 +81,25 @@ export function InputGroupsSection(): JSX.Element {
                 </Button>
               }
             >
-              <TextFieldFrame
+              <GroupInput
                 value={secret()}
                 onChange={(event) => secret.set(event.value)}
                 placeholder={t("gallery.input_groups.password")}
                 masked={!shown()}
-                style={{ flex: 1, borderWidth: 0, borderRadius: 0 }}
               />
             </InputGroup>
             <InputGroup
-              prefix={<MutedText>{t("gallery.input_groups.api_key")}</MutedText>}
+              prefix={<Muted>{t("gallery.input_groups.api_key")}</Muted>}
               suffix={
-                <Button variant="ghost" size="small" name="Copy the key" onPress={() => copied.update((n) => n + 1)}>
+                <Button variant="ghost" size="small" name="Copy the key" onPress={copy}>
                   {t("gallery.input_groups.copy")}
                 </Button>
               }
             >
-              <TextFieldFrame
-                value="nsh_live_3f9a"
-                onChange={() => {}}
+              <GroupInput
+                value={API_KEY}
                 readonly
                 placeholder={t("gallery.input_groups.key")}
-                style={{ flex: 1, borderWidth: 0, borderRadius: 0 }}
               />
             </InputGroup>
           </View>

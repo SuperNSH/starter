@@ -6,7 +6,7 @@ import { ShellRoot } from "../src/ui/Glass";
 
 function App(): JSX.Element {
   return (
-    <ShellRoot material={() => "solid"} class="flex-1">
+    <ShellRoot pace={() => 0} material={() => "solid"} class="flex-1">
       <View class="flex-row">
         <View testID="to-zh" role="button" accessibilityLabel="To Chinese" onPress={() => setAppLocale("zh-CN")}>
           <Text>zh</Text>

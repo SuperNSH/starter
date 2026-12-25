@@ -2,23 +2,20 @@ import { Canvas, Image, Text, token, View } from "nsh";
 import type { Accessor, CanvasRenderingContext2D, JSX } from "nsh";
 import { Area, Grid, Line, Plot } from "nsh/base/plot";
 import { t } from "nsh/i18n";
-import type { TranslationKey } from "nsh/i18n";
 import { ARROW_DOWN, ARROW_UP, svgUri } from "../../ui/Icons";
 import { withAlpha } from "../../ui/Tokens";
+import { canvasFont } from "../../ui/Fonts";
 import { classes } from "../../ui/Style";
 import { CapabilityBadge } from "./badge";
 import { batteryLine, SIMULATED, SUPPORTED, type Capability } from "./source";
 import type { SystemModel } from "./state";
 import type { WidgetSize } from "./catalog";
 import { latest, rate, type Metrics } from "./metrics";
+import { Body, Caption, Title } from "../../ui/Text";
 import * as design from "../../ui/Design";
 
 const TAU = Math.PI * 2;
 const HOUR_MS = 3_600_000;
-
-function Caption(props: { children: string }): JSX.Element {
-  return <Text class="text-xs text-muted-foreground">{props.children}</Text>;
-}
 
 function drawRing(cx: CanvasRenderingContext2D, side: number, level: number): void {
   const c = side / 2;
@@ -36,7 +33,7 @@ function drawRing(cx: CanvasRenderingContext2D, side: number, level: number): vo
   cx.arc(c, c, r, start, start + TAU * Math.min(1, Math.max(0, level)));
   cx.stroke();
   cx.fillStyle = token("foreground");
-  cx.font = "600 18px system-ui";
+  cx.font = canvasFont(18, 600);
   cx.textAlign = "center";
   cx.textBaseline = "middle";
   cx.fillText(`${Math.round(level * 100)}%`, c, c);
@@ -48,24 +45,25 @@ export interface BatteryWidgetProps {
 }
 
 export function BatteryWidget(props: BatteryWidgetProps): JSX.Element {
-  const side = (): number => (props.size() === "L" ? 140 : 96);
+  const small = (): boolean => props.size() === "S";
+  const side = (): number => (small() ? 72 : props.size() === "L" ? 140 : 96);
   const caption = (): string => {
     if (props.sys.state().charging) return t("system.battery.on_power");
     const minutes = Math.round(props.sys.state().battery / 0.2 / 60);
     return t("system.battery.left", { minutes: String(minutes) });
   };
   return (
-    <View class="flex-1 flex-row items-center justify-center gap-4">
+    <View class={classes("flex-1 items-center justify-center", small() ? "flex-col gap-2" : "flex-row gap-4")}>
       <Canvas
         style={{ width: side(), height: side() }}
         accessibilityLabel={`Battery ${batteryLine(props.sys.state())}`}
         draw={(cx) => drawRing(cx, side(), props.sys.state().battery / 100)}
       />
       <View class="flex-col gap-1">
-        <Text testID="system-widget-battery" class="text-sm font-medium tabular-nums text-foreground">
+        <Body testID="system-widget-battery" class="tabular-nums">
           {batteryLine(props.sys.state())}
-        </Text>
-        {props.size() !== "S" ? <Caption>{caption()}</Caption> : null}
+        </Body>
+        {small() ? null : <Caption>{caption()}</Caption>}
       </View>
     </View>
   );
@@ -114,17 +112,17 @@ export function MetricWidget(props: MetricWidgetProps): JSX.Element {
       <View class="flex-row items-start justify-between gap-2">
         {props.meter === "network" ? (
           <View class="flex-row items-center gap-1">
-            <Image src={svgUri(ARROW_DOWN)} style={{ width: design.demo.icon.inline, height: design.demo.icon.inline, tintColor: token("foreground") }} />
-            <Text testID={meta.id} class="text-sm font-medium tabular-nums text-foreground">
+            <Image src={svgUri(ARROW_DOWN)} style={{ width: design.icon.small, height: design.icon.small, tintColor: token("foreground") }} />
+            <Body testID={meta.id} class="tabular-nums">
               {value()}
-            </Text>
-            <Image src={svgUri(ARROW_UP)} style={{ width: design.demo.icon.inline, height: design.demo.icon.inline, tintColor: token("foreground") }} />
-            <Text class="text-sm font-medium tabular-nums text-foreground">{rate(latest(props.sys.metrics().up))}</Text>
+            </Body>
+            <Image src={svgUri(ARROW_UP)} style={{ width: design.icon.small, height: design.icon.small, tintColor: token("foreground") }} />
+            <Body class="tabular-nums">{rate(latest(props.sys.metrics().up))}</Body>
           </View>
         ) : (
-          <Text testID={meta.id} class="text-2xl font-semibold tabular-nums text-foreground">
+          <Title testID={meta.id} class="tabular-nums">
             {value()}
-          </Text>
+          </Title>
         )}
         <View testID={meta.source}>
           <CapabilityBadge capability={capability()} />
@@ -139,7 +137,7 @@ export function MetricWidget(props: MetricWidgetProps): JSX.Element {
         style={{ height: chartHeight(props.size()) }}
       >
         {props.size() === "L" ? <Grid y={[0, 50, 100]} /> : null}
-        <Area curve="natural" style={{ fill: withAlpha(token(meta.tint), design.demo.areaFill.strong) }} />
+        <Area curve="natural" style={{ fill: withAlpha(token(meta.tint), design.alpha.tint) }} />
         <Line curve="natural" style={{ stroke: token(meta.tint) }} />
         {props.meter === "network" ? <Line y="up" curve="natural" style={{ stroke: token("chart-4") }} /> : null}
       </Plot>
@@ -175,9 +173,9 @@ export function WeatherWidget(props: WeatherWidgetProps): JSX.Element {
   const now = (): WeatherNow => weatherAt(props.sys.now());
   return (
     <View class="flex-1 flex-col gap-2">
-      <Text testID="system-widget-weather" class="text-2xl font-semibold tabular-nums text-foreground">
+      <Title testID="system-widget-weather" class="tabular-nums">
         {`${now().temp}°`}
-      </Text>
+      </Title>
       <Caption>{t("system.weather.forecast", { sky: t(now().sky) })}</Caption>
       {props.size() !== "S" ? (
         <View class="flex-row gap-3">
@@ -196,7 +194,7 @@ function HourForecast(props: { now: Accessor<number>; ahead: number }): JSX.Elem
   return (
     <View class="flex-col items-center">
       <Caption>{t("system.weather.hour", { h: hour() })}</Caption>
-      <Text class="text-sm tabular-nums text-foreground">{`${weatherAt(at()).temp}°`}</Text>
+      <Body class="tabular-nums">{`${weatherAt(at()).temp}°`}</Body>
     </View>
   );
 }
@@ -233,11 +231,11 @@ export function CalendarWidget(props: CalendarWidgetProps): JSX.Element {
     t("system.calendar.date", { month: monthName(), day: date().getUTCDate(), year: date().getUTCFullYear() });
   return (
     <View class="flex-1 flex-col gap-2">
-      <Text testID="system-widget-calendar" class="text-sm font-medium text-foreground">{dateLine()}</Text>
+      <Body testID="system-widget-calendar">{dateLine()}</Body>
       {props.size() === "S" ? (
-        <Text testID="system-calendar-day" class="text-2xl font-semibold tabular-nums text-foreground">
+        <Title testID="system-calendar-day" class="tabular-nums">
           {String(date().getUTCDate())}
-        </Text>
+        </Title>
       ) : (
         <CalendarGrid sys={props.sys} />
       )}
@@ -249,10 +247,10 @@ function CalendarGrid(props: { sys: SystemModel }): JSX.Element {
   const weeks = (): (number | null)[][] => monthGrid(props.sys.now());
   const today = (): number => new Date(props.sys.now()).getUTCDate();
   return (
-    <View class="flex-col gap-0.5">
+    <View class="flex-col gap-1">
       <View class="flex-row">
         {[0, 1, 2, 3, 4, 5, 6].map((d) => (
-          <View class="w-7 items-center">
+          <View class="w-8 items-center">
             <Caption>{nth(t(WEEKDAYS_KEY), d)}</Caption>
           </View>
         ))}
@@ -260,7 +258,7 @@ function CalendarGrid(props: { sys: SystemModel }): JSX.Element {
       {weeks().map((week) => (
         <View class="flex-row">
           {week.map((day) => (
-            <View class={classes("w-7 h-7 items-center justify-center rounded-full", day !== null && day === today() ? "bg-primary" : "")}>
+            <View class={classes("w-8 h-8 items-center justify-center rounded-full", day !== null && day === today() ? "bg-primary" : "")}>
               <Text class={classes("text-xs tabular-nums", day === today() ? "text-primary-foreground" : "text-foreground")}>
                 {day === null ? "" : String(day)}
               </Text>

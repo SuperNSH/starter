@@ -1,73 +1,68 @@
-import { computed, safeArea, signal, Text, token, View } from "nsh";
-import type { JSX, ReadonlyListSource } from "nsh";
+import { computed, signal, View } from "nsh";
+import type { JSX } from "nsh";
+import type { DataTableColumn, DataTableSort } from "nsh/base";
 import { t } from "nsh/i18n";
-import { Button } from "../../ui/Button";
-import { PageList } from "../../ui/Layout";
+import { column, DataTableOf } from "../../ui/Table";
 import { Muted } from "../../ui/Text";
 import { quoteRows, sortQuotes, type Quote, type QuoteKey } from "./data";
-import * as design from "../../ui/Design";
 
 const ROWS = 3000;
-const SORTABLE: QuoteKey[] = ["name", "price", "change"];
 const ALL = quoteRows(ROWS);
 
-export function QuotesView(props: { header: JSX.Element }): JSX.Element {
-  const key = signal<QuoteKey | null>(null);
-  const descending = signal(false);
-  const shown = computed(() => (key() === null ? ALL : sortQuotes(ALL, key() as QuoteKey, descending())));
-  const source = computed((): ReadonlyListSource<Quote> => {
-    const rows = shown();
-    return { length: rows.length, at: (index: number) => rows[index] };
+function columns(): DataTableColumn[] {
+  return [
+    { ...column("symbol", t("lists.quotes.symbol"), 100), sortable: false, fixed: true },
+    { ...column("name", t("lists.quotes.name"), 180), grow: 1 },
+    { ...column("price", t("lists.quotes.price"), 100), align: "end" },
+    { ...column("change", t("lists.quotes.change"), 100), align: "end" },
+    { ...column("open", t("lists.quotes.market"), 90), sortable: false },
+  ];
+}
+
+function cells(quote: Quote): Record<string, string> {
+  return {
+    symbol: quote.symbol,
+    name: quote.name,
+    price: quote.price.toFixed(2),
+    change: quote.change.toFixed(2),
+    open: t(quote.open ? "lists.quotes.open" : "lists.quotes.closed"),
+  };
+}
+
+function nextSort(current: DataTableSort | null, key: string): DataTableSort | null {
+  if (current?.key !== key) return { key, direction: "ascending" };
+  return current.direction === "descending" ? null : { key, direction: "descending" };
+}
+
+export function QuotesView(): JSX.Element {
+  const sort = signal<DataTableSort | null>(null);
+  const rows = computed(() => {
+    const by = sort();
+    return (by === null ? ALL : sortQuotes(ALL, by.key as QuoteKey, by.direction === "descending")).map(cells);
   });
-  const press = (column: QuoteKey) => {
-    if (key() === column) descending.set(!descending());
-    else {
-      key.set(column);
-      descending.set(false);
-    }
+  const pressTitle = (at: number) => {
+    const pressed = columns()[at];
+    if (pressed?.sortable) sort.set(nextSort(sort(), pressed.key));
   };
   const note = () => {
-    const current = key();
+    const current = sort();
     if (current === null) return t("lists.quotes.unsorted", { rows: ROWS });
-    const by = current === "name" ? t("lists.quotes.by_name") : current === "price" ? t("lists.quotes.by_price") : t("lists.quotes.by_change");
-    return t("lists.quotes.sorted", { rows: ROWS, by, direction: t(descending() ? "lists.quotes.descending" : "lists.quotes.ascending") });
+    const by = current.key === "name" ? t("lists.quotes.by_name") : current.key === "price" ? t("lists.quotes.by_price") : t("lists.quotes.by_change");
+    return t("lists.quotes.sorted", { rows: ROWS, by, direction: t(current.direction === "descending" ? "lists.quotes.descending" : "lists.quotes.ascending") });
   };
   return (
-    <PageList
-      testID="quotes-table"
-      each={source()}
-      estimatedItemSize={44}
-      keyExtractor={(quote: Quote) => quote.symbol}
-      contentStyle={{ paddingLeft: design.demo.list.side + safeArea().left, paddingRight: design.demo.list.side + safeArea().right }}
-      header={
-        <View class="gap-3">
-          {props.header}
-          <Muted>{note()}</Muted>
-          <View class="flex-row flex-wrap items-center gap-2">
-            {SORTABLE.map((column) => (
-              <Button testID={`sort:${column}`} name={t(column === "name" ? "lists.quotes.name" : column === "price" ? "lists.quotes.price" : "lists.quotes.change")} variant="ghost" size="small" onPress={() => press(column)}>
-                {t(column === "name" ? "lists.quotes.name" : column === "price" ? "lists.quotes.price" : "lists.quotes.change")}
-              </Button>
-            ))}
-          </View>
-        </View>
-      }
-    >
-      {(quote: () => Quote) => (
-        <View class="flex-row items-center gap-2 py-1">
-          <Text class="w-20 text-sm text-foreground">{quote().symbol}</Text>
-          <Text class="flex-1 text-sm text-foreground">{quote().name}</Text>
-          <Text class="w-14 text-right text-sm text-foreground">{quote().price.toFixed(2)}</Text>
-          <Text class="w-14 text-right text-sm text-foreground">{quote().change.toFixed(2)}</Text>
-          <View class="w-2">
-            <View
-              accessible={true}
-              accessibilityLabel={quote().open ? t("lists.quotes.open") : t("lists.quotes.closed")}
-              style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: token(quote().open ? "primary" : "muted-foreground") }}
-            />
-          </View>
-        </View>
-      )}
-    </PageList>
+    <View class="flex-1 gap-2">
+      <Muted>{note()}</Muted>
+      <DataTableOf
+        testID="quotes-table"
+        accessibilityLabel={t("lists.tab.quotes")}
+        class="flex-1"
+        columns={columns()}
+        data={rows()}
+        sort={sort()}
+        onSortChange={(e) => sort.set(e.sort)}
+        onColumnPress={(e) => pressTitle(e.column)}
+      />
+    </View>
   );
 }

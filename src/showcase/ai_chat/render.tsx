@@ -3,7 +3,8 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { Button } from "../../ui/Button";
 import { notify } from "../../ui/Toast";
-import { monoFamily } from "../../ui/Text";
+import { Caption, Muted, monoFamily } from "../../ui/Text";
+import { Stage } from "../../ui/Layout";
 import { classes } from "../../ui/Style";
 import type { Block, Span } from "./markdown";
 
@@ -27,7 +28,7 @@ function ListBlock(props: { marks: string[]; items: Span[][] }): JSX.Element {
     <View class="gap-1">
       {props.items.map((item, at) => (
         <View class="flex-row gap-2">
-          <Text class="text-sm min-w-[16px] text-muted-foreground">{props.marks[at]}</Text>
+          <Muted class="min-w-4">{props.marks[at]}</Muted>
           <Line spans={item} class="text-sm flex-1" />
         </View>
       ))}
@@ -38,11 +39,9 @@ function ListBlock(props: { marks: string[]; items: Span[][] }): JSX.Element {
 function CodeCard(props: { lang: string; code: string }): JSX.Element {
   const label = props.lang === "" ? t("ai_chat.code") : props.lang;
   return (
-    <View testID="ai_chat-code-block" class="rounded-md border border-border bg-muted">
-      <View class="flex-row items-center justify-between pl-3 pr-1 py-0.5 border-b border-border">
-        <Text class="text-xs text-muted-foreground" style={{ fontFamily: monoFamily() }}>
-          {label}
-        </Text>
+    <Stage testID="ai_chat-code-block">
+      <View class="flex-row items-center justify-between pl-3 pr-1 py-1 border-b border-border">
+        <Caption style={{ fontFamily: monoFamily() }}>{label}</Caption>
         <Button
           variant="ghost"
           size="small"
@@ -60,7 +59,7 @@ function CodeCard(props: { lang: string; code: string }): JSX.Element {
           {props.code}
         </Text>
       </Scroll>
-    </View>
+    </Stage>
   );
 }
 

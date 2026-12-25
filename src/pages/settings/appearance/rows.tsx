@@ -1,37 +1,30 @@
-import { platform, Text, token, View, windowSize, type JSX } from "nsh";
+import { platform, View, windowSize, type JSX } from "nsh";
 import { t } from "nsh/i18n";
 import * as appearance from "../../../store/appearance";
-import { INTERFACE_STYLES } from "../../../store/appearance/model";
-import { ChoiceButton } from "../../../ui/Button";
+import { INTERFACE_STYLES, type AnimationStyle, type SidebarSide } from "../../../store/appearance/model";
 import { SwitchRow } from "../../../ui/Controls";
 import { PaneArt, SchemeArt, StyleArt } from "../../../ui/Art";
 import { GroupRow } from "../../../ui/GroupCard";
+import { Segmented } from "../../../ui/Segmented";
+import { Caption, RowLabel } from "../../../ui/Text";
 import { Tile, TileGroup } from "../../../ui/Tile";
 import * as design from "../../../ui/Design";
 
 export function styleTileWidth(window: number): number {
   const full = design.settings.schemeTile.width;
   if (window < design.settings.fourAcross) return full;
-  const room = window - design.settings.phoneCardRoom - design.settings.styleGap * (INTERFACE_STYLES.length - 1);
-  return Math.min(full, Math.floor(room / INTERFACE_STYLES.length) - design.space.tile.outset);
+  const room = window - design.settings.phoneCardRoom - design.space.xs * (INTERFACE_STYLES.length - 1);
+  return Math.min(full, Math.floor(room / INTERFACE_STYLES.length) - design.space.sm);
 }
 
 export function styleGroupWidth(window: number): number | undefined {
-  return window < design.settings.fourAcross ? (design.settings.schemeTile.width + design.space.tile.outset) * 2 + design.settings.styleGap : undefined;
-}
-
-function Caption(props: { text: string }): JSX.Element {
-  return (
-    <Text class="text-xs font-medium" style={{ color: token("muted-foreground") }}>
-      {props.text}
-    </Text>
-  );
+  return window < design.settings.fourAcross ? (design.settings.schemeTile.width + design.space.sm) * 2 + design.space.xs : undefined;
 }
 
 export function SchemeRow(): JSX.Element {
   return (
     <View class="flex-col gap-2">
-      <Caption text={t("settings_appearance.scheme")} />
+      <Caption>{t("settings_appearance.scheme")}</Caption>
       <TileGroup class="-mx-1" accessibilityLabel={t("settings_appearance.scheme")}>
         <Tile
           testID="settings-scheme-auto"
@@ -91,10 +84,10 @@ function styleNote(): string {
 export function StyleRow(): JSX.Element {
   return (
     <View class="flex-col gap-2">
-      <Caption text={t("settings_appearance.style")} />
+      <Caption>{t("settings_appearance.style")}</Caption>
       <TileGroup
         class="-mx-1"
-        style={platform.desktop ? undefined : { gap: design.settings.styleGap, maxWidth: styleGroupWidth(windowSize().width) }}
+        style={platform.desktop ? undefined : { gap: design.space.xs, maxWidth: styleGroupWidth(windowSize().width) }}
         testID="settings-interface-style"
         accessibilityLabel={t("settings_appearance.style")}
       >
@@ -112,9 +105,7 @@ export function StyleRow(): JSX.Element {
           </Tile>
         ))}
       </TileGroup>
-      <Text testID="settings-style-note" class="text-xs" style={{ color: token("muted-foreground") }}>
-        {styleNote()}
-      </Text>
+      <Caption testID="settings-style-note">{styleNote()}</Caption>
     </View>
   );
 }
@@ -123,14 +114,14 @@ export function TintRow(): JSX.Element {
   return (
     <GroupRow
       label={t("settings_appearance.tint")}
-      description={appearance.interfaceStyle() === "glass" ? t("settings_appearance.tint_note") : t("settings_appearance.tint_unavailable")}
+      description={appearance.material() === "glass" ? t("settings_appearance.tint_note") : t("settings_appearance.tint_unavailable")}
       control={
         <SwitchRow
           label=""
           name={t("settings_appearance.tint")}
           testID="settings-tint"
           checked={appearance.tintWithTheme}
-          disabled={appearance.interfaceStyle() !== "glass"}
+          disabled={appearance.material() !== "glass"}
           onChange={(on) => appearance.setTintWithTheme(on)}
         />
       }
@@ -141,7 +132,7 @@ export function TintRow(): JSX.Element {
 export function PaneRow(): JSX.Element {
   return (
     <View class="flex-col gap-2 py-3">
-      <Caption text={t("settings_appearance.pane")} />
+      <Caption>{t("settings_appearance.pane")}</Caption>
       <TileGroup class="-mx-1" accessibilityLabel={t("settings_appearance.pane")}>
         <Tile
           testID="settings-pane-comfortable"
@@ -170,62 +161,37 @@ export function PaneRow(): JSX.Element {
 
 export function SidebarRow(): JSX.Element {
   return (
-    <If when={platform.desktop}>
-      <GroupRow
-        label={t("settings_appearance.sidebar")}
-        control={
-          <View class="flex-row flex-wrap gap-2">
-            <ChoiceButton
-              testID="settings-sidebar-left"
-              name={t("settings_appearance.sidebar_left")}
-              selected={appearance.sidebarSide() === "left"}
-              onPress={() => appearance.setSidebarSide("left")}
-            >
-              {t("settings_appearance.sidebar_left")}
-            </ChoiceButton>
-            <ChoiceButton
-              testID="settings-sidebar-right"
-              name={t("settings_appearance.sidebar_right")}
-              selected={appearance.sidebarSide() === "right"}
-              onPress={() => appearance.setSidebarSide("right")}
-            >
-              {t("settings_appearance.sidebar_right")}
-            </ChoiceButton>
-          </View>
-        }
-      />
-    </If>
+    <GroupRow
+      label={t("settings_appearance.sidebar")}
+      control={
+        <Segmented
+          testID="settings-sidebar-side"
+          accessibilityLabel={t("settings_appearance.sidebar")}
+          options={[
+            { value: "left", label: t("settings_appearance.sidebar_left"), testID: "settings-sidebar-left" },
+            { value: "right", label: t("settings_appearance.sidebar_right"), testID: "settings-sidebar-right" },
+          ]}
+          selected={appearance.sidebarSide}
+          onSelect={(side) => appearance.setSidebarSide(side as SidebarSide)}
+        />
+      }
+    />
   );
 }
 
 function AnimationChoices(): JSX.Element {
   return (
-    <View class="flex-row flex-wrap gap-2">
-      <ChoiceButton
-        testID="settings-animation-snappy"
-        name={t("settings_appearance.animation_snappy")}
-        selected={appearance.animationStyle() === "snappy"}
-        onPress={() => appearance.setAnimationStyle("snappy")}
-      >
-        {t("settings_appearance.animation_snappy")}
-      </ChoiceButton>
-      <ChoiceButton
-        testID="settings-animation-natural"
-        name={t("settings_appearance.animation_natural")}
-        selected={appearance.animationStyle() === "natural"}
-        onPress={() => appearance.setAnimationStyle("natural")}
-      >
-        {t("settings_appearance.animation_natural")}
-      </ChoiceButton>
-      <ChoiceButton
-        testID="settings-animation-off"
-        name={t("settings_appearance.animation_off")}
-        selected={appearance.animationStyle() === "off"}
-        onPress={() => appearance.setAnimationStyle("off")}
-      >
-        {t("settings_appearance.animation_off")}
-      </ChoiceButton>
-    </View>
+    <Segmented
+      testID="settings-animation"
+      accessibilityLabel={t("settings_appearance.animation")}
+      options={[
+        { value: "snappy", label: t("settings_appearance.animation_snappy"), testID: "settings-animation-snappy" },
+        { value: "natural", label: t("settings_appearance.animation_natural"), testID: "settings-animation-natural" },
+        { value: "off", label: t("settings_appearance.animation_off"), testID: "settings-animation-off" },
+      ]}
+      selected={appearance.animationStyle}
+      onSelect={(style) => appearance.setAnimationStyle(style as AnimationStyle)}
+    />
   );
 }
 
@@ -235,9 +201,7 @@ export function AnimationRow(): JSX.Element {
       when={platform.desktop}
       else={
         <View class="flex-col gap-2 py-3">
-          <Text class="text-sm font-medium" style={{ color: token("foreground") }}>
-            {t("settings_appearance.animation")}
-          </Text>
+          <RowLabel>{t("settings_appearance.animation")}</RowLabel>
           <AnimationChoices />
         </View>
       }

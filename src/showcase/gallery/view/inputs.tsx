@@ -1,22 +1,24 @@
 import { signal, token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
-import { Button, IconSvgButton } from "../../../ui/Button";
-import { REDO, UNDO } from "../../../ui/Icons";
 import { Field, MultilineField, NumericField as TextNumericField, PasswordField, TextField } from "../../../ui/Field";
 import { CheckboxRow, CheckboxTriState, ProgressControl, ProgressIndeterminate, RadioGroupControl, SwitchRow } from "../../../ui/Controls";
 import { SliderControl } from "../../../ui/Slider";
-import { TabBar, ToggleBar, ToggleControl, ToolbarBar, ToolbarDivider } from "../../../ui/Tabs";
+import { TabBar, ToggleBar, ToggleControl } from "../../../ui/Tabs";
 import { AvatarGroupOf, AvatarImage } from "../../../ui/Avatar";
 import { Badge, Section } from "../../../ui/Layout";
 import { Chevron, ListRow, NavRow } from "../../../ui/Nav";
 import { CalendarOf, DatePickerOf, TimeFieldOf } from "../../../ui/Pickers";
 import { NumberField, OtpField } from "../../../ui/Number";
-import { ColorPickerOf, ColorSwatchOf } from "../../../ui/Color";
+import { ColorPickerOf } from "../../../ui/Color";
+import { SwatchButton } from "../../../ui/Swatches";
+import { todayIso } from "../../../ui/DateTime/dates";
 import { Muted } from "../../../ui/Text";
 import * as design from "../../../ui/Design";
 
 const TABS = ["gallery.selection.overview", "gallery.selection.activity", "gallery.selection.logs"] as const;
+const CHANNELS = ["gallery.controls.by_email", "gallery.controls.by_push"] as const;
+const ACCENTS = ["primary", "chart-2", "chart-3", "chart-4", "chart-5"] as const;
 
 function rowName(row: string): "gallery.nav_rows.home" | "gallery.nav_rows.inbox" | "gallery.nav_rows.reports" | "gallery.nav_rows.archive" | "gallery.nav_rows.record" {
   switch (row) {
@@ -69,7 +71,13 @@ export function FieldsSection(): JSX.Element {
 export function ControlsSection(): JSX.Element {
   const wifi = signal(true);
   const subscribe = signal(false);
-  const all = signal(2);
+  const channels = signal<number>(CHANNELS.length);
+  const alone = signal(0);
+  const holds = (at: number) => channels() === CHANNELS.length || (channels() === 1 && alone() === at);
+  const tick = (at: number, next: boolean) => {
+    alone.set(next ? at : 1 - at);
+    channels.update((count) => count + (next ? 1 : -1));
+  };
   const plans = [t("gallery.controls.basic"), t("gallery.controls.standard"), t("gallery.controls.pro")];
   const plan = signal(plans[1]);
   const level = signal(60);
@@ -83,13 +91,20 @@ export function ControlsSection(): JSX.Element {
           checked={subscribe}
           onChange={(next: boolean) => subscribe.set(next)}
         />
-        <CheckboxTriState label={t("gallery.controls.select_all")} selected={all} total={2} />
+        <View class="flex-col">
+          <CheckboxTriState label={t("gallery.controls.select_all")} selected={channels} total={CHANNELS.length} />
+          <View class="flex-col pl-8">
+            {CHANNELS.map((key, at) => (
+              <CheckboxRow label={t(key)} checked={() => holds(at)} onChange={(next: boolean) => tick(at, next)} />
+            ))}
+          </View>
+        </View>
         <RadioGroupControl options={plans} value={plan} testID="gallery-plan" />
         <SliderControl value={level} min={0} max={100} />
         <ProgressControl value={level()} />
         <ProgressIndeterminate />
         <Muted>{t("gallery.controls.level", { level: Math.round(level()) })}</Muted>
-        <Muted>{t("gallery.controls.selected", { count: all(), plan: plan() })}</Muted>
+        <Muted>{t("gallery.controls.selected", { count: channels(), plan: plan() })}</Muted>
       </View>
     </Section>
   );
@@ -99,7 +114,6 @@ export function SelectionSection(): JSX.Element {
   const tab = signal(0);
   const bold = signal(true);
   const italic = signal(false);
-  const noop = () => {};
   return (
     <Section title={t("gallery.selection.title")}>
       <View class="flex-col gap-4">
@@ -115,20 +129,12 @@ export function SelectionSection(): JSX.Element {
             {t("gallery.selection.italic")}
           </ToggleControl>
         </ToggleBar>
-        <ToolbarBar>
-          <IconSvgButton svg={UNDO} name="Undo" onPress={noop} />
-          <IconSvgButton svg={REDO} name="Redo" onPress={noop} />
-          <ToolbarDivider />
-          <Button variant="ghost" size="small" onPress={noop}>
-            {t("gallery.selection.share")}
-          </Button>
-        </ToolbarBar>
         <View class="flex-row items-center gap-3">
-          <AvatarImage src={null} name="Ada Lovelace" size={design.showcase.avatar.large} />
-          <AvatarGroupOf limit={2} size={design.showcase.avatar.small}>
-            <AvatarImage src={null} name="Grace Hopper" size={design.showcase.avatar.small} />
-            <AvatarImage src={null} name="Alan Turing" size={design.showcase.avatar.small} />
-            <AvatarImage src={null} name="Edsger Dijkstra" size={design.showcase.avatar.small} />
+          <AvatarImage src={null} name="Ada Lovelace" size={design.height.avatar} />
+          <AvatarGroupOf limit={2} size={design.height.strip}>
+            <AvatarImage src={null} name="Grace Hopper" size={design.height.strip} />
+            <AvatarImage src={null} name="Alan Turing" size={design.height.strip} />
+            <AvatarImage src={null} name="Edsger Dijkstra" size={design.height.strip} />
           </AvatarGroupOf>
         </View>
       </View>
@@ -162,14 +168,15 @@ export function NavRowsSection(): JSX.Element {
           selected={selected("Archive")}
           testID="nav-archive"
           trailing={<Chevron />}
-          disabled
-          onPress={() => {}}
+          onPress={() => which.set("Archive")}
         />
         <Muted>{t("gallery.nav_rows.selected", { row: t(rowName(which())) })}</Muted>
         <ListRow
+          first
           title={t("gallery.nav_rows.report")}
           detail={t("gallery.nav_rows.report_detail")}
           testID="nav-record"
+          selected={selected("Record")}
           onPress={() => which.set("Record")}
         />
       </View>
@@ -178,11 +185,13 @@ export function NavRowsSection(): JSX.Element {
 }
 
 export function PickersSection(): JSX.Element {
-  const chosen = signal<string | null>(null);
-  const time = signal("--:--");
+  const chosen = signal<string | null>(todayIso());
+  const time = signal("09:30");
   const count = signal<number | null>(3);
   const code = signal("");
-  const accent = signal(token("primary"));
+  const swatch = signal(0);
+  const custom = signal<string | null>(null);
+  const accent = () => custom() ?? token(ACCENTS[swatch()]);
   return (
     <Section title={t("gallery.pickers.title")}>
       <View class="flex-col gap-4">
@@ -207,9 +216,19 @@ export function PickersSection(): JSX.Element {
         <Field label={t("gallery.pickers.code")}>
           <OtpField name="Code" value={code} length={6} groups={2} onChange={(next: string) => code.set(next)} />
         </Field>
-        <ColorPickerOf value={accent} />
+        <ColorPickerOf value={accent} onChange={(color) => custom.set(color)} />
         <View class="flex-row gap-2">
-          <ColorSwatchOf color={token("primary")} selected />
+          {ACCENTS.map((name, at) => (
+            <SwatchButton
+              color={token(name)}
+              name={t("gallery.pickers.swatch", { n: at + 1 })}
+              selected={custom() === null && swatch() === at}
+              onPress={() => {
+                custom.set(null);
+                swatch.set(at);
+              }}
+            />
+          ))}
         </View>
         <Muted>
           {t("gallery.pickers.status", {

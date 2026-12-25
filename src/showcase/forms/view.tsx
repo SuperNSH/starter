@@ -11,7 +11,6 @@ export function FormsPage(): JSX.Element {
   return <FormsRoot />;
 }
 
-/** `onExit` leaves the page from its root: the app's page stack pops it. */
 export function FormsRoot(props: { onExit?: () => void } = {}): JSX.Element {
   const stack = createNavStack<FormsRoute>(["signUp"]);
   return (

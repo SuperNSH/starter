@@ -6,6 +6,7 @@ mod control;
 mod jvm;
 mod keys;
 mod make;
+mod typeface;
 
 use std::rc::Rc;
 

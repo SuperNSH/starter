@@ -3,7 +3,7 @@ import type { MenuItem } from "nsh/desktop";
 import { t } from "nsh/i18n";
 import { sidebar, title as routeTitle } from "../app/pages";
 import { parse, type Route } from "../app/routes";
-import { cycleInterfaceStyle, PALETTES, palette, setPalette, toggle } from "../store/appearance";
+import { cycleInterfaceStyle, offersMaterials, PALETTES, palette, setPalette, toggle } from "../store/appearance";
 import { CHOICES, appLocale, setAppLocale } from "../store/locale";
 import * as nav from "../store/nav";
 import { redo, undo } from "../store/undo";
@@ -91,9 +91,9 @@ export function menus(): MenuItem[] {
         {
           label: t("shell.menu.style"),
           submenu: [
-            ...styles().map((c) => ({ label: c.title, checked: c.checked, onSelect: () => run(c.id) })),
+            ...styles().map((c) => ({ label: c.title, checked: c.checked, disabled: c.reason !== null, onSelect: () => run(c.id) })),
             separator(),
-            { label: `${t("shell.command.next_style")}  ${keymap.label(STYLE_KEY)}`, onSelect: cycleInterfaceStyle },
+            { label: `${t("shell.command.next_style")}  ${keymap.label(STYLE_KEY)}`, disabled: !offersMaterials(), onSelect: cycleInterfaceStyle },
           ],
         },
         {

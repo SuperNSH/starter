@@ -17,6 +17,7 @@ use objc2_ui_kit::{NSDirectionalEdgeInsets, UIView};
 use super::objc::{
     PRIMARY_ACTION, class, color, hour_locale, label_title, ns_string, painted_symbol, rust_string,
 };
+use super::typography;
 use crate::native::props::{Kind, Props};
 
 mod make;
@@ -110,17 +111,17 @@ const INDICATOR_POPUP: isize = 2;
 const CORNER_CAPSULE: isize = 4;
 const ALIGN_LEADING: isize = 4;
 const CHECKBOX_SYMBOL_POINTS: f64 = 22.0;
-const CHECKBOX_GAP: f64 = 10.0;
+const CHECKBOX_GAP: f64 = 12.0;
 const POPUP_INSETS: NSDirectionalEdgeInsets = NSDirectionalEdgeInsets {
-    top: 10.0,
+    top: 12.0,
     leading: 16.0,
-    bottom: 10.0,
+    bottom: 12.0,
     trailing: 16.0,
 };
 const CHECKBOX_INSETS: NSDirectionalEdgeInsets = NSDirectionalEdgeInsets {
-    top: 10.0,
+    top: 12.0,
     leading: 0.0,
-    bottom: 10.0,
+    bottom: 12.0,
     trailing: 0.0,
 };
 
@@ -327,6 +328,8 @@ impl Control {
                     }
                 }
                 Kind::Text | Kind::Search => {
+                    let font = typography::control_font(typography::REGULAR);
+                    let _: () = msg_send![view, setFont: &*font];
                     let _: () = msg_send![view, setPlaceholder: &*ns_string(&props.placeholder)];
                     let now: Option<Retained<AnyObject>> = msg_send![view, text];
                     if rust_string(now.as_deref()) != props.text {
@@ -378,14 +381,19 @@ impl Control {
                     } else {
                         msg_send![configs, grayButtonConfiguration]
                     };
-                    let _: () = msg_send![&*config, setTitle: &*ns_string(&props.title)];
+                    if !props.title.is_empty() {
+                        let _: () = msg_send![
+                            &*config,
+                            setAttributedTitle: &*label_title(&props.title)
+                        ];
+                    }
                     if !props.symbol.is_empty() {
                         let image: Option<Retained<AnyObject>> = msg_send![
                             class(c"UIImage"),
                             systemImageNamed: &*ns_string(&props.symbol)
                         ];
                         let _: () = msg_send![&*config, setImage: image.as_deref()];
-                        let _: () = msg_send![&*config, setImagePadding: 6.0_f64];
+                        let _: () = msg_send![&*config, setImagePadding: 8.0_f64];
                     }
                     let _: () = msg_send![view, setConfiguration: &*config];
                     if let Some(tint) = &tint {

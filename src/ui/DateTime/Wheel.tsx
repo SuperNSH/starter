@@ -1,13 +1,14 @@
 import { Text, token, View, Scroll } from "nsh";
 import type { JSX, ScrollRef } from "nsh";
-import { focusRing } from "../GlassButton";
+import { usePace } from "../Motion";
+import { focusRing } from "../State";
 import { withAlpha } from "../Tokens";
 import * as design from "../Design";
 
 const SETTLE_MS = 500;
 
 export function wheelRow(): number {
-  return design.sized(design.height.wheelRow);
+  return design.sized(design.height.row);
 }
 
 function clampIndex(index: number, count: number): number {
@@ -25,12 +26,13 @@ export interface WheelColumnProps {
 
 export function WheelColumn(props: WheelColumnProps): JSX.Element {
   let scroller: ScrollRef | undefined;
+  const pace = usePace();
   const mounted = Date.now();
   const count = () => props.labels?.length ?? props.count ?? 0;
   const label = (index: number) => props.labels?.[index] ?? String(index).padStart(2, "0");
   const pick = (index: number) => {
     if (index !== props.value) props.onPick(index);
-    scroller?.scrollTo({ y: index * wheelRow(), animated: true });
+    scroller?.scrollTo({ y: index * wheelRow(), animated: pace("fast") > 0 });
   };
   return (
     <Scroll
@@ -51,7 +53,7 @@ export function WheelColumn(props: WheelColumnProps): JSX.Element {
         if (index !== props.value) props.onPick(index);
       }}
     >
-      <View style={{ height: wheelRow() * design.layout.wheelLead }} />
+      <View style={{ height: wheelRow() * ((design.layout.wheelVisible - 1) / 2) }} />
       <Each of={Array.from({ length: count() }, (_, index) => index)} key="index">
         {(index) => {
           const text = () => label(index());
@@ -66,22 +68,22 @@ export function WheelColumn(props: WheelColumnProps): JSX.Element {
               onPress={() => pick(index())}
               class="items-center justify-center"
               style={{ height: wheelRow() }}
-              focusVisibleStyle={{ ...focusRing(), outlineOffset: design.focus.inset }}
+              focusVisibleStyle={focusRing(design.focus.inset)}
             >
-              <Text style={{ fontSize: design.sized(design.font.wheel), fontWeight: on() ? design.weight.semibold : design.weight.regular, color: on() ? token("foreground") : withAlpha(token("foreground"), design.alpha.wheelDim) }}>
+              <Text style={{ fontSize: design.sized(design.font.wheel), fontWeight: design.weight.medium, color: on() ? token("foreground") : withAlpha(token("foreground"), design.alpha.strong) }}>
                 {text()}
               </Text>
             </View>
           );
         }}
       </Each>
-      <View style={{ height: wheelRow() * design.layout.wheelLead }} />
+      <View style={{ height: wheelRow() * ((design.layout.wheelVisible - 1) / 2) }} />
     </Scroll>
   );
 }
 
 export function WheelColon(): JSX.Element {
-  return <Text style={{ fontSize: design.sized(design.font.wheel), fontWeight: design.weight.semibold, color: token("foreground") }}>:</Text>;
+  return <Text style={{ fontSize: design.sized(design.font.wheel), fontWeight: design.weight.medium, color: token("foreground") }}>:</Text>;
 }
 
 export interface WheelPairProps {
@@ -96,10 +98,10 @@ export function WheelPair(props: WheelPairProps): JSX.Element {
           position: "absolute",
           left: 0,
           right: 0,
-          top: wheelRow() * design.layout.wheelLead,
+          top: wheelRow() * ((design.layout.wheelVisible - 1) / 2),
           height: wheelRow(),
           borderRadius: design.radius.control,
-          backgroundColor: withAlpha(token("muted-foreground"), design.alpha.wheelBand),
+          backgroundColor: withAlpha(token("muted-foreground"), design.alpha.tint),
           pointerEvents: "none",
         }}
       />

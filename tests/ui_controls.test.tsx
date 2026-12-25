@@ -266,8 +266,8 @@ test("every_radio_keeps_a_ring_around_its_dot", async () => {
   const app = await start({ platform: "windows" });
   for (const name of ["free", "pro"]) {
     const ring = app.layout(`role:radio[${name}] >> id:radio-mark`);
-    expect(ring?.width).toBe(18);
-    expect(ring?.height).toBe(18);
+    expect(ring?.width).toBe(20);
+    expect(ring?.height).toBe(20);
   }
 });
 

@@ -4,6 +4,7 @@ mod controls;
 mod kit;
 pub(super) mod objc;
 mod plain_edges;
+pub mod typography;
 
 use nsh_platform_ios::Components;
 

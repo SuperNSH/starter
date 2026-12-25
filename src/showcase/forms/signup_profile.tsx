@@ -1,20 +1,20 @@
-import { ColorPicker, NumberInput, Slider, TimeField } from "nsh/base";
 import { token, View } from "nsh";
 import type { JSX } from "nsh";
 import { t, type TranslationKey } from "nsh/i18n";
 import { ComboboxField, SelectField, choice } from "../../ui/Select";
+import { ColorPickerOf } from "../../ui/Color";
+import { TimeFieldOf } from "../../ui/Pickers";
 import { BirthDatePicker } from "./birth_date";
-import { Muted } from "../../ui/Text";
-import { RadioRow, SwitchRow } from "../../ui/Controls";
-import { ColorSwatchOf } from "../../ui/Color";
-import { Button } from "../../ui/Button";
-import { Hint, FieldRow, FieldSection } from "./chrome";
+import { NumberField } from "../../ui/Number";
+import { SliderControl } from "../../ui/Slider";
+import { Caption } from "../../ui/Text";
+import { SwitchRow } from "../../ui/Controls";
+import { HintLine } from "../../ui/Form";
+import { SwatchButton } from "../../ui/Swatches";
+import { FieldRow, FieldSection, RadioChoices, type RadioChoice } from "./chrome";
 import { shownError, type SignUpContext } from "./signup_form";
 import { budgetError } from "./rules";
-import { numberInputProps, sliderProps, colorPickerProps, timeFieldProps } from "nsh-form";
-import { fieldHeight, fieldSurface } from "../../ui/Field";
-import { numberInputStyle } from "../../ui/Number";
-import * as design from "../../ui/Design";
+import { numberInputProps } from "nsh-form";
 
 const REGIONS: { value: string; title: TranslationKey }[] = [
   { value: "eu", title: "forms.sign_up.region.eu" },
@@ -31,7 +31,7 @@ const INTERESTS: { value: string; title: TranslationKey }[] = [
   { value: "board_games", title: "forms.sign_up.interest.board_games" },
   { value: "astronomy", title: "forms.sign_up.interest.astronomy" },
 ];
-const PLANS: { value: string; title: TranslationKey }[] = [
+const PLANS: RadioChoice[] = [
   { value: "free", title: "forms.sign_up.plan.free" },
   { value: "pro", title: "forms.sign_up.plan.pro" },
   { value: "team", title: "forms.sign_up.plan.team" },
@@ -45,14 +45,20 @@ export function ProfileSection(props: SignUpContext): JSX.Element {
       <form.Field name="birthDate" validators={{ onChange: ({ value }) => (value ? undefined : t("forms.sign_up.birth_date_required")) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.birth_date" error={shownError(field().state.meta.errors, attempts())}>
-            <BirthDatePicker name="signup-birth-date" value={() => field().state.value as string | null} onPick={(iso) => field().handleChange(iso)} />
+            <BirthDatePicker name={t("forms.sign_up.birth_date")} testID="signup-birth-date" value={() => field().state.value as string | null} onPick={(iso) => field().handleChange(iso)} />
           </FieldRow>
         )}
       </form.Field>
       <form.Field name="meetingTime">
         {(field) => (
           <FieldRow label="forms.sign_up.meeting_time">
-            <TimeField {...timeFieldProps(field)} testID="signup-time" class="flex-row items-center self-start" style={{ ...fieldSurface(), minHeight: fieldHeight(), paddingHorizontal: design.space.field.side }} segmentClass="rounded-sm px-0.5 focus:bg-accent" />
+            <TimeFieldOf
+              name={t("forms.sign_up.meeting_time")}
+              hourCycle="h23"
+              testID="signup-time"
+              value={() => (field().state.value as string | null) ?? ""}
+              onChange={(next) => field().handleChange(next)}
+            />
           </FieldRow>
         )}
       </form.Field>
@@ -60,7 +66,8 @@ export function ProfileSection(props: SignUpContext): JSX.Element {
         {(field) => (
           <FieldRow label="forms.sign_up.region">
             <SelectField
-              name="signup-region"
+              name={t("forms.sign_up.region")}
+              testID="signup-region"
               placeholder={t("forms.sign_up.pick_region")}
               items={REGIONS.map((r) => choice(r.value, t(r.title)))}
               value={() => field().state.value as string | null}
@@ -73,7 +80,8 @@ export function ProfileSection(props: SignUpContext): JSX.Element {
         {(field) => (
           <FieldRow label="forms.sign_up.interests">
             <ComboboxField
-              name="signup-interests"
+              name={t("forms.sign_up.interests")}
+              testID="signup-interests"
               placeholder={t("forms.sign_up.interests_placeholder")}
               items={INTERESTS.map((i) => choice(i.value, t(i.title)))}
               value={() => field().state.value as string[]}
@@ -82,25 +90,31 @@ export function ProfileSection(props: SignUpContext): JSX.Element {
           </FieldRow>
         )}
       </form.Field>
-      <form.Field name="plan" validators={{ onChange: ({ value }) => (value ? undefined : t("forms.sign_up.plan_required")) }}>
+      <form.Field name="plan">
         {(field) => (
-          <FieldRow label="forms.sign_up.plan" error={shownError(field().state.meta.errors, attempts())}>
-            {PLANS.map((p) => (
-              <RadioRow
-                label={t(p.title)}
-                testID={`signup-plan-${p.value}`}
-                checked={() => field().state.value === p.value}
-                onChange={(on) => on && field().handleChange(p.value)}
-              />
-            ))}
+          <FieldRow label="forms.sign_up.plan">
+            <RadioChoices
+              name={t("forms.sign_up.plan")}
+              testID="signup-plan"
+              choices={PLANS}
+              value={() => field().state.value as string}
+              onPick={(plan) => field().handleChange(plan)}
+            />
           </FieldRow>
         )}
       </form.Field>
       <form.Field name="age">
         {(field) => (
           <FieldRow label="forms.sign_up.age">
-            <Slider {...sliderProps(field)} min={13} max={99} testID="signup-age" />
-            <Hint text={`${field().state.value} ${t("forms.sign_up.years")}`} />
+            <SliderControl
+              name={t("forms.sign_up.age")}
+              value={() => field().state.value as number}
+              onChange={(next) => field().handleChange(next)}
+              min={13}
+              max={99}
+              testID="signup-age"
+            />
+            <HintLine hint={`${field().state.value} ${t("forms.sign_up.years")}`} />
           </FieldRow>
         )}
       </form.Field>
@@ -116,7 +130,7 @@ export function PreferencesSection(props: SignUpContext): JSX.Element {
         {(field) => (
           <SwitchRow
             label={t("forms.sign_up.newsletter")}
-            name="signup-newsletter"
+            testID="signup-newsletter"
             checked={() => field().state.value as boolean}
             onChange={(on) => field().handleChange(on)}
           />
@@ -125,16 +139,27 @@ export function PreferencesSection(props: SignUpContext): JSX.Element {
       <form.Field name="favoriteColor">
         {(field) => (
           <FieldRow label="forms.sign_up.color">
-            <ColorPicker {...colorBinding(field)} testID="signup-color" />
-            <Swatches color={() => field().state.value as string} onPick={(c) => field().handleChange(c)} />
-            {() => (field().state.value ? <Muted testID="signup-color-hex">{field().state.value as string}</Muted> : null)}
+            <ColorPickerOf value={() => shownColor(field().state.value as string)} onChange={(color) => field().handleChange(color)} testID="signup-color" />
+            <ColorChoices color={() => shownColor(field().state.value as string)} onPick={(c) => field().handleChange(c)} />
+            <Caption testID="signup-color-hex" class="font-mono">{shownColor(field().state.value as string).slice(0, HEX_LENGTH)}</Caption>
           </FieldRow>
         )}
       </form.Field>
       <form.Field name="budget" validators={{ onChange: ({ value }) => budgetError(value) }}>
         {(field) => (
           <FieldRow label="forms.sign_up.budget" error={shownError(field().state.meta.errors, attempts())}>
-            <NumberInput {...numberInputProps(field)} testID="signup-budget" inputStyle={numberInputStyle(fieldHeight())} />
+            <NumberField
+              ref={numberInputProps(field).ref}
+              onFocus={numberInputProps(field).onFocus}
+              onBlur={numberInputProps(field).onBlur}
+              name={t("forms.sign_up.budget")}
+              value={() => field().state.value as number | null}
+              onChange={(next) => field().handleChange(next)}
+              placeholder="0"
+              min={null}
+              max={null}
+              testID="signup-budget"
+            />
           </FieldRow>
         )}
       </form.Field>
@@ -142,28 +167,24 @@ export function PreferencesSection(props: SignUpContext): JSX.Element {
   );
 }
 
-/** An empty color is no color: the picker takes null for it. */
-function colorBinding(field: Parameters<typeof colorPickerProps>[0]) {
-  return {
-    get value(): string | null {
-      return (field().state.value as string) || null;
-    },
-    onChange: (event: { value: string }) => field().handleChange(event.value),
-  };
+const HEX_LENGTH = "#rrggbb".length;
+
+function shownColor(picked: string): string {
+  return picked === "" ? token(SWATCHES[0]) : picked;
 }
 
-function Swatches(props: { color: () => string; onPick: (color: string) => void }): JSX.Element {
+function ColorChoices(props: { color: () => string; onPick: (color: string) => void }): JSX.Element {
   return (
-    <View class="flex-row items-center gap-3">
-      {SWATCHES.map((name, index) => {
-        const color = token(name);
-        return (
-          <Button variant="ghost" class="rounded-full" style={{ minHeight: 0, paddingHorizontal: 0, paddingVertical: 0 }} name={`Swatch ${index + 1}`} testID={`signup-swatch-${index + 1}`} onPress={() => props.onPick(color)}>
-            <ColorSwatchOf color={color} selected={props.color() === color} />
-          </Button>
-        );
-      })}
+    <View class="flex-row items-center gap-2">
+      {SWATCHES.map((name, index) => (
+        <SwatchButton
+          color={token(name)}
+          name={t("forms.sign_up.swatch", { n: index + 1 })}
+          testID={`signup-swatch-${index + 1}`}
+          selected={props.color() === token(name)}
+          onPress={() => props.onPick(token(name))}
+        />
+      ))}
     </View>
   );
 }
-

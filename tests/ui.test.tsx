@@ -251,9 +251,9 @@ test("a_button_shows_its_label_and_a_disabled_one_takes_no_presses", async () =>
 
 test("buttons_keep_brand_geometry_while_icon_chrome_turns_pill_in_dark_glass", async () => {
   const sizes: [Platform, number[], number[]][] = [
-    ["macos", [28, 34, 40], [13, 14, 15]],
-    ["ios", [40, 46, 52], [15, 16, 17]],
-    ["android", [40, 46, 52], [15, 16, 17]],
+    ["macos", [28, 34, 40], [14, 14, 16]],
+    ["ios", [40, 46, 52], [14, 16, 18]],
+    ["android", [40, 46, 52], [14, 16, 18]],
   ];
   for (const [os, heights, fonts] of sizes) {
     const app = await open("./ui_app.tsx", { platform: os, width: 800, height: 900, clock: {} });

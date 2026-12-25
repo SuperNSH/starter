@@ -3,10 +3,10 @@ import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { CheckboxRow } from "../../ui/Controls";
 import { Button } from "../../ui/Button";
-import { Body, Muted, SectionTitle } from "../../ui/Text";
+import { Body, Caption, SectionTitle } from "../../ui/Text";
 import { pageBottom } from "../../ui/Layout";
 import { popupSurface } from "../../ui/Popups";
-import { backdrop } from "../../ui/Tokens";
+import { backdrop, withAlpha } from "../../ui/Tokens";
 import { STEPS, bands, cutout, isFirst, isLast, placeCard, progressLabel, type Rect } from "./tour";
 import { back, close, next, optedOut, progress, setOptedOut, size, spot } from "./state";
 import { GlassPanel } from "../../ui/LiquidGlass";
@@ -69,7 +69,7 @@ function Ring(props: { rect: () => Rect }): JSX.Element {
   return (
     <View
       testID="tutorial-ring"
-      class="absolute rounded-lg border-2"
+      class="absolute rounded-(--radius-overlay) border-2"
       style={{ left: r().x, top: r().y, width: r().w, height: r().h, borderColor: token("ring") }}
     />
   );
@@ -79,12 +79,12 @@ function Callout(): JSX.Element {
   const current = () => progress();
   const step = () => STEPS[current()?.at ?? 0];
   return (
-    <View testID="tutorial-callout" accessibilityLabel="Tour" class="gap-3 rounded-lg border border-border p-4 shadow-lg" style={popupSurface()}>
-      <GlassPanel surface="popover" radius={design.radius.control} />
+    <View testID="tutorial-callout" accessibilityLabel="Tour" class="gap-3 rounded-(--radius-overlay) border border-border p-4 shadow-overlay" style={popupSurface()}>
+      <GlassPanel surface="popover" radius={design.radius.overlay} />
       <View class="flex-row items-center justify-between">
-        <Muted accessibilityLiveRegion="polite" class="text-xs">
+        <Caption accessibilityLiveRegion="polite">
           {current() === null ? "" : progressLabel(current()!)}
-        </Muted>
+        </Caption>
         <Dots />
       </View>
       <SectionTitle>{t(step().title)}</SectionTitle>
@@ -111,8 +111,8 @@ function Dots(): JSX.Element {
     <View class="flex-row gap-1">
       {STEPS.map((_, at) => (
         <View
-          class="size-1.5 rounded-full"
-          style={{ backgroundColor: progress()?.at === at ? token("primary") : token("border") }}
+          class="rounded-full"
+          style={{ width: design.height.dot, height: design.height.dot, backgroundColor: progress()?.at === at ? token("primary") : withAlpha(token("foreground"), design.alpha.medium) }}
         />
       ))}
     </View>

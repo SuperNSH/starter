@@ -1,9 +1,11 @@
-import { effect, platform, signal, Text, View } from "nsh";
+import { effect, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { t } from "nsh/i18n";
 import { currentWindow, Menu } from "nsh/desktop";
 import { appLocale } from "../../store/locale";
-import { menuAction, setWindowTitle, toggleMaximize } from "../../ui/Desktop";
+import { setWindowTitle, toggleMaximize, opensWindows } from "../../ui/Desktop";
+import { DropdownMenu, MenuDivider, MenuEntry } from "../../ui/Popups";
+import { Body } from "../../ui/Text";
 import { Hint, Panel, QuietButton } from "./widgets";
 
 function WindowCard(): JSX.Element {
@@ -13,6 +15,7 @@ function WindowCard(): JSX.Element {
   effect(() => {
     appLocale();
     Menu.setApplicationMenu([
+      { label: t("app.name"), submenu: [{ role: "about" }, { type: "separator" }, { role: "quit" }] },
       {
         label: t("platform.desktop.file"),
         submenu: [
@@ -21,6 +24,7 @@ function WindowCard(): JSX.Element {
           { role: "close" },
         ],
       },
+      { label: t("shell.menu.edit"), submenu: [{ role: "cut" }, { role: "copy" }, { role: "paste" }, { type: "separator" }, { role: "selectAll" }] },
       {
         label: t("platform.desktop.help"),
         submenu: [{ label: t("platform.desktop.about"), onSelect: count }],
@@ -30,7 +34,6 @@ function WindowCard(): JSX.Element {
   return (
     <Panel title="platform.desktop.title">
       <View class="flex-col gap-2">
-        <Hint text="platform.desktop.menu_note" />
         <View class="flex-row flex-wrap gap-2">
           <QuietButton
             id="platform-desktop-title"
@@ -40,18 +43,11 @@ function WindowCard(): JSX.Element {
               count();
             }}
           />
-          <QuietButton
-            id="platform-desktop-context"
-            label="platform.desktop.context"
-            onPress={() => {
-              void Menu.popup([
-                { label: t("platform.desktop.copy_path") },
-                { type: "separator" },
-                { label: t("platform.desktop.remove") },
-              ]);
-              count();
-            }}
-          />
+          <DropdownMenu triggerLabel={t("platform.desktop.menu")}>
+            <MenuEntry onSelect={count}>{t("platform.desktop.copy_path")}</MenuEntry>
+            <MenuDivider />
+            <MenuEntry onSelect={count}>{t("platform.desktop.remove")}</MenuEntry>
+          </DropdownMenu>
           <QuietButton
             id="platform-desktop-maximize"
             label="platform.desktop.maximize"
@@ -69,20 +65,21 @@ function WindowCard(): JSX.Element {
             }}
           />
         </View>
-        <Text testID="platform-desktop-picks" class="text-sm tabular-nums">
+        <Body testID="platform-desktop-picks" class="tabular-nums">
           {`${t("platform.desktop.picks")}: ${picks()}`}
-        </Text>
+        </Body>
+        <Hint text="platform.desktop.menu_note" />
       </View>
     </Panel>
   );
 }
 
 export function DesktopSection(): JSX.Element {
-  return platform.desktop ? (
+  return opensWindows() ? (
     <WindowCard />
   ) : (
     <Panel title="platform.desktop.title">
-      <Text class="text-sm">{t("platform.desktop.unavailable")}</Text>
+      <Body>{t("platform.desktop.unavailable")}</Body>
     </Panel>
   );
 }

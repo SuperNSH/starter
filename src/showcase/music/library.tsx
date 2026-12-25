@@ -1,11 +1,11 @@
-import { Text, View, signal, token } from "nsh";
+import { View, signal } from "nsh";
 import type { JSX } from "nsh";
-import { Button as BaseButton } from "nsh/base";
 import { t } from "nsh/i18n";
 import { appLocale, text } from "../../store/locale";
-import { Button, focusRing } from "../../ui/Button";
-import { SOLID_RADIUS } from "../../ui/GlassButton";
-import { SectionTitle, Title, Muted } from "../../ui/Text";
+import { Button } from "../../ui/Button";
+import { Section } from "../../ui/Layout";
+import { focusRing, hoverDim, hoverWash, pressDim, rowSelectedWash } from "../../ui/State";
+import { Body, Caption, Muted, RowLabel, Title } from "../../ui/Text";
 import { Cover, GlyphButton, PLAYLIST_ADD, PLAY_NEXT, QUEUE_ADD } from "./parts";
 import { albumById, albums, formatTime, totalMinutes, trackOf, type AlbumId, type TrackId } from "./model";
 import type { MusicState } from "./state";
@@ -37,14 +37,13 @@ function Grid(props: { music: MusicState }): JSX.Element {
   const tile = (): number => gridColumns(width())[1];
   const albumsLabel = text("music.albums");
   return (
-    <View class="flex-col gap-3">
-      <SectionTitle>{albumsLabel()}</SectionTitle>
+    <Section title={albumsLabel()}>
       <View testID="music-grid" class="flex-row flex-wrap gap-4" onLayout={(event) => width.set(event.bounds.size.width)}>
         {albums().map((album) => (
           <AlbumTile music={props.music} id={album.id} tile={tile} />
         ))}
       </View>
-    </View>
+    </Section>
   );
 }
 
@@ -52,20 +51,22 @@ function AlbumTile(props: { music: MusicState; id: AlbumId; tile: () => number }
   const album = albumById(props.id);
   if (album === undefined) return <View />;
   return (
-    <BaseButton
-      accessibilityLabel={album.title + " by " + album.artist}
+    <Button
+      variant="ghost"
+      name={album.title + " by " + album.artist}
       onPress={() => props.music.openAlbum.set(props.id)}
-      style={{ width: props.tile(), gap: 8, borderRadius: design.demo.radius.artwork }}
-      hoverStyle={{ opacity: design.opacity.buttonHover }}
-      activeStyle={{ opacity: design.opacity.press }}
-      focusVisibleStyle={focusRing()}
+      style={{ width: props.tile(), minHeight: 0, paddingHorizontal: 0, borderRadius: design.radius.control, alignItems: "stretch" }}
+      hoverStyle={[{ backgroundColor: "transparent" }, hoverDim()]}
+      activeStyle={[{ backgroundColor: "transparent" }, pressDim()]}
     >
-      <Cover album={props.id} size={props.tile} label={"Cover of " + album.title} />
-      <View class="gap-0.5">
-        <Text class="text-sm font-medium" style={{ numberOfLines: 1 }}>{album.title}</Text>
-        <Text class="text-xs text-muted-foreground" style={{ numberOfLines: 1 }}>{album.artist + " · " + album.year}</Text>
+      <View class="flex-1 gap-2">
+        <Cover album={props.id} size={props.tile} label={"Cover of " + album.title} />
+        <View class="gap-1">
+          <RowLabel numberOfLines={1}>{album.title}</RowLabel>
+          <Caption numberOfLines={1}>{album.artist + " · " + album.year}</Caption>
+        </View>
       </View>
-    </BaseButton>
+    </Button>
   );
 }
 
@@ -138,20 +139,24 @@ function TrackRow(props: { music: MusicState; album: AlbumId; index: number; id:
   const isCurrent = (): boolean => props.music.current() === props.id;
   return (
     <View class="flex-row items-center gap-1 border-b border-border">
-      <BaseButton
-        accessibilityLabel={action("Play")}
+      <Button
+        variant="ghost"
+        name={action("Play")}
+        selected={isCurrent()}
         onPress={() => props.music.playAlbum(props.album, props.index)}
-        style={{ flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, borderRadius: SOLID_RADIUS }}
-        hoverStyle={{ backgroundColor: token("accent") }}
-        activeStyle={{ opacity: design.opacity.press }}
-        focusVisibleStyle={focusRing()}
+        style={{ flex: 1, minWidth: 0, minHeight: design.height.bar, paddingHorizontal: 0 }}
+        selectedStyle={rowSelectedWash()}
+        hoverStyle={isCurrent() ? rowSelectedWash() : hoverWash()}
+        focusVisibleStyle={focusRing(design.focus.inset)}
       >
-        <Text class="text-sm text-muted-foreground" style={{ width: 20 }}>{String(track.number)}</Text>
-        <Text class="text-sm" style={{ flex: 1, numberOfLines: 1, color: isCurrent() ? token("primary") : token("foreground") }}>
-          {track.title}
-        </Text>
-        <Text class="text-xs text-muted-foreground">{formatTime(track.durationMs)}</Text>
-      </BaseButton>
+        <View class="flex-1 flex-row items-center gap-3 px-2">
+          <Muted style={{ width: design.icon.large }}>{String(track.number)}</Muted>
+          <Body class="flex-1" numberOfLines={1}>
+            {track.title}
+          </Body>
+          <Caption>{formatTime(track.durationMs)}</Caption>
+        </View>
+      </Button>
       <GlyphButton glyph={() => PLAY_NEXT} name={() => action("Play next")} onPress={() => props.music.act((p) => p.playNext(props.id))} />
       <GlyphButton glyph={() => QUEUE_ADD} name={() => action("Add to queue")} onPress={() => props.music.act((p) => p.addToQueue(props.id))} />
       <GlyphButton glyph={() => PLAYLIST_ADD} name={() => action("Add to playlist")} onPress={() => props.music.addToPlaylist(props.id)} />
