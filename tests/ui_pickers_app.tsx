@@ -1,5 +1,6 @@
 import { mount, signal, Text, View } from "nsh";
 import type { JSX } from "nsh";
+import type { HourCycle } from "nsh/base";
 import { NumberField } from "../src/ui/Number";
 import { CalendarOf, DatePickerOf, TimeFieldOf } from "../src/ui/Pickers";
 import { Stepper } from "../src/ui/Stepper";
@@ -11,6 +12,7 @@ function App(): JSX.Element {
   const day = signal<string | null>("2026-12-19");
   const start = signal("--:--");
   const evening = signal("09:30");
+  const cycle = signal<HourCycle>("h23");
   return (
     <View class="flex-1 flex-col gap-3 p-4">
       <View testID="primary-swatch" class="bg-primary w-2 h-2" />
@@ -30,6 +32,8 @@ function App(): JSX.Element {
       <TimeFieldOf name="Evening" value={evening} native={false} testID="evening-user" />
       <TimeFieldOf name="Evening" value={evening} hourCycle="h12" testID="evening-native" />
       <Text>{`evening ${evening()}`}</Text>
+      <TimeFieldOf name="Owned" value={evening} hourCycle={cycle()} onHourCycleChange={(next) => cycle.set(next)} native={false} testID="owned" />
+      <Text>{`owned ${cycle()}`}</Text>
     </View>
   );
 }

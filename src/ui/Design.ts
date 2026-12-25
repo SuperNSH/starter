@@ -238,6 +238,8 @@ export const layout = {
   panelMin: 80,
   labelColumn: 140,
   wheelWidth: per(56, 68),
+  wheelMonth: per(112, 136),
+  wheelYear: per(72, 88),
   wheelVisible: 5,
   segmentCrowd: 3,
 };
@@ -274,7 +276,6 @@ export const palette = {
 };
 
 export const showcase = {
-  pageMax: 780,
   timeColumn: 44,
   chart: 160,
   plot: 180,

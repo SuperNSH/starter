@@ -54,7 +54,6 @@ export function ProfileSection(props: SignUpContext): JSX.Element {
           <FieldRow label="forms.sign_up.meeting_time">
             <TimeFieldOf
               name={t("forms.sign_up.meeting_time")}
-              hourCycle="h23"
               testID="signup-time"
               value={() => (field().state.value as string | null) ?? ""}
               onChange={(next) => field().handleChange(next)}
@@ -82,6 +81,7 @@ export function ProfileSection(props: SignUpContext): JSX.Element {
             <ComboboxField
               name={t("forms.sign_up.interests")}
               testID="signup-interests"
+              multiple
               placeholder={t("forms.sign_up.interests_placeholder")}
               items={INTERESTS.map((i) => choice(i.value, t(i.title)))}
               value={() => field().state.value as string[]}

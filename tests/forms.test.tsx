@@ -59,6 +59,15 @@ test("the_color_swatches_stay_small_chips", async () => {
   }
 });
 
+test("interests_keep_every_choice_and_name_each_once", async () => {
+  const app = await desktop();
+  await app.press("id:signup-interests");
+  await app.press("text:Cycling");
+  await app.press("text:Photography");
+  await app.keyboard.press("escape");
+  for (const name of ["Cycling", "Photography"]) expect(app.count(`id:signup-interests >> text:${name}`)).toBe(1);
+});
+
 test("the_birth_date_calendar_names_its_weekdays", async () => {
   const app = await desktop();
   await app.press("text:Pick a date");
