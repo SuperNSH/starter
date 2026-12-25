@@ -183,8 +183,8 @@ export const lens = {
   regular: { blur: 3, bend: 14, edge: 14, saturate: 1.5 },
   clear: { blur: 1, bend: 16, edge: 14, saturate: 1.3 },
   panel: { blur: 14, bend: 22, edge: 22, saturate: 1.7 },
-  dark: { regular: 0.42, clear: 0.14, panel: 0.6, inPage: 0.42, top: 0.4, foot: 0.18, ring: 0.09, glow: 0.18 },
-  light: { regular: 0.52, clear: 0.36, panel: 0.72, inPage: 0.05, top: 1, foot: 0.8, ring: 0.12, glow: 0.9 },
+  dark: { regular: 0.2, clear: 0.1, panel: 0.6, inPage: 0.1, near: 0.46, far: 0.24, hairline: 0.05, top: 0.4, foot: 0.18, ring: 0.09, glow: 0.18 },
+  light: { regular: 0.52, clear: 0.36, panel: 0.86, inPage: 0.05, near: 0.6, far: 0.3, hairline: 0.1, top: 1, foot: 0.8, ring: 0.12, glow: 0.9 },
 };
 
 export const liquid = { regularSpread: 8, clearSpread: 3, overBlur: 0.6, overNothing: 0.96, pressScale: 1.05, pressTime: 150 };
@@ -269,6 +269,7 @@ export const settings = {
   window: { width: 780, height: 600, minWidth: 660, minHeight: 460 },
   card: { maxWidth: 860, maxHeight: 640 },
   closeTop: 10,
+  fade: 48,
   selectWidth: per(184, 156),
   tokenColumns: per(2, 1),
   schemeTile: { width: 76, height: 60 },
@@ -292,6 +293,10 @@ export const palette = {
 
 export const showcase = {
   timeColumn: 44,
+  levelColumn: 64,
+  meterColumn: 80,
+  meterUnitColumn: 116,
+  clipColumn: 100,
   chart: 160,
   plot: 180,
   feedPost: 180,

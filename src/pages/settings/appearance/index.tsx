@@ -36,7 +36,7 @@ export function AppearanceCard(props: { untitled?: boolean; onOpenThemes?: () =>
           <ManageThemesRow onOpen={props.onOpenThemes} />
         </GroupCard>
         <If when={props.untitled}>
-          {() => <Caption class="px-1">{schemeLine()}</Caption>}
+          {() => <Caption>{schemeLine()}</Caption>}
         </If>
       </GroupSection>
 

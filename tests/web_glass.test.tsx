@@ -36,6 +36,20 @@ test("a filled button and one on the page have the rim and no lens", async () =>
   expect(app.shows(lens("in-page"))).toBe(false);
 });
 
+test("a button's glass is one even fill under a thin edge, and only a panel fades from its top", async () => {
+  const app = await start("web");
+  await app.waitFor("id:plain >> id:web-glass");
+  await app.waitFor("id:panel >> id:web-glass");
+  const deepest = (id: string) => {
+    const shadows = app.viewStyle(`id:${id} >> id:web-glass-face`)?.boxShadow ?? [];
+    expect(shadows.length).toBeGreaterThan(0);
+    return Math.max(...shadows.map((shadow) => shadow.blur));
+  };
+  expect(deepest("plain")).toBe(0);
+  expect(deepest("in-page")).toBe(0);
+  expect(deepest("panel")).toBeGreaterThan(5);
+});
+
 test("the lens shows in light mode, and is gone in Solid and off the web", async () => {
   const app = await start("web");
   await app.waitFor(lens("plain"));

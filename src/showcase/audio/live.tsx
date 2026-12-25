@@ -4,6 +4,7 @@ import { Dsp, Live } from "starter-media";
 import { t } from "nsh/i18n";
 import { appLocale, text } from "../../store/locale";
 import { Button } from "../../ui/Button";
+import * as design from "../../ui/Design";
 import { Badge, Stage } from "../../ui/Layout";
 import { SegmentedLabels } from "../../ui/Segmented";
 import { Label } from "../../ui/Text";
@@ -110,13 +111,17 @@ export function LiveInput(): JSX.Element {
     if (status.kind === "unavailable") return t("audio.live.unavailable", { why: status.why });
     return "";
   };
-  const levelsText = (): string => {
+  const rmsText = (): string => {
     appLocale();
-    return t("audio.live.levels", {
-      rms: db(read((l) => l.rmsDb)),
-      peak: db(read((l) => l.peakDb)),
-      hold: db(read((l) => l.heldDb)),
-    });
+    return t("audio.live.rms", { db: db(read((l) => l.rmsDb)) });
+  };
+  const levelText = (): string => {
+    appLocale();
+    return t("audio.live.peak", { db: db(read((l) => l.peakDb)) });
+  };
+  const heldText = (): string => {
+    appLocale();
+    return t("audio.live.hold", { db: db(read((l) => l.heldDb)) });
   };
   const gainText = (): string => {
     const gain = read((l) => l.gainDb);
@@ -163,9 +168,17 @@ export function LiveInput(): JSX.Element {
           />
         </Stage>
         <View class="flex-row flex-wrap items-center gap-2">
-          <Readout testID="audio-levels" content={levelsText} />
+          <View style={{ width: design.showcase.meterColumn }}>
+            <Readout testID="audio-rms" content={rmsText} />
+          </View>
+          <View style={{ width: design.showcase.meterColumn }}>
+            <Readout testID="audio-peak" content={levelText} />
+          </View>
+          <View style={{ width: design.showcase.meterUnitColumn }}>
+            <Readout testID="audio-held" content={heldText} />
+          </View>
           <View class="ml-auto flex-row items-center gap-2">
-            <View testID="audio-clip">
+            <View testID="audio-clip" style={{ width: design.showcase.clipColumn }}>
               <Badge tone={read((l) => l.clipped) ? "danger" : "neutral"}>{read((l) => l.clipped) ? clipOn() : clipOff()}</Badge>
             </View>
             <SmallButton

@@ -35,7 +35,7 @@ Every screen has a `Page` record (title and summary keys, icon, symbol, optional
 `Shell.tsx` picks a layout by width.
 
 - **Wide:** a sidebar, a pane with the page stack and a status bar, window buttons and a command palette. On macOS there is also a command bar; on Windows and Linux a tray icon and Alt+Space. On the web Settings opens in a dialog.
-- **Narrow:** the page stack and a tab bar, which hides over a pushed page. On iOS with glass it is the system tab bar.
+- **Narrow:** the page stack and a tab bar, which hides over a pushed page. On iOS with glass it is the system tab bar. Home has no header on phones and the web; on macOS, Windows and Linux it keeps one, which clears the window's buttons.
 
 On macOS, Windows and Linux Settings opens in its own window at any width of the main window. On phones, on tablets and on a narrow web page it is a pushed page.
 

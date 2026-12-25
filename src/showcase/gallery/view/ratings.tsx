@@ -57,7 +57,7 @@ export function RatingsSection(): JSX.Element {
         <Muted>{ratingsStatus(stars(), locked())}</Muted>
         </View>
         <View class="flex-row flex-wrap items-start gap-8">
-        <View class="flex-1 min-w-[240px] flex-col gap-4">
+        <View class="flex-1 min-w-[200px] flex-col gap-4">
         <View class="gap-2">
           <Label>{t("gallery.ratings.range")}</Label>
           <SliderControl name="Price low" value={low} min={0} max={100} />
@@ -69,8 +69,8 @@ export function RatingsSection(): JSX.Element {
           <SliderControl name="Speed" testID="rating-speed" value={speed} min={1} max={1000} logarithmic />
         </View>
         </View>
-        <View class="gap-2">
-          <Label>{t("gallery.ratings.level", { n: level() })}</Label>
+        <View class="gap-2" style={{ width: design.showcase.levelColumn }}>
+          <Label numberOfLines={1}>{t("gallery.ratings.level", { n: level() })}</Label>
           <SliderControl name="Level" testID="rating-level" value={level} min={0} max={100} uprightLength={design.showcase.chart} />
         </View>
         </View>

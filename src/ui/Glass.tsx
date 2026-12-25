@@ -262,7 +262,7 @@ function holdsGlass(): boolean {
 }
 
 function panelFill(surface: Surface): "popover" | "card" {
-  return surface === "popover" || surface === "menu" ? "popover" : "card";
+  return webGlass() || surface === "popover" || surface === "menu" ? "popover" : "card";
 }
 
 export function panelVeil(surface: Surface): string {

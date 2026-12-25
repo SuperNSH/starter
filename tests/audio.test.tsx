@@ -35,6 +35,21 @@ async function runFor(opened: App, ms: number): Promise<void> {
   for (let left = ms; left > 0; left -= 250) await opened.clock!.runFor(Math.min(250, left));
 }
 
+test("the_gain_slider_stays_put_as_the_level_readout_changes", async () => {
+  for (const width of [365, 1000]) {
+    const opened = await open("./audio_app.tsx", { platform: "macos", width, height: 1600, clock: {}, storage: {} });
+    const tops = new Set<number>();
+    for (const value of [-24, 0, 24]) {
+      await opened.nativeEvent("label:Input gain", "change", { value });
+      for (let step = 0; step < 8; step++) {
+        await runFor(opened, 250);
+        tops.add(opened.layout("label:Input gain")!.y);
+      }
+    }
+    expect(tops.size).toBe(1);
+  }
+});
+
 test("play_moves_the_playhead_on_the_clock_and_stops_at_the_end", async () => {
   const opened = await app();
   await opened.waitFor("text:0.00 s of 6.00 s");
@@ -142,11 +157,15 @@ test("zoom_scroll_and_fit_change_the_window", async () => {
 test("the_live_meter_moves_on_the_clock_and_holds_when_stopped", async () => {
   const opened = await app();
   await runFor(opened, 1000);
-  await opened.waitFor("text:/^RMS -\\d+\\.\\d · Peak -\\d+\\.\\d · Hold -\\d+\\.\\d dBFS$/");
+  await opened.waitFor("text:/^RMS -\\d+\\.\\d$/");
+  await opened.waitFor("text:/^Peak -\\d+\\.\\d$/");
+  await opened.waitFor("text:/^Hold -\\d+\\.\\d dBFS$/");
   await opened.press("role:button[Stop input]");
-  const frozen = opened.texts().find((line) => line.startsWith("RMS")) ?? "";
+  const levels = () => opened.texts().filter((line) => /^(RMS|Peak|Hold) /.test(line));
+  const frozen = levels();
+  expect(frozen.length).toBe(3);
   await runFor(opened, 1000);
-  await opened.waitFor("text:" + frozen);
+  expect(levels()).toEqual(frozen);
   await opened.press("role:button[Start input]");
 });
 

@@ -358,3 +358,13 @@ test("the_phone_home_has_no_header_and_its_pages_keep_theirs", async () => {
   await app.waitFor("text:Language");
   await app.waitFor("id:page-header");
 });
+
+for (const os of ["macos", "windows", "linux"] as const) {
+  test(`the_narrow_home_keeps_clear_of_the_window_buttons_on_${os}`, async () => {
+    const app = await open("..", { clock: { time: 0 }, width: 365, height: 900, platform: os });
+    await app.waitFor("id:home-scroll");
+    const header = app.layout("id:page-header")!;
+    expect(header.height).toBe(design.height.titleBar);
+    expect(app.layout("id:home-scroll >> text:nsh-starter")!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  });
+}

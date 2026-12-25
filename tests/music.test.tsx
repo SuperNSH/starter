@@ -14,6 +14,17 @@ function app(size: typeof DESKTOP | typeof PHONE = DESKTOP, player?: "fail" | "s
   return open("./music_app.tsx", { ...size, clock: {}, storage: {}, host: player ? { params: { player } } : null });
 }
 
+test("the_volume_slider_keeps_its_length_as_its_number_grows", async () => {
+  const opened = await app();
+  const widths = new Set<number>();
+  for (const value of [5, 40, 100]) {
+    await opened.nativeEvent("label:Volume", "change", { value });
+    await opened.waitFor(`id:music-volume >> text:${value}%`);
+    widths.add(opened.layout("label:Volume")!.width);
+  }
+  expect(widths.size).toBe(1);
+});
+
 function playerCalls(opened: App): string[] {
   const raw = opened.storage()["music.test.player-calls"];
   return raw === undefined ? [] : (JSON.parse(raw) as string[]);

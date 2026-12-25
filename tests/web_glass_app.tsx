@@ -2,6 +2,7 @@ import { signal, View, mount } from "nsh";
 import { GlassButton } from "../src/ui/GlassButton";
 import { Button } from "../src/ui/Button";
 import { ShellRoot } from "../src/ui/Glass";
+import { GlassPanel } from "../src/ui/LiquidGlass";
 import type { Material } from "../src/ui/Glass";
 
 function App() {
@@ -14,6 +15,9 @@ function App() {
         <GlassButton testID="prominent" label="Prominent" prominent onPress={() => {}} />
         <Button testID="in-page" onPress={() => {}}>In page</Button>
         <Button testID="solid" onPress={() => material.set("solid")}>Solid</Button>
+        <View testID="panel" class="w-20 h-20">
+          <GlassPanel surface="popover" />
+        </View>
       </View>
     </ShellRoot>
   );

@@ -10,11 +10,12 @@ import { Button } from "../../ui/Button";
 import { Columns, Stack } from "../../ui/Columns";
 import { Segmented } from "../../ui/Segmented";
 import { SearchField, TextField } from "../../ui/Field";
-import { useGlass } from "../../ui/Glass";
+import { useGlass, webGlass } from "../../ui/Glass";
 import { GroupCard, GroupRow, GroupSection } from "../../ui/GroupCard";
 import { DOWNLOAD, GEAR, GLOBE, PALETTE, SHIELD } from "../../ui/Icons";
 import { PageBody, PageScroll, PageTopRoom, pageBottom, wideLayout } from "../../ui/Layout";
 import { NavPill } from "../../ui/NavPill";
+import { edgeMask } from "../../ui/ScrollEdge";
 import { Caption, HeaderTitle } from "../../ui/Text";
 import * as design from "../../ui/Design";
 import { hoverWash, rowSelectedWash } from "../../ui/State";
@@ -214,7 +215,10 @@ function DesktopDetail(props: {
 
 export function SettingsPage(): JSX.Element {
   const contained = SettingsContained();
+  const glass = useGlass();
   const inWindow = () => contained;
+  const onGlassPanel = () => contained && webGlass() && glass();
+  const fades = () => contained && platform.os === "web";
   const columns = () => platform.desktop && (inWindow() || wideLayout());
   const query = signal("");
   const active = signal<CategoryId>("appearance");
@@ -284,7 +288,7 @@ export function SettingsPage(): JSX.Element {
           />
         )}
       </If>
-      <View class="flex-1 flex-col" style={{ backgroundColor: token("background") }}>
+      <View testID="settings-detail" class="flex-1 flex-col" style={{ backgroundColor: onGlassPanel() ? "transparent" : token("background") }}>
         <If when={platform.desktop && inWindow()}>
           {() => (
             <View class="flex-row items-center gap-3 px-6" style={{ height: design.height.titleBar }} desktop={{ windowDrag: true }}>
@@ -296,38 +300,40 @@ export function SettingsPage(): JSX.Element {
           )}
         </If>
         <PageTopRoom.Provider value={headerSpace}>
-          <PageScroll top={0} testID="settings-scroll" class="flex-1">
-            <PageBody style={columns() ? { maxWidth: design.layout.textMax } : undefined}>
-              <If
-                when={columns()}
-                else={
-                  <Columns>
-                    <Stack testID="settings-left">
-                      <AccountCard />
-                      <NameCard />
-                      <LanguageCard />
-                      <TelemetryCard />
-                      <UpdatesCard />
-                    </Stack>
-                    <Stack testID="settings-right">
-                      <AppearanceCard />
-                    </Stack>
-                  </Columns>
-                }
-              >
-                {() => (
-                  <DesktopDetail
-                    active={active()}
-                    untitled={platform.desktop && inWindow()}
-                    editingTheme={editingTheme()}
-                    onOpenThemes={() => (inWindow() ? goTo("themes") : nav.push("settings/themes"))}
-                    onEditTheme={editTheme}
-                    onCloseTheme={() => editingTheme.set(null)}
-                  />
-                )}
-              </If>
-            </PageBody>
-          </PageScroll>
+          <View testID="settings-fade" class="flex-1" style={{ maskImage: fades() ? edgeMask("bottom", design.settings.fade, 1, 0, 1) : undefined }}>
+            <PageScroll top={0} testID="settings-scroll" class="flex-1">
+              <PageBody style={columns() ? { maxWidth: design.layout.textMax } : undefined}>
+                <If
+                  when={columns()}
+                  else={
+                    <Columns>
+                      <Stack testID="settings-left">
+                        <AccountCard />
+                        <NameCard />
+                        <LanguageCard />
+                        <TelemetryCard />
+                        <UpdatesCard />
+                      </Stack>
+                      <Stack testID="settings-right">
+                        <AppearanceCard />
+                      </Stack>
+                    </Columns>
+                  }
+                >
+                  {() => (
+                    <DesktopDetail
+                      active={active()}
+                      untitled={platform.desktop && inWindow()}
+                      editingTheme={editingTheme()}
+                      onOpenThemes={() => (inWindow() ? goTo("themes") : nav.push("settings/themes"))}
+                      onEditTheme={editTheme}
+                      onCloseTheme={() => editingTheme.set(null)}
+                    />
+                  )}
+                </If>
+              </PageBody>
+            </PageScroll>
+          </View>
         </PageTopRoom.Provider>
       </View>
     </View>

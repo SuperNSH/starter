@@ -120,7 +120,7 @@ export function PageScreen(props: { route: Route }): JSX.Element {
   const away = signal(false);
   const soft = useSoftEdge();
   const compact = () => !desktop();
-  const bare = () => compact() && route === HOME;
+  const bare = () => phone && compact() && route === HOME;
   const room = () => (bare() ? safeArea().top : ownHeader() ? headerBar() + safeArea().top : headerBar());
   const tabEdge = () => phone && !pushed && compact();
   const headEdge = () => {

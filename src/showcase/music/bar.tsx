@@ -102,7 +102,9 @@ export function NowPlayingBar(props: { music: MusicState }): JSX.Element {
             <View class="flex-1" style={{ minWidth: design.layout.panelMin }}>
               <SliderControl name="Volume" value={volume} min={0} max={100} />
             </View>
-            <Status testID="music-volume" content={() => String(Math.round(m.player().volume * 100)) + "%"} />
+            <View style={{ width: design.showcase.timeColumn }}>
+              <Status testID="music-volume" content={() => String(Math.round(m.player().volume * 100)) + "%"} />
+            </View>
           </View>
         ) : null}
       </View>

@@ -4,6 +4,7 @@ import * as appearance from "../../../store/appearance";
 import { INTERFACE_STYLES, type AnimationStyle, type SidebarSide } from "../../../store/appearance/model";
 import { SwitchRow } from "../../../ui/Controls";
 import { PaneArt, SchemeArt, StyleArt } from "../../../ui/Art";
+import { webGlass } from "../../../ui/Glass";
 import { GroupRow } from "../../../ui/GroupCard";
 import { Segmented } from "../../../ui/Segmented";
 import { Caption, RowLabel } from "../../../ui/Text";
@@ -77,8 +78,11 @@ const STYLE_NOTES = {
 
 function styleNote(): string {
   if (!appearance.offersMaterials()) return t("settings_appearance.contrast_note");
-  if (appearance.appearance() === "light") return t("settings_appearance.light_note");
-  return t(STYLE_NOTES[appearance.interfaceStyle()]);
+  const style = appearance.interfaceStyle();
+  if (appearance.appearance() === "light" && !(webGlass() && style === "glass")) {
+    return webGlass() ? t("settings_appearance.light_glass_note") : t("settings_appearance.light_note");
+  }
+  return t(STYLE_NOTES[style]);
 }
 
 export function StyleRow(): JSX.Element {

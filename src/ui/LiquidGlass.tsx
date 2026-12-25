@@ -183,15 +183,29 @@ function rounded(corners: Corners): ViewStyle {
   };
 }
 
-function rim(): ViewStyle {
+function lit(alpha: number): string {
+  return withAlpha(token(colorScheme() === "dark" ? "foreground" : "background"), alpha);
+}
+
+function controlRim(): ViewStyle {
+  const { near, far, hairline } = design.lens[colorScheme()];
+  return {
+    boxShadow: [
+      { x: 0, y: 0, blur: 0, spread: 1, inset: true, color: withAlpha(token("foreground"), hairline) },
+      { x: 1, y: 1, blur: 0, spread: 0, inset: true, color: lit(near) },
+      { x: -1, y: -1, blur: 0, spread: 0, inset: true, color: lit(far) },
+    ],
+  };
+}
+
+function panelRim(): ViewStyle {
   const { top, foot, ring, glow } = design.lens[colorScheme()];
-  const light = (alpha: number) => withAlpha(token(colorScheme() === "dark" ? "foreground" : "background"), alpha);
   return {
     boxShadow: [
       { x: 0, y: 0, blur: 0, spread: 1, inset: true, color: withAlpha(token("foreground"), ring) },
-      { x: 0, y: 1, blur: 0, spread: colorScheme() === "dark" ? 0 : 1, inset: true, color: light(top) },
-      { x: 0, y: -1, blur: 0, spread: colorScheme() === "dark" ? 0 : 1, inset: true, color: light(foot) },
-      { x: 0, y: 8, blur: 10, spread: -7, inset: true, color: light(glow) },
+      { x: 0, y: 1, blur: 0, spread: colorScheme() === "dark" ? 0 : 1, inset: true, color: lit(top) },
+      { x: 0, y: -1, blur: 0, spread: colorScheme() === "dark" ? 0 : 1, inset: true, color: lit(foot) },
+      { x: 0, y: 8, blur: 10, spread: -7, inset: true, color: lit(glow) },
     ],
   };
 }
@@ -199,8 +213,8 @@ function rim(): ViewStyle {
 function lensFill(props: LiquidGlassProps): string {
   if (props.veil) return props.veil;
   const look = design.lens[colorScheme()];
-  if (colorScheme() === "dark") return withAlpha(token("accent"), props.clear ? look.clear : look.regular);
   if (props.inPage) return withAlpha(token("foreground"), look.inPage);
+  if (colorScheme() === "dark") return withAlpha(token("muted-foreground"), props.clear ? look.clear : look.regular);
   return withAlpha(token("background"), props.clear ? look.clear : look.regular);
 }
 
@@ -213,7 +227,7 @@ function WebGlass(props: LiquidGlassProps): JSX.Element {
       <If when={readsBehind(props) && !props.opaque}>
         {() => <Lens testID="web-lens" radii={corners()} blur={optics().blur} bend={optics().bend} edge={optics().edge} saturate={optics().saturate} style={COVER} />}
       </If>
-      <View style={[COVER, rounded(corners()), rim(), { backgroundColor: lensFill(props) }]} />
+      <View testID="web-glass-face" style={[COVER, rounded(corners()), props.panel ? panelRim() : controlRim(), { backgroundColor: lensFill(props) }]} />
     </View>
   );
 }

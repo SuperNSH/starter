@@ -171,6 +171,20 @@ test("the_vertical_and_log_sliders_have_a_drawn_track", async () => {
   expect(speed!.height).toBeGreaterThanOrEqual(20);
 });
 
+test("dragging_the_level_moves_no_slider_around_it", async () => {
+  const app = await start(365);
+  const seen = new Set<string>();
+  for (const value of [6, 71, 100]) {
+    await app.nativeEvent("role:adjustable[Level]", "change", { value });
+    await app.waitFor(`text:Level ${value}`);
+    const frames = ["Price low", "Price high", "Level"].map((name) => app.layout(`role:adjustable[${name}]`)!);
+    const [low, , level] = frames;
+    expect(level.x).toBeGreaterThan(low.x + low.width);
+    seen.add(JSON.stringify(frames.map(({ x, y, width }) => ({ x, y, width }))));
+  }
+  expect(seen.size).toBe(1);
+});
+
 test("the_input_groups_edit_through_their_add_ons", async () => {
   const app = await start();
   await find(app, "input group");

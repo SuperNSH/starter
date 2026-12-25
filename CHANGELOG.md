@@ -12,7 +12,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Glass on the web is a lens: buttons, bars, menus, popovers, dialogs, toasts and the palette bend and brighten what is behind them, under a lit rim. It was a blur under a grey gradient. It shows in light mode too. Safari and Firefox keep a blur with the same rim.
+- Glass on the web is a lens: buttons, bars, menus, popovers, dialogs, toasts and the palette bend and brighten what is behind them, under a lit rim. Buttons and pills are one even fill inside a thin edge that catches the light at two corners. It was a blur under a grey gradient. It shows in light mode too. Safari and Firefox keep a blur with the same rim. Settings on the web are one sheet of glass.
+- Date and time wheels on the web scroll as far as the touchpad or mouse takes them, then settle on a row. They moved one row per swipe.
+- Home in a narrow desktop window has the header every other page has, so its content starts below the window's buttons and the window can be dragged by it.
+- Dragging a slider moves nothing around it: the level in the gallery, the volume in Music and the readings on Audio each keep a fixed column.
 - A select opens the system's own menu on iOS and macOS. Android, Windows, Linux and the web draw a menu that looks like it, frosted under Glass. A select that searches or clears stays drawn everywhere.
 - Selects, comboboxes, the birth date calendar and menus open beside their field on phones. They were bottom sheets.
 - Glass on Windows and Linux is drawn by a shader that blurs, bends and tints what is behind it, as Android's does: buttons, pill tabs, button groups, the tab bar, menus, popovers, dialogs, sheets, toasts and the palette. Without a GPU the drawn look stays.

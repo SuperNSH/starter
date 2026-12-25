@@ -13,7 +13,7 @@ function nativeOf(app: App, selector: string): { name: string; props: Record<str
   return { name: native.name, props: native.props as Record<string, unknown> };
 }
 
-async function start(platform: "macos" | "ios" | "android" = "macos"): Promise<App> {
+async function start(platform: "macos" | "ios" | "android" | "web" = "macos"): Promise<App> {
   return open("./ui_pickers_app.tsx", { platform, width: 900, height: 2400, clock: { time: NOON_19_DEC_2026 } });
 }
 
@@ -173,6 +173,23 @@ test("a_wheel_that_stops_off_its_row_settles_back_on_it", async () => {
   await runFor(app, 1000);
   expect(app.texts()).toContain("evening 09:43");
   expect(app.layout("id:evening-minute-43")!.y).toBe(band);
+});
+
+test("one_scroll_on_the_web_takes_a_wheel_as_far_as_it_goes_and_a_nudge_moves_one_row", async () => {
+  const app = await start("web");
+  await app.press("id:cal-title");
+  await app.waitFor("id:cal-year");
+  const band = app.layout("id:cal-year-2026")!.y;
+  await app.scroll("id:cal-year", -(11 * 32 + 6));
+  await runFor(app, 1500);
+  expect(app.accessibility("id:cal-year-2015")!.selected).toBe(true);
+  expect(app.layout("id:cal-year-2015")!.y).toBe(band);
+  await app.scroll("id:cal-year", 10);
+  await runFor(app, 1500);
+  expect(app.accessibility("id:cal-year-2016")!.selected).toBe(true);
+  expect(app.layout("id:cal-year-2016")!.y).toBe(band);
+  await app.press("id:cal-title");
+  expect(app.texts()).toContain("December 2016");
 });
 
 test("the_time_popover_switches_between_12_and_24_hours_and_keeps_the_time", async () => {

@@ -93,7 +93,7 @@ function SettingsModal(): JSX.Element {
       >
         <GlassPanel surface="dialog" />
         <SettingsContent />
-        <View class="absolute" style={{ top: design.settings.closeTop, right: design.space.md }}>
+        <View class="absolute" style={{ top: design.settings.closeTop, right: design.space.xl }}>
           <GlassIconButton testID="settings-close" svg={CLOSE} name={t("ui.sheet.close")} onPress={closeSettingsModal} />
         </View>
       </View>

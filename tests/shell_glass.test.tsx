@@ -200,6 +200,36 @@ test("glass_frosts_the_palette_on_android_and_bends_it_on_the_web", async () => 
   }
 });
 
+test("settings_on_the_web_are_one_sheet_of_glass_and_a_solid_page_in_solid", async () => {
+  for (const scheme of ["dark", "light"] as const) {
+    const app = await start("web", {}, null, true, scheme);
+    await app.press("id:sidebar-settings");
+    await app.waitFor("id:settings-card >> id:web-lens");
+    expect(alpha(app.viewStyle("id:settings-card"))).toBe(0);
+    expect(alpha(app.viewStyle("id:settings-detail"))).toBe(0);
+    const card = app.layout("id:settings-card")!;
+    const close = app.layout("id:settings-close")!;
+    const group = app.layout("id:settings-appearance")!;
+    expect(near(close.x + close.width, group.x + group.width)).toBe(true);
+    expect(close.x).toBeGreaterThan(card.x + card.width / 2);
+    await app.press(`${STYLE} >> role:radio[Solid]`);
+    await app.waitFor("id:settings-card >> id:web-lens", { state: "gone", timeout: WAIT });
+    expect(alpha(app.viewStyle("id:settings-detail"))).toBe(1);
+  }
+});
+
+test("the_style_note_says_what_light_mode_shows_on_each_platform", async () => {
+  const web = await start("web", {}, null, true, "light");
+  await web.press("id:sidebar-settings");
+  await web.waitFor("id:settings-style-note");
+  expect(web.texts()).toContain("Liquid Glass where the system draws it, and a close match everywhere else.");
+  await web.press(`${STYLE} >> role:radio[Classic]`);
+  await web.waitFor("text:Light mode shows Glass or Solid. Other styles show in dark mode.");
+  const linux = await start("linux", {}, null, true, "light");
+  await linux.press("id:nav-settings");
+  await linux.waitFor("text:Light mode is always solid. The style shows in dark mode.");
+});
+
 test("the_stored_style_beats_the_system_default", async () => {
   const solid = { "app.config": '{"schema_version":2,"interface_style":"solid"}' };
   const mac = await start("macos", solid);
