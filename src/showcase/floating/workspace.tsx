@@ -1,6 +1,7 @@
-import { View, cleanup, signal, token, windowSize } from "nsh";
+import { View, cleanup, signal, windowSize } from "nsh";
 import { t } from "nsh/i18n";
-import { frost } from "../../ui/Glass";
+import { popoverGround } from "../../ui/Glass";
+import { GlassPanel } from "../../ui/LiquidGlass";
 import { Caption } from "../../ui/Text";
 import { PaintCanvas } from "./paint";
 import { FloatingPalette } from "./palette";
@@ -27,8 +28,9 @@ function Hud(props: { f: Floating }) {
   return (
     <View
       class="absolute flex-row gap-3 rounded-(--radius-overlay) border border-border px-3 py-1 shadow-overlay"
-      style={[{ left: design.space.md, bottom: design.space.md, zIndex: 100, pointerEvents: "none" }, frost(token("card"))]}
+      style={[{ left: design.space.md, bottom: design.space.md, zIndex: 100, pointerEvents: "none" }, popoverGround()]}
     >
+      <GlassPanel surface="popover" radius={design.radius.overlay} />
       <Caption testID="floating-cursor">{cursorText(f.cursor())}</Caption>
       <Caption testID="floating-rate">{t("floating.repaints", { n: rate() })}</Caption>
     </View>

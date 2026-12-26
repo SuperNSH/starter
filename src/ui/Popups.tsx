@@ -3,10 +3,10 @@ import { Image, platform, split, Text, token, View } from "nsh";
 import type { MenuPresentation, OpenChangeReason } from "nsh/base";
 import type { Accessor, Align, ImageStyle, JSX, Placement, ViewProps, ViewStyle, WindowsProps } from "nsh";
 import { Button } from "./Button";
-import { listGround, menuGround, popoverGround, popupWindowsProps } from "./Glass";
+import { menuGround, popoverGround, popupWindowsProps } from "./Glass";
 import { solidControl } from "./GlassButton";
 import { CHECK, CHEVRON_RIGHT, lucide, svgUri } from "./Icons";
-import { MenuGlass, PopupGlass } from "./LiquidGlass";
+import { listSurface, MenuGlass, PopupGlass } from "./LiquidGlass";
 import { usePace } from "./Motion";
 import { focusRing, pressDim, disabledDim } from "./State";
 import { classes } from "./Style";
@@ -49,7 +49,7 @@ export function popupSurfaceProps(): PopupSurfaceProps {
 }
 
 export function dropdownSurface(): ViewStyle {
-  return { ...listGround(), ...fading() };
+  return { ...listSurface(), ...fading() };
 }
 
 export interface DropdownSurfaceProps extends PopupSurfaceProps {

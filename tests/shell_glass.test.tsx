@@ -309,3 +309,15 @@ test("classic_and_transparent_show_the_desktop_without_glass_shapes", async () =
   await waitAlpha(app, SIDEBAR, (a) => a === 0);
   expect(paneCard(app.viewStyle(PANE))).toBe(true);
 });
+
+test("the_palette_window_lets_windows_blur_behind_it_and_keeps_linux_solid", async () => {
+  const windows = await start("windows", { "app.config": '{"schema_version":2,"interface_style":"glass"}' });
+  await windows.keyboard.press("mod+k");
+  await windows.waitFor(`${PALETTE} >> id:liquid-glass`);
+  expect(alpha(windows.viewStyle(`${PALETTE} >> id:liquid-glass`))).toBe(0);
+
+  const linux = await start("linux", { "app.config": '{"schema_version":2,"interface_style":"glass"}' });
+  await linux.keyboard.press("mod+k");
+  await linux.waitFor(`${PALETTE} >> id:liquid-glass`);
+  expect(alpha(linux.viewStyle(`${PALETTE} >> id:liquid-glass`))).toBeGreaterThan(0.6);
+});

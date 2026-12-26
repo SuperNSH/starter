@@ -36,6 +36,14 @@ test("classic_floats_a_translucent_bar_in_dark_and_solid_bar_in_light", async ()
   expect(lightStyle?.cornerRadii).toEqual([9999, 9999, 9999, 9999]);
 });
 
+test("web_glass_keeps_the_phone_tab_bar_transparent_in_light_mode", async () => {
+  const app = await open("..", { clock: { time: 0 }, ...PHONE, platform: "web", colorScheme: "light", storage: GLASS });
+  await app.waitFor(`${BAR} >> id:web-lens`);
+  const style = app.viewStyle(BAR);
+  expect(style?.backgroundColor ?? "transparent").toBe("transparent");
+  expect(style?.borderWidths ?? [0, 0, 0, 0]).toEqual([0, 0, 0, 0]);
+});
+
 test("ios_keeps_the_system_bar_only_where_it_is_real_glass", async () => {
   const real = await phone("ios", "26.0", GLASS);
   await real.waitFor("id:home-scroll");

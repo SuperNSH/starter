@@ -69,6 +69,17 @@ export interface ThemedTabBarProps extends ViewProps {
 const THEMED_OWN = ["tabs", "selected", "onChange", "children"] as const;
 
 function barSurface(glass: boolean, real: boolean, dark: boolean): ViewStyle {
+  if (glass && drawnGlass()) {
+    return {
+      borderWidth: 0,
+      backgroundColor: "transparent",
+      boxShadow: [
+        dark
+          ? { ...design.shadow.tabBar, color: withAlpha(backdrop(), design.alpha.strong) }
+          : { ...design.shadow.lightBar, color: withAlpha(token("foreground"), design.alpha.faint) },
+      ],
+    };
+  }
   if (!dark) {
     return {
       backgroundColor: token("card"),
@@ -77,13 +88,6 @@ function barSurface(glass: boolean, real: boolean, dark: boolean): ViewStyle {
       boxShadow: [{ ...design.shadow.lightBar, color: withAlpha(token("foreground"), design.alpha.faint) }],
       glassEffect: "none",
       glassTintColor: undefined,
-    };
-  }
-  if (glass && drawnGlass()) {
-    return {
-      borderWidth: 0,
-      backgroundColor: "transparent",
-      boxShadow: [{ ...design.shadow.tabBar, color: withAlpha(backdrop(), design.alpha.strong) }],
     };
   }
   if (glass && real) {

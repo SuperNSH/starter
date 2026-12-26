@@ -43,7 +43,32 @@ export function DialogOf(props: DialogOfProps): JSX.Element {
 
 export function DialogSheet(props: DialogOfProps): JSX.Element {
   const [own, rest] = split(props, ["children"] as const);
-  return <DialogOf {...rest} presentation="pageSheet">{own.children}</DialogOf>;
+  return (
+    <If when={platform.os === "web"} else={<DialogOf {...rest} presentation="pageSheet">{own.children}</DialogOf>}>
+      {() => {
+        const animation = dialogAnimation();
+        return (
+          <Dialog
+            open={rest.open()}
+            onCancel={rest.onCancel}
+            animation={animation()}
+            class="flex-1 w-full h-full items-center justify-center p-6"
+            style={{ pointerEvents: "box-none" }}
+            backdropStyle={{ backgroundColor: backdrop() }}
+          >
+            <View
+              testID="dialog-sheet-card"
+              class="w-full overflow-hidden rounded-(--radius-overlay) border border-border shadow-overlay text-card-foreground"
+              style={[dialogGround(), { maxWidth: design.layout.dialogWidth.large }]}
+            >
+              <GlassPanel surface="dialog" />
+              {own.children}
+            </View>
+          </Dialog>
+        );
+      }}
+    </If>
+  );
 }
 
 export interface DialogCardProps {

@@ -1,4 +1,4 @@
-import { platform, signal, token, View } from "nsh";
+import { platform, signal, View } from "nsh";
 import type { JSX } from "nsh";
 import { Window } from "nsh/desktop";
 import { t } from "nsh/i18n";
@@ -6,7 +6,9 @@ import { MenuBarChart, Native, NotchFloater } from "starter-native";
 import { SwitchRow } from "../../ui/Controls";
 import { Card, Divider } from "../../ui/Layout";
 import { Caption, Muted, Title } from "../../ui/Text";
-import { frost } from "../../ui/Glass";
+import { popoverGround } from "../../ui/Glass";
+import { GlassPanel } from "../../ui/LiquidGlass";
+import * as design from "../../ui/Design";
 import { digital } from "./clock";
 import type { SystemModel } from "./state";
 import { opensWindows } from "../../ui/Desktop";
@@ -50,7 +52,8 @@ function ClockRow(props: { sys: SystemModel }): JSX.Element {
         defaultSize={{ width: 240, height: 104 }}
         defaultPosition={{ x: 56, y: 120 }}
         frame="none"
-        transparent
+        transparent={platform.os !== "windows"}
+        backdrop={platform.os === "windows" ? "popover" : "none"}
         shadow={false}
         pointerEvents="none"
         level="floating"
@@ -64,7 +67,8 @@ function ClockRow(props: { sys: SystemModel }): JSX.Element {
           if (!e.open) open.set(false);
         }}
       >
-        <View class="flex-1 flex-col justify-center px-6 rounded-(--radius-overlay)" style={frost(token("card"))}>
+        <View class="flex-1 flex-col justify-center overflow-hidden rounded-(--radius-overlay) border border-border px-6" style={popoverGround()}>
+          <GlassPanel surface="popover" radius={design.radius.overlay} blurredBehind={platform.os === "windows"} />
           <Title class="tabular-nums text-card-foreground">{digital(props.sys.now())}</Title>
           <Caption>{t("system.floaters.clock_caption")}</Caption>
         </View>

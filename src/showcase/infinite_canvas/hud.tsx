@@ -1,10 +1,12 @@
-import { View, token } from "nsh";
+import { View } from "nsh";
 import type { JSX } from "nsh";
 import { thousands } from "./content";
 import { zoomLabel } from "./perf";
 import type { Stage } from "./state";
 import type { Lod } from "../../store/viewport";
-import { frost } from "../../ui/Glass";
+import { popoverGround } from "../../ui/Glass";
+import { GlassPanel } from "../../ui/LiquidGlass";
+import * as design from "../../ui/Design";
 import { t } from "nsh/i18n";
 import { Caption } from "../../ui/Text";
 
@@ -18,7 +20,8 @@ export interface Counts {
 export function Hud(props: { stage: Stage; counts: () => Counts; frames: () => number }): JSX.Element {
   const stage = props.stage;
   return (
-    <View testID="ic-hud" class="flex-col gap-1 rounded-(--radius-overlay) border border-border px-3 py-2 shadow-overlay" style={frost(token("card"))}>
+    <View testID="ic-hud" class="flex-col gap-1 rounded-(--radius-overlay) border border-border px-3 py-2 shadow-overlay" style={popoverGround()}>
+      <GlassPanel surface="popover" radius={design.radius.overlay} />
       <Caption testID="ic-count">
         {t("infinite_canvas.hud.count", { total: thousands(props.counts().total), visible: thousands(props.counts().visible) })}
       </Caption>

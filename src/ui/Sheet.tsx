@@ -1,6 +1,6 @@
 import { Sheet } from "nsh/base";
 import type { OpenChangeReason } from "nsh/base";
-import { effect, platform, safeArea, Scroll, signal, untracked, View, windowSize } from "nsh";
+import { effect, platform, safeArea, Scroll, signal, token, untracked, View, windowSize } from "nsh";
 import type { JSX, ScrollEvent, Signal, ViewStyle } from "nsh";
 import type { SheetDetent } from "nsh/types";
 import { t } from "nsh/i18n";
@@ -105,7 +105,15 @@ export function SheetOf(props: SheetOfProps): JSX.Element {
     </>
   );
   const pinned = () => (
-    <View class="w-full border-t border-border" style={[sheetGround(), bottomSafeAreaPlus(design.space.lg)]}>
+    <View
+      class="w-full"
+      style={[
+        sheetGround(),
+        { borderTopWidth: design.border.hairline, borderTopColor: token("border") },
+        bottomSafeAreaPlus(design.space.lg),
+      ]}
+    >
+      <GlassPanel surface="dialog" radius={0} />
       {props.footer}
     </View>
   );

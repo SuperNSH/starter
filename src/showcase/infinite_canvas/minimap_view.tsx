@@ -1,10 +1,12 @@
-import { Canvas, computed, token } from "nsh";
+import { Canvas, computed, token, View } from "nsh";
 import type { CanvasRenderingContext2D, JSX } from "nsh";
 import { withAlpha } from "../../ui/Tokens";
 import { Density, COLS, ROWS, densityOf, project, projectionOf, unproject } from "./minimap";
 import type { Stage } from "./state";
 import { Camera, Vec, visibleRect } from "../../store/viewport";
-import { frost } from "../../ui/Glass";
+import { popoverGround } from "../../ui/Glass";
+import { GlassPanel } from "../../ui/LiquidGlass";
+import * as design from "../../ui/Design";
 
 function paint(cx: CanvasRenderingContext2D, d: Density, cam: Camera, view: Vec, frame: Vec): void {
   const proj = projectionOf(d, cam, view, frame);
@@ -44,23 +46,28 @@ export function Minimap(props: { stage: Stage; frame: () => Vec }): JSX.Element 
     stage.centerOn(unproject(proj, m));
   };
   return (
-    <Canvas
-      testID="ic-minimap"
-      accessibilityLabel="Minimap"
-      class="rounded-(--radius-overlay) border border-border shadow-overlay"
-      style={{ ...frost(token("card")), width: frame()[0], height: frame()[1] }}
-      draw={(cx) => {
-        const d = density();
-        paint(cx, d, stage.camera(), stage.view(), frame());
-      }}
-      onPress={(e) => jump([e.position.x, e.position.y])}
-      onStartShouldSetResponder={() => true}
-      onResponderGrant={(e) => {
-        jump([e.locationX, e.locationY]);
-        return true;
-      }}
-      onResponderMove={(e) => jump([e.locationX, e.locationY])}
-    />
+    <View
+      class="overflow-hidden rounded-(--radius-overlay) border border-border shadow-overlay"
+      style={[popoverGround(), { width: frame()[0], height: frame()[1] }]}
+    >
+      <GlassPanel surface="popover" radius={design.radius.overlay} />
+      <Canvas
+        testID="ic-minimap"
+        accessibilityLabel="Minimap"
+        style={{ width: frame()[0], height: frame()[1] }}
+        draw={(cx) => {
+          const d = density();
+          paint(cx, d, stage.camera(), stage.view(), frame());
+        }}
+        onPress={(e) => jump([e.position.x, e.position.y])}
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={(e) => {
+          jump([e.locationX, e.locationY]);
+          return true;
+        }}
+        onResponderMove={(e) => jump([e.locationX, e.locationY])}
+      />
+    </View>
   );
 }
 
