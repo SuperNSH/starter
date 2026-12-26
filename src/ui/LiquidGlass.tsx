@@ -1,6 +1,6 @@
 import { colorScheme, nativeComponent, platform, Shader, token, View } from "nsh";
-import type { JSX, ViewStyle } from "nsh";
-import { blursInApp, drawnGlass, major, panelVeil, useGlass, webGlass } from "./Glass";
+import type { BoxShadowLayer, JSX, ViewStyle } from "nsh";
+import { blursInApp, drawnGlass, listGround, major, panelVeil, useGlass, webGlass } from "./Glass";
 import type { Surface } from "./Glass";
 import { withAlpha } from "./Tokens";
 import * as design from "./Design";
@@ -198,7 +198,7 @@ function controlRim(): ViewStyle {
   };
 }
 
-function panelRim(): ViewStyle {
+function panelRim(): { boxShadow: BoxShadowLayer[] } {
   const { top, foot, ring, glow } = design.lens[colorScheme()];
   return {
     boxShadow: [
@@ -207,6 +207,19 @@ function panelRim(): ViewStyle {
       { x: 0, y: -1, blur: 0, spread: colorScheme() === "dark" ? 0 : 1, inset: true, color: lit(foot) },
       { x: 0, y: 8, blur: 10, spread: -7, inset: true, color: lit(glow) },
     ],
+  };
+}
+
+export function listSurface(): ViewStyle {
+  const glass = useGlass();
+  if (!webGlass() || !glass()) return listGround();
+  const { blur, saturate } = design.lens.panel;
+  const lift = { ...design.shadow.lightBar, color: withAlpha(token("backdrop"), design.alpha.third) };
+  return {
+    backgroundColor: panelVeil("menu"),
+    borderWidth: 0,
+    backdropFilter: design.blurFilter({ radius: blur, saturate }),
+    boxShadow: [...panelRim().boxShadow, lift],
   };
 }
 

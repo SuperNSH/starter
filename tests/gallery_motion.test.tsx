@@ -75,3 +75,37 @@ test("a_tile_opens_its_screen_with_the_art_across_the_width", async () => {
   expect(landed.width).toBeGreaterThan(tile.width * 2);
   expect(landed.height).toBeGreaterThan(tile.height * 2);
 });
+
+test("a_pulled_sheet_footer_has_its_own_glass_lens_on_the_web", async () => {
+  const app = await open("..", { platform: "web", width: 1280, height: 800, clock: {}, storage: { "app.config": '{"schema_version":2,"interface_style":"glass"}' } });
+  await app.press("id:nav-gallery");
+  await settle(app);
+  await app.press("text:Overlays and alerts");
+  await settle(app);
+  await app.press("id:gallery-sheet-pull");
+  await app.waitFor("id:gallery-sheet-done");
+  await settle(app);
+  const done = app.layout("id:gallery-sheet-done")!;
+  const lenses: { x: number; y: number; width: number; height: number }[] = [];
+  const walk = (nodes: ReturnType<App["layoutTree"]>) => {
+    for (const node of nodes) {
+      if (node.testID === "web-lens" && !node.hidden) lenses.push(node.frame);
+      walk(node.children);
+    }
+  };
+  walk(app.layoutTree());
+  expect(lenses.some((f) => f.width >= done.width && f.height < 120 && f.y <= done.y && f.y + f.height >= done.y + done.height)).toBe(true);
+});
+
+test("a_page_sheet_floats_as_a_glass_card_on_the_web", async () => {
+  const app = await open("..", { platform: "web", width: 1280, height: 800, clock: {}, storage: { "app.config": '{"schema_version":2,"interface_style":"glass"}' } });
+  await app.press("id:nav-gallery");
+  await settle(app);
+  await app.press("text:Overlays and alerts");
+  await settle(app);
+  await app.press("role:button[Open page sheet]");
+  await app.waitFor("id:dialog-sheet-card >> id:web-lens");
+  const card = app.layout("id:dialog-sheet-card")!;
+  expect(card.width).toBeLessThan(1280);
+  expect(app.viewStyle("id:dialog-sheet-card")?.backgroundColor ?? "transparent").toBe("transparent");
+});

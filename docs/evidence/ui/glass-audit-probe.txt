@@ -1,0 +1,1069 @@
+# nsh test tests/zz_probe.test.tsx (headless, nsh 0.11.0), run 1: every surface, web/linux/windows x dark/light
+# 'new glass layers' counts web-lens / web-glass / web-glass-face / liquid-glass nodes added by opening the surface.
+# 'view:N' lines are newly mounted views with a fill, border, shadow or backdrop (ids are recycled, so the list is partial).
+# overlays web dark
+## popover (Share): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:1137 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## menu (Document actions): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:1139 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## submenu (Export as…): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:1145 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## context menu: new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:1149 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## hover card: new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+   view:1153 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:1155 {"backgroundColor":"#262626ff","cornerRadii":[999,999,999,999],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+## tooltip (Toggle hint): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+## dialog (Rename file…): new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+## alert (Delete draft…): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+## action sheet (Draft options…): new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+## sheet (Notification settings…): new glass layers {"web-lens":2,"web-glass":3,"web-glass-face":3}
+   view:1163 {"backgroundColor":"#00000099"}
+   view:1167 {"backgroundColor":"#a1a1a147","cornerRadii":[12,12,12,12]}
+   view:1169 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+   view:1171 {"backgroundColor":"#f38230ff","cornerRadii":[12,12,12,12]}
+   view:1173 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+## toast (Save the draft): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+✓ Tests/zz_probe.test.tsx › probe overlays web dark (7.4s)
+# shell web dark
+## palette (Command palette): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:3926 {"backgroundColor":"#00000099"}
+   view:3930 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:3938 {"borderWidths":[1,0,0,0],"borderColors":"#ffffff1a"}
+   view:3960 {"backgroundColor":"#17171799","cornerRadii":[14,14,14,14],"boxShadow":"in 0,0,0,1 #fafafa17 | in 0,1,0,0 #fafafa66 | in 0,-1,0,0 #fafafa2e | in 0,8,10,-7 #fafafa2e"}
+## account menu: new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:4244 {"backgroundColor":"#17171775","cornerRadii":[14,14,14,14],"boxShadow":"in 0,0,0,1 #fafafa17 | in 0,1,0,0 #fafafa66 | in 0,-1,0,0 #fafafa2e | in 0,8,10,-7 #fafafa2e"}
+## settings window (sidebar Settings): new glass layers {"web-lens":3,"web-glass":6,"web-glass-face":6}
+   view:4256 {"backgroundColor":"#00000099"}
+   view:4260 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:4264 {"cornerRadii":[16,16,16,16],"boxShadow":"0,2,10,0 #00000037"}
+   view:4268 {"backgroundColor":"#a1a1a133","cornerRadii":[16,16,16,16],"boxShadow":"in 0,0,0,1 #fafafa0d | in 1,1,0,0 #fafafa75 | in -1,-1,0,0 #fafafa3d"}
+   view:4276 {"backgroundColor":"#17171799","cornerRadii":[14,14,14,14],"boxShadow":"in 0,0,0,1 #fafafa17 | in 0,1,0,0 #fafafa66 | in 0,-1,0,0 #fafafa2e | in 0,8,10,-7 #fafafa2e"}
+   view:4286 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000037"}
+   view:4288 {"backgroundColor":"#ffffff1a"}
+   view:4292 {"backgroundColor":"#a1a1a133","cornerRadii":[17,17,17,17],"boxShadow":"in 0,0,0,1 #fafafa0d | in 1,1,0,0 #fafafa75 | in -1,-1,0,0 #fafafa3d"}
+   view:4324 {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4338 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4340 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4342 {"backgroundColor":"#141110ff"}
+   view:4348 {"backgroundColor":"#fafafaff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4350 {"backgroundColor":"#0a0a0a24","borderWidths":[0,1,0,0],"borderColors":"#0a0a0a33"}
+   view:4352 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4354 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1,1,1,1]}
+   view:4358 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4360 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4362 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4366 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4368 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4370 {"backgroundColor":"#0a0a0a14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4372 {"backgroundColor":"#0a0a0aff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4374 {"backgroundColor":"#171717ff","borderWidths":[0,1,0,0],"borderColors":"#ffffff1a"}
+   view:4376 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4378 {"backgroundColor":"#fafafa3d","cornerRadii":[1,1,1,1]}
+   view:4382 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4384 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4386 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4390 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4392 {"backgroundColor":"#fafafa3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4394 {"backgroundColor":"#0a0a0aff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4402 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4404 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4406 {"backgroundColor":"#141110ff"}
+   view:4408 {"backgroundColor":"#fafafaff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4410 {"backgroundColor":"#0a0a0a24","borderWidths":[0,1,0,0],"borderColors":"#0a0a0a33"}
+   view:4412 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4414 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1,1,1,1]}
+   view:4418 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4420 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4422 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4426 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4428 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4430 {"backgroundColor":"#0a0a0a14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4438 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4440 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4442 {"backgroundColor":"#141110ff"}
+   view:4444 {"backgroundColor":"#0a0a0aff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4446 {"backgroundColor":"#171717ff","borderWidths":[0,1,0,0],"borderColors":"#ffffff1a"}
+   view:4448 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4450 {"backgroundColor":"#fafafa3d","cornerRadii":[1,1,1,1]}
+   view:4454 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4456 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4458 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4462 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4464 {"backgroundColor":"#fafafa3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4466 {"backgroundColor":"#0a0a0aff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4482 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4484 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4486 {"backgroundColor":"#141110ff"}
+   view:4488 {"cornerRadii":[19,19,19,19],"boxShadow":"0,2,10,0 #00000037"}
+   view:4492 {"backgroundColor":"#fafafa1a","cornerRadii":[19,19,19,19],"boxShadow":"in 0,0,0,1 #fafafa0d | in 1,1,0,0 #fafafa75 | in -1,-1,0,0 #fafafa3d"}
+   view:4500 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4502 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4504 {"backgroundColor":"#141110ff"}
+   view:4506 {"backgroundColor":"#1411109e","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4514 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4516 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4518 {"backgroundColor":"#141110ff"}
+   view:4520 {"backgroundColor":"#1411105c","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4528 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4530 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4532 {"backgroundColor":"#141110ff"}
+   view:4534 {"backgroundColor":"#141110ff","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4562 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:4570 {"backgroundColor":"#ffffff1a"}
+   view:4590 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:4598 {"backgroundColor":"#ffffff1a"}
+   view:4618 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:4626 {"backgroundColor":"#ffffff1a"}
+   view:4630 {"backgroundColor":"#ffffff1a"}
+   view:4658 {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4670 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4672 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4674 {"backgroundColor":"#262626ff"}
+   view:4676 {"backgroundColor":"#171717ff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4680 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4682 {"backgroundColor":"#fafafa38","cornerRadii":[1,1,1,1]}
+   view:4686 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4688 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4690 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4692 {"backgroundColor":"#0a0a0aff","cornerRadii":[4,4,4,4],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4700 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4702 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4704 {"backgroundColor":"#262626ff"}
+   view:4706 {"backgroundColor":"#171717ff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4710 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4712 {"backgroundColor":"#fafafa38","cornerRadii":[1,1,1,1]}
+   view:4716 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4718 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4720 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4722 {"backgroundColor":"#0a0a0aff","borderWidths":[0,0,0,1],"borderColors":"#ffffff1a"}
+   view:4740 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000037"}
+   view:4744 {"backgroundColor":"#fafafa1a","cornerRadii":[17,17,17,17],"boxShadow":"in 0,0,0,1 #fafafa0d | in 1,1,0,0 #fafafa75 | in -1,-1,0,0 #fafafa3d"}
+   view:4758 {"backgroundColor":"#ffffff1a"}
+   view:4770 {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4784 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000037"}
+   view:4788 {"backgroundColor":"#fafafa1a","cornerRadii":[17,17,17,17],"boxShadow":"in 0,0,0,1 #fafafa0d | in 1,1,0,0 #fafafa75 | in -1,-1,0,0 #fafafa3d"}
+   view:4808 {"borderWidths":[0,1,0,0],"borderColors":"#ffffff1a"}
+   view:4902 {"backgroundColor":"#ffffff1c","cornerRadii":[8,8,8,8]}
+   view:4988 {"backgroundColor":"#ff6467ff","cornerRadii":[2,2,2,2]}
+   view:4990 {"backgroundColor":"#e7b643ff","cornerRadii":[2,2,2,2]}
+   view:4992 {"backgroundColor":"#5dc879ff","cornerRadii":[2,2,2,2]}
+   view:4996 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4998 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:5128 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+## error banner (Network error): new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+✓ Tests/zz_probe.test.tsx › probe shell web dark (4.0s)
+# gallery web dark
+## pulled sheet with footer (Pull up to fill): new glass layers {"web-lens":2,"web-glass":3,"web-glass-face":3}
+   view:39 {"backgroundColor":"#00000099"}
+   view:41 {"cornerRadii":[14,14,0,0],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## fitted sheet with footer (Fits its content): new glass layers {"web-lens":2,"web-glass":3,"web-glass-face":3}
+   view:49 {"backgroundColor":"#00000099"}
+✓ Tests/zz_probe.test.tsx › probe gallery web dark (1.6s)
+# pickers web dark
+## date pill popover (Start date): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:69 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## time pill popover (Start time): new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+   view:71 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:73 {"backgroundColor":"#fafafa29","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#fafafa1a","boxShadow":"0,2,8,0 #0a0a0a80"}
+✓ Tests/zz_probe.test.tsx › probe pickers web dark (1.5s)
+# floating web dark
+## floating workspace [id:floating-workspace] lens=true face=true shader=false {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+## floating palette [id:floating-panel-tools] lens=true face=true shader=false {"backgroundColor":"#0a0a0a9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-colors] lens=true face=true shader=false {"backgroundColor":"#0a0a0a9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-layers] lens=true face=true shader=false {"backgroundColor":"#0a0a0a9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas hud [id:ic-hud] lens=false face=false shader=false {"backgroundColor":"#0a0a0a9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas editor [id:ic-editor] lens=false face=false shader=false (not found)
+## music dock [id:music-dock] lens=true face=true shader=false {}
+## tutorial callout [id:tutorial-callout] lens=true face=true shader=false {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+✓ Tests/zz_probe.test.tsx › probe floating web dark (1.3s)
+# phone web dark
+## phone tab bar [id:shell-tabbar] lens=true face=true shader=false {"cornerRadii":[9999,9999,9999,9999],"boxShadow":"0,6,20,0 #00000045"}
+✓ Tests/zz_probe.test.tsx › probe phone web dark (54ms)
+# overlays web light
+## popover (Share): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:1135 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## menu (Document actions): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:1137 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## submenu (Export as…): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:1143 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## context menu: new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:1147 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## hover card: new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+   view:1151 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:1153 {"backgroundColor":"#f5f5f5ff","cornerRadii":[999,999,999,999],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+## tooltip (Toggle hint): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+## dialog (Rename file…): new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+## alert (Delete draft…): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+## action sheet (Draft options…): new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+## sheet (Notification settings…): new glass layers {"web-lens":2,"web-glass":3,"web-glass-face":3}
+   view:1161 {"backgroundColor":"#00000066"}
+   view:1165 {"backgroundColor":"#2e2e2e47","cornerRadii":[12,12,12,12]}
+   view:1167 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+   view:1169 {"backgroundColor":"#f38230ff","cornerRadii":[12,12,12,12]}
+   view:1171 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+## toast (Save the draft): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+✓ Tests/zz_probe.test.tsx › probe overlays web light (6.9s)
+# shell web light
+## palette (Command palette): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:3926 {"backgroundColor":"#00000066"}
+   view:3930 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:3938 {"borderWidths":[1,0,0,0],"borderColors":"#d1d1d1ff"}
+   view:3960 {"backgroundColor":"#ffffffc2","cornerRadii":[14,14,14,14],"boxShadow":"in 0,0,0,1 #0202021f | in 0,1,0,1 #ffffffff | in 0,-1,0,1 #ffffffcc | in 0,8,10,-7 #ffffffe6"}
+## account menu: new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:4244 {"backgroundColor":"#ffffff75","cornerRadii":[14,14,14,14],"boxShadow":"in 0,0,0,1 #0202021f | in 0,1,0,1 #ffffffff | in 0,-1,0,1 #ffffffcc | in 0,8,10,-7 #ffffffe6"}
+## settings window (sidebar Settings): new glass layers {"web-lens":3,"web-glass":6,"web-glass-face":6}
+   view:4256 {"backgroundColor":"#00000066"}
+   view:4260 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:4264 {"cornerRadii":[16,16,16,16],"boxShadow":"0,2,10,0 #00000025"}
+   view:4268 {"backgroundColor":"#ffffff85","cornerRadii":[16,16,16,16],"boxShadow":"in 0,0,0,1 #0202021a | in 1,1,0,0 #ffffff99 | in -1,-1,0,0 #ffffff4d"}
+   view:4276 {"backgroundColor":"#ffffffc2","cornerRadii":[14,14,14,14],"boxShadow":"in 0,0,0,1 #0202021f | in 0,1,0,1 #ffffffff | in 0,-1,0,1 #ffffffcc | in 0,8,10,-7 #ffffffe6"}
+   view:4286 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000025"}
+   view:4288 {"backgroundColor":"#d1d1d1ff"}
+   view:4292 {"backgroundColor":"#ffffff85","cornerRadii":[17,17,17,17],"boxShadow":"in 0,0,0,1 #0202021a | in 1,1,0,0 #ffffff99 | in -1,-1,0,0 #ffffff4d"}
+   view:4324 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4338 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4340 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4342 {"backgroundColor":"#1c1917ff"}
+   view:4348 {"backgroundColor":"#ffffffff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4350 {"backgroundColor":"#fafafaff","borderWidths":[0,1,0,0],"borderColors":"#d1d1d1ff"}
+   view:4352 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4354 {"backgroundColor":"#0202023d","cornerRadii":[1,1,1,1]}
+   view:4358 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4360 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4362 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4366 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4368 {"backgroundColor":"#0202023d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4370 {"backgroundColor":"#ffffffff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4372 {"backgroundColor":"#020202ff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4374 {"backgroundColor":"#ffffff24","borderWidths":[0,1,0,0],"borderColors":"#ffffff33"}
+   view:4376 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4378 {"backgroundColor":"#ffffff3d","cornerRadii":[1,1,1,1]}
+   view:4382 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4384 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4386 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4390 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4392 {"backgroundColor":"#ffffff3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4394 {"backgroundColor":"#ffffff14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4402 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4404 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4406 {"backgroundColor":"#1c1917ff"}
+   view:4408 {"backgroundColor":"#ffffffff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4410 {"backgroundColor":"#fafafaff","borderWidths":[0,1,0,0],"borderColors":"#d1d1d1ff"}
+   view:4412 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4414 {"backgroundColor":"#0202023d","cornerRadii":[1,1,1,1]}
+   view:4418 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4420 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4422 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4426 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4428 {"backgroundColor":"#0202023d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4430 {"backgroundColor":"#ffffffff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4438 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4440 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4442 {"backgroundColor":"#1c1917ff"}
+   view:4444 {"backgroundColor":"#020202ff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4446 {"backgroundColor":"#ffffff24","borderWidths":[0,1,0,0],"borderColors":"#ffffff33"}
+   view:4448 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4450 {"backgroundColor":"#ffffff3d","cornerRadii":[1,1,1,1]}
+   view:4454 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4456 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4458 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4462 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4464 {"backgroundColor":"#ffffff3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4466 {"backgroundColor":"#ffffff14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4482 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4484 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4486 {"backgroundColor":"#1c1917ff"}
+   view:4488 {"cornerRadii":[19,19,19,19],"boxShadow":"0,2,10,0 #00000025"}
+   view:4492 {"backgroundColor":"#0202020d","cornerRadii":[19,19,19,19],"boxShadow":"in 0,0,0,1 #0202021a | in 1,1,0,0 #ffffff99 | in -1,-1,0,0 #ffffff4d"}
+   view:4500 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4502 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4504 {"backgroundColor":"#1c1917ff"}
+   view:4506 {"backgroundColor":"#1c19179e","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4514 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4516 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4518 {"backgroundColor":"#1c1917ff"}
+   view:4520 {"backgroundColor":"#1c19175c","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4528 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4530 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4532 {"backgroundColor":"#1c1917ff"}
+   view:4534 {"backgroundColor":"#1c1917ff","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4562 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4570 {"backgroundColor":"#d1d1d1ff"}
+   view:4590 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4598 {"backgroundColor":"#d1d1d1ff"}
+   view:4618 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4626 {"backgroundColor":"#d1d1d1ff"}
+   view:4630 {"backgroundColor":"#d1d1d1ff"}
+   view:4658 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4670 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4672 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4674 {"backgroundColor":"#f5f5f5ff"}
+   view:4676 {"backgroundColor":"#fafafaff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4680 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4682 {"backgroundColor":"#02020238","cornerRadii":[1,1,1,1]}
+   view:4686 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4688 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4690 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4692 {"backgroundColor":"#ffffffff","cornerRadii":[4,4,4,4],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4700 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4702 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4704 {"backgroundColor":"#f5f5f5ff"}
+   view:4706 {"backgroundColor":"#fafafaff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4710 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4712 {"backgroundColor":"#02020238","cornerRadii":[1,1,1,1]}
+   view:4716 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4718 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4720 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4722 {"backgroundColor":"#ffffffff","borderWidths":[0,0,0,1],"borderColors":"#d1d1d1ff"}
+   view:4740 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000025"}
+   view:4744 {"backgroundColor":"#0202020d","cornerRadii":[17,17,17,17],"boxShadow":"in 0,0,0,1 #0202021a | in 1,1,0,0 #ffffff99 | in -1,-1,0,0 #ffffff4d"}
+   view:4758 {"backgroundColor":"#d1d1d1ff"}
+   view:4770 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4784 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000025"}
+   view:4788 {"backgroundColor":"#0202020d","cornerRadii":[17,17,17,17],"boxShadow":"in 0,0,0,1 #0202021a | in 1,1,0,0 #ffffff99 | in -1,-1,0,0 #ffffff4d"}
+   view:4808 {"borderWidths":[0,1,0,0],"borderColors":"#d1d1d1ff"}
+   view:4902 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8]}
+   view:4988 {"backgroundColor":"#c5031bff","cornerRadii":[2,2,2,2]}
+   view:4990 {"backgroundColor":"#906106ff","cornerRadii":[2,2,2,2]}
+   view:4992 {"backgroundColor":"#017b37ff","cornerRadii":[2,2,2,2]}
+   view:4996 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4998 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:5128 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+## error banner (Network error): new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+✓ Tests/zz_probe.test.tsx › probe shell web light (4.0s)
+# gallery web light
+## pulled sheet with footer (Pull up to fill): new glass layers {"web-lens":2,"web-glass":3,"web-glass-face":3}
+   view:39 {"backgroundColor":"#00000066"}
+   view:41 {"cornerRadii":[14,14,0,0],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## fitted sheet with footer (Fits its content): new glass layers {"web-lens":2,"web-glass":3,"web-glass-face":3}
+   view:49 {"backgroundColor":"#00000066"}
+✓ Tests/zz_probe.test.tsx › probe gallery web light (1.5s)
+# pickers web light
+## date pill popover (Start date): new glass layers {"web-lens":1,"web-glass":1,"web-glass-face":1}
+   view:69 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## time pill popover (Start time): new glass layers {"web-lens":1,"web-glass":2,"web-glass-face":2}
+   view:71 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:73 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#0202021a","boxShadow":"0,2,8,0 #ffffff80"}
+✓ Tests/zz_probe.test.tsx › probe pickers web light (1.5s)
+# floating web light
+## floating workspace [id:floating-workspace] lens=true face=true shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+## floating palette [id:floating-panel-tools] lens=true face=true shader=false {"backgroundColor":"#ffffff9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-colors] lens=true face=true shader=false {"backgroundColor":"#ffffff9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-layers] lens=true face=true shader=false {"backgroundColor":"#ffffff9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas hud [id:ic-hud] lens=false face=false shader=false {"backgroundColor":"#ffffff9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas editor [id:ic-editor] lens=false face=false shader=false (not found)
+## music dock [id:music-dock] lens=true face=true shader=false {}
+## tutorial callout [id:tutorial-callout] lens=true face=true shader=false {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+✓ Tests/zz_probe.test.tsx › probe floating web light (1.4s)
+# phone web light
+## phone tab bar [id:shell-tabbar] lens=true face=true shader=false {"backgroundColor":"#ffffffff","cornerRadii":[9999,9999,9999,9999],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,4,16,0 #02020214"}
+✓ Tests/zz_probe.test.tsx › probe phone web light (55ms)
+# overlays linux dark
+## popover (Share): new glass layers {"liquid-glass":1}
+   view:1137 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## menu (Document actions): new glass layers {"liquid-glass":1}
+   view:1139 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## submenu (Export as…): new glass layers {"liquid-glass":1}
+   view:1145 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## context menu: new glass layers {"liquid-glass":1}
+   view:1149 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## hover card: new glass layers {"liquid-glass":2}
+   view:1153 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:1155 {"backgroundColor":"#262626ff","cornerRadii":[999,999,999,999],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+## tooltip (Toggle hint): new glass layers {"liquid-glass":1}
+## dialog (Rename file…): new glass layers {"liquid-glass":2}
+## alert (Delete draft…): new glass layers {"liquid-glass":1}
+## action sheet (Draft options…): new glass layers {"liquid-glass":2}
+## sheet (Notification settings…): new glass layers {"liquid-glass":3}
+   view:1163 {"backgroundColor":"#00000099"}
+   view:1167 {"backgroundColor":"#a1a1a147","cornerRadii":[12,12,12,12]}
+   view:1169 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+   view:1171 {"backgroundColor":"#f38230ff","cornerRadii":[12,12,12,12]}
+   view:1173 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+## toast (Save the draft): new glass layers {"liquid-glass":1}
+✓ Tests/zz_probe.test.tsx › probe overlays linux dark (6.9s)
+# shell linux dark
+## palette (Command palette): new glass layers {"liquid-glass":1}
+   view:3872 {"borderWidths":[1,0,0,0],"borderColors":"#ffffff1a"}
+   view:3892 {"backgroundColor":"#171717c2","cornerRadii":[14,14,14,14]}
+## account menu: new glass layers {"liquid-glass":1}
+   view:4172 {"backgroundColor":"#17171775","cornerRadii":[14,14,14,14]}
+## settings window (sidebar Settings): new glass layers {"liquid-glass":4}
+   view:4182 {"backgroundColor":"#0a0a0ae0"}
+   view:4186 {"backgroundColor":"#0a0a0aff"}
+   view:4190 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000037"}
+   view:4192 {"backgroundColor":"#ffffff1a"}
+   view:4224 {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4238 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4240 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4242 {"backgroundColor":"#141110ff"}
+   view:4248 {"backgroundColor":"#fafafaff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4250 {"backgroundColor":"#0a0a0a24","borderWidths":[0,1,0,0],"borderColors":"#0a0a0a33"}
+   view:4252 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4254 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1,1,1,1]}
+   view:4258 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4260 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4262 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4266 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4268 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4270 {"backgroundColor":"#0a0a0a14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4272 {"backgroundColor":"#0a0a0aff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4274 {"backgroundColor":"#171717ff","borderWidths":[0,1,0,0],"borderColors":"#ffffff1a"}
+   view:4276 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4278 {"backgroundColor":"#fafafa3d","cornerRadii":[1,1,1,1]}
+   view:4282 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4284 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4286 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4290 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4292 {"backgroundColor":"#fafafa3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4294 {"backgroundColor":"#0a0a0aff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4302 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4304 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4306 {"backgroundColor":"#141110ff"}
+   view:4308 {"backgroundColor":"#fafafaff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4310 {"backgroundColor":"#0a0a0a24","borderWidths":[0,1,0,0],"borderColors":"#0a0a0a33"}
+   view:4312 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4314 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1,1,1,1]}
+   view:4318 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4320 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4322 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4326 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4328 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4330 {"backgroundColor":"#0a0a0a14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4338 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4340 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4342 {"backgroundColor":"#141110ff"}
+   view:4344 {"backgroundColor":"#0a0a0aff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4346 {"backgroundColor":"#171717ff","borderWidths":[0,1,0,0],"borderColors":"#ffffff1a"}
+   view:4348 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4350 {"backgroundColor":"#fafafa3d","cornerRadii":[1,1,1,1]}
+   view:4354 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4356 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4358 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4362 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4364 {"backgroundColor":"#fafafa3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4366 {"backgroundColor":"#0a0a0aff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4382 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4384 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4386 {"backgroundColor":"#141110ff"}
+   view:4388 {"cornerRadii":[19,19,19,19],"boxShadow":"0,2,10,0 #00000037"}
+   view:4398 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4400 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4402 {"backgroundColor":"#141110ff"}
+   view:4404 {"backgroundColor":"#1411109e","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4412 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4414 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4416 {"backgroundColor":"#141110ff"}
+   view:4418 {"backgroundColor":"#1411105c","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4426 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4428 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4430 {"backgroundColor":"#141110ff"}
+   view:4432 {"backgroundColor":"#141110ff","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4460 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:4468 {"backgroundColor":"#ffffff1a"}
+   view:4488 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:4496 {"backgroundColor":"#ffffff1a"}
+   view:4516 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:4524 {"backgroundColor":"#ffffff1a"}
+   view:4528 {"backgroundColor":"#ffffff1a"}
+   view:4556 {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4568 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4570 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4572 {"backgroundColor":"#262626ff"}
+   view:4574 {"backgroundColor":"#171717ff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4578 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4580 {"backgroundColor":"#fafafa38","cornerRadii":[1,1,1,1]}
+   view:4584 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4586 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4588 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4590 {"backgroundColor":"#0a0a0aff","cornerRadii":[4,4,4,4],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4598 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4600 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4602 {"backgroundColor":"#262626ff"}
+   view:4604 {"backgroundColor":"#171717ff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4608 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4610 {"backgroundColor":"#fafafa38","cornerRadii":[1,1,1,1]}
+   view:4614 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4616 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4618 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4620 {"backgroundColor":"#0a0a0aff","borderWidths":[0,0,0,1],"borderColors":"#ffffff1a"}
+   view:4638 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000037"}
+   view:4654 {"backgroundColor":"#ffffff1a"}
+   view:4666 {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4680 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000037"}
+   view:4702 {"borderWidths":[0,1,0,0],"borderColors":"#ffffff1a"}
+   view:4796 {"backgroundColor":"#ffffff1c","cornerRadii":[8,8,8,8]}
+   view:4882 {"backgroundColor":"#ff6467ff","cornerRadii":[2,2,2,2]}
+   view:4884 {"backgroundColor":"#e7b643ff","cornerRadii":[2,2,2,2]}
+   view:4886 {"backgroundColor":"#5dc879ff","cornerRadii":[2,2,2,2]}
+   view:4890 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4892 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:5022 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:5030 {"backgroundColor":"#fafafa1a","cornerRadii":[12,12,12,12]}
+   view:5034 {"backgroundColor":"#fafafa1a","cornerRadii":[12,12,12,12]}
+   view:5038 {"backgroundColor":"#fafafa1a","cornerRadii":[12,12,12,12]}
+## error banner (Network error): new glass layers {"liquid-glass":2}
+✓ Tests/zz_probe.test.tsx › probe shell linux dark (3.2s)
+# gallery linux dark
+## pulled sheet with footer (Pull up to fill): new glass layers {"liquid-glass":3}
+   view:41 {"backgroundColor":"#00000099"}
+   view:43 {"cornerRadii":[14,14,0,0],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## fitted sheet with footer (Fits its content): new glass layers {"liquid-glass":3}
+   view:51 {"backgroundColor":"#00000099"}
+✓ Tests/zz_probe.test.tsx › probe gallery linux dark (1.7s)
+# pickers linux dark
+## date pill popover (Start date): new glass layers {"liquid-glass":1}
+   view:71 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## time pill popover (Start time): new glass layers {"liquid-glass":2}
+   view:73 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:75 {"backgroundColor":"#fafafa29","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#fafafa1a","boxShadow":"0,2,8,0 #0a0a0a80"}
+✓ Tests/zz_probe.test.tsx › probe pickers linux dark (1.4s)
+# floating linux dark
+## floating workspace [id:floating-workspace] lens=false face=false shader=true {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+## floating palette [id:floating-panel-tools] lens=false face=false shader=true {"backgroundColor":"#0a0a0af0","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-colors] lens=false face=false shader=true {"backgroundColor":"#0a0a0af0","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-layers] lens=false face=false shader=true {"backgroundColor":"#0a0a0af0","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas hud [id:ic-hud] lens=false face=false shader=false {"backgroundColor":"#0a0a0af0","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas editor [id:ic-editor] lens=false face=false shader=false (not found)
+## music dock [id:music-dock] lens=false face=false shader=true {}
+## tutorial callout [id:tutorial-callout] lens=false face=false shader=true {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+✓ Tests/zz_probe.test.tsx › probe floating linux dark (1.3s)
+# phone linux dark
+## phone tab bar [id:shell-tabbar] lens=false face=false shader=true {"cornerRadii":[9999,9999,9999,9999],"boxShadow":"0,6,20,0 #00000045"}
+✓ Tests/zz_probe.test.tsx › probe phone linux dark (63ms)
+# overlays linux light
+## popover (Share): new glass layers {}
+   view:1137 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## menu (Document actions): new glass layers {}
+   view:1139 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## submenu (Export as…): new glass layers {}
+   view:1145 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## context menu: new glass layers {}
+   view:1149 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## hover card: new glass layers {}
+   view:1153 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:1155 {"backgroundColor":"#f5f5f5ff","cornerRadii":[999,999,999,999],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+## tooltip (Toggle hint): new glass layers {}
+## dialog (Rename file…): new glass layers {}
+## alert (Delete draft…): new glass layers {}
+## action sheet (Draft options…): new glass layers {}
+## sheet (Notification settings…): new glass layers {}
+   view:1163 {"backgroundColor":"#00000066"}
+   view:1167 {"backgroundColor":"#2e2e2e47","cornerRadii":[12,12,12,12]}
+   view:1169 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+   view:1171 {"backgroundColor":"#f38230ff","cornerRadii":[12,12,12,12]}
+   view:1173 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+## toast (Save the draft): new glass layers {}
+✓ Tests/zz_probe.test.tsx › probe overlays linux light (6.9s)
+# shell linux light
+## palette (Command palette): new glass layers {}
+   view:3850 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:3858 {"borderWidths":[1,0,0,0],"borderColors":"#d1d1d1ff"}
+## account menu: new glass layers {}
+## settings window (sidebar Settings): new glass layers {"liquid-glass":1}
+   view:4162 {"backgroundColor":"#ffffffff"}
+   view:4166 {"backgroundColor":"#ffffffff"}
+   view:4170 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4172 {"backgroundColor":"#d1d1d1ff"}
+   view:4202 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4216 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4218 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4220 {"backgroundColor":"#1c1917ff"}
+   view:4226 {"backgroundColor":"#ffffffff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4228 {"backgroundColor":"#fafafaff","borderWidths":[0,1,0,0],"borderColors":"#d1d1d1ff"}
+   view:4230 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4232 {"backgroundColor":"#0202023d","cornerRadii":[1,1,1,1]}
+   view:4236 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4238 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4240 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4244 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4246 {"backgroundColor":"#0202023d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4248 {"backgroundColor":"#ffffffff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4250 {"backgroundColor":"#020202ff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4252 {"backgroundColor":"#ffffff24","borderWidths":[0,1,0,0],"borderColors":"#ffffff33"}
+   view:4254 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4256 {"backgroundColor":"#ffffff3d","cornerRadii":[1,1,1,1]}
+   view:4260 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4262 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4264 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4268 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4270 {"backgroundColor":"#ffffff3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4272 {"backgroundColor":"#ffffff14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4280 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4282 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4284 {"backgroundColor":"#1c1917ff"}
+   view:4286 {"backgroundColor":"#ffffffff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4288 {"backgroundColor":"#fafafaff","borderWidths":[0,1,0,0],"borderColors":"#d1d1d1ff"}
+   view:4290 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4292 {"backgroundColor":"#0202023d","cornerRadii":[1,1,1,1]}
+   view:4296 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4298 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4300 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4304 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4306 {"backgroundColor":"#0202023d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4308 {"backgroundColor":"#ffffffff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4316 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4318 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4320 {"backgroundColor":"#1c1917ff"}
+   view:4322 {"backgroundColor":"#020202ff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4324 {"backgroundColor":"#ffffff24","borderWidths":[0,1,0,0],"borderColors":"#ffffff33"}
+   view:4326 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4328 {"backgroundColor":"#ffffff3d","cornerRadii":[1,1,1,1]}
+   view:4332 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4334 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4336 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4340 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4342 {"backgroundColor":"#ffffff3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4344 {"backgroundColor":"#ffffff14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4360 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4362 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4364 {"backgroundColor":"#1c1917ff"}
+   view:4366 {"cornerRadii":[19,19,19,19],"boxShadow":"0,2,10,0 #00000025"}
+   view:4376 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4378 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4380 {"backgroundColor":"#1c1917ff"}
+   view:4382 {"backgroundColor":"#1c19179e","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4390 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4392 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4394 {"backgroundColor":"#1c1917ff"}
+   view:4396 {"backgroundColor":"#1c19175c","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4404 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4406 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4408 {"backgroundColor":"#1c1917ff"}
+   view:4410 {"backgroundColor":"#1c1917ff","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4438 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4446 {"backgroundColor":"#d1d1d1ff"}
+   view:4466 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4474 {"backgroundColor":"#d1d1d1ff"}
+   view:4494 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4502 {"backgroundColor":"#d1d1d1ff"}
+   view:4506 {"backgroundColor":"#d1d1d1ff"}
+   view:4534 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4546 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4548 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4550 {"backgroundColor":"#f5f5f5ff"}
+   view:4552 {"backgroundColor":"#fafafaff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4556 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4558 {"backgroundColor":"#02020238","cornerRadii":[1,1,1,1]}
+   view:4562 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4564 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4566 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4568 {"backgroundColor":"#ffffffff","cornerRadii":[4,4,4,4],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4576 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4578 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4580 {"backgroundColor":"#f5f5f5ff"}
+   view:4582 {"backgroundColor":"#fafafaff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4586 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4588 {"backgroundColor":"#02020238","cornerRadii":[1,1,1,1]}
+   view:4592 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4594 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4596 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4598 {"backgroundColor":"#ffffffff","borderWidths":[0,0,0,1],"borderColors":"#d1d1d1ff"}
+   view:4616 {"backgroundColor":"#f5f5f5ff","cornerRadii":[17,17,17,17]}
+   view:4630 {"backgroundColor":"#d1d1d1ff"}
+   view:4642 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4656 {"backgroundColor":"#f5f5f5ff","cornerRadii":[17,17,17,17]}
+   view:4676 {"backgroundColor":"#fafafaff","borderWidths":[0,1,0,0],"borderColors":"#d1d1d1ff"}
+   view:4770 {"backgroundColor":"#0202021a","cornerRadii":[8,8,8,8]}
+   view:4856 {"backgroundColor":"#c5031bff","cornerRadii":[2,2,2,2]}
+   view:4858 {"backgroundColor":"#906106ff","cornerRadii":[2,2,2,2]}
+   view:4860 {"backgroundColor":"#017b37ff","cornerRadii":[2,2,2,2]}
+   view:4864 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4866 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4996 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:5004 {"backgroundColor":"#0202021a","cornerRadii":[12,12,12,12]}
+   view:5008 {"backgroundColor":"#0202021a","cornerRadii":[12,12,12,12]}
+   view:5012 {"backgroundColor":"#0202021a","cornerRadii":[12,12,12,12]}
+## error banner (Network error): new glass layers {}
+✓ Tests/zz_probe.test.tsx › probe shell linux light (3.1s)
+# gallery linux light
+## pulled sheet with footer (Pull up to fill): new glass layers {}
+   view:41 {"backgroundColor":"#00000066"}
+   view:43 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,0,0],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## fitted sheet with footer (Fits its content): new glass layers {}
+   view:51 {"backgroundColor":"#00000066"}
+✓ Tests/zz_probe.test.tsx › probe gallery linux light (1.5s)
+# pickers linux light
+## date pill popover (Start date): new glass layers {}
+   view:71 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## time pill popover (Start time): new glass layers {}
+   view:73 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:75 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"boxShadow":"0,1,3,0 #0202021a"}
+✓ Tests/zz_probe.test.tsx › probe pickers linux light (1.4s)
+# floating linux light
+## floating workspace [id:floating-workspace] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+## floating palette [id:floating-panel-tools] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-colors] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-layers] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas hud [id:ic-hud] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas editor [id:ic-editor] lens=false face=false shader=false (not found)
+## music dock [id:music-dock] lens=false face=false shader=false {}
+## tutorial callout [id:tutorial-callout] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+✓ Tests/zz_probe.test.tsx › probe floating linux light (1.2s)
+# phone linux light
+## phone tab bar [id:shell-tabbar] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[9999,9999,9999,9999],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,4,16,0 #02020214"}
+✓ Tests/zz_probe.test.tsx › probe phone linux light (54ms)
+# overlays windows dark
+## popover (Share): new glass layers {"liquid-glass":1}
+   view:1137 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## menu (Document actions): new glass layers {"liquid-glass":1}
+   view:1139 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## submenu (Export as…): new glass layers {"liquid-glass":1}
+   view:1145 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## context menu: new glass layers {"liquid-glass":1}
+   view:1149 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## hover card: new glass layers {"liquid-glass":2}
+   view:1153 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:1155 {"backgroundColor":"#262626ff","cornerRadii":[999,999,999,999],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+## tooltip (Toggle hint): new glass layers {"liquid-glass":1}
+## dialog (Rename file…): new glass layers {"liquid-glass":2}
+## alert (Delete draft…): new glass layers {"liquid-glass":1}
+## action sheet (Draft options…): new glass layers {"liquid-glass":2}
+## sheet (Notification settings…): new glass layers {"liquid-glass":3}
+   view:1163 {"backgroundColor":"#00000099"}
+   view:1167 {"backgroundColor":"#a1a1a147","cornerRadii":[12,12,12,12]}
+   view:1169 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+   view:1171 {"backgroundColor":"#f38230ff","cornerRadii":[12,12,12,12]}
+   view:1173 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+## toast (Save the draft): new glass layers {"liquid-glass":1}
+✓ Tests/zz_probe.test.tsx › probe overlays windows dark (6.9s)
+# shell windows dark
+## palette (Command palette): new glass layers {"liquid-glass":1}
+   view:3882 {"borderWidths":[1,0,0,0],"borderColors":"#ffffff1a"}
+   view:3902 {"backgroundColor":"#171717c2","cornerRadii":[14,14,14,14]}
+## account menu: new glass layers {"liquid-glass":1}
+## settings window (sidebar Settings): new glass layers {"liquid-glass":4}
+   view:4192 {"backgroundColor":"#0a0a0ad6"}
+   view:4196 {"backgroundColor":"#0a0a0aff"}
+   view:4200 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000037"}
+   view:4202 {"backgroundColor":"#ffffff1a"}
+   view:4234 {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4248 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4250 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4252 {"backgroundColor":"#141110ff"}
+   view:4258 {"backgroundColor":"#fafafaff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4260 {"backgroundColor":"#0a0a0a24","borderWidths":[0,1,0,0],"borderColors":"#0a0a0a33"}
+   view:4262 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4264 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1,1,1,1]}
+   view:4268 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4270 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4272 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4276 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4278 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4280 {"backgroundColor":"#0a0a0a14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4282 {"backgroundColor":"#0a0a0aff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4284 {"backgroundColor":"#171717ff","borderWidths":[0,1,0,0],"borderColors":"#ffffff1a"}
+   view:4286 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4288 {"backgroundColor":"#fafafa3d","cornerRadii":[1,1,1,1]}
+   view:4292 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4294 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4296 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4300 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4302 {"backgroundColor":"#fafafa3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4304 {"backgroundColor":"#0a0a0aff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4312 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4314 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4316 {"backgroundColor":"#141110ff"}
+   view:4318 {"backgroundColor":"#fafafaff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4320 {"backgroundColor":"#0a0a0a24","borderWidths":[0,1,0,0],"borderColors":"#0a0a0a33"}
+   view:4322 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4324 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1,1,1,1]}
+   view:4328 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4330 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4332 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4336 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4338 {"backgroundColor":"#0a0a0a3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4340 {"backgroundColor":"#0a0a0a14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#0a0a0a33"}
+   view:4348 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4350 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4352 {"backgroundColor":"#141110ff"}
+   view:4354 {"backgroundColor":"#0a0a0aff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4356 {"backgroundColor":"#171717ff","borderWidths":[0,1,0,0],"borderColors":"#ffffff1a"}
+   view:4358 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4360 {"backgroundColor":"#fafafa3d","cornerRadii":[1,1,1,1]}
+   view:4364 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4366 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4368 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4372 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4374 {"backgroundColor":"#fafafa3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4376 {"backgroundColor":"#0a0a0aff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4392 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4394 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4396 {"backgroundColor":"#141110ff"}
+   view:4398 {"cornerRadii":[19,19,19,19],"boxShadow":"0,2,10,0 #00000037"}
+   view:4408 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4410 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4412 {"backgroundColor":"#141110ff"}
+   view:4414 {"backgroundColor":"#1411109e","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4422 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4424 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4426 {"backgroundColor":"#141110ff"}
+   view:4428 {"backgroundColor":"#1411105c","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4436 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4438 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4440 {"backgroundColor":"#141110ff"}
+   view:4442 {"backgroundColor":"#141110ff","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4470 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:4478 {"backgroundColor":"#ffffff1a"}
+   view:4498 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:4506 {"backgroundColor":"#ffffff1a"}
+   view:4526 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+   view:4534 {"backgroundColor":"#ffffff1a"}
+   view:4538 {"backgroundColor":"#ffffff1a"}
+   view:4566 {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4578 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4580 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4582 {"backgroundColor":"#262626ff"}
+   view:4584 {"backgroundColor":"#171717ff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4588 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4590 {"backgroundColor":"#fafafa38","cornerRadii":[1,1,1,1]}
+   view:4594 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4596 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4598 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4600 {"backgroundColor":"#0a0a0aff","cornerRadii":[4,4,4,4],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4608 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4610 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4612 {"backgroundColor":"#262626ff"}
+   view:4614 {"backgroundColor":"#171717ff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4618 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4620 {"backgroundColor":"#fafafa38","cornerRadii":[1,1,1,1]}
+   view:4624 {"backgroundColor":"#ff6467ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4626 {"backgroundColor":"#e7b643ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4628 {"backgroundColor":"#5dc879ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4630 {"backgroundColor":"#0a0a0aff","borderWidths":[0,0,0,1],"borderColors":"#ffffff1a"}
+   view:4648 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000037"}
+   view:4664 {"backgroundColor":"#ffffff1a"}
+   view:4676 {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+   view:4690 {"cornerRadii":[17,17,17,17],"boxShadow":"0,2,10,0 #00000037"}
+   view:4712 {"borderWidths":[0,1,0,0],"borderColors":"#ffffff1a"}
+   view:4806 {"backgroundColor":"#ffffff1c","cornerRadii":[8,8,8,8]}
+   view:4892 {"backgroundColor":"#ff6467ff","cornerRadii":[2,2,2,2]}
+   view:4894 {"backgroundColor":"#e7b643ff","cornerRadii":[2,2,2,2]}
+   view:4896 {"backgroundColor":"#5dc879ff","cornerRadii":[2,2,2,2]}
+   view:4900 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4902 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:5032 {"backgroundColor":"#fafafa0d","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#ffffff26"}
+## error banner (Network error): new glass layers {"liquid-glass":2}
+✓ Tests/zz_probe.test.tsx › probe shell windows dark (3.2s)
+# gallery windows dark
+## pulled sheet with footer (Pull up to fill): new glass layers {"liquid-glass":3}
+   view:41 {"backgroundColor":"#00000099"}
+   view:43 {"cornerRadii":[14,14,0,0],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## fitted sheet with footer (Fits its content): new glass layers {"liquid-glass":3}
+   view:51 {"backgroundColor":"#00000099"}
+✓ Tests/zz_probe.test.tsx › probe gallery windows dark (1.5s)
+# pickers windows dark
+## date pill popover (Start date): new glass layers {"liquid-glass":1}
+   view:71 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## time pill popover (Start time): new glass layers {"liquid-glass":2}
+   view:73 {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:75 {"backgroundColor":"#fafafa29","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#fafafa1a","boxShadow":"0,2,8,0 #0a0a0a80"}
+✓ Tests/zz_probe.test.tsx › probe pickers windows dark (1.4s)
+# floating windows dark
+## floating workspace [id:floating-workspace] lens=false face=false shader=true {"backgroundColor":"#0a0a0aff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a"}
+## floating palette [id:floating-panel-tools] lens=false face=false shader=true {"backgroundColor":"#0a0a0a9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-colors] lens=false face=false shader=true {"backgroundColor":"#0a0a0a9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-layers] lens=false face=false shader=true {"backgroundColor":"#0a0a0a9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas hud [id:ic-hud] lens=false face=false shader=false {"backgroundColor":"#0a0a0a9e","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#ffffff1a","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas editor [id:ic-editor] lens=false face=false shader=false (not found)
+## music dock [id:music-dock] lens=false face=false shader=true {}
+## tutorial callout [id:tutorial-callout] lens=false face=false shader=true {"cornerRadii":[14,14,14,14],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+✓ Tests/zz_probe.test.tsx › probe floating windows dark (1.2s)
+# phone windows dark
+## phone tab bar [id:shell-tabbar] lens=false face=false shader=true {"cornerRadii":[9999,9999,9999,9999],"boxShadow":"0,6,20,0 #00000045"}
+✓ Tests/zz_probe.test.tsx › probe phone windows dark (56ms)
+# overlays windows light
+## popover (Share): new glass layers {}
+   view:1137 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## menu (Document actions): new glass layers {}
+   view:1139 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## submenu (Export as…): new glass layers {}
+   view:1145 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## context menu: new glass layers {}
+   view:1149 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## hover card: new glass layers {}
+   view:1153 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:1155 {"backgroundColor":"#f5f5f5ff","cornerRadii":[999,999,999,999],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+## tooltip (Toggle hint): new glass layers {}
+## dialog (Rename file…): new glass layers {}
+## alert (Delete draft…): new glass layers {}
+## action sheet (Draft options…): new glass layers {}
+## sheet (Notification settings…): new glass layers {}
+   view:1163 {"backgroundColor":"#00000066"}
+   view:1167 {"backgroundColor":"#2e2e2e47","cornerRadii":[12,12,12,12]}
+   view:1169 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+   view:1171 {"backgroundColor":"#f38230ff","cornerRadii":[12,12,12,12]}
+   view:1173 {"backgroundColor":"#ffffffff","cornerRadii":[10,10,10,10],"boxShadow":"0,1,2,0 #0000000d"}
+## toast (Save the draft): new glass layers {}
+✓ Tests/zz_probe.test.tsx › probe overlays windows light (6.9s)
+# shell windows light
+## palette (Command palette): new glass layers {}
+   view:3884 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:3892 {"borderWidths":[1,0,0,0],"borderColors":"#d1d1d1ff"}
+## account menu: new glass layers {}
+## settings window (sidebar Settings): new glass layers {"liquid-glass":1}
+   view:4196 {"backgroundColor":"#ffffffff"}
+   view:4200 {"backgroundColor":"#ffffffff"}
+   view:4204 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4206 {"backgroundColor":"#d1d1d1ff"}
+   view:4236 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4250 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4252 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4254 {"backgroundColor":"#1c1917ff"}
+   view:4260 {"backgroundColor":"#ffffffff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4262 {"backgroundColor":"#fafafaff","borderWidths":[0,1,0,0],"borderColors":"#d1d1d1ff"}
+   view:4264 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4266 {"backgroundColor":"#0202023d","cornerRadii":[1,1,1,1]}
+   view:4270 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4272 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4274 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4278 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4280 {"backgroundColor":"#0202023d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4282 {"backgroundColor":"#ffffffff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4284 {"backgroundColor":"#020202ff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4286 {"backgroundColor":"#ffffff24","borderWidths":[0,1,0,0],"borderColors":"#ffffff33"}
+   view:4288 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4290 {"backgroundColor":"#ffffff3d","cornerRadii":[1,1,1,1]}
+   view:4294 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4296 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4298 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4302 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4304 {"backgroundColor":"#ffffff3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4306 {"backgroundColor":"#ffffff14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4314 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4316 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4318 {"backgroundColor":"#1c1917ff"}
+   view:4320 {"backgroundColor":"#ffffffff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4322 {"backgroundColor":"#fafafaff","borderWidths":[0,1,0,0],"borderColors":"#d1d1d1ff"}
+   view:4324 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4326 {"backgroundColor":"#0202023d","cornerRadii":[1,1,1,1]}
+   view:4330 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4332 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4334 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4338 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4340 {"backgroundColor":"#0202023d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4342 {"backgroundColor":"#ffffffff","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4350 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4352 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4354 {"backgroundColor":"#1c1917ff"}
+   view:4356 {"backgroundColor":"#020202ff","cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4358 {"backgroundColor":"#ffffff24","borderWidths":[0,1,0,0],"borderColors":"#ffffff33"}
+   view:4360 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4362 {"backgroundColor":"#ffffff3d","cornerRadii":[1,1,1,1]}
+   view:4366 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4368 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4370 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4374 {"backgroundColor":"#f38230ff","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4376 {"backgroundColor":"#ffffff3d","cornerRadii":[1.5,1.5,1.5,1.5]}
+   view:4378 {"backgroundColor":"#ffffff14","cornerRadii":[3,3,3,3],"borderWidths":[1,1,1,1],"borderColors":"#ffffff33"}
+   view:4394 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4396 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4398 {"backgroundColor":"#1c1917ff"}
+   view:4400 {"cornerRadii":[19,19,19,19],"boxShadow":"0,2,10,0 #00000025"}
+   view:4410 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4412 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4414 {"backgroundColor":"#1c1917ff"}
+   view:4416 {"backgroundColor":"#1c19179e","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4424 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4426 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4428 {"backgroundColor":"#1c1917ff"}
+   view:4430 {"backgroundColor":"#1c19175c","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4438 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4440 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4442 {"backgroundColor":"#1c1917ff"}
+   view:4444 {"backgroundColor":"#1c1917ff","cornerRadii":[19,19,19,19],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4472 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4480 {"backgroundColor":"#d1d1d1ff"}
+   view:4500 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4508 {"backgroundColor":"#d1d1d1ff"}
+   view:4528 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+   view:4536 {"backgroundColor":"#d1d1d1ff"}
+   view:4540 {"backgroundColor":"#d1d1d1ff"}
+   view:4568 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4580 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#f38230ff"}
+   view:4582 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#f3823059"}
+   view:4584 {"backgroundColor":"#f5f5f5ff"}
+   view:4586 {"backgroundColor":"#fafafaff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4590 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4592 {"backgroundColor":"#02020238","cornerRadii":[1,1,1,1]}
+   view:4596 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4598 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4600 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4602 {"backgroundColor":"#ffffffff","cornerRadii":[4,4,4,4],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4610 {"cornerRadii":[10,10,10,10],"borderWidths":[2,2,2,2],"borderColors":"#00000000"}
+   view:4612 {"cornerRadii":[6,6,6,6],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4614 {"backgroundColor":"#f5f5f5ff"}
+   view:4616 {"backgroundColor":"#fafafaff","cornerRadii":[5,5,5,5],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4620 {"backgroundColor":"#f38230ff","cornerRadii":[1,1,1,1]}
+   view:4622 {"backgroundColor":"#02020238","cornerRadii":[1,1,1,1]}
+   view:4626 {"backgroundColor":"#c5031bff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4628 {"backgroundColor":"#906106ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4630 {"backgroundColor":"#017b37ff","cornerRadii":[1.25,1.25,1.25,1.25]}
+   view:4632 {"backgroundColor":"#ffffffff","borderWidths":[0,0,0,1],"borderColors":"#d1d1d1ff"}
+   view:4650 {"backgroundColor":"#f5f5f5ff","cornerRadii":[17,17,17,17]}
+   view:4664 {"backgroundColor":"#d1d1d1ff"}
+   view:4676 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+   view:4690 {"backgroundColor":"#f5f5f5ff","cornerRadii":[17,17,17,17]}
+   view:4710 {"backgroundColor":"#fafafaff","borderWidths":[0,1,0,0],"borderColors":"#d1d1d1ff"}
+   view:4804 {"backgroundColor":"#0202021a","cornerRadii":[8,8,8,8]}
+   view:4890 {"backgroundColor":"#c5031bff","cornerRadii":[2,2,2,2]}
+   view:4892 {"backgroundColor":"#906106ff","cornerRadii":[2,2,2,2]}
+   view:4894 {"backgroundColor":"#017b37ff","cornerRadii":[2,2,2,2]}
+   view:4898 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:4900 {"cornerRadii":[2,2,2,2],"borderWidths":[1,1,1,1],"borderColors":"#ffffff52"}
+   view:5030 {"backgroundColor":"#ffffffff","cornerRadii":[8,8,8,8],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,1,3,0 #0202020d"}
+## error banner (Network error): new glass layers {}
+✓ Tests/zz_probe.test.tsx › probe shell windows light (3.1s)
+# gallery windows light
+## pulled sheet with footer (Pull up to fill): new glass layers {}
+   view:41 {"backgroundColor":"#00000066"}
+   view:43 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,0,0],"boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## fitted sheet with footer (Fits its content): new glass layers {}
+   view:51 {"backgroundColor":"#00000066"}
+✓ Tests/zz_probe.test.tsx › probe gallery windows light (1.5s)
+# pickers windows light
+## date pill popover (Start date): new glass layers {}
+   view:71 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## time pill popover (Start time): new glass layers {}
+   view:73 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+   view:75 {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"boxShadow":"0,1,3,0 #0202021a"}
+✓ Tests/zz_probe.test.tsx › probe pickers windows light (1.4s)
+# floating windows light
+## floating workspace [id:floating-workspace] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff"}
+## floating palette [id:floating-panel-tools] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-colors] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## floating palette [id:floating-panel-layers] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas hud [id:ic-hud] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+## infinite canvas editor [id:ic-editor] lens=false face=false shader=false (not found)
+## music dock [id:music-dock] lens=false face=false shader=false {}
+## tutorial callout [id:tutorial-callout] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[14,14,14,14],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,10,15,-3 #0000001a | 0,4,6,-4 #0000001a"}
+✓ Tests/zz_probe.test.tsx › probe floating windows light (1.2s)
+# phone windows light
+## phone tab bar [id:shell-tabbar] lens=false face=false shader=false {"backgroundColor":"#ffffffff","cornerRadii":[9999,9999,9999,9999],"borderWidths":[1,1,1,1],"borderColors":"#d1d1d1ff","boxShadow":"0,4,16,0 #02020214"}
+✓ Tests/zz_probe.test.tsx › probe phone windows light (56ms)
+✓ 36 tests: 36 passed, 0 failed (1m 30s)
+
+# run 2: palette window and pulled-sheet footer
+✓ Built 6 Rust crates (337ms)
+✓ Built the headless runner of 6 crates (394ms)
+✓ Bundled App.tsx (2231509 B in 793.3 ms)
+## linux palette window open=true bounds={"origin":{"x":360,"y":140},"size":{"width":560,"height":520}}
+## linux palette-card shader=true shader style="#171717c2"
+✓ Tests/zz_probe.test.tsx › palette window linux (1.6s)
+## windows palette window open=true bounds={"origin":{"x":360,"y":140},"size":{"width":560,"height":520}}
+## windows palette-card shader=true shader style="#171717c2"
+✓ Tests/zz_probe.test.tsx › palette window windows (197ms)
+## web done={"x":376,"y":750,"width":528,"height":34,"hidden":false,"clipped":false}
+## web glass frames=[{"x":360,"y":0,"width":560,"height":800},{"x":360,"y":0,"width":560,"height":800},{"x":376,"y":750,"width":528,"height":34}]
+## web rows under the footer=[12]
+✓ Tests/zz_probe.test.tsx › pulled sheet footer web (514ms)
+## linux done={"x":376,"y":750,"width":528,"height":34,"hidden":false,"clipped":false}
+## linux glass frames=[{"x":360,"y":0,"width":560,"height":800},{"x":376,"y":750,"width":528,"height":34}]
+## linux rows under the footer=[12]
+✓ Tests/zz_probe.test.tsx › pulled sheet footer linux (361ms)
+## windows done={"x":376,"y":750,"width":528,"height":34,"hidden":false,"clipped":false}
+## windows glass frames=[{"x":360,"y":0,"width":560,"height":800},{"x":376,"y":750,"width":528,"height":34}]
+## windows rows under the footer=[12]
+✓ Tests/zz_probe.test.tsx › pulled sheet footer windows (288ms)
+✓ 5 tests: 5 passed, 0 failed (5.5s)

@@ -1,5 +1,6 @@
 import { expect, open, test } from "nsh/test";
 import theme from "../themes/theme.json";
+import * as design from "../src/ui/Design";
 import { CUSTOM_TOKENS, hue, mixWithWhite, withAlpha } from "../src/ui/Tokens";
 import { DIALOG, GROUND_CLEAR, GROUND_LINUX_BLURRED, GROUND_MAC, GROUND_WINDOWS, IN_APP, OVERLAY_CLEAR, PANEL, TINT_DARK, TINT_LIGHT, TOAST, WASH_DARK, WASH_LIGHT, ground, lookOf, overlay, plain, supportsGlass, windowAttributes, POPUP_FROST } from "../src/ui/Glass";
 import { FONTS } from "../src/ui/Fonts";
@@ -350,4 +351,9 @@ test("the_fonts_the_theme_names_ship_with_the_app", () => {
 test("scaling an alpha keeps a translucent token translucent", () => {
   expect(withAlpha("#ffffff26", 0.3)).toBe("#ffffff0b");
   expect(withAlpha("#202020", 0.5)).toBe("#20202080");
+});
+
+test("dark_menu_veil_stays_above_the_contrast_floor_over_bright_content", () => {
+  expect(design.material.menu).toBeGreaterThanOrEqual(0.66);
+  expect(design.lens.dark.panel).toBeGreaterThanOrEqual(0.66);
 });

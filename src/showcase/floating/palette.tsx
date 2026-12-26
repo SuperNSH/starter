@@ -1,4 +1,4 @@
-import { PanResponder, View, token } from "nsh";
+import { PanResponder, View } from "nsh";
 import { t } from "nsh/i18n";
 import { Window } from "nsh/desktop";
 import { GlassIconButton } from "../../ui/GlassButton";
@@ -20,7 +20,9 @@ import {
 import type { Floating, PaletteId } from "./state";
 import { clampPos, zOf } from "./geometry";
 import type { Pos } from "./geometry";
-import { frost } from "../../ui/Glass";
+import { popoverGround } from "../../ui/Glass";
+import { GlassPanel } from "../../ui/LiquidGlass";
+import * as design from "../../ui/Design";
 import { opensWindows } from "../../ui/Desktop";
 
 const COLLAPSE = lucide('<path d="m18 15-6-6-6 6"/>');
@@ -95,7 +97,7 @@ export function FloatingPalette(props: { f: Floating; id: PaletteId }) {
       testID={`floating-panel-${PALETTE_SLUG[id]}`}
       class="absolute flex-col overflow-hidden rounded-(--radius-overlay) border border-border shadow-overlay"
       style={{
-        ...frost(token("card")),
+        ...popoverGround(),
         left: placed().x,
         top: placed().y,
         width: BODY[id].w,
@@ -104,6 +106,7 @@ export function FloatingPalette(props: { f: Floating; id: PaletteId }) {
       }}
       onTouchStart={() => f.front(id)}
     >
+      <GlassPanel surface="popover" radius={design.radius.overlay} />
       <TitleBar f={f} id={id} />
       <If when={!layoutPalette(f.layout(), id).collapsed}>
         <View class="flex-1 p-2">

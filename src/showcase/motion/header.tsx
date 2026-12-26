@@ -1,6 +1,7 @@
-import { Scroll, View, createAnimatedValue, signal, token } from "nsh";
+import { Scroll, View, createAnimatedValue, signal } from "nsh";
 import { t } from "nsh/i18n";
-import { frost } from "../../ui/Glass";
+import { popoverGround } from "../../ui/Glass";
+import { GlassPanel } from "../../ui/LiquidGlass";
 import { ApiLine, MotionSection, StatusLine, said } from "./parts";
 import type { Said } from "./parts";
 import { Stage } from "../../ui/Layout";
@@ -34,16 +35,19 @@ export function CollapsingHeader() {
             </View>
           </Scroll>
           <View
-            class="absolute left-0 right-0 top-0 flex-row items-center"
-            style={{
-              ...frost(token("secondary")),
-              height: HEADER,
-              paddingLeft: 12,
-              paddingRight: 12,
-              transform: [{ translateY: shown.mul(-1) }],
-              opacity: shown.interpolate({ inputRange: [0, HEADER], outputRange: [1, 0] }),
-            }}
+            class="absolute left-0 right-0 top-0 flex-row items-center overflow-hidden"
+            style={[
+              popoverGround(),
+              {
+                height: HEADER,
+                paddingLeft: 12,
+                paddingRight: 12,
+                transform: [{ translateY: shown.mul(-1) }],
+                opacity: shown.interpolate({ inputRange: [0, HEADER], outputRange: [1, 0] }),
+              },
+            ]}
           >
+            <GlassPanel surface="popover" radius={0} />
             <SectionTitle class="text-secondary-foreground">{t("motion.header.now_playing")}</SectionTitle>
           </View>
         </Stage>

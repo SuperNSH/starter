@@ -102,9 +102,9 @@ export function PaletteDialog(): JSX.Element {
           resizable={false}
           level="floating"
           activate
-          transparent
+          transparent={platform.os !== "windows"}
           shadow={false}
-          backdrop="none"
+          backdrop={platform.os === "windows" ? "popover" : "none"}
           closeOnEscape
           closeOnBlur
         >
@@ -137,7 +137,7 @@ function PaletteCard(props: { fill?: boolean }): JSX.Element {
         { borderWidth: material() === "glass" && drawnGlass() ? 0 : design.border.hairline, borderColor: token("border") },
       ]}
     >
-      <GlassPanel surface="popover" />
+      <GlassPanel surface="popover" blurredBehind={props.fill === true && platform.os === "windows"} />
       <View class={props.fill ? "flex-1 flex-col" : "flex-col overflow-hidden"} style={props.fill ? undefined : { flexShrink: 1, minHeight: 0 }}>
         <Command
           ref={(ref) => api.set(ref)}

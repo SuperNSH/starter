@@ -1,7 +1,8 @@
 import { View, computed, effect, signal, token } from "nsh";
 import type { JSX } from "nsh";
 import { text } from "../../store/locale";
-import { frost } from "../../ui/Glass";
+import { popoverGround } from "../../ui/Glass";
+import { GlassPanel } from "../../ui/LiquidGlass";
 import { PageBody, PageScroll, pageBottom, wideLayout } from "../../ui/Layout";
 import { PageIntro } from "../../ui/Text";
 import { attachMusicSpeaker, correctDrift } from "./output";
@@ -42,9 +43,17 @@ export function MusicPage(): JSX.Element {
         </PageBody>
       </PageScroll>
       <View
-        class="absolute left-0 right-0 bottom-0 border-t border-border"
-        style={[{ paddingBottom: wideLayout() ? 0 : pageBottom(design.space.sm) }, frost(token("card"))]}
+        class="absolute left-0 right-0 bottom-0"
+        style={[
+          popoverGround(),
+          {
+            borderTopWidth: design.border.hairline,
+            borderTopColor: token("border"),
+            paddingBottom: wideLayout() ? 0 : pageBottom(design.space.sm),
+          },
+        ]}
       >
+        <GlassPanel surface="popover" radius={0} />
         <View testID="music-dock" style={{ paddingBottom: wideLayout() ? pageBottom(0) : 0 }} onLayout={(event) => dock.set(event.bounds.size.height)}>
           <NowPlayingBar music={music} />
         </View>

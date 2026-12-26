@@ -6,6 +6,7 @@ const WIDTH = 160;
 const HEIGHT = 40;
 const RADIUS = 20;
 const EDGE = 14;
+const VIEW_IDS = 300;
 
 function start(platform: "web" | "linux", colorScheme: "dark" | "light" = "dark"): Promise<App> {
   return open("./web_glass_app.tsx", { platform, colorScheme, width: 900, height: 200, clock: { time: 0 } });
@@ -17,6 +18,10 @@ function lens(id: string): string {
 
 function bend(x: number, y: number) {
   return bendAt(x, y, WIDTH, HEIGHT, [RADIUS, RADIUS, RADIUS, RADIUS], EDGE);
+}
+
+function shadowsOfEveryView(app: App) {
+  return Array.from({ length: VIEW_IDS }, (_, id) => app.viewStyle(`view:${id + 1}`)?.boxShadow ?? []);
 }
 
 test("a glass button on the web bends what is behind it", async () => {
@@ -48,6 +53,16 @@ test("a button's glass is one even fill under a thin edge, and only a panel fade
   expect(deepest("plain")).toBe(0);
   expect(deepest("in-page")).toBe(0);
   expect(deepest("panel")).toBeGreaterThan(5);
+});
+
+test("a dropdown list on the web has the panel's blur and lit edges", async () => {
+  const app = await start("web");
+  await app.press("id:region");
+  await app.waitFor("role:option[Europe]");
+  await app.waitFor("id:panel >> id:web-glass");
+  const panel = app.viewStyle("id:panel >> id:web-glass-face")!.boxShadow!;
+  const lifted = shadowsOfEveryView(app).filter((shadows) => shadows.length === panel.length + 1);
+  expect(lifted.map((shadows) => shadows.slice(0, panel.length))).toEqual([panel]);
 });
 
 test("the lens shows in light mode, and is gone in Solid and off the web", async () => {
