@@ -6,7 +6,7 @@
   "tagline": "A TSX Native Shell boilerplate for macOS, iOS, Android, Windows, Linux and web.",
   "surface": "Template",
   "install": {
-    "tsx": "git clone https://github.com/SuperNSH/starter.git my-app"
+    "tsx": "for repo in starter query form secure-storage microphone; do git clone https://github.com/SuperNSH/$repo; done"
   },
   "targets": ["macOS", "iOS", "Android", "Windows", "Linux", "Web"],
   "features": [

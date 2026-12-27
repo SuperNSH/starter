@@ -9,14 +9,22 @@ An application boilerplate and reference for Native Shell. The UI is TSX on NSH 
 
 ## Quick start
 
-Install nsh 0.11 and `just`, and check out `query`, `form`, `secure-storage` and `microphone` next to the starter (`nsh.json` names them by path).
+Install nsh 0.11.1 or a later 0.11, `just` and stable Rust. `nsh.json` names `query`, `form`, `secure-storage` and `microphone` by path, so clone them next to the starter.
+
+Each platform needs more tools, such as Xcode for iOS, the Android SDK and NDK for Android, and Visual Studio Build Tools on Windows. You also need extra Rust targets and `nsh component add android ios web`. Follow the [prerequisites](https://github.com/SuperNSH/starter#prerequisites) first.
 
 ```bash
+git clone https://github.com/SuperNSH/query.git
+git clone https://github.com/SuperNSH/form.git
+git clone https://github.com/SuperNSH/secure-storage.git
+git clone https://github.com/SuperNSH/microphone.git
 git clone https://github.com/SuperNSH/starter.git my-app
 cd my-app
 just check
 just run-macos
 ```
+
+On other platforms, use `just run-linux`, `just run-ios`, `just run-android` or `just run-web`.
 
 ## What is in it
 
