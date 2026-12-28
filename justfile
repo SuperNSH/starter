@@ -63,6 +63,17 @@ smoke: nsh-version
     {{nsh}} test tests/smoke/controls.test.tsx
     just test-tsx
 
+# why: a test's touches are sent from inside the app, Android does not count them as activity, and nothing is on screen once it sleeps.
+smoke-android file='tests/smoke/pages.test.tsx': nsh-version
+    #!/usr/bin/env bash
+    set -euo pipefail
+    adb="${ANDROID_HOME:+$ANDROID_HOME/platform-tools/}adb"
+    "$adb" shell input keyevent KEYCODE_WAKEUP
+    while sleep 30; do "$adb" shell input keyevent KEYCODE_SHIFT_LEFT; done >/dev/null 2>&1 &
+    awake=$!
+    trap 'kill "$awake" 2>/dev/null || true' EXIT
+    {{nsh}} test --target android "{{file}}"
+
 test-tsx:
     cd packages/remote-screen && {{nsh}} check && {{nsh}} build && {{nsh}} test
 
