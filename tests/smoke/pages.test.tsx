@@ -80,6 +80,15 @@ async function goHome(app: App, leaving: string): Promise<void> {
   }
 }
 
+async function visit(where: string, steps: (at: (step: string) => void) => Promise<void>): Promise<void> {
+  let step = "open";
+  try {
+    await steps((next) => (step = next));
+  } catch (error) {
+    throw new Error(`${where}, ${step}: ${String(error)}`);
+  }
+}
+
 test("every page opens from the shell", async () => {
   expect(SKIPPED_ON_WEB).toEqual([
     "file and folder dialogs (desktop-only file requests)",
@@ -91,32 +100,40 @@ test("every page opens from the shell", async () => {
   await app.waitFor("text:Home");
 
   for (const page of PAGES) {
-    await homeRowInView(app, phone, page.id);
-    await app.press(`id:${page.id}`);
-    await app.waitFor(page.marker);
-    await app.wait(500);
+    await visit(page.id, async (at) => {
+      await homeRowInView(app, phone, page.id);
+      await app.press(`id:${page.id}`);
+      await app.waitFor(page.marker);
+      await app.wait(500);
+      at("screenshot");
+      try {
+        await app.screenshot(`docs/evidence/shell/smoke/${page.id}.png`);
+      } catch (error) {
+        if (!String(error).includes("needs a real platform")) throw error;
+      }
+      at("back");
+      await goHome(app, page.marker);
+    });
+  }
+
+  await visit("the theme editor", async (at) => {
+    await app.press("id:page-settings");
+    await app.waitFor("id:settings-themes-open");
+    at("themes");
+    await app.press("id:settings-themes-open");
+    await app.waitFor("id:settings_themes-light");
+    await app.press("id:settings_themes-new-light");
+    await app.waitFor("id:settings_theme-name");
     try {
-      await app.screenshot(`docs/evidence/shell/smoke/${page.id}.png`);
+      await app.screenshot("docs/evidence/shell/smoke/settings_theme.png");
     } catch (error) {
       if (!String(error).includes("needs a real platform")) throw error;
     }
-    await goHome(app, page.marker);
-  }
-
-  await app.press("id:page-settings");
-  await app.waitFor("id:settings-themes-open");
-  await app.press("id:settings-themes-open");
-  await app.waitFor("id:settings_themes-light");
-  await app.press("id:settings_themes-new-light");
-  await app.waitFor("id:settings_theme-name");
-  try {
-    await app.screenshot("docs/evidence/shell/smoke/settings_theme.png");
-  } catch (error) {
-    if (!String(error).includes("needs a real platform")) throw error;
-  }
-  await goBack(app, "id:settings_theme-name");
-  await goBack(app, "id:settings_themes-light");
-  await goHome(app, "id:settings-themes-open");
+    at("back");
+    await goBack(app, "id:settings_theme-name");
+    await goBack(app, "id:settings_themes-light");
+    await goHome(app, "id:settings-themes-open");
+  });
 
   await app.waitFor("text:Home");
 }, 900_000);
