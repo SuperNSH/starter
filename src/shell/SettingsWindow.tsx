@@ -7,6 +7,7 @@ import * as nav from "../store/nav";
 import type { Route } from "../app/routes";
 import {
   SettingsContained,
+  backInSettings,
   closePalette,
   closeSettingsModal,
   closeSettingsWindow,
@@ -79,6 +80,10 @@ function SettingsModal(): JSX.Element {
       accessibilityLabel={t("settings.title")}
       animation="fade"
       open
+      closeOnEscape={false}
+      onCancel={() => {
+        if (!backInSettings()) closeSettingsModal();
+      }}
       onOpenChange={(event) => {
         if (!event.open) closeSettingsModal();
       }}

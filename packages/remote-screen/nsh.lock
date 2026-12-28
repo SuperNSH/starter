@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "nsh-form",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "checksum": "sha256-c1120655409f7b3d334eb1247540c5f40c5f4c7880e162d38512464e2e0683dc",
+      "dir": "nsh-form/0.6.0",
+      "exports": {
+        "nsh-form": "tsx/index.ts"
+      }
+    },
+    {
+      "name": "nsh-query",
+      "version": "0.5.0",
+      "source": "crates.io",
+      "checksum": "sha256-fec98cb6d88febabc671b1cae1a46b8163a21ac8b061a4016ad9e5240f37ccf6",
+      "dir": "nsh-query/0.5.0",
+      "exports": {
+        "nsh-query": "tsx/index.ts"
+      }
+    }
+  ]
+}

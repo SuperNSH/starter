@@ -1,8 +1,12 @@
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
+function appleViews(platform: "macos" | "ios") {
+  return { "starter-native": { "Native.onMacOs": platform === "macos", "Native.onIos": platform === "ios" } };
+}
+
 async function start(platform: "macos" | "ios" = "macos"): Promise<App> {
-  const app = await open("./native_vs_app_app.tsx", { platform, width: 1000, height: 2400, clock: { time: 0 } });
+  const app = await open("./native_vs_app_app.tsx", { platform, width: 1000, height: 2400, clock: { time: 0 }, modules: appleViews(platform) });
   await app.waitFor("text:Liquid Glass");
   return app;
 }
@@ -72,7 +76,7 @@ test("lone_app_cards_share_a_row_and_the_colour_stops_at_a_field", async () => {
   const right = web.layout("id:compare-checkbox-app")!;
   expect(right.y).toBe(left.y);
   expect(right.x).toBeGreaterThan(left.x + left.width);
-  const mac = await open("./native_vs_app_app.tsx", { platform: "macos", width: 1512, height: 2400, clock: { time: 0 } });
+  const mac = await open("./native_vs_app_app.tsx", { platform: "macos", width: 1512, height: 2400, clock: { time: 0 }, modules: appleViews("macos") });
   await mac.waitFor("text:Liquid Glass");
   expect(mac.layout("id:color-app")!.width).toBeLessThanOrEqual(360);
   expect(mac.layout("id:compare-checkbox-app")!.y).toBeGreaterThan(mac.layout("id:compare-switch-app")!.y);

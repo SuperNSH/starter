@@ -102,27 +102,19 @@
   },
   "dependencies": {
     "nsh-extra": {
-      "version": "^0.11.0",
+      "version": "^0.11.1",
       "features": [
         "speech"
       ]
     },
     "nsh-oauth2": "^0.3.0",
-    "nsh-secure-storage": {
-      "path": "../secure-storage"
-    },
-    "nsh-microphone": {
-      "path": "../microphone"
-    },
+    "nsh-secure-storage": "^0.6.0",
+    "nsh-microphone": "^0.5.0",
     "starter-native": {
       "path": "ext/starter-native"
     },
-    "nsh-query": {
-      "path": "../query"
-    },
-    "nsh-form": {
-      "path": "../form"
-    },
+    "nsh-query": "^0.5.0",
+    "nsh-form": "^0.6.0",
     "starter-media": {
       "path": "ext/starter-media"
     }

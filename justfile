@@ -41,6 +41,16 @@ test name='': nsh-version
     set -euo pipefail
     if [ -n "{{name}}" ]; then exec {{nsh}} test "tests/{{name}}.test.tsx"; fi
     for manifest in ext/*/Cargo.toml; do cargo test --manifest-path "$manifest"; done
+    if [ -d tools/collab-server ]; then
+        cargo build --manifest-path tools/collab-server/Cargo.toml
+        "${CARGO_TARGET_DIR:-tools/collab-server/target}/debug/collab-server" 8799 &
+        relay=$!
+        trap 'kill "$relay" 2>/dev/null || true' EXIT
+        for _ in $(seq 50); do
+            (exec 3<>/dev/tcp/127.0.0.1/8799) 2>/dev/null && break
+            sleep 0.2
+        done
+    fi
     find tests ext -name '*.test.ts*' -not -path '*/target/*' -print0 | sort -z | xargs -0 {{nsh}} test
     cd packages/remote-screen && {{nsh}} test
 
@@ -54,7 +64,6 @@ smoke: nsh-version
     just test-tsx
 
 test-tsx:
-    scripts/link-siblings.sh
     cd packages/remote-screen && {{nsh}} check && {{nsh}} build && {{nsh}} test
 
 legacy-check:

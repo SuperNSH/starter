@@ -109,7 +109,7 @@ drop(
     "docs/evidence", "docs/reviews", "docs/upstream-drafts", "docs/STATUS.md", "docs/PROMPT.md",
     "docs/coverage.md", "docs/gpui-starter-parity.md", "docs/nsh-0.5.0-migration.md",
     "docs/upstream-issues.md", "CHANGELOG.md", "CONTRIBUTING.md",
-    "scripts/new-app.sh", "scripts/link-siblings.sh", "scripts/fetch-siblings.sh",
+    "scripts/new-app.sh",
 )
 
 pages = "src/app/pages.ts"

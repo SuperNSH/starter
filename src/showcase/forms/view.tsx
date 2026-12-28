@@ -1,5 +1,6 @@
 import { NavStack, createNavStack } from "nsh/base";
 import type { JSX } from "nsh";
+import * as nav from "../../store/nav";
 import { SettingsPage } from "./settings";
 import { SignUpPage } from "./signup";
 
@@ -8,7 +9,7 @@ export type FormsRoute = "signUp" | "settings";
 const MAX_PAGES = 2;
 
 export function FormsPage(): JSX.Element {
-  return <FormsRoot />;
+  return <FormsRoot onExit={nav.pop} />;
 }
 
 export function FormsRoot(props: { onExit?: () => void } = {}): JSX.Element {
