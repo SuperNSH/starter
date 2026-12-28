@@ -30,7 +30,7 @@ test("the web build syncs through the browser's WebSocket", async () => {
   await app.type("id:mu-live-name", "Web");
 
   await connectTo(app, "ws://127.0.0.1:8798/room/web-e2e");
-  await app.waitFor("text:/^Reconnecting in .* \\(attempt \\d+\\) · (the connection failed|.*[Cc]onnection refused.*)$/", { timeout: 10000 });
+  await app.waitFor("text:/^Reconnecting in .* \\(attempt \\d+\\) · (the connection failed|.*[Cc]onnection refused.*|.*actively refused.*\\(os error 10061\\))$/", { timeout: 10000 });
   await app.press("label:Disconnect from server");
 
   await connectTo(app, ROOM);
