@@ -73,6 +73,24 @@ test("a_new_light_theme_is_named_saved_and_listed", async () => {
   expect(themesOf(opened)).toContain("Dusk");
 });
 
+test("back_in_the_web_settings_dialog_goes_back_one_page_before_closing_it", async () => {
+  const opened = await open("..", { platform: "web", width: 1280, height: 800, clock: {} });
+  await opened.press("id:page-settings");
+  await opened.waitFor("id:settings-themes-open");
+  await opened.press("id:settings-themes-open");
+  await opened.waitFor("id:settings_themes-light");
+  await opened.press("id:settings_themes-new-light");
+  await opened.waitFor("id:settings_theme-name");
+  await opened.back();
+  await opened.waitFor("id:settings_theme-name", { state: "gone" });
+  await opened.waitFor("id:settings_themes-light");
+  await opened.back();
+  await opened.waitFor("id:settings_themes-light", { state: "gone" });
+  await opened.waitFor("id:settings-themes-open");
+  await opened.back();
+  await opened.waitFor("id:settings-modal", { state: "gone" });
+});
+
 test("a_built_in_theme_is_duplicated_and_saved", async () => {
   const opened = await openThemes();
   await opened.press("id:settings_themes-dark >> id:settings_themes-duplicate-gruvbox");

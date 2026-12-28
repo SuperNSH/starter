@@ -1,10 +1,10 @@
-import { Scroll, Text, View, effect, platform, signal, token, untracked, type JSX } from "nsh";
+import { Scroll, Text, View, cleanup, effect, platform, signal, token, untracked, type JSX } from "nsh";
 import { t } from "nsh/i18n";
 import * as config from "../../store/config";
 import * as locale from "../../store/locale";
 import * as nav from "../../store/nav";
 import { themeId } from "../../app/routes";
-import { SettingsContained, settingsTarget } from "../../store/shell";
+import { SettingsContained, onSettingsBack, settingsTarget } from "../../store/shell";
 import { AppIcon, type AppIconTone } from "../../ui/AppIcon";
 import { Button } from "../../ui/Button";
 import { Columns, Stack } from "../../ui/Columns";
@@ -233,16 +233,17 @@ export function SettingsPage(): JSX.Element {
     forward.set([]);
     active.set(id);
   };
-  const back = () => {
+  const back = (): boolean => {
     if (editingTheme() !== null) {
       editingTheme.set(null);
-      return;
+      return true;
     }
     const h = history();
-    if (h.length === 0) return;
+    if (h.length === 0) return false;
     forward.update((f) => [active(), ...f]);
     active.set(h[h.length - 1]);
     history.set(h.slice(0, -1));
+    return true;
   };
   const fwd = () => {
     const f = forward();
@@ -260,6 +261,7 @@ export function SettingsPage(): JSX.Element {
     else nav.push(`settings/theme/${id}`);
   };
   if (contained) {
+    cleanup(onSettingsBack(back));
     effect(() => {
       const target = settingsTarget();
       const theme = themeId(target);

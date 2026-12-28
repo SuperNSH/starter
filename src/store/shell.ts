@@ -160,3 +160,16 @@ export function setSettingsTarget(route: Route): void {
 }
 
 export const SettingsContained = context(false);
+
+let settingsBack: (() => boolean) | null = null;
+
+export function onSettingsBack(step: () => boolean): () => void {
+  settingsBack = step;
+  return () => {
+    if (settingsBack === step) settingsBack = null;
+  };
+}
+
+export function backInSettings(): boolean {
+  return settingsBack?.() ?? false;
+}

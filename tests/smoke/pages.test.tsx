@@ -129,9 +129,13 @@ test("every page opens from the shell", async () => {
     } catch (error) {
       if (!String(error).includes("needs a real platform")) throw error;
     }
-    at("back");
+    at("back to the themes");
     await goBack(app, "id:settings_theme-name");
+    await app.waitFor("id:settings_themes-light");
+    at("back to the appearance page");
     await goBack(app, "id:settings_themes-light");
+    await app.waitFor("id:settings-themes-open");
+    at("back home");
     await goHome(app, "id:settings-themes-open");
   });
 
