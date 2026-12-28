@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
-const PAGES: Array<{ id: string; marker: string }> = [
+const PAGES: Array<{ id: string; marker: string; dismiss?: string }> = [
   { id: "page-gallery", marker: "text:Buttons and controls" },
   { id: "page-native_vs_app", marker: "id:native-scroll" },
   { id: "page-forms", marker: "id:signup-email" },
@@ -23,7 +23,7 @@ const PAGES: Array<{ id: string; marker: string }> = [
   { id: "page-music", marker: "id:music-bar" },
   { id: "page-audio", marker: "id:audio-waveform" },
   { id: "page-ai_chat", marker: "id:ai_chat-draft" },
-  { id: "page-tutorial", marker: "text:Take the tour" },
+  { id: "page-tutorial", marker: "text:Take the tour", dismiss: "role:button[Skip the tour]" },
   { id: "page-errors", marker: "text:Error log" },
   { id: "page-query_lab", marker: "text:Stale time and refetch" },
   { id: "page-system", marker: "id:system-clock-digital" },
@@ -110,6 +110,11 @@ test("every page opens from the shell", async () => {
         await app.screenshot(`docs/evidence/shell/smoke/${page.id}.png`);
       } catch (error) {
         if (!String(error).includes("needs a real platform")) throw error;
+      }
+      if (page.dismiss) {
+        at("dismiss");
+        await app.press(page.dismiss);
+        await app.waitFor(page.dismiss, { state: "gone" });
       }
       at("back");
       await goHome(app, page.marker);
