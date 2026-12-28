@@ -2,7 +2,7 @@ import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
 
 function appleViews(platform: "macos" | "ios") {
-  return { "starter-native": { "Native.onMacOs": platform === "macos", "Native.onIos": false } };
+  return { "starter-native": { "Native.onMacOs": platform === "macos", "Native.onIos": platform === "ios" } };
 }
 
 async function start(platform: "macos" | "ios" = "macos"): Promise<App> {
