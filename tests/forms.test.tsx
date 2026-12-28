@@ -319,6 +319,12 @@ test("the_header_back_leaves_settings_for_sign_up_and_then_the_page", async () =
   await app.waitFor("id:signup-email", { state: "gone" });
 });
 
+test("the_system_back_leaves_the_page_from_sign_up", async () => {
+  const app = await inShell({ width: 1200, height: 800, platform: "macos" }, "id:nav-forms");
+  await app.back();
+  await app.waitFor("id:signup-email", { state: "gone" });
+});
+
 test("the_header_back_asks_before_a_draft_is_lost", async () => {
   const app = await inShell({ width: 390, height: 844, platform: "android" }, "id:tab-forms");
   await app.type("id:signup-email", "ada@example.com");
