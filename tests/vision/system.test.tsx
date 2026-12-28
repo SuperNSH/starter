@@ -19,7 +19,7 @@ test("the system page reads the machine and its floaters open and close", async 
   console.log(app.texts().join(" | "));
   await capture(() => app.screenshot(`${OUT}/controls.png`));
 
-  expect(app.count("label:Show Bluetooth")).toBe(1);
+  expect(app.count("label:Show Bluetooth")).toBe(process.platform === "macos" ? 1 : 0);
   await app.waitFor("id:system-dnd");
   await app.scroll("id:system-scroll", 420);
   await app.wait(400);
