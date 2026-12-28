@@ -75,7 +75,7 @@ fn shell_blurs() -> bool {
 
 pub(crate) fn window_blurs() -> bool {
     static BLURS: OnceLock<bool> = OnceLock::new();
-    *BLURS.get_or_init(|| shell_blurs())
+    *BLURS.get_or_init(shell_blurs)
 }
 
 #[cfg(test)]
