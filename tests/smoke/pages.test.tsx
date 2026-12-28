@@ -62,8 +62,8 @@ async function homeRowInView(app: App, phone: boolean, id: string): Promise<void
     if (middle >= top && middle <= bottom) return;
     try {
       await app.scroll("id:home-scroll", middle - (top + bottom) / 2);
-    } catch {
-      return;
+    } catch (error) {
+      throw new Error(`home cannot scroll to ${id}; on a phone, check that the screen stayed on. ${String(error)}`);
     }
   }
 }
