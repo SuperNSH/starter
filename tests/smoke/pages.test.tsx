@@ -68,8 +68,13 @@ async function homeRowInView(app: App, phone: boolean, id: string): Promise<void
   }
 }
 
-async function goHome(app: App): Promise<void> {
+async function goBack(app: App, leaving: string): Promise<void> {
   await app.back();
+  await app.waitFor(leaving, { state: "gone" });
+}
+
+async function goHome(app: App, leaving: string): Promise<void> {
+  await goBack(app, leaving);
   if (app.count("id:nav-home") > 0 && app.count("id:page-gallery") === 0) {
     await app.press("id:nav-home >> nth=0");
   }
@@ -95,7 +100,7 @@ test("every page opens from the shell", async () => {
     } catch (error) {
       if (!String(error).includes("needs a real platform")) throw error;
     }
-    await goHome(app);
+    await goHome(app, page.marker);
   }
 
   await app.press("id:page-settings");
@@ -109,9 +114,9 @@ test("every page opens from the shell", async () => {
   } catch (error) {
     if (!String(error).includes("needs a real platform")) throw error;
   }
-  await app.back();
-  await app.back();
-  await goHome(app);
+  await goBack(app, "id:settings_theme-name");
+  await goBack(app, "id:settings_themes-light");
+  await goHome(app, "id:settings-themes-open");
 
   await app.waitFor("text:Home");
 }, 900_000);
