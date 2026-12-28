@@ -52,7 +52,7 @@ test name='': nsh-version
         done
     fi
     find tests ext -name '*.test.ts*' -not -path '*/target/*' -print0 | sort -z | xargs -0 {{nsh}} test
-    cd packages/remote-screen && {{nsh}} test
+    if [ -d packages/remote-screen ]; then cd packages/remote-screen && {{nsh}} test; fi
 
 rules:
     node scripts/rules.mjs
