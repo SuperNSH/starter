@@ -1,4 +1,4 @@
-import { Keyboard, View, cleanup, effect, platform, untracked, type JSX } from "nsh";
+import { Keyboard, View, cleanup, effect, keymap, platform, untracked, type JSX } from "nsh";
 import { Dialog } from "nsh/base";
 import { Window, type WindowOptions } from "nsh/desktop";
 import { t } from "nsh/i18n";
@@ -142,6 +142,15 @@ function showPagesOpenedFromSettings(): void {
   });
 }
 
+function backOrCloseWindow(): void {
+  if (!backInSettings()) closeSettingsWindow();
+}
+
+function SettingsWindowKeys(): JSX.Element {
+  keymap.bind("escape", backOrCloseWindow, { scope: "window" });
+  return null;
+}
+
 function SettingsWindow(): JSX.Element {
   showPagesOpenedFromSettings();
   return (
@@ -159,8 +168,9 @@ function SettingsWindow(): JSX.Element {
       minSize={{ width: design.settings.window.minWidth, height: design.settings.window.minHeight }}
       transparent={platform.os === "macos" || windowAttributes(appearance.material(), platform.os).transparent}
       backdrop={windowAttributes(appearance.material(), platform.os).backdrop}
-      closeOnEscape
+      closeOnEscape={false}
     >
+      <SettingsWindowKeys />
       <ShellRoot
         material={appearance.material}
         pace={appearance.motionMs}
