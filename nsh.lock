@@ -3,24 +3,28 @@
   "packages": [
     {
       "name": "nsh-extra",
-      "version": "0.11.0",
+      "version": "0.11.1",
       "source": "crates.io",
-      "checksum": "sha256-be71f8d9ddfd978324deb26b00665ec20a239ef7f46f09927dd041950dde7f85",
-      "dir": "nsh-extra/0.11.0",
+      "checksum": "sha256-78432060202d5ba4550e82b8ba8d3aa49426f0127b4e47877ad4d79166eca066",
+      "dir": "nsh-extra/0.11.1",
       "module": "nsh-extra"
     },
     {
       "name": "nsh-form",
-      "version": "0.4.0",
-      "path": "../form",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "checksum": "sha256-c1120655409f7b3d334eb1247540c5f40c5f4c7880e162d38512464e2e0683dc",
+      "dir": "nsh-form/0.6.0",
       "exports": {
         "nsh-form": "tsx/index.ts"
       }
     },
     {
       "name": "nsh-microphone",
-      "version": "0.4.0",
-      "path": "../microphone",
+      "version": "0.5.0",
+      "source": "crates.io",
+      "checksum": "sha256-1b7a8a8b41f5b576d873bd059b0c4323ab6fa452b97589bb4acaeaf52672ea3a",
+      "dir": "nsh-microphone/0.5.0",
       "module": "nsh-microphone/native",
       "exports": {
         "nsh-microphone": "tsx/index.ts",
@@ -38,16 +42,20 @@
     },
     {
       "name": "nsh-query",
-      "version": "0.4.0",
-      "path": "../query",
+      "version": "0.5.0",
+      "source": "crates.io",
+      "checksum": "sha256-fec98cb6d88febabc671b1cae1a46b8163a21ac8b061a4016ad9e5240f37ccf6",
+      "dir": "nsh-query/0.5.0",
       "exports": {
         "nsh-query": "tsx/index.ts"
       }
     },
     {
       "name": "nsh-secure-storage",
-      "version": "0.4.1",
-      "path": "../secure-storage",
+      "version": "0.6.0",
+      "source": "crates.io",
+      "checksum": "sha256-b646c27b876a2084507a7b18d6eb597f2c05bb718f88d5d905b97b267c89d029",
+      "dir": "nsh-secure-storage/0.6.0",
       "module": "nsh-secure-storage/native",
       "exports": {
         "nsh-secure-storage": "tsx/index.ts",

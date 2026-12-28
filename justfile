@@ -54,7 +54,6 @@ smoke: nsh-version
     just test-tsx
 
 test-tsx:
-    scripts/link-siblings.sh
     cd packages/remote-screen && {{nsh}} check && {{nsh}} build && {{nsh}} test
 
 legacy-check:

@@ -15,7 +15,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
-  NSH_VERSION: v0.11.0
+  NSH_VERSION: v0.11.1
 
 jobs:
   package:
@@ -32,12 +32,9 @@ jobs:
           - { os: ubuntu-latest, target: web, name: web }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Fetch the sibling libraries
-        shell: bash
-        run: scripts/fetch-siblings.sh
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
-          toolchain: stable
+          toolchain: 1.101.0
           targets: ${{ matrix.target == 'web' && 'wasm32-unknown-unknown' || '' }}
       - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029
         with:
