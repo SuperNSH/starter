@@ -14,8 +14,8 @@ nsh-version:
     set -euo pipefail
     version="$({{nsh}} --version)"
     case "$version" in
-        "nsh 0.11."*) ;;
-        *) echo "nsh 0.11 is required and `{{nsh}} --version` says: $version. Put nsh 0.11 first on PATH." >&2; exit 1 ;;
+        "nsh 0.12."*) ;;
+        *) echo "nsh 0.12 is required and `{{nsh}} --version` says: $version. Put nsh 0.12 first on PATH." >&2; exit 1 ;;
     esac
 
 check: nsh-version

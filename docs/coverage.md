@@ -1,6 +1,6 @@
 # Coverage
 
-Which NSH 0.11 exports the TSX app imports, from the import statements in `App.tsx`, `src/` and `packages/remote-screen`, against the declarations in `.nsh/types/nsh/` (`nsh check` regenerates them). Type-only exports are not listed. `If` and `Each` are globals used throughout. Up to three files are named per export.
+Which NSH 0.12 exports the TSX app imports, from the import statements in `App.tsx`, `src/` and `packages/remote-screen`, against the declarations in `.nsh/types/nsh/` (`nsh check` regenerates them). Type-only exports are not listed. `If` and `Each` are globals used throughout. Up to three files are named per export.
 
 An import is not a test: see `docs/STATUS.md` for what was verified.
 

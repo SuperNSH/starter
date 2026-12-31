@@ -226,7 +226,7 @@ if os.path.exists(arch):
 
 write("README.md", """# nsh-starter
 
-An app on NSH 0.11.
+An app on NSH 0.12.
 
 \x60\x60\x60sh
 just check    # nsh check, nsh build, cargo fmt and clippy over ext/

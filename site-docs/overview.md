@@ -5,11 +5,11 @@ summary: Clone nsh-starter, run it on macOS, iOS, Android, desktop and web, and 
 
 ## What is nsh-starter
 
-An application boilerplate and reference for Native Shell. The UI is TSX on NSH 0.11, with `nsh-query` for async data and `nsh-form` for forms. Rust is only in the native modules under `ext/`.
+An application boilerplate and reference for Native Shell. The UI is TSX on NSH 0.12, with `nsh-query` for async data and `nsh-form` for forms. Rust is only in the native modules under `ext/`.
 
 ## Quick start
 
-Install nsh 0.11.1 or a later 0.11, `just` and stable Rust. `nsh.json` names `query`, `form`, `secure-storage` and `microphone` by path, so clone them next to the starter.
+Install nsh 0.12.0 or a later 0.12, `just` and stable Rust. `nsh.json` names `query`, `form`, `secure-storage` and `microphone` by path, so clone them next to the starter.
 
 Each platform needs more tools, such as Xcode for iOS, the Android SDK and NDK for Android, and Visual Studio Build Tools on Windows. You also need extra Rust targets and `nsh component add android ios web`. Follow the [prerequisites](https://github.com/SuperNSH/starter#prerequisites) first.
 

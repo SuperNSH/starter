@@ -2,7 +2,7 @@
 
 An application boilerplate for [Native Shell](https://nsh.dev) (NSH): clone it, rename it, ship it on macOS, iOS, Android, Windows, Linux and the web. It is also a reference for what NSH can do (`docs/coverage.md`).
 
-The UI is TSX on NSH 0.11, with [`nsh-query`](https://github.com/SuperNSH/query) for async data and [`nsh-form`](https://github.com/SuperNSH/form) for forms. Rust is only in the native modules under `ext/`. No server or account is needed: a fake API backs the data screens.
+The UI is TSX on NSH 0.12, with [`nsh-query`](https://github.com/SuperNSH/query) for async data and [`nsh-form`](https://github.com/SuperNSH/form) for forms. Rust is only in the native modules under `ext/`. No server or account is needed: a fake API backs the data screens.
 
 ## What is in it
 
@@ -39,7 +39,7 @@ The UI is TSX on NSH 0.11, with [`nsh-query`](https://github.com/SuperNSH/query)
 
 ## Prerequisites
 
-- **nsh 0.11** on `PATH` (`nsh --version`), with the components for your targets: `nsh component add android ios web`.
+- **nsh 0.12** on `PATH` (`nsh --version`), with the components for your targets: `nsh component add android ios web`.
 - **Sibling checkouts** that `nsh.json` names by path, next to this repo: `../query`, `../form`, `../secure-storage`, `../microphone`.
 - **Rust stable**, for `ext/`, with the cross targets you build:
   ```sh

@@ -3,10 +3,10 @@
   "packages": [
     {
       "name": "nsh-extra",
-      "version": "0.11.1",
+      "version": "0.12.0",
       "source": "crates.io",
-      "checksum": "sha256-78432060202d5ba4550e82b8ba8d3aa49426f0127b4e47877ad4d79166eca066",
-      "dir": "nsh-extra/0.11.1",
+      "checksum": "sha256-4e96809ccd87954e4ae4e071bc26e2eec8e05dc5d9e48c7de852c5fe05e53903",
+      "dir": "nsh-extra/0.12.0",
       "module": "nsh-extra"
     },
     {
@@ -21,10 +21,10 @@
     },
     {
       "name": "nsh-microphone",
-      "version": "0.5.0",
+      "version": "0.6.2",
       "source": "crates.io",
-      "checksum": "sha256-1b7a8a8b41f5b576d873bd059b0c4323ab6fa452b97589bb4acaeaf52672ea3a",
-      "dir": "nsh-microphone/0.5.0",
+      "checksum": "sha256-433f1c9f7f0256a9a075e2723c6297fb48d93eac01ce989ef1aa104f0a859497",
+      "dir": "nsh-microphone/0.6.2",
       "module": "nsh-microphone/native",
       "exports": {
         "nsh-microphone": "tsx/index.ts",
@@ -34,28 +34,28 @@
     },
     {
       "name": "nsh-oauth2",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "source": "crates.io",
-      "checksum": "sha256-33026079072b43e64971d5fe3b569fa4b5373f61c2e819550ee5262a01f47559",
-      "dir": "nsh-oauth2/0.3.0",
+      "checksum": "sha256-f76fd5a287a6c14381b9ce41db06259e7b1ec2f8dd3d6f49bb43a88ad90e6f5e",
+      "dir": "nsh-oauth2/0.4.0",
       "module": "nsh-oauth2"
     },
     {
       "name": "nsh-query",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "source": "crates.io",
-      "checksum": "sha256-fec98cb6d88febabc671b1cae1a46b8163a21ac8b061a4016ad9e5240f37ccf6",
-      "dir": "nsh-query/0.5.0",
+      "checksum": "sha256-f97f209f60a0576f52ac99c8bb1fd927cca063683a667425c9d8f12aafa1b5f8",
+      "dir": "nsh-query/0.5.1",
       "exports": {
         "nsh-query": "tsx/index.ts"
       }
     },
     {
       "name": "nsh-secure-storage",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "source": "crates.io",
-      "checksum": "sha256-b646c27b876a2084507a7b18d6eb597f2c05bb718f88d5d905b97b267c89d029",
-      "dir": "nsh-secure-storage/0.6.0",
+      "checksum": "sha256-90a11abc89da1cc8c43b1fe113327c6ac877a224cbca492e16d3c1e8b1ef16a3",
+      "dir": "nsh-secure-storage/0.6.1",
       "module": "nsh-secure-storage/native",
       "exports": {
         "nsh-secure-storage": "tsx/index.ts",

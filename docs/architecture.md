@@ -1,6 +1,6 @@
 # Architecture
 
-The app is TSX on [Native Shell](https://nsh.dev) (NSH) 0.11. Rust is only in the native modules under `ext/`. The Rust UI it was ported from is frozen in `legacy/rust-ui/`. There is no server: `src/services/fakeApi.ts` answers for one, with latency and failure switches.
+The app is TSX on [Native Shell](https://nsh.dev) (NSH) 0.12. Rust is only in the native modules under `ext/`. The Rust UI it was ported from is frozen in `legacy/rust-ui/`. There is no server: `src/services/fakeApi.ts` answers for one, with latency and failure switches.
 
 [AGENTS.md](../AGENTS.md) is the map and the rules; [design.md](design.md) is how it looks. This file says how the parts work together.
 

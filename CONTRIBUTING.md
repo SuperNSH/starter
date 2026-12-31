@@ -2,7 +2,7 @@
 
 ## Setup
 
-Follow [README.md](README.md): nsh 0.11, the Rust targets, Xcode and the Android SDK, and the sibling checkouts it lists.
+Follow [README.md](README.md): nsh 0.12, the Rust targets, Xcode and the Android SDK, and the sibling checkouts it lists.
 
 ### Sibling libraries
 
@@ -41,7 +41,7 @@ The look is part of the work: follow [docs/design.md](docs/design.md). Real-targ
 - Prose reads like a competent human wrote it: direct, concrete, no marketing filler. No "seamless", no "leverage", no rule-of-three padding.
 - Code comments are 1-2 lines and state a non-obvious constraint — why the code is shaped this way, a workaround, an invariant. Never narrate the next line. Never explain a diff in code; that belongs in the commit message.
 - Dead code is deleted, not commented out. No speculative abstractions; write the second implementation when the second use case exists.
-- Every API name in docs is verified against nsh 0.11.0 (`nsh <cmd> --help`, the `.nsh/types` declarations, or the crate source). Never invent an API.
+- Every API name in docs is verified against nsh 0.12.0 (`nsh <cmd> --help`, the `.nsh/types` declarations, or the crate source). Never invent an API.
 - `docs/STATUS.md` stays current: what is done, what was verified how (command + evidence path), what is unverified. A claim with no evidence is unverified.
 
 ## Commits

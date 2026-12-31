@@ -102,18 +102,18 @@
   },
   "dependencies": {
     "nsh-extra": {
-      "version": "^0.11.1",
+      "version": "^0.12.0",
       "features": [
         "speech"
       ]
     },
-    "nsh-oauth2": "^0.3.0",
-    "nsh-secure-storage": "^0.6.0",
-    "nsh-microphone": "^0.5.0",
+    "nsh-oauth2": "^0.4.0",
+    "nsh-secure-storage": "^0.6.1",
+    "nsh-microphone": "^0.6.2",
     "starter-native": {
       "path": "ext/starter-native"
     },
-    "nsh-query": "^0.5.0",
+    "nsh-query": "^0.5.1",
     "nsh-form": "^0.6.0",
     "starter-media": {
       "path": "ext/starter-media"
