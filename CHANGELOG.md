@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.2] - 2026-12-31
+
+- Require NSH 0.12.0.
+- Update nsh-form to 0.6.2.
+
 ## [1.1.1] - 2026-12-31
 
 - Require NSH 0.12.0.
