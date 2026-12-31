@@ -6,7 +6,7 @@
   "theme": "theme.json",
   "dependencies": {
     "nsh-query": "^0.5.1",
-    "nsh-form": "^0.6.0"
+    "nsh-form": "^0.6.2"
   },
   "capabilities": {
     "network": { "hosts": ["dashboard.example.com"] },

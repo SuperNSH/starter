@@ -11,10 +11,10 @@
     },
     {
       "name": "nsh-form",
-      "version": "0.6.0",
+      "version": "0.6.2",
       "source": "crates.io",
-      "checksum": "sha256-c1120655409f7b3d334eb1247540c5f40c5f4c7880e162d38512464e2e0683dc",
-      "dir": "nsh-form/0.6.0",
+      "checksum": "sha256-260c961084b678baa9c351770bc221dfccca0693ee585a3a9c5acf247a29c67a",
+      "dir": "nsh-form/0.6.2",
       "exports": {
         "nsh-form": "tsx/index.ts"
       }
